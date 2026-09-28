@@ -165,11 +165,11 @@ export default function TeacherMetricsWidget({ stats, isLoading }: TeacherMetric
               </div>
             ) : (
               <>
-                <span className={`text-3xl font-black uppercase block leading-none ${stats?.currentTrimester === "Cerrado" ? "text-red-400" : "text-[#00FF88]"}`}>
+                <span className={`text-3xl font-black uppercase block leading-none ${stats?.currentTrimester === "Cerrado" ? "text-rose-400" : "text-emerald-400"}`}>
                   {stats?.currentTrimester || "Cerrado"}
                 </span>
                 <p className="text-[8px] uppercase tracking-widest mt-1 text-white/50 flex items-center gap-1.5">
-                  <span className={`w-1.5 h-1.5 ${stats?.currentTrimester !== "Cerrado" ? "bg-[#00FF88] animate-pulse" : "bg-red-400"}`} aria-hidden="true"></span>
+                  <span className={`w-1.5 h-1.5 ${stats?.currentTrimester !== "Cerrado" ? "bg-emerald-400 animate-pulse" : "bg-rose-400"}`} aria-hidden="true"></span>
                   {stats?.currentTrimester !== "Cerrado" ? "Sistema Abierto" : "Sistema Bloqueado"}
                 </p>
               </>

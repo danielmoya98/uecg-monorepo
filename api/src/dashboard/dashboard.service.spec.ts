@@ -13,6 +13,7 @@ describe('DashboardService - Pruebas Unitarias', () => {
     },
     role: {
       count: jest.fn(),
+      findMany: jest.fn(),
     },
     enrollment: {
       count: jest.fn(),
@@ -22,6 +23,12 @@ describe('DashboardService - Pruebas Unitarias', () => {
     },
     institution: {
       findFirst: jest.fn(),
+    },
+    academicYear: {
+      findFirst: jest.fn(),
+    },
+    auditLog: {
+      findMany: jest.fn(),
     },
     scheduleSlot: {
       findFirst: jest.fn(),
@@ -79,20 +86,36 @@ describe('DashboardService - Pruebas Unitarias', () => {
       mockCacheManager.get.mockResolvedValue(null);
       mockPrisma.user.count.mockResolvedValue(100);
       mockPrisma.role.count.mockResolvedValue(4);
+      mockPrisma.role.findMany.mockResolvedValue([
+        { name: 'SUPER_ADMIN', _count: { users: 1 } },
+        { name: 'DIRECTOR', _count: { users: 1 } },
+      ]);
+      mockPrisma.institution.findFirst.mockResolvedValue({
+        id: 'inst-1',
+        rueCode: '80730145',
+        name: 'Colegio Ernesto Che Guevara',
+        director: { fullName: 'Lic. Julieta Polo', email: 'directora@uecg.edu.bo' },
+      });
+      mockPrisma.academicYear.findFirst.mockResolvedValue({
+        year: 2026,
+        name: 'Gestión 2026',
+        status: 'ACTIVE',
+      });
+      mockPrisma.auditLog.findMany.mockResolvedValue([]);
       mockPrisma.$queryRaw.mockResolvedValue([{ size: '45 MB' }]);
 
       const result = await service.getRootStats();
 
-      expect(result).toEqual({
-        accounts: 100,
-        roles: 4,
-        dbSize: '45 MB',
-        status: 'ONLINE',
-      });
+      expect(result.accounts).toBe(100);
+      expect(result.roles).toBe(4);
+      expect(result.dbSize).toBe('45 MB');
+      expect(result.status).toBe('ONLINE');
+      expect(result.roleDistribution).toHaveLength(2);
+      expect(result.institutionSummary?.rueCode).toBe('80730145');
       expect(mockCacheManager.set).toHaveBeenCalledWith(
         'dashboard:root',
         expect.any(Object),
-        60 * 15,
+        30,
       );
     });
   });

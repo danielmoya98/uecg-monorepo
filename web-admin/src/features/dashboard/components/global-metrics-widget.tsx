@@ -152,7 +152,7 @@ export default function GlobalMetricsWidget({ stats, isLoading }: GlobalMetricsW
               </div>
             ) : (
               <>
-                <span className="text-2xl font-black text-[#00FF88] uppercase tracking-tighter block leading-none">
+                <span className="text-2xl font-black text-emerald-400 uppercase tracking-tighter block leading-none">
                   Sincronizado
                 </span>
                 <p className="text-[8px] uppercase tracking-widest mt-1 text-white/50">
