@@ -2,6 +2,7 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { ProfileService } from "../api/profile.service";
 import type { UserProfile, UpdateProfilePayload } from "../api/profile.service";
+import { useAuthStore } from "@/features/auth";
 
 export const useProfileData = () => {
   const queryClient = useQueryClient();
@@ -9,6 +10,8 @@ export const useProfileData = () => {
   const { data: profileData, isLoading } = useQuery<UserProfile>({
     queryKey: ["userProfile"],
     queryFn: ProfileService.getProfile,
+    staleTime: 60000,
+    refetchOnWindowFocus: false,
   });
 
   const updateProfileMutation = useMutation({
@@ -17,21 +20,24 @@ export const useProfileData = () => {
     onSuccess: (updatedData: any) => {
       toast.success("PERFIL ACTUALIZADO EXITOSAMENTE");
 
-      queryClient.setQueryData(["userProfile"], (oldData: any) => {
-        const userObj = updatedData?.user || updatedData;
-        return {
-          ...oldData,
-          ...userObj,
-        };
-      });
+      const userObj = updatedData?.user || updatedData;
 
-      const currentUserStr = localStorage.getItem("uecg_user");
-      if (currentUserStr) {
-        const currentUser = JSON.parse(currentUserStr);
-        const userObj = updatedData?.user || updatedData;
-        currentUser.fullName = userObj?.fullName || profileData?.fullName;
-        localStorage.setItem("uecg_user", JSON.stringify(currentUser));
+      // 🔄 Sincronización instantánea con el almacén central de sesión (TopBar, Sidebar, Contexto)
+      if (userObj?.fullName) {
+        useAuthStore.getState().updateUser({
+          fullName: userObj.fullName,
+        });
       }
+
+      queryClient.setQueryData(["userProfile"], (oldData: any) => ({
+        ...oldData,
+        ...userObj,
+      }));
+
+      // Invalidamos queries para refrescar estado e historial de actividad en tiempo real
+      queryClient.invalidateQueries({ queryKey: ["userProfile"] });
+      queryClient.invalidateQueries({ queryKey: ["personal-security-logs"] });
+      queryClient.invalidateQueries({ queryKey: ["user-sessions"] });
     },
     onError: (error: any) => {
       const msg =

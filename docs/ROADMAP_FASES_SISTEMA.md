@@ -1,0 +1,88 @@
+# 🏛️ Hoja de Ruta del Proyecto — UECG Monorepo
+**Plataforma Integral de Gestión Académica y Retiro Seguro**  
+**Unidad Educativa Fiscal "Ernesto Che Guevara" (Primaria y Secundaria)**
+
+Este documento establece las 6 fases de desarrollo e implementación del sistema integral, diseñado bajo la normativa educativa boliviana (Ley 070 Avelino Siñani - Elizardo Pérez) y enfocado en la seguridad infantil y modernización de procesos escolares.
+
+---
+
+## 🗺️ Resumen de las 6 Fases de Desarrollo
+
+```mermaid
+flowchart LR
+    F1[Fase 1: Saneamiento BD y Onboarding] --> F2[Fase 2: Asistencia e Invierno]
+    F2 --> F3[Fase 3: Notas Ley 070 y Pre-SIE]
+    F3 --> F4[Fase 4: Ecosistema QR y Retiro Seguro]
+    F4 --> F5[Fase 5: Push, Offline-First y Regencia]
+    F5 --> F6[Fase 6: Promoción y Cierre Anual]
+```
+
+---
+
+### 1️⃣ Fase 1: Saneamiento de Base de Datos y Asistente de Arranque (Onboarding)
+* **Objetivo:** Garantizar un modelo de datos íntegro y una experiencia de inicialización impecable para la Directora en el panel `web-admin`.
+* **Alcance Técnico:**
+  - **Onboarding Web-Admin:**
+    - Paso 1: Acreditación Directora con autogeneración de correo institucional `@uecg.edu.bo`, selector de expedición de CI boliviano (CH, LP, CB, etc.), prefijos telefónicos con bandera y validaciones en mayúsculas.
+    - Paso 2: Datos Oficiales RUE con catálogo dinámico de municipios/distritos por departamento, opción "Otro", fijación de dependencia Fiscal y turnos/niveles autorizados para la UECG (Turno Mañana activo; Primaria y Secundaria elegibles).
+    - Paso 3: Reglas operativas de asistencia y aulas (Aula Fija tradicional, tolerancias y preparación para Horario de Invierno).
+    - Paso 4: Resumen de puesta en marcha y lanzamiento del tour guiado.
+  - **Base de Datos (Prisma):**
+    - Limpieza de duplicidades en modelo `Student` (discapacidades/talentos).
+    - Normalización de grados en `Classroom` (`SchoolGrade` enum).
+    - Desacoplamiento de tokens FCM hacia `UserSession` con expiración y revocación.
+    - Tipado de horas `@db.Time` en `ClassPeriod`.
+
+---
+
+### 2️⃣ Fase 2: Motor de Asistencia en Aula y Horario de Invierno
+* **Objetivo:** Agilizar la toma de asistencia periodo tras periodo en aula y adaptarse a las contingencias del calendario escolar fiscal.
+* **Alcance Técnico:**
+  - Vínculo obligatorio de `teacherAssignmentId` en `AttendanceRecord` para trazabilidad de faltas por materia.
+  - Paradigma de **Marcado por Excepción**: carga rápida con todos los estudiantes "Presentes" por defecto (toma de lista en 10 segundos).
+  - Soporte de **Horario de Invierno**: desplazamiento dinámico configurable (+30 a +45 min) sin reestructurar horarios base.
+  - Corrección del Cron de cierre: reporte de periodos no registrados por docentes en lugar de faltas automáticas ciegas.
+  - Módulo de suplencias y relevos temporales (`TeacherSubstitution`).
+
+---
+
+### 3️⃣ Fase 3: Calificaciones Ley 070 y Reporte Pre-SIE
+* **Objetivo:** Cumplir estrictamente la fórmula boliviana vigente y generar el consolidado trimestral sin errores para transcripción al portal del MinEdu.
+* **Alcance Técnico:**
+  - Escala oficial vigente: $\text{SER (10)} + \text{SABER (45)} + \text{HACER (40)} + \text{AUTOEVALUACIÓN (5)} = 100\text{ pts}$.
+  - Registro Pedagógico Continuo: tablas `EvaluationActivity` y `StudentActivityScore` para tareas y exámenes diarios con cálculo automático hacia el consolidado trimestral `Grade`.
+  - Prórrogas y ventanas de gracia individuales por docente (`GradeSubmissionExtension`).
+  - **Matriz Espejo Pre-SIE:** Generador de reportes con formato oficial MinEdu y semáforo de consistencia matemática.
+
+---
+
+### 4️⃣ Fase 4: Ecosistema QR y Retiro Seguro de Menores (Aporte Social)
+* **Objetivo:** Núcleo de innovación social del proyecto de grado para proteger la salida de estudiantes de Primaria y agilizar el control de accesos.
+* **Alcance Técnico:**
+  - Carnet QR escolar con doble función: Login rápido en app móvil y llave física de retiro.
+  - **Pase Digital de Salida para Primaria:**
+    - El padre escanea el QR del niño con su app.
+    - El backend valida el parentesco en `student_guardians` y la flag `canPickUp = true`.
+    - Generación de pantalla animada en verde ("Pase Autorizado") con fotos y hora exacta.
+    - Notificación push inmediata al otro progenitor ("Mateo fue retirado por Carlos Pérez").
+  - Pases temporales para terceros (abuela, tío) con código QR efímero y un solo uso.
+  - Retiro autónomo para Secundaria (`allowsAutonomousDeparture = true`).
+  - Usos complementarios: Inspector de pasillo para Regencia y préstamo de biblioteca/material.
+
+---
+
+### 5️⃣ Fase 5: Notificaciones Push, Resiliencia Offline y Regencia
+* **Objetivo:** Comunicación transparente en tiempo real y soporte ante caídas de internet en el colegio.
+* **Alcance Técnico:**
+  - **Arquitectura Offline-First en Flutter:** Base de datos local (Isar/SQLite) para toma de asistencia sin conexión en aula y sincronización en segundo plano al recuperar señal.
+  - Notificaciones push automáticas a padres ante inasistencias en periodo y publicación de notas de tareas.
+  - Kárdex Disciplinario y Citaciones Digitales a padres con acuse de recibo.
+
+---
+
+### 6️⃣ Fase 6: Cierre de Gestión, Recuperatorios de Diciembre y Promoción Anual
+* **Objetivo:** Automatizar el paso de gestión escolar (ej. 2026 a 2027) según la reglamentación del MinEdu.
+* **Alcance Técnico:**
+  - Cálculo de promedio anual: $\text{Promedio} = (T1 + T2 + T3) / 3$.
+  - Periodo extraordinario de reforzamiento/recuperatorio en diciembre (`recoveryScore`).
+  - Motor de promoción automática: estudiantes aprobados avanzan al grado siguiente; retenidos se mantienen en el grado; 6to de secundaria egresa como Bachiller.

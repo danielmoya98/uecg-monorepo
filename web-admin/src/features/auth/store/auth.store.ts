@@ -7,6 +7,8 @@ interface AuthStore {
 
   setUser: (user: AuthUser | null) => void
 
+  updateUser: (partial: Partial<AuthUser>) => void
+
   clearUser: () => void
 }
 
@@ -31,6 +33,15 @@ export const useAuthStore = create<AuthStore>((set) => ({
     }
   },
 
+  updateUser: (partial) => {
+    set((state) => {
+      if (!state.user) return state
+      const updated = { ...state.user, ...partial }
+      localStorage.setItem('uecg_user', JSON.stringify(updated))
+      return { user: updated }
+    })
+  },
+
   clearUser: () => {
     set({ user: null })
     localStorage.removeItem('uecg_user')
@@ -51,14 +62,12 @@ if (typeof window !== 'undefined') {
     }
   })
 
-  // Sync state from manual updates in the same window (e.g. login/logout via events)
+  // Sync state from manual updates in the same window
   window.addEventListener('storage-update', () => {
     try {
       const raw = localStorage.getItem('uecg_user')
       const user = raw ? JSON.parse(raw) : null
-      if (useAuthStore.getState().user?.id !== user?.id) {
-        useAuthStore.setState({ user })
-      }
+      useAuthStore.setState({ user })
     } catch {
       useAuthStore.setState({ user: null })
     }

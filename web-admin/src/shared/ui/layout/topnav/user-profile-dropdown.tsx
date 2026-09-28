@@ -1,14 +1,16 @@
 import { useState, useEffect, useRef } from "react";
 import { Link, useRouteContext } from "@tanstack/react-router";
 import { LogOut, ChevronDown, User } from "lucide-react";
-import { AuthService } from "@/features/auth";
+import { AuthService, useAuthStore } from "@/features/auth";
 
 export default function UserProfileDropdown() {
   const [isOpen, setIsOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
 
-  // Consumo de credenciales síncrono
-  const { user } = useRouteContext({ from: '/_authenticated' });
+  // Consumo reactivo directo de la sesión en Zustand (instantáneo) con fallback al contexto
+  const authUser = useAuthStore((state) => state.user);
+  const { user: contextUser } = useRouteContext({ from: '/_authenticated' });
+  const user = authUser || contextUser;
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
@@ -27,12 +29,20 @@ export default function UserProfileDropdown() {
 
   return (
     <div className="relative" ref={dropdownRef}>
-      <button onClick={() => setIsOpen(!isOpen)} className="flex items-center gap-3 focus:outline-none group bg-transparent cursor-pointer">
+      <button 
+        id="user-profile-dropdown-button"
+        onClick={() => setIsOpen(!isOpen)} 
+        className="flex items-center gap-3 focus:outline-none group bg-transparent cursor-pointer"
+        aria-label="Menú de perfil de usuario"
+      >
         <div className="text-right hidden md:block">
           <span className="label-swiss !mb-0 !text-[8px] text-uecg-gray tracking-widest uppercase">Credencial Activa</span>
           <span className="font-black text-uecg-text text-[10px] uppercase group-hover:text-uecg-blue transition-colors block mt-0.5 tracking-widest">{user?.role || "GUEST"}</span>
         </div>
-        <div className="w-10 h-10 bg-uecg-dark flex items-center justify-center text-white font-black text-sm border-2 border-transparent group-hover:border-uecg-blue group-hover:bg-uecg-blue transition-colors shadow-sm">
+        <div 
+          id="topbar-avatar-initials"
+          className="w-10 h-10 bg-uecg-dark flex items-center justify-center text-white font-black text-sm border-2 border-transparent group-hover:border-uecg-blue group-hover:bg-uecg-blue transition-colors shadow-sm"
+        >
           {getInitials(user?.fullName)}
         </div>
         <ChevronDown className={`w-3.5 h-3.5 text-uecg-gray transition-transform ${isOpen ? "rotate-180 text-uecg-blue" : ""}`} strokeWidth={2.5} />
@@ -42,7 +52,12 @@ export default function UserProfileDropdown() {
         <div className="absolute right-0 top-full mt-4 w-64 border border-uecg-line bg-white shadow-2xl z-50 transition-all duration-200">
           <div className="p-5 border-b border-uecg-line bg-uecg-dark text-white relative overflow-hidden">
             <p className="text-[8px] uppercase tracking-widest text-blue-200 font-bold mb-1">Sesión Autorizada</p>
-            <p className="text-sm font-black text-white uppercase tracking-tight truncate leading-none">{user?.fullName || "Docente"}</p>
+            <p 
+              id="dropdown-user-fullname"
+              className="text-sm font-black text-white uppercase tracking-tight truncate leading-none"
+            >
+              {user?.fullName || "Docente"}
+            </p>
             <p className="text-[10px] font-bold mt-1.5 text-gray-300 truncate">{user?.email || "--"}</p>
           </div>
           <div className="flex flex-col bg-white">
