@@ -93,8 +93,28 @@ export default function AcademicYearsPage() {
         onClose={closeForm}
         mode={drawerMode}
         data={selectedYear}
-        onSubmit={(payload) => saveAcademicYear({ id: selectedYear?.id, payload })}
-        onDelete={(id) => deleteAcademicYear(id)}
+        suggestedYear={
+          years && years.length > 0
+            ? Math.max(new Date().getFullYear(), ...years.map((y) => y.year + 1))
+            : new Date().getFullYear()
+        }
+        onSubmit={(payload) =>
+          saveAcademicYear(
+            { id: selectedYear?.id, payload },
+            {
+              onSuccess: () => {
+                closeForm()
+              },
+            }
+          )
+        }
+        onDelete={(id) =>
+          deleteAcademicYear(id, {
+            onSuccess: () => {
+              closeForm()
+            },
+          })
+        }
         isSubmitting={isSaving || isDeleting}
       />
       <TrimestersDrawer

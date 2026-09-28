@@ -9,6 +9,10 @@ import { useAppStore } from '@/shared/store/use-app-store'
 import type { ReadinessStep } from '../types/academic-years.types'
 
 export function TourOrchestrator() {
+  // 🔇 Tutorial guiado desactivado temporalmente a petición del usuario
+  return null
+
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const navigate = useNavigate()
   const location = useLocation()
   const { user } = useRouteContext({ from: '/_authenticated' })
