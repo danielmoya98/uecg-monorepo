@@ -71,6 +71,13 @@ export const useRbacMatrix = () => {
       )
   }, [catalog])
 
+  // Auto-seleccionar primer rol si no hay ninguno seleccionado
+  useEffect(() => {
+    if (roles.length > 0 && !selectedRoleId) {
+      setSelectedRoleId(roles[0].id)
+    }
+  }, [roles, selectedRoleId])
+
   // 3. Sincronizar el checklist local al cambiar de rol seleccionado
   useEffect(() => {
     if (roles.length === 0) return
