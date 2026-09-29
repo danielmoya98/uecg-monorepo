@@ -1,9 +1,11 @@
+import { useMemo } from 'react'
 import { CheckCircle2, FileText, Edit } from 'lucide-react'
 import type { UseFormRegister, FieldErrors } from 'react-hook-form'
 import type { UserFormValues } from '../schemas/user.schema'
 
 interface UserFormProps {
   mode: 'create' | 'edit'
+  currentUserRole?: string
   register: UseFormRegister<UserFormValues>
   errors: FieldErrors<UserFormValues>
   fullNameValue: string
@@ -16,6 +18,7 @@ interface UserFormProps {
 
 export default function UserForm({
   mode,
+  currentUserRole,
   register,
   errors,
   fullNameValue,
@@ -26,6 +29,24 @@ export default function UserForm({
   isGeneratingPDF,
 }: UserFormProps) {
   const isProcessing = isSubmitting || isGeneratingPDF
+
+  // Filtrado jerárquico de roles según permisos ABAC
+  const availableRoles = useMemo(() => {
+    if (currentUserRole === 'SUPER_ADMIN') {
+      return [
+        { value: 'DIRECTOR', label: 'Directora General Titular' },
+        { value: 'DOCENTE', label: 'Plantel Docente (Web & App)' },
+        { value: 'ADMINISTRATIVO', label: 'Personal Administrativo / Secretaría / Regente' },
+        { value: 'PADRE', label: 'Padre de Familia / Tutor' },
+      ]
+    }
+    // Si el usuario es DIRECTOR u otro perfil, solo puede crear subordinados
+    return [
+      { value: 'DOCENTE', label: 'Plantel Docente (Web & App)' },
+      { value: 'ADMINISTRATIVO', label: 'Personal Administrativo / Secretaría / Regente' },
+      { value: 'PADRE', label: 'Padre de Familia / Tutor' },
+    ]
+  }, [currentUserRole])
 
   return (
     <form onSubmit={onSubmit} className="flex flex-col gap-5">
@@ -74,10 +95,11 @@ export default function UserForm({
           aria-invalid={!!errors.role}
           aria-describedby={errors.role ? 'role-error' : undefined}
         >
-          <option value="DOCENTE">Plantel Docente (Web & App)</option>
-          <option value="DIRECTOR">Director General</option>
-          <option value="SUPER_ADMIN">Super Administrador (Root)</option>
-          <option value="PADRE">Padre de Familia / Tutor</option>
+          {availableRoles.map((r) => (
+            <option key={r.value} value={r.value}>
+              {r.label}
+            </option>
+          ))}
         </select>
         {errors.role && (
           <span

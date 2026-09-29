@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react'
-import { FileText } from 'lucide-react'
+import { FileText, Key, PowerOff, UserCheck } from 'lucide-react'
 import { toast } from 'sonner'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
@@ -19,6 +19,7 @@ interface UserDrawerProps {
   onSuccess?: () => void
   mode: DrawerMode
   userData?: User | null
+  currentUserRole?: string
   // Mutaciones inyectadas desde useUsersData
   createMutation: any
   updateMutation: any
@@ -33,6 +34,7 @@ export default function UserDrawer({
   onSuccess,
   mode,
   userData,
+  currentUserRole,
   createMutation,
   updateMutation,
   deleteMutation,
@@ -232,39 +234,40 @@ export default function UserDrawer({
   const titles = {
     create: 'Nuevo Usuario',
     edit: 'Editar Perfil',
-    delete: 'Desactivar Usuario',
+    delete: 'Inactivar Cuenta',
     reset: 'Restaurar Clave',
-    reactivate: 'Reactivar Usuario',
+    reactivate: 'Reactivar Cuenta',
   }
 
-  const headerVariant: 'default' | 'danger' | 'success' | 'warning' =
-    mode === 'delete'
-      ? 'danger'
-      : mode === 'reactivate'
-        ? 'success'
-        : mode === 'reset'
-          ? 'warning'
-          : 'default'
+  const kickers = {
+    create: 'Gestión de Personal',
+    edit: 'Gestión de Personal',
+    delete: 'Control de Accesos',
+    reset: 'Seguridad & Credenciales',
+    reactivate: 'Control de Accesos',
+  }
 
   const iconDisplay =
-    mode === 'delete'
-      ? '!'
-      : mode === 'reactivate'
-        ? '✓'
-        : mode === 'reset'
-          ? '🔑'
-          : mode === 'create'
-            ? '+'
-            : userData?.fullName?.charAt(0).toUpperCase() || 'U'
+    mode === 'delete' ? (
+      <PowerOff className="w-5 h-5 text-white" />
+    ) : mode === 'reactivate' ? (
+      <UserCheck className="w-5 h-5 text-white" />
+    ) : mode === 'reset' ? (
+      <Key className="w-5 h-5 text-white" />
+    ) : mode === 'create' ? (
+      '+'
+    ) : (
+      userData?.fullName?.charAt(0).toUpperCase() || 'U'
+    )
 
   return (
     <DrawerShell
       isOpen={isOpen}
       onClose={onClose}
       title={titles[mode]}
-      kicker="Gestión de Accesos"
+      kicker={kickers[mode]}
       icon={iconDisplay}
-      headerVariant={headerVariant}
+      headerVariant="default"
       isSubmitting={isSubmitting}
       maxWidth="max-w-[420px]"
     >
@@ -282,6 +285,7 @@ export default function UserDrawer({
         ) : (
           <UserForm
             mode={mode}
+            currentUserRole={currentUserRole}
             register={register}
             errors={errors}
             fullNameValue={fullNameValue}

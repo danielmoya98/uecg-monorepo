@@ -11,7 +11,7 @@ import UserDrawer from './user-drawer'
 
 export default function UsersPage() {
   // 1. Doble Escudo de Seguridad ABAC (Router context)
-  const { can } = useRouteContext({ from: '/_authenticated' })
+  const { can, user } = useRouteContext({ from: '/_authenticated' })
   const canManageUsers = can('manage:all', 'User')
 
   // 2. Consumimos el Hook Co-localizado Autónomo
@@ -121,6 +121,7 @@ export default function UsersPage() {
         onSuccess={() => refetch()}
         mode={drawerMode}
         userData={selectedUser}
+        currentUserRole={user?.role}
         createMutation={createMutation}
         updateMutation={updateMutation}
         deleteMutation={deleteMutation}

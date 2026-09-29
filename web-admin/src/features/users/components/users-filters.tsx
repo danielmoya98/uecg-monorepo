@@ -22,6 +22,7 @@ export default function UsersFilters({
     { id: 'SUPER_ADMIN', label: 'Administradores' },
     { id: 'DIRECTOR', label: 'Directores' },
     { id: 'DOCENTE', label: 'Docentes' },
+    { id: 'ADMINISTRATIVO', label: 'Administrativos / Secretaría' },
     { id: 'PADRE', label: 'Padres' },
   ]
 
