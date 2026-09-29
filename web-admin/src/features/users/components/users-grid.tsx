@@ -136,30 +136,30 @@ export default function UsersGrid({ users, isPending, isFetching, onAction }: Us
                       <button
                         type="button"
                         onClick={() => onAction('edit', user)}
-                        className="flex-1 px-4 flex items-center justify-between transition-colors outline-none h-full bg-white dark:bg-zinc-900 hover:bg-uecg-blue hover:text-white dark:hover:bg-blue-600 group/edit cursor-pointer border-r border-uecg-line dark:border-zinc-800"
+                        className="flex-1 px-4 flex items-center justify-between transition-all duration-150 outline-none h-full bg-transparent hover:!bg-uecg-dark hover:!text-white dark:hover:!bg-blue-600 dark:hover:!text-white group/edit cursor-pointer border-r border-uecg-line dark:border-zinc-800"
                       >
-                        <span className="text-[10px] font-black uppercase tracking-widest text-uecg-dark dark:text-zinc-200 group-hover/edit:text-white transition-colors">
+                        <span className="text-[10px] font-black uppercase tracking-widest text-uecg-dark dark:text-zinc-200 group-hover/edit:!text-white transition-colors">
                           Editar Perfil
                         </span>
-                        <ArrowRight className="w-3.5 h-3.5 text-uecg-dark dark:text-zinc-200 group-hover/edit:text-white group-hover/edit:translate-x-1 transition-all" />
+                        <ArrowRight className="w-3.5 h-3.5 text-uecg-dark dark:text-zinc-200 group-hover/edit:!text-white group-hover/edit:translate-x-1 transition-all" />
                       </button>
 
                       <button
                         type="button"
                         onClick={() => onAction('reset', user)}
-                        className="w-12 h-full flex items-center justify-center border-r border-uecg-line dark:border-zinc-800 bg-white dark:bg-zinc-900 text-uecg-dark dark:text-zinc-200 hover:bg-uecg-blue hover:text-white dark:hover:bg-blue-600 transition-colors outline-none cursor-pointer"
+                        className="w-12 h-full flex items-center justify-center border-r border-uecg-line dark:border-zinc-800 bg-transparent text-uecg-dark dark:text-zinc-200 hover:!bg-uecg-blue hover:!text-white dark:hover:!bg-blue-600 dark:hover:!text-white transition-all duration-150 outline-none cursor-pointer group/reset"
                         title="Restaurar Clave"
                       >
-                        <Key className="w-4 h-4" />
+                        <Key className="w-4 h-4 group-hover/reset:!text-white transition-colors" />
                       </button>
 
                       <button
                         type="button"
                         onClick={() => onAction('delete', user)}
-                        className="w-12 h-full flex items-center justify-center bg-white dark:bg-zinc-900 text-uecg-dark dark:text-zinc-200 hover:bg-red-600 hover:text-white transition-colors outline-none cursor-pointer"
+                        className="w-12 h-full flex items-center justify-center bg-transparent text-uecg-dark dark:text-zinc-200 hover:!bg-red-600 hover:!text-white dark:hover:!bg-red-700 dark:hover:!text-white transition-all duration-150 outline-none cursor-pointer group/delete"
                         title="Inactivar Cuenta"
                       >
-                        <PowerOff className="w-4 h-4" />
+                        <PowerOff className="w-4 h-4 group-hover/delete:!text-white transition-colors" />
                       </button>
                     </>
                   ) : (
@@ -167,11 +167,11 @@ export default function UsersGrid({ users, isPending, isFetching, onAction }: Us
                     <button
                       type="button"
                       onClick={() => onAction('reactivate', user)}
-                      className="w-full px-4 flex items-center justify-center transition-colors outline-none h-full bg-white dark:bg-zinc-900 hover:bg-uecg-blue hover:text-white dark:hover:bg-blue-600 group/reactivate cursor-pointer"
+                      className="w-full px-4 flex items-center justify-center transition-all duration-150 outline-none h-full bg-transparent hover:!bg-uecg-blue hover:!text-white dark:hover:!bg-blue-600 dark:hover:!text-white group/reactivate cursor-pointer"
                     >
                       <div className="flex items-center gap-2">
-                        <UserCheck className="w-4 h-4 text-uecg-dark dark:text-zinc-200 group-hover/reactivate:text-white transition-colors" />
-                        <span className="text-[10px] font-black uppercase tracking-widest text-uecg-dark dark:text-zinc-200 group-hover/reactivate:text-white transition-colors">
+                        <UserCheck className="w-4 h-4 text-uecg-dark dark:text-zinc-200 group-hover/reactivate:!text-white transition-colors" />
+                        <span className="text-[10px] font-black uppercase tracking-widest text-uecg-dark dark:text-zinc-200 group-hover/reactivate:!text-white transition-colors">
                           Reactivar Usuario
                         </span>
                       </div>
