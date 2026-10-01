@@ -156,6 +156,57 @@ class TeacherAttendanceView extends ConsumerWidget {
                             fontWeight: FontWeight.w600,
                           ),
                         ),
+                        if (block.isWinterSchedule || block.isSubstitution) ...[
+                          const SizedBox(height: 8),
+                          Wrap(
+                            spacing: 6,
+                            runSpacing: 4,
+                            children: [
+                              if (block.isWinterSchedule)
+                                Container(
+                                  padding: const EdgeInsets.symmetric(
+                                      horizontal: 6, vertical: 2),
+                                  decoration: BoxDecoration(
+                                    color: const Color(0xFF0284C7)
+                                        .withOpacity(0.12),
+                                    borderRadius: BorderRadius.circular(2),
+                                    border: Border.all(
+                                        color: const Color(0xFF0284C7)
+                                            .withOpacity(0.35)),
+                                  ),
+                                  child: Text(
+                                    '❄️ Invierno (+${block.delayMinutes}m)',
+                                    style: const TextStyle(
+                                      fontSize: 10,
+                                      fontWeight: FontWeight.bold,
+                                      color: Color(0xFF0369A1),
+                                    ),
+                                  ),
+                                ),
+                              if (block.isSubstitution)
+                                Container(
+                                  padding: const EdgeInsets.symmetric(
+                                      horizontal: 6, vertical: 2),
+                                  decoration: BoxDecoration(
+                                    color: const Color(0xFFD97706)
+                                        .withOpacity(0.12),
+                                    borderRadius: BorderRadius.circular(2),
+                                    border: Border.all(
+                                        color: const Color(0xFFD97706)
+                                            .withOpacity(0.35)),
+                                  ),
+                                  child: Text(
+                                    '🔁 Relevo: ${block.titularTeacherName ?? "Titular"}',
+                                    style: const TextStyle(
+                                      fontSize: 10,
+                                      fontWeight: FontWeight.bold,
+                                      color: Color(0xFFB45309),
+                                    ),
+                                  ),
+                                ),
+                            ],
+                          ),
+                        ],
                         const SizedBox(height: 16),
                         ElevatedButton.icon(
                           icon: const Icon(Icons.qr_code_scanner),
@@ -194,6 +245,7 @@ class TeacherAttendanceView extends ConsumerWidget {
                               'courseTitle':
                                   '${block.subjectName} (${block.grade} ${block.section})',
                               'date': today,
+                              'teacherAssignmentId': block.teacherAssignmentId,
                             },
                           ),
                         ),

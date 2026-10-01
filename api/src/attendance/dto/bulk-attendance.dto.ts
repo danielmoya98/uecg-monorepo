@@ -24,6 +24,13 @@ export class AttendanceRecordDto {
   @IsEnum(AttendanceStatus)
   @IsNotEmpty()
   status: AttendanceStatus;
+
+  @ApiPropertyOptional({
+    description: 'UUID de la justificación médica o licencia aprobada',
+  })
+  @IsOptional()
+  @IsUUID('4', { message: 'El justificationId debe ser un UUID válido.' })
+  justificationId?: string;
 }
 
 export class BulkAttendanceDto {
@@ -31,6 +38,13 @@ export class BulkAttendanceDto {
   @IsUUID('4', { message: 'El classroomId debe ser un UUID válido.' })
   @IsNotEmpty()
   classroomId: string;
+
+  @ApiPropertyOptional({
+    description: 'UUID de la carga horaria/asignación del docente titular o suplente',
+  })
+  @IsOptional()
+  @IsUUID('4', { message: 'El teacherAssignmentId debe ser un UUID válido.' })
+  teacherAssignmentId?: string;
 
   @ApiPropertyOptional({
     description: 'UUID del periodo de clase individual',

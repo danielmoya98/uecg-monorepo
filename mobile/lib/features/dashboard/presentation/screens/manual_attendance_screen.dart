@@ -10,6 +10,7 @@ class ManualAttendanceScreen extends ConsumerStatefulWidget {
   final List<String>? classPeriodIds;
   final String? courseTitle;
   final String? date;
+  final String? teacherAssignmentId;
 
   const ManualAttendanceScreen({
     super.key,
@@ -18,6 +19,7 @@ class ManualAttendanceScreen extends ConsumerStatefulWidget {
     this.classPeriodIds,
     this.courseTitle,
     this.date,
+    this.teacherAssignmentId,
   });
 
   @override
@@ -34,11 +36,13 @@ class _ManualAttendanceScreenState
   void _initializeStatuses(List<ClassroomStudentAttendanceModel> students) {
     if (_hasInitializedStatuses) return;
     for (final student in students) {
-      // Si el backend reporta PENDING o nulo, por defecto se inicializa en PRESENT
-      _studentStatuses[student.enrollmentId] =
-          student.currentStatus == 'PENDING'
-              ? 'PRESENT'
-              : student.currentStatus;
+      if (student.hasActiveJustification) {
+        _studentStatuses[student.enrollmentId] = 'EXCUSED';
+      } else if (student.currentStatus == 'PENDING') {
+        _studentStatuses[student.enrollmentId] = 'PRESENT';
+      } else {
+        _studentStatuses[student.enrollmentId] = student.currentStatus;
+      }
     }
     _hasInitializedStatuses = true;
   }
@@ -46,7 +50,10 @@ class _ManualAttendanceScreenState
   void _markAllPresent(List<ClassroomStudentAttendanceModel> students) {
     setState(() {
       for (final s in students) {
-        _studentStatuses[s.enrollmentId] = 'PRESENT';
+        // Preservar a los estudiantes con permiso justificado
+        if (!s.hasActiveJustification) {
+          _studentStatuses[s.enrollmentId] = 'PRESENT';
+        }
       }
     });
   }
@@ -69,6 +76,7 @@ class _ManualAttendanceScreenState
         classroomId: classroomId,
         classPeriodIds: periodIds,
         date: targetDate,
+        teacherAssignmentId: widget.teacherAssignmentId,
         records: records,
       );
 
@@ -298,6 +306,37 @@ class _ManualAttendanceScreenState
                                       fontSize: 10,
                                     ),
                                   ),
+                                if (student.hasActiveJustification)
+                                  Container(
+                                    margin: const EdgeInsets.only(top: 4),
+                                    padding: const EdgeInsets.symmetric(
+                                        horizontal: 6, vertical: 2),
+                                    decoration: BoxDecoration(
+                                      color: const Color(0xFF3B82F6)
+                                          .withOpacity(0.12),
+                                      borderRadius: BorderRadius.circular(2),
+                                      border: Border.all(
+                                          color: const Color(0xFF3B82F6)
+                                              .withOpacity(0.4)),
+                                    ),
+                                    child: Row(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        const Icon(Icons.verified,
+                                            size: 11,
+                                            color: Color(0xFF2563EB)),
+                                        const SizedBox(width: 4),
+                                        Text(
+                                          'LICENCIA: ${student.justificationReason ?? "Oficial"}',
+                                          style: const TextStyle(
+                                            fontSize: 9,
+                                            fontWeight: FontWeight.bold,
+                                            color: Color(0xFF1D4ED8),
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
                               ],
                             ),
                           ),
@@ -308,32 +347,40 @@ class _ManualAttendanceScreenState
                                 'P',
                                 currentStatus == 'PRESENT',
                                 const Color(0xFF10B981),
-                                () => setState(() => _studentStatuses[
-                                    student.enrollmentId] = 'PRESENT'),
+                                student.hasActiveJustification
+                                    ? null
+                                    : () => setState(() => _studentStatuses[
+                                        student.enrollmentId] = 'PRESENT'),
                               ),
                               const SizedBox(width: 6),
                               _buildStatusBlock(
                                 'A',
                                 currentStatus == 'LATE',
                                 const Color(0xFFF59E0B),
-                                () => setState(() => _studentStatuses[
-                                    student.enrollmentId] = 'LATE'),
+                                student.hasActiveJustification
+                                    ? null
+                                    : () => setState(() => _studentStatuses[
+                                        student.enrollmentId] = 'LATE'),
                               ),
                               const SizedBox(width: 6),
                               _buildStatusBlock(
                                 'F',
                                 currentStatus == 'ABSENT',
                                 const Color(0xFFEF4444),
-                                () => setState(() => _studentStatuses[
-                                    student.enrollmentId] = 'ABSENT'),
+                                student.hasActiveJustification
+                                    ? null
+                                    : () => setState(() => _studentStatuses[
+                                        student.enrollmentId] = 'ABSENT'),
                               ),
                               const SizedBox(width: 6),
                               _buildStatusBlock(
                                 'L',
                                 currentStatus == 'EXCUSED',
                                 const Color(0xFF3B82F6),
-                                () => setState(() => _studentStatuses[
-                                    student.enrollmentId] = 'EXCUSED'),
+                                student.hasActiveJustification
+                                    ? null
+                                    : () => setState(() => _studentStatuses[
+                                        student.enrollmentId] = 'EXCUSED'),
                               ),
                             ],
                           ),
@@ -400,7 +447,7 @@ class _ManualAttendanceScreenState
   }
 
   Widget _buildStatusBlock(
-      String label, bool isActive, Color activeColor, VoidCallback onTap) {
+      String label, bool isActive, Color activeColor, VoidCallback? onTap) {
     return GestureDetector(
       onTap: onTap,
       child: Container(

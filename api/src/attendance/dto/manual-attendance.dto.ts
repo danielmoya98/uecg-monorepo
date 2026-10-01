@@ -50,4 +50,18 @@ export class ManualAttendanceDto {
   @IsEnum(AttendanceStatus)
   @IsNotEmpty()
   status: AttendanceStatus;
+
+  @ApiPropertyOptional({
+    description: 'UUID de la carga horaria/asignación docente',
+  })
+  @IsOptional()
+  @IsUUID('4')
+  teacherAssignmentId?: string;
+
+  @ApiPropertyOptional({
+    description: 'UUID de la justificación médica o licencia aprobada',
+  })
+  @IsOptional()
+  @IsUUID('4')
+  justificationId?: string;
 }

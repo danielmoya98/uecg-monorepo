@@ -23,6 +23,7 @@ export interface DailyBlock {
   endTime: string;
   subjectName: string;
   teacherName?: string;
+  teacherAssignmentId?: string;
   classPeriodIds: string[];
   classroomId: string;
   classroom: {
@@ -30,6 +31,26 @@ export interface DailyBlock {
     section: string;
     level: string;
   };
+  isWinterSchedule?: boolean;
+  winterScheduleDelayMinutes?: number;
+  originalStartTime?: string;
+  originalEndTime?: string;
+  isSubstitution?: boolean;
+}
+
+export interface BulkAttendanceRecord {
+  enrollmentId: string;
+  status: 'PRESENT' | 'LATE' | 'ABSENT' | 'EXCUSED';
+  justificationId?: string;
+}
+
+export interface BulkAttendancePayload {
+  classroomId: string;
+  teacherAssignmentId?: string;
+  classPeriodId?: string;
+  classPeriodIds?: string[];
+  date: string;
+  records: BulkAttendanceRecord[];
 }
 
 export interface AttendanceSettings {

@@ -55,4 +55,6 @@ export interface AttendanceSettingsPayload {
   lateToleranceMinutes: number;
   absentToleranceMinutes: number;
   notificationFrequency: string;
+  winterScheduleEnabled?: boolean;
+  winterScheduleDelayMinutes?: number;
 }

@@ -51,4 +51,11 @@ export class RegisterAttendanceDto {
   @IsEnum(AttendanceMethod)
   @IsOptional()
   method?: AttendanceMethod;
+
+  @ApiPropertyOptional({
+    description: 'UUID de la carga horaria/asignación docente',
+  })
+  @IsOptional()
+  @IsUUID('4')
+  teacherAssignmentId?: string;
 }

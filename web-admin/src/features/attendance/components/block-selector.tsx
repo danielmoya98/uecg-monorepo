@@ -85,16 +85,42 @@ export const BlockSelector = ({
                     transition={{ type: 'spring', stiffness: 300, damping: 20 }}
                   />
                 )}
-                <div className="flex items-center justify-between mb-2 select-none">
-                  <span
-                    className={`text-[9px] font-black uppercase tracking-widest px-2 py-0.5 border ${
-                      isSelected
-                        ? 'bg-white/20 border-white/30 text-white'
-                        : 'bg-gray-100 border-gray-200 text-uecg-gray'
-                    }`}
-                  >
-                    {block.startTime} - {block.endTime}
-                  </span>
+                <div className="flex items-center justify-between mb-2 select-none flex-wrap gap-1">
+                  <div className="flex items-center gap-1.5">
+                    <span
+                      className={`text-[9px] font-black uppercase tracking-widest px-2 py-0.5 border ${
+                        isSelected
+                          ? 'bg-white/20 border-white/30 text-white'
+                          : 'bg-gray-100 border-gray-200 text-uecg-gray'
+                      }`}
+                    >
+                      {block.startTime} - {block.endTime}
+                    </span>
+                    {block.isWinterSchedule && (
+                      <span
+                        className={`text-[8px] font-black uppercase tracking-wider px-1.5 py-0.5 border ${
+                          isSelected
+                            ? 'bg-blue-800 text-white border-blue-400'
+                            : 'bg-sky-50 text-sky-700 border-sky-200'
+                        }`}
+                        title={`Horario de invierno: +${block.winterScheduleDelayMinutes} min (Oficial: ${block.originalStartTime} - ${block.originalEndTime})`}
+                      >
+                        ❄️ +{block.winterScheduleDelayMinutes}m
+                      </span>
+                    )}
+                    {block.isSubstitution && (
+                      <span
+                        className={`text-[8px] font-black uppercase tracking-wider px-1.5 py-0.5 border ${
+                          isSelected
+                            ? 'bg-amber-600 text-white border-amber-400'
+                            : 'bg-amber-50 text-amber-800 border-amber-200'
+                        }`}
+                        title="Clase asignada como docente suplente activo"
+                      >
+                        🔁 Suplencia
+                      </span>
+                    )}
+                  </div>
                   <span
                     className={`text-[8px] font-bold uppercase tracking-widest ${
                       isSelected ? 'text-blue-200' : 'text-uecg-gray'

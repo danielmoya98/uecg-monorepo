@@ -123,6 +123,11 @@ export type AttendanceRecord = Prisma.AttendanceRecordModel
  */
 export type AttendanceJustification = Prisma.AttendanceJustificationModel
 /**
+ * Model TeacherSubstitution
+ * 
+ */
+export type TeacherSubstitution = Prisma.TeacherSubstitutionModel
+/**
  * Model Holiday
  * 
  */

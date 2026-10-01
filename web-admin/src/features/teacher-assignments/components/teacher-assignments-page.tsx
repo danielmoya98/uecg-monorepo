@@ -12,6 +12,7 @@ import AssignmentPanel from './assignment-panel'
 import DeleteAssignmentDrawer from './delete-assignment-drawer'
 import CloneAssignmentsDrawer from './clone-assignments-drawer'
 import ReassignTeacherModal from './reassign-teacher-modal'
+import { CreateSubstitutionDrawer } from './create-substitution-drawer'
 import type { TeacherAssignment } from '../types/teacher-assignments.types'
 
 export const TeacherAssignmentsPage = () => {
@@ -51,6 +52,10 @@ export const TeacherAssignmentsPage = () => {
   const [isReassignOpen, setIsReassignOpen] = useState(false)
   const [assignmentToReassign, setAssignmentToReassign] = useState<TeacherAssignment | null>(null)
 
+  // Drawer de Suplencias y Relevos
+  const [isSubstitutionOpen, setIsSubstitutionOpen] = useState(false)
+  const [assignmentForSubstitution, setAssignmentForSubstitution] = useState<TeacherAssignment | null>(null)
+
   const handleDeleteRequest = (assignment: TeacherAssignment) => {
     setAssignmentToDelete(assignment)
     setIsDeleteOpen(true)
@@ -80,6 +85,11 @@ export const TeacherAssignmentsPage = () => {
         },
       }
     )
+  }
+
+  const handleSubstitutionRequest = (assignment: TeacherAssignment) => {
+    setAssignmentForSubstitution(assignment)
+    setIsSubstitutionOpen(true)
   }
 
   // Guard de acceso restringido en UI en caso de bypass del router
@@ -151,6 +161,7 @@ export const TeacherAssignmentsPage = () => {
             isAssignPending={assignMutation.isPending}
             onDeleteRequest={handleDeleteRequest}
             onReassignRequest={handleReassignRequest}
+            onSubstitutionRequest={handleSubstitutionRequest}
             onOpenCloneDrawer={handleOpenClone}
           />
         </div>
@@ -199,6 +210,19 @@ export const TeacherAssignmentsPage = () => {
             })
           }}
           isSubmitting={cloneMutation.isPending}
+        />
+      )}
+
+      {/* Drawer de Gestión de Suplencias y Relevos */}
+      {canManageAssignments && (
+        <CreateSubstitutionDrawer
+          isOpen={isSubstitutionOpen}
+          onClose={() => {
+            setIsSubstitutionOpen(false)
+            setAssignmentForSubstitution(null)
+          }}
+          assignment={assignmentForSubstitution}
+          teachers={teachers}
         />
       )}
     </div>

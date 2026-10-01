@@ -53,6 +53,49 @@ export class AttendanceListener {
     await Promise.allSettled(promises);
   }
 
+  @OnEvent('attendance.period.unregistered', { async: true })
+  async handleUnregisteredPeriodAlert(payload: any) {
+    try {
+      this.logger.log(
+        `[NOTIFICACIÓN DOCENTE] Periodo sin registrar para ${payload.responsibleTeacherName} (${payload.responsibleTeacherEmail}) en ${payload.subjectName} - ${payload.classroomName}`,
+      );
+
+      // Enviar notificación Push a las sesiones móviles activas del docente
+      const teacherSessions = await this.prisma.userSession.findMany({
+        where: {
+          userId: payload.responsibleTeacherId,
+          fcmToken: { not: null },
+        },
+        select: { fcmToken: true },
+      });
+
+      const tokens = teacherSessions
+        .map((s) => s.fcmToken)
+        .filter((t): t is string => !!t);
+
+      if (tokens.length > 0) {
+        await this.firebaseService.sendMulticastNotification(
+          tokens,
+          '⏰ Asistencia Pendiente de Registro',
+          `No has registrado la asistencia para ${payload.subjectName} en ${payload.classroomName} (${payload.periodName}).`,
+          {
+            type: 'UNREGISTERED_ATTENDANCE_ALERT',
+            classroomId: payload.classroomId,
+            classPeriodId: payload.classPeriodId,
+            date: payload.date.toISOString
+              ? payload.date.toISOString().split('T')[0]
+              : String(payload.date),
+          },
+        );
+      }
+    } catch (error) {
+      this.logger.error(
+        `Error enviando alerta de periodo no registrado al docente ${payload.responsibleTeacherId}`,
+        error,
+      );
+    }
+  }
+
   // La lógica que extrajimos del servicio original:
   private async processSmartNotification(
     enrollmentId: string,

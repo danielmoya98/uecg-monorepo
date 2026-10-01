@@ -185,6 +185,15 @@ export const JustificationStatus = {
 export type JustificationStatus = (typeof JustificationStatus)[keyof typeof JustificationStatus]
 
 
+export const SubstitutionStatus = {
+  ACTIVE: 'ACTIVE',
+  COMPLETED: 'COMPLETED',
+  CANCELLED: 'CANCELLED'
+} as const
+
+export type SubstitutionStatus = (typeof SubstitutionStatus)[keyof typeof SubstitutionStatus]
+
+
 export const TrimesterName = {
   PRIMER_TRIMESTRE: 'PRIMER_TRIMESTRE',
   SEGUNDO_TRIMESTRE: 'SEGUNDO_TRIMESTRE',

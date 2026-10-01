@@ -405,6 +405,7 @@ export const ModelName = {
   DataUpdateRequest: 'DataUpdateRequest',
   AttendanceRecord: 'AttendanceRecord',
   AttendanceJustification: 'AttendanceJustification',
+  TeacherSubstitution: 'TeacherSubstitution',
   Holiday: 'Holiday',
   Trimester: 'Trimester',
   Grade: 'Grade',
@@ -426,7 +427,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "role" | "permission" | "rolePermission" | "user" | "userSession" | "institution" | "academicYear" | "subject" | "classroom" | "teacherAssignment" | "classPeriod" | "scheduleSlot" | "student" | "enrollment" | "guardian" | "studentGuardian" | "rudeRecord" | "physicalSpace" | "dataUpdateRequest" | "attendanceRecord" | "attendanceJustification" | "holiday" | "trimester" | "grade" | "gradeChangeRequest" | "gradeAudit" | "auditLog"
+    modelProps: "role" | "permission" | "rolePermission" | "user" | "userSession" | "institution" | "academicYear" | "subject" | "classroom" | "teacherAssignment" | "classPeriod" | "scheduleSlot" | "student" | "enrollment" | "guardian" | "studentGuardian" | "rudeRecord" | "physicalSpace" | "dataUpdateRequest" | "attendanceRecord" | "attendanceJustification" | "teacherSubstitution" | "holiday" | "trimester" | "grade" | "gradeChangeRequest" | "gradeAudit" | "auditLog"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -1984,6 +1985,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    TeacherSubstitution: {
+      payload: Prisma.$TeacherSubstitutionPayload<ExtArgs>
+      fields: Prisma.TeacherSubstitutionFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.TeacherSubstitutionFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TeacherSubstitutionPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.TeacherSubstitutionFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TeacherSubstitutionPayload>
+        }
+        findFirst: {
+          args: Prisma.TeacherSubstitutionFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TeacherSubstitutionPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.TeacherSubstitutionFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TeacherSubstitutionPayload>
+        }
+        findMany: {
+          args: Prisma.TeacherSubstitutionFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TeacherSubstitutionPayload>[]
+        }
+        create: {
+          args: Prisma.TeacherSubstitutionCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TeacherSubstitutionPayload>
+        }
+        createMany: {
+          args: Prisma.TeacherSubstitutionCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.TeacherSubstitutionCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TeacherSubstitutionPayload>[]
+        }
+        delete: {
+          args: Prisma.TeacherSubstitutionDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TeacherSubstitutionPayload>
+        }
+        update: {
+          args: Prisma.TeacherSubstitutionUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TeacherSubstitutionPayload>
+        }
+        deleteMany: {
+          args: Prisma.TeacherSubstitutionDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.TeacherSubstitutionUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.TeacherSubstitutionUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TeacherSubstitutionPayload>[]
+        }
+        upsert: {
+          args: Prisma.TeacherSubstitutionUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TeacherSubstitutionPayload>
+        }
+        aggregate: {
+          args: Prisma.TeacherSubstitutionAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateTeacherSubstitution>
+        }
+        groupBy: {
+          args: Prisma.TeacherSubstitutionGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.TeacherSubstitutionGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.TeacherSubstitutionCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.TeacherSubstitutionCountAggregateOutputType> | number
+        }
+      }
+    }
     Holiday: {
       payload: Prisma.$HolidayPayload<ExtArgs>
       fields: Prisma.HolidayFieldRefs
@@ -2571,7 +2646,9 @@ export const InstitutionScalarFieldEnum = {
   enableBiometricAttendance: 'enableBiometricAttendance',
   lateToleranceMinutes: 'lateToleranceMinutes',
   absentToleranceMinutes: 'absentToleranceMinutes',
-  notificationFrequency: 'notificationFrequency'
+  notificationFrequency: 'notificationFrequency',
+  winterScheduleEnabled: 'winterScheduleEnabled',
+  winterScheduleDelayMinutes: 'winterScheduleDelayMinutes'
 } as const
 
 export type InstitutionScalarFieldEnum = (typeof InstitutionScalarFieldEnum)[keyof typeof InstitutionScalarFieldEnum]
@@ -2842,6 +2919,8 @@ export const AttendanceRecordScalarFieldEnum = {
   method: 'method',
   timestamp: 'timestamp',
   markedById: 'markedById',
+  teacherAssignmentId: 'teacherAssignmentId',
+  justificationId: 'justificationId',
   justification: 'justification',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
@@ -2864,6 +2943,23 @@ export const AttendanceJustificationScalarFieldEnum = {
 } as const
 
 export type AttendanceJustificationScalarFieldEnum = (typeof AttendanceJustificationScalarFieldEnum)[keyof typeof AttendanceJustificationScalarFieldEnum]
+
+
+export const TeacherSubstitutionScalarFieldEnum = {
+  id: 'id',
+  teacherAssignmentId: 'teacherAssignmentId',
+  originalTeacherId: 'originalTeacherId',
+  substituteTeacherId: 'substituteTeacherId',
+  startDate: 'startDate',
+  endDate: 'endDate',
+  reason: 'reason',
+  status: 'status',
+  createdById: 'createdById',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type TeacherSubstitutionScalarFieldEnum = (typeof TeacherSubstitutionScalarFieldEnum)[keyof typeof TeacherSubstitutionScalarFieldEnum]
 
 
 export const HolidayScalarFieldEnum = {
@@ -3331,6 +3427,20 @@ export type ListEnumJustificationStatusFieldRefInput<$PrismaModel> = FieldRefInp
 
 
 /**
+ * Reference to a field of type 'SubstitutionStatus'
+ */
+export type EnumSubstitutionStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'SubstitutionStatus'>
+    
+
+
+/**
+ * Reference to a field of type 'SubstitutionStatus[]'
+ */
+export type ListEnumSubstitutionStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'SubstitutionStatus[]'>
+    
+
+
+/**
  * Reference to a field of type 'TrimesterName'
  */
 export type EnumTrimesterNameFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'TrimesterName'>
@@ -3502,6 +3612,7 @@ export type GlobalOmitConfig = {
   dataUpdateRequest?: Prisma.DataUpdateRequestOmit
   attendanceRecord?: Prisma.AttendanceRecordOmit
   attendanceJustification?: Prisma.AttendanceJustificationOmit
+  teacherSubstitution?: Prisma.TeacherSubstitutionOmit
   holiday?: Prisma.HolidayOmit
   trimester?: Prisma.TrimesterOmit
   grade?: Prisma.GradeOmit

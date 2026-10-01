@@ -72,6 +72,7 @@ export const ModelName = {
   DataUpdateRequest: 'DataUpdateRequest',
   AttendanceRecord: 'AttendanceRecord',
   AttendanceJustification: 'AttendanceJustification',
+  TeacherSubstitution: 'TeacherSubstitution',
   Holiday: 'Holiday',
   Trimester: 'Trimester',
   Grade: 'Grade',
@@ -200,7 +201,9 @@ export const InstitutionScalarFieldEnum = {
   enableBiometricAttendance: 'enableBiometricAttendance',
   lateToleranceMinutes: 'lateToleranceMinutes',
   absentToleranceMinutes: 'absentToleranceMinutes',
-  notificationFrequency: 'notificationFrequency'
+  notificationFrequency: 'notificationFrequency',
+  winterScheduleEnabled: 'winterScheduleEnabled',
+  winterScheduleDelayMinutes: 'winterScheduleDelayMinutes'
 } as const
 
 export type InstitutionScalarFieldEnum = (typeof InstitutionScalarFieldEnum)[keyof typeof InstitutionScalarFieldEnum]
@@ -471,6 +474,8 @@ export const AttendanceRecordScalarFieldEnum = {
   method: 'method',
   timestamp: 'timestamp',
   markedById: 'markedById',
+  teacherAssignmentId: 'teacherAssignmentId',
+  justificationId: 'justificationId',
   justification: 'justification',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
@@ -493,6 +498,23 @@ export const AttendanceJustificationScalarFieldEnum = {
 } as const
 
 export type AttendanceJustificationScalarFieldEnum = (typeof AttendanceJustificationScalarFieldEnum)[keyof typeof AttendanceJustificationScalarFieldEnum]
+
+
+export const TeacherSubstitutionScalarFieldEnum = {
+  id: 'id',
+  teacherAssignmentId: 'teacherAssignmentId',
+  originalTeacherId: 'originalTeacherId',
+  substituteTeacherId: 'substituteTeacherId',
+  startDate: 'startDate',
+  endDate: 'endDate',
+  reason: 'reason',
+  status: 'status',
+  createdById: 'createdById',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type TeacherSubstitutionScalarFieldEnum = (typeof TeacherSubstitutionScalarFieldEnum)[keyof typeof TeacherSubstitutionScalarFieldEnum]
 
 
 export const HolidayScalarFieldEnum = {

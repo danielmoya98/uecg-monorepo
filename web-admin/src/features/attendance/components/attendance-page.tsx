@@ -68,6 +68,8 @@ export default function AttendancePage() {
                 classroomId={selectedBlock.classroomId}
                 classPeriodId={selectedBlock.classPeriodIds[0]}
                 allClassPeriodIds={selectedBlock.classPeriodIds}
+                teacherAssignmentId={selectedBlock.teacherAssignmentId}
+                courseTitle={`${selectedBlock.subjectName} (${selectedBlock.classroom.grade} "${selectedBlock.classroom.section}")`}
               />
             )}
 

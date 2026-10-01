@@ -33,6 +33,8 @@ export type AttendanceRecordMinAggregateOutputType = {
   method: $Enums.AttendanceMethod | null
   timestamp: Date | null
   markedById: string | null
+  teacherAssignmentId: string | null
+  justificationId: string | null
   justification: string | null
   createdAt: Date | null
   updatedAt: Date | null
@@ -47,6 +49,8 @@ export type AttendanceRecordMaxAggregateOutputType = {
   method: $Enums.AttendanceMethod | null
   timestamp: Date | null
   markedById: string | null
+  teacherAssignmentId: string | null
+  justificationId: string | null
   justification: string | null
   createdAt: Date | null
   updatedAt: Date | null
@@ -61,6 +65,8 @@ export type AttendanceRecordCountAggregateOutputType = {
   method: number
   timestamp: number
   markedById: number
+  teacherAssignmentId: number
+  justificationId: number
   justification: number
   createdAt: number
   updatedAt: number
@@ -77,6 +83,8 @@ export type AttendanceRecordMinAggregateInputType = {
   method?: true
   timestamp?: true
   markedById?: true
+  teacherAssignmentId?: true
+  justificationId?: true
   justification?: true
   createdAt?: true
   updatedAt?: true
@@ -91,6 +99,8 @@ export type AttendanceRecordMaxAggregateInputType = {
   method?: true
   timestamp?: true
   markedById?: true
+  teacherAssignmentId?: true
+  justificationId?: true
   justification?: true
   createdAt?: true
   updatedAt?: true
@@ -105,6 +115,8 @@ export type AttendanceRecordCountAggregateInputType = {
   method?: true
   timestamp?: true
   markedById?: true
+  teacherAssignmentId?: true
+  justificationId?: true
   justification?: true
   createdAt?: true
   updatedAt?: true
@@ -192,6 +204,8 @@ export type AttendanceRecordGroupByOutputType = {
   method: $Enums.AttendanceMethod
   timestamp: Date
   markedById: string | null
+  teacherAssignmentId: string | null
+  justificationId: string | null
   justification: string | null
   createdAt: Date
   updatedAt: Date
@@ -227,12 +241,16 @@ export type AttendanceRecordWhereInput = {
   method?: Prisma.EnumAttendanceMethodFilter<"AttendanceRecord"> | $Enums.AttendanceMethod
   timestamp?: Prisma.DateTimeFilter<"AttendanceRecord"> | Date | string
   markedById?: Prisma.StringNullableFilter<"AttendanceRecord"> | string | null
+  teacherAssignmentId?: Prisma.StringNullableFilter<"AttendanceRecord"> | string | null
+  justificationId?: Prisma.StringNullableFilter<"AttendanceRecord"> | string | null
   justification?: Prisma.StringNullableFilter<"AttendanceRecord"> | string | null
   createdAt?: Prisma.DateTimeFilter<"AttendanceRecord"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"AttendanceRecord"> | Date | string
   enrollment?: Prisma.XOR<Prisma.EnrollmentScalarRelationFilter, Prisma.EnrollmentWhereInput>
   classPeriod?: Prisma.XOR<Prisma.ClassPeriodScalarRelationFilter, Prisma.ClassPeriodWhereInput>
   marker?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
+  teacherAssignment?: Prisma.XOR<Prisma.TeacherAssignmentNullableScalarRelationFilter, Prisma.TeacherAssignmentWhereInput> | null
+  justificationRef?: Prisma.XOR<Prisma.AttendanceJustificationNullableScalarRelationFilter, Prisma.AttendanceJustificationWhereInput> | null
 }
 
 export type AttendanceRecordOrderByWithRelationInput = {
@@ -244,12 +262,16 @@ export type AttendanceRecordOrderByWithRelationInput = {
   method?: Prisma.SortOrder
   timestamp?: Prisma.SortOrder
   markedById?: Prisma.SortOrderInput | Prisma.SortOrder
+  teacherAssignmentId?: Prisma.SortOrderInput | Prisma.SortOrder
+  justificationId?: Prisma.SortOrderInput | Prisma.SortOrder
   justification?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   enrollment?: Prisma.EnrollmentOrderByWithRelationInput
   classPeriod?: Prisma.ClassPeriodOrderByWithRelationInput
   marker?: Prisma.UserOrderByWithRelationInput
+  teacherAssignment?: Prisma.TeacherAssignmentOrderByWithRelationInput
+  justificationRef?: Prisma.AttendanceJustificationOrderByWithRelationInput
 }
 
 export type AttendanceRecordWhereUniqueInput = Prisma.AtLeast<{
@@ -265,12 +287,16 @@ export type AttendanceRecordWhereUniqueInput = Prisma.AtLeast<{
   method?: Prisma.EnumAttendanceMethodFilter<"AttendanceRecord"> | $Enums.AttendanceMethod
   timestamp?: Prisma.DateTimeFilter<"AttendanceRecord"> | Date | string
   markedById?: Prisma.StringNullableFilter<"AttendanceRecord"> | string | null
+  teacherAssignmentId?: Prisma.StringNullableFilter<"AttendanceRecord"> | string | null
+  justificationId?: Prisma.StringNullableFilter<"AttendanceRecord"> | string | null
   justification?: Prisma.StringNullableFilter<"AttendanceRecord"> | string | null
   createdAt?: Prisma.DateTimeFilter<"AttendanceRecord"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"AttendanceRecord"> | Date | string
   enrollment?: Prisma.XOR<Prisma.EnrollmentScalarRelationFilter, Prisma.EnrollmentWhereInput>
   classPeriod?: Prisma.XOR<Prisma.ClassPeriodScalarRelationFilter, Prisma.ClassPeriodWhereInput>
   marker?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
+  teacherAssignment?: Prisma.XOR<Prisma.TeacherAssignmentNullableScalarRelationFilter, Prisma.TeacherAssignmentWhereInput> | null
+  justificationRef?: Prisma.XOR<Prisma.AttendanceJustificationNullableScalarRelationFilter, Prisma.AttendanceJustificationWhereInput> | null
 }, "id" | "enrollmentId_classPeriodId_date">
 
 export type AttendanceRecordOrderByWithAggregationInput = {
@@ -282,6 +308,8 @@ export type AttendanceRecordOrderByWithAggregationInput = {
   method?: Prisma.SortOrder
   timestamp?: Prisma.SortOrder
   markedById?: Prisma.SortOrderInput | Prisma.SortOrder
+  teacherAssignmentId?: Prisma.SortOrderInput | Prisma.SortOrder
+  justificationId?: Prisma.SortOrderInput | Prisma.SortOrder
   justification?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -302,6 +330,8 @@ export type AttendanceRecordScalarWhereWithAggregatesInput = {
   method?: Prisma.EnumAttendanceMethodWithAggregatesFilter<"AttendanceRecord"> | $Enums.AttendanceMethod
   timestamp?: Prisma.DateTimeWithAggregatesFilter<"AttendanceRecord"> | Date | string
   markedById?: Prisma.StringNullableWithAggregatesFilter<"AttendanceRecord"> | string | null
+  teacherAssignmentId?: Prisma.StringNullableWithAggregatesFilter<"AttendanceRecord"> | string | null
+  justificationId?: Prisma.StringNullableWithAggregatesFilter<"AttendanceRecord"> | string | null
   justification?: Prisma.StringNullableWithAggregatesFilter<"AttendanceRecord"> | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"AttendanceRecord"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"AttendanceRecord"> | Date | string
@@ -319,6 +349,8 @@ export type AttendanceRecordCreateInput = {
   enrollment: Prisma.EnrollmentCreateNestedOneWithoutAttendanceRecordsInput
   classPeriod: Prisma.ClassPeriodCreateNestedOneWithoutAttendanceRecordsInput
   marker?: Prisma.UserCreateNestedOneWithoutAttendancesMarkedInput
+  teacherAssignment?: Prisma.TeacherAssignmentCreateNestedOneWithoutAttendanceRecordsInput
+  justificationRef?: Prisma.AttendanceJustificationCreateNestedOneWithoutAttendanceRecordsInput
 }
 
 export type AttendanceRecordUncheckedCreateInput = {
@@ -330,6 +362,8 @@ export type AttendanceRecordUncheckedCreateInput = {
   method?: $Enums.AttendanceMethod
   timestamp?: Date | string
   markedById?: string | null
+  teacherAssignmentId?: string | null
+  justificationId?: string | null
   justification?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -347,6 +381,8 @@ export type AttendanceRecordUpdateInput = {
   enrollment?: Prisma.EnrollmentUpdateOneRequiredWithoutAttendanceRecordsNestedInput
   classPeriod?: Prisma.ClassPeriodUpdateOneRequiredWithoutAttendanceRecordsNestedInput
   marker?: Prisma.UserUpdateOneWithoutAttendancesMarkedNestedInput
+  teacherAssignment?: Prisma.TeacherAssignmentUpdateOneWithoutAttendanceRecordsNestedInput
+  justificationRef?: Prisma.AttendanceJustificationUpdateOneWithoutAttendanceRecordsNestedInput
 }
 
 export type AttendanceRecordUncheckedUpdateInput = {
@@ -358,6 +394,8 @@ export type AttendanceRecordUncheckedUpdateInput = {
   method?: Prisma.EnumAttendanceMethodFieldUpdateOperationsInput | $Enums.AttendanceMethod
   timestamp?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   markedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  teacherAssignmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  justificationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   justification?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -372,6 +410,8 @@ export type AttendanceRecordCreateManyInput = {
   method?: $Enums.AttendanceMethod
   timestamp?: Date | string
   markedById?: string | null
+  teacherAssignmentId?: string | null
+  justificationId?: string | null
   justification?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -397,6 +437,8 @@ export type AttendanceRecordUncheckedUpdateManyInput = {
   method?: Prisma.EnumAttendanceMethodFieldUpdateOperationsInput | $Enums.AttendanceMethod
   timestamp?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   markedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  teacherAssignmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  justificationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   justification?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -427,6 +469,8 @@ export type AttendanceRecordCountOrderByAggregateInput = {
   method?: Prisma.SortOrder
   timestamp?: Prisma.SortOrder
   markedById?: Prisma.SortOrder
+  teacherAssignmentId?: Prisma.SortOrder
+  justificationId?: Prisma.SortOrder
   justification?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -441,6 +485,8 @@ export type AttendanceRecordMaxOrderByAggregateInput = {
   method?: Prisma.SortOrder
   timestamp?: Prisma.SortOrder
   markedById?: Prisma.SortOrder
+  teacherAssignmentId?: Prisma.SortOrder
+  justificationId?: Prisma.SortOrder
   justification?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -455,6 +501,8 @@ export type AttendanceRecordMinOrderByAggregateInput = {
   method?: Prisma.SortOrder
   timestamp?: Prisma.SortOrder
   markedById?: Prisma.SortOrder
+  teacherAssignmentId?: Prisma.SortOrder
+  justificationId?: Prisma.SortOrder
   justification?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -499,6 +547,48 @@ export type AttendanceRecordUncheckedUpdateManyWithoutMarkerNestedInput = {
   connect?: Prisma.AttendanceRecordWhereUniqueInput | Prisma.AttendanceRecordWhereUniqueInput[]
   update?: Prisma.AttendanceRecordUpdateWithWhereUniqueWithoutMarkerInput | Prisma.AttendanceRecordUpdateWithWhereUniqueWithoutMarkerInput[]
   updateMany?: Prisma.AttendanceRecordUpdateManyWithWhereWithoutMarkerInput | Prisma.AttendanceRecordUpdateManyWithWhereWithoutMarkerInput[]
+  deleteMany?: Prisma.AttendanceRecordScalarWhereInput | Prisma.AttendanceRecordScalarWhereInput[]
+}
+
+export type AttendanceRecordCreateNestedManyWithoutTeacherAssignmentInput = {
+  create?: Prisma.XOR<Prisma.AttendanceRecordCreateWithoutTeacherAssignmentInput, Prisma.AttendanceRecordUncheckedCreateWithoutTeacherAssignmentInput> | Prisma.AttendanceRecordCreateWithoutTeacherAssignmentInput[] | Prisma.AttendanceRecordUncheckedCreateWithoutTeacherAssignmentInput[]
+  connectOrCreate?: Prisma.AttendanceRecordCreateOrConnectWithoutTeacherAssignmentInput | Prisma.AttendanceRecordCreateOrConnectWithoutTeacherAssignmentInput[]
+  createMany?: Prisma.AttendanceRecordCreateManyTeacherAssignmentInputEnvelope
+  connect?: Prisma.AttendanceRecordWhereUniqueInput | Prisma.AttendanceRecordWhereUniqueInput[]
+}
+
+export type AttendanceRecordUncheckedCreateNestedManyWithoutTeacherAssignmentInput = {
+  create?: Prisma.XOR<Prisma.AttendanceRecordCreateWithoutTeacherAssignmentInput, Prisma.AttendanceRecordUncheckedCreateWithoutTeacherAssignmentInput> | Prisma.AttendanceRecordCreateWithoutTeacherAssignmentInput[] | Prisma.AttendanceRecordUncheckedCreateWithoutTeacherAssignmentInput[]
+  connectOrCreate?: Prisma.AttendanceRecordCreateOrConnectWithoutTeacherAssignmentInput | Prisma.AttendanceRecordCreateOrConnectWithoutTeacherAssignmentInput[]
+  createMany?: Prisma.AttendanceRecordCreateManyTeacherAssignmentInputEnvelope
+  connect?: Prisma.AttendanceRecordWhereUniqueInput | Prisma.AttendanceRecordWhereUniqueInput[]
+}
+
+export type AttendanceRecordUpdateManyWithoutTeacherAssignmentNestedInput = {
+  create?: Prisma.XOR<Prisma.AttendanceRecordCreateWithoutTeacherAssignmentInput, Prisma.AttendanceRecordUncheckedCreateWithoutTeacherAssignmentInput> | Prisma.AttendanceRecordCreateWithoutTeacherAssignmentInput[] | Prisma.AttendanceRecordUncheckedCreateWithoutTeacherAssignmentInput[]
+  connectOrCreate?: Prisma.AttendanceRecordCreateOrConnectWithoutTeacherAssignmentInput | Prisma.AttendanceRecordCreateOrConnectWithoutTeacherAssignmentInput[]
+  upsert?: Prisma.AttendanceRecordUpsertWithWhereUniqueWithoutTeacherAssignmentInput | Prisma.AttendanceRecordUpsertWithWhereUniqueWithoutTeacherAssignmentInput[]
+  createMany?: Prisma.AttendanceRecordCreateManyTeacherAssignmentInputEnvelope
+  set?: Prisma.AttendanceRecordWhereUniqueInput | Prisma.AttendanceRecordWhereUniqueInput[]
+  disconnect?: Prisma.AttendanceRecordWhereUniqueInput | Prisma.AttendanceRecordWhereUniqueInput[]
+  delete?: Prisma.AttendanceRecordWhereUniqueInput | Prisma.AttendanceRecordWhereUniqueInput[]
+  connect?: Prisma.AttendanceRecordWhereUniqueInput | Prisma.AttendanceRecordWhereUniqueInput[]
+  update?: Prisma.AttendanceRecordUpdateWithWhereUniqueWithoutTeacherAssignmentInput | Prisma.AttendanceRecordUpdateWithWhereUniqueWithoutTeacherAssignmentInput[]
+  updateMany?: Prisma.AttendanceRecordUpdateManyWithWhereWithoutTeacherAssignmentInput | Prisma.AttendanceRecordUpdateManyWithWhereWithoutTeacherAssignmentInput[]
+  deleteMany?: Prisma.AttendanceRecordScalarWhereInput | Prisma.AttendanceRecordScalarWhereInput[]
+}
+
+export type AttendanceRecordUncheckedUpdateManyWithoutTeacherAssignmentNestedInput = {
+  create?: Prisma.XOR<Prisma.AttendanceRecordCreateWithoutTeacherAssignmentInput, Prisma.AttendanceRecordUncheckedCreateWithoutTeacherAssignmentInput> | Prisma.AttendanceRecordCreateWithoutTeacherAssignmentInput[] | Prisma.AttendanceRecordUncheckedCreateWithoutTeacherAssignmentInput[]
+  connectOrCreate?: Prisma.AttendanceRecordCreateOrConnectWithoutTeacherAssignmentInput | Prisma.AttendanceRecordCreateOrConnectWithoutTeacherAssignmentInput[]
+  upsert?: Prisma.AttendanceRecordUpsertWithWhereUniqueWithoutTeacherAssignmentInput | Prisma.AttendanceRecordUpsertWithWhereUniqueWithoutTeacherAssignmentInput[]
+  createMany?: Prisma.AttendanceRecordCreateManyTeacherAssignmentInputEnvelope
+  set?: Prisma.AttendanceRecordWhereUniqueInput | Prisma.AttendanceRecordWhereUniqueInput[]
+  disconnect?: Prisma.AttendanceRecordWhereUniqueInput | Prisma.AttendanceRecordWhereUniqueInput[]
+  delete?: Prisma.AttendanceRecordWhereUniqueInput | Prisma.AttendanceRecordWhereUniqueInput[]
+  connect?: Prisma.AttendanceRecordWhereUniqueInput | Prisma.AttendanceRecordWhereUniqueInput[]
+  update?: Prisma.AttendanceRecordUpdateWithWhereUniqueWithoutTeacherAssignmentInput | Prisma.AttendanceRecordUpdateWithWhereUniqueWithoutTeacherAssignmentInput[]
+  updateMany?: Prisma.AttendanceRecordUpdateManyWithWhereWithoutTeacherAssignmentInput | Prisma.AttendanceRecordUpdateManyWithWhereWithoutTeacherAssignmentInput[]
   deleteMany?: Prisma.AttendanceRecordScalarWhereInput | Prisma.AttendanceRecordScalarWhereInput[]
 }
 
@@ -594,6 +684,48 @@ export type EnumAttendanceMethodFieldUpdateOperationsInput = {
   set?: $Enums.AttendanceMethod
 }
 
+export type AttendanceRecordCreateNestedManyWithoutJustificationRefInput = {
+  create?: Prisma.XOR<Prisma.AttendanceRecordCreateWithoutJustificationRefInput, Prisma.AttendanceRecordUncheckedCreateWithoutJustificationRefInput> | Prisma.AttendanceRecordCreateWithoutJustificationRefInput[] | Prisma.AttendanceRecordUncheckedCreateWithoutJustificationRefInput[]
+  connectOrCreate?: Prisma.AttendanceRecordCreateOrConnectWithoutJustificationRefInput | Prisma.AttendanceRecordCreateOrConnectWithoutJustificationRefInput[]
+  createMany?: Prisma.AttendanceRecordCreateManyJustificationRefInputEnvelope
+  connect?: Prisma.AttendanceRecordWhereUniqueInput | Prisma.AttendanceRecordWhereUniqueInput[]
+}
+
+export type AttendanceRecordUncheckedCreateNestedManyWithoutJustificationRefInput = {
+  create?: Prisma.XOR<Prisma.AttendanceRecordCreateWithoutJustificationRefInput, Prisma.AttendanceRecordUncheckedCreateWithoutJustificationRefInput> | Prisma.AttendanceRecordCreateWithoutJustificationRefInput[] | Prisma.AttendanceRecordUncheckedCreateWithoutJustificationRefInput[]
+  connectOrCreate?: Prisma.AttendanceRecordCreateOrConnectWithoutJustificationRefInput | Prisma.AttendanceRecordCreateOrConnectWithoutJustificationRefInput[]
+  createMany?: Prisma.AttendanceRecordCreateManyJustificationRefInputEnvelope
+  connect?: Prisma.AttendanceRecordWhereUniqueInput | Prisma.AttendanceRecordWhereUniqueInput[]
+}
+
+export type AttendanceRecordUpdateManyWithoutJustificationRefNestedInput = {
+  create?: Prisma.XOR<Prisma.AttendanceRecordCreateWithoutJustificationRefInput, Prisma.AttendanceRecordUncheckedCreateWithoutJustificationRefInput> | Prisma.AttendanceRecordCreateWithoutJustificationRefInput[] | Prisma.AttendanceRecordUncheckedCreateWithoutJustificationRefInput[]
+  connectOrCreate?: Prisma.AttendanceRecordCreateOrConnectWithoutJustificationRefInput | Prisma.AttendanceRecordCreateOrConnectWithoutJustificationRefInput[]
+  upsert?: Prisma.AttendanceRecordUpsertWithWhereUniqueWithoutJustificationRefInput | Prisma.AttendanceRecordUpsertWithWhereUniqueWithoutJustificationRefInput[]
+  createMany?: Prisma.AttendanceRecordCreateManyJustificationRefInputEnvelope
+  set?: Prisma.AttendanceRecordWhereUniqueInput | Prisma.AttendanceRecordWhereUniqueInput[]
+  disconnect?: Prisma.AttendanceRecordWhereUniqueInput | Prisma.AttendanceRecordWhereUniqueInput[]
+  delete?: Prisma.AttendanceRecordWhereUniqueInput | Prisma.AttendanceRecordWhereUniqueInput[]
+  connect?: Prisma.AttendanceRecordWhereUniqueInput | Prisma.AttendanceRecordWhereUniqueInput[]
+  update?: Prisma.AttendanceRecordUpdateWithWhereUniqueWithoutJustificationRefInput | Prisma.AttendanceRecordUpdateWithWhereUniqueWithoutJustificationRefInput[]
+  updateMany?: Prisma.AttendanceRecordUpdateManyWithWhereWithoutJustificationRefInput | Prisma.AttendanceRecordUpdateManyWithWhereWithoutJustificationRefInput[]
+  deleteMany?: Prisma.AttendanceRecordScalarWhereInput | Prisma.AttendanceRecordScalarWhereInput[]
+}
+
+export type AttendanceRecordUncheckedUpdateManyWithoutJustificationRefNestedInput = {
+  create?: Prisma.XOR<Prisma.AttendanceRecordCreateWithoutJustificationRefInput, Prisma.AttendanceRecordUncheckedCreateWithoutJustificationRefInput> | Prisma.AttendanceRecordCreateWithoutJustificationRefInput[] | Prisma.AttendanceRecordUncheckedCreateWithoutJustificationRefInput[]
+  connectOrCreate?: Prisma.AttendanceRecordCreateOrConnectWithoutJustificationRefInput | Prisma.AttendanceRecordCreateOrConnectWithoutJustificationRefInput[]
+  upsert?: Prisma.AttendanceRecordUpsertWithWhereUniqueWithoutJustificationRefInput | Prisma.AttendanceRecordUpsertWithWhereUniqueWithoutJustificationRefInput[]
+  createMany?: Prisma.AttendanceRecordCreateManyJustificationRefInputEnvelope
+  set?: Prisma.AttendanceRecordWhereUniqueInput | Prisma.AttendanceRecordWhereUniqueInput[]
+  disconnect?: Prisma.AttendanceRecordWhereUniqueInput | Prisma.AttendanceRecordWhereUniqueInput[]
+  delete?: Prisma.AttendanceRecordWhereUniqueInput | Prisma.AttendanceRecordWhereUniqueInput[]
+  connect?: Prisma.AttendanceRecordWhereUniqueInput | Prisma.AttendanceRecordWhereUniqueInput[]
+  update?: Prisma.AttendanceRecordUpdateWithWhereUniqueWithoutJustificationRefInput | Prisma.AttendanceRecordUpdateWithWhereUniqueWithoutJustificationRefInput[]
+  updateMany?: Prisma.AttendanceRecordUpdateManyWithWhereWithoutJustificationRefInput | Prisma.AttendanceRecordUpdateManyWithWhereWithoutJustificationRefInput[]
+  deleteMany?: Prisma.AttendanceRecordScalarWhereInput | Prisma.AttendanceRecordScalarWhereInput[]
+}
+
 export type AttendanceRecordCreateWithoutMarkerInput = {
   id?: string
   date: Date | string
@@ -605,6 +737,8 @@ export type AttendanceRecordCreateWithoutMarkerInput = {
   updatedAt?: Date | string
   enrollment: Prisma.EnrollmentCreateNestedOneWithoutAttendanceRecordsInput
   classPeriod: Prisma.ClassPeriodCreateNestedOneWithoutAttendanceRecordsInput
+  teacherAssignment?: Prisma.TeacherAssignmentCreateNestedOneWithoutAttendanceRecordsInput
+  justificationRef?: Prisma.AttendanceJustificationCreateNestedOneWithoutAttendanceRecordsInput
 }
 
 export type AttendanceRecordUncheckedCreateWithoutMarkerInput = {
@@ -615,6 +749,8 @@ export type AttendanceRecordUncheckedCreateWithoutMarkerInput = {
   status: $Enums.AttendanceStatus
   method?: $Enums.AttendanceMethod
   timestamp?: Date | string
+  teacherAssignmentId?: string | null
+  justificationId?: string | null
   justification?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -658,9 +794,67 @@ export type AttendanceRecordScalarWhereInput = {
   method?: Prisma.EnumAttendanceMethodFilter<"AttendanceRecord"> | $Enums.AttendanceMethod
   timestamp?: Prisma.DateTimeFilter<"AttendanceRecord"> | Date | string
   markedById?: Prisma.StringNullableFilter<"AttendanceRecord"> | string | null
+  teacherAssignmentId?: Prisma.StringNullableFilter<"AttendanceRecord"> | string | null
+  justificationId?: Prisma.StringNullableFilter<"AttendanceRecord"> | string | null
   justification?: Prisma.StringNullableFilter<"AttendanceRecord"> | string | null
   createdAt?: Prisma.DateTimeFilter<"AttendanceRecord"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"AttendanceRecord"> | Date | string
+}
+
+export type AttendanceRecordCreateWithoutTeacherAssignmentInput = {
+  id?: string
+  date: Date | string
+  status: $Enums.AttendanceStatus
+  method?: $Enums.AttendanceMethod
+  timestamp?: Date | string
+  justification?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  enrollment: Prisma.EnrollmentCreateNestedOneWithoutAttendanceRecordsInput
+  classPeriod: Prisma.ClassPeriodCreateNestedOneWithoutAttendanceRecordsInput
+  marker?: Prisma.UserCreateNestedOneWithoutAttendancesMarkedInput
+  justificationRef?: Prisma.AttendanceJustificationCreateNestedOneWithoutAttendanceRecordsInput
+}
+
+export type AttendanceRecordUncheckedCreateWithoutTeacherAssignmentInput = {
+  id?: string
+  enrollmentId: string
+  classPeriodId: string
+  date: Date | string
+  status: $Enums.AttendanceStatus
+  method?: $Enums.AttendanceMethod
+  timestamp?: Date | string
+  markedById?: string | null
+  justificationId?: string | null
+  justification?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type AttendanceRecordCreateOrConnectWithoutTeacherAssignmentInput = {
+  where: Prisma.AttendanceRecordWhereUniqueInput
+  create: Prisma.XOR<Prisma.AttendanceRecordCreateWithoutTeacherAssignmentInput, Prisma.AttendanceRecordUncheckedCreateWithoutTeacherAssignmentInput>
+}
+
+export type AttendanceRecordCreateManyTeacherAssignmentInputEnvelope = {
+  data: Prisma.AttendanceRecordCreateManyTeacherAssignmentInput | Prisma.AttendanceRecordCreateManyTeacherAssignmentInput[]
+  skipDuplicates?: boolean
+}
+
+export type AttendanceRecordUpsertWithWhereUniqueWithoutTeacherAssignmentInput = {
+  where: Prisma.AttendanceRecordWhereUniqueInput
+  update: Prisma.XOR<Prisma.AttendanceRecordUpdateWithoutTeacherAssignmentInput, Prisma.AttendanceRecordUncheckedUpdateWithoutTeacherAssignmentInput>
+  create: Prisma.XOR<Prisma.AttendanceRecordCreateWithoutTeacherAssignmentInput, Prisma.AttendanceRecordUncheckedCreateWithoutTeacherAssignmentInput>
+}
+
+export type AttendanceRecordUpdateWithWhereUniqueWithoutTeacherAssignmentInput = {
+  where: Prisma.AttendanceRecordWhereUniqueInput
+  data: Prisma.XOR<Prisma.AttendanceRecordUpdateWithoutTeacherAssignmentInput, Prisma.AttendanceRecordUncheckedUpdateWithoutTeacherAssignmentInput>
+}
+
+export type AttendanceRecordUpdateManyWithWhereWithoutTeacherAssignmentInput = {
+  where: Prisma.AttendanceRecordScalarWhereInput
+  data: Prisma.XOR<Prisma.AttendanceRecordUpdateManyMutationInput, Prisma.AttendanceRecordUncheckedUpdateManyWithoutTeacherAssignmentInput>
 }
 
 export type AttendanceRecordCreateWithoutClassPeriodInput = {
@@ -674,6 +868,8 @@ export type AttendanceRecordCreateWithoutClassPeriodInput = {
   updatedAt?: Date | string
   enrollment: Prisma.EnrollmentCreateNestedOneWithoutAttendanceRecordsInput
   marker?: Prisma.UserCreateNestedOneWithoutAttendancesMarkedInput
+  teacherAssignment?: Prisma.TeacherAssignmentCreateNestedOneWithoutAttendanceRecordsInput
+  justificationRef?: Prisma.AttendanceJustificationCreateNestedOneWithoutAttendanceRecordsInput
 }
 
 export type AttendanceRecordUncheckedCreateWithoutClassPeriodInput = {
@@ -684,6 +880,8 @@ export type AttendanceRecordUncheckedCreateWithoutClassPeriodInput = {
   method?: $Enums.AttendanceMethod
   timestamp?: Date | string
   markedById?: string | null
+  teacherAssignmentId?: string | null
+  justificationId?: string | null
   justification?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -726,6 +924,8 @@ export type AttendanceRecordCreateWithoutEnrollmentInput = {
   updatedAt?: Date | string
   classPeriod: Prisma.ClassPeriodCreateNestedOneWithoutAttendanceRecordsInput
   marker?: Prisma.UserCreateNestedOneWithoutAttendancesMarkedInput
+  teacherAssignment?: Prisma.TeacherAssignmentCreateNestedOneWithoutAttendanceRecordsInput
+  justificationRef?: Prisma.AttendanceJustificationCreateNestedOneWithoutAttendanceRecordsInput
 }
 
 export type AttendanceRecordUncheckedCreateWithoutEnrollmentInput = {
@@ -736,6 +936,8 @@ export type AttendanceRecordUncheckedCreateWithoutEnrollmentInput = {
   method?: $Enums.AttendanceMethod
   timestamp?: Date | string
   markedById?: string | null
+  teacherAssignmentId?: string | null
+  justificationId?: string | null
   justification?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -767,6 +969,62 @@ export type AttendanceRecordUpdateManyWithWhereWithoutEnrollmentInput = {
   data: Prisma.XOR<Prisma.AttendanceRecordUpdateManyMutationInput, Prisma.AttendanceRecordUncheckedUpdateManyWithoutEnrollmentInput>
 }
 
+export type AttendanceRecordCreateWithoutJustificationRefInput = {
+  id?: string
+  date: Date | string
+  status: $Enums.AttendanceStatus
+  method?: $Enums.AttendanceMethod
+  timestamp?: Date | string
+  justification?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  enrollment: Prisma.EnrollmentCreateNestedOneWithoutAttendanceRecordsInput
+  classPeriod: Prisma.ClassPeriodCreateNestedOneWithoutAttendanceRecordsInput
+  marker?: Prisma.UserCreateNestedOneWithoutAttendancesMarkedInput
+  teacherAssignment?: Prisma.TeacherAssignmentCreateNestedOneWithoutAttendanceRecordsInput
+}
+
+export type AttendanceRecordUncheckedCreateWithoutJustificationRefInput = {
+  id?: string
+  enrollmentId: string
+  classPeriodId: string
+  date: Date | string
+  status: $Enums.AttendanceStatus
+  method?: $Enums.AttendanceMethod
+  timestamp?: Date | string
+  markedById?: string | null
+  teacherAssignmentId?: string | null
+  justification?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type AttendanceRecordCreateOrConnectWithoutJustificationRefInput = {
+  where: Prisma.AttendanceRecordWhereUniqueInput
+  create: Prisma.XOR<Prisma.AttendanceRecordCreateWithoutJustificationRefInput, Prisma.AttendanceRecordUncheckedCreateWithoutJustificationRefInput>
+}
+
+export type AttendanceRecordCreateManyJustificationRefInputEnvelope = {
+  data: Prisma.AttendanceRecordCreateManyJustificationRefInput | Prisma.AttendanceRecordCreateManyJustificationRefInput[]
+  skipDuplicates?: boolean
+}
+
+export type AttendanceRecordUpsertWithWhereUniqueWithoutJustificationRefInput = {
+  where: Prisma.AttendanceRecordWhereUniqueInput
+  update: Prisma.XOR<Prisma.AttendanceRecordUpdateWithoutJustificationRefInput, Prisma.AttendanceRecordUncheckedUpdateWithoutJustificationRefInput>
+  create: Prisma.XOR<Prisma.AttendanceRecordCreateWithoutJustificationRefInput, Prisma.AttendanceRecordUncheckedCreateWithoutJustificationRefInput>
+}
+
+export type AttendanceRecordUpdateWithWhereUniqueWithoutJustificationRefInput = {
+  where: Prisma.AttendanceRecordWhereUniqueInput
+  data: Prisma.XOR<Prisma.AttendanceRecordUpdateWithoutJustificationRefInput, Prisma.AttendanceRecordUncheckedUpdateWithoutJustificationRefInput>
+}
+
+export type AttendanceRecordUpdateManyWithWhereWithoutJustificationRefInput = {
+  where: Prisma.AttendanceRecordScalarWhereInput
+  data: Prisma.XOR<Prisma.AttendanceRecordUpdateManyMutationInput, Prisma.AttendanceRecordUncheckedUpdateManyWithoutJustificationRefInput>
+}
+
 export type AttendanceRecordCreateManyMarkerInput = {
   id?: string
   enrollmentId: string
@@ -775,6 +1033,8 @@ export type AttendanceRecordCreateManyMarkerInput = {
   status: $Enums.AttendanceStatus
   method?: $Enums.AttendanceMethod
   timestamp?: Date | string
+  teacherAssignmentId?: string | null
+  justificationId?: string | null
   justification?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -791,6 +1051,8 @@ export type AttendanceRecordUpdateWithoutMarkerInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   enrollment?: Prisma.EnrollmentUpdateOneRequiredWithoutAttendanceRecordsNestedInput
   classPeriod?: Prisma.ClassPeriodUpdateOneRequiredWithoutAttendanceRecordsNestedInput
+  teacherAssignment?: Prisma.TeacherAssignmentUpdateOneWithoutAttendanceRecordsNestedInput
+  justificationRef?: Prisma.AttendanceJustificationUpdateOneWithoutAttendanceRecordsNestedInput
 }
 
 export type AttendanceRecordUncheckedUpdateWithoutMarkerInput = {
@@ -801,6 +1063,8 @@ export type AttendanceRecordUncheckedUpdateWithoutMarkerInput = {
   status?: Prisma.EnumAttendanceStatusFieldUpdateOperationsInput | $Enums.AttendanceStatus
   method?: Prisma.EnumAttendanceMethodFieldUpdateOperationsInput | $Enums.AttendanceMethod
   timestamp?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  teacherAssignmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  justificationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   justification?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -814,6 +1078,68 @@ export type AttendanceRecordUncheckedUpdateManyWithoutMarkerInput = {
   status?: Prisma.EnumAttendanceStatusFieldUpdateOperationsInput | $Enums.AttendanceStatus
   method?: Prisma.EnumAttendanceMethodFieldUpdateOperationsInput | $Enums.AttendanceMethod
   timestamp?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  teacherAssignmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  justificationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  justification?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type AttendanceRecordCreateManyTeacherAssignmentInput = {
+  id?: string
+  enrollmentId: string
+  classPeriodId: string
+  date: Date | string
+  status: $Enums.AttendanceStatus
+  method?: $Enums.AttendanceMethod
+  timestamp?: Date | string
+  markedById?: string | null
+  justificationId?: string | null
+  justification?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type AttendanceRecordUpdateWithoutTeacherAssignmentInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  date?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  status?: Prisma.EnumAttendanceStatusFieldUpdateOperationsInput | $Enums.AttendanceStatus
+  method?: Prisma.EnumAttendanceMethodFieldUpdateOperationsInput | $Enums.AttendanceMethod
+  timestamp?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  justification?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  enrollment?: Prisma.EnrollmentUpdateOneRequiredWithoutAttendanceRecordsNestedInput
+  classPeriod?: Prisma.ClassPeriodUpdateOneRequiredWithoutAttendanceRecordsNestedInput
+  marker?: Prisma.UserUpdateOneWithoutAttendancesMarkedNestedInput
+  justificationRef?: Prisma.AttendanceJustificationUpdateOneWithoutAttendanceRecordsNestedInput
+}
+
+export type AttendanceRecordUncheckedUpdateWithoutTeacherAssignmentInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  enrollmentId?: Prisma.StringFieldUpdateOperationsInput | string
+  classPeriodId?: Prisma.StringFieldUpdateOperationsInput | string
+  date?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  status?: Prisma.EnumAttendanceStatusFieldUpdateOperationsInput | $Enums.AttendanceStatus
+  method?: Prisma.EnumAttendanceMethodFieldUpdateOperationsInput | $Enums.AttendanceMethod
+  timestamp?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  markedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  justificationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  justification?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type AttendanceRecordUncheckedUpdateManyWithoutTeacherAssignmentInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  enrollmentId?: Prisma.StringFieldUpdateOperationsInput | string
+  classPeriodId?: Prisma.StringFieldUpdateOperationsInput | string
+  date?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  status?: Prisma.EnumAttendanceStatusFieldUpdateOperationsInput | $Enums.AttendanceStatus
+  method?: Prisma.EnumAttendanceMethodFieldUpdateOperationsInput | $Enums.AttendanceMethod
+  timestamp?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  markedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  justificationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   justification?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -827,6 +1153,8 @@ export type AttendanceRecordCreateManyClassPeriodInput = {
   method?: $Enums.AttendanceMethod
   timestamp?: Date | string
   markedById?: string | null
+  teacherAssignmentId?: string | null
+  justificationId?: string | null
   justification?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -843,6 +1171,8 @@ export type AttendanceRecordUpdateWithoutClassPeriodInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   enrollment?: Prisma.EnrollmentUpdateOneRequiredWithoutAttendanceRecordsNestedInput
   marker?: Prisma.UserUpdateOneWithoutAttendancesMarkedNestedInput
+  teacherAssignment?: Prisma.TeacherAssignmentUpdateOneWithoutAttendanceRecordsNestedInput
+  justificationRef?: Prisma.AttendanceJustificationUpdateOneWithoutAttendanceRecordsNestedInput
 }
 
 export type AttendanceRecordUncheckedUpdateWithoutClassPeriodInput = {
@@ -853,6 +1183,8 @@ export type AttendanceRecordUncheckedUpdateWithoutClassPeriodInput = {
   method?: Prisma.EnumAttendanceMethodFieldUpdateOperationsInput | $Enums.AttendanceMethod
   timestamp?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   markedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  teacherAssignmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  justificationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   justification?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -866,6 +1198,8 @@ export type AttendanceRecordUncheckedUpdateManyWithoutClassPeriodInput = {
   method?: Prisma.EnumAttendanceMethodFieldUpdateOperationsInput | $Enums.AttendanceMethod
   timestamp?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   markedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  teacherAssignmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  justificationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   justification?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -879,6 +1213,8 @@ export type AttendanceRecordCreateManyEnrollmentInput = {
   method?: $Enums.AttendanceMethod
   timestamp?: Date | string
   markedById?: string | null
+  teacherAssignmentId?: string | null
+  justificationId?: string | null
   justification?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -895,6 +1231,8 @@ export type AttendanceRecordUpdateWithoutEnrollmentInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   classPeriod?: Prisma.ClassPeriodUpdateOneRequiredWithoutAttendanceRecordsNestedInput
   marker?: Prisma.UserUpdateOneWithoutAttendancesMarkedNestedInput
+  teacherAssignment?: Prisma.TeacherAssignmentUpdateOneWithoutAttendanceRecordsNestedInput
+  justificationRef?: Prisma.AttendanceJustificationUpdateOneWithoutAttendanceRecordsNestedInput
 }
 
 export type AttendanceRecordUncheckedUpdateWithoutEnrollmentInput = {
@@ -905,6 +1243,8 @@ export type AttendanceRecordUncheckedUpdateWithoutEnrollmentInput = {
   method?: Prisma.EnumAttendanceMethodFieldUpdateOperationsInput | $Enums.AttendanceMethod
   timestamp?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   markedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  teacherAssignmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  justificationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   justification?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -918,6 +1258,68 @@ export type AttendanceRecordUncheckedUpdateManyWithoutEnrollmentInput = {
   method?: Prisma.EnumAttendanceMethodFieldUpdateOperationsInput | $Enums.AttendanceMethod
   timestamp?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   markedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  teacherAssignmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  justificationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  justification?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type AttendanceRecordCreateManyJustificationRefInput = {
+  id?: string
+  enrollmentId: string
+  classPeriodId: string
+  date: Date | string
+  status: $Enums.AttendanceStatus
+  method?: $Enums.AttendanceMethod
+  timestamp?: Date | string
+  markedById?: string | null
+  teacherAssignmentId?: string | null
+  justification?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type AttendanceRecordUpdateWithoutJustificationRefInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  date?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  status?: Prisma.EnumAttendanceStatusFieldUpdateOperationsInput | $Enums.AttendanceStatus
+  method?: Prisma.EnumAttendanceMethodFieldUpdateOperationsInput | $Enums.AttendanceMethod
+  timestamp?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  justification?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  enrollment?: Prisma.EnrollmentUpdateOneRequiredWithoutAttendanceRecordsNestedInput
+  classPeriod?: Prisma.ClassPeriodUpdateOneRequiredWithoutAttendanceRecordsNestedInput
+  marker?: Prisma.UserUpdateOneWithoutAttendancesMarkedNestedInput
+  teacherAssignment?: Prisma.TeacherAssignmentUpdateOneWithoutAttendanceRecordsNestedInput
+}
+
+export type AttendanceRecordUncheckedUpdateWithoutJustificationRefInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  enrollmentId?: Prisma.StringFieldUpdateOperationsInput | string
+  classPeriodId?: Prisma.StringFieldUpdateOperationsInput | string
+  date?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  status?: Prisma.EnumAttendanceStatusFieldUpdateOperationsInput | $Enums.AttendanceStatus
+  method?: Prisma.EnumAttendanceMethodFieldUpdateOperationsInput | $Enums.AttendanceMethod
+  timestamp?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  markedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  teacherAssignmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  justification?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type AttendanceRecordUncheckedUpdateManyWithoutJustificationRefInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  enrollmentId?: Prisma.StringFieldUpdateOperationsInput | string
+  classPeriodId?: Prisma.StringFieldUpdateOperationsInput | string
+  date?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  status?: Prisma.EnumAttendanceStatusFieldUpdateOperationsInput | $Enums.AttendanceStatus
+  method?: Prisma.EnumAttendanceMethodFieldUpdateOperationsInput | $Enums.AttendanceMethod
+  timestamp?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  markedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  teacherAssignmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   justification?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -934,12 +1336,16 @@ export type AttendanceRecordSelect<ExtArgs extends runtime.Types.Extensions.Inte
   method?: boolean
   timestamp?: boolean
   markedById?: boolean
+  teacherAssignmentId?: boolean
+  justificationId?: boolean
   justification?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   enrollment?: boolean | Prisma.EnrollmentDefaultArgs<ExtArgs>
   classPeriod?: boolean | Prisma.ClassPeriodDefaultArgs<ExtArgs>
   marker?: boolean | Prisma.AttendanceRecord$markerArgs<ExtArgs>
+  teacherAssignment?: boolean | Prisma.AttendanceRecord$teacherAssignmentArgs<ExtArgs>
+  justificationRef?: boolean | Prisma.AttendanceRecord$justificationRefArgs<ExtArgs>
 }, ExtArgs["result"]["attendanceRecord"]>
 
 export type AttendanceRecordSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -951,12 +1357,16 @@ export type AttendanceRecordSelectCreateManyAndReturn<ExtArgs extends runtime.Ty
   method?: boolean
   timestamp?: boolean
   markedById?: boolean
+  teacherAssignmentId?: boolean
+  justificationId?: boolean
   justification?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   enrollment?: boolean | Prisma.EnrollmentDefaultArgs<ExtArgs>
   classPeriod?: boolean | Prisma.ClassPeriodDefaultArgs<ExtArgs>
   marker?: boolean | Prisma.AttendanceRecord$markerArgs<ExtArgs>
+  teacherAssignment?: boolean | Prisma.AttendanceRecord$teacherAssignmentArgs<ExtArgs>
+  justificationRef?: boolean | Prisma.AttendanceRecord$justificationRefArgs<ExtArgs>
 }, ExtArgs["result"]["attendanceRecord"]>
 
 export type AttendanceRecordSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -968,12 +1378,16 @@ export type AttendanceRecordSelectUpdateManyAndReturn<ExtArgs extends runtime.Ty
   method?: boolean
   timestamp?: boolean
   markedById?: boolean
+  teacherAssignmentId?: boolean
+  justificationId?: boolean
   justification?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   enrollment?: boolean | Prisma.EnrollmentDefaultArgs<ExtArgs>
   classPeriod?: boolean | Prisma.ClassPeriodDefaultArgs<ExtArgs>
   marker?: boolean | Prisma.AttendanceRecord$markerArgs<ExtArgs>
+  teacherAssignment?: boolean | Prisma.AttendanceRecord$teacherAssignmentArgs<ExtArgs>
+  justificationRef?: boolean | Prisma.AttendanceRecord$justificationRefArgs<ExtArgs>
 }, ExtArgs["result"]["attendanceRecord"]>
 
 export type AttendanceRecordSelectScalar = {
@@ -985,26 +1399,34 @@ export type AttendanceRecordSelectScalar = {
   method?: boolean
   timestamp?: boolean
   markedById?: boolean
+  teacherAssignmentId?: boolean
+  justificationId?: boolean
   justification?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type AttendanceRecordOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "enrollmentId" | "classPeriodId" | "date" | "status" | "method" | "timestamp" | "markedById" | "justification" | "createdAt" | "updatedAt", ExtArgs["result"]["attendanceRecord"]>
+export type AttendanceRecordOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "enrollmentId" | "classPeriodId" | "date" | "status" | "method" | "timestamp" | "markedById" | "teacherAssignmentId" | "justificationId" | "justification" | "createdAt" | "updatedAt", ExtArgs["result"]["attendanceRecord"]>
 export type AttendanceRecordInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   enrollment?: boolean | Prisma.EnrollmentDefaultArgs<ExtArgs>
   classPeriod?: boolean | Prisma.ClassPeriodDefaultArgs<ExtArgs>
   marker?: boolean | Prisma.AttendanceRecord$markerArgs<ExtArgs>
+  teacherAssignment?: boolean | Prisma.AttendanceRecord$teacherAssignmentArgs<ExtArgs>
+  justificationRef?: boolean | Prisma.AttendanceRecord$justificationRefArgs<ExtArgs>
 }
 export type AttendanceRecordIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   enrollment?: boolean | Prisma.EnrollmentDefaultArgs<ExtArgs>
   classPeriod?: boolean | Prisma.ClassPeriodDefaultArgs<ExtArgs>
   marker?: boolean | Prisma.AttendanceRecord$markerArgs<ExtArgs>
+  teacherAssignment?: boolean | Prisma.AttendanceRecord$teacherAssignmentArgs<ExtArgs>
+  justificationRef?: boolean | Prisma.AttendanceRecord$justificationRefArgs<ExtArgs>
 }
 export type AttendanceRecordIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   enrollment?: boolean | Prisma.EnrollmentDefaultArgs<ExtArgs>
   classPeriod?: boolean | Prisma.ClassPeriodDefaultArgs<ExtArgs>
   marker?: boolean | Prisma.AttendanceRecord$markerArgs<ExtArgs>
+  teacherAssignment?: boolean | Prisma.AttendanceRecord$teacherAssignmentArgs<ExtArgs>
+  justificationRef?: boolean | Prisma.AttendanceRecord$justificationRefArgs<ExtArgs>
 }
 
 export type $AttendanceRecordPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1013,6 +1435,8 @@ export type $AttendanceRecordPayload<ExtArgs extends runtime.Types.Extensions.In
     enrollment: Prisma.$EnrollmentPayload<ExtArgs>
     classPeriod: Prisma.$ClassPeriodPayload<ExtArgs>
     marker: Prisma.$UserPayload<ExtArgs> | null
+    teacherAssignment: Prisma.$TeacherAssignmentPayload<ExtArgs> | null
+    justificationRef: Prisma.$AttendanceJustificationPayload<ExtArgs> | null
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1023,6 +1447,8 @@ export type $AttendanceRecordPayload<ExtArgs extends runtime.Types.Extensions.In
     method: $Enums.AttendanceMethod
     timestamp: Date
     markedById: string | null
+    teacherAssignmentId: string | null
+    justificationId: string | null
     justification: string | null
     createdAt: Date
     updatedAt: Date
@@ -1423,6 +1849,8 @@ export interface Prisma__AttendanceRecordClient<T, Null = never, ExtArgs extends
   enrollment<T extends Prisma.EnrollmentDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.EnrollmentDefaultArgs<ExtArgs>>): Prisma.Prisma__EnrollmentClient<runtime.Types.Result.GetResult<Prisma.$EnrollmentPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   classPeriod<T extends Prisma.ClassPeriodDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ClassPeriodDefaultArgs<ExtArgs>>): Prisma.Prisma__ClassPeriodClient<runtime.Types.Result.GetResult<Prisma.$ClassPeriodPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   marker<T extends Prisma.AttendanceRecord$markerArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.AttendanceRecord$markerArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  teacherAssignment<T extends Prisma.AttendanceRecord$teacherAssignmentArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.AttendanceRecord$teacherAssignmentArgs<ExtArgs>>): Prisma.Prisma__TeacherAssignmentClient<runtime.Types.Result.GetResult<Prisma.$TeacherAssignmentPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  justificationRef<T extends Prisma.AttendanceRecord$justificationRefArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.AttendanceRecord$justificationRefArgs<ExtArgs>>): Prisma.Prisma__AttendanceJustificationClient<runtime.Types.Result.GetResult<Prisma.$AttendanceJustificationPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1460,6 +1888,8 @@ export interface AttendanceRecordFieldRefs {
   readonly method: Prisma.FieldRef<"AttendanceRecord", 'AttendanceMethod'>
   readonly timestamp: Prisma.FieldRef<"AttendanceRecord", 'DateTime'>
   readonly markedById: Prisma.FieldRef<"AttendanceRecord", 'String'>
+  readonly teacherAssignmentId: Prisma.FieldRef<"AttendanceRecord", 'String'>
+  readonly justificationId: Prisma.FieldRef<"AttendanceRecord", 'String'>
   readonly justification: Prisma.FieldRef<"AttendanceRecord", 'String'>
   readonly createdAt: Prisma.FieldRef<"AttendanceRecord", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"AttendanceRecord", 'DateTime'>
@@ -1880,6 +2310,44 @@ export type AttendanceRecord$markerArgs<ExtArgs extends runtime.Types.Extensions
    */
   include?: Prisma.UserInclude<ExtArgs> | null
   where?: Prisma.UserWhereInput
+}
+
+/**
+ * AttendanceRecord.teacherAssignment
+ */
+export type AttendanceRecord$teacherAssignmentArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the TeacherAssignment
+   */
+  select?: Prisma.TeacherAssignmentSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the TeacherAssignment
+   */
+  omit?: Prisma.TeacherAssignmentOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.TeacherAssignmentInclude<ExtArgs> | null
+  where?: Prisma.TeacherAssignmentWhereInput
+}
+
+/**
+ * AttendanceRecord.justificationRef
+ */
+export type AttendanceRecord$justificationRefArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the AttendanceJustification
+   */
+  select?: Prisma.AttendanceJustificationSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the AttendanceJustification
+   */
+  omit?: Prisma.AttendanceJustificationOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.AttendanceJustificationInclude<ExtArgs> | null
+  where?: Prisma.AttendanceJustificationWhereInput
 }
 
 /**

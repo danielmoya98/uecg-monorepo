@@ -623,6 +623,23 @@ export type EnumJustificationStatusWithAggregatesFilter<$PrismaModel = never> = 
   _max?: Prisma.NestedEnumJustificationStatusFilter<$PrismaModel>
 }
 
+export type EnumSubstitutionStatusFilter<$PrismaModel = never> = {
+  equals?: $Enums.SubstitutionStatus | Prisma.EnumSubstitutionStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.SubstitutionStatus[] | Prisma.ListEnumSubstitutionStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.SubstitutionStatus[] | Prisma.ListEnumSubstitutionStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumSubstitutionStatusFilter<$PrismaModel> | $Enums.SubstitutionStatus
+}
+
+export type EnumSubstitutionStatusWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.SubstitutionStatus | Prisma.EnumSubstitutionStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.SubstitutionStatus[] | Prisma.ListEnumSubstitutionStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.SubstitutionStatus[] | Prisma.ListEnumSubstitutionStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumSubstitutionStatusWithAggregatesFilter<$PrismaModel> | $Enums.SubstitutionStatus
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumSubstitutionStatusFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumSubstitutionStatusFilter<$PrismaModel>
+}
+
 export type EnumTrimesterNameFilter<$PrismaModel = never> = {
   equals?: $Enums.TrimesterName | Prisma.EnumTrimesterNameFieldRefInput<$PrismaModel>
   in?: $Enums.TrimesterName[] | Prisma.ListEnumTrimesterNameFieldRefInput<$PrismaModel>
@@ -1223,6 +1240,23 @@ export type NestedEnumJustificationStatusWithAggregatesFilter<$PrismaModel = nev
   _count?: Prisma.NestedIntFilter<$PrismaModel>
   _min?: Prisma.NestedEnumJustificationStatusFilter<$PrismaModel>
   _max?: Prisma.NestedEnumJustificationStatusFilter<$PrismaModel>
+}
+
+export type NestedEnumSubstitutionStatusFilter<$PrismaModel = never> = {
+  equals?: $Enums.SubstitutionStatus | Prisma.EnumSubstitutionStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.SubstitutionStatus[] | Prisma.ListEnumSubstitutionStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.SubstitutionStatus[] | Prisma.ListEnumSubstitutionStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumSubstitutionStatusFilter<$PrismaModel> | $Enums.SubstitutionStatus
+}
+
+export type NestedEnumSubstitutionStatusWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.SubstitutionStatus | Prisma.EnumSubstitutionStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.SubstitutionStatus[] | Prisma.ListEnumSubstitutionStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.SubstitutionStatus[] | Prisma.ListEnumSubstitutionStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumSubstitutionStatusWithAggregatesFilter<$PrismaModel> | $Enums.SubstitutionStatus
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumSubstitutionStatusFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumSubstitutionStatusFilter<$PrismaModel>
 }
 
 export type NestedEnumTrimesterNameFilter<$PrismaModel = never> = {

@@ -1,4 +1,4 @@
-import { Trash2, UserCheck, BookOpen } from 'lucide-react'
+import { Trash2, UserCheck, BookOpen, CalendarClock } from 'lucide-react'
 import { SwissTableContainer, SwissEmptyState } from '@/shared/ui'
 import type { TeacherAssignment } from '../types/teacher-assignments.types'
 
@@ -8,6 +8,7 @@ interface AssignmentsTableProps {
   isPending?: boolean
   onDeleteRequest: (assignment: TeacherAssignment) => void
   onReassignRequest?: (assignment: TeacherAssignment) => void
+  onSubstitutionRequest?: (assignment: TeacherAssignment) => void
   canManage: boolean
 }
 
@@ -17,6 +18,7 @@ export const AssignmentsTable = ({
   isPending = false,
   onDeleteRequest,
   onReassignRequest,
+  onSubstitutionRequest,
   canManage,
 }: AssignmentsTableProps) => {
   const colSpanCount = canManage ? 3 : 2
@@ -87,6 +89,16 @@ export const AssignmentsTable = ({
                 {canManage && (
                   <td className="px-4 py-3 text-center">
                     <div className="flex items-center justify-center gap-2">
+                      {onSubstitutionRequest && (
+                        <button
+                          type="button"
+                          onClick={() => onSubstitutionRequest(a)}
+                          className="text-uecg-gray hover:text-amber-600 transition-colors focus:outline-none outline-none cursor-pointer p-1"
+                          title="Gestionar Suplencias y Relevos"
+                        >
+                          <CalendarClock className="w-4 h-4" />
+                        </button>
+                      )}
                       {onReassignRequest && (
                         <button
                           type="button"

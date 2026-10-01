@@ -166,6 +166,9 @@ model User {
   // 🔥 CORRECCIÓN: Relación exacta para saber qué profesor tomó la lista
   attendancesMarked AttendanceRecord[] @relation("AttendanceMarker")
   approvedJustifications AttendanceJustification[] @relation("JustificationApprover")
+  originalSubstitutions  TeacherSubstitution[]     @relation("OriginalTeacherSubstitutions")
+  assignedSubstitutions  TeacherSubstitution[]     @relation("SubstituteTeacherSubstitutions")
+  createdSubstitutions   TeacherSubstitution[]     @relation("CreatedSubstitutions")
   grades            Grade[]
   gradeAudits       GradeAudit[]
   auditLogs         AuditLog[]
@@ -255,6 +258,10 @@ model Institution {
   lateToleranceMinutes      Int                   @default(5) @map("late_tolerance_minutes")
   absentToleranceMinutes    Int                   @default(15) @map("absent_tolerance_minutes")
   notificationFrequency     NotificationFrequency @default(ALERTS_ONLY) @map("notification_frequency")
+
+  // 🔥 Horario de Invierno Dinámico (Desplazamiento en minutos sin alterar BD de periodos)
+  winterScheduleEnabled      Boolean               @default(false) @map("winter_schedule_enabled")
+  winterScheduleDelayMinutes Int                   @default(30)    @map("winter_schedule_delay_minutes")
 
   @@map("institutions")
 }
@@ -362,8 +369,10 @@ model TeacherAssignment {
 
   createdAt     DateTime       @default(now()) @map("created_at")
   updatedAt     DateTime       @updatedAt @map("updated_at")
-  scheduleSlots ScheduleSlot[]
-  grades        Grade[]
+  scheduleSlots     ScheduleSlot[]
+  grades            Grade[]
+  substitutions     TeacherSubstitution[]
+  attendanceRecords AttendanceRecord[]
 
   @@unique([classroomId, subjectId])
   @@index([teacherId])
@@ -762,6 +771,14 @@ model AttendanceRecord {
   markedById String?  @map("marked_by_id")
   marker     User?    @relation("AttendanceMarker", fields: [markedById], references: [id])
 
+  // 🔥 Vínculo con Asignación Docente (Carga Horaria / Materia)
+  teacherAssignmentId String?            @map("teacher_assignment_id")
+  teacherAssignment   TeacherAssignment? @relation(fields: [teacherAssignmentId], references: [id], onDelete: SetNull)
+
+  // 🔥 Vínculo con Justificación / Licencia Médica Formal
+  justificationId  String?                  @map("justification_id")
+  justificationRef AttendanceJustification? @relation(fields: [justificationId], references: [id], onDelete: SetNull)
+
   justification String?
 
   createdAt DateTime @default(now()) @map("created_at")
@@ -771,6 +788,8 @@ model AttendanceRecord {
   @@index([date, classPeriodId])
   @@index([enrollmentId, date])
   @@index([date, status])
+  @@index([teacherAssignmentId, date])
+  @@index([justificationId])
   @@map("attendance_records")
 }
 
@@ -795,6 +814,8 @@ model AttendanceJustification {
   approvedById String?             @map("approved_by_id")
   approvedBy   User?               @relation("JustificationApprover", fields: [approvedById], references: [id])
 
+  attendanceRecords AttendanceRecord[]
+
   createdAt    DateTime            @default(now()) @map("created_at")
   updatedAt    DateTime            @updatedAt @map("updated_at")
 
@@ -803,7 +824,41 @@ model AttendanceJustification {
   @@map("attendance_justifications")
 }
 
-// 3. FERIADOS Y DÍAS NO LECTIVOS
+// 3. SUPLENCIAS Y RELEVOS TEMPORALES DE DOCENTES
+enum SubstitutionStatus {
+  ACTIVE
+  COMPLETED
+  CANCELLED
+}
+
+model TeacherSubstitution {
+  id                  String             @id @default(uuid())
+  teacherAssignmentId String             @map("teacher_assignment_id")
+  teacherAssignment   TeacherAssignment  @relation(fields: [teacherAssignmentId], references: [id], onDelete: Cascade)
+
+  originalTeacherId   String             @map("original_teacher_id")
+  originalTeacher     User               @relation("OriginalTeacherSubstitutions", fields: [originalTeacherId], references: [id])
+
+  substituteTeacherId String             @map("substitute_teacher_id")
+  substituteTeacher   User               @relation("SubstituteTeacherSubstitutions", fields: [substituteTeacherId], references: [id])
+
+  startDate           DateTime           @map("start_date") @db.Date
+  endDate             DateTime           @map("end_date") @db.Date
+  reason              String?
+  status              SubstitutionStatus @default(ACTIVE)
+
+  createdById         String?            @map("created_by_id")
+  createdBy           User?              @relation("CreatedSubstitutions", fields: [createdById], references: [id])
+
+  createdAt           DateTime           @default(now()) @map("created_at")
+  updatedAt           DateTime           @updatedAt @map("updated_at")
+
+  @@index([substituteTeacherId, startDate, endDate])
+  @@index([teacherAssignmentId, status])
+  @@map("teacher_substitutions")
+}
+
+// 4. FERIADOS Y DÍAS NO LECTIVOS
 model Holiday {
   id             String        @id @default(uuid())
   name           String        // Ej: "Día del Trabajo", "Carnaval", "Feriado Departamental"

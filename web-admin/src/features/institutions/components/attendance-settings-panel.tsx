@@ -206,6 +206,93 @@ export default function AttendanceSettingsPanel({
           </div>
         </div>
 
+        {/* ❄️ HORARIO DE INVIERNO DINÁMICO */}
+        <div className="p-6 border border-blue-200 bg-blue-50/40 flex flex-col gap-5">
+          <div className="flex items-center justify-between flex-wrap gap-4">
+            <div className="flex items-center gap-3">
+              <div className="w-9 h-9 rounded bg-blue-600 text-white flex items-center justify-center font-bold text-lg shadow-sm">
+                ❄️
+              </div>
+              <div>
+                <h3 className="text-xs font-black uppercase tracking-wider text-uecg-dark">
+                  Régimen de Horario de Invierno
+                </h3>
+                <p className="text-[10px] font-bold text-uecg-gray uppercase mt-0.5">
+                  Desplazamiento dinámico en memoria — No altera los registros en base de datos
+                </p>
+              </div>
+            </div>
+
+            <label className="relative inline-flex items-center cursor-pointer select-none">
+              <input
+                type="checkbox"
+                {...register('winterScheduleEnabled')}
+                disabled={isSubmitting}
+                className="sr-only peer"
+              />
+              <div className="w-12 h-6 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-600"></div>
+              <span className="ml-3 text-[10px] font-black uppercase tracking-widest text-uecg-dark">
+                {watch('winterScheduleEnabled') ? 'ACTIVADO' : 'DESACTIVADO'}
+              </span>
+            </label>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-3 border-t border-blue-100">
+            {/* Turno Mañana Configurable */}
+            <div className="p-4 bg-white border border-blue-200 rounded-sm flex flex-col gap-2">
+              <div className="flex items-center justify-between">
+                <span className="text-[10px] font-black uppercase tracking-widest text-blue-900">
+                  Turno Mañana (Retraso al Ingreso)
+                </span>
+                <span className="text-[9px] font-black px-2 py-0.5 bg-blue-100 text-blue-800 rounded">
+                  TURNO ACTIVO
+                </span>
+              </div>
+              <p className="text-[10px] text-gray-500 font-medium">
+                Los estudiantes ingresan en la primera hora con el tiempo desplazado configurado.
+              </p>
+              <div className="flex items-center gap-2 mt-2">
+                <label htmlFor="winterScheduleDelayMinutes" className="text-[10px] font-bold uppercase text-uecg-dark">
+                  Tiempo de desplazamiento:
+                </label>
+                <input
+                  id="winterScheduleDelayMinutes"
+                  type="number"
+                  min="0"
+                  max="120"
+                  {...register('winterScheduleDelayMinutes')}
+                  disabled={isSubmitting || !watch('winterScheduleEnabled')}
+                  className="w-16 text-center text-sm font-black p-1.5 border border-blue-300 outline-none focus:border-blue-600 bg-white disabled:opacity-50 text-blue-700"
+                />
+                <span className="text-[10px] font-bold uppercase text-gray-400">Minutos</span>
+              </div>
+              {errors.winterScheduleDelayMinutes && (
+                <p className="text-[9px] text-red-500 font-bold uppercase mt-1">
+                  {errors.winterScheduleDelayMinutes.message}
+                </p>
+              )}
+            </div>
+
+            {/* Turno Tarde (Desactivado / No seleccionable por ahora) */}
+            <div className="p-4 bg-gray-50 border border-gray-200 rounded-sm flex flex-col gap-2 opacity-60 cursor-not-allowed">
+              <div className="flex items-center justify-between">
+                <span className="text-[10px] font-black uppercase tracking-widest text-gray-600">
+                  Turno Tarde (Salida Anticipada)
+                </span>
+                <span className="text-[9px] font-bold px-2 py-0.5 bg-gray-200 text-gray-600 rounded">
+                  NO HABILITADO
+                </span>
+              </div>
+              <p className="text-[10px] text-gray-400 font-medium">
+                Los estudiantes salen media hora antes. Actualmente la UECG opera únicamente en Turno Mañana.
+              </p>
+              <div className="flex items-center gap-2 mt-2 text-gray-400 text-[10px] font-bold uppercase">
+                <span>Desplazamiento salida: 30 Minutos (Próximamente)</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
         <div className="pt-6 border-t border-uecg-line flex justify-end">
           <button
             type="submit"
