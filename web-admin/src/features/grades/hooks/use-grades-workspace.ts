@@ -150,6 +150,21 @@ export const useGradesWorkspace = () => {
   const isCurrentTrimesterOpen =
     currentYear?.trimesters?.find((t) => t.id === selectedTrimester)?.isOpen ?? false
 
+  // 6. Consulta de Prórroga Activa para el docente en trimestre cerrado
+  const { data: extensionCheck } = useQuery({
+    queryKey: ['active-extension-check', selectedAssignment, selectedTrimester],
+    queryFn: () =>
+      GradesService.checkActiveExtension({
+        teacherAssignmentId: selectedAssignment,
+        trimesterId: selectedTrimester,
+      }),
+    enabled: !!selectedAssignment && !!selectedTrimester && !isCurrentTrimesterOpen,
+  })
+
+  const hasActiveExtension = extensionCheck?.hasActiveExtension ?? false
+  const activeExtension = extensionCheck?.extension
+  const canEdit = isCurrentTrimesterOpen || hasActiveExtension
+
   const classroomsOptions = (classroomsData?.data || []).map((c) => ({
     value: c.id,
     label: `${c.grade} "${c.section}" - ${c.level}`,
@@ -173,6 +188,9 @@ export const useGradesWorkspace = () => {
     classroomsOptions,
     assignmentsOptions,
     isCurrentTrimesterOpen,
+    hasActiveExtension,
+    activeExtension,
+    canEdit,
     studentsGrades,
     isGradesLoading,
     gradesDict,
@@ -182,3 +200,4 @@ export const useGradesWorkspace = () => {
     isSaving: bulkSaveMutation.isPending,
   }
 }
+

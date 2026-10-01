@@ -373,6 +373,8 @@ export type UserWhereInput = {
   originalSubstitutions?: Prisma.TeacherSubstitutionListRelationFilter
   assignedSubstitutions?: Prisma.TeacherSubstitutionListRelationFilter
   createdSubstitutions?: Prisma.TeacherSubstitutionListRelationFilter
+  grantedGradeExtensions?: Prisma.GradeSubmissionExtensionListRelationFilter
+  receivedGradeExtensions?: Prisma.GradeSubmissionExtensionListRelationFilter
   grades?: Prisma.GradeListRelationFilter
   gradeAudits?: Prisma.GradeAuditListRelationFilter
   auditLogs?: Prisma.AuditLogListRelationFilter
@@ -417,6 +419,8 @@ export type UserOrderByWithRelationInput = {
   originalSubstitutions?: Prisma.TeacherSubstitutionOrderByRelationAggregateInput
   assignedSubstitutions?: Prisma.TeacherSubstitutionOrderByRelationAggregateInput
   createdSubstitutions?: Prisma.TeacherSubstitutionOrderByRelationAggregateInput
+  grantedGradeExtensions?: Prisma.GradeSubmissionExtensionOrderByRelationAggregateInput
+  receivedGradeExtensions?: Prisma.GradeSubmissionExtensionOrderByRelationAggregateInput
   grades?: Prisma.GradeOrderByRelationAggregateInput
   gradeAudits?: Prisma.GradeAuditOrderByRelationAggregateInput
   auditLogs?: Prisma.AuditLogOrderByRelationAggregateInput
@@ -464,6 +468,8 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   originalSubstitutions?: Prisma.TeacherSubstitutionListRelationFilter
   assignedSubstitutions?: Prisma.TeacherSubstitutionListRelationFilter
   createdSubstitutions?: Prisma.TeacherSubstitutionListRelationFilter
+  grantedGradeExtensions?: Prisma.GradeSubmissionExtensionListRelationFilter
+  receivedGradeExtensions?: Prisma.GradeSubmissionExtensionListRelationFilter
   grades?: Prisma.GradeListRelationFilter
   gradeAudits?: Prisma.GradeAuditListRelationFilter
   auditLogs?: Prisma.AuditLogListRelationFilter
@@ -564,6 +570,8 @@ export type UserCreateInput = {
   originalSubstitutions?: Prisma.TeacherSubstitutionCreateNestedManyWithoutOriginalTeacherInput
   assignedSubstitutions?: Prisma.TeacherSubstitutionCreateNestedManyWithoutSubstituteTeacherInput
   createdSubstitutions?: Prisma.TeacherSubstitutionCreateNestedManyWithoutCreatedByInput
+  grantedGradeExtensions?: Prisma.GradeSubmissionExtensionCreateNestedManyWithoutGrantedByInput
+  receivedGradeExtensions?: Prisma.GradeSubmissionExtensionCreateNestedManyWithoutTeacherInput
   grades?: Prisma.GradeCreateNestedManyWithoutModifierInput
   gradeAudits?: Prisma.GradeAuditCreateNestedManyWithoutChangerInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutUserInput
@@ -604,6 +612,8 @@ export type UserUncheckedCreateInput = {
   originalSubstitutions?: Prisma.TeacherSubstitutionUncheckedCreateNestedManyWithoutOriginalTeacherInput
   assignedSubstitutions?: Prisma.TeacherSubstitutionUncheckedCreateNestedManyWithoutSubstituteTeacherInput
   createdSubstitutions?: Prisma.TeacherSubstitutionUncheckedCreateNestedManyWithoutCreatedByInput
+  grantedGradeExtensions?: Prisma.GradeSubmissionExtensionUncheckedCreateNestedManyWithoutGrantedByInput
+  receivedGradeExtensions?: Prisma.GradeSubmissionExtensionUncheckedCreateNestedManyWithoutTeacherInput
   grades?: Prisma.GradeUncheckedCreateNestedManyWithoutModifierInput
   gradeAudits?: Prisma.GradeAuditUncheckedCreateNestedManyWithoutChangerInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutUserInput
@@ -644,6 +654,8 @@ export type UserUpdateInput = {
   originalSubstitutions?: Prisma.TeacherSubstitutionUpdateManyWithoutOriginalTeacherNestedInput
   assignedSubstitutions?: Prisma.TeacherSubstitutionUpdateManyWithoutSubstituteTeacherNestedInput
   createdSubstitutions?: Prisma.TeacherSubstitutionUpdateManyWithoutCreatedByNestedInput
+  grantedGradeExtensions?: Prisma.GradeSubmissionExtensionUpdateManyWithoutGrantedByNestedInput
+  receivedGradeExtensions?: Prisma.GradeSubmissionExtensionUpdateManyWithoutTeacherNestedInput
   grades?: Prisma.GradeUpdateManyWithoutModifierNestedInput
   gradeAudits?: Prisma.GradeAuditUpdateManyWithoutChangerNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutUserNestedInput
@@ -684,6 +696,8 @@ export type UserUncheckedUpdateInput = {
   originalSubstitutions?: Prisma.TeacherSubstitutionUncheckedUpdateManyWithoutOriginalTeacherNestedInput
   assignedSubstitutions?: Prisma.TeacherSubstitutionUncheckedUpdateManyWithoutSubstituteTeacherNestedInput
   createdSubstitutions?: Prisma.TeacherSubstitutionUncheckedUpdateManyWithoutCreatedByNestedInput
+  grantedGradeExtensions?: Prisma.GradeSubmissionExtensionUncheckedUpdateManyWithoutGrantedByNestedInput
+  receivedGradeExtensions?: Prisma.GradeSubmissionExtensionUncheckedUpdateManyWithoutTeacherNestedInput
   grades?: Prisma.GradeUncheckedUpdateManyWithoutModifierNestedInput
   gradeAudits?: Prisma.GradeAuditUncheckedUpdateManyWithoutChangerNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutUserNestedInput
@@ -1235,6 +1249,34 @@ export type UserUpdateOneRequiredWithoutGradeAuditsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutGradeAuditsInput, Prisma.UserUpdateWithoutGradeAuditsInput>, Prisma.UserUncheckedUpdateWithoutGradeAuditsInput>
 }
 
+export type UserCreateNestedOneWithoutReceivedGradeExtensionsInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutReceivedGradeExtensionsInput, Prisma.UserUncheckedCreateWithoutReceivedGradeExtensionsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutReceivedGradeExtensionsInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserCreateNestedOneWithoutGrantedGradeExtensionsInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutGrantedGradeExtensionsInput, Prisma.UserUncheckedCreateWithoutGrantedGradeExtensionsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutGrantedGradeExtensionsInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneRequiredWithoutReceivedGradeExtensionsNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutReceivedGradeExtensionsInput, Prisma.UserUncheckedCreateWithoutReceivedGradeExtensionsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutReceivedGradeExtensionsInput
+  upsert?: Prisma.UserUpsertWithoutReceivedGradeExtensionsInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutReceivedGradeExtensionsInput, Prisma.UserUpdateWithoutReceivedGradeExtensionsInput>, Prisma.UserUncheckedUpdateWithoutReceivedGradeExtensionsInput>
+}
+
+export type UserUpdateOneRequiredWithoutGrantedGradeExtensionsNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutGrantedGradeExtensionsInput, Prisma.UserUncheckedCreateWithoutGrantedGradeExtensionsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutGrantedGradeExtensionsInput
+  upsert?: Prisma.UserUpsertWithoutGrantedGradeExtensionsInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutGrantedGradeExtensionsInput, Prisma.UserUpdateWithoutGrantedGradeExtensionsInput>, Prisma.UserUncheckedUpdateWithoutGrantedGradeExtensionsInput>
+}
+
 export type UserCreateNestedOneWithoutAuditLogsInput = {
   create?: Prisma.XOR<Prisma.UserCreateWithoutAuditLogsInput, Prisma.UserUncheckedCreateWithoutAuditLogsInput>
   connectOrCreate?: Prisma.UserCreateOrConnectWithoutAuditLogsInput
@@ -1283,6 +1325,8 @@ export type UserCreateWithoutRoleInput = {
   originalSubstitutions?: Prisma.TeacherSubstitutionCreateNestedManyWithoutOriginalTeacherInput
   assignedSubstitutions?: Prisma.TeacherSubstitutionCreateNestedManyWithoutSubstituteTeacherInput
   createdSubstitutions?: Prisma.TeacherSubstitutionCreateNestedManyWithoutCreatedByInput
+  grantedGradeExtensions?: Prisma.GradeSubmissionExtensionCreateNestedManyWithoutGrantedByInput
+  receivedGradeExtensions?: Prisma.GradeSubmissionExtensionCreateNestedManyWithoutTeacherInput
   grades?: Prisma.GradeCreateNestedManyWithoutModifierInput
   gradeAudits?: Prisma.GradeAuditCreateNestedManyWithoutChangerInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutUserInput
@@ -1322,6 +1366,8 @@ export type UserUncheckedCreateWithoutRoleInput = {
   originalSubstitutions?: Prisma.TeacherSubstitutionUncheckedCreateNestedManyWithoutOriginalTeacherInput
   assignedSubstitutions?: Prisma.TeacherSubstitutionUncheckedCreateNestedManyWithoutSubstituteTeacherInput
   createdSubstitutions?: Prisma.TeacherSubstitutionUncheckedCreateNestedManyWithoutCreatedByInput
+  grantedGradeExtensions?: Prisma.GradeSubmissionExtensionUncheckedCreateNestedManyWithoutGrantedByInput
+  receivedGradeExtensions?: Prisma.GradeSubmissionExtensionUncheckedCreateNestedManyWithoutTeacherInput
   grades?: Prisma.GradeUncheckedCreateNestedManyWithoutModifierInput
   gradeAudits?: Prisma.GradeAuditUncheckedCreateNestedManyWithoutChangerInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutUserInput
@@ -1417,6 +1463,8 @@ export type UserCreateWithoutSessionsInput = {
   originalSubstitutions?: Prisma.TeacherSubstitutionCreateNestedManyWithoutOriginalTeacherInput
   assignedSubstitutions?: Prisma.TeacherSubstitutionCreateNestedManyWithoutSubstituteTeacherInput
   createdSubstitutions?: Prisma.TeacherSubstitutionCreateNestedManyWithoutCreatedByInput
+  grantedGradeExtensions?: Prisma.GradeSubmissionExtensionCreateNestedManyWithoutGrantedByInput
+  receivedGradeExtensions?: Prisma.GradeSubmissionExtensionCreateNestedManyWithoutTeacherInput
   grades?: Prisma.GradeCreateNestedManyWithoutModifierInput
   gradeAudits?: Prisma.GradeAuditCreateNestedManyWithoutChangerInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutUserInput
@@ -1456,6 +1504,8 @@ export type UserUncheckedCreateWithoutSessionsInput = {
   originalSubstitutions?: Prisma.TeacherSubstitutionUncheckedCreateNestedManyWithoutOriginalTeacherInput
   assignedSubstitutions?: Prisma.TeacherSubstitutionUncheckedCreateNestedManyWithoutSubstituteTeacherInput
   createdSubstitutions?: Prisma.TeacherSubstitutionUncheckedCreateNestedManyWithoutCreatedByInput
+  grantedGradeExtensions?: Prisma.GradeSubmissionExtensionUncheckedCreateNestedManyWithoutGrantedByInput
+  receivedGradeExtensions?: Prisma.GradeSubmissionExtensionUncheckedCreateNestedManyWithoutTeacherInput
   grades?: Prisma.GradeUncheckedCreateNestedManyWithoutModifierInput
   gradeAudits?: Prisma.GradeAuditUncheckedCreateNestedManyWithoutChangerInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutUserInput
@@ -1511,6 +1561,8 @@ export type UserUpdateWithoutSessionsInput = {
   originalSubstitutions?: Prisma.TeacherSubstitutionUpdateManyWithoutOriginalTeacherNestedInput
   assignedSubstitutions?: Prisma.TeacherSubstitutionUpdateManyWithoutSubstituteTeacherNestedInput
   createdSubstitutions?: Prisma.TeacherSubstitutionUpdateManyWithoutCreatedByNestedInput
+  grantedGradeExtensions?: Prisma.GradeSubmissionExtensionUpdateManyWithoutGrantedByNestedInput
+  receivedGradeExtensions?: Prisma.GradeSubmissionExtensionUpdateManyWithoutTeacherNestedInput
   grades?: Prisma.GradeUpdateManyWithoutModifierNestedInput
   gradeAudits?: Prisma.GradeAuditUpdateManyWithoutChangerNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutUserNestedInput
@@ -1550,6 +1602,8 @@ export type UserUncheckedUpdateWithoutSessionsInput = {
   originalSubstitutions?: Prisma.TeacherSubstitutionUncheckedUpdateManyWithoutOriginalTeacherNestedInput
   assignedSubstitutions?: Prisma.TeacherSubstitutionUncheckedUpdateManyWithoutSubstituteTeacherNestedInput
   createdSubstitutions?: Prisma.TeacherSubstitutionUncheckedUpdateManyWithoutCreatedByNestedInput
+  grantedGradeExtensions?: Prisma.GradeSubmissionExtensionUncheckedUpdateManyWithoutGrantedByNestedInput
+  receivedGradeExtensions?: Prisma.GradeSubmissionExtensionUncheckedUpdateManyWithoutTeacherNestedInput
   grades?: Prisma.GradeUncheckedUpdateManyWithoutModifierNestedInput
   gradeAudits?: Prisma.GradeAuditUncheckedUpdateManyWithoutChangerNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutUserNestedInput
@@ -1588,6 +1642,8 @@ export type UserCreateWithoutDirectedInstitutionInput = {
   originalSubstitutions?: Prisma.TeacherSubstitutionCreateNestedManyWithoutOriginalTeacherInput
   assignedSubstitutions?: Prisma.TeacherSubstitutionCreateNestedManyWithoutSubstituteTeacherInput
   createdSubstitutions?: Prisma.TeacherSubstitutionCreateNestedManyWithoutCreatedByInput
+  grantedGradeExtensions?: Prisma.GradeSubmissionExtensionCreateNestedManyWithoutGrantedByInput
+  receivedGradeExtensions?: Prisma.GradeSubmissionExtensionCreateNestedManyWithoutTeacherInput
   grades?: Prisma.GradeCreateNestedManyWithoutModifierInput
   gradeAudits?: Prisma.GradeAuditCreateNestedManyWithoutChangerInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutUserInput
@@ -1627,6 +1683,8 @@ export type UserUncheckedCreateWithoutDirectedInstitutionInput = {
   originalSubstitutions?: Prisma.TeacherSubstitutionUncheckedCreateNestedManyWithoutOriginalTeacherInput
   assignedSubstitutions?: Prisma.TeacherSubstitutionUncheckedCreateNestedManyWithoutSubstituteTeacherInput
   createdSubstitutions?: Prisma.TeacherSubstitutionUncheckedCreateNestedManyWithoutCreatedByInput
+  grantedGradeExtensions?: Prisma.GradeSubmissionExtensionUncheckedCreateNestedManyWithoutGrantedByInput
+  receivedGradeExtensions?: Prisma.GradeSubmissionExtensionUncheckedCreateNestedManyWithoutTeacherInput
   grades?: Prisma.GradeUncheckedCreateNestedManyWithoutModifierInput
   gradeAudits?: Prisma.GradeAuditUncheckedCreateNestedManyWithoutChangerInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutUserInput
@@ -1671,6 +1729,8 @@ export type UserCreateWithoutInstitutionInput = {
   originalSubstitutions?: Prisma.TeacherSubstitutionCreateNestedManyWithoutOriginalTeacherInput
   assignedSubstitutions?: Prisma.TeacherSubstitutionCreateNestedManyWithoutSubstituteTeacherInput
   createdSubstitutions?: Prisma.TeacherSubstitutionCreateNestedManyWithoutCreatedByInput
+  grantedGradeExtensions?: Prisma.GradeSubmissionExtensionCreateNestedManyWithoutGrantedByInput
+  receivedGradeExtensions?: Prisma.GradeSubmissionExtensionCreateNestedManyWithoutTeacherInput
   grades?: Prisma.GradeCreateNestedManyWithoutModifierInput
   gradeAudits?: Prisma.GradeAuditCreateNestedManyWithoutChangerInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutUserInput
@@ -1710,6 +1770,8 @@ export type UserUncheckedCreateWithoutInstitutionInput = {
   originalSubstitutions?: Prisma.TeacherSubstitutionUncheckedCreateNestedManyWithoutOriginalTeacherInput
   assignedSubstitutions?: Prisma.TeacherSubstitutionUncheckedCreateNestedManyWithoutSubstituteTeacherInput
   createdSubstitutions?: Prisma.TeacherSubstitutionUncheckedCreateNestedManyWithoutCreatedByInput
+  grantedGradeExtensions?: Prisma.GradeSubmissionExtensionUncheckedCreateNestedManyWithoutGrantedByInput
+  receivedGradeExtensions?: Prisma.GradeSubmissionExtensionUncheckedCreateNestedManyWithoutTeacherInput
   grades?: Prisma.GradeUncheckedCreateNestedManyWithoutModifierInput
   gradeAudits?: Prisma.GradeAuditUncheckedCreateNestedManyWithoutChangerInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutUserInput
@@ -1770,6 +1832,8 @@ export type UserUpdateWithoutDirectedInstitutionInput = {
   originalSubstitutions?: Prisma.TeacherSubstitutionUpdateManyWithoutOriginalTeacherNestedInput
   assignedSubstitutions?: Prisma.TeacherSubstitutionUpdateManyWithoutSubstituteTeacherNestedInput
   createdSubstitutions?: Prisma.TeacherSubstitutionUpdateManyWithoutCreatedByNestedInput
+  grantedGradeExtensions?: Prisma.GradeSubmissionExtensionUpdateManyWithoutGrantedByNestedInput
+  receivedGradeExtensions?: Prisma.GradeSubmissionExtensionUpdateManyWithoutTeacherNestedInput
   grades?: Prisma.GradeUpdateManyWithoutModifierNestedInput
   gradeAudits?: Prisma.GradeAuditUpdateManyWithoutChangerNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutUserNestedInput
@@ -1809,6 +1873,8 @@ export type UserUncheckedUpdateWithoutDirectedInstitutionInput = {
   originalSubstitutions?: Prisma.TeacherSubstitutionUncheckedUpdateManyWithoutOriginalTeacherNestedInput
   assignedSubstitutions?: Prisma.TeacherSubstitutionUncheckedUpdateManyWithoutSubstituteTeacherNestedInput
   createdSubstitutions?: Prisma.TeacherSubstitutionUncheckedUpdateManyWithoutCreatedByNestedInput
+  grantedGradeExtensions?: Prisma.GradeSubmissionExtensionUncheckedUpdateManyWithoutGrantedByNestedInput
+  receivedGradeExtensions?: Prisma.GradeSubmissionExtensionUncheckedUpdateManyWithoutTeacherNestedInput
   grades?: Prisma.GradeUncheckedUpdateManyWithoutModifierNestedInput
   gradeAudits?: Prisma.GradeAuditUncheckedUpdateManyWithoutChangerNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutUserNestedInput
@@ -1864,6 +1930,8 @@ export type UserCreateWithoutClassroomsInput = {
   originalSubstitutions?: Prisma.TeacherSubstitutionCreateNestedManyWithoutOriginalTeacherInput
   assignedSubstitutions?: Prisma.TeacherSubstitutionCreateNestedManyWithoutSubstituteTeacherInput
   createdSubstitutions?: Prisma.TeacherSubstitutionCreateNestedManyWithoutCreatedByInput
+  grantedGradeExtensions?: Prisma.GradeSubmissionExtensionCreateNestedManyWithoutGrantedByInput
+  receivedGradeExtensions?: Prisma.GradeSubmissionExtensionCreateNestedManyWithoutTeacherInput
   grades?: Prisma.GradeCreateNestedManyWithoutModifierInput
   gradeAudits?: Prisma.GradeAuditCreateNestedManyWithoutChangerInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutUserInput
@@ -1903,6 +1971,8 @@ export type UserUncheckedCreateWithoutClassroomsInput = {
   originalSubstitutions?: Prisma.TeacherSubstitutionUncheckedCreateNestedManyWithoutOriginalTeacherInput
   assignedSubstitutions?: Prisma.TeacherSubstitutionUncheckedCreateNestedManyWithoutSubstituteTeacherInput
   createdSubstitutions?: Prisma.TeacherSubstitutionUncheckedCreateNestedManyWithoutCreatedByInput
+  grantedGradeExtensions?: Prisma.GradeSubmissionExtensionUncheckedCreateNestedManyWithoutGrantedByInput
+  receivedGradeExtensions?: Prisma.GradeSubmissionExtensionUncheckedCreateNestedManyWithoutTeacherInput
   grades?: Prisma.GradeUncheckedCreateNestedManyWithoutModifierInput
   gradeAudits?: Prisma.GradeAuditUncheckedCreateNestedManyWithoutChangerInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutUserInput
@@ -1958,6 +2028,8 @@ export type UserUpdateWithoutClassroomsInput = {
   originalSubstitutions?: Prisma.TeacherSubstitutionUpdateManyWithoutOriginalTeacherNestedInput
   assignedSubstitutions?: Prisma.TeacherSubstitutionUpdateManyWithoutSubstituteTeacherNestedInput
   createdSubstitutions?: Prisma.TeacherSubstitutionUpdateManyWithoutCreatedByNestedInput
+  grantedGradeExtensions?: Prisma.GradeSubmissionExtensionUpdateManyWithoutGrantedByNestedInput
+  receivedGradeExtensions?: Prisma.GradeSubmissionExtensionUpdateManyWithoutTeacherNestedInput
   grades?: Prisma.GradeUpdateManyWithoutModifierNestedInput
   gradeAudits?: Prisma.GradeAuditUpdateManyWithoutChangerNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutUserNestedInput
@@ -1997,6 +2069,8 @@ export type UserUncheckedUpdateWithoutClassroomsInput = {
   originalSubstitutions?: Prisma.TeacherSubstitutionUncheckedUpdateManyWithoutOriginalTeacherNestedInput
   assignedSubstitutions?: Prisma.TeacherSubstitutionUncheckedUpdateManyWithoutSubstituteTeacherNestedInput
   createdSubstitutions?: Prisma.TeacherSubstitutionUncheckedUpdateManyWithoutCreatedByNestedInput
+  grantedGradeExtensions?: Prisma.GradeSubmissionExtensionUncheckedUpdateManyWithoutGrantedByNestedInput
+  receivedGradeExtensions?: Prisma.GradeSubmissionExtensionUncheckedUpdateManyWithoutTeacherNestedInput
   grades?: Prisma.GradeUncheckedUpdateManyWithoutModifierNestedInput
   gradeAudits?: Prisma.GradeAuditUncheckedUpdateManyWithoutChangerNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutUserNestedInput
@@ -2036,6 +2110,8 @@ export type UserCreateWithoutTeacherAssignmentsInput = {
   originalSubstitutions?: Prisma.TeacherSubstitutionCreateNestedManyWithoutOriginalTeacherInput
   assignedSubstitutions?: Prisma.TeacherSubstitutionCreateNestedManyWithoutSubstituteTeacherInput
   createdSubstitutions?: Prisma.TeacherSubstitutionCreateNestedManyWithoutCreatedByInput
+  grantedGradeExtensions?: Prisma.GradeSubmissionExtensionCreateNestedManyWithoutGrantedByInput
+  receivedGradeExtensions?: Prisma.GradeSubmissionExtensionCreateNestedManyWithoutTeacherInput
   grades?: Prisma.GradeCreateNestedManyWithoutModifierInput
   gradeAudits?: Prisma.GradeAuditCreateNestedManyWithoutChangerInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutUserInput
@@ -2075,6 +2151,8 @@ export type UserUncheckedCreateWithoutTeacherAssignmentsInput = {
   originalSubstitutions?: Prisma.TeacherSubstitutionUncheckedCreateNestedManyWithoutOriginalTeacherInput
   assignedSubstitutions?: Prisma.TeacherSubstitutionUncheckedCreateNestedManyWithoutSubstituteTeacherInput
   createdSubstitutions?: Prisma.TeacherSubstitutionUncheckedCreateNestedManyWithoutCreatedByInput
+  grantedGradeExtensions?: Prisma.GradeSubmissionExtensionUncheckedCreateNestedManyWithoutGrantedByInput
+  receivedGradeExtensions?: Prisma.GradeSubmissionExtensionUncheckedCreateNestedManyWithoutTeacherInput
   grades?: Prisma.GradeUncheckedCreateNestedManyWithoutModifierInput
   gradeAudits?: Prisma.GradeAuditUncheckedCreateNestedManyWithoutChangerInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutUserInput
@@ -2130,6 +2208,8 @@ export type UserUpdateWithoutTeacherAssignmentsInput = {
   originalSubstitutions?: Prisma.TeacherSubstitutionUpdateManyWithoutOriginalTeacherNestedInput
   assignedSubstitutions?: Prisma.TeacherSubstitutionUpdateManyWithoutSubstituteTeacherNestedInput
   createdSubstitutions?: Prisma.TeacherSubstitutionUpdateManyWithoutCreatedByNestedInput
+  grantedGradeExtensions?: Prisma.GradeSubmissionExtensionUpdateManyWithoutGrantedByNestedInput
+  receivedGradeExtensions?: Prisma.GradeSubmissionExtensionUpdateManyWithoutTeacherNestedInput
   grades?: Prisma.GradeUpdateManyWithoutModifierNestedInput
   gradeAudits?: Prisma.GradeAuditUpdateManyWithoutChangerNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutUserNestedInput
@@ -2169,6 +2249,8 @@ export type UserUncheckedUpdateWithoutTeacherAssignmentsInput = {
   originalSubstitutions?: Prisma.TeacherSubstitutionUncheckedUpdateManyWithoutOriginalTeacherNestedInput
   assignedSubstitutions?: Prisma.TeacherSubstitutionUncheckedUpdateManyWithoutSubstituteTeacherNestedInput
   createdSubstitutions?: Prisma.TeacherSubstitutionUncheckedUpdateManyWithoutCreatedByNestedInput
+  grantedGradeExtensions?: Prisma.GradeSubmissionExtensionUncheckedUpdateManyWithoutGrantedByNestedInput
+  receivedGradeExtensions?: Prisma.GradeSubmissionExtensionUncheckedUpdateManyWithoutTeacherNestedInput
   grades?: Prisma.GradeUncheckedUpdateManyWithoutModifierNestedInput
   gradeAudits?: Prisma.GradeAuditUncheckedUpdateManyWithoutChangerNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutUserNestedInput
@@ -2208,6 +2290,8 @@ export type UserCreateWithoutScheduleSlotsInput = {
   originalSubstitutions?: Prisma.TeacherSubstitutionCreateNestedManyWithoutOriginalTeacherInput
   assignedSubstitutions?: Prisma.TeacherSubstitutionCreateNestedManyWithoutSubstituteTeacherInput
   createdSubstitutions?: Prisma.TeacherSubstitutionCreateNestedManyWithoutCreatedByInput
+  grantedGradeExtensions?: Prisma.GradeSubmissionExtensionCreateNestedManyWithoutGrantedByInput
+  receivedGradeExtensions?: Prisma.GradeSubmissionExtensionCreateNestedManyWithoutTeacherInput
   grades?: Prisma.GradeCreateNestedManyWithoutModifierInput
   gradeAudits?: Prisma.GradeAuditCreateNestedManyWithoutChangerInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutUserInput
@@ -2247,6 +2331,8 @@ export type UserUncheckedCreateWithoutScheduleSlotsInput = {
   originalSubstitutions?: Prisma.TeacherSubstitutionUncheckedCreateNestedManyWithoutOriginalTeacherInput
   assignedSubstitutions?: Prisma.TeacherSubstitutionUncheckedCreateNestedManyWithoutSubstituteTeacherInput
   createdSubstitutions?: Prisma.TeacherSubstitutionUncheckedCreateNestedManyWithoutCreatedByInput
+  grantedGradeExtensions?: Prisma.GradeSubmissionExtensionUncheckedCreateNestedManyWithoutGrantedByInput
+  receivedGradeExtensions?: Prisma.GradeSubmissionExtensionUncheckedCreateNestedManyWithoutTeacherInput
   grades?: Prisma.GradeUncheckedCreateNestedManyWithoutModifierInput
   gradeAudits?: Prisma.GradeAuditUncheckedCreateNestedManyWithoutChangerInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutUserInput
@@ -2302,6 +2388,8 @@ export type UserUpdateWithoutScheduleSlotsInput = {
   originalSubstitutions?: Prisma.TeacherSubstitutionUpdateManyWithoutOriginalTeacherNestedInput
   assignedSubstitutions?: Prisma.TeacherSubstitutionUpdateManyWithoutSubstituteTeacherNestedInput
   createdSubstitutions?: Prisma.TeacherSubstitutionUpdateManyWithoutCreatedByNestedInput
+  grantedGradeExtensions?: Prisma.GradeSubmissionExtensionUpdateManyWithoutGrantedByNestedInput
+  receivedGradeExtensions?: Prisma.GradeSubmissionExtensionUpdateManyWithoutTeacherNestedInput
   grades?: Prisma.GradeUpdateManyWithoutModifierNestedInput
   gradeAudits?: Prisma.GradeAuditUpdateManyWithoutChangerNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutUserNestedInput
@@ -2341,6 +2429,8 @@ export type UserUncheckedUpdateWithoutScheduleSlotsInput = {
   originalSubstitutions?: Prisma.TeacherSubstitutionUncheckedUpdateManyWithoutOriginalTeacherNestedInput
   assignedSubstitutions?: Prisma.TeacherSubstitutionUncheckedUpdateManyWithoutSubstituteTeacherNestedInput
   createdSubstitutions?: Prisma.TeacherSubstitutionUncheckedUpdateManyWithoutCreatedByNestedInput
+  grantedGradeExtensions?: Prisma.GradeSubmissionExtensionUncheckedUpdateManyWithoutGrantedByNestedInput
+  receivedGradeExtensions?: Prisma.GradeSubmissionExtensionUncheckedUpdateManyWithoutTeacherNestedInput
   grades?: Prisma.GradeUncheckedUpdateManyWithoutModifierNestedInput
   gradeAudits?: Prisma.GradeAuditUncheckedUpdateManyWithoutChangerNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutUserNestedInput
@@ -2380,6 +2470,8 @@ export type UserCreateWithoutStudentInput = {
   originalSubstitutions?: Prisma.TeacherSubstitutionCreateNestedManyWithoutOriginalTeacherInput
   assignedSubstitutions?: Prisma.TeacherSubstitutionCreateNestedManyWithoutSubstituteTeacherInput
   createdSubstitutions?: Prisma.TeacherSubstitutionCreateNestedManyWithoutCreatedByInput
+  grantedGradeExtensions?: Prisma.GradeSubmissionExtensionCreateNestedManyWithoutGrantedByInput
+  receivedGradeExtensions?: Prisma.GradeSubmissionExtensionCreateNestedManyWithoutTeacherInput
   grades?: Prisma.GradeCreateNestedManyWithoutModifierInput
   gradeAudits?: Prisma.GradeAuditCreateNestedManyWithoutChangerInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutUserInput
@@ -2419,6 +2511,8 @@ export type UserUncheckedCreateWithoutStudentInput = {
   originalSubstitutions?: Prisma.TeacherSubstitutionUncheckedCreateNestedManyWithoutOriginalTeacherInput
   assignedSubstitutions?: Prisma.TeacherSubstitutionUncheckedCreateNestedManyWithoutSubstituteTeacherInput
   createdSubstitutions?: Prisma.TeacherSubstitutionUncheckedCreateNestedManyWithoutCreatedByInput
+  grantedGradeExtensions?: Prisma.GradeSubmissionExtensionUncheckedCreateNestedManyWithoutGrantedByInput
+  receivedGradeExtensions?: Prisma.GradeSubmissionExtensionUncheckedCreateNestedManyWithoutTeacherInput
   grades?: Prisma.GradeUncheckedCreateNestedManyWithoutModifierInput
   gradeAudits?: Prisma.GradeAuditUncheckedCreateNestedManyWithoutChangerInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutUserInput
@@ -2474,6 +2568,8 @@ export type UserUpdateWithoutStudentInput = {
   originalSubstitutions?: Prisma.TeacherSubstitutionUpdateManyWithoutOriginalTeacherNestedInput
   assignedSubstitutions?: Prisma.TeacherSubstitutionUpdateManyWithoutSubstituteTeacherNestedInput
   createdSubstitutions?: Prisma.TeacherSubstitutionUpdateManyWithoutCreatedByNestedInput
+  grantedGradeExtensions?: Prisma.GradeSubmissionExtensionUpdateManyWithoutGrantedByNestedInput
+  receivedGradeExtensions?: Prisma.GradeSubmissionExtensionUpdateManyWithoutTeacherNestedInput
   grades?: Prisma.GradeUpdateManyWithoutModifierNestedInput
   gradeAudits?: Prisma.GradeAuditUpdateManyWithoutChangerNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutUserNestedInput
@@ -2513,6 +2609,8 @@ export type UserUncheckedUpdateWithoutStudentInput = {
   originalSubstitutions?: Prisma.TeacherSubstitutionUncheckedUpdateManyWithoutOriginalTeacherNestedInput
   assignedSubstitutions?: Prisma.TeacherSubstitutionUncheckedUpdateManyWithoutSubstituteTeacherNestedInput
   createdSubstitutions?: Prisma.TeacherSubstitutionUncheckedUpdateManyWithoutCreatedByNestedInput
+  grantedGradeExtensions?: Prisma.GradeSubmissionExtensionUncheckedUpdateManyWithoutGrantedByNestedInput
+  receivedGradeExtensions?: Prisma.GradeSubmissionExtensionUncheckedUpdateManyWithoutTeacherNestedInput
   grades?: Prisma.GradeUncheckedUpdateManyWithoutModifierNestedInput
   gradeAudits?: Prisma.GradeAuditUncheckedUpdateManyWithoutChangerNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutUserNestedInput
@@ -2552,6 +2650,8 @@ export type UserCreateWithoutGuardianInput = {
   originalSubstitutions?: Prisma.TeacherSubstitutionCreateNestedManyWithoutOriginalTeacherInput
   assignedSubstitutions?: Prisma.TeacherSubstitutionCreateNestedManyWithoutSubstituteTeacherInput
   createdSubstitutions?: Prisma.TeacherSubstitutionCreateNestedManyWithoutCreatedByInput
+  grantedGradeExtensions?: Prisma.GradeSubmissionExtensionCreateNestedManyWithoutGrantedByInput
+  receivedGradeExtensions?: Prisma.GradeSubmissionExtensionCreateNestedManyWithoutTeacherInput
   grades?: Prisma.GradeCreateNestedManyWithoutModifierInput
   gradeAudits?: Prisma.GradeAuditCreateNestedManyWithoutChangerInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutUserInput
@@ -2591,6 +2691,8 @@ export type UserUncheckedCreateWithoutGuardianInput = {
   originalSubstitutions?: Prisma.TeacherSubstitutionUncheckedCreateNestedManyWithoutOriginalTeacherInput
   assignedSubstitutions?: Prisma.TeacherSubstitutionUncheckedCreateNestedManyWithoutSubstituteTeacherInput
   createdSubstitutions?: Prisma.TeacherSubstitutionUncheckedCreateNestedManyWithoutCreatedByInput
+  grantedGradeExtensions?: Prisma.GradeSubmissionExtensionUncheckedCreateNestedManyWithoutGrantedByInput
+  receivedGradeExtensions?: Prisma.GradeSubmissionExtensionUncheckedCreateNestedManyWithoutTeacherInput
   grades?: Prisma.GradeUncheckedCreateNestedManyWithoutModifierInput
   gradeAudits?: Prisma.GradeAuditUncheckedCreateNestedManyWithoutChangerInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutUserInput
@@ -2646,6 +2748,8 @@ export type UserUpdateWithoutGuardianInput = {
   originalSubstitutions?: Prisma.TeacherSubstitutionUpdateManyWithoutOriginalTeacherNestedInput
   assignedSubstitutions?: Prisma.TeacherSubstitutionUpdateManyWithoutSubstituteTeacherNestedInput
   createdSubstitutions?: Prisma.TeacherSubstitutionUpdateManyWithoutCreatedByNestedInput
+  grantedGradeExtensions?: Prisma.GradeSubmissionExtensionUpdateManyWithoutGrantedByNestedInput
+  receivedGradeExtensions?: Prisma.GradeSubmissionExtensionUpdateManyWithoutTeacherNestedInput
   grades?: Prisma.GradeUpdateManyWithoutModifierNestedInput
   gradeAudits?: Prisma.GradeAuditUpdateManyWithoutChangerNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutUserNestedInput
@@ -2685,6 +2789,8 @@ export type UserUncheckedUpdateWithoutGuardianInput = {
   originalSubstitutions?: Prisma.TeacherSubstitutionUncheckedUpdateManyWithoutOriginalTeacherNestedInput
   assignedSubstitutions?: Prisma.TeacherSubstitutionUncheckedUpdateManyWithoutSubstituteTeacherNestedInput
   createdSubstitutions?: Prisma.TeacherSubstitutionUncheckedUpdateManyWithoutCreatedByNestedInput
+  grantedGradeExtensions?: Prisma.GradeSubmissionExtensionUncheckedUpdateManyWithoutGrantedByNestedInput
+  receivedGradeExtensions?: Prisma.GradeSubmissionExtensionUncheckedUpdateManyWithoutTeacherNestedInput
   grades?: Prisma.GradeUncheckedUpdateManyWithoutModifierNestedInput
   gradeAudits?: Prisma.GradeAuditUncheckedUpdateManyWithoutChangerNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutUserNestedInput
@@ -2725,6 +2831,8 @@ export type UserCreateWithoutReviewedDataUpdatesInput = {
   originalSubstitutions?: Prisma.TeacherSubstitutionCreateNestedManyWithoutOriginalTeacherInput
   assignedSubstitutions?: Prisma.TeacherSubstitutionCreateNestedManyWithoutSubstituteTeacherInput
   createdSubstitutions?: Prisma.TeacherSubstitutionCreateNestedManyWithoutCreatedByInput
+  grantedGradeExtensions?: Prisma.GradeSubmissionExtensionCreateNestedManyWithoutGrantedByInput
+  receivedGradeExtensions?: Prisma.GradeSubmissionExtensionCreateNestedManyWithoutTeacherInput
   grades?: Prisma.GradeCreateNestedManyWithoutModifierInput
   gradeAudits?: Prisma.GradeAuditCreateNestedManyWithoutChangerInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutUserInput
@@ -2764,6 +2872,8 @@ export type UserUncheckedCreateWithoutReviewedDataUpdatesInput = {
   originalSubstitutions?: Prisma.TeacherSubstitutionUncheckedCreateNestedManyWithoutOriginalTeacherInput
   assignedSubstitutions?: Prisma.TeacherSubstitutionUncheckedCreateNestedManyWithoutSubstituteTeacherInput
   createdSubstitutions?: Prisma.TeacherSubstitutionUncheckedCreateNestedManyWithoutCreatedByInput
+  grantedGradeExtensions?: Prisma.GradeSubmissionExtensionUncheckedCreateNestedManyWithoutGrantedByInput
+  receivedGradeExtensions?: Prisma.GradeSubmissionExtensionUncheckedCreateNestedManyWithoutTeacherInput
   grades?: Prisma.GradeUncheckedCreateNestedManyWithoutModifierInput
   gradeAudits?: Prisma.GradeAuditUncheckedCreateNestedManyWithoutChangerInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutUserInput
@@ -2819,6 +2929,8 @@ export type UserUpdateWithoutReviewedDataUpdatesInput = {
   originalSubstitutions?: Prisma.TeacherSubstitutionUpdateManyWithoutOriginalTeacherNestedInput
   assignedSubstitutions?: Prisma.TeacherSubstitutionUpdateManyWithoutSubstituteTeacherNestedInput
   createdSubstitutions?: Prisma.TeacherSubstitutionUpdateManyWithoutCreatedByNestedInput
+  grantedGradeExtensions?: Prisma.GradeSubmissionExtensionUpdateManyWithoutGrantedByNestedInput
+  receivedGradeExtensions?: Prisma.GradeSubmissionExtensionUpdateManyWithoutTeacherNestedInput
   grades?: Prisma.GradeUpdateManyWithoutModifierNestedInput
   gradeAudits?: Prisma.GradeAuditUpdateManyWithoutChangerNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutUserNestedInput
@@ -2858,6 +2970,8 @@ export type UserUncheckedUpdateWithoutReviewedDataUpdatesInput = {
   originalSubstitutions?: Prisma.TeacherSubstitutionUncheckedUpdateManyWithoutOriginalTeacherNestedInput
   assignedSubstitutions?: Prisma.TeacherSubstitutionUncheckedUpdateManyWithoutSubstituteTeacherNestedInput
   createdSubstitutions?: Prisma.TeacherSubstitutionUncheckedUpdateManyWithoutCreatedByNestedInput
+  grantedGradeExtensions?: Prisma.GradeSubmissionExtensionUncheckedUpdateManyWithoutGrantedByNestedInput
+  receivedGradeExtensions?: Prisma.GradeSubmissionExtensionUncheckedUpdateManyWithoutTeacherNestedInput
   grades?: Prisma.GradeUncheckedUpdateManyWithoutModifierNestedInput
   gradeAudits?: Prisma.GradeAuditUncheckedUpdateManyWithoutChangerNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutUserNestedInput
@@ -2896,6 +3010,8 @@ export type UserCreateWithoutAttendancesMarkedInput = {
   originalSubstitutions?: Prisma.TeacherSubstitutionCreateNestedManyWithoutOriginalTeacherInput
   assignedSubstitutions?: Prisma.TeacherSubstitutionCreateNestedManyWithoutSubstituteTeacherInput
   createdSubstitutions?: Prisma.TeacherSubstitutionCreateNestedManyWithoutCreatedByInput
+  grantedGradeExtensions?: Prisma.GradeSubmissionExtensionCreateNestedManyWithoutGrantedByInput
+  receivedGradeExtensions?: Prisma.GradeSubmissionExtensionCreateNestedManyWithoutTeacherInput
   grades?: Prisma.GradeCreateNestedManyWithoutModifierInput
   gradeAudits?: Prisma.GradeAuditCreateNestedManyWithoutChangerInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutUserInput
@@ -2935,6 +3051,8 @@ export type UserUncheckedCreateWithoutAttendancesMarkedInput = {
   originalSubstitutions?: Prisma.TeacherSubstitutionUncheckedCreateNestedManyWithoutOriginalTeacherInput
   assignedSubstitutions?: Prisma.TeacherSubstitutionUncheckedCreateNestedManyWithoutSubstituteTeacherInput
   createdSubstitutions?: Prisma.TeacherSubstitutionUncheckedCreateNestedManyWithoutCreatedByInput
+  grantedGradeExtensions?: Prisma.GradeSubmissionExtensionUncheckedCreateNestedManyWithoutGrantedByInput
+  receivedGradeExtensions?: Prisma.GradeSubmissionExtensionUncheckedCreateNestedManyWithoutTeacherInput
   grades?: Prisma.GradeUncheckedCreateNestedManyWithoutModifierInput
   gradeAudits?: Prisma.GradeAuditUncheckedCreateNestedManyWithoutChangerInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutUserInput
@@ -2990,6 +3108,8 @@ export type UserUpdateWithoutAttendancesMarkedInput = {
   originalSubstitutions?: Prisma.TeacherSubstitutionUpdateManyWithoutOriginalTeacherNestedInput
   assignedSubstitutions?: Prisma.TeacherSubstitutionUpdateManyWithoutSubstituteTeacherNestedInput
   createdSubstitutions?: Prisma.TeacherSubstitutionUpdateManyWithoutCreatedByNestedInput
+  grantedGradeExtensions?: Prisma.GradeSubmissionExtensionUpdateManyWithoutGrantedByNestedInput
+  receivedGradeExtensions?: Prisma.GradeSubmissionExtensionUpdateManyWithoutTeacherNestedInput
   grades?: Prisma.GradeUpdateManyWithoutModifierNestedInput
   gradeAudits?: Prisma.GradeAuditUpdateManyWithoutChangerNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutUserNestedInput
@@ -3029,6 +3149,8 @@ export type UserUncheckedUpdateWithoutAttendancesMarkedInput = {
   originalSubstitutions?: Prisma.TeacherSubstitutionUncheckedUpdateManyWithoutOriginalTeacherNestedInput
   assignedSubstitutions?: Prisma.TeacherSubstitutionUncheckedUpdateManyWithoutSubstituteTeacherNestedInput
   createdSubstitutions?: Prisma.TeacherSubstitutionUncheckedUpdateManyWithoutCreatedByNestedInput
+  grantedGradeExtensions?: Prisma.GradeSubmissionExtensionUncheckedUpdateManyWithoutGrantedByNestedInput
+  receivedGradeExtensions?: Prisma.GradeSubmissionExtensionUncheckedUpdateManyWithoutTeacherNestedInput
   grades?: Prisma.GradeUncheckedUpdateManyWithoutModifierNestedInput
   gradeAudits?: Prisma.GradeAuditUncheckedUpdateManyWithoutChangerNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutUserNestedInput
@@ -3068,6 +3190,8 @@ export type UserCreateWithoutApprovedJustificationsInput = {
   originalSubstitutions?: Prisma.TeacherSubstitutionCreateNestedManyWithoutOriginalTeacherInput
   assignedSubstitutions?: Prisma.TeacherSubstitutionCreateNestedManyWithoutSubstituteTeacherInput
   createdSubstitutions?: Prisma.TeacherSubstitutionCreateNestedManyWithoutCreatedByInput
+  grantedGradeExtensions?: Prisma.GradeSubmissionExtensionCreateNestedManyWithoutGrantedByInput
+  receivedGradeExtensions?: Prisma.GradeSubmissionExtensionCreateNestedManyWithoutTeacherInput
   grades?: Prisma.GradeCreateNestedManyWithoutModifierInput
   gradeAudits?: Prisma.GradeAuditCreateNestedManyWithoutChangerInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutUserInput
@@ -3107,6 +3231,8 @@ export type UserUncheckedCreateWithoutApprovedJustificationsInput = {
   originalSubstitutions?: Prisma.TeacherSubstitutionUncheckedCreateNestedManyWithoutOriginalTeacherInput
   assignedSubstitutions?: Prisma.TeacherSubstitutionUncheckedCreateNestedManyWithoutSubstituteTeacherInput
   createdSubstitutions?: Prisma.TeacherSubstitutionUncheckedCreateNestedManyWithoutCreatedByInput
+  grantedGradeExtensions?: Prisma.GradeSubmissionExtensionUncheckedCreateNestedManyWithoutGrantedByInput
+  receivedGradeExtensions?: Prisma.GradeSubmissionExtensionUncheckedCreateNestedManyWithoutTeacherInput
   grades?: Prisma.GradeUncheckedCreateNestedManyWithoutModifierInput
   gradeAudits?: Prisma.GradeAuditUncheckedCreateNestedManyWithoutChangerInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutUserInput
@@ -3162,6 +3288,8 @@ export type UserUpdateWithoutApprovedJustificationsInput = {
   originalSubstitutions?: Prisma.TeacherSubstitutionUpdateManyWithoutOriginalTeacherNestedInput
   assignedSubstitutions?: Prisma.TeacherSubstitutionUpdateManyWithoutSubstituteTeacherNestedInput
   createdSubstitutions?: Prisma.TeacherSubstitutionUpdateManyWithoutCreatedByNestedInput
+  grantedGradeExtensions?: Prisma.GradeSubmissionExtensionUpdateManyWithoutGrantedByNestedInput
+  receivedGradeExtensions?: Prisma.GradeSubmissionExtensionUpdateManyWithoutTeacherNestedInput
   grades?: Prisma.GradeUpdateManyWithoutModifierNestedInput
   gradeAudits?: Prisma.GradeAuditUpdateManyWithoutChangerNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutUserNestedInput
@@ -3201,6 +3329,8 @@ export type UserUncheckedUpdateWithoutApprovedJustificationsInput = {
   originalSubstitutions?: Prisma.TeacherSubstitutionUncheckedUpdateManyWithoutOriginalTeacherNestedInput
   assignedSubstitutions?: Prisma.TeacherSubstitutionUncheckedUpdateManyWithoutSubstituteTeacherNestedInput
   createdSubstitutions?: Prisma.TeacherSubstitutionUncheckedUpdateManyWithoutCreatedByNestedInput
+  grantedGradeExtensions?: Prisma.GradeSubmissionExtensionUncheckedUpdateManyWithoutGrantedByNestedInput
+  receivedGradeExtensions?: Prisma.GradeSubmissionExtensionUncheckedUpdateManyWithoutTeacherNestedInput
   grades?: Prisma.GradeUncheckedUpdateManyWithoutModifierNestedInput
   gradeAudits?: Prisma.GradeAuditUncheckedUpdateManyWithoutChangerNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutUserNestedInput
@@ -3240,6 +3370,8 @@ export type UserCreateWithoutOriginalSubstitutionsInput = {
   approvedJustifications?: Prisma.AttendanceJustificationCreateNestedManyWithoutApprovedByInput
   assignedSubstitutions?: Prisma.TeacherSubstitutionCreateNestedManyWithoutSubstituteTeacherInput
   createdSubstitutions?: Prisma.TeacherSubstitutionCreateNestedManyWithoutCreatedByInput
+  grantedGradeExtensions?: Prisma.GradeSubmissionExtensionCreateNestedManyWithoutGrantedByInput
+  receivedGradeExtensions?: Prisma.GradeSubmissionExtensionCreateNestedManyWithoutTeacherInput
   grades?: Prisma.GradeCreateNestedManyWithoutModifierInput
   gradeAudits?: Prisma.GradeAuditCreateNestedManyWithoutChangerInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutUserInput
@@ -3279,6 +3411,8 @@ export type UserUncheckedCreateWithoutOriginalSubstitutionsInput = {
   approvedJustifications?: Prisma.AttendanceJustificationUncheckedCreateNestedManyWithoutApprovedByInput
   assignedSubstitutions?: Prisma.TeacherSubstitutionUncheckedCreateNestedManyWithoutSubstituteTeacherInput
   createdSubstitutions?: Prisma.TeacherSubstitutionUncheckedCreateNestedManyWithoutCreatedByInput
+  grantedGradeExtensions?: Prisma.GradeSubmissionExtensionUncheckedCreateNestedManyWithoutGrantedByInput
+  receivedGradeExtensions?: Prisma.GradeSubmissionExtensionUncheckedCreateNestedManyWithoutTeacherInput
   grades?: Prisma.GradeUncheckedCreateNestedManyWithoutModifierInput
   gradeAudits?: Prisma.GradeAuditUncheckedCreateNestedManyWithoutChangerInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutUserInput
@@ -3323,6 +3457,8 @@ export type UserCreateWithoutAssignedSubstitutionsInput = {
   approvedJustifications?: Prisma.AttendanceJustificationCreateNestedManyWithoutApprovedByInput
   originalSubstitutions?: Prisma.TeacherSubstitutionCreateNestedManyWithoutOriginalTeacherInput
   createdSubstitutions?: Prisma.TeacherSubstitutionCreateNestedManyWithoutCreatedByInput
+  grantedGradeExtensions?: Prisma.GradeSubmissionExtensionCreateNestedManyWithoutGrantedByInput
+  receivedGradeExtensions?: Prisma.GradeSubmissionExtensionCreateNestedManyWithoutTeacherInput
   grades?: Prisma.GradeCreateNestedManyWithoutModifierInput
   gradeAudits?: Prisma.GradeAuditCreateNestedManyWithoutChangerInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutUserInput
@@ -3362,6 +3498,8 @@ export type UserUncheckedCreateWithoutAssignedSubstitutionsInput = {
   approvedJustifications?: Prisma.AttendanceJustificationUncheckedCreateNestedManyWithoutApprovedByInput
   originalSubstitutions?: Prisma.TeacherSubstitutionUncheckedCreateNestedManyWithoutOriginalTeacherInput
   createdSubstitutions?: Prisma.TeacherSubstitutionUncheckedCreateNestedManyWithoutCreatedByInput
+  grantedGradeExtensions?: Prisma.GradeSubmissionExtensionUncheckedCreateNestedManyWithoutGrantedByInput
+  receivedGradeExtensions?: Prisma.GradeSubmissionExtensionUncheckedCreateNestedManyWithoutTeacherInput
   grades?: Prisma.GradeUncheckedCreateNestedManyWithoutModifierInput
   gradeAudits?: Prisma.GradeAuditUncheckedCreateNestedManyWithoutChangerInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutUserInput
@@ -3406,6 +3544,8 @@ export type UserCreateWithoutCreatedSubstitutionsInput = {
   approvedJustifications?: Prisma.AttendanceJustificationCreateNestedManyWithoutApprovedByInput
   originalSubstitutions?: Prisma.TeacherSubstitutionCreateNestedManyWithoutOriginalTeacherInput
   assignedSubstitutions?: Prisma.TeacherSubstitutionCreateNestedManyWithoutSubstituteTeacherInput
+  grantedGradeExtensions?: Prisma.GradeSubmissionExtensionCreateNestedManyWithoutGrantedByInput
+  receivedGradeExtensions?: Prisma.GradeSubmissionExtensionCreateNestedManyWithoutTeacherInput
   grades?: Prisma.GradeCreateNestedManyWithoutModifierInput
   gradeAudits?: Prisma.GradeAuditCreateNestedManyWithoutChangerInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutUserInput
@@ -3445,6 +3585,8 @@ export type UserUncheckedCreateWithoutCreatedSubstitutionsInput = {
   approvedJustifications?: Prisma.AttendanceJustificationUncheckedCreateNestedManyWithoutApprovedByInput
   originalSubstitutions?: Prisma.TeacherSubstitutionUncheckedCreateNestedManyWithoutOriginalTeacherInput
   assignedSubstitutions?: Prisma.TeacherSubstitutionUncheckedCreateNestedManyWithoutSubstituteTeacherInput
+  grantedGradeExtensions?: Prisma.GradeSubmissionExtensionUncheckedCreateNestedManyWithoutGrantedByInput
+  receivedGradeExtensions?: Prisma.GradeSubmissionExtensionUncheckedCreateNestedManyWithoutTeacherInput
   grades?: Prisma.GradeUncheckedCreateNestedManyWithoutModifierInput
   gradeAudits?: Prisma.GradeAuditUncheckedCreateNestedManyWithoutChangerInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutUserInput
@@ -3500,6 +3642,8 @@ export type UserUpdateWithoutOriginalSubstitutionsInput = {
   approvedJustifications?: Prisma.AttendanceJustificationUpdateManyWithoutApprovedByNestedInput
   assignedSubstitutions?: Prisma.TeacherSubstitutionUpdateManyWithoutSubstituteTeacherNestedInput
   createdSubstitutions?: Prisma.TeacherSubstitutionUpdateManyWithoutCreatedByNestedInput
+  grantedGradeExtensions?: Prisma.GradeSubmissionExtensionUpdateManyWithoutGrantedByNestedInput
+  receivedGradeExtensions?: Prisma.GradeSubmissionExtensionUpdateManyWithoutTeacherNestedInput
   grades?: Prisma.GradeUpdateManyWithoutModifierNestedInput
   gradeAudits?: Prisma.GradeAuditUpdateManyWithoutChangerNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutUserNestedInput
@@ -3539,6 +3683,8 @@ export type UserUncheckedUpdateWithoutOriginalSubstitutionsInput = {
   approvedJustifications?: Prisma.AttendanceJustificationUncheckedUpdateManyWithoutApprovedByNestedInput
   assignedSubstitutions?: Prisma.TeacherSubstitutionUncheckedUpdateManyWithoutSubstituteTeacherNestedInput
   createdSubstitutions?: Prisma.TeacherSubstitutionUncheckedUpdateManyWithoutCreatedByNestedInput
+  grantedGradeExtensions?: Prisma.GradeSubmissionExtensionUncheckedUpdateManyWithoutGrantedByNestedInput
+  receivedGradeExtensions?: Prisma.GradeSubmissionExtensionUncheckedUpdateManyWithoutTeacherNestedInput
   grades?: Prisma.GradeUncheckedUpdateManyWithoutModifierNestedInput
   gradeAudits?: Prisma.GradeAuditUncheckedUpdateManyWithoutChangerNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutUserNestedInput
@@ -3589,6 +3735,8 @@ export type UserUpdateWithoutAssignedSubstitutionsInput = {
   approvedJustifications?: Prisma.AttendanceJustificationUpdateManyWithoutApprovedByNestedInput
   originalSubstitutions?: Prisma.TeacherSubstitutionUpdateManyWithoutOriginalTeacherNestedInput
   createdSubstitutions?: Prisma.TeacherSubstitutionUpdateManyWithoutCreatedByNestedInput
+  grantedGradeExtensions?: Prisma.GradeSubmissionExtensionUpdateManyWithoutGrantedByNestedInput
+  receivedGradeExtensions?: Prisma.GradeSubmissionExtensionUpdateManyWithoutTeacherNestedInput
   grades?: Prisma.GradeUpdateManyWithoutModifierNestedInput
   gradeAudits?: Prisma.GradeAuditUpdateManyWithoutChangerNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutUserNestedInput
@@ -3628,6 +3776,8 @@ export type UserUncheckedUpdateWithoutAssignedSubstitutionsInput = {
   approvedJustifications?: Prisma.AttendanceJustificationUncheckedUpdateManyWithoutApprovedByNestedInput
   originalSubstitutions?: Prisma.TeacherSubstitutionUncheckedUpdateManyWithoutOriginalTeacherNestedInput
   createdSubstitutions?: Prisma.TeacherSubstitutionUncheckedUpdateManyWithoutCreatedByNestedInput
+  grantedGradeExtensions?: Prisma.GradeSubmissionExtensionUncheckedUpdateManyWithoutGrantedByNestedInput
+  receivedGradeExtensions?: Prisma.GradeSubmissionExtensionUncheckedUpdateManyWithoutTeacherNestedInput
   grades?: Prisma.GradeUncheckedUpdateManyWithoutModifierNestedInput
   gradeAudits?: Prisma.GradeAuditUncheckedUpdateManyWithoutChangerNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutUserNestedInput
@@ -3678,6 +3828,8 @@ export type UserUpdateWithoutCreatedSubstitutionsInput = {
   approvedJustifications?: Prisma.AttendanceJustificationUpdateManyWithoutApprovedByNestedInput
   originalSubstitutions?: Prisma.TeacherSubstitutionUpdateManyWithoutOriginalTeacherNestedInput
   assignedSubstitutions?: Prisma.TeacherSubstitutionUpdateManyWithoutSubstituteTeacherNestedInput
+  grantedGradeExtensions?: Prisma.GradeSubmissionExtensionUpdateManyWithoutGrantedByNestedInput
+  receivedGradeExtensions?: Prisma.GradeSubmissionExtensionUpdateManyWithoutTeacherNestedInput
   grades?: Prisma.GradeUpdateManyWithoutModifierNestedInput
   gradeAudits?: Prisma.GradeAuditUpdateManyWithoutChangerNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutUserNestedInput
@@ -3717,6 +3869,8 @@ export type UserUncheckedUpdateWithoutCreatedSubstitutionsInput = {
   approvedJustifications?: Prisma.AttendanceJustificationUncheckedUpdateManyWithoutApprovedByNestedInput
   originalSubstitutions?: Prisma.TeacherSubstitutionUncheckedUpdateManyWithoutOriginalTeacherNestedInput
   assignedSubstitutions?: Prisma.TeacherSubstitutionUncheckedUpdateManyWithoutSubstituteTeacherNestedInput
+  grantedGradeExtensions?: Prisma.GradeSubmissionExtensionUncheckedUpdateManyWithoutGrantedByNestedInput
+  receivedGradeExtensions?: Prisma.GradeSubmissionExtensionUncheckedUpdateManyWithoutTeacherNestedInput
   grades?: Prisma.GradeUncheckedUpdateManyWithoutModifierNestedInput
   gradeAudits?: Prisma.GradeAuditUncheckedUpdateManyWithoutChangerNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutUserNestedInput
@@ -3757,6 +3911,8 @@ export type UserCreateWithoutGradesInput = {
   originalSubstitutions?: Prisma.TeacherSubstitutionCreateNestedManyWithoutOriginalTeacherInput
   assignedSubstitutions?: Prisma.TeacherSubstitutionCreateNestedManyWithoutSubstituteTeacherInput
   createdSubstitutions?: Prisma.TeacherSubstitutionCreateNestedManyWithoutCreatedByInput
+  grantedGradeExtensions?: Prisma.GradeSubmissionExtensionCreateNestedManyWithoutGrantedByInput
+  receivedGradeExtensions?: Prisma.GradeSubmissionExtensionCreateNestedManyWithoutTeacherInput
   gradeAudits?: Prisma.GradeAuditCreateNestedManyWithoutChangerInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutUserInput
   sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
@@ -3796,6 +3952,8 @@ export type UserUncheckedCreateWithoutGradesInput = {
   originalSubstitutions?: Prisma.TeacherSubstitutionUncheckedCreateNestedManyWithoutOriginalTeacherInput
   assignedSubstitutions?: Prisma.TeacherSubstitutionUncheckedCreateNestedManyWithoutSubstituteTeacherInput
   createdSubstitutions?: Prisma.TeacherSubstitutionUncheckedCreateNestedManyWithoutCreatedByInput
+  grantedGradeExtensions?: Prisma.GradeSubmissionExtensionUncheckedCreateNestedManyWithoutGrantedByInput
+  receivedGradeExtensions?: Prisma.GradeSubmissionExtensionUncheckedCreateNestedManyWithoutTeacherInput
   gradeAudits?: Prisma.GradeAuditUncheckedCreateNestedManyWithoutChangerInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutUserInput
   sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
@@ -3851,6 +4009,8 @@ export type UserUpdateWithoutGradesInput = {
   originalSubstitutions?: Prisma.TeacherSubstitutionUpdateManyWithoutOriginalTeacherNestedInput
   assignedSubstitutions?: Prisma.TeacherSubstitutionUpdateManyWithoutSubstituteTeacherNestedInput
   createdSubstitutions?: Prisma.TeacherSubstitutionUpdateManyWithoutCreatedByNestedInput
+  grantedGradeExtensions?: Prisma.GradeSubmissionExtensionUpdateManyWithoutGrantedByNestedInput
+  receivedGradeExtensions?: Prisma.GradeSubmissionExtensionUpdateManyWithoutTeacherNestedInput
   gradeAudits?: Prisma.GradeAuditUpdateManyWithoutChangerNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutUserNestedInput
   sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
@@ -3890,6 +4050,8 @@ export type UserUncheckedUpdateWithoutGradesInput = {
   originalSubstitutions?: Prisma.TeacherSubstitutionUncheckedUpdateManyWithoutOriginalTeacherNestedInput
   assignedSubstitutions?: Prisma.TeacherSubstitutionUncheckedUpdateManyWithoutSubstituteTeacherNestedInput
   createdSubstitutions?: Prisma.TeacherSubstitutionUncheckedUpdateManyWithoutCreatedByNestedInput
+  grantedGradeExtensions?: Prisma.GradeSubmissionExtensionUncheckedUpdateManyWithoutGrantedByNestedInput
+  receivedGradeExtensions?: Prisma.GradeSubmissionExtensionUncheckedUpdateManyWithoutTeacherNestedInput
   gradeAudits?: Prisma.GradeAuditUncheckedUpdateManyWithoutChangerNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutUserNestedInput
   sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
@@ -3929,6 +4091,8 @@ export type UserCreateWithoutGradeAuditsInput = {
   originalSubstitutions?: Prisma.TeacherSubstitutionCreateNestedManyWithoutOriginalTeacherInput
   assignedSubstitutions?: Prisma.TeacherSubstitutionCreateNestedManyWithoutSubstituteTeacherInput
   createdSubstitutions?: Prisma.TeacherSubstitutionCreateNestedManyWithoutCreatedByInput
+  grantedGradeExtensions?: Prisma.GradeSubmissionExtensionCreateNestedManyWithoutGrantedByInput
+  receivedGradeExtensions?: Prisma.GradeSubmissionExtensionCreateNestedManyWithoutTeacherInput
   grades?: Prisma.GradeCreateNestedManyWithoutModifierInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutUserInput
   sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
@@ -3968,6 +4132,8 @@ export type UserUncheckedCreateWithoutGradeAuditsInput = {
   originalSubstitutions?: Prisma.TeacherSubstitutionUncheckedCreateNestedManyWithoutOriginalTeacherInput
   assignedSubstitutions?: Prisma.TeacherSubstitutionUncheckedCreateNestedManyWithoutSubstituteTeacherInput
   createdSubstitutions?: Prisma.TeacherSubstitutionUncheckedCreateNestedManyWithoutCreatedByInput
+  grantedGradeExtensions?: Prisma.GradeSubmissionExtensionUncheckedCreateNestedManyWithoutGrantedByInput
+  receivedGradeExtensions?: Prisma.GradeSubmissionExtensionUncheckedCreateNestedManyWithoutTeacherInput
   grades?: Prisma.GradeUncheckedCreateNestedManyWithoutModifierInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutUserInput
   sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
@@ -4023,6 +4189,8 @@ export type UserUpdateWithoutGradeAuditsInput = {
   originalSubstitutions?: Prisma.TeacherSubstitutionUpdateManyWithoutOriginalTeacherNestedInput
   assignedSubstitutions?: Prisma.TeacherSubstitutionUpdateManyWithoutSubstituteTeacherNestedInput
   createdSubstitutions?: Prisma.TeacherSubstitutionUpdateManyWithoutCreatedByNestedInput
+  grantedGradeExtensions?: Prisma.GradeSubmissionExtensionUpdateManyWithoutGrantedByNestedInput
+  receivedGradeExtensions?: Prisma.GradeSubmissionExtensionUpdateManyWithoutTeacherNestedInput
   grades?: Prisma.GradeUpdateManyWithoutModifierNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutUserNestedInput
   sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
@@ -4062,7 +4230,369 @@ export type UserUncheckedUpdateWithoutGradeAuditsInput = {
   originalSubstitutions?: Prisma.TeacherSubstitutionUncheckedUpdateManyWithoutOriginalTeacherNestedInput
   assignedSubstitutions?: Prisma.TeacherSubstitutionUncheckedUpdateManyWithoutSubstituteTeacherNestedInput
   createdSubstitutions?: Prisma.TeacherSubstitutionUncheckedUpdateManyWithoutCreatedByNestedInput
+  grantedGradeExtensions?: Prisma.GradeSubmissionExtensionUncheckedUpdateManyWithoutGrantedByNestedInput
+  receivedGradeExtensions?: Prisma.GradeSubmissionExtensionUncheckedUpdateManyWithoutTeacherNestedInput
   grades?: Prisma.GradeUncheckedUpdateManyWithoutModifierNestedInput
+  auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutUserNestedInput
+  sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
+  reviewedDataUpdates?: Prisma.DataUpdateRequestUncheckedUpdateManyWithoutReviewedByNestedInput
+}
+
+export type UserCreateWithoutReceivedGradeExtensionsInput = {
+  id?: string
+  email: string
+  password: string
+  fullName: string
+  status?: $Enums.UserStatus
+  requiresPasswordChange?: boolean
+  lastLoginAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  ci?: string | null
+  ciHash?: string | null
+  phone?: string | null
+  address?: string | null
+  specialty?: string | null
+  recoveryEmail?: string | null
+  resetCode?: string | null
+  resetCodeExpiresAt?: Date | string | null
+  failedLoginAttempts?: number
+  lockoutUntil?: Date | string | null
+  role: Prisma.RoleCreateNestedOneWithoutUsersInput
+  institution?: Prisma.InstitutionCreateNestedOneWithoutStaffInput
+  directedInstitution?: Prisma.InstitutionCreateNestedOneWithoutDirectorInput
+  classrooms?: Prisma.ClassroomCreateNestedManyWithoutAdvisorInput
+  teacherAssignments?: Prisma.TeacherAssignmentCreateNestedManyWithoutTeacherInput
+  scheduleSlots?: Prisma.ScheduleSlotCreateNestedManyWithoutTeacherInput
+  guardian?: Prisma.GuardianCreateNestedOneWithoutUserInput
+  student?: Prisma.StudentCreateNestedOneWithoutUserInput
+  attendancesMarked?: Prisma.AttendanceRecordCreateNestedManyWithoutMarkerInput
+  approvedJustifications?: Prisma.AttendanceJustificationCreateNestedManyWithoutApprovedByInput
+  originalSubstitutions?: Prisma.TeacherSubstitutionCreateNestedManyWithoutOriginalTeacherInput
+  assignedSubstitutions?: Prisma.TeacherSubstitutionCreateNestedManyWithoutSubstituteTeacherInput
+  createdSubstitutions?: Prisma.TeacherSubstitutionCreateNestedManyWithoutCreatedByInput
+  grantedGradeExtensions?: Prisma.GradeSubmissionExtensionCreateNestedManyWithoutGrantedByInput
+  grades?: Prisma.GradeCreateNestedManyWithoutModifierInput
+  gradeAudits?: Prisma.GradeAuditCreateNestedManyWithoutChangerInput
+  auditLogs?: Prisma.AuditLogCreateNestedManyWithoutUserInput
+  sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
+  reviewedDataUpdates?: Prisma.DataUpdateRequestCreateNestedManyWithoutReviewedByInput
+}
+
+export type UserUncheckedCreateWithoutReceivedGradeExtensionsInput = {
+  id?: string
+  email: string
+  password: string
+  fullName: string
+  roleId: string
+  status?: $Enums.UserStatus
+  requiresPasswordChange?: boolean
+  lastLoginAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  ci?: string | null
+  ciHash?: string | null
+  phone?: string | null
+  address?: string | null
+  specialty?: string | null
+  institutionId?: string | null
+  guardianId?: string | null
+  studentId?: string | null
+  recoveryEmail?: string | null
+  resetCode?: string | null
+  resetCodeExpiresAt?: Date | string | null
+  failedLoginAttempts?: number
+  lockoutUntil?: Date | string | null
+  directedInstitution?: Prisma.InstitutionUncheckedCreateNestedOneWithoutDirectorInput
+  classrooms?: Prisma.ClassroomUncheckedCreateNestedManyWithoutAdvisorInput
+  teacherAssignments?: Prisma.TeacherAssignmentUncheckedCreateNestedManyWithoutTeacherInput
+  scheduleSlots?: Prisma.ScheduleSlotUncheckedCreateNestedManyWithoutTeacherInput
+  attendancesMarked?: Prisma.AttendanceRecordUncheckedCreateNestedManyWithoutMarkerInput
+  approvedJustifications?: Prisma.AttendanceJustificationUncheckedCreateNestedManyWithoutApprovedByInput
+  originalSubstitutions?: Prisma.TeacherSubstitutionUncheckedCreateNestedManyWithoutOriginalTeacherInput
+  assignedSubstitutions?: Prisma.TeacherSubstitutionUncheckedCreateNestedManyWithoutSubstituteTeacherInput
+  createdSubstitutions?: Prisma.TeacherSubstitutionUncheckedCreateNestedManyWithoutCreatedByInput
+  grantedGradeExtensions?: Prisma.GradeSubmissionExtensionUncheckedCreateNestedManyWithoutGrantedByInput
+  grades?: Prisma.GradeUncheckedCreateNestedManyWithoutModifierInput
+  gradeAudits?: Prisma.GradeAuditUncheckedCreateNestedManyWithoutChangerInput
+  auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutUserInput
+  sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
+  reviewedDataUpdates?: Prisma.DataUpdateRequestUncheckedCreateNestedManyWithoutReviewedByInput
+}
+
+export type UserCreateOrConnectWithoutReceivedGradeExtensionsInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutReceivedGradeExtensionsInput, Prisma.UserUncheckedCreateWithoutReceivedGradeExtensionsInput>
+}
+
+export type UserCreateWithoutGrantedGradeExtensionsInput = {
+  id?: string
+  email: string
+  password: string
+  fullName: string
+  status?: $Enums.UserStatus
+  requiresPasswordChange?: boolean
+  lastLoginAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  ci?: string | null
+  ciHash?: string | null
+  phone?: string | null
+  address?: string | null
+  specialty?: string | null
+  recoveryEmail?: string | null
+  resetCode?: string | null
+  resetCodeExpiresAt?: Date | string | null
+  failedLoginAttempts?: number
+  lockoutUntil?: Date | string | null
+  role: Prisma.RoleCreateNestedOneWithoutUsersInput
+  institution?: Prisma.InstitutionCreateNestedOneWithoutStaffInput
+  directedInstitution?: Prisma.InstitutionCreateNestedOneWithoutDirectorInput
+  classrooms?: Prisma.ClassroomCreateNestedManyWithoutAdvisorInput
+  teacherAssignments?: Prisma.TeacherAssignmentCreateNestedManyWithoutTeacherInput
+  scheduleSlots?: Prisma.ScheduleSlotCreateNestedManyWithoutTeacherInput
+  guardian?: Prisma.GuardianCreateNestedOneWithoutUserInput
+  student?: Prisma.StudentCreateNestedOneWithoutUserInput
+  attendancesMarked?: Prisma.AttendanceRecordCreateNestedManyWithoutMarkerInput
+  approvedJustifications?: Prisma.AttendanceJustificationCreateNestedManyWithoutApprovedByInput
+  originalSubstitutions?: Prisma.TeacherSubstitutionCreateNestedManyWithoutOriginalTeacherInput
+  assignedSubstitutions?: Prisma.TeacherSubstitutionCreateNestedManyWithoutSubstituteTeacherInput
+  createdSubstitutions?: Prisma.TeacherSubstitutionCreateNestedManyWithoutCreatedByInput
+  receivedGradeExtensions?: Prisma.GradeSubmissionExtensionCreateNestedManyWithoutTeacherInput
+  grades?: Prisma.GradeCreateNestedManyWithoutModifierInput
+  gradeAudits?: Prisma.GradeAuditCreateNestedManyWithoutChangerInput
+  auditLogs?: Prisma.AuditLogCreateNestedManyWithoutUserInput
+  sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
+  reviewedDataUpdates?: Prisma.DataUpdateRequestCreateNestedManyWithoutReviewedByInput
+}
+
+export type UserUncheckedCreateWithoutGrantedGradeExtensionsInput = {
+  id?: string
+  email: string
+  password: string
+  fullName: string
+  roleId: string
+  status?: $Enums.UserStatus
+  requiresPasswordChange?: boolean
+  lastLoginAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  ci?: string | null
+  ciHash?: string | null
+  phone?: string | null
+  address?: string | null
+  specialty?: string | null
+  institutionId?: string | null
+  guardianId?: string | null
+  studentId?: string | null
+  recoveryEmail?: string | null
+  resetCode?: string | null
+  resetCodeExpiresAt?: Date | string | null
+  failedLoginAttempts?: number
+  lockoutUntil?: Date | string | null
+  directedInstitution?: Prisma.InstitutionUncheckedCreateNestedOneWithoutDirectorInput
+  classrooms?: Prisma.ClassroomUncheckedCreateNestedManyWithoutAdvisorInput
+  teacherAssignments?: Prisma.TeacherAssignmentUncheckedCreateNestedManyWithoutTeacherInput
+  scheduleSlots?: Prisma.ScheduleSlotUncheckedCreateNestedManyWithoutTeacherInput
+  attendancesMarked?: Prisma.AttendanceRecordUncheckedCreateNestedManyWithoutMarkerInput
+  approvedJustifications?: Prisma.AttendanceJustificationUncheckedCreateNestedManyWithoutApprovedByInput
+  originalSubstitutions?: Prisma.TeacherSubstitutionUncheckedCreateNestedManyWithoutOriginalTeacherInput
+  assignedSubstitutions?: Prisma.TeacherSubstitutionUncheckedCreateNestedManyWithoutSubstituteTeacherInput
+  createdSubstitutions?: Prisma.TeacherSubstitutionUncheckedCreateNestedManyWithoutCreatedByInput
+  receivedGradeExtensions?: Prisma.GradeSubmissionExtensionUncheckedCreateNestedManyWithoutTeacherInput
+  grades?: Prisma.GradeUncheckedCreateNestedManyWithoutModifierInput
+  gradeAudits?: Prisma.GradeAuditUncheckedCreateNestedManyWithoutChangerInput
+  auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutUserInput
+  sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
+  reviewedDataUpdates?: Prisma.DataUpdateRequestUncheckedCreateNestedManyWithoutReviewedByInput
+}
+
+export type UserCreateOrConnectWithoutGrantedGradeExtensionsInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutGrantedGradeExtensionsInput, Prisma.UserUncheckedCreateWithoutGrantedGradeExtensionsInput>
+}
+
+export type UserUpsertWithoutReceivedGradeExtensionsInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutReceivedGradeExtensionsInput, Prisma.UserUncheckedUpdateWithoutReceivedGradeExtensionsInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutReceivedGradeExtensionsInput, Prisma.UserUncheckedCreateWithoutReceivedGradeExtensionsInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutReceivedGradeExtensionsInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutReceivedGradeExtensionsInput, Prisma.UserUncheckedUpdateWithoutReceivedGradeExtensionsInput>
+}
+
+export type UserUpdateWithoutReceivedGradeExtensionsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  password?: Prisma.StringFieldUpdateOperationsInput | string
+  fullName?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  requiresPasswordChange?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  ci?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ciHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  specialty?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  recoveryEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  resetCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  resetCodeExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  failedLoginAttempts?: Prisma.IntFieldUpdateOperationsInput | number
+  lockoutUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  role?: Prisma.RoleUpdateOneRequiredWithoutUsersNestedInput
+  institution?: Prisma.InstitutionUpdateOneWithoutStaffNestedInput
+  directedInstitution?: Prisma.InstitutionUpdateOneWithoutDirectorNestedInput
+  classrooms?: Prisma.ClassroomUpdateManyWithoutAdvisorNestedInput
+  teacherAssignments?: Prisma.TeacherAssignmentUpdateManyWithoutTeacherNestedInput
+  scheduleSlots?: Prisma.ScheduleSlotUpdateManyWithoutTeacherNestedInput
+  guardian?: Prisma.GuardianUpdateOneWithoutUserNestedInput
+  student?: Prisma.StudentUpdateOneWithoutUserNestedInput
+  attendancesMarked?: Prisma.AttendanceRecordUpdateManyWithoutMarkerNestedInput
+  approvedJustifications?: Prisma.AttendanceJustificationUpdateManyWithoutApprovedByNestedInput
+  originalSubstitutions?: Prisma.TeacherSubstitutionUpdateManyWithoutOriginalTeacherNestedInput
+  assignedSubstitutions?: Prisma.TeacherSubstitutionUpdateManyWithoutSubstituteTeacherNestedInput
+  createdSubstitutions?: Prisma.TeacherSubstitutionUpdateManyWithoutCreatedByNestedInput
+  grantedGradeExtensions?: Prisma.GradeSubmissionExtensionUpdateManyWithoutGrantedByNestedInput
+  grades?: Prisma.GradeUpdateManyWithoutModifierNestedInput
+  gradeAudits?: Prisma.GradeAuditUpdateManyWithoutChangerNestedInput
+  auditLogs?: Prisma.AuditLogUpdateManyWithoutUserNestedInput
+  sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
+  reviewedDataUpdates?: Prisma.DataUpdateRequestUpdateManyWithoutReviewedByNestedInput
+}
+
+export type UserUncheckedUpdateWithoutReceivedGradeExtensionsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  password?: Prisma.StringFieldUpdateOperationsInput | string
+  fullName?: Prisma.StringFieldUpdateOperationsInput | string
+  roleId?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  requiresPasswordChange?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  ci?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ciHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  specialty?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  institutionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  guardianId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  studentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  recoveryEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  resetCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  resetCodeExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  failedLoginAttempts?: Prisma.IntFieldUpdateOperationsInput | number
+  lockoutUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  directedInstitution?: Prisma.InstitutionUncheckedUpdateOneWithoutDirectorNestedInput
+  classrooms?: Prisma.ClassroomUncheckedUpdateManyWithoutAdvisorNestedInput
+  teacherAssignments?: Prisma.TeacherAssignmentUncheckedUpdateManyWithoutTeacherNestedInput
+  scheduleSlots?: Prisma.ScheduleSlotUncheckedUpdateManyWithoutTeacherNestedInput
+  attendancesMarked?: Prisma.AttendanceRecordUncheckedUpdateManyWithoutMarkerNestedInput
+  approvedJustifications?: Prisma.AttendanceJustificationUncheckedUpdateManyWithoutApprovedByNestedInput
+  originalSubstitutions?: Prisma.TeacherSubstitutionUncheckedUpdateManyWithoutOriginalTeacherNestedInput
+  assignedSubstitutions?: Prisma.TeacherSubstitutionUncheckedUpdateManyWithoutSubstituteTeacherNestedInput
+  createdSubstitutions?: Prisma.TeacherSubstitutionUncheckedUpdateManyWithoutCreatedByNestedInput
+  grantedGradeExtensions?: Prisma.GradeSubmissionExtensionUncheckedUpdateManyWithoutGrantedByNestedInput
+  grades?: Prisma.GradeUncheckedUpdateManyWithoutModifierNestedInput
+  gradeAudits?: Prisma.GradeAuditUncheckedUpdateManyWithoutChangerNestedInput
+  auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutUserNestedInput
+  sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
+  reviewedDataUpdates?: Prisma.DataUpdateRequestUncheckedUpdateManyWithoutReviewedByNestedInput
+}
+
+export type UserUpsertWithoutGrantedGradeExtensionsInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutGrantedGradeExtensionsInput, Prisma.UserUncheckedUpdateWithoutGrantedGradeExtensionsInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutGrantedGradeExtensionsInput, Prisma.UserUncheckedCreateWithoutGrantedGradeExtensionsInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutGrantedGradeExtensionsInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutGrantedGradeExtensionsInput, Prisma.UserUncheckedUpdateWithoutGrantedGradeExtensionsInput>
+}
+
+export type UserUpdateWithoutGrantedGradeExtensionsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  password?: Prisma.StringFieldUpdateOperationsInput | string
+  fullName?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  requiresPasswordChange?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  ci?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ciHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  specialty?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  recoveryEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  resetCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  resetCodeExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  failedLoginAttempts?: Prisma.IntFieldUpdateOperationsInput | number
+  lockoutUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  role?: Prisma.RoleUpdateOneRequiredWithoutUsersNestedInput
+  institution?: Prisma.InstitutionUpdateOneWithoutStaffNestedInput
+  directedInstitution?: Prisma.InstitutionUpdateOneWithoutDirectorNestedInput
+  classrooms?: Prisma.ClassroomUpdateManyWithoutAdvisorNestedInput
+  teacherAssignments?: Prisma.TeacherAssignmentUpdateManyWithoutTeacherNestedInput
+  scheduleSlots?: Prisma.ScheduleSlotUpdateManyWithoutTeacherNestedInput
+  guardian?: Prisma.GuardianUpdateOneWithoutUserNestedInput
+  student?: Prisma.StudentUpdateOneWithoutUserNestedInput
+  attendancesMarked?: Prisma.AttendanceRecordUpdateManyWithoutMarkerNestedInput
+  approvedJustifications?: Prisma.AttendanceJustificationUpdateManyWithoutApprovedByNestedInput
+  originalSubstitutions?: Prisma.TeacherSubstitutionUpdateManyWithoutOriginalTeacherNestedInput
+  assignedSubstitutions?: Prisma.TeacherSubstitutionUpdateManyWithoutSubstituteTeacherNestedInput
+  createdSubstitutions?: Prisma.TeacherSubstitutionUpdateManyWithoutCreatedByNestedInput
+  receivedGradeExtensions?: Prisma.GradeSubmissionExtensionUpdateManyWithoutTeacherNestedInput
+  grades?: Prisma.GradeUpdateManyWithoutModifierNestedInput
+  gradeAudits?: Prisma.GradeAuditUpdateManyWithoutChangerNestedInput
+  auditLogs?: Prisma.AuditLogUpdateManyWithoutUserNestedInput
+  sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
+  reviewedDataUpdates?: Prisma.DataUpdateRequestUpdateManyWithoutReviewedByNestedInput
+}
+
+export type UserUncheckedUpdateWithoutGrantedGradeExtensionsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  password?: Prisma.StringFieldUpdateOperationsInput | string
+  fullName?: Prisma.StringFieldUpdateOperationsInput | string
+  roleId?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  requiresPasswordChange?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  ci?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ciHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  specialty?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  institutionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  guardianId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  studentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  recoveryEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  resetCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  resetCodeExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  failedLoginAttempts?: Prisma.IntFieldUpdateOperationsInput | number
+  lockoutUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  directedInstitution?: Prisma.InstitutionUncheckedUpdateOneWithoutDirectorNestedInput
+  classrooms?: Prisma.ClassroomUncheckedUpdateManyWithoutAdvisorNestedInput
+  teacherAssignments?: Prisma.TeacherAssignmentUncheckedUpdateManyWithoutTeacherNestedInput
+  scheduleSlots?: Prisma.ScheduleSlotUncheckedUpdateManyWithoutTeacherNestedInput
+  attendancesMarked?: Prisma.AttendanceRecordUncheckedUpdateManyWithoutMarkerNestedInput
+  approvedJustifications?: Prisma.AttendanceJustificationUncheckedUpdateManyWithoutApprovedByNestedInput
+  originalSubstitutions?: Prisma.TeacherSubstitutionUncheckedUpdateManyWithoutOriginalTeacherNestedInput
+  assignedSubstitutions?: Prisma.TeacherSubstitutionUncheckedUpdateManyWithoutSubstituteTeacherNestedInput
+  createdSubstitutions?: Prisma.TeacherSubstitutionUncheckedUpdateManyWithoutCreatedByNestedInput
+  receivedGradeExtensions?: Prisma.GradeSubmissionExtensionUncheckedUpdateManyWithoutTeacherNestedInput
+  grades?: Prisma.GradeUncheckedUpdateManyWithoutModifierNestedInput
+  gradeAudits?: Prisma.GradeAuditUncheckedUpdateManyWithoutChangerNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutUserNestedInput
   sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
   reviewedDataUpdates?: Prisma.DataUpdateRequestUncheckedUpdateManyWithoutReviewedByNestedInput
@@ -4101,6 +4631,8 @@ export type UserCreateWithoutAuditLogsInput = {
   originalSubstitutions?: Prisma.TeacherSubstitutionCreateNestedManyWithoutOriginalTeacherInput
   assignedSubstitutions?: Prisma.TeacherSubstitutionCreateNestedManyWithoutSubstituteTeacherInput
   createdSubstitutions?: Prisma.TeacherSubstitutionCreateNestedManyWithoutCreatedByInput
+  grantedGradeExtensions?: Prisma.GradeSubmissionExtensionCreateNestedManyWithoutGrantedByInput
+  receivedGradeExtensions?: Prisma.GradeSubmissionExtensionCreateNestedManyWithoutTeacherInput
   grades?: Prisma.GradeCreateNestedManyWithoutModifierInput
   gradeAudits?: Prisma.GradeAuditCreateNestedManyWithoutChangerInput
   sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
@@ -4140,6 +4672,8 @@ export type UserUncheckedCreateWithoutAuditLogsInput = {
   originalSubstitutions?: Prisma.TeacherSubstitutionUncheckedCreateNestedManyWithoutOriginalTeacherInput
   assignedSubstitutions?: Prisma.TeacherSubstitutionUncheckedCreateNestedManyWithoutSubstituteTeacherInput
   createdSubstitutions?: Prisma.TeacherSubstitutionUncheckedCreateNestedManyWithoutCreatedByInput
+  grantedGradeExtensions?: Prisma.GradeSubmissionExtensionUncheckedCreateNestedManyWithoutGrantedByInput
+  receivedGradeExtensions?: Prisma.GradeSubmissionExtensionUncheckedCreateNestedManyWithoutTeacherInput
   grades?: Prisma.GradeUncheckedCreateNestedManyWithoutModifierInput
   gradeAudits?: Prisma.GradeAuditUncheckedCreateNestedManyWithoutChangerInput
   sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
@@ -4195,6 +4729,8 @@ export type UserUpdateWithoutAuditLogsInput = {
   originalSubstitutions?: Prisma.TeacherSubstitutionUpdateManyWithoutOriginalTeacherNestedInput
   assignedSubstitutions?: Prisma.TeacherSubstitutionUpdateManyWithoutSubstituteTeacherNestedInput
   createdSubstitutions?: Prisma.TeacherSubstitutionUpdateManyWithoutCreatedByNestedInput
+  grantedGradeExtensions?: Prisma.GradeSubmissionExtensionUpdateManyWithoutGrantedByNestedInput
+  receivedGradeExtensions?: Prisma.GradeSubmissionExtensionUpdateManyWithoutTeacherNestedInput
   grades?: Prisma.GradeUpdateManyWithoutModifierNestedInput
   gradeAudits?: Prisma.GradeAuditUpdateManyWithoutChangerNestedInput
   sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
@@ -4234,6 +4770,8 @@ export type UserUncheckedUpdateWithoutAuditLogsInput = {
   originalSubstitutions?: Prisma.TeacherSubstitutionUncheckedUpdateManyWithoutOriginalTeacherNestedInput
   assignedSubstitutions?: Prisma.TeacherSubstitutionUncheckedUpdateManyWithoutSubstituteTeacherNestedInput
   createdSubstitutions?: Prisma.TeacherSubstitutionUncheckedUpdateManyWithoutCreatedByNestedInput
+  grantedGradeExtensions?: Prisma.GradeSubmissionExtensionUncheckedUpdateManyWithoutGrantedByNestedInput
+  receivedGradeExtensions?: Prisma.GradeSubmissionExtensionUncheckedUpdateManyWithoutTeacherNestedInput
   grades?: Prisma.GradeUncheckedUpdateManyWithoutModifierNestedInput
   gradeAudits?: Prisma.GradeAuditUncheckedUpdateManyWithoutChangerNestedInput
   sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
@@ -4297,6 +4835,8 @@ export type UserUpdateWithoutRoleInput = {
   originalSubstitutions?: Prisma.TeacherSubstitutionUpdateManyWithoutOriginalTeacherNestedInput
   assignedSubstitutions?: Prisma.TeacherSubstitutionUpdateManyWithoutSubstituteTeacherNestedInput
   createdSubstitutions?: Prisma.TeacherSubstitutionUpdateManyWithoutCreatedByNestedInput
+  grantedGradeExtensions?: Prisma.GradeSubmissionExtensionUpdateManyWithoutGrantedByNestedInput
+  receivedGradeExtensions?: Prisma.GradeSubmissionExtensionUpdateManyWithoutTeacherNestedInput
   grades?: Prisma.GradeUpdateManyWithoutModifierNestedInput
   gradeAudits?: Prisma.GradeAuditUpdateManyWithoutChangerNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutUserNestedInput
@@ -4336,6 +4876,8 @@ export type UserUncheckedUpdateWithoutRoleInput = {
   originalSubstitutions?: Prisma.TeacherSubstitutionUncheckedUpdateManyWithoutOriginalTeacherNestedInput
   assignedSubstitutions?: Prisma.TeacherSubstitutionUncheckedUpdateManyWithoutSubstituteTeacherNestedInput
   createdSubstitutions?: Prisma.TeacherSubstitutionUncheckedUpdateManyWithoutCreatedByNestedInput
+  grantedGradeExtensions?: Prisma.GradeSubmissionExtensionUncheckedUpdateManyWithoutGrantedByNestedInput
+  receivedGradeExtensions?: Prisma.GradeSubmissionExtensionUncheckedUpdateManyWithoutTeacherNestedInput
   grades?: Prisma.GradeUncheckedUpdateManyWithoutModifierNestedInput
   gradeAudits?: Prisma.GradeAuditUncheckedUpdateManyWithoutChangerNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutUserNestedInput
@@ -4425,6 +4967,8 @@ export type UserUpdateWithoutInstitutionInput = {
   originalSubstitutions?: Prisma.TeacherSubstitutionUpdateManyWithoutOriginalTeacherNestedInput
   assignedSubstitutions?: Prisma.TeacherSubstitutionUpdateManyWithoutSubstituteTeacherNestedInput
   createdSubstitutions?: Prisma.TeacherSubstitutionUpdateManyWithoutCreatedByNestedInput
+  grantedGradeExtensions?: Prisma.GradeSubmissionExtensionUpdateManyWithoutGrantedByNestedInput
+  receivedGradeExtensions?: Prisma.GradeSubmissionExtensionUpdateManyWithoutTeacherNestedInput
   grades?: Prisma.GradeUpdateManyWithoutModifierNestedInput
   gradeAudits?: Prisma.GradeAuditUpdateManyWithoutChangerNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutUserNestedInput
@@ -4464,6 +5008,8 @@ export type UserUncheckedUpdateWithoutInstitutionInput = {
   originalSubstitutions?: Prisma.TeacherSubstitutionUncheckedUpdateManyWithoutOriginalTeacherNestedInput
   assignedSubstitutions?: Prisma.TeacherSubstitutionUncheckedUpdateManyWithoutSubstituteTeacherNestedInput
   createdSubstitutions?: Prisma.TeacherSubstitutionUncheckedUpdateManyWithoutCreatedByNestedInput
+  grantedGradeExtensions?: Prisma.GradeSubmissionExtensionUncheckedUpdateManyWithoutGrantedByNestedInput
+  receivedGradeExtensions?: Prisma.GradeSubmissionExtensionUncheckedUpdateManyWithoutTeacherNestedInput
   grades?: Prisma.GradeUncheckedUpdateManyWithoutModifierNestedInput
   gradeAudits?: Prisma.GradeAuditUncheckedUpdateManyWithoutChangerNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutUserNestedInput
@@ -4510,6 +5056,8 @@ export type UserCountOutputType = {
   originalSubstitutions: number
   assignedSubstitutions: number
   createdSubstitutions: number
+  grantedGradeExtensions: number
+  receivedGradeExtensions: number
   grades: number
   gradeAudits: number
   auditLogs: number
@@ -4526,6 +5074,8 @@ export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.I
   originalSubstitutions?: boolean | UserCountOutputTypeCountOriginalSubstitutionsArgs
   assignedSubstitutions?: boolean | UserCountOutputTypeCountAssignedSubstitutionsArgs
   createdSubstitutions?: boolean | UserCountOutputTypeCountCreatedSubstitutionsArgs
+  grantedGradeExtensions?: boolean | UserCountOutputTypeCountGrantedGradeExtensionsArgs
+  receivedGradeExtensions?: boolean | UserCountOutputTypeCountReceivedGradeExtensionsArgs
   grades?: boolean | UserCountOutputTypeCountGradesArgs
   gradeAudits?: boolean | UserCountOutputTypeCountGradeAuditsArgs
   auditLogs?: boolean | UserCountOutputTypeCountAuditLogsArgs
@@ -4602,6 +5152,20 @@ export type UserCountOutputTypeCountCreatedSubstitutionsArgs<ExtArgs extends run
 /**
  * UserCountOutputType without action
  */
+export type UserCountOutputTypeCountGrantedGradeExtensionsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.GradeSubmissionExtensionWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountReceivedGradeExtensionsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.GradeSubmissionExtensionWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
 export type UserCountOutputTypeCountGradesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   where?: Prisma.GradeWhereInput
 }
@@ -4672,6 +5236,8 @@ export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   originalSubstitutions?: boolean | Prisma.User$originalSubstitutionsArgs<ExtArgs>
   assignedSubstitutions?: boolean | Prisma.User$assignedSubstitutionsArgs<ExtArgs>
   createdSubstitutions?: boolean | Prisma.User$createdSubstitutionsArgs<ExtArgs>
+  grantedGradeExtensions?: boolean | Prisma.User$grantedGradeExtensionsArgs<ExtArgs>
+  receivedGradeExtensions?: boolean | Prisma.User$receivedGradeExtensionsArgs<ExtArgs>
   grades?: boolean | Prisma.User$gradesArgs<ExtArgs>
   gradeAudits?: boolean | Prisma.User$gradeAuditsArgs<ExtArgs>
   auditLogs?: boolean | Prisma.User$auditLogsArgs<ExtArgs>
@@ -4781,6 +5347,8 @@ export type UserInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   originalSubstitutions?: boolean | Prisma.User$originalSubstitutionsArgs<ExtArgs>
   assignedSubstitutions?: boolean | Prisma.User$assignedSubstitutionsArgs<ExtArgs>
   createdSubstitutions?: boolean | Prisma.User$createdSubstitutionsArgs<ExtArgs>
+  grantedGradeExtensions?: boolean | Prisma.User$grantedGradeExtensionsArgs<ExtArgs>
+  receivedGradeExtensions?: boolean | Prisma.User$receivedGradeExtensionsArgs<ExtArgs>
   grades?: boolean | Prisma.User$gradesArgs<ExtArgs>
   gradeAudits?: boolean | Prisma.User$gradeAuditsArgs<ExtArgs>
   auditLogs?: boolean | Prisma.User$auditLogsArgs<ExtArgs>
@@ -4817,6 +5385,8 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     originalSubstitutions: Prisma.$TeacherSubstitutionPayload<ExtArgs>[]
     assignedSubstitutions: Prisma.$TeacherSubstitutionPayload<ExtArgs>[]
     createdSubstitutions: Prisma.$TeacherSubstitutionPayload<ExtArgs>[]
+    grantedGradeExtensions: Prisma.$GradeSubmissionExtensionPayload<ExtArgs>[]
+    receivedGradeExtensions: Prisma.$GradeSubmissionExtensionPayload<ExtArgs>[]
     grades: Prisma.$GradePayload<ExtArgs>[]
     gradeAudits: Prisma.$GradeAuditPayload<ExtArgs>[]
     auditLogs: Prisma.$AuditLogPayload<ExtArgs>[]
@@ -5254,6 +5824,8 @@ export interface Prisma__UserClient<T, Null = never, ExtArgs extends runtime.Typ
   originalSubstitutions<T extends Prisma.User$originalSubstitutionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$originalSubstitutionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$TeacherSubstitutionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   assignedSubstitutions<T extends Prisma.User$assignedSubstitutionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$assignedSubstitutionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$TeacherSubstitutionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   createdSubstitutions<T extends Prisma.User$createdSubstitutionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$createdSubstitutionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$TeacherSubstitutionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  grantedGradeExtensions<T extends Prisma.User$grantedGradeExtensionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$grantedGradeExtensionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$GradeSubmissionExtensionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  receivedGradeExtensions<T extends Prisma.User$receivedGradeExtensionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$receivedGradeExtensionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$GradeSubmissionExtensionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   grades<T extends Prisma.User$gradesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$gradesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$GradePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   gradeAudits<T extends Prisma.User$gradeAuditsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$gradeAuditsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$GradeAuditPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   auditLogs<T extends Prisma.User$auditLogsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$auditLogsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AuditLogPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
@@ -5977,6 +6549,54 @@ export type User$createdSubstitutionsArgs<ExtArgs extends runtime.Types.Extensio
   take?: number
   skip?: number
   distinct?: Prisma.TeacherSubstitutionScalarFieldEnum | Prisma.TeacherSubstitutionScalarFieldEnum[]
+}
+
+/**
+ * User.grantedGradeExtensions
+ */
+export type User$grantedGradeExtensionsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the GradeSubmissionExtension
+   */
+  select?: Prisma.GradeSubmissionExtensionSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the GradeSubmissionExtension
+   */
+  omit?: Prisma.GradeSubmissionExtensionOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.GradeSubmissionExtensionInclude<ExtArgs> | null
+  where?: Prisma.GradeSubmissionExtensionWhereInput
+  orderBy?: Prisma.GradeSubmissionExtensionOrderByWithRelationInput | Prisma.GradeSubmissionExtensionOrderByWithRelationInput[]
+  cursor?: Prisma.GradeSubmissionExtensionWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.GradeSubmissionExtensionScalarFieldEnum | Prisma.GradeSubmissionExtensionScalarFieldEnum[]
+}
+
+/**
+ * User.receivedGradeExtensions
+ */
+export type User$receivedGradeExtensionsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the GradeSubmissionExtension
+   */
+  select?: Prisma.GradeSubmissionExtensionSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the GradeSubmissionExtension
+   */
+  omit?: Prisma.GradeSubmissionExtensionOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.GradeSubmissionExtensionInclude<ExtArgs> | null
+  where?: Prisma.GradeSubmissionExtensionWhereInput
+  orderBy?: Prisma.GradeSubmissionExtensionOrderByWithRelationInput | Prisma.GradeSubmissionExtensionOrderByWithRelationInput[]
+  cursor?: Prisma.GradeSubmissionExtensionWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.GradeSubmissionExtensionScalarFieldEnum | Prisma.GradeSubmissionExtensionScalarFieldEnum[]
 }
 
 /**

@@ -175,6 +175,21 @@ export type GradeChangeRequest = Prisma.GradeChangeRequestModel
  */
 export type GradeAudit = Prisma.GradeAuditModel
 /**
+ * Model ContinuousAssessmentItem
+ * 
+ */
+export type ContinuousAssessmentItem = Prisma.ContinuousAssessmentItemModel
+/**
+ * Model ContinuousAssessmentScore
+ * 
+ */
+export type ContinuousAssessmentScore = Prisma.ContinuousAssessmentScoreModel
+/**
+ * Model GradeSubmissionExtension
+ * 
+ */
+export type GradeSubmissionExtension = Prisma.GradeSubmissionExtensionModel
+/**
  * Model AuditLog
  * 
  */

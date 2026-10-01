@@ -169,6 +169,8 @@ model User {
   originalSubstitutions  TeacherSubstitution[]     @relation("OriginalTeacherSubstitutions")
   assignedSubstitutions  TeacherSubstitution[]     @relation("SubstituteTeacherSubstitutions")
   createdSubstitutions   TeacherSubstitution[]     @relation("CreatedSubstitutions")
+  grantedGradeExtensions GradeSubmissionExtension[] @relation("GrantedGradeExtensions")
+  receivedGradeExtensions GradeSubmissionExtension[] @relation("ReceivedGradeExtensions")
   grades            Grade[]
   gradeAudits       GradeAudit[]
   auditLogs         AuditLog[]
@@ -373,6 +375,8 @@ model TeacherAssignment {
   grades            Grade[]
   substitutions     TeacherSubstitution[]
   attendanceRecords AttendanceRecord[]
+  continuousAssessmentItems ContinuousAssessmentItem[]
+  gradeSubmissionExtensions GradeSubmissionExtension[]
 
   @@unique([classroomId, subjectId])
   @@index([teacherId])
@@ -545,6 +549,7 @@ model Enrollment {
   attendanceRecords AttendanceRecord[]
   attendanceJustifications AttendanceJustification[]
   grades            Grade[]
+  continuousAssessmentScores ContinuousAssessmentScore[]
 
   @@unique([studentId, academicYearId])
 }
@@ -906,6 +911,8 @@ model Trimester {
 
   academicYear AcademicYear @relation(fields: [academicYearId], references: [id], onDelete: Cascade)
   grades       Grade[]
+  continuousAssessmentItems ContinuousAssessmentItem[]
+  gradeSubmissionExtensions GradeSubmissionExtension[]
 
   @@unique([academicYearId, name])
   @@unique([academicYearId, order])
@@ -993,6 +1000,85 @@ model GradeAudit {
   @@index([gradeId])
   @@index([changedById])
   @@map("grade_audits")
+}
+
+// ==========================================
+// EVALUACIÓN CONTINUA Y PRÓRROGAS LEY 070
+// ==========================================
+
+enum AssessmentDimension {
+  SER
+  SABER
+  HACER
+  AUTOEVALUACION
+}
+
+enum ExtensionStatus {
+  ACTIVE
+  EXPIRED
+  REVOKED
+}
+
+// 5. ACTIVIDADES DE EVALUACIÓN CONTINUA (Tareas, exámenes, prácticas de aula)
+model ContinuousAssessmentItem {
+  id                  String              @id @default(uuid())
+  teacherAssignmentId String              @map("teacher_assignment_id")
+  trimesterId         String              @map("trimester_id")
+  dimension           AssessmentDimension
+  title               String              @db.VarChar(150)
+  description         String?             @db.Text
+  maxScore            Int                 @default(100) @map("max_score")
+  activityDate        DateTime            @map("activity_date") @db.Date
+  createdAt           DateTime            @default(now()) @map("created_at")
+  updatedAt           DateTime            @updatedAt @map("updated_at")
+
+  teacherAssignment TeacherAssignment           @relation(fields: [teacherAssignmentId], references: [id], onDelete: Cascade)
+  trimester         Trimester                   @relation(fields: [trimesterId], references: [id], onDelete: Cascade)
+  scores            ContinuousAssessmentScore[]
+
+  @@index([teacherAssignmentId, trimesterId, dimension])
+  @@map("continuous_assessment_items")
+}
+
+// 6. CALIFICACIONES DE EVALUACIÓN CONTINUA POR ESTUDIANTE
+model ContinuousAssessmentScore {
+  id           String   @id @default(uuid())
+  itemId       String   @map("item_id")
+  enrollmentId String   @map("enrollment_id")
+  score        Float    // Calificación obtenida (0 a maxScore)
+  notes        String?  @db.VarChar(255)
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  item       ContinuousAssessmentItem @relation(fields: [itemId], references: [id], onDelete: Cascade)
+  enrollment Enrollment               @relation(fields: [enrollmentId], references: [id], onDelete: Cascade)
+
+  @@unique([itemId, enrollmentId])
+  @@index([enrollmentId])
+  @@map("continuous_assessment_scores")
+}
+
+// 7. PRÓRROGAS INDIVIDUALES POR DOCENTE REZAGADO
+model GradeSubmissionExtension {
+  id                  String          @id @default(uuid())
+  teacherId           String          @map("teacher_id")
+  teacherAssignmentId String?         @map("teacher_assignment_id")
+  trimesterId         String          @map("trimester_id")
+  grantedById         String          @map("granted_by_id")
+  reason              String          @db.Text
+  expiresAt           DateTime        @map("expires_at")
+  status              ExtensionStatus @default(ACTIVE)
+  createdAt           DateTime        @default(now()) @map("created_at")
+  updatedAt           DateTime        @updatedAt @map("updated_at")
+
+  teacher           User               @relation("ReceivedGradeExtensions", fields: [teacherId], references: [id], onDelete: Cascade)
+  teacherAssignment TeacherAssignment? @relation(fields: [teacherAssignmentId], references: [id], onDelete: SetNull)
+  trimester         Trimester          @relation(fields: [trimesterId], references: [id], onDelete: Cascade)
+  grantedBy         User               @relation("GrantedGradeExtensions", fields: [grantedById], references: [id], onDelete: Restrict)
+
+  @@index([teacherId, trimesterId, status])
+  @@index([expiresAt])
+  @@map("grade_submission_extensions")
 }
 
 // ==========================================

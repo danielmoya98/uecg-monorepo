@@ -210,3 +210,22 @@ export const GradeStatus = {
 } as const
 
 export type GradeStatus = (typeof GradeStatus)[keyof typeof GradeStatus]
+
+
+export const AssessmentDimension = {
+  SER: 'SER',
+  SABER: 'SABER',
+  HACER: 'HACER',
+  AUTOEVALUACION: 'AUTOEVALUACION'
+} as const
+
+export type AssessmentDimension = (typeof AssessmentDimension)[keyof typeof AssessmentDimension]
+
+
+export const ExtensionStatus = {
+  ACTIVE: 'ACTIVE',
+  EXPIRED: 'EXPIRED',
+  REVOKED: 'REVOKED'
+} as const
+
+export type ExtensionStatus = (typeof ExtensionStatus)[keyof typeof ExtensionStatus]

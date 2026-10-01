@@ -78,6 +78,9 @@ export const ModelName = {
   Grade: 'Grade',
   GradeChangeRequest: 'GradeChangeRequest',
   GradeAudit: 'GradeAudit',
+  ContinuousAssessmentItem: 'ContinuousAssessmentItem',
+  ContinuousAssessmentScore: 'ContinuousAssessmentScore',
+  GradeSubmissionExtension: 'GradeSubmissionExtension',
   AuditLog: 'AuditLog'
 } as const
 
@@ -596,6 +599,51 @@ export const GradeAuditScalarFieldEnum = {
 } as const
 
 export type GradeAuditScalarFieldEnum = (typeof GradeAuditScalarFieldEnum)[keyof typeof GradeAuditScalarFieldEnum]
+
+
+export const ContinuousAssessmentItemScalarFieldEnum = {
+  id: 'id',
+  teacherAssignmentId: 'teacherAssignmentId',
+  trimesterId: 'trimesterId',
+  dimension: 'dimension',
+  title: 'title',
+  description: 'description',
+  maxScore: 'maxScore',
+  activityDate: 'activityDate',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type ContinuousAssessmentItemScalarFieldEnum = (typeof ContinuousAssessmentItemScalarFieldEnum)[keyof typeof ContinuousAssessmentItemScalarFieldEnum]
+
+
+export const ContinuousAssessmentScoreScalarFieldEnum = {
+  id: 'id',
+  itemId: 'itemId',
+  enrollmentId: 'enrollmentId',
+  score: 'score',
+  notes: 'notes',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type ContinuousAssessmentScoreScalarFieldEnum = (typeof ContinuousAssessmentScoreScalarFieldEnum)[keyof typeof ContinuousAssessmentScoreScalarFieldEnum]
+
+
+export const GradeSubmissionExtensionScalarFieldEnum = {
+  id: 'id',
+  teacherId: 'teacherId',
+  teacherAssignmentId: 'teacherAssignmentId',
+  trimesterId: 'trimesterId',
+  grantedById: 'grantedById',
+  reason: 'reason',
+  expiresAt: 'expiresAt',
+  status: 'status',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type GradeSubmissionExtensionScalarFieldEnum = (typeof GradeSubmissionExtensionScalarFieldEnum)[keyof typeof GradeSubmissionExtensionScalarFieldEnum]
 
 
 export const AuditLogScalarFieldEnum = {
