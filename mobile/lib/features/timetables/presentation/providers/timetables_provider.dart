@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/legacy.dart';
 import 'package:uecg_app/features/timetables/data/repositories/timetables_repository.dart';
 import 'package:uecg_app/features/dashboard/data/models/schedule_slot_model.dart';
 

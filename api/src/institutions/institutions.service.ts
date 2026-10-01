@@ -117,7 +117,11 @@ export class InstitutionsService {
         skip,
         take: limit,
         orderBy,
-        include: { director: { select: { fullName: true, email: true } } },
+        include: {
+          director: {
+            select: { id: true, fullName: true, email: true, ci: true },
+          },
+        },
       }),
     ]);
 
@@ -130,7 +134,11 @@ export class InstitutionsService {
   async findOne(id: string) {
     const institution = await this.prisma.institution.findUnique({
       where: { id },
-      include: { director: { select: { fullName: true, email: true } } },
+      include: {
+        director: {
+          select: { id: true, fullName: true, email: true, ci: true },
+        },
+      },
     });
     if (!institution) throw new NotFoundException('Institución no encontrada');
     return { data: institution };
@@ -150,6 +158,11 @@ export class InstitutionsService {
     const updated = await this.prisma.institution.update({
       where: { id },
       data: updateData,
+      include: {
+        director: {
+          select: { id: true, fullName: true, email: true, ci: true },
+        },
+      },
     });
     this.institutionConfig.invalidate();
 

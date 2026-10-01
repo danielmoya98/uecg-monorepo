@@ -2,7 +2,10 @@ import 'package:dio/dio.dart';
 import '../services/secure_storage_service.dart';
 
 class ApiClient {
-  static const String baseUrl = 'https://ue-cheguevara-backend-1.onrender.com/api/v1';
+  static const String baseUrl = String.fromEnvironment(
+    'API_URL',
+    defaultValue: 'https://ue-cheguevara-backend-1.onrender.com/api/v1',
+  );
 
   static final Dio _instance = _createDio();
 

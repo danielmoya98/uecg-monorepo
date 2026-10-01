@@ -29,7 +29,11 @@ export class InstitutionConfigService {
 
     const institution = await this.prisma.institution.findFirst({
       orderBy: { createdAt: 'asc' },
-      include: { director: { select: { fullName: true, email: true } } },
+      include: {
+        director: {
+          select: { id: true, fullName: true, email: true, ci: true },
+        },
+      },
     });
 
     if (institution) {

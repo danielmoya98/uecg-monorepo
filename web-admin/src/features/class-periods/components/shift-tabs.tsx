@@ -4,14 +4,19 @@ import type { ShiftType } from '../types/class-periods.types'
 interface ShiftTabsProps {
   selectedShift: ShiftType
   onShiftChange: (shift: ShiftType) => void
+  authorizedShifts?: string[]
 }
 
-export default function ShiftTabs({ selectedShift, onShiftChange }: ShiftTabsProps) {
-  const shifts: { value: ShiftType; label: string }[] = [
+export default function ShiftTabs({ selectedShift, onShiftChange, authorizedShifts }: ShiftTabsProps) {
+  const allShifts: { value: ShiftType; label: string }[] = [
     { value: 'MANANA', label: 'MAÑANA' },
     { value: 'TARDE', label: 'TARDE' },
     { value: 'NOCHE', label: 'NOCHE' },
   ]
+
+  const shifts = allShifts.filter(
+    (s) => !authorizedShifts || authorizedShifts.length === 0 || authorizedShifts.includes(s.value)
+  )
 
   return (
     <div className="flex flex-wrap gap-2 border-b border-uecg-line mb-6 pb-4">

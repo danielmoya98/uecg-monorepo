@@ -248,13 +248,13 @@ export default function ChangeRequestsDrawer({ isOpen, onClose }: ChangeRequests
                 </div>
 
                 {/* Justificación del Profesor */}
-                <div className="bg-black text-[#00FF88] font-mono p-4 border-2 border-uecg-dark text-[11px] leading-relaxed relative">
-                  <span className="absolute top-2 right-3 text-[9px] text-uecg-gray">
-                    JUSTIFICACIÓN_DOCENTE_RAW
+                <div className="bg-gray-50 border border-uecg-line p-4 text-xs leading-relaxed">
+                  <span className="text-[9px] font-black uppercase tracking-widest text-uecg-gray block mb-1">
+                    Justificación Registrada por el Docente
                   </span>
-                  <span className="text-uecg-gray">$ cat motivo_correccion.txt</span>
-                  <br />
-                  &gt; "{req.reason}"
+                  <p className="text-uecg-text italic font-medium">
+                    "{req.reason}"
+                  </p>
                 </div>
 
                 {/* Botones de Acción */}

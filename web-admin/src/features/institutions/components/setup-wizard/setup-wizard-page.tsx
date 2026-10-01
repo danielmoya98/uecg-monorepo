@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
 import { useForm, type Resolver } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useNavigate } from '@tanstack/react-router';
@@ -15,18 +15,28 @@ import {
   School,
   User,
   Info,
+  Lock,
+  Snowflake,
+  FileText,
 } from 'lucide-react';
 import logoSvg from '@/assets/logo.svg';
 import { AuthService } from '@/features/auth/api/auth.service';
-import { useTourStore } from '@/features/academic-years/store/use-tour-store';
-import { setupWizardSchema, type SetupWizardFormValues } from '../../schemas/setup-wizard.schema';
+import {
+  setupWizardSchema,
+  BOLIVIA_EXPEDITIONS,
+  COUNTRY_CODES,
+  MUNICIPALITIES_BY_DEPARTMENT,
+  DISTRICTS_BY_DEPARTMENT,
+  type SetupWizardFormValues,
+} from '../../schemas/setup-wizard.schema';
 import SwissSelect from '../swiss-select';
+import type { SetupCredentialData } from './setup-credential-template';
 
 const STEPS = [
   {
     id: 1,
-    title: 'Directora / Administrador',
-    subtitle: 'Cuenta de acceso suprema',
+    title: 'Directora Titular',
+    subtitle: 'Cuenta de acceso oficial',
     icon: ShieldCheck,
     tag: 'Paso 1 de 4',
   },
@@ -53,11 +63,106 @@ const STEPS = [
   },
 ];
 
+/**
+ * Genera automáticamente el correo institucional con el dominio oficial @uecg.edu.bo
+ * Formato: primerNombre.primerApellido@uecg.edu.bo
+ */
+function generateInstitutionalEmail(fullName: string): string {
+  if (!fullName || !fullName.trim()) return 'directora@uecg.edu.bo';
+  
+  // Limpiar títulos de cortesía comunes
+  const clean = fullName
+    .replace(/\b(lic|lic\.|prof|prof\.|dr|dr\.|dra|dra\.|msc|msc\.|ing|ing\.)\b/gi, '')
+    .trim();
+
+  // Quitar acentos y caracteres especiales
+  const normalized = clean
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z\s]/g, '')
+    .trim();
+
+  const parts = normalized.split(/\s+/).filter(Boolean);
+  if (parts.length === 0) return 'directora@uecg.edu.bo';
+  if (parts.length === 1) return `${parts[0]}@uecg.edu.bo`;
+  return `${parts[0]}.${parts[1]}@uecg.edu.bo`;
+}
+
+/**
+ * Convierte un recurso SVG a DataURL PNG en el navegador mediante canvas
+ * para garantizar compatibilidad nativa con @react-pdf/renderer
+ */
+function svgToPngDataUrl(svgUrl: string, width = 240, height = 240): Promise<string> {
+  return new Promise((resolve) => {
+    try {
+      const img = new Image();
+      img.crossOrigin = 'anonymous';
+      img.onload = () => {
+        try {
+          const canvas = document.createElement('canvas');
+          canvas.width = width;
+          canvas.height = height;
+          const ctx = canvas.getContext('2d');
+          if (ctx) {
+            ctx.drawImage(img, 0, 0, width, height);
+            resolve(canvas.toDataURL('image/png'));
+          } else {
+            resolve('');
+          }
+        } catch {
+          resolve('');
+        }
+      };
+      img.onerror = () => resolve('');
+      img.src = svgUrl;
+    } catch {
+      resolve('');
+    }
+  });
+}
+
 export default function SetupWizardPage() {
   const [currentStep, setCurrentStep] = useState(1);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [completedData, setCompletedData] = useState<SetupCredentialData | null>(null);
+  const [isGeneratingPdf, setIsGeneratingPdf] = useState(false);
   const navigate = useNavigate();
-  const { startTour } = useTourStore();
+
+  const handleDownloadPdf = async (dataToDownload: SetupCredentialData) => {
+    setIsGeneratingPdf(true);
+    try {
+      toast('Compilando Acta y Credencial Oficial...', { icon: <FileText className="w-4 h-4" /> });
+
+      let logoPngUrl = dataToDownload.logoUrl;
+      if (!logoPngUrl) {
+        logoPngUrl = await svgToPngDataUrl(logoSvg, 240, 240);
+      }
+
+      const enrichedData: SetupCredentialData = {
+        ...dataToDownload,
+        logoUrl: logoPngUrl || undefined,
+      };
+
+      const { pdf } = await import('@react-pdf/renderer');
+      const { SetupCredentialTemplate } = await import('./setup-credential-template');
+      const blob = await pdf(<SetupCredentialTemplate data={enrichedData} />).toBlob();
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `Acta_Inicial_UECG_${dataToDownload.rueCode}.pdf`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+      toast.success('Acta oficial descargada con éxito');
+    } catch (err) {
+      console.error('Error al compilar PDF:', err);
+      toast.error('Error al compilar el PDF de credencial');
+    } finally {
+      setIsGeneratingPdf(false);
+    }
+  };
 
   const {
     register,
@@ -70,37 +175,82 @@ export default function SetupWizardPage() {
     resolver: zodResolver(setupWizardSchema) as Resolver<SetupWizardFormValues>,
     defaultValues: {
       fullName: '',
-      email: '',
+      email: 'directora@uecg.edu.bo',
       password: '',
+      ciNumber: '',
+      ciExpedition: 'CH',
       ci: '',
+      phoneCountry: '+591',
+      phoneNumber: '',
       phone: '',
       rueCode: '',
-      institutionName: '',
+      institutionName: 'UNIDAD EDUCATIVA COLEGIO CHE GUEVARA',
       dependencyType: 'FISCAL',
       department: 'CHUQUISACA',
       municipality: 'Sucre',
+      customMunicipality: '',
       district: 'Sucre 1',
+      customDistrict: '',
       address: '',
       institutionPhone: '',
       institutionEmail: '',
       foundedYear: '',
-      shifts: ['MANANA', 'TARDE'],
+      shifts: ['MANANA'],
       levels: ['PRIMARIA', 'SECUNDARIA'],
       schedulingMode: 'FIXED_BASE',
       enableQrAttendance: true,
       lateToleranceMinutes: 5,
       absentToleranceMinutes: 15,
+      enableWinterSchedule: true,
     },
   });
 
   const formValues = watch();
 
+  // Catálogos dinámicos basados en el departamento seleccionado
+  const currentMunicipalities = useMemo(() => {
+    return MUNICIPALITIES_BY_DEPARTMENT[formValues.department] || ['Sucre'];
+  }, [formValues.department]);
+
+  const currentDistricts = useMemo(() => {
+    return DISTRICTS_BY_DEPARTMENT[formValues.department] || ['Distrito 1', 'Distrito 2'];
+  }, [formValues.department]);
+
+  // Manejo de cambio en el nombre completo (autogenera email y formatea en mayúsculas)
+  const handleFullNameChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    // Filtrar solo letras, tildes, puntos y espacios
+    const sanitized = e.target.value.replace(/[^a-zA-ZáéíóúÁÉÍÓÚñÑ\s\.]/g, '');
+    const upper = sanitized.toUpperCase();
+    setValue('fullName', upper, { shouldValidate: true });
+    
+    // Autogenerar correo institucional
+    const autoEmail = generateInstitutionalEmail(sanitized);
+    setValue('email', autoEmail, { shouldValidate: true });
+  };
+
+  // Manejo de cambio de departamento
+  const handleDepartmentChange = (dept: string) => {
+    setValue('department', dept as any, { shouldValidate: true });
+    const firstMuni = MUNICIPALITIES_BY_DEPARTMENT[dept]?.[0] || 'OTRO';
+    setValue('municipality', firstMuni, { shouldValidate: true });
+    setValue('customMunicipality', '');
+    const firstDist = DISTRICTS_BY_DEPARTMENT[dept]?.[0] || 'Distrito 1';
+    setValue('district', firstDist, { shouldValidate: true });
+    setValue('customDistrict', '');
+  };
+
   const handleNextStep = async () => {
     let fieldsToValidate: (keyof SetupWizardFormValues)[] = [];
     if (currentStep === 1) {
-      fieldsToValidate = ['fullName', 'email', 'password', 'ci'];
+      fieldsToValidate = ['fullName', 'email', 'password', 'ciNumber', 'ciExpedition'];
     } else if (currentStep === 2) {
       fieldsToValidate = ['rueCode', 'institutionName', 'department', 'municipality', 'district', 'address', 'shifts', 'levels'];
+      if (formValues.municipality === 'OTRO') {
+        fieldsToValidate.push('customMunicipality');
+      }
+      if (formValues.district === 'OTRO') {
+        fieldsToValidate.push('customDistrict');
+      }
     } else if (currentStep === 3) {
       fieldsToValidate = ['schedulingMode', 'lateToleranceMinutes', 'absentToleranceMinutes'];
     }
@@ -115,25 +265,63 @@ export default function SetupWizardPage() {
     setCurrentStep((prev) => Math.max(prev - 1, 1));
   };
 
-  const toggleArrayItem = (field: 'shifts' | 'levels', item: string) => {
-    const current = (formValues[field] as string[]) || [];
-    const next = current.includes(item) ? current.filter((i) => i !== item) : [...current, item];
-    setValue(field, next, { shouldValidate: true });
+  // Alternar niveles (Inicial está bloqueado por norma para la UECG)
+  const toggleLevel = (levelId: string) => {
+    if (levelId === 'INICIAL') return; // Bloqueado
+    const current = (formValues.levels as string[]) || [];
+    const next = current.includes(levelId) ? current.filter((i) => i !== levelId) : [...current, levelId];
+    if (next.length === 0) {
+      toast.warning('Debe mantener al menos un nivel educativo habilitado.');
+      return;
+    }
+    setValue('levels', next, { shouldValidate: true });
   };
 
   const onSubmit = async (data: SetupWizardFormValues) => {
     setIsSubmitting(true);
     try {
+      // Resolver municipio y distrito si se seleccionó "OTRO"
+      const finalMunicipality =
+        data.municipality === 'OTRO'
+          ? (data.customMunicipality?.trim().toUpperCase() || 'SUCRE')
+          : data.municipality.trim().toUpperCase();
+
+      const finalDistrict =
+        data.district === 'OTRO'
+          ? (data.customDistrict?.trim().toUpperCase() || 'DISTRITO 1')
+          : data.district.trim().toUpperCase();
+
+      // Componer CI oficial: ej. "1234567 CH"
+      const finalCi = data.ciNumber ? `${data.ciNumber.trim()} ${data.ciExpedition}` : undefined;
+
+      // Componer teléfono con prefijo
+      const finalPhone = data.phoneNumber?.trim()
+        ? `${data.phoneCountry} ${data.phoneNumber.trim()}`
+        : undefined;
+
       const payload = {
-        ...data,
-        ci: data.ci?.trim() || undefined,
-        phone: data.phone?.trim() || undefined,
+        fullName: data.fullName.trim().toUpperCase(),
+        email: data.email.trim().toLowerCase(),
+        password: data.password,
+        ci: finalCi,
+        phone: finalPhone,
+        rueCode: data.rueCode.trim(),
+        institutionName: data.institutionName.trim().toUpperCase(),
+        dependencyType: 'FISCAL',
+        department: data.department,
+        municipality: finalMunicipality,
+        district: finalDistrict,
+        address: data.address.trim().toUpperCase(),
         institutionPhone: data.institutionPhone?.trim() || undefined,
         institutionEmail: data.institutionEmail?.trim() || undefined,
         foundedYear:
           data.foundedYear !== '' && data.foundedYear !== undefined
             ? Number(data.foundedYear)
             : undefined,
+        shifts: ['MANANA'], // Exclusivo de la UECG
+        levels: data.levels.filter((l) => l !== 'INICIAL'),
+        schedulingMode: data.schedulingMode || 'FIXED_BASE',
+        enableQrAttendance: data.enableQrAttendance ?? true,
         lateToleranceMinutes: Number(data.lateToleranceMinutes ?? 5),
         absentToleranceMinutes: Number(data.absentToleranceMinutes ?? 15),
       };
@@ -142,11 +330,42 @@ export default function SetupWizardPage() {
       if (response?.user) {
         AuthService.saveSessionMetadata(response.user);
       }
+
+      const credentialData: SetupCredentialData = {
+        institutionName: payload.institutionName,
+        rueCode: payload.rueCode,
+        dependencyType: payload.dependencyType,
+        department: payload.department,
+        municipality: payload.municipality,
+        district: payload.district,
+        address: payload.address,
+        levels: payload.levels,
+        shifts: payload.shifts,
+        schedulingMode: payload.schedulingMode,
+        lateToleranceMinutes: payload.lateToleranceMinutes,
+        absentToleranceMinutes: payload.absentToleranceMinutes,
+        fullName: payload.fullName,
+        ci: payload.ci,
+        phone: payload.phone,
+        email: payload.email,
+        passwordRaw: data.password,
+        logoUrl: (await svgToPngDataUrl(logoSvg, 240, 240)) || undefined,
+        issuedAt: new Date().toLocaleDateString('es-BO', {
+          day: '2-digit',
+          month: 'long',
+          year: 'numeric',
+          hour: '2-digit',
+          minute: '2-digit',
+        }),
+      };
+
+      setCompletedData(credentialData);
       toast.success('¡COLEGIO E INSTITUCIÓN INICIALIZADOS CON ÉXITO!', {
-        description: 'Bienvenida a la plataforma. Iniciando el asistente guiado...',
+        description: `Bienvenida Directora ${data.fullName}.`,
       });
-      startTour(0);
-      navigate({ to: '/dashboard' as any });
+
+      // Disparar descarga automática del PDF
+      await handleDownloadPdf(credentialData);
     } catch (err: any) {
       const msg = err.response?.data?.message || err.message || 'Error al inicializar el colegio';
       toast.error('ERROR DE INICIALIZACIÓN', {
@@ -156,6 +375,128 @@ export default function SetupWizardPage() {
       setIsSubmitting(false);
     }
   };
+
+  if (completedData) {
+    return (
+      <div className="min-h-screen bg-gradient-to-b from-[#000060] via-[#000089] to-[#000045] text-white flex flex-col justify-between p-4 sm:p-6 md:p-10 font-sans antialiased relative selection:bg-blue-300 selection:text-uecg-blue">
+        {/* Background Decorative Grid */}
+        <div
+          className="absolute inset-0 opacity-5 pointer-events-none"
+          style={{
+            backgroundImage: `
+              linear-gradient(to right, rgba(255, 255, 255, 0.4) 1px, transparent 1px),
+              linear-gradient(to bottom, rgba(255, 255, 255, 0.4) 1px, transparent 1px)
+            `,
+            backgroundSize: '36px 36px',
+          }}
+        />
+
+        {/* TOP HEADER */}
+        <header className="relative z-10 max-w-4xl w-full mx-auto flex items-center justify-between border-b border-white/20 pb-5">
+          <div className="flex items-center gap-3.5">
+            <div className="w-12 h-12 bg-white/10 border border-white/30 flex items-center justify-center p-2 shadow-inner backdrop-blur-xs">
+              <img
+                src={logoSvg}
+                alt="Escudo UECG"
+                className="w-full h-full object-contain filter invert brightness-200"
+              />
+            </div>
+            <div>
+              <h1 className="text-sm font-black tracking-widest uppercase text-white">
+                Unidad Educativa Colegio Che Guevara
+              </h1>
+              <p className="text-[10px] text-blue-200 tracking-[0.2em] uppercase font-bold">
+                Puesta en Marcha Concluida &bull; Acreditación Ministerial
+              </p>
+            </div>
+          </div>
+          <span className="text-[10px] font-black uppercase tracking-widest bg-emerald-500/20 border border-emerald-400/40 px-3 py-1.5 text-emerald-300">
+            ✓ Finalizado
+          </span>
+        </header>
+
+        {/* MAIN COMPLETION CARD */}
+        <main className="relative z-10 max-w-4xl w-full mx-auto my-8 bg-white text-gray-900 border-2 border-uecg-blue p-6 sm:p-10 shadow-2xl">
+          <div className="flex flex-col items-center text-center space-y-4 pb-6 border-b border-gray-200">
+            <div className="w-16 h-16 rounded-full bg-emerald-50 border-2 border-emerald-500 flex items-center justify-center text-emerald-600 shadow-inner">
+              <CheckCircle2 className="w-8 h-8" />
+            </div>
+            <div>
+              <span className="text-[11px] font-black uppercase tracking-widest text-emerald-700 bg-emerald-100 px-3 py-1">
+                Inicialización Oficial Completada
+              </span>
+              <h2 className="text-2xl font-black text-[#1A1A1A] tracking-tight uppercase mt-3">
+                ¡Bienvenida, Directora {completedData.fullName}!
+              </h2>
+              <p className="text-xs text-gray-600 mt-1 max-w-xl mx-auto leading-relaxed">
+                El colegio <strong>{completedData.institutionName}</strong> (RUE: {completedData.rueCode}) y su cuenta titular han sido dados de alta formalmente en la base de datos institucional.
+              </p>
+            </div>
+          </div>
+
+          {/* CREDENTIALS RESUME */}
+          <div className="my-6 p-5 bg-gray-50 border border-gray-300 space-y-4">
+            <div className="flex items-center justify-between border-b border-gray-200 pb-2">
+              <span className="text-xs font-black uppercase tracking-wider text-uecg-blue">
+                Credenciales Maestras de la Dirección
+              </span>
+              <span className="text-[10px] font-bold uppercase bg-blue-100 text-uecg-blue px-2 py-0.5">
+                Rol: DIRECTOR
+              </span>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-left">
+              <div>
+                <span className="text-[10px] font-black uppercase text-gray-500 block">Usuario / Correo Institucional</span>
+                <span className="text-sm font-bold font-mono text-gray-900">{completedData.email}</span>
+              </div>
+              <div>
+                <span className="text-[10px] font-black uppercase text-gray-500 block">Contraseña Maestra</span>
+                <span className="text-sm font-mono font-bold bg-white border border-gray-400 px-2 py-0.5 text-uecg-blue inline-block">
+                  {completedData.passwordRaw}
+                </span>
+              </div>
+            </div>
+
+            <p className="text-[11px] text-gray-600 border-l-2 border-uecg-blue pl-3 py-0.5 leading-relaxed">
+              <strong>Nota de Seguridad:</strong> Esta contraseña maestra ya está activa y lista para su uso. Como Directora Titular, <strong>no se le solicitará cambio obligatorio de contraseña</strong> al ingresar. Su Acta de Puesta en Marcha se ha descargado automáticamente como constancia oficial.
+            </p>
+          </div>
+
+          {/* ACTIONS */}
+          <div className="flex flex-col sm:flex-row items-center justify-between gap-4 pt-4 border-t border-gray-200">
+            <button
+              type="button"
+              onClick={() => handleDownloadPdf(completedData)}
+              disabled={isGeneratingPdf}
+              className="w-full sm:w-auto px-6 py-3 text-xs font-black uppercase tracking-wider border-2 border-uecg-blue text-uecg-blue hover:bg-blue-50 transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
+            >
+              <FileText className="w-4 h-4" />
+              {isGeneratingPdf ? 'Generando PDF...' : 'Descargar Acta Oficial en PDF'}
+            </button>
+
+            <button
+              type="button"
+              onClick={() => navigate({ to: '/dashboard' as any })}
+              className="w-full sm:w-auto px-8 py-3 text-xs font-black uppercase tracking-wider bg-emerald-600 text-white hover:bg-emerald-700 transition-all flex items-center justify-center gap-2.5 cursor-pointer shadow-lg"
+            >
+              Ingresar al Panel de Control <ArrowRight className="w-4 h-4" />
+            </button>
+          </div>
+        </main>
+
+        {/* BOTTOM FOOTER */}
+        <footer className="relative z-10 max-w-4xl w-full mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 border-t border-white/20 pt-4 text-center sm:text-left">
+          <p className="text-[10px] text-blue-200 tracking-wider uppercase font-medium">
+            Unidad Educativa Colegio Che Guevara &bull; Plataforma Integral de Gestión Académica
+          </p>
+          <p className="text-[9px] text-blue-300/80 uppercase font-mono tracking-widest">
+            Ley 070 &bull; Avelino Siñani - Elizardo Pérez
+          </p>
+        </footer>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-gradient-to-b from-[#000060] via-[#000089] to-[#000045] text-white flex flex-col justify-between p-4 sm:p-6 md:p-10 font-sans antialiased relative selection:bg-blue-300 selection:text-uecg-blue">
@@ -186,7 +527,7 @@ export default function SetupWizardPage() {
               Unidad Educativa Colegio Che Guevara
             </h1>
             <p className="text-[10px] text-blue-200 tracking-[0.2em] uppercase font-bold">
-              Asistente de Primer Arranque &bull; Configuración Inicial
+              Asistente de Primer Arranque &bull; Alta de la Dirección y Ficha RUE
             </p>
           </div>
         </div>
@@ -243,62 +584,93 @@ export default function SetupWizardPage() {
           onSubmit={handleSubmit(onSubmit)}
           className="bg-white text-[#1A1A1A] border border-white/30 shadow-2xl p-6 sm:p-8 md:p-10 flex flex-col justify-between"
         >
-          {/* STEP 1: Directora */}
+          {/* STEP 1: Directora Titular */}
           {currentStep === 1 && (
             <div className="space-y-6 animate-in fade-in duration-300">
               <div className="border-b border-gray-200 pb-4">
                 <div className="inline-flex items-center gap-2 px-2.5 py-1 bg-blue-50 text-uecg-blue border border-blue-200 text-[10px] font-black uppercase tracking-wider mb-2">
-                  <User className="w-3.5 h-3.5" /> Cuenta de Administradora / Directora
+                  <User className="w-3.5 h-3.5" /> Cuenta de la Directora Titular
                 </div>
                 <h2 className="text-xl font-black text-[#1A1A1A] tracking-tight uppercase">
-                  1. Acreditación de la Cuenta Principal
+                  1. Acreditación de la Directora General
                 </h2>
-                <p className="text-xs text-gray-500 mt-1">
-                  Ingrese los datos personales y de acceso de la persona titular de la Dirección. Esta cuenta tendrá acceso ilimitado para configurar gestiones, aulas y emitir credenciales.
+                <p className="text-xs text-gray-500 mt-1 leading-relaxed">
+                  Ingrese los datos personales y credenciales de acceso de la persona titular de la Dirección. Esta cuenta tendrá acceso a la gestión académica, aprobación de calificaciones y emisión de credenciales de la UECG.
                 </p>
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+                {/* Nombre Completo */}
                 <div className="space-y-1.5">
                   <label className="text-[10px] font-black uppercase tracking-widest text-[#1A1A1A] block">
-                    Nombre Completo &bull; Título Profesional <span className="text-red-500">*</span>
+                    Nombre Completo de la Directora <span className="text-red-500">*</span>
                   </label>
                   <input
-                    {...register('fullName')}
-                    placeholder="Ej. Lic. María Elena Ramos"
-                    className="w-full px-3.5 py-2.5 text-xs bg-gray-50 border border-gray-300 focus:border-uecg-blue focus:bg-white focus:outline-none transition-colors"
+                    value={formValues.fullName}
+                    onChange={handleFullNameChange}
+                    placeholder="Ej. LIC. JULIETA POLO ARCIENEGA"
+                    className="w-full px-3.5 py-2.5 text-xs uppercase font-medium bg-gray-50 border border-gray-300 focus:border-uecg-blue focus:bg-white focus:outline-none transition-colors"
                   />
-                  <span className="text-[9px] text-gray-500">Nombre con el que figurará en actas y reportes</span>
+                  <span className="text-[9px] text-gray-500 block">Nombre con el que figurará en actas y reportes oficiales (solo letras)</span>
                   {errors.fullName && <p className="text-[10px] font-bold text-red-500">{errors.fullName.message}</p>}
                 </div>
 
+                {/* Cédula de Identidad con Expedición */}
                 <div className="space-y-1.5">
                   <label className="text-[10px] font-black uppercase tracking-widest text-[#1A1A1A] block">
                     Cédula de Identidad (CI) <span className="text-red-500">*</span>
                   </label>
-                  <input
-                    {...register('ci')}
-                    placeholder="Ej. 1234567 CH"
-                    className="w-full px-3.5 py-2.5 text-xs bg-gray-50 border border-gray-300 focus:border-uecg-blue focus:bg-white focus:outline-none transition-colors"
-                  />
-                  <span className="text-[9px] text-gray-500">Número de carnet y expedición</span>
-                  {errors.ci && <p className="text-[10px] font-bold text-red-500">{errors.ci.message}</p>}
+                  <div className="grid grid-cols-5 gap-2">
+                    <div className="col-span-3">
+                      <input
+                        value={formValues.ciNumber}
+                        onChange={(e) => {
+                          const digitsOnly = e.target.value.replace(/\D/g, '');
+                          setValue('ciNumber', digitsOnly, { shouldValidate: true });
+                        }}
+                        placeholder="Ej. 1234567"
+                        className="w-full px-3 py-2.5 text-xs font-mono bg-gray-50 border border-gray-300 focus:border-uecg-blue focus:bg-white focus:outline-none transition-colors"
+                      />
+                    </div>
+                    <div className="col-span-2">
+                      <SwissSelect
+                        value={formValues.ciExpedition}
+                        placeholder="Exp."
+                        onChange={(val) => setValue('ciExpedition', val as any, { shouldValidate: true })}
+                        options={BOLIVIA_EXPEDITIONS.map((e) => ({
+                          value: e.value,
+                          label: e.label,
+                        }))}
+                      />
+                    </div>
+                  </div>
+                  <span className="text-[9px] text-gray-500 block">Número de carnet y lugar oficial de expedición</span>
+                  {errors.ciNumber && <p className="text-[10px] font-bold text-red-500">{errors.ciNumber.message}</p>}
                 </div>
 
+                {/* Correo Electrónico Institucional (Autogenerado) */}
                 <div className="space-y-1.5">
-                  <label className="text-[10px] font-black uppercase tracking-widest text-[#1A1A1A] block">
-                    Correo Electrónico de Ingreso <span className="text-red-500">*</span>
-                  </label>
-                  <input
-                    type="email"
-                    {...register('email')}
-                    placeholder="directora@uecg.edu.bo"
-                    className="w-full px-3.5 py-2.5 text-xs bg-gray-50 border border-gray-300 focus:border-uecg-blue focus:bg-white focus:outline-none transition-colors"
-                  />
-                  <span className="text-[9px] text-gray-500">Servirá para iniciar sesión en la plataforma</span>
+                  <div className="flex items-center justify-between">
+                    <label className="text-[10px] font-black uppercase tracking-widest text-[#1A1A1A] block">
+                      Correo Electrónico de Ingreso <span className="text-red-500">*</span>
+                    </label>
+                    <span className="text-[9px] font-bold text-emerald-700 bg-emerald-50 px-1.5 py-0.5 border border-emerald-200 uppercase tracking-wider flex items-center gap-1">
+                      <Lock className="w-2.5 h-2.5" /> Autogenerado
+                    </span>
+                  </div>
+                  <div className="relative">
+                    <input
+                      type="email"
+                      {...register('email')}
+                      readOnly
+                      className="w-full px-3.5 py-2.5 text-xs font-mono bg-gray-100 border border-gray-300 text-gray-700 cursor-not-allowed select-none focus:outline-none"
+                    />
+                  </div>
+                  <span className="text-[9px] text-gray-500 block">Generado automáticamente bajo el dominio oficial <strong>@uecg.edu.bo</strong></span>
                   {errors.email && <p className="text-[10px] font-bold text-red-500">{errors.email.message}</p>}
                 </div>
 
+                {/* Contraseña Maestra */}
                 <div className="space-y-1.5">
                   <label className="text-[10px] font-black uppercase tracking-widest text-[#1A1A1A] block">
                     Contraseña Maestra <span className="text-red-500">*</span>
@@ -309,25 +681,47 @@ export default function SetupWizardPage() {
                     placeholder="Mínimo 8 caracteres"
                     className="w-full px-3.5 py-2.5 text-xs bg-gray-50 border border-gray-300 focus:border-uecg-blue focus:bg-white focus:outline-none transition-colors"
                   />
-                  <span className="text-[9px] text-gray-500">Recomendamos usar mayúsculas, números y símbolos</span>
+                  <span className="text-[9px] text-gray-500 block">Recomendamos usar mayúsculas, números y caracteres especiales</span>
                   {errors.password && <p className="text-[10px] font-bold text-red-500">{errors.password.message}</p>}
                 </div>
 
+                {/* Teléfono con selector de país */}
                 <div className="space-y-1.5 md:col-span-2">
                   <label className="text-[10px] font-black uppercase tracking-widest text-[#1A1A1A] block">
                     Teléfono Celular / WhatsApp de Contacto (Opcional)
                   </label>
-                  <input
-                    {...register('phone')}
-                    placeholder="Ej. 78901234"
-                    className="w-full px-3.5 py-2.5 text-xs bg-gray-50 border border-gray-300 focus:border-uecg-blue focus:bg-white focus:outline-none transition-colors"
-                  />
+                  <div className="grid grid-cols-1 sm:grid-cols-4 gap-2">
+                    <div className="sm:col-span-1">
+                      <SwissSelect
+                        value={formValues.phoneCountry}
+                        placeholder="País"
+                        onChange={(val) => setValue('phoneCountry', val)}
+                        options={COUNTRY_CODES.map((c) => ({
+                          value: c.code,
+                          label: `${c.flag} ${c.name}`,
+                        }))}
+                      />
+                    </div>
+                    <div className="sm:col-span-3">
+                      <input
+                        value={formValues.phoneNumber}
+                        onChange={(e) => {
+                          const digitsOnly = e.target.value.replace(/\D/g, '');
+                          setValue('phoneNumber', digitsOnly, { shouldValidate: true });
+                        }}
+                        placeholder="Ej. 78901234 (solo números)"
+                        className="w-full px-3.5 py-2.5 text-xs font-mono bg-gray-50 border border-gray-300 focus:border-uecg-blue focus:bg-white focus:outline-none transition-colors"
+                      />
+                    </div>
+                  </div>
+                  <span className="text-[9px] text-gray-500 block">Para recepción de alertas de emergencia y soporte institucional</span>
+                  {errors.phoneNumber && <p className="text-[10px] font-bold text-red-500">{errors.phoneNumber.message}</p>}
                 </div>
               </div>
             </div>
           )}
 
-          {/* STEP 2: Institución */}
+          {/* STEP 2: Institución RUE */}
           {currentStep === 2 && (
             <div className="space-y-6 animate-in fade-in duration-300">
               <div className="border-b border-gray-200 pb-4">
@@ -337,62 +731,68 @@ export default function SetupWizardPage() {
                 <h2 className="text-xl font-black text-[#1A1A1A] tracking-tight uppercase">
                   2. Datos Oficiales de la Unidad Educativa
                 </h2>
-                <p className="text-xs text-gray-500 mt-1">
-                  Especifique el código RUE otorgado por la Dirección Distrital y los niveles académicos habilitados.
+                <p className="text-xs text-gray-500 mt-1 leading-relaxed">
+                  Especifique el código de registro otorgado por la Dirección Distrital y los niveles académicos legalmente habilitados para el establecimiento.
                 </p>
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+                {/* Código RUE */}
                 <div className="space-y-1.5">
                   <label className="text-[10px] font-black uppercase tracking-widest text-[#1A1A1A] block">
-                    Código RUE / SIE <span className="text-red-500">*</span>
+                    Código de Registro de Unidad Educativa (RUE / SIE) <span className="text-red-500">*</span>
                   </label>
                   <input
-                    {...register('rueCode')}
+                    value={formValues.rueCode}
+                    onChange={(e) => {
+                      const digitsOnly = e.target.value.replace(/\D/g, '');
+                      setValue('rueCode', digitsOnly, { shouldValidate: true });
+                    }}
                     placeholder="Ej. 80730145"
-                    className="w-full px-3.5 py-2.5 text-xs bg-gray-50 border border-gray-300 focus:border-uecg-blue focus:bg-white focus:outline-none transition-colors"
+                    className="w-full px-3.5 py-2.5 text-xs font-mono bg-gray-50 border border-gray-300 focus:border-uecg-blue focus:bg-white focus:outline-none transition-colors"
                   />
-                  <span className="text-[9px] text-gray-500">Código oficial de registro educativo ministerial</span>
+                  <span className="text-[9px] text-gray-500 block">Código oficial otorgado por la Dirección Distrital / MinEdu</span>
                   {errors.rueCode && <p className="text-[10px] font-bold text-red-500">{errors.rueCode.message}</p>}
                 </div>
 
+                {/* Nombre Oficial */}
                 <div className="space-y-1.5">
                   <label className="text-[10px] font-black uppercase tracking-widest text-[#1A1A1A] block">
                     Nombre Oficial del Establecimiento <span className="text-red-500">*</span>
                   </label>
                   <input
-                    {...register('institutionName')}
-                    placeholder="Unidad Educativa Colegio Che Guevara"
-                    className="w-full px-3.5 py-2.5 text-xs bg-gray-50 border border-gray-300 focus:border-uecg-blue focus:bg-white focus:outline-none transition-colors"
+                    value={formValues.institutionName}
+                    onChange={(e) => setValue('institutionName', e.target.value.toUpperCase(), { shouldValidate: true })}
+                    placeholder="UNIDAD EDUCATIVA COLEGIO CHE GUEVARA"
+                    className="w-full px-3.5 py-2.5 text-xs uppercase font-medium bg-gray-50 border border-gray-300 focus:border-uecg-blue focus:bg-white focus:outline-none transition-colors"
                   />
-                  <span className="text-[9px] text-gray-500">Tal como aparece en la Resolución Administrativa</span>
+                  <span className="text-[9px] text-gray-500 block">Tal como figura en la Resolución Administrativa oficial</span>
                   {errors.institutionName && <p className="text-[10px] font-bold text-red-500">{errors.institutionName.message}</p>}
                 </div>
 
+                {/* Tipo de Dependencia (Fiscal / Pública fijada) */}
                 <div className="space-y-1.5">
                   <label className="text-[10px] font-black uppercase tracking-widest text-[#1A1A1A] block">
                     Tipo de Dependencia
                   </label>
-                  <SwissSelect
-                    value={formValues.dependencyType}
-                    placeholder="Seleccione dependencia..."
-                    onChange={(val) => setValue('dependencyType', val as any)}
-                    options={[
-                      { value: 'FISCAL', label: 'Fiscal / Pública' },
-                      { value: 'CONVENIO', label: 'De Convenio' },
-                      { value: 'PRIVADA', label: 'Privada' },
-                    ]}
-                  />
+                  <div className="px-3.5 py-2.5 text-xs font-black uppercase tracking-wider bg-gray-100 border border-gray-300 text-gray-700 flex items-center justify-between">
+                    <span>Fiscal / Pública</span>
+                    <span className="text-[9px] font-bold text-blue-700 bg-blue-50 px-2 py-0.5 border border-blue-200">
+                      Unidad Educativa Fiscal
+                    </span>
+                  </div>
+                  <span className="text-[9px] text-gray-500 block">Régimen público boliviano (gratuito, sin cobro de pensiones)</span>
                 </div>
 
+                {/* Departamento */}
                 <div className="space-y-1.5">
                   <label className="text-[10px] font-black uppercase tracking-widest text-[#1A1A1A] block">
-                    Departamento (Bolivia)
+                    Departamento (Bolivia) <span className="text-red-500">*</span>
                   </label>
                   <SwissSelect
                     value={formValues.department}
                     placeholder="Seleccione departamento..."
-                    onChange={(val) => setValue('department', val as any)}
+                    onChange={handleDepartmentChange}
                     options={[
                       { value: 'CHUQUISACA', label: 'Chuquisaca' },
                       { value: 'LA_PAZ', label: 'La Paz' },
@@ -407,78 +807,128 @@ export default function SetupWizardPage() {
                   />
                 </div>
 
+                {/* Municipio Dinámico con opción "+ OTRO" */}
                 <div className="space-y-1.5">
                   <label className="text-[10px] font-black uppercase tracking-widest text-[#1A1A1A] block">
                     Municipio <span className="text-red-500">*</span>
                   </label>
-                  <input
-                    {...register('municipality')}
-                    placeholder="Ej. Sucre"
-                    className="w-full px-3.5 py-2.5 text-xs bg-gray-50 border border-gray-300 focus:border-uecg-blue focus:bg-white focus:outline-none transition-colors"
+                  <SwissSelect
+                    value={formValues.municipality}
+                    placeholder="Seleccione municipio..."
+                    onChange={(val) => setValue('municipality', val, { shouldValidate: true })}
+                    options={[
+                      ...currentMunicipalities.map((m) => ({ value: m, label: m })),
+                      { value: 'OTRO', label: '+ OTRO MUNICIPIO...' },
+                    ]}
                   />
+                  {formValues.municipality === 'OTRO' && (
+                    <div className="mt-2 space-y-1 animate-in fade-in">
+                      <input
+                        value={formValues.customMunicipality}
+                        onChange={(e) => setValue('customMunicipality', e.target.value.toUpperCase(), { shouldValidate: true })}
+                        placeholder="ESCRIBA EL NOMBRE DEL MUNICIPIO..."
+                        className="w-full px-3 py-2 text-xs uppercase bg-white border border-uecg-blue focus:outline-none"
+                      />
+                      <span className="text-[9px] text-gray-500 block">Especifique el municipio no listado</span>
+                    </div>
+                  )}
+                  {errors.municipality && <p className="text-[10px] font-bold text-red-500">{errors.municipality.message}</p>}
                 </div>
 
+                {/* Distrito Educativo Dinámico con opción "+ OTRO" */}
                 <div className="space-y-1.5">
                   <label className="text-[10px] font-black uppercase tracking-widest text-[#1A1A1A] block">
                     Distrito Educativo <span className="text-red-500">*</span>
                   </label>
-                  <input
-                    {...register('district')}
-                    placeholder="Ej. Sucre 1"
-                    className="w-full px-3.5 py-2.5 text-xs bg-gray-50 border border-gray-300 focus:border-uecg-blue focus:bg-white focus:outline-none transition-colors"
+                  <SwissSelect
+                    value={formValues.district}
+                    placeholder="Seleccione distrito..."
+                    onChange={(val) => setValue('district', val, { shouldValidate: true })}
+                    options={[
+                      ...currentDistricts.map((d) => ({ value: d, label: d })),
+                      { value: 'OTRO', label: '+ OTRO DISTRITO...' },
+                    ]}
                   />
+                  {formValues.district === 'OTRO' && (
+                    <div className="mt-2 space-y-1 animate-in fade-in">
+                      <input
+                        value={formValues.customDistrict}
+                        onChange={(e) => setValue('customDistrict', e.target.value.toUpperCase(), { shouldValidate: true })}
+                        placeholder="ESCRIBA EL DISTRITO EDUCATIVO..."
+                        className="w-full px-3 py-2 text-xs uppercase bg-white border border-uecg-blue focus:outline-none"
+                      />
+                      <span className="text-[9px] text-gray-500 block">Especifique el distrito educativo no listado</span>
+                    </div>
+                  )}
+                  {errors.district && <p className="text-[10px] font-bold text-red-500">{errors.district.message}</p>}
                 </div>
 
+                {/* Dirección Física */}
                 <div className="space-y-1.5 md:col-span-2">
                   <label className="text-[10px] font-black uppercase tracking-widest text-[#1A1A1A] block">
                     Dirección Física del Colegio <span className="text-red-500">*</span>
                   </label>
                   <input
-                    {...register('address')}
-                    placeholder="Ej. Zona Villa Armonía, Calle Principal #123"
-                    className="w-full px-3.5 py-2.5 text-xs bg-gray-50 border border-gray-300 focus:border-uecg-blue focus:bg-white focus:outline-none transition-colors"
+                    value={formValues.address}
+                    onChange={(e) => setValue('address', e.target.value.toUpperCase(), { shouldValidate: true })}
+                    placeholder="EJ. ZONA VILLA ARMONÍA, CALLE PRINCIPAL #123"
+                    className="w-full px-3.5 py-2.5 text-xs uppercase font-medium bg-gray-50 border border-gray-300 focus:border-uecg-blue focus:bg-white focus:outline-none transition-colors"
                   />
                   {errors.address && <p className="text-[10px] font-bold text-red-500">{errors.address.message}</p>}
                 </div>
 
-                {/* Turnos y Niveles */}
+                {/* Turnos Operativos (Turno Mañana activo, otros no cliqueables) */}
                 <div className="space-y-2 md:col-span-2 pt-3 border-t border-gray-200">
-                  <label className="text-[10px] font-black uppercase tracking-widest text-[#1A1A1A] block">
-                    Turnos Operativos Habilitados <span className="text-red-500">*</span>
-                  </label>
-                  <div className="flex flex-wrap gap-2">
-                    {[
-                      { id: 'MANANA', label: 'Turno Mañana' },
-                      { id: 'TARDE', label: 'Turno Tarde' },
-                      { id: 'NOCHE', label: 'Turno Noche' },
-                    ].map((t) => {
-                      const isSelected = formValues.shifts?.includes(t.id);
-                      return (
-                        <button
-                          key={t.id}
-                          type="button"
-                          onClick={() => toggleArrayItem('shifts', t.id)}
-                          className={`px-4 py-2 text-xs font-black uppercase tracking-wider border cursor-pointer transition-all ${
-                            isSelected
-                              ? 'bg-uecg-blue text-white border-uecg-blue shadow-sm'
-                              : 'bg-gray-50 text-gray-700 border-gray-300 hover:bg-gray-100'
-                          }`}
-                        >
-                          {isSelected ? '✓ ' : '+ '}{t.label}
-                        </button>
-                      );
-                    })}
+                  <div className="flex items-center justify-between">
+                    <label className="text-[10px] font-black uppercase tracking-widest text-[#1A1A1A] block">
+                      Turnos Operativos Habilitados <span className="text-red-500">*</span>
+                    </label>
+                    <span className="text-[9px] text-gray-500">UECG opera exclusivamente en Turno Mañana</span>
                   </div>
-                  {errors.shifts && <p className="text-[10px] font-bold text-red-500">{errors.shifts.message}</p>}
+                  <div className="flex flex-wrap gap-2">
+                    <button
+                      type="button"
+                      className="px-4 py-2 text-xs font-black uppercase tracking-wider border bg-uecg-blue text-white border-uecg-blue shadow-sm cursor-default"
+                    >
+                      ✓ Turno Mañana (Activo)
+                    </button>
+                    <button
+                      type="button"
+                      disabled
+                      title="No habilitado en este establecimiento"
+                      className="px-4 py-2 text-xs font-black uppercase tracking-wider border bg-gray-100 text-gray-400 border-gray-200 cursor-not-allowed opacity-60"
+                    >
+                      Turno Tarde (No Habilitado)
+                    </button>
+                    <button
+                      type="button"
+                      disabled
+                      title="No habilitado en este establecimiento"
+                      className="px-4 py-2 text-xs font-black uppercase tracking-wider border bg-gray-100 text-gray-400 border-gray-200 cursor-not-allowed opacity-60"
+                    >
+                      Turno Noche (No Habilitado)
+                    </button>
+                  </div>
                 </div>
 
+                {/* Niveles Educativos (Primaria y Secundaria elegibles, Inicial no cliqueable) */}
                 <div className="space-y-2 md:col-span-2">
-                  <label className="text-[10px] font-black uppercase tracking-widest text-[#1A1A1A] block">
-                    Niveles Educativos Autorizados <span className="text-red-500">*</span>
-                  </label>
+                  <div className="flex items-center justify-between">
+                    <label className="text-[10px] font-black uppercase tracking-widest text-[#1A1A1A] block">
+                      Niveles Educativos Autorizados <span className="text-red-500">*</span>
+                    </label>
+                    <span className="text-[9px] text-gray-500">Solo Primaria y Secundaria autorizados en la UECG</span>
+                  </div>
                   <div className="flex flex-wrap gap-2">
+                    <button
+                      type="button"
+                      disabled
+                      title="Nivel Inicial no autorizado en este establecimiento"
+                      className="px-4 py-2 text-xs font-black uppercase tracking-wider border bg-gray-100 text-gray-400 border-gray-200 cursor-not-allowed opacity-60 flex items-center gap-1.5"
+                    >
+                      Inicial en Familia Comunitaria (No Autorizado)
+                    </button>
                     {[
-                      { id: 'INICIAL', label: 'Inicial en Familia Comunitaria' },
                       { id: 'PRIMARIA', label: 'Primaria Comunitaria Vocacional' },
                       { id: 'SECUNDARIA', label: 'Secundaria Comunitaria Productiva' },
                     ].map((l) => {
@@ -487,7 +937,7 @@ export default function SetupWizardPage() {
                         <button
                           key={l.id}
                           type="button"
-                          onClick={() => toggleArrayItem('levels', l.id)}
+                          onClick={() => toggleLevel(l.id)}
                           className={`px-4 py-2 text-xs font-black uppercase tracking-wider border cursor-pointer transition-all ${
                             isSelected
                               ? 'bg-uecg-blue text-white border-uecg-blue shadow-sm'
@@ -515,12 +965,13 @@ export default function SetupWizardPage() {
                 <h2 className="text-xl font-black text-[#1A1A1A] tracking-tight uppercase">
                   3. Reglas de Horarios y Control de Asistencia
                 </h2>
-                <p className="text-xs text-gray-500 mt-1">
+                <p className="text-xs text-gray-500 mt-1 leading-relaxed">
                   Configure cómo se asignan los salones de clase y los márgenes de tolerancia para el escáner QR móvil.
                 </p>
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+                {/* Modo de Programación */}
                 <div className="space-y-2 md:col-span-2">
                   <label className="text-[10px] font-black uppercase tracking-widest text-[#1A1A1A] block">
                     Modo de Programación y Asignación de Aulas
@@ -570,17 +1021,21 @@ export default function SetupWizardPage() {
                   </div>
                 </div>
 
+                {/* Tolerancias */}
                 <div className="space-y-1.5">
                   <label className="text-[10px] font-black uppercase tracking-widest text-[#1A1A1A] block">
                     Tolerancia de Atraso (Minutos)
                   </label>
                   <input
                     type="number"
+                    min={0}
+                    max={180}
                     {...register('lateToleranceMinutes')}
                     placeholder="5"
-                    className="w-full px-3.5 py-2.5 text-xs bg-gray-50 border border-gray-300 focus:border-uecg-blue focus:bg-white focus:outline-none transition-colors"
+                    className="w-full px-3.5 py-2.5 text-xs font-mono bg-gray-50 border border-gray-300 focus:border-uecg-blue focus:bg-white focus:outline-none transition-colors"
                   />
-                  <span className="text-[9px] text-gray-500">Margen de gracia tras el toque de timbre (Puntual vs Atraso)</span>
+                  <span className="text-[9px] text-gray-500 block">Margen de gracia tras el toque de timbre (Puntual vs Atraso)</span>
+                  {errors.lateToleranceMinutes && <p className="text-[10px] font-bold text-red-500">{errors.lateToleranceMinutes.message}</p>}
                 </div>
 
                 <div className="space-y-1.5">
@@ -589,11 +1044,27 @@ export default function SetupWizardPage() {
                   </label>
                   <input
                     type="number"
+                    min={0}
+                    max={180}
                     {...register('absentToleranceMinutes')}
                     placeholder="15"
-                    className="w-full px-3.5 py-2.5 text-xs bg-gray-50 border border-gray-300 focus:border-uecg-blue focus:bg-white focus:outline-none transition-colors"
+                    className="w-full px-3.5 py-2.5 text-xs font-mono bg-gray-50 border border-gray-300 focus:border-uecg-blue focus:bg-white focus:outline-none transition-colors"
                   />
-                  <span className="text-[9px] text-gray-500">Pasado este tiempo el escáner marcará falta automática</span>
+                  <span className="text-[9px] text-gray-500 block">Pasado este tiempo el escáner marcará falta automática</span>
+                  {errors.absentToleranceMinutes && <p className="text-[10px] font-bold text-red-500">{errors.absentToleranceMinutes.message}</p>}
+                </div>
+
+                {/* Card de sugerencia: Horario de Invierno */}
+                <div className="p-4 bg-blue-50/70 border border-blue-200 md:col-span-2 flex items-start gap-3">
+                  <Snowflake className="w-5 h-5 text-uecg-blue shrink-0 mt-0.5" />
+                  <div className="space-y-1">
+                    <h4 className="text-xs font-black uppercase tracking-wide text-uecg-blue">
+                      Soporte Oficial para Horario de Invierno Ministerial
+                    </h4>
+                    <p className="text-[11px] text-gray-600 leading-relaxed">
+                      El sistema incluye soporte nativo para activar el <strong>Horario de Invierno</strong> con un solo clic desde Dirección durante los meses de frío. Esto desplazará automáticamente <strong>+30 minutos</strong> la tolerancia de entrada sin alterar la estructura fija de los periodos.
+                    </p>
+                  </div>
                 </div>
               </div>
             </div>
@@ -610,18 +1081,21 @@ export default function SetupWizardPage() {
                   4. Confirmación y Registro Final
                 </h2>
                 <p className="text-xs text-gray-500 mt-1">
-                  Revise los datos antes de inicializar la plataforma.
+                  Revise los datos de acreditación institucional antes de inicializar la plataforma.
                 </p>
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div className="p-4 border border-gray-200 bg-gray-50/80 space-y-1.5">
                   <h4 className="text-[10px] font-black uppercase tracking-widest text-uecg-blue">
-                    Directora / Administrador Principal
+                    Directora General Titular (Rol: DIRECTOR)
                   </h4>
                   <p className="text-xs font-bold text-gray-900">{formValues.fullName}</p>
-                  <p className="text-xs text-gray-600">CI: {formValues.ci}</p>
-                  <p className="text-xs text-gray-600">Email: {formValues.email}</p>
+                  <p className="text-xs text-gray-600">CI: {formValues.ciNumber} {formValues.ciExpedition}</p>
+                  <p className="text-xs font-mono text-gray-700 font-semibold">{formValues.email}</p>
+                  {formValues.phoneNumber && (
+                    <p className="text-xs text-gray-600">Tel: {formValues.phoneCountry} {formValues.phoneNumber}</p>
+                  )}
                 </div>
 
                 <div className="p-4 border border-gray-200 bg-gray-50/80 space-y-1.5">
@@ -629,9 +1103,16 @@ export default function SetupWizardPage() {
                     Unidad Educativa &bull; RUE
                   </h4>
                   <p className="text-xs font-bold text-gray-900">{formValues.institutionName}</p>
-                  <p className="text-xs text-gray-600">Código RUE: {formValues.rueCode}</p>
+                  <p className="text-xs text-gray-600">Código RUE/SIE: <strong>{formValues.rueCode}</strong></p>
+                  <p className="text-xs text-gray-600">Régimen: <strong>Fiscal / Pública</strong></p>
                   <p className="text-xs text-gray-600">
-                    {formValues.department} &bull; {formValues.municipality} ({formValues.district})
+                    {formValues.department} &bull;{' '}
+                    {formValues.municipality === 'OTRO'
+                      ? formValues.customMunicipality?.toUpperCase()
+                      : formValues.municipality}{' '}
+                    ({formValues.district === 'OTRO'
+                      ? formValues.customDistrict?.toUpperCase()
+                      : formValues.district})
                   </p>
                 </div>
 
@@ -640,8 +1121,8 @@ export default function SetupWizardPage() {
                     Turnos, Niveles y Motor Operativo
                   </h4>
                   <div className="flex flex-wrap gap-x-6 gap-y-2 text-xs text-gray-600">
-                    <div><strong>Turnos:</strong> {formValues.shifts?.join(', ')}</div>
-                    <div><strong>Niveles:</strong> {formValues.levels?.join(', ')}</div>
+                    <div><strong>Turno Habilitado:</strong> Turno Mañana</div>
+                    <div><strong>Niveles Autorizados:</strong> {formValues.levels?.join(', ')}</div>
                     <div><strong>Horarios:</strong> {formValues.schedulingMode === 'FIXED_BASE' ? 'Aula Fija' : 'Aulas Dinámicas'}</div>
                     <div><strong>Tolerancia Asistencia:</strong> {formValues.lateToleranceMinutes} min atraso / {formValues.absentToleranceMinutes} min falta</div>
                   </div>
@@ -651,7 +1132,7 @@ export default function SetupWizardPage() {
               <div className="p-4 bg-blue-50/70 border-l-4 border-uecg-blue text-xs text-gray-700 leading-relaxed flex items-start gap-3">
                 <Info className="w-5 h-5 text-uecg-blue shrink-0 mt-0.5" />
                 <div>
-                  <strong>Asistente Interactivo de Primera Gestión:</strong> Al hacer clic en <em>"Inicializar Colegio y Comenzar Guía"</em>, el sistema creará tu sesión de inmediato y abrirá el <strong>Tour Interactivo (Driver.js)</strong> para guiarte en la creación del primer año lectivo, cursos y profesores.
+                  <strong>Asistente Interactivo de Primera Gestión:</strong> Al hacer clic en <em>"Inicializar Colegio e Iniciar Sesión de Directora"</em>, el sistema creará tu sesión oficial con rol <strong>DIRECTOR</strong> y abrirá el <strong>Tour Interactivo (Driver.js)</strong> para guiarte paso a paso en la creación de cursos, profesores y asignaciones.
                 </div>
               </div>
             </div>
@@ -692,7 +1173,7 @@ export default function SetupWizardPage() {
                   </>
                 ) : (
                   <>
-                    <Sparkles className="w-4 h-4" /> Inicializar Colegio y Comenzar Guía
+                    <Sparkles className="w-4 h-4" /> Inicializar Colegio e Iniciar Sesión de Directora
                   </>
                 )}
               </button>

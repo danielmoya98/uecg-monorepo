@@ -29,6 +29,7 @@ export const institutionSchema = z.object({
   shifts: z.array(z.string()).min(1, 'Debe seleccionar al menos un turno'),
   levels: z.array(z.string()).min(1, 'Debe seleccionar al menos un nivel educativo'),
   schedulingMode: z.enum(['FIXED_BASE', 'DYNAMIC']),
+  directorId: z.string().uuid().nullable().optional().or(z.literal('')),
 });
 
 export type InstitutionFormValues = z.infer<typeof institutionSchema>;

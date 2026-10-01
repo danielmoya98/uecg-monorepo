@@ -4,14 +4,14 @@ import { toast } from 'sonner'
 export const api = axios.create({
   baseURL:
     import.meta.env.VITE_API_URL ||
-    'https://ue-cheguevara-backend-1.onrender.com/api/v1',
+    'http://localhost:4000/api/v1',
 
   headers: {
     'Content-Type': 'application/json',
   },
 
   withCredentials: true,
-  timeout: 45000, // 45s para acomodar cold starts en Render Free Tier
+  timeout: 45000,
 })
 
 let coldStartToastId: string | number | null = null;

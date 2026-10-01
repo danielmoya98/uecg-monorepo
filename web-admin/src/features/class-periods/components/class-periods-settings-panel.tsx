@@ -8,7 +8,11 @@ import ClassPeriodsTable from './class-periods-table'
 import DeleteClassPeriodDrawer from './delete-class-period-drawer'
 import type { ClassPeriod, ClassPeriodPayload } from '../types/class-periods.types'
 
-export default function ClassPeriodsSettingsPanel() {
+interface ClassPeriodsSettingsPanelProps {
+  authorizedShifts?: string[]
+}
+
+export default function ClassPeriodsSettingsPanel({ authorizedShifts }: ClassPeriodsSettingsPanelProps = {}) {
   const {
     selectedShift,
     setSelectedShift,
@@ -88,6 +92,7 @@ export default function ClassPeriodsSettingsPanel() {
         {/* Pestañas de Turno */}
         <ShiftTabs
           selectedShift={selectedShift}
+          authorizedShifts={authorizedShifts}
           onShiftChange={(shift) => {
             setSelectedShift(shift)
             setIsFormOpen(false)

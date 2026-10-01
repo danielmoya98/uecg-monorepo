@@ -42,12 +42,13 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
 
     if (success && mounted) {
       final role = ref.read(authProvider).user?['role'] ?? 'ESTUDIANTE';
-      if (role == 'DOCENTE')
+      if (role == 'DOCENTE' || role == 'DIRECTOR') {
         context.go('/dashboard/teacher');
-      else if (role == 'PADRE' || role == 'TUTOR')
+      } else if (role == 'PADRE' || role == 'TUTOR') {
         context.go('/dashboard/parent');
-      else
+      } else {
         context.go('/dashboard/student');
+      }
     } else if (mounted) {
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(
         content: Text(ref.read(authProvider).errorMessage),

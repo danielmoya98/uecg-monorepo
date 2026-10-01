@@ -54,16 +54,6 @@ async function main() {
       fullName: 'Daniel Moya Superadmin',
       roleId: roleSuperAdmin.id,
     },
-    {
-      email: 'director@uecg.edu.bo',
-      fullName: 'Director Ernesto Che Guevara',
-      roleId: roleDirector.id,
-    },
-    {
-      email: 'docente@uecg.edu.bo',
-      fullName: 'Profesor Joaquin Bergman',
-      roleId: roleDocente.id,
-    },
   ];
 
   for (const user of users) {

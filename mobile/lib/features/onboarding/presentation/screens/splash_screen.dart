@@ -54,7 +54,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
 
     if (authState.status == AuthStatus.authenticated && authState.user != null) {
       final role = (authState.user?['role'] ?? 'ESTUDIANTE').toString().toUpperCase();
-      if (role == 'DOCENTE' || role.contains('TEACHER')) {
+      if (role == 'DOCENTE' || role.contains('TEACHER') || role == 'DIRECTOR') {
         context.go('/dashboard/teacher');
       } else if (role == 'PADRE' || role == 'TUTOR' || role.contains('GUARDIAN')) {
         context.go('/dashboard/parent');

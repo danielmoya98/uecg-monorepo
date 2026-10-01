@@ -1,5 +1,5 @@
 -- AlterTable
-ALTER TABLE "users" DROP COLUMN "hashed_refresh_token";
+ALTER TABLE "users" DROP COLUMN IF EXISTS "hashed_refresh_token";
 
 -- CreateTable
 CREATE TABLE "user_sessions" (

@@ -9,6 +9,13 @@ export type InstitutionDepartment =
   | 'BENI'
   | 'PANDO';
 
+export interface InstitutionDirector {
+  id: string;
+  fullName: string;
+  email: string;
+  ci?: string;
+}
+
 export interface InstitutionPayload {
   rueCode: string;
   name: string;
@@ -23,10 +30,12 @@ export interface InstitutionPayload {
   shifts: string[];
   levels: string[];
   schedulingMode: 'FIXED_BASE' | 'DYNAMIC';
+  directorId?: string | null;
 }
 
 export interface Institution extends InstitutionPayload {
   id: string;
+  director?: InstitutionDirector | null;
   createdAt?: string;
   updatedAt?: string;
 }

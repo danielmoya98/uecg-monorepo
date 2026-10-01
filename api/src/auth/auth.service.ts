@@ -10,6 +10,7 @@ import type { Cache } from 'cache-manager';
 import { JwtService } from '@nestjs/jwt';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import * as crypto from 'crypto';
+import * as QRCode from 'qrcode';
 import { PrismaService } from '../prisma/prisma.service';
 import { AuthTokenService, SessionMetadata } from './services/auth-token.service';
 import { AuthPasswordService } from './services/auth-password.service';
@@ -458,6 +459,22 @@ export class AuthService {
   async createQrChallenge() {
     const challengeId = crypto.randomUUID();
     const key = `qr:challenge:${challengeId}`;
+    const qrPayload = `uecg-web-auth:${challengeId}`;
+
+    // Genera el código QR en Data URL (PNG base64) para renderizado inmediato
+    let qrImage = '';
+    try {
+      qrImage = await QRCode.toDataURL(qrPayload, {
+        width: 220,
+        margin: 1,
+        color: {
+          dark: '#000060',
+          light: '#ffffff',
+        },
+      });
+    } catch (err) {
+      this.logger.error('Error generando QR code DataURL:', err);
+    }
 
     // Guarda en caché Redis con estado PENDING por 300 segundos (5 minutos)
     await this.cacheManager.set(
@@ -469,7 +486,8 @@ export class AuthService {
     return {
       status: 'SUCCESS',
       challengeId,
-      qrPayload: `uecg-web-auth:${challengeId}`,
+      qrPayload,
+      qrImage,
       expiresIn: 300,
     };
   }
@@ -655,25 +673,35 @@ export class AuthService {
       this.prisma.institution.count(),
     ]);
 
-    if (userCount > 0 && institutionCount > 0) {
+    if (institutionCount > 0) {
       throw new ForbiddenException(
-        'El sistema ya cuenta con usuarios e institución configurados.',
+        'El establecimiento educativo ya se encuentra registrado y configurado en el sistema.',
       );
     }
 
     const normalizedEmail = dto.email.trim().toLowerCase();
 
-    // Buscar rol administrativo
+    // Validar si el correo de la directora ya existe
+    const existingUser = await this.prisma.user.findUnique({
+      where: { email: normalizedEmail },
+    });
+    if (existingUser) {
+      throw new ForbiddenException(
+        `El correo institucional ${normalizedEmail} ya se encuentra registrado.`,
+      );
+    }
+
+    // Buscar rol de Directora
     let role = await this.prisma.role.findFirst({
-      where: { name: { in: ['SUPER_ADMIN', 'ADMINISTRADOR', 'DIRECTOR'] } },
+      where: { name: 'DIRECTOR' },
       include: { permissions: { include: { permission: true } } },
     });
 
     if (!role) {
       role = await this.prisma.role.create({
         data: {
-          name: 'SUPER_ADMIN',
-          description: 'Administrador Principal / Director',
+          name: 'DIRECTOR',
+          description: 'Directora General / Titular de la Unidad Educativa',
         },
         include: { permissions: { include: { permission: true } } },
       });
@@ -696,6 +724,7 @@ export class AuthService {
           phone: dto.phone ? this.encryptionService.encrypt(dto.phone) : null,
           roleId: role.id,
           status: 'ACTIVE',
+          requiresPasswordChange: false, // La Directora ya estableció su contraseña en el asistente
         },
         include: {
           role: {
@@ -741,7 +770,7 @@ export class AuthService {
     const tokens = await this.authTokenService.generateTokens(
       result.user.id,
       result.user.email,
-      result.user.role?.name || 'SUPER_ADMIN',
+      result.user.role?.name || 'DIRECTOR',
       userPermissions,
       sessionMetadata,
     );
@@ -757,7 +786,7 @@ export class AuthService {
         id: result.user.id,
         fullName: result.user.fullName,
         email: result.user.email,
-        role: result.user.role?.name || 'SUPER_ADMIN',
+        role: result.user.role?.name || 'DIRECTOR',
         permissions: userPermissions,
       },
       institution: result.institution,

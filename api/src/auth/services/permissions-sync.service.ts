@@ -1,4 +1,5 @@
 import { Injectable, OnModuleInit, Logger } from '@nestjs/common';
+import * as bcrypt from 'bcrypt';
 import { PrismaService } from '../../prisma/prisma.service';
 import { SystemPermissions } from '../constants/permissions.constant';
 
@@ -97,6 +98,19 @@ export class PermissionsSyncService implements OnModuleInit {
         ]),
       },
       {
+        name: 'ADMINISTRATIVO',
+        description: 'Personal Administrativo y Secretaría (Inscripciones, Asistencia, RUDE)',
+        permissionIds: getPermIds([
+          SystemPermissions.READ_ALL_DASHBOARD,
+          SystemPermissions.READ_ALL_STUDENT,
+          SystemPermissions.READ_ALL_ENROLLMENT,
+          SystemPermissions.WRITE_ANY_ENROLLMENT,
+          SystemPermissions.READ_ALL_ATTENDANCE,
+          SystemPermissions.MANAGE_ALL_ATTENDANCE,
+          SystemPermissions.CREATE_ANY_IDENTITY,
+        ]),
+      },
+      {
         name: 'PADRE',
         description: 'Padre de Familia o Tutor (App Móvil)',
         permissionIds: getPermIds([SystemPermissions.READ_OWN_GUARDIAN]),
@@ -132,7 +146,43 @@ export class PermissionsSyncService implements OnModuleInit {
     }
 
     this.logger.log(
-      '👑 Privilegios de SUPER_ADMIN, DIRECTOR, DOCENTE y PADRE inicializados y blindados.',
+      '👑 Privilegios de SUPER_ADMIN, DIRECTOR, ADMINISTRATIVO, DOCENTE y PADRE inicializados y blindados.',
     );
+
+    // =========================================================
+    // 4. ASEGURAR SUPER_ADMIN MAESTRO (SIE / Root)
+    // =========================================================
+    await this.ensureSuperAdminUser();
+  }
+
+  private async ensureSuperAdminUser() {
+    const superAdminRole = await this.prisma.role.findUnique({
+      where: { name: 'SUPER_ADMIN' },
+    });
+    if (!superAdminRole) return;
+
+    const email = process.env.SUPERADMIN_EMAIL || 'superadmin@uecg.edu.bo';
+    const rawPassword = process.env.SUPERADMIN_PASSWORD || 'admin123';
+
+    const existingSuperAdmin = await this.prisma.user.findFirst({
+      where: { role: { name: 'SUPER_ADMIN' } },
+    });
+
+    if (!existingSuperAdmin) {
+      const hashedPassword = await bcrypt.hash(rawPassword, 10);
+      await this.prisma.user.create({
+        data: {
+          email,
+          fullName: 'ADMINISTRADOR SIE DISTRITAL',
+          password: hashedPassword,
+          roleId: superAdminRole.id,
+          status: 'ACTIVE',
+          requiresPasswordChange: false,
+        },
+      });
+      this.logger.log(
+        `👑 Usuario SUPER_ADMIN SIE asegurado con éxito: ${email}`,
+      );
+    }
   }
 }

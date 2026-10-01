@@ -40,6 +40,16 @@ export const AuthService = {
     return response.data
   },
 
+  forgotPassword: async (identifier: string) => {
+    const response = await api.post('/auth/forgot-password', { identifier })
+    return response.data.data ?? response.data
+  },
+
+  resetPassword: async (identifier: string, code: string, newPassword: string) => {
+    const response = await api.post('/auth/reset-password', { identifier, code, newPassword })
+    return response.data.data ?? response.data
+  },
+
   saveSessionMetadata: (user: AuthUser) => {
     useAuthStore.getState().setUser(user)
     // 🔥 NOTIFICADOR: Le avisa en el acto al AppRouter que ya hay un nuevo usuario en disco
