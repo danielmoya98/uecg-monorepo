@@ -17,15 +17,12 @@ import {
 
 import { Type, Transform } from 'class-transformer';
 
-import { EducationLevel, Shift } from '../../../prisma/generated/client';
+import { EducationLevel, Shift, SchoolGrade } from '../../../prisma/generated/client';
 
 class ClassroomItemDto {
-  @ApiProperty()
-  @IsString()
-  @IsNotEmpty()
-  @MaxLength(30)
-  @Transform(({ value }) => value?.trim())
-  grade: string;
+  @ApiProperty({ enum: SchoolGrade, example: SchoolGrade.PRIMERO })
+  @IsEnum(SchoolGrade, { message: 'El grado debe ser válido (PRIMERO a SEXTO)' })
+  grade: SchoolGrade;
 
   @ApiProperty()
   @IsString()

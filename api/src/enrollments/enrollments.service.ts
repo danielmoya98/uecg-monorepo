@@ -268,7 +268,22 @@ export class EnrollmentsService {
               lastNamePaterno: true,
               lastNameMaterno: true,
               gender: true,
-              guardians: { include: { guardian: { include: { user: true } } } },
+              guardians: {
+                include: {
+                  guardian: {
+                    include: {
+                      user: {
+                        include: {
+                          sessions: {
+                            where: { fcmToken: { not: null } },
+                            select: { fcmToken: true },
+                          },
+                        },
+                      },
+                    },
+                  },
+                },
+              },
             },
           },
           classroom: {
@@ -287,7 +302,7 @@ export class EnrollmentsService {
 
       if (enrollment.student.guardians) {
         enrollment.student.guardians.forEach((g) => {
-          if (g.guardian.user?.fcmTokens?.length) hasApp = true;
+          if (g.guardian.user?.sessions?.length) hasApp = true;
           if (g.guardian.user?.email || g.guardian.user?.recoveryEmail) {
             hasEmail = true;
             targetEmail =

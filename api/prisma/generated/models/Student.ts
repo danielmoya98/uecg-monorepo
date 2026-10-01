@@ -61,8 +61,6 @@ export type StudentMinAggregateOutputType = {
   disabilityDegree: string | null
   hasAutism: boolean | null
   autismType: string | null
-  learningDisability: boolean | null
-  extraordinaryTalent: boolean | null
   disabilityRegistry: string | null
   disabilityOrigin: string | null
   learningDisabilityStatus: string | null
@@ -102,8 +100,6 @@ export type StudentMaxAggregateOutputType = {
   disabilityDegree: string | null
   hasAutism: boolean | null
   autismType: string | null
-  learningDisability: boolean | null
-  extraordinaryTalent: boolean | null
   disabilityRegistry: string | null
   disabilityOrigin: string | null
   learningDisabilityStatus: string | null
@@ -143,8 +139,6 @@ export type StudentCountAggregateOutputType = {
   disabilityDegree: number
   hasAutism: number
   autismType: number
-  learningDisability: number
-  extraordinaryTalent: number
   disabilityRegistry: number
   disabilityOrigin: number
   learningDisabilityStatus: number
@@ -198,8 +192,6 @@ export type StudentMinAggregateInputType = {
   disabilityDegree?: true
   hasAutism?: true
   autismType?: true
-  learningDisability?: true
-  extraordinaryTalent?: true
   disabilityRegistry?: true
   disabilityOrigin?: true
   learningDisabilityStatus?: true
@@ -239,8 +231,6 @@ export type StudentMaxAggregateInputType = {
   disabilityDegree?: true
   hasAutism?: true
   autismType?: true
-  learningDisability?: true
-  extraordinaryTalent?: true
   disabilityRegistry?: true
   disabilityOrigin?: true
   learningDisabilityStatus?: true
@@ -280,8 +270,6 @@ export type StudentCountAggregateInputType = {
   disabilityDegree?: true
   hasAutism?: true
   autismType?: true
-  learningDisability?: true
-  extraordinaryTalent?: true
   disabilityRegistry?: true
   disabilityOrigin?: true
   learningDisabilityStatus?: true
@@ -412,8 +400,6 @@ export type StudentGroupByOutputType = {
   disabilityDegree: string | null
   hasAutism: boolean
   autismType: string | null
-  learningDisability: boolean
-  extraordinaryTalent: boolean
   disabilityRegistry: string | null
   disabilityOrigin: string | null
   learningDisabilityStatus: string
@@ -480,8 +466,6 @@ export type StudentWhereInput = {
   disabilityDegree?: Prisma.StringNullableFilter<"Student"> | string | null
   hasAutism?: Prisma.BoolFilter<"Student"> | boolean
   autismType?: Prisma.StringNullableFilter<"Student"> | string | null
-  learningDisability?: Prisma.BoolFilter<"Student"> | boolean
-  extraordinaryTalent?: Prisma.BoolFilter<"Student"> | boolean
   disabilityRegistry?: Prisma.StringNullableFilter<"Student"> | string | null
   disabilityOrigin?: Prisma.StringNullableFilter<"Student"> | string | null
   learningDisabilityStatus?: Prisma.StringFilter<"Student"> | string
@@ -528,8 +512,6 @@ export type StudentOrderByWithRelationInput = {
   disabilityDegree?: Prisma.SortOrderInput | Prisma.SortOrder
   hasAutism?: Prisma.SortOrder
   autismType?: Prisma.SortOrderInput | Prisma.SortOrder
-  learningDisability?: Prisma.SortOrder
-  extraordinaryTalent?: Prisma.SortOrder
   disabilityRegistry?: Prisma.SortOrderInput | Prisma.SortOrder
   disabilityOrigin?: Prisma.SortOrderInput | Prisma.SortOrder
   learningDisabilityStatus?: Prisma.SortOrder
@@ -579,8 +561,6 @@ export type StudentWhereUniqueInput = Prisma.AtLeast<{
   disabilityDegree?: Prisma.StringNullableFilter<"Student"> | string | null
   hasAutism?: Prisma.BoolFilter<"Student"> | boolean
   autismType?: Prisma.StringNullableFilter<"Student"> | string | null
-  learningDisability?: Prisma.BoolFilter<"Student"> | boolean
-  extraordinaryTalent?: Prisma.BoolFilter<"Student"> | boolean
   disabilityRegistry?: Prisma.StringNullableFilter<"Student"> | string | null
   disabilityOrigin?: Prisma.StringNullableFilter<"Student"> | string | null
   learningDisabilityStatus?: Prisma.StringFilter<"Student"> | string
@@ -627,8 +607,6 @@ export type StudentOrderByWithAggregationInput = {
   disabilityDegree?: Prisma.SortOrderInput | Prisma.SortOrder
   hasAutism?: Prisma.SortOrder
   autismType?: Prisma.SortOrderInput | Prisma.SortOrder
-  learningDisability?: Prisma.SortOrder
-  extraordinaryTalent?: Prisma.SortOrder
   disabilityRegistry?: Prisma.SortOrderInput | Prisma.SortOrder
   disabilityOrigin?: Prisma.SortOrderInput | Prisma.SortOrder
   learningDisabilityStatus?: Prisma.SortOrder
@@ -680,8 +658,6 @@ export type StudentScalarWhereWithAggregatesInput = {
   disabilityDegree?: Prisma.StringNullableWithAggregatesFilter<"Student"> | string | null
   hasAutism?: Prisma.BoolWithAggregatesFilter<"Student"> | boolean
   autismType?: Prisma.StringNullableWithAggregatesFilter<"Student"> | string | null
-  learningDisability?: Prisma.BoolWithAggregatesFilter<"Student"> | boolean
-  extraordinaryTalent?: Prisma.BoolWithAggregatesFilter<"Student"> | boolean
   disabilityRegistry?: Prisma.StringNullableWithAggregatesFilter<"Student"> | string | null
   disabilityOrigin?: Prisma.StringNullableWithAggregatesFilter<"Student"> | string | null
   learningDisabilityStatus?: Prisma.StringWithAggregatesFilter<"Student"> | string
@@ -725,8 +701,6 @@ export type StudentCreateInput = {
   disabilityDegree?: string | null
   hasAutism?: boolean
   autismType?: string | null
-  learningDisability?: boolean
-  extraordinaryTalent?: boolean
   disabilityRegistry?: string | null
   disabilityOrigin?: string | null
   learningDisabilityStatus?: string
@@ -773,8 +747,6 @@ export type StudentUncheckedCreateInput = {
   disabilityDegree?: string | null
   hasAutism?: boolean
   autismType?: string | null
-  learningDisability?: boolean
-  extraordinaryTalent?: boolean
   disabilityRegistry?: string | null
   disabilityOrigin?: string | null
   learningDisabilityStatus?: string
@@ -821,8 +793,6 @@ export type StudentUpdateInput = {
   disabilityDegree?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   hasAutism?: Prisma.BoolFieldUpdateOperationsInput | boolean
   autismType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  learningDisability?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  extraordinaryTalent?: Prisma.BoolFieldUpdateOperationsInput | boolean
   disabilityRegistry?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   disabilityOrigin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   learningDisabilityStatus?: Prisma.StringFieldUpdateOperationsInput | string
@@ -869,8 +839,6 @@ export type StudentUncheckedUpdateInput = {
   disabilityDegree?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   hasAutism?: Prisma.BoolFieldUpdateOperationsInput | boolean
   autismType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  learningDisability?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  extraordinaryTalent?: Prisma.BoolFieldUpdateOperationsInput | boolean
   disabilityRegistry?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   disabilityOrigin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   learningDisabilityStatus?: Prisma.StringFieldUpdateOperationsInput | string
@@ -917,8 +885,6 @@ export type StudentCreateManyInput = {
   disabilityDegree?: string | null
   hasAutism?: boolean
   autismType?: string | null
-  learningDisability?: boolean
-  extraordinaryTalent?: boolean
   disabilityRegistry?: string | null
   disabilityOrigin?: string | null
   learningDisabilityStatus?: string
@@ -962,8 +928,6 @@ export type StudentUpdateManyMutationInput = {
   disabilityDegree?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   hasAutism?: Prisma.BoolFieldUpdateOperationsInput | boolean
   autismType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  learningDisability?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  extraordinaryTalent?: Prisma.BoolFieldUpdateOperationsInput | boolean
   disabilityRegistry?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   disabilityOrigin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   learningDisabilityStatus?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1007,8 +971,6 @@ export type StudentUncheckedUpdateManyInput = {
   disabilityDegree?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   hasAutism?: Prisma.BoolFieldUpdateOperationsInput | boolean
   autismType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  learningDisability?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  extraordinaryTalent?: Prisma.BoolFieldUpdateOperationsInput | boolean
   disabilityRegistry?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   disabilityOrigin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   learningDisabilityStatus?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1028,6 +990,14 @@ export type StudentUncheckedUpdateManyInput = {
 export type StudentNullableScalarRelationFilter = {
   is?: Prisma.StudentWhereInput | null
   isNot?: Prisma.StudentWhereInput | null
+}
+
+export type StringNullableListFilter<$PrismaModel = never> = {
+  equals?: string[] | Prisma.ListStringFieldRefInput<$PrismaModel> | null
+  has?: string | Prisma.StringFieldRefInput<$PrismaModel> | null
+  hasEvery?: string[] | Prisma.ListStringFieldRefInput<$PrismaModel>
+  hasSome?: string[] | Prisma.ListStringFieldRefInput<$PrismaModel>
+  isEmpty?: boolean
 }
 
 export type StudentCountOrderByAggregateInput = {
@@ -1057,8 +1027,6 @@ export type StudentCountOrderByAggregateInput = {
   disabilityDegree?: Prisma.SortOrder
   hasAutism?: Prisma.SortOrder
   autismType?: Prisma.SortOrder
-  learningDisability?: Prisma.SortOrder
-  extraordinaryTalent?: Prisma.SortOrder
   disabilityRegistry?: Prisma.SortOrder
   disabilityOrigin?: Prisma.SortOrder
   learningDisabilityStatus?: Prisma.SortOrder
@@ -1106,8 +1074,6 @@ export type StudentMaxOrderByAggregateInput = {
   disabilityDegree?: Prisma.SortOrder
   hasAutism?: Prisma.SortOrder
   autismType?: Prisma.SortOrder
-  learningDisability?: Prisma.SortOrder
-  extraordinaryTalent?: Prisma.SortOrder
   disabilityRegistry?: Prisma.SortOrder
   disabilityOrigin?: Prisma.SortOrder
   learningDisabilityStatus?: Prisma.SortOrder
@@ -1147,8 +1113,6 @@ export type StudentMinOrderByAggregateInput = {
   disabilityDegree?: Prisma.SortOrder
   hasAutism?: Prisma.SortOrder
   autismType?: Prisma.SortOrder
-  learningDisability?: Prisma.SortOrder
-  extraordinaryTalent?: Prisma.SortOrder
   disabilityRegistry?: Prisma.SortOrder
   disabilityOrigin?: Prisma.SortOrder
   learningDisabilityStatus?: Prisma.SortOrder
@@ -1281,8 +1245,6 @@ export type StudentCreateWithoutUserInput = {
   disabilityDegree?: string | null
   hasAutism?: boolean
   autismType?: string | null
-  learningDisability?: boolean
-  extraordinaryTalent?: boolean
   disabilityRegistry?: string | null
   disabilityOrigin?: string | null
   learningDisabilityStatus?: string
@@ -1328,8 +1290,6 @@ export type StudentUncheckedCreateWithoutUserInput = {
   disabilityDegree?: string | null
   hasAutism?: boolean
   autismType?: string | null
-  learningDisability?: boolean
-  extraordinaryTalent?: boolean
   disabilityRegistry?: string | null
   disabilityOrigin?: string | null
   learningDisabilityStatus?: string
@@ -1391,8 +1351,6 @@ export type StudentUpdateWithoutUserInput = {
   disabilityDegree?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   hasAutism?: Prisma.BoolFieldUpdateOperationsInput | boolean
   autismType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  learningDisability?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  extraordinaryTalent?: Prisma.BoolFieldUpdateOperationsInput | boolean
   disabilityRegistry?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   disabilityOrigin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   learningDisabilityStatus?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1438,8 +1396,6 @@ export type StudentUncheckedUpdateWithoutUserInput = {
   disabilityDegree?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   hasAutism?: Prisma.BoolFieldUpdateOperationsInput | boolean
   autismType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  learningDisability?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  extraordinaryTalent?: Prisma.BoolFieldUpdateOperationsInput | boolean
   disabilityRegistry?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   disabilityOrigin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   learningDisabilityStatus?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1485,8 +1441,6 @@ export type StudentCreateWithoutEnrollmentsInput = {
   disabilityDegree?: string | null
   hasAutism?: boolean
   autismType?: string | null
-  learningDisability?: boolean
-  extraordinaryTalent?: boolean
   disabilityRegistry?: string | null
   disabilityOrigin?: string | null
   learningDisabilityStatus?: string
@@ -1532,8 +1486,6 @@ export type StudentUncheckedCreateWithoutEnrollmentsInput = {
   disabilityDegree?: string | null
   hasAutism?: boolean
   autismType?: string | null
-  learningDisability?: boolean
-  extraordinaryTalent?: boolean
   disabilityRegistry?: string | null
   disabilityOrigin?: string | null
   learningDisabilityStatus?: string
@@ -1595,8 +1547,6 @@ export type StudentUpdateWithoutEnrollmentsInput = {
   disabilityDegree?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   hasAutism?: Prisma.BoolFieldUpdateOperationsInput | boolean
   autismType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  learningDisability?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  extraordinaryTalent?: Prisma.BoolFieldUpdateOperationsInput | boolean
   disabilityRegistry?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   disabilityOrigin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   learningDisabilityStatus?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1642,8 +1592,6 @@ export type StudentUncheckedUpdateWithoutEnrollmentsInput = {
   disabilityDegree?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   hasAutism?: Prisma.BoolFieldUpdateOperationsInput | boolean
   autismType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  learningDisability?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  extraordinaryTalent?: Prisma.BoolFieldUpdateOperationsInput | boolean
   disabilityRegistry?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   disabilityOrigin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   learningDisabilityStatus?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1689,8 +1637,6 @@ export type StudentCreateWithoutGuardiansInput = {
   disabilityDegree?: string | null
   hasAutism?: boolean
   autismType?: string | null
-  learningDisability?: boolean
-  extraordinaryTalent?: boolean
   disabilityRegistry?: string | null
   disabilityOrigin?: string | null
   learningDisabilityStatus?: string
@@ -1736,8 +1682,6 @@ export type StudentUncheckedCreateWithoutGuardiansInput = {
   disabilityDegree?: string | null
   hasAutism?: boolean
   autismType?: string | null
-  learningDisability?: boolean
-  extraordinaryTalent?: boolean
   disabilityRegistry?: string | null
   disabilityOrigin?: string | null
   learningDisabilityStatus?: string
@@ -1799,8 +1743,6 @@ export type StudentUpdateWithoutGuardiansInput = {
   disabilityDegree?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   hasAutism?: Prisma.BoolFieldUpdateOperationsInput | boolean
   autismType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  learningDisability?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  extraordinaryTalent?: Prisma.BoolFieldUpdateOperationsInput | boolean
   disabilityRegistry?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   disabilityOrigin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   learningDisabilityStatus?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1846,8 +1788,6 @@ export type StudentUncheckedUpdateWithoutGuardiansInput = {
   disabilityDegree?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   hasAutism?: Prisma.BoolFieldUpdateOperationsInput | boolean
   autismType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  learningDisability?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  extraordinaryTalent?: Prisma.BoolFieldUpdateOperationsInput | boolean
   disabilityRegistry?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   disabilityOrigin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   learningDisabilityStatus?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1933,8 +1873,6 @@ export type StudentSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   disabilityDegree?: boolean
   hasAutism?: boolean
   autismType?: boolean
-  learningDisability?: boolean
-  extraordinaryTalent?: boolean
   disabilityRegistry?: boolean
   disabilityOrigin?: boolean
   learningDisabilityStatus?: boolean
@@ -1982,8 +1920,6 @@ export type StudentSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exten
   disabilityDegree?: boolean
   hasAutism?: boolean
   autismType?: boolean
-  learningDisability?: boolean
-  extraordinaryTalent?: boolean
   disabilityRegistry?: boolean
   disabilityOrigin?: boolean
   learningDisabilityStatus?: boolean
@@ -2027,8 +1963,6 @@ export type StudentSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Exten
   disabilityDegree?: boolean
   hasAutism?: boolean
   autismType?: boolean
-  learningDisability?: boolean
-  extraordinaryTalent?: boolean
   disabilityRegistry?: boolean
   disabilityOrigin?: boolean
   learningDisabilityStatus?: boolean
@@ -2072,8 +2006,6 @@ export type StudentSelectScalar = {
   disabilityDegree?: boolean
   hasAutism?: boolean
   autismType?: boolean
-  learningDisability?: boolean
-  extraordinaryTalent?: boolean
   disabilityRegistry?: boolean
   disabilityOrigin?: boolean
   learningDisabilityStatus?: boolean
@@ -2090,7 +2022,7 @@ export type StudentSelectScalar = {
   updatedAt?: boolean
 }
 
-export type StudentOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "rudeCode" | "documentType" | "complement" | "expedition" | "ci" | "ciHash" | "lastNamePaterno" | "lastNameMaterno" | "names" | "gender" | "birthDate" | "birthCountry" | "birthDepartment" | "birthProvince" | "birthLocality" | "certOficialia" | "certLibro" | "certPartida" | "certFolio" | "hasDisability" | "disabilityCode" | "disabilityType" | "disabilityDegree" | "hasAutism" | "autismType" | "learningDisability" | "extraordinaryTalent" | "disabilityRegistry" | "disabilityOrigin" | "learningDisabilityStatus" | "learningDisabilityTypes" | "learningSupportLocation" | "hasExtraordinaryTalent" | "talentType" | "talentSpecifics" | "talentIQ" | "talentModality" | "qrTokenVersion" | "hasActiveQr" | "createdAt" | "updatedAt", ExtArgs["result"]["student"]>
+export type StudentOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "rudeCode" | "documentType" | "complement" | "expedition" | "ci" | "ciHash" | "lastNamePaterno" | "lastNameMaterno" | "names" | "gender" | "birthDate" | "birthCountry" | "birthDepartment" | "birthProvince" | "birthLocality" | "certOficialia" | "certLibro" | "certPartida" | "certFolio" | "hasDisability" | "disabilityCode" | "disabilityType" | "disabilityDegree" | "hasAutism" | "autismType" | "disabilityRegistry" | "disabilityOrigin" | "learningDisabilityStatus" | "learningDisabilityTypes" | "learningSupportLocation" | "hasExtraordinaryTalent" | "talentType" | "talentSpecifics" | "talentIQ" | "talentModality" | "qrTokenVersion" | "hasActiveQr" | "createdAt" | "updatedAt", ExtArgs["result"]["student"]>
 export type StudentInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   enrollments?: boolean | Prisma.Student$enrollmentsArgs<ExtArgs>
   guardians?: boolean | Prisma.Student$guardiansArgs<ExtArgs>
@@ -2134,8 +2066,6 @@ export type $StudentPayload<ExtArgs extends runtime.Types.Extensions.InternalArg
     disabilityDegree: string | null
     hasAutism: boolean
     autismType: string | null
-    learningDisability: boolean
-    extraordinaryTalent: boolean
     disabilityRegistry: string | null
     disabilityOrigin: string | null
     learningDisabilityStatus: string
@@ -2602,8 +2532,6 @@ export interface StudentFieldRefs {
   readonly disabilityDegree: Prisma.FieldRef<"Student", 'String'>
   readonly hasAutism: Prisma.FieldRef<"Student", 'Boolean'>
   readonly autismType: Prisma.FieldRef<"Student", 'String'>
-  readonly learningDisability: Prisma.FieldRef<"Student", 'Boolean'>
-  readonly extraordinaryTalent: Prisma.FieldRef<"Student", 'Boolean'>
   readonly disabilityRegistry: Prisma.FieldRef<"Student", 'String'>
   readonly disabilityOrigin: Prisma.FieldRef<"Student", 'String'>
   readonly learningDisabilityStatus: Prisma.FieldRef<"Student", 'String'>

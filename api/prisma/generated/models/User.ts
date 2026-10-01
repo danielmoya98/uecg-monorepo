@@ -108,7 +108,6 @@ export type UserCountAggregateOutputType = {
   recoveryEmail: number
   resetCode: number
   resetCodeExpiresAt: number
-  fcmTokens: number
   failedLoginAttempts: number
   lockoutUntil: number
   _all: number
@@ -197,7 +196,6 @@ export type UserCountAggregateInputType = {
   recoveryEmail?: true
   resetCode?: true
   resetCodeExpiresAt?: true
-  fcmTokens?: true
   failedLoginAttempts?: true
   lockoutUntil?: true
   _all?: true
@@ -311,7 +309,6 @@ export type UserGroupByOutputType = {
   recoveryEmail: string | null
   resetCode: string | null
   resetCodeExpiresAt: Date | null
-  fcmTokens: string[]
   failedLoginAttempts: number
   lockoutUntil: Date | null
   _count: UserCountAggregateOutputType | null
@@ -361,7 +358,6 @@ export type UserWhereInput = {
   recoveryEmail?: Prisma.StringNullableFilter<"User"> | string | null
   resetCode?: Prisma.StringNullableFilter<"User"> | string | null
   resetCodeExpiresAt?: Prisma.DateTimeNullableFilter<"User"> | Date | string | null
-  fcmTokens?: Prisma.StringNullableListFilter<"User">
   failedLoginAttempts?: Prisma.IntFilter<"User"> | number
   lockoutUntil?: Prisma.DateTimeNullableFilter<"User"> | Date | string | null
   role?: Prisma.XOR<Prisma.RoleScalarRelationFilter, Prisma.RoleWhereInput>
@@ -403,7 +399,6 @@ export type UserOrderByWithRelationInput = {
   recoveryEmail?: Prisma.SortOrderInput | Prisma.SortOrder
   resetCode?: Prisma.SortOrderInput | Prisma.SortOrder
   resetCodeExpiresAt?: Prisma.SortOrderInput | Prisma.SortOrder
-  fcmTokens?: Prisma.SortOrder
   failedLoginAttempts?: Prisma.SortOrder
   lockoutUntil?: Prisma.SortOrderInput | Prisma.SortOrder
   role?: Prisma.RoleOrderByWithRelationInput
@@ -448,7 +443,6 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   recoveryEmail?: Prisma.StringNullableFilter<"User"> | string | null
   resetCode?: Prisma.StringNullableFilter<"User"> | string | null
   resetCodeExpiresAt?: Prisma.DateTimeNullableFilter<"User"> | Date | string | null
-  fcmTokens?: Prisma.StringNullableListFilter<"User">
   failedLoginAttempts?: Prisma.IntFilter<"User"> | number
   lockoutUntil?: Prisma.DateTimeNullableFilter<"User"> | Date | string | null
   role?: Prisma.XOR<Prisma.RoleScalarRelationFilter, Prisma.RoleWhereInput>
@@ -490,7 +484,6 @@ export type UserOrderByWithAggregationInput = {
   recoveryEmail?: Prisma.SortOrderInput | Prisma.SortOrder
   resetCode?: Prisma.SortOrderInput | Prisma.SortOrder
   resetCodeExpiresAt?: Prisma.SortOrderInput | Prisma.SortOrder
-  fcmTokens?: Prisma.SortOrder
   failedLoginAttempts?: Prisma.SortOrder
   lockoutUntil?: Prisma.SortOrderInput | Prisma.SortOrder
   _count?: Prisma.UserCountOrderByAggregateInput
@@ -525,7 +518,6 @@ export type UserScalarWhereWithAggregatesInput = {
   recoveryEmail?: Prisma.StringNullableWithAggregatesFilter<"User"> | string | null
   resetCode?: Prisma.StringNullableWithAggregatesFilter<"User"> | string | null
   resetCodeExpiresAt?: Prisma.DateTimeNullableWithAggregatesFilter<"User"> | Date | string | null
-  fcmTokens?: Prisma.StringNullableListFilter<"User">
   failedLoginAttempts?: Prisma.IntWithAggregatesFilter<"User"> | number
   lockoutUntil?: Prisma.DateTimeNullableWithAggregatesFilter<"User"> | Date | string | null
 }
@@ -548,7 +540,6 @@ export type UserCreateInput = {
   recoveryEmail?: string | null
   resetCode?: string | null
   resetCodeExpiresAt?: Date | string | null
-  fcmTokens?: Prisma.UserCreatefcmTokensInput | string[]
   failedLoginAttempts?: number
   lockoutUntil?: Date | string | null
   role: Prisma.RoleCreateNestedOneWithoutUsersInput
@@ -590,7 +581,6 @@ export type UserUncheckedCreateInput = {
   recoveryEmail?: string | null
   resetCode?: string | null
   resetCodeExpiresAt?: Date | string | null
-  fcmTokens?: Prisma.UserCreatefcmTokensInput | string[]
   failedLoginAttempts?: number
   lockoutUntil?: Date | string | null
   directedInstitution?: Prisma.InstitutionUncheckedCreateNestedOneWithoutDirectorInput
@@ -624,7 +614,6 @@ export type UserUpdateInput = {
   recoveryEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   resetCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   resetCodeExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  fcmTokens?: Prisma.UserUpdatefcmTokensInput | string[]
   failedLoginAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   lockoutUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   role?: Prisma.RoleUpdateOneRequiredWithoutUsersNestedInput
@@ -666,7 +655,6 @@ export type UserUncheckedUpdateInput = {
   recoveryEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   resetCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   resetCodeExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  fcmTokens?: Prisma.UserUpdatefcmTokensInput | string[]
   failedLoginAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   lockoutUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   directedInstitution?: Prisma.InstitutionUncheckedUpdateOneWithoutDirectorNestedInput
@@ -704,7 +692,6 @@ export type UserCreateManyInput = {
   recoveryEmail?: string | null
   resetCode?: string | null
   resetCodeExpiresAt?: Date | string | null
-  fcmTokens?: Prisma.UserCreatefcmTokensInput | string[]
   failedLoginAttempts?: number
   lockoutUntil?: Date | string | null
 }
@@ -727,7 +714,6 @@ export type UserUpdateManyMutationInput = {
   recoveryEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   resetCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   resetCodeExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  fcmTokens?: Prisma.UserUpdatefcmTokensInput | string[]
   failedLoginAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   lockoutUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
@@ -754,7 +740,6 @@ export type UserUncheckedUpdateManyInput = {
   recoveryEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   resetCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   resetCodeExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  fcmTokens?: Prisma.UserUpdatefcmTokensInput | string[]
   failedLoginAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   lockoutUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
@@ -767,14 +752,6 @@ export type UserListRelationFilter = {
 
 export type UserOrderByRelationAggregateInput = {
   _count?: Prisma.SortOrder
-}
-
-export type StringNullableListFilter<$PrismaModel = never> = {
-  equals?: string[] | Prisma.ListStringFieldRefInput<$PrismaModel> | null
-  has?: string | Prisma.StringFieldRefInput<$PrismaModel> | null
-  hasEvery?: string[] | Prisma.ListStringFieldRefInput<$PrismaModel>
-  hasSome?: string[] | Prisma.ListStringFieldRefInput<$PrismaModel>
-  isEmpty?: boolean
 }
 
 export type UserCountOrderByAggregateInput = {
@@ -799,7 +776,6 @@ export type UserCountOrderByAggregateInput = {
   recoveryEmail?: Prisma.SortOrder
   resetCode?: Prisma.SortOrder
   resetCodeExpiresAt?: Prisma.SortOrder
-  fcmTokens?: Prisma.SortOrder
   failedLoginAttempts?: Prisma.SortOrder
   lockoutUntil?: Prisma.SortOrder
 }
@@ -916,10 +892,6 @@ export type UserUncheckedUpdateManyWithoutRoleNestedInput = {
   deleteMany?: Prisma.UserScalarWhereInput | Prisma.UserScalarWhereInput[]
 }
 
-export type UserCreatefcmTokensInput = {
-  set: string[]
-}
-
 export type EnumUserStatusFieldUpdateOperationsInput = {
   set?: $Enums.UserStatus
 }
@@ -930,11 +902,6 @@ export type BoolFieldUpdateOperationsInput = {
 
 export type NullableDateTimeFieldUpdateOperationsInput = {
   set?: Date | string | null
-}
-
-export type UserUpdatefcmTokensInput = {
-  set?: string[]
-  push?: string | string[]
 }
 
 export type IntFieldUpdateOperationsInput = {
@@ -1237,7 +1204,6 @@ export type UserCreateWithoutRoleInput = {
   recoveryEmail?: string | null
   resetCode?: string | null
   resetCodeExpiresAt?: Date | string | null
-  fcmTokens?: Prisma.UserCreatefcmTokensInput | string[]
   failedLoginAttempts?: number
   lockoutUntil?: Date | string | null
   institution?: Prisma.InstitutionCreateNestedOneWithoutStaffInput
@@ -1277,7 +1243,6 @@ export type UserUncheckedCreateWithoutRoleInput = {
   recoveryEmail?: string | null
   resetCode?: string | null
   resetCodeExpiresAt?: Date | string | null
-  fcmTokens?: Prisma.UserCreatefcmTokensInput | string[]
   failedLoginAttempts?: number
   lockoutUntil?: Date | string | null
   directedInstitution?: Prisma.InstitutionUncheckedCreateNestedOneWithoutDirectorInput
@@ -1344,7 +1309,6 @@ export type UserScalarWhereInput = {
   recoveryEmail?: Prisma.StringNullableFilter<"User"> | string | null
   resetCode?: Prisma.StringNullableFilter<"User"> | string | null
   resetCodeExpiresAt?: Prisma.DateTimeNullableFilter<"User"> | Date | string | null
-  fcmTokens?: Prisma.StringNullableListFilter<"User">
   failedLoginAttempts?: Prisma.IntFilter<"User"> | number
   lockoutUntil?: Prisma.DateTimeNullableFilter<"User"> | Date | string | null
 }
@@ -1367,7 +1331,6 @@ export type UserCreateWithoutSessionsInput = {
   recoveryEmail?: string | null
   resetCode?: string | null
   resetCodeExpiresAt?: Date | string | null
-  fcmTokens?: Prisma.UserCreatefcmTokensInput | string[]
   failedLoginAttempts?: number
   lockoutUntil?: Date | string | null
   role: Prisma.RoleCreateNestedOneWithoutUsersInput
@@ -1408,7 +1371,6 @@ export type UserUncheckedCreateWithoutSessionsInput = {
   recoveryEmail?: string | null
   resetCode?: string | null
   resetCodeExpiresAt?: Date | string | null
-  fcmTokens?: Prisma.UserCreatefcmTokensInput | string[]
   failedLoginAttempts?: number
   lockoutUntil?: Date | string | null
   directedInstitution?: Prisma.InstitutionUncheckedCreateNestedOneWithoutDirectorInput
@@ -1457,7 +1419,6 @@ export type UserUpdateWithoutSessionsInput = {
   recoveryEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   resetCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   resetCodeExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  fcmTokens?: Prisma.UserUpdatefcmTokensInput | string[]
   failedLoginAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   lockoutUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   role?: Prisma.RoleUpdateOneRequiredWithoutUsersNestedInput
@@ -1498,7 +1459,6 @@ export type UserUncheckedUpdateWithoutSessionsInput = {
   recoveryEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   resetCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   resetCodeExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  fcmTokens?: Prisma.UserUpdatefcmTokensInput | string[]
   failedLoginAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   lockoutUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   directedInstitution?: Prisma.InstitutionUncheckedUpdateOneWithoutDirectorNestedInput
@@ -1531,7 +1491,6 @@ export type UserCreateWithoutDirectedInstitutionInput = {
   recoveryEmail?: string | null
   resetCode?: string | null
   resetCodeExpiresAt?: Date | string | null
-  fcmTokens?: Prisma.UserCreatefcmTokensInput | string[]
   failedLoginAttempts?: number
   lockoutUntil?: Date | string | null
   role: Prisma.RoleCreateNestedOneWithoutUsersInput
@@ -1572,7 +1531,6 @@ export type UserUncheckedCreateWithoutDirectedInstitutionInput = {
   recoveryEmail?: string | null
   resetCode?: string | null
   resetCodeExpiresAt?: Date | string | null
-  fcmTokens?: Prisma.UserCreatefcmTokensInput | string[]
   failedLoginAttempts?: number
   lockoutUntil?: Date | string | null
   classrooms?: Prisma.ClassroomUncheckedCreateNestedManyWithoutAdvisorInput
@@ -1610,7 +1568,6 @@ export type UserCreateWithoutInstitutionInput = {
   recoveryEmail?: string | null
   resetCode?: string | null
   resetCodeExpiresAt?: Date | string | null
-  fcmTokens?: Prisma.UserCreatefcmTokensInput | string[]
   failedLoginAttempts?: number
   lockoutUntil?: Date | string | null
   role: Prisma.RoleCreateNestedOneWithoutUsersInput
@@ -1650,7 +1607,6 @@ export type UserUncheckedCreateWithoutInstitutionInput = {
   recoveryEmail?: string | null
   resetCode?: string | null
   resetCodeExpiresAt?: Date | string | null
-  fcmTokens?: Prisma.UserCreatefcmTokensInput | string[]
   failedLoginAttempts?: number
   lockoutUntil?: Date | string | null
   directedInstitution?: Prisma.InstitutionUncheckedCreateNestedOneWithoutDirectorInput
@@ -1705,7 +1661,6 @@ export type UserUpdateWithoutDirectedInstitutionInput = {
   recoveryEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   resetCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   resetCodeExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  fcmTokens?: Prisma.UserUpdatefcmTokensInput | string[]
   failedLoginAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   lockoutUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   role?: Prisma.RoleUpdateOneRequiredWithoutUsersNestedInput
@@ -1746,7 +1701,6 @@ export type UserUncheckedUpdateWithoutDirectedInstitutionInput = {
   recoveryEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   resetCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   resetCodeExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  fcmTokens?: Prisma.UserUpdatefcmTokensInput | string[]
   failedLoginAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   lockoutUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   classrooms?: Prisma.ClassroomUncheckedUpdateManyWithoutAdvisorNestedInput
@@ -1795,7 +1749,6 @@ export type UserCreateWithoutClassroomsInput = {
   recoveryEmail?: string | null
   resetCode?: string | null
   resetCodeExpiresAt?: Date | string | null
-  fcmTokens?: Prisma.UserCreatefcmTokensInput | string[]
   failedLoginAttempts?: number
   lockoutUntil?: Date | string | null
   role: Prisma.RoleCreateNestedOneWithoutUsersInput
@@ -1836,7 +1789,6 @@ export type UserUncheckedCreateWithoutClassroomsInput = {
   recoveryEmail?: string | null
   resetCode?: string | null
   resetCodeExpiresAt?: Date | string | null
-  fcmTokens?: Prisma.UserCreatefcmTokensInput | string[]
   failedLoginAttempts?: number
   lockoutUntil?: Date | string | null
   directedInstitution?: Prisma.InstitutionUncheckedCreateNestedOneWithoutDirectorInput
@@ -1885,7 +1837,6 @@ export type UserUpdateWithoutClassroomsInput = {
   recoveryEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   resetCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   resetCodeExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  fcmTokens?: Prisma.UserUpdatefcmTokensInput | string[]
   failedLoginAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   lockoutUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   role?: Prisma.RoleUpdateOneRequiredWithoutUsersNestedInput
@@ -1926,7 +1877,6 @@ export type UserUncheckedUpdateWithoutClassroomsInput = {
   recoveryEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   resetCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   resetCodeExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  fcmTokens?: Prisma.UserUpdatefcmTokensInput | string[]
   failedLoginAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   lockoutUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   directedInstitution?: Prisma.InstitutionUncheckedUpdateOneWithoutDirectorNestedInput
@@ -1959,7 +1909,6 @@ export type UserCreateWithoutTeacherAssignmentsInput = {
   recoveryEmail?: string | null
   resetCode?: string | null
   resetCodeExpiresAt?: Date | string | null
-  fcmTokens?: Prisma.UserCreatefcmTokensInput | string[]
   failedLoginAttempts?: number
   lockoutUntil?: Date | string | null
   role: Prisma.RoleCreateNestedOneWithoutUsersInput
@@ -2000,7 +1949,6 @@ export type UserUncheckedCreateWithoutTeacherAssignmentsInput = {
   recoveryEmail?: string | null
   resetCode?: string | null
   resetCodeExpiresAt?: Date | string | null
-  fcmTokens?: Prisma.UserCreatefcmTokensInput | string[]
   failedLoginAttempts?: number
   lockoutUntil?: Date | string | null
   directedInstitution?: Prisma.InstitutionUncheckedCreateNestedOneWithoutDirectorInput
@@ -2049,7 +1997,6 @@ export type UserUpdateWithoutTeacherAssignmentsInput = {
   recoveryEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   resetCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   resetCodeExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  fcmTokens?: Prisma.UserUpdatefcmTokensInput | string[]
   failedLoginAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   lockoutUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   role?: Prisma.RoleUpdateOneRequiredWithoutUsersNestedInput
@@ -2090,7 +2037,6 @@ export type UserUncheckedUpdateWithoutTeacherAssignmentsInput = {
   recoveryEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   resetCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   resetCodeExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  fcmTokens?: Prisma.UserUpdatefcmTokensInput | string[]
   failedLoginAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   lockoutUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   directedInstitution?: Prisma.InstitutionUncheckedUpdateOneWithoutDirectorNestedInput
@@ -2123,7 +2069,6 @@ export type UserCreateWithoutScheduleSlotsInput = {
   recoveryEmail?: string | null
   resetCode?: string | null
   resetCodeExpiresAt?: Date | string | null
-  fcmTokens?: Prisma.UserCreatefcmTokensInput | string[]
   failedLoginAttempts?: number
   lockoutUntil?: Date | string | null
   role: Prisma.RoleCreateNestedOneWithoutUsersInput
@@ -2164,7 +2109,6 @@ export type UserUncheckedCreateWithoutScheduleSlotsInput = {
   recoveryEmail?: string | null
   resetCode?: string | null
   resetCodeExpiresAt?: Date | string | null
-  fcmTokens?: Prisma.UserCreatefcmTokensInput | string[]
   failedLoginAttempts?: number
   lockoutUntil?: Date | string | null
   directedInstitution?: Prisma.InstitutionUncheckedCreateNestedOneWithoutDirectorInput
@@ -2213,7 +2157,6 @@ export type UserUpdateWithoutScheduleSlotsInput = {
   recoveryEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   resetCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   resetCodeExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  fcmTokens?: Prisma.UserUpdatefcmTokensInput | string[]
   failedLoginAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   lockoutUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   role?: Prisma.RoleUpdateOneRequiredWithoutUsersNestedInput
@@ -2254,7 +2197,6 @@ export type UserUncheckedUpdateWithoutScheduleSlotsInput = {
   recoveryEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   resetCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   resetCodeExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  fcmTokens?: Prisma.UserUpdatefcmTokensInput | string[]
   failedLoginAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   lockoutUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   directedInstitution?: Prisma.InstitutionUncheckedUpdateOneWithoutDirectorNestedInput
@@ -2287,7 +2229,6 @@ export type UserCreateWithoutStudentInput = {
   recoveryEmail?: string | null
   resetCode?: string | null
   resetCodeExpiresAt?: Date | string | null
-  fcmTokens?: Prisma.UserCreatefcmTokensInput | string[]
   failedLoginAttempts?: number
   lockoutUntil?: Date | string | null
   role: Prisma.RoleCreateNestedOneWithoutUsersInput
@@ -2327,7 +2268,6 @@ export type UserUncheckedCreateWithoutStudentInput = {
   recoveryEmail?: string | null
   resetCode?: string | null
   resetCodeExpiresAt?: Date | string | null
-  fcmTokens?: Prisma.UserCreatefcmTokensInput | string[]
   failedLoginAttempts?: number
   lockoutUntil?: Date | string | null
   directedInstitution?: Prisma.InstitutionUncheckedCreateNestedOneWithoutDirectorInput
@@ -2377,7 +2317,6 @@ export type UserUpdateWithoutStudentInput = {
   recoveryEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   resetCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   resetCodeExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  fcmTokens?: Prisma.UserUpdatefcmTokensInput | string[]
   failedLoginAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   lockoutUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   role?: Prisma.RoleUpdateOneRequiredWithoutUsersNestedInput
@@ -2417,7 +2356,6 @@ export type UserUncheckedUpdateWithoutStudentInput = {
   recoveryEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   resetCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   resetCodeExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  fcmTokens?: Prisma.UserUpdatefcmTokensInput | string[]
   failedLoginAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   lockoutUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   directedInstitution?: Prisma.InstitutionUncheckedUpdateOneWithoutDirectorNestedInput
@@ -2451,7 +2389,6 @@ export type UserCreateWithoutGuardianInput = {
   recoveryEmail?: string | null
   resetCode?: string | null
   resetCodeExpiresAt?: Date | string | null
-  fcmTokens?: Prisma.UserCreatefcmTokensInput | string[]
   failedLoginAttempts?: number
   lockoutUntil?: Date | string | null
   role: Prisma.RoleCreateNestedOneWithoutUsersInput
@@ -2491,7 +2428,6 @@ export type UserUncheckedCreateWithoutGuardianInput = {
   recoveryEmail?: string | null
   resetCode?: string | null
   resetCodeExpiresAt?: Date | string | null
-  fcmTokens?: Prisma.UserCreatefcmTokensInput | string[]
   failedLoginAttempts?: number
   lockoutUntil?: Date | string | null
   directedInstitution?: Prisma.InstitutionUncheckedCreateNestedOneWithoutDirectorInput
@@ -2541,7 +2477,6 @@ export type UserUpdateWithoutGuardianInput = {
   recoveryEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   resetCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   resetCodeExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  fcmTokens?: Prisma.UserUpdatefcmTokensInput | string[]
   failedLoginAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   lockoutUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   role?: Prisma.RoleUpdateOneRequiredWithoutUsersNestedInput
@@ -2581,7 +2516,6 @@ export type UserUncheckedUpdateWithoutGuardianInput = {
   recoveryEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   resetCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   resetCodeExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  fcmTokens?: Prisma.UserUpdatefcmTokensInput | string[]
   failedLoginAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   lockoutUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   directedInstitution?: Prisma.InstitutionUncheckedUpdateOneWithoutDirectorNestedInput
@@ -2615,7 +2549,6 @@ export type UserCreateWithoutReviewedDataUpdatesInput = {
   recoveryEmail?: string | null
   resetCode?: string | null
   resetCodeExpiresAt?: Date | string | null
-  fcmTokens?: Prisma.UserCreatefcmTokensInput | string[]
   failedLoginAttempts?: number
   lockoutUntil?: Date | string | null
   role: Prisma.RoleCreateNestedOneWithoutUsersInput
@@ -2656,7 +2589,6 @@ export type UserUncheckedCreateWithoutReviewedDataUpdatesInput = {
   recoveryEmail?: string | null
   resetCode?: string | null
   resetCodeExpiresAt?: Date | string | null
-  fcmTokens?: Prisma.UserCreatefcmTokensInput | string[]
   failedLoginAttempts?: number
   lockoutUntil?: Date | string | null
   directedInstitution?: Prisma.InstitutionUncheckedCreateNestedOneWithoutDirectorInput
@@ -2705,7 +2637,6 @@ export type UserUpdateWithoutReviewedDataUpdatesInput = {
   recoveryEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   resetCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   resetCodeExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  fcmTokens?: Prisma.UserUpdatefcmTokensInput | string[]
   failedLoginAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   lockoutUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   role?: Prisma.RoleUpdateOneRequiredWithoutUsersNestedInput
@@ -2746,7 +2677,6 @@ export type UserUncheckedUpdateWithoutReviewedDataUpdatesInput = {
   recoveryEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   resetCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   resetCodeExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  fcmTokens?: Prisma.UserUpdatefcmTokensInput | string[]
   failedLoginAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   lockoutUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   directedInstitution?: Prisma.InstitutionUncheckedUpdateOneWithoutDirectorNestedInput
@@ -2779,7 +2709,6 @@ export type UserCreateWithoutAttendancesMarkedInput = {
   recoveryEmail?: string | null
   resetCode?: string | null
   resetCodeExpiresAt?: Date | string | null
-  fcmTokens?: Prisma.UserCreatefcmTokensInput | string[]
   failedLoginAttempts?: number
   lockoutUntil?: Date | string | null
   role: Prisma.RoleCreateNestedOneWithoutUsersInput
@@ -2820,7 +2749,6 @@ export type UserUncheckedCreateWithoutAttendancesMarkedInput = {
   recoveryEmail?: string | null
   resetCode?: string | null
   resetCodeExpiresAt?: Date | string | null
-  fcmTokens?: Prisma.UserCreatefcmTokensInput | string[]
   failedLoginAttempts?: number
   lockoutUntil?: Date | string | null
   directedInstitution?: Prisma.InstitutionUncheckedCreateNestedOneWithoutDirectorInput
@@ -2869,7 +2797,6 @@ export type UserUpdateWithoutAttendancesMarkedInput = {
   recoveryEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   resetCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   resetCodeExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  fcmTokens?: Prisma.UserUpdatefcmTokensInput | string[]
   failedLoginAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   lockoutUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   role?: Prisma.RoleUpdateOneRequiredWithoutUsersNestedInput
@@ -2910,7 +2837,6 @@ export type UserUncheckedUpdateWithoutAttendancesMarkedInput = {
   recoveryEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   resetCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   resetCodeExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  fcmTokens?: Prisma.UserUpdatefcmTokensInput | string[]
   failedLoginAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   lockoutUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   directedInstitution?: Prisma.InstitutionUncheckedUpdateOneWithoutDirectorNestedInput
@@ -2943,7 +2869,6 @@ export type UserCreateWithoutApprovedJustificationsInput = {
   recoveryEmail?: string | null
   resetCode?: string | null
   resetCodeExpiresAt?: Date | string | null
-  fcmTokens?: Prisma.UserCreatefcmTokensInput | string[]
   failedLoginAttempts?: number
   lockoutUntil?: Date | string | null
   role: Prisma.RoleCreateNestedOneWithoutUsersInput
@@ -2984,7 +2909,6 @@ export type UserUncheckedCreateWithoutApprovedJustificationsInput = {
   recoveryEmail?: string | null
   resetCode?: string | null
   resetCodeExpiresAt?: Date | string | null
-  fcmTokens?: Prisma.UserCreatefcmTokensInput | string[]
   failedLoginAttempts?: number
   lockoutUntil?: Date | string | null
   directedInstitution?: Prisma.InstitutionUncheckedCreateNestedOneWithoutDirectorInput
@@ -3033,7 +2957,6 @@ export type UserUpdateWithoutApprovedJustificationsInput = {
   recoveryEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   resetCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   resetCodeExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  fcmTokens?: Prisma.UserUpdatefcmTokensInput | string[]
   failedLoginAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   lockoutUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   role?: Prisma.RoleUpdateOneRequiredWithoutUsersNestedInput
@@ -3074,7 +2997,6 @@ export type UserUncheckedUpdateWithoutApprovedJustificationsInput = {
   recoveryEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   resetCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   resetCodeExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  fcmTokens?: Prisma.UserUpdatefcmTokensInput | string[]
   failedLoginAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   lockoutUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   directedInstitution?: Prisma.InstitutionUncheckedUpdateOneWithoutDirectorNestedInput
@@ -3107,7 +3029,6 @@ export type UserCreateWithoutGradesInput = {
   recoveryEmail?: string | null
   resetCode?: string | null
   resetCodeExpiresAt?: Date | string | null
-  fcmTokens?: Prisma.UserCreatefcmTokensInput | string[]
   failedLoginAttempts?: number
   lockoutUntil?: Date | string | null
   role: Prisma.RoleCreateNestedOneWithoutUsersInput
@@ -3148,7 +3069,6 @@ export type UserUncheckedCreateWithoutGradesInput = {
   recoveryEmail?: string | null
   resetCode?: string | null
   resetCodeExpiresAt?: Date | string | null
-  fcmTokens?: Prisma.UserCreatefcmTokensInput | string[]
   failedLoginAttempts?: number
   lockoutUntil?: Date | string | null
   directedInstitution?: Prisma.InstitutionUncheckedCreateNestedOneWithoutDirectorInput
@@ -3197,7 +3117,6 @@ export type UserUpdateWithoutGradesInput = {
   recoveryEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   resetCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   resetCodeExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  fcmTokens?: Prisma.UserUpdatefcmTokensInput | string[]
   failedLoginAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   lockoutUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   role?: Prisma.RoleUpdateOneRequiredWithoutUsersNestedInput
@@ -3238,7 +3157,6 @@ export type UserUncheckedUpdateWithoutGradesInput = {
   recoveryEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   resetCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   resetCodeExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  fcmTokens?: Prisma.UserUpdatefcmTokensInput | string[]
   failedLoginAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   lockoutUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   directedInstitution?: Prisma.InstitutionUncheckedUpdateOneWithoutDirectorNestedInput
@@ -3271,7 +3189,6 @@ export type UserCreateWithoutGradeAuditsInput = {
   recoveryEmail?: string | null
   resetCode?: string | null
   resetCodeExpiresAt?: Date | string | null
-  fcmTokens?: Prisma.UserCreatefcmTokensInput | string[]
   failedLoginAttempts?: number
   lockoutUntil?: Date | string | null
   role: Prisma.RoleCreateNestedOneWithoutUsersInput
@@ -3312,7 +3229,6 @@ export type UserUncheckedCreateWithoutGradeAuditsInput = {
   recoveryEmail?: string | null
   resetCode?: string | null
   resetCodeExpiresAt?: Date | string | null
-  fcmTokens?: Prisma.UserCreatefcmTokensInput | string[]
   failedLoginAttempts?: number
   lockoutUntil?: Date | string | null
   directedInstitution?: Prisma.InstitutionUncheckedCreateNestedOneWithoutDirectorInput
@@ -3361,7 +3277,6 @@ export type UserUpdateWithoutGradeAuditsInput = {
   recoveryEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   resetCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   resetCodeExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  fcmTokens?: Prisma.UserUpdatefcmTokensInput | string[]
   failedLoginAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   lockoutUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   role?: Prisma.RoleUpdateOneRequiredWithoutUsersNestedInput
@@ -3402,7 +3317,6 @@ export type UserUncheckedUpdateWithoutGradeAuditsInput = {
   recoveryEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   resetCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   resetCodeExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  fcmTokens?: Prisma.UserUpdatefcmTokensInput | string[]
   failedLoginAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   lockoutUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   directedInstitution?: Prisma.InstitutionUncheckedUpdateOneWithoutDirectorNestedInput
@@ -3435,7 +3349,6 @@ export type UserCreateWithoutAuditLogsInput = {
   recoveryEmail?: string | null
   resetCode?: string | null
   resetCodeExpiresAt?: Date | string | null
-  fcmTokens?: Prisma.UserCreatefcmTokensInput | string[]
   failedLoginAttempts?: number
   lockoutUntil?: Date | string | null
   role: Prisma.RoleCreateNestedOneWithoutUsersInput
@@ -3476,7 +3389,6 @@ export type UserUncheckedCreateWithoutAuditLogsInput = {
   recoveryEmail?: string | null
   resetCode?: string | null
   resetCodeExpiresAt?: Date | string | null
-  fcmTokens?: Prisma.UserCreatefcmTokensInput | string[]
   failedLoginAttempts?: number
   lockoutUntil?: Date | string | null
   directedInstitution?: Prisma.InstitutionUncheckedCreateNestedOneWithoutDirectorInput
@@ -3525,7 +3437,6 @@ export type UserUpdateWithoutAuditLogsInput = {
   recoveryEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   resetCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   resetCodeExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  fcmTokens?: Prisma.UserUpdatefcmTokensInput | string[]
   failedLoginAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   lockoutUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   role?: Prisma.RoleUpdateOneRequiredWithoutUsersNestedInput
@@ -3566,7 +3477,6 @@ export type UserUncheckedUpdateWithoutAuditLogsInput = {
   recoveryEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   resetCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   resetCodeExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  fcmTokens?: Prisma.UserUpdatefcmTokensInput | string[]
   failedLoginAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   lockoutUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   directedInstitution?: Prisma.InstitutionUncheckedUpdateOneWithoutDirectorNestedInput
@@ -3602,7 +3512,6 @@ export type UserCreateManyRoleInput = {
   recoveryEmail?: string | null
   resetCode?: string | null
   resetCodeExpiresAt?: Date | string | null
-  fcmTokens?: Prisma.UserCreatefcmTokensInput | string[]
   failedLoginAttempts?: number
   lockoutUntil?: Date | string | null
 }
@@ -3625,7 +3534,6 @@ export type UserUpdateWithoutRoleInput = {
   recoveryEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   resetCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   resetCodeExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  fcmTokens?: Prisma.UserUpdatefcmTokensInput | string[]
   failedLoginAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   lockoutUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   institution?: Prisma.InstitutionUpdateOneWithoutStaffNestedInput
@@ -3665,7 +3573,6 @@ export type UserUncheckedUpdateWithoutRoleInput = {
   recoveryEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   resetCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   resetCodeExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  fcmTokens?: Prisma.UserUpdatefcmTokensInput | string[]
   failedLoginAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   lockoutUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   directedInstitution?: Prisma.InstitutionUncheckedUpdateOneWithoutDirectorNestedInput
@@ -3702,7 +3609,6 @@ export type UserUncheckedUpdateManyWithoutRoleInput = {
   recoveryEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   resetCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   resetCodeExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  fcmTokens?: Prisma.UserUpdatefcmTokensInput | string[]
   failedLoginAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   lockoutUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
@@ -3728,7 +3634,6 @@ export type UserCreateManyInstitutionInput = {
   recoveryEmail?: string | null
   resetCode?: string | null
   resetCodeExpiresAt?: Date | string | null
-  fcmTokens?: Prisma.UserCreatefcmTokensInput | string[]
   failedLoginAttempts?: number
   lockoutUntil?: Date | string | null
 }
@@ -3751,7 +3656,6 @@ export type UserUpdateWithoutInstitutionInput = {
   recoveryEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   resetCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   resetCodeExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  fcmTokens?: Prisma.UserUpdatefcmTokensInput | string[]
   failedLoginAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   lockoutUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   role?: Prisma.RoleUpdateOneRequiredWithoutUsersNestedInput
@@ -3791,7 +3695,6 @@ export type UserUncheckedUpdateWithoutInstitutionInput = {
   recoveryEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   resetCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   resetCodeExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  fcmTokens?: Prisma.UserUpdatefcmTokensInput | string[]
   failedLoginAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   lockoutUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   directedInstitution?: Prisma.InstitutionUncheckedUpdateOneWithoutDirectorNestedInput
@@ -3828,7 +3731,6 @@ export type UserUncheckedUpdateManyWithoutInstitutionInput = {
   recoveryEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   resetCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   resetCodeExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  fcmTokens?: Prisma.UserUpdatefcmTokensInput | string[]
   failedLoginAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   lockoutUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
@@ -3967,7 +3869,6 @@ export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   recoveryEmail?: boolean
   resetCode?: boolean
   resetCodeExpiresAt?: boolean
-  fcmTokens?: boolean
   failedLoginAttempts?: boolean
   lockoutUntil?: boolean
   role?: boolean | Prisma.RoleDefaultArgs<ExtArgs>
@@ -4010,7 +3911,6 @@ export type UserSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   recoveryEmail?: boolean
   resetCode?: boolean
   resetCodeExpiresAt?: boolean
-  fcmTokens?: boolean
   failedLoginAttempts?: boolean
   lockoutUntil?: boolean
   role?: boolean | Prisma.RoleDefaultArgs<ExtArgs>
@@ -4041,7 +3941,6 @@ export type UserSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   recoveryEmail?: boolean
   resetCode?: boolean
   resetCodeExpiresAt?: boolean
-  fcmTokens?: boolean
   failedLoginAttempts?: boolean
   lockoutUntil?: boolean
   role?: boolean | Prisma.RoleDefaultArgs<ExtArgs>
@@ -4072,12 +3971,11 @@ export type UserSelectScalar = {
   recoveryEmail?: boolean
   resetCode?: boolean
   resetCodeExpiresAt?: boolean
-  fcmTokens?: boolean
   failedLoginAttempts?: boolean
   lockoutUntil?: boolean
 }
 
-export type UserOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "email" | "password" | "fullName" | "roleId" | "status" | "requiresPasswordChange" | "lastLoginAt" | "createdAt" | "updatedAt" | "ci" | "ciHash" | "phone" | "address" | "specialty" | "institutionId" | "guardianId" | "studentId" | "recoveryEmail" | "resetCode" | "resetCodeExpiresAt" | "fcmTokens" | "failedLoginAttempts" | "lockoutUntil", ExtArgs["result"]["user"]>
+export type UserOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "email" | "password" | "fullName" | "roleId" | "status" | "requiresPasswordChange" | "lastLoginAt" | "createdAt" | "updatedAt" | "ci" | "ciHash" | "phone" | "address" | "specialty" | "institutionId" | "guardianId" | "studentId" | "recoveryEmail" | "resetCode" | "resetCodeExpiresAt" | "failedLoginAttempts" | "lockoutUntil", ExtArgs["result"]["user"]>
 export type UserInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   role?: boolean | Prisma.RoleDefaultArgs<ExtArgs>
   institution?: boolean | Prisma.User$institutionArgs<ExtArgs>
@@ -4150,7 +4048,6 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     recoveryEmail: string | null
     resetCode: string | null
     resetCodeExpiresAt: Date | null
-    fcmTokens: string[]
     failedLoginAttempts: number
     lockoutUntil: Date | null
   }, ExtArgs["result"]["user"]>
@@ -4612,7 +4509,6 @@ export interface UserFieldRefs {
   readonly recoveryEmail: Prisma.FieldRef<"User", 'String'>
   readonly resetCode: Prisma.FieldRef<"User", 'String'>
   readonly resetCodeExpiresAt: Prisma.FieldRef<"User", 'DateTime'>
-  readonly fcmTokens: Prisma.FieldRef<"User", 'String[]'>
   readonly failedLoginAttempts: Prisma.FieldRef<"User", 'Int'>
   readonly lockoutUntil: Prisma.FieldRef<"User", 'DateTime'>
 }

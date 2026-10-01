@@ -121,4 +121,28 @@ export class CreateInstitutionDto {
     message: 'El modo de asignación de horarios no es válido',
   })
   schedulingMode?: SchedulingMode;
+
+  @ApiPropertyOptional({
+    example: 'Por una educación transformadora y de excelencia',
+    description: 'Lema o frase oficial de la institución',
+  })
+  @IsOptional()
+  @IsString()
+  motto?: string;
+
+  @ApiPropertyOptional({
+    example: '/assets/logo.svg',
+    description: 'Ruta o URL del logo oficial institucional',
+  })
+  @IsOptional()
+  @IsString()
+  logoUrl?: string;
+
+  @ApiPropertyOptional({
+    example: null,
+    description: 'Ruta o URL del sello institucional oficial (opcional)',
+  })
+  @IsOptional()
+  @IsString()
+  sealUrl?: string;
 }

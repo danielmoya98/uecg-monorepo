@@ -2520,7 +2520,6 @@ export const UserScalarFieldEnum = {
   recoveryEmail: 'recoveryEmail',
   resetCode: 'resetCode',
   resetCodeExpiresAt: 'resetCodeExpiresAt',
-  fcmTokens: 'fcmTokens',
   failedLoginAttempts: 'failedLoginAttempts',
   lockoutUntil: 'lockoutUntil'
 } as const
@@ -2536,6 +2535,7 @@ export const UserSessionScalarFieldEnum = {
   hashedRefreshToken: 'hashedRefreshToken',
   ipAddress: 'ipAddress',
   userAgent: 'userAgent',
+  fcmToken: 'fcmToken',
   lastActiveAt: 'lastActiveAt',
   createdAt: 'createdAt'
 } as const
@@ -2555,6 +2555,9 @@ export const InstitutionScalarFieldEnum = {
   phone: 'phone',
   email: 'email',
   foundedYear: 'foundedYear',
+  motto: 'motto',
+  logoUrl: 'logoUrl',
+  sealUrl: 'sealUrl',
   shifts: 'shifts',
   levels: 'levels',
   directorId: 'directorId',
@@ -2689,8 +2692,6 @@ export const StudentScalarFieldEnum = {
   disabilityDegree: 'disabilityDegree',
   hasAutism: 'hasAutism',
   autismType: 'autismType',
-  learningDisability: 'learningDisability',
-  extraordinaryTalent: 'extraordinaryTalent',
   disabilityRegistry: 'disabilityRegistry',
   disabilityOrigin: 'disabilityOrigin',
   learningDisabilityStatus: 'learningDisabilityStatus',
@@ -3200,6 +3201,20 @@ export type EnumSpaceTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$Prisma
  * Reference to a field of type 'SpaceType[]'
  */
 export type ListEnumSpaceTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'SpaceType[]'>
+    
+
+
+/**
+ * Reference to a field of type 'SchoolGrade'
+ */
+export type EnumSchoolGradeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'SchoolGrade'>
+    
+
+
+/**
+ * Reference to a field of type 'SchoolGrade[]'
+ */
+export type ListEnumSchoolGradeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'SchoolGrade[]'>
     
 
 

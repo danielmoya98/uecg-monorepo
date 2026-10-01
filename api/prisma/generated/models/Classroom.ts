@@ -39,7 +39,7 @@ export type ClassroomMinAggregateOutputType = {
   academicYearId: string | null
   level: $Enums.EducationLevel | null
   shift: $Enums.Shift | null
-  grade: string | null
+  grade: $Enums.SchoolGrade | null
   section: string | null
   capacity: number | null
   advisorId: string | null
@@ -53,7 +53,7 @@ export type ClassroomMaxAggregateOutputType = {
   academicYearId: string | null
   level: $Enums.EducationLevel | null
   shift: $Enums.Shift | null
-  grade: string | null
+  grade: $Enums.SchoolGrade | null
   section: string | null
   capacity: number | null
   advisorId: string | null
@@ -220,7 +220,7 @@ export type ClassroomGroupByOutputType = {
   academicYearId: string
   level: $Enums.EducationLevel
   shift: $Enums.Shift
-  grade: string
+  grade: $Enums.SchoolGrade
   section: string
   capacity: number
   advisorId: string | null
@@ -257,7 +257,7 @@ export type ClassroomWhereInput = {
   academicYearId?: Prisma.StringFilter<"Classroom"> | string
   level?: Prisma.EnumEducationLevelFilter<"Classroom"> | $Enums.EducationLevel
   shift?: Prisma.EnumShiftFilter<"Classroom"> | $Enums.Shift
-  grade?: Prisma.StringFilter<"Classroom"> | string
+  grade?: Prisma.EnumSchoolGradeFilter<"Classroom"> | $Enums.SchoolGrade
   section?: Prisma.StringFilter<"Classroom"> | string
   capacity?: Prisma.IntFilter<"Classroom"> | number
   advisorId?: Prisma.StringNullableFilter<"Classroom"> | string | null
@@ -301,7 +301,7 @@ export type ClassroomWhereUniqueInput = Prisma.AtLeast<{
   academicYearId?: Prisma.StringFilter<"Classroom"> | string
   level?: Prisma.EnumEducationLevelFilter<"Classroom"> | $Enums.EducationLevel
   shift?: Prisma.EnumShiftFilter<"Classroom"> | $Enums.Shift
-  grade?: Prisma.StringFilter<"Classroom"> | string
+  grade?: Prisma.EnumSchoolGradeFilter<"Classroom"> | $Enums.SchoolGrade
   section?: Prisma.StringFilter<"Classroom"> | string
   capacity?: Prisma.IntFilter<"Classroom"> | number
   advisorId?: Prisma.StringNullableFilter<"Classroom"> | string | null
@@ -343,7 +343,7 @@ export type ClassroomScalarWhereWithAggregatesInput = {
   academicYearId?: Prisma.StringWithAggregatesFilter<"Classroom"> | string
   level?: Prisma.EnumEducationLevelWithAggregatesFilter<"Classroom"> | $Enums.EducationLevel
   shift?: Prisma.EnumShiftWithAggregatesFilter<"Classroom"> | $Enums.Shift
-  grade?: Prisma.StringWithAggregatesFilter<"Classroom"> | string
+  grade?: Prisma.EnumSchoolGradeWithAggregatesFilter<"Classroom"> | $Enums.SchoolGrade
   section?: Prisma.StringWithAggregatesFilter<"Classroom"> | string
   capacity?: Prisma.IntWithAggregatesFilter<"Classroom"> | number
   advisorId?: Prisma.StringNullableWithAggregatesFilter<"Classroom"> | string | null
@@ -356,7 +356,7 @@ export type ClassroomCreateInput = {
   id?: string
   level: $Enums.EducationLevel
   shift: $Enums.Shift
-  grade: string
+  grade: $Enums.SchoolGrade
   section: string
   capacity?: number
   createdAt?: Date | string
@@ -374,7 +374,7 @@ export type ClassroomUncheckedCreateInput = {
   academicYearId: string
   level: $Enums.EducationLevel
   shift: $Enums.Shift
-  grade: string
+  grade: $Enums.SchoolGrade
   section: string
   capacity?: number
   advisorId?: string | null
@@ -390,7 +390,7 @@ export type ClassroomUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   level?: Prisma.EnumEducationLevelFieldUpdateOperationsInput | $Enums.EducationLevel
   shift?: Prisma.EnumShiftFieldUpdateOperationsInput | $Enums.Shift
-  grade?: Prisma.StringFieldUpdateOperationsInput | string
+  grade?: Prisma.EnumSchoolGradeFieldUpdateOperationsInput | $Enums.SchoolGrade
   section?: Prisma.StringFieldUpdateOperationsInput | string
   capacity?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -408,7 +408,7 @@ export type ClassroomUncheckedUpdateInput = {
   academicYearId?: Prisma.StringFieldUpdateOperationsInput | string
   level?: Prisma.EnumEducationLevelFieldUpdateOperationsInput | $Enums.EducationLevel
   shift?: Prisma.EnumShiftFieldUpdateOperationsInput | $Enums.Shift
-  grade?: Prisma.StringFieldUpdateOperationsInput | string
+  grade?: Prisma.EnumSchoolGradeFieldUpdateOperationsInput | $Enums.SchoolGrade
   section?: Prisma.StringFieldUpdateOperationsInput | string
   capacity?: Prisma.IntFieldUpdateOperationsInput | number
   advisorId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -425,7 +425,7 @@ export type ClassroomCreateManyInput = {
   academicYearId: string
   level: $Enums.EducationLevel
   shift: $Enums.Shift
-  grade: string
+  grade: $Enums.SchoolGrade
   section: string
   capacity?: number
   advisorId?: string | null
@@ -438,7 +438,7 @@ export type ClassroomUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   level?: Prisma.EnumEducationLevelFieldUpdateOperationsInput | $Enums.EducationLevel
   shift?: Prisma.EnumShiftFieldUpdateOperationsInput | $Enums.Shift
-  grade?: Prisma.StringFieldUpdateOperationsInput | string
+  grade?: Prisma.EnumSchoolGradeFieldUpdateOperationsInput | $Enums.SchoolGrade
   section?: Prisma.StringFieldUpdateOperationsInput | string
   capacity?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -450,7 +450,7 @@ export type ClassroomUncheckedUpdateManyInput = {
   academicYearId?: Prisma.StringFieldUpdateOperationsInput | string
   level?: Prisma.EnumEducationLevelFieldUpdateOperationsInput | $Enums.EducationLevel
   shift?: Prisma.EnumShiftFieldUpdateOperationsInput | $Enums.Shift
-  grade?: Prisma.StringFieldUpdateOperationsInput | string
+  grade?: Prisma.EnumSchoolGradeFieldUpdateOperationsInput | $Enums.SchoolGrade
   section?: Prisma.StringFieldUpdateOperationsInput | string
   capacity?: Prisma.IntFieldUpdateOperationsInput | number
   advisorId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -472,7 +472,7 @@ export type ClassroomOrderByRelationAggregateInput = {
 export type ClassroomAcademicYearIdLevelGradeSectionShiftCompoundUniqueInput = {
   academicYearId: string
   level: $Enums.EducationLevel
-  grade: string
+  grade: $Enums.SchoolGrade
   section: string
   shift: $Enums.Shift
 }
@@ -620,6 +620,10 @@ export type EnumShiftFieldUpdateOperationsInput = {
   set?: $Enums.Shift
 }
 
+export type EnumSchoolGradeFieldUpdateOperationsInput = {
+  set?: $Enums.SchoolGrade
+}
+
 export type ClassroomCreateNestedOneWithoutSubjectAssignmentsInput = {
   create?: Prisma.XOR<Prisma.ClassroomCreateWithoutSubjectAssignmentsInput, Prisma.ClassroomUncheckedCreateWithoutSubjectAssignmentsInput>
   connectOrCreate?: Prisma.ClassroomCreateOrConnectWithoutSubjectAssignmentsInput
@@ -708,7 +712,7 @@ export type ClassroomCreateWithoutAdvisorInput = {
   id?: string
   level: $Enums.EducationLevel
   shift: $Enums.Shift
-  grade: string
+  grade: $Enums.SchoolGrade
   section: string
   capacity?: number
   createdAt?: Date | string
@@ -725,7 +729,7 @@ export type ClassroomUncheckedCreateWithoutAdvisorInput = {
   academicYearId: string
   level: $Enums.EducationLevel
   shift: $Enums.Shift
-  grade: string
+  grade: $Enums.SchoolGrade
   section: string
   capacity?: number
   createdAt?: Date | string
@@ -770,7 +774,7 @@ export type ClassroomScalarWhereInput = {
   academicYearId?: Prisma.StringFilter<"Classroom"> | string
   level?: Prisma.EnumEducationLevelFilter<"Classroom"> | $Enums.EducationLevel
   shift?: Prisma.EnumShiftFilter<"Classroom"> | $Enums.Shift
-  grade?: Prisma.StringFilter<"Classroom"> | string
+  grade?: Prisma.EnumSchoolGradeFilter<"Classroom"> | $Enums.SchoolGrade
   section?: Prisma.StringFilter<"Classroom"> | string
   capacity?: Prisma.IntFilter<"Classroom"> | number
   advisorId?: Prisma.StringNullableFilter<"Classroom"> | string | null
@@ -783,7 +787,7 @@ export type ClassroomCreateWithoutAcademicYearInput = {
   id?: string
   level: $Enums.EducationLevel
   shift: $Enums.Shift
-  grade: string
+  grade: $Enums.SchoolGrade
   section: string
   capacity?: number
   createdAt?: Date | string
@@ -799,7 +803,7 @@ export type ClassroomUncheckedCreateWithoutAcademicYearInput = {
   id?: string
   level: $Enums.EducationLevel
   shift: $Enums.Shift
-  grade: string
+  grade: $Enums.SchoolGrade
   section: string
   capacity?: number
   advisorId?: string | null
@@ -841,7 +845,7 @@ export type ClassroomCreateWithoutSubjectAssignmentsInput = {
   id?: string
   level: $Enums.EducationLevel
   shift: $Enums.Shift
-  grade: string
+  grade: $Enums.SchoolGrade
   section: string
   capacity?: number
   createdAt?: Date | string
@@ -858,7 +862,7 @@ export type ClassroomUncheckedCreateWithoutSubjectAssignmentsInput = {
   academicYearId: string
   level: $Enums.EducationLevel
   shift: $Enums.Shift
-  grade: string
+  grade: $Enums.SchoolGrade
   section: string
   capacity?: number
   advisorId?: string | null
@@ -889,7 +893,7 @@ export type ClassroomUpdateWithoutSubjectAssignmentsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   level?: Prisma.EnumEducationLevelFieldUpdateOperationsInput | $Enums.EducationLevel
   shift?: Prisma.EnumShiftFieldUpdateOperationsInput | $Enums.Shift
-  grade?: Prisma.StringFieldUpdateOperationsInput | string
+  grade?: Prisma.EnumSchoolGradeFieldUpdateOperationsInput | $Enums.SchoolGrade
   section?: Prisma.StringFieldUpdateOperationsInput | string
   capacity?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -906,7 +910,7 @@ export type ClassroomUncheckedUpdateWithoutSubjectAssignmentsInput = {
   academicYearId?: Prisma.StringFieldUpdateOperationsInput | string
   level?: Prisma.EnumEducationLevelFieldUpdateOperationsInput | $Enums.EducationLevel
   shift?: Prisma.EnumShiftFieldUpdateOperationsInput | $Enums.Shift
-  grade?: Prisma.StringFieldUpdateOperationsInput | string
+  grade?: Prisma.EnumSchoolGradeFieldUpdateOperationsInput | $Enums.SchoolGrade
   section?: Prisma.StringFieldUpdateOperationsInput | string
   capacity?: Prisma.IntFieldUpdateOperationsInput | number
   advisorId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -921,7 +925,7 @@ export type ClassroomCreateWithoutScheduleSlotsInput = {
   id?: string
   level: $Enums.EducationLevel
   shift: $Enums.Shift
-  grade: string
+  grade: $Enums.SchoolGrade
   section: string
   capacity?: number
   createdAt?: Date | string
@@ -938,7 +942,7 @@ export type ClassroomUncheckedCreateWithoutScheduleSlotsInput = {
   academicYearId: string
   level: $Enums.EducationLevel
   shift: $Enums.Shift
-  grade: string
+  grade: $Enums.SchoolGrade
   section: string
   capacity?: number
   advisorId?: string | null
@@ -969,7 +973,7 @@ export type ClassroomUpdateWithoutScheduleSlotsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   level?: Prisma.EnumEducationLevelFieldUpdateOperationsInput | $Enums.EducationLevel
   shift?: Prisma.EnumShiftFieldUpdateOperationsInput | $Enums.Shift
-  grade?: Prisma.StringFieldUpdateOperationsInput | string
+  grade?: Prisma.EnumSchoolGradeFieldUpdateOperationsInput | $Enums.SchoolGrade
   section?: Prisma.StringFieldUpdateOperationsInput | string
   capacity?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -986,7 +990,7 @@ export type ClassroomUncheckedUpdateWithoutScheduleSlotsInput = {
   academicYearId?: Prisma.StringFieldUpdateOperationsInput | string
   level?: Prisma.EnumEducationLevelFieldUpdateOperationsInput | $Enums.EducationLevel
   shift?: Prisma.EnumShiftFieldUpdateOperationsInput | $Enums.Shift
-  grade?: Prisma.StringFieldUpdateOperationsInput | string
+  grade?: Prisma.EnumSchoolGradeFieldUpdateOperationsInput | $Enums.SchoolGrade
   section?: Prisma.StringFieldUpdateOperationsInput | string
   capacity?: Prisma.IntFieldUpdateOperationsInput | number
   advisorId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1001,7 +1005,7 @@ export type ClassroomCreateWithoutEnrollmentsInput = {
   id?: string
   level: $Enums.EducationLevel
   shift: $Enums.Shift
-  grade: string
+  grade: $Enums.SchoolGrade
   section: string
   capacity?: number
   createdAt?: Date | string
@@ -1018,7 +1022,7 @@ export type ClassroomUncheckedCreateWithoutEnrollmentsInput = {
   academicYearId: string
   level: $Enums.EducationLevel
   shift: $Enums.Shift
-  grade: string
+  grade: $Enums.SchoolGrade
   section: string
   capacity?: number
   advisorId?: string | null
@@ -1049,7 +1053,7 @@ export type ClassroomUpdateWithoutEnrollmentsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   level?: Prisma.EnumEducationLevelFieldUpdateOperationsInput | $Enums.EducationLevel
   shift?: Prisma.EnumShiftFieldUpdateOperationsInput | $Enums.Shift
-  grade?: Prisma.StringFieldUpdateOperationsInput | string
+  grade?: Prisma.EnumSchoolGradeFieldUpdateOperationsInput | $Enums.SchoolGrade
   section?: Prisma.StringFieldUpdateOperationsInput | string
   capacity?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1066,7 +1070,7 @@ export type ClassroomUncheckedUpdateWithoutEnrollmentsInput = {
   academicYearId?: Prisma.StringFieldUpdateOperationsInput | string
   level?: Prisma.EnumEducationLevelFieldUpdateOperationsInput | $Enums.EducationLevel
   shift?: Prisma.EnumShiftFieldUpdateOperationsInput | $Enums.Shift
-  grade?: Prisma.StringFieldUpdateOperationsInput | string
+  grade?: Prisma.EnumSchoolGradeFieldUpdateOperationsInput | $Enums.SchoolGrade
   section?: Prisma.StringFieldUpdateOperationsInput | string
   capacity?: Prisma.IntFieldUpdateOperationsInput | number
   advisorId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1081,7 +1085,7 @@ export type ClassroomCreateWithoutBaseRoomInput = {
   id?: string
   level: $Enums.EducationLevel
   shift: $Enums.Shift
-  grade: string
+  grade: $Enums.SchoolGrade
   section: string
   capacity?: number
   createdAt?: Date | string
@@ -1098,7 +1102,7 @@ export type ClassroomUncheckedCreateWithoutBaseRoomInput = {
   academicYearId: string
   level: $Enums.EducationLevel
   shift: $Enums.Shift
-  grade: string
+  grade: $Enums.SchoolGrade
   section: string
   capacity?: number
   advisorId?: string | null
@@ -1140,7 +1144,7 @@ export type ClassroomCreateManyAdvisorInput = {
   academicYearId: string
   level: $Enums.EducationLevel
   shift: $Enums.Shift
-  grade: string
+  grade: $Enums.SchoolGrade
   section: string
   capacity?: number
   createdAt?: Date | string
@@ -1152,7 +1156,7 @@ export type ClassroomUpdateWithoutAdvisorInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   level?: Prisma.EnumEducationLevelFieldUpdateOperationsInput | $Enums.EducationLevel
   shift?: Prisma.EnumShiftFieldUpdateOperationsInput | $Enums.Shift
-  grade?: Prisma.StringFieldUpdateOperationsInput | string
+  grade?: Prisma.EnumSchoolGradeFieldUpdateOperationsInput | $Enums.SchoolGrade
   section?: Prisma.StringFieldUpdateOperationsInput | string
   capacity?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1169,7 +1173,7 @@ export type ClassroomUncheckedUpdateWithoutAdvisorInput = {
   academicYearId?: Prisma.StringFieldUpdateOperationsInput | string
   level?: Prisma.EnumEducationLevelFieldUpdateOperationsInput | $Enums.EducationLevel
   shift?: Prisma.EnumShiftFieldUpdateOperationsInput | $Enums.Shift
-  grade?: Prisma.StringFieldUpdateOperationsInput | string
+  grade?: Prisma.EnumSchoolGradeFieldUpdateOperationsInput | $Enums.SchoolGrade
   section?: Prisma.StringFieldUpdateOperationsInput | string
   capacity?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1185,7 +1189,7 @@ export type ClassroomUncheckedUpdateManyWithoutAdvisorInput = {
   academicYearId?: Prisma.StringFieldUpdateOperationsInput | string
   level?: Prisma.EnumEducationLevelFieldUpdateOperationsInput | $Enums.EducationLevel
   shift?: Prisma.EnumShiftFieldUpdateOperationsInput | $Enums.Shift
-  grade?: Prisma.StringFieldUpdateOperationsInput | string
+  grade?: Prisma.EnumSchoolGradeFieldUpdateOperationsInput | $Enums.SchoolGrade
   section?: Prisma.StringFieldUpdateOperationsInput | string
   capacity?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1197,7 +1201,7 @@ export type ClassroomCreateManyAcademicYearInput = {
   id?: string
   level: $Enums.EducationLevel
   shift: $Enums.Shift
-  grade: string
+  grade: $Enums.SchoolGrade
   section: string
   capacity?: number
   advisorId?: string | null
@@ -1210,7 +1214,7 @@ export type ClassroomUpdateWithoutAcademicYearInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   level?: Prisma.EnumEducationLevelFieldUpdateOperationsInput | $Enums.EducationLevel
   shift?: Prisma.EnumShiftFieldUpdateOperationsInput | $Enums.Shift
-  grade?: Prisma.StringFieldUpdateOperationsInput | string
+  grade?: Prisma.EnumSchoolGradeFieldUpdateOperationsInput | $Enums.SchoolGrade
   section?: Prisma.StringFieldUpdateOperationsInput | string
   capacity?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1226,7 +1230,7 @@ export type ClassroomUncheckedUpdateWithoutAcademicYearInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   level?: Prisma.EnumEducationLevelFieldUpdateOperationsInput | $Enums.EducationLevel
   shift?: Prisma.EnumShiftFieldUpdateOperationsInput | $Enums.Shift
-  grade?: Prisma.StringFieldUpdateOperationsInput | string
+  grade?: Prisma.EnumSchoolGradeFieldUpdateOperationsInput | $Enums.SchoolGrade
   section?: Prisma.StringFieldUpdateOperationsInput | string
   capacity?: Prisma.IntFieldUpdateOperationsInput | number
   advisorId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1242,7 +1246,7 @@ export type ClassroomUncheckedUpdateManyWithoutAcademicYearInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   level?: Prisma.EnumEducationLevelFieldUpdateOperationsInput | $Enums.EducationLevel
   shift?: Prisma.EnumShiftFieldUpdateOperationsInput | $Enums.Shift
-  grade?: Prisma.StringFieldUpdateOperationsInput | string
+  grade?: Prisma.EnumSchoolGradeFieldUpdateOperationsInput | $Enums.SchoolGrade
   section?: Prisma.StringFieldUpdateOperationsInput | string
   capacity?: Prisma.IntFieldUpdateOperationsInput | number
   advisorId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1256,7 +1260,7 @@ export type ClassroomCreateManyBaseRoomInput = {
   academicYearId: string
   level: $Enums.EducationLevel
   shift: $Enums.Shift
-  grade: string
+  grade: $Enums.SchoolGrade
   section: string
   capacity?: number
   advisorId?: string | null
@@ -1268,7 +1272,7 @@ export type ClassroomUpdateWithoutBaseRoomInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   level?: Prisma.EnumEducationLevelFieldUpdateOperationsInput | $Enums.EducationLevel
   shift?: Prisma.EnumShiftFieldUpdateOperationsInput | $Enums.Shift
-  grade?: Prisma.StringFieldUpdateOperationsInput | string
+  grade?: Prisma.EnumSchoolGradeFieldUpdateOperationsInput | $Enums.SchoolGrade
   section?: Prisma.StringFieldUpdateOperationsInput | string
   capacity?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1285,7 +1289,7 @@ export type ClassroomUncheckedUpdateWithoutBaseRoomInput = {
   academicYearId?: Prisma.StringFieldUpdateOperationsInput | string
   level?: Prisma.EnumEducationLevelFieldUpdateOperationsInput | $Enums.EducationLevel
   shift?: Prisma.EnumShiftFieldUpdateOperationsInput | $Enums.Shift
-  grade?: Prisma.StringFieldUpdateOperationsInput | string
+  grade?: Prisma.EnumSchoolGradeFieldUpdateOperationsInput | $Enums.SchoolGrade
   section?: Prisma.StringFieldUpdateOperationsInput | string
   capacity?: Prisma.IntFieldUpdateOperationsInput | number
   advisorId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1301,7 +1305,7 @@ export type ClassroomUncheckedUpdateManyWithoutBaseRoomInput = {
   academicYearId?: Prisma.StringFieldUpdateOperationsInput | string
   level?: Prisma.EnumEducationLevelFieldUpdateOperationsInput | $Enums.EducationLevel
   shift?: Prisma.EnumShiftFieldUpdateOperationsInput | $Enums.Shift
-  grade?: Prisma.StringFieldUpdateOperationsInput | string
+  grade?: Prisma.EnumSchoolGradeFieldUpdateOperationsInput | $Enums.SchoolGrade
   section?: Prisma.StringFieldUpdateOperationsInput | string
   capacity?: Prisma.IntFieldUpdateOperationsInput | number
   advisorId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1463,7 +1467,7 @@ export type $ClassroomPayload<ExtArgs extends runtime.Types.Extensions.InternalA
     academicYearId: string
     level: $Enums.EducationLevel
     shift: $Enums.Shift
-    grade: string
+    grade: $Enums.SchoolGrade
     section: string
     capacity: number
     advisorId: string | null
@@ -1903,7 +1907,7 @@ export interface ClassroomFieldRefs {
   readonly academicYearId: Prisma.FieldRef<"Classroom", 'String'>
   readonly level: Prisma.FieldRef<"Classroom", 'EducationLevel'>
   readonly shift: Prisma.FieldRef<"Classroom", 'Shift'>
-  readonly grade: Prisma.FieldRef<"Classroom", 'String'>
+  readonly grade: Prisma.FieldRef<"Classroom", 'SchoolGrade'>
   readonly section: Prisma.FieldRef<"Classroom", 'String'>
   readonly capacity: Prisma.FieldRef<"Classroom", 'Int'>
   readonly advisorId: Prisma.FieldRef<"Classroom", 'String'>

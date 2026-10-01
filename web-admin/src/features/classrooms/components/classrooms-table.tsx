@@ -1,6 +1,6 @@
 import { Edit3, Trash2, ShieldAlert, MapPin, UserCheck, Users } from 'lucide-react'
 import { SwissTableContainer, SwissEmptyState } from '@/shared/ui'
-import type { Classroom } from '../types/classrooms.types'
+import { GRADE_DISPLAY_MAP, type Classroom } from '../types/classrooms.types'
 
 interface ClassroomsTableProps {
   classrooms: Classroom[]
@@ -107,7 +107,7 @@ export const ClassroomsTable = ({
               >
                 {/* Código / Aula */}
                 <td className="px-6 py-4 border-r border-uecg-line font-black uppercase text-xs text-uecg-dark tracking-tighter">
-                  {c.grade} "{c.section}"
+                  {GRADE_DISPLAY_MAP[c.grade] || c.grade} "{c.section}"
                 </td>
 
                 {/* Nivel */}

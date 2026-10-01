@@ -7,7 +7,12 @@ import { CustomSelect } from './custom-select'
 import { ClassroomsService } from '../api/classrooms.service'
 import { InstitutionsService } from '@/features/institutions/api/institutions.service'
 import { PhysicalSpacesService } from '@/features/physical-spaces'
-import type { BulkClassroomPayload } from '../types/classrooms.types'
+import {
+  SCHOOL_GRADES,
+  GRADE_DISPLAY_MAP,
+  type SchoolGrade,
+  type BulkClassroomPayload,
+} from '../types/classrooms.types'
 
 
 interface BulkClassroomDrawerProps {
@@ -28,8 +33,6 @@ const SHIFT_LABELS: Record<string, string> = {
   NOCHE: 'Noche',
 }
 
-const GRADES_REGULAR = ['Primero', 'Segundo', 'Tercero', 'Cuarto', 'Quinto', 'Sexto']
-const GRADES_INICIAL = ['Primera Sección', 'Segunda Sección']
 const SECTIONS = ['A', 'B', 'C', 'D', 'E']
 
 export const BulkClassroomDrawer = ({
@@ -67,7 +70,7 @@ export const BulkClassroomDrawer = ({
   const [capacities, setCapacities] = useState<Record<string, number>>({})
   const [baseRooms, setBaseRooms] = useState<Record<string, string>>({})
 
-  const availableGrades = level === 'INICIAL' ? GRADES_INICIAL : GRADES_REGULAR
+  const availableGrades: SchoolGrade[] = SCHOOL_GRADES.map((g) => g.value)
 
   // Inicializar nivel y turno por defecto
   useEffect(() => {
@@ -320,7 +323,7 @@ export const BulkClassroomDrawer = ({
                               isSelected ? 'text-uecg-blue font-black' : 'text-uecg-text'
                             }`}
                           >
-                            {grade}
+                            {GRADE_DISPLAY_MAP[grade] || grade} ({SCHOOL_GRADES.find((g) => g.value === grade)?.shortLabel || grade})
                           </span>
                         </label>
 

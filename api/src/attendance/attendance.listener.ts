@@ -90,7 +90,22 @@ export class AttendanceListener {
       include: {
         student: {
           include: {
-            guardians: { include: { guardian: { include: { user: true } } } },
+            guardians: {
+              include: {
+                guardian: {
+                  include: {
+                    user: {
+                      include: {
+                        sessions: {
+                          where: { fcmToken: { not: null } },
+                          select: { fcmToken: true },
+                        },
+                      },
+                    },
+                  },
+                },
+              },
+            },
           },
         },
       },
@@ -100,11 +115,9 @@ export class AttendanceListener {
 
     const fcmTokens = new Set<string>();
     enrollment.student.guardians.forEach((g: any) => {
-      if (g.guardian.user?.fcmTokens) {
-        g.guardian.user.fcmTokens.forEach((token: string) =>
-          fcmTokens.add(token),
-        );
-      }
+      g.guardian.user?.sessions?.forEach((s: { fcmToken?: string | null }) => {
+        if (s.fcmToken) fcmTokens.add(s.fcmToken);
+      });
     });
 
     const tokensArray = Array.from(fcmTokens);

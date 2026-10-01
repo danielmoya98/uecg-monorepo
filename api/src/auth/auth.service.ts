@@ -421,7 +421,7 @@ export class AuthService {
   // REGISTER FCM TOKEN
   // ======================================================
 
-  async registerFcmToken(userId: string, fcmToken: string) {
+  async registerFcmToken(userId: string, fcmToken: string, sessionId?: string) {
     const user = await this.prisma.user.findUnique({
       where: { id: userId },
     });
@@ -430,25 +430,48 @@ export class AuthService {
       throw new UnauthorizedException('Usuario no encontrado');
     }
 
-    const currentTokens = user.fcmTokens || [];
+    let session = sessionId
+      ? await this.prisma.userSession.findFirst({
+          where: { id: sessionId, userId },
+        })
+      : null;
 
-    if (!currentTokens.includes(fcmToken)) {
-      await this.prisma.user.update({
-        where: { id: userId },
-        data: {
-          fcmTokens: [...currentTokens, fcmToken],
-        },
-      });
-
-      this.eventEmitter.emit('auth.fcm.registered', {
-        userId,
-        token: fcmToken.substring(0, 20) + '...',
+    if (!session) {
+      session = await this.prisma.userSession.findFirst({
+        where: { userId },
+        orderBy: { lastActiveAt: 'desc' },
       });
     }
 
+    if (session) {
+      await this.prisma.userSession.update({
+        where: { id: session.id },
+        data: {
+          fcmToken,
+          lastActiveAt: new Date(),
+        },
+      });
+    } else {
+      session = await this.prisma.userSession.create({
+        data: {
+          userId,
+          hashedRefreshToken: 'EXTERNAL_FCM_REGISTRATION',
+          deviceType: 'MOBILE',
+          deviceName: 'Dispositivo Móvil',
+          fcmToken,
+        },
+      });
+    }
+
+    this.eventEmitter.emit('auth.fcm.registered', {
+      userId,
+      token: fcmToken.substring(0, 20) + '...',
+      sessionId: session.id,
+    });
+
     return {
       status: 'SUCCESS',
-      message: 'Dispositivo registrado',
+      message: 'Dispositivo registrado para notificaciones',
     };
   }
 

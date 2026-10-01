@@ -1,3 +1,5 @@
+import '../../../../core/utils/grade_formatter.dart';
+
 class AttendanceDailyBlockModel {
   final String id;
   final String classroomId;
@@ -27,7 +29,7 @@ class AttendanceDailyBlockModel {
     required this.periodNames,
   });
 
-  String get courseTitle => '$grade $section ($level)'.trim();
+  String get courseTitle => '${GradeFormatter.format(grade)} $section ($level)'.trim();
   String get timeRange => '$startTime - $endTime';
   String get firstClassPeriodId =>
       classPeriodIds.isNotEmpty ? classPeriodIds.first : '';

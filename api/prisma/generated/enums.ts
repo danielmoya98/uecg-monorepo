@@ -59,6 +59,18 @@ export const EducationLevel = {
 export type EducationLevel = (typeof EducationLevel)[keyof typeof EducationLevel]
 
 
+export const SchoolGrade = {
+  PRIMERO: 'PRIMERO',
+  SEGUNDO: 'SEGUNDO',
+  TERCERO: 'TERCERO',
+  CUARTO: 'CUARTO',
+  QUINTO: 'QUINTO',
+  SEXTO: 'SEXTO'
+} as const
+
+export type SchoolGrade = (typeof SchoolGrade)[keyof typeof SchoolGrade]
+
+
 export const AcademicStatus = {
   PLANNING: 'PLANNING',
   ACTIVE: 'ACTIVE',

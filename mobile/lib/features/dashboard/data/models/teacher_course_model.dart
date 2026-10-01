@@ -1,3 +1,5 @@
+import '../../../../core/utils/grade_formatter.dart';
+
 class TeacherCourseModel {
   final String id;
   final String grade;
@@ -24,10 +26,11 @@ class TeacherCourseModel {
   });
 
   String get displayName {
+    final formattedGrade = GradeFormatter.format(grade);
     if (subjectName != null && subjectName!.isNotEmpty) {
-      return '$subjectName - $grade "$section"'.toUpperCase();
+      return '$subjectName - $formattedGrade "$section"'.toUpperCase();
     }
-    return '$grade "$section" ($level)'.toUpperCase();
+    return '$formattedGrade "$section" ($level)'.toUpperCase();
   }
 
   factory TeacherCourseModel.fromJson(Map<String, dynamic> json) {

@@ -43,11 +43,14 @@ export class AuthTokenService {
     permissions: string[],
     sessionMetadata?: SessionMetadata,
   ) {
+    const sessionId = sessionMetadata?.sessionId || crypto.randomUUID();
+
     const basePayload = {
       sub: userId,
       email,
       roleName,
       permissions,
+      sessionId,
     };
 
     const [accessToken, refreshToken] = await Promise.all([
@@ -99,6 +102,7 @@ export class AuthTokenService {
       // Crear nueva sesión multidispositivo
       await this.prisma.userSession.create({
         data: {
+          id: sessionId,
           userId,
           hashedRefreshToken,
           deviceType: sessionMetadata?.deviceType || 'UNKNOWN',

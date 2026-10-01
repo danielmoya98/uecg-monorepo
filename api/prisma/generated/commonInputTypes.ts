@@ -345,6 +345,13 @@ export type EnumShiftFilter<$PrismaModel = never> = {
   not?: Prisma.NestedEnumShiftFilter<$PrismaModel> | $Enums.Shift
 }
 
+export type EnumSchoolGradeFilter<$PrismaModel = never> = {
+  equals?: $Enums.SchoolGrade | Prisma.EnumSchoolGradeFieldRefInput<$PrismaModel>
+  in?: $Enums.SchoolGrade[] | Prisma.ListEnumSchoolGradeFieldRefInput<$PrismaModel>
+  notIn?: $Enums.SchoolGrade[] | Prisma.ListEnumSchoolGradeFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumSchoolGradeFilter<$PrismaModel> | $Enums.SchoolGrade
+}
+
 export type EnumShiftWithAggregatesFilter<$PrismaModel = never> = {
   equals?: $Enums.Shift | Prisma.EnumShiftFieldRefInput<$PrismaModel>
   in?: $Enums.Shift[] | Prisma.ListEnumShiftFieldRefInput<$PrismaModel>
@@ -353,6 +360,16 @@ export type EnumShiftWithAggregatesFilter<$PrismaModel = never> = {
   _count?: Prisma.NestedIntFilter<$PrismaModel>
   _min?: Prisma.NestedEnumShiftFilter<$PrismaModel>
   _max?: Prisma.NestedEnumShiftFilter<$PrismaModel>
+}
+
+export type EnumSchoolGradeWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.SchoolGrade | Prisma.EnumSchoolGradeFieldRefInput<$PrismaModel>
+  in?: $Enums.SchoolGrade[] | Prisma.ListEnumSchoolGradeFieldRefInput<$PrismaModel>
+  notIn?: $Enums.SchoolGrade[] | Prisma.ListEnumSchoolGradeFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumSchoolGradeWithAggregatesFilter<$PrismaModel> | $Enums.SchoolGrade
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumSchoolGradeFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumSchoolGradeFilter<$PrismaModel>
 }
 
 export type EnumGenderFilter<$PrismaModel = never> = {
@@ -984,6 +1001,13 @@ export type NestedEnumShiftFilter<$PrismaModel = never> = {
   not?: Prisma.NestedEnumShiftFilter<$PrismaModel> | $Enums.Shift
 }
 
+export type NestedEnumSchoolGradeFilter<$PrismaModel = never> = {
+  equals?: $Enums.SchoolGrade | Prisma.EnumSchoolGradeFieldRefInput<$PrismaModel>
+  in?: $Enums.SchoolGrade[] | Prisma.ListEnumSchoolGradeFieldRefInput<$PrismaModel>
+  notIn?: $Enums.SchoolGrade[] | Prisma.ListEnumSchoolGradeFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumSchoolGradeFilter<$PrismaModel> | $Enums.SchoolGrade
+}
+
 export type NestedEnumShiftWithAggregatesFilter<$PrismaModel = never> = {
   equals?: $Enums.Shift | Prisma.EnumShiftFieldRefInput<$PrismaModel>
   in?: $Enums.Shift[] | Prisma.ListEnumShiftFieldRefInput<$PrismaModel>
@@ -992,6 +1016,16 @@ export type NestedEnumShiftWithAggregatesFilter<$PrismaModel = never> = {
   _count?: Prisma.NestedIntFilter<$PrismaModel>
   _min?: Prisma.NestedEnumShiftFilter<$PrismaModel>
   _max?: Prisma.NestedEnumShiftFilter<$PrismaModel>
+}
+
+export type NestedEnumSchoolGradeWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.SchoolGrade | Prisma.EnumSchoolGradeFieldRefInput<$PrismaModel>
+  in?: $Enums.SchoolGrade[] | Prisma.ListEnumSchoolGradeFieldRefInput<$PrismaModel>
+  notIn?: $Enums.SchoolGrade[] | Prisma.ListEnumSchoolGradeFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumSchoolGradeWithAggregatesFilter<$PrismaModel> | $Enums.SchoolGrade
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumSchoolGradeFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumSchoolGradeFilter<$PrismaModel>
 }
 
 export type NestedEnumGenderFilter<$PrismaModel = never> = {

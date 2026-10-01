@@ -31,6 +31,9 @@ export interface InstitutionPayload {
   levels: string[];
   schedulingMode: 'FIXED_BASE' | 'DYNAMIC';
   directorId?: string | null;
+  motto?: string | null;
+  logoUrl?: string | null;
+  sealUrl?: string | null;
 }
 
 export interface Institution extends InstitutionPayload {

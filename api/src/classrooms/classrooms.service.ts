@@ -14,7 +14,7 @@ import { UsersService } from '../users/users.service';
 import { CreateClassroomDto } from './dto/create-classroom.dto';
 import { UpdateClassroomDto } from './dto/update-classroom.dto';
 import { PaginationDto } from '../common/dto/pagination.dto';
-import { AcademicStatus } from '../../prisma/generated/client';
+import { AcademicStatus, SchoolGrade } from '../../prisma/generated/client';
 import { CreateBulkClassroomsDto } from './dto/create-bulk-classrooms.dto';
 import { SystemPermissions } from '../auth/constants/permissions.constant';
 
@@ -201,20 +201,16 @@ export class ClassroomsService {
           ? {
               OR: [
                 {
-                  grade: {
-                    contains: search,
-
-                    mode: 'insensitive',
-                  },
-                },
-
-                {
                   section: {
                     contains: search,
-
                     mode: 'insensitive',
                   },
                 },
+                ...(Object.values(SchoolGrade).includes(
+                  search.trim().toUpperCase() as SchoolGrade,
+                )
+                  ? [{ grade: search.trim().toUpperCase() as SchoolGrade }]
+                  : []),
               ],
             }
           : {},

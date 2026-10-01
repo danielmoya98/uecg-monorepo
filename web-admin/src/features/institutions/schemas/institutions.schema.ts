@@ -30,6 +30,9 @@ export const institutionSchema = z.object({
   levels: z.array(z.string()).min(1, 'Debe seleccionar al menos un nivel educativo'),
   schedulingMode: z.enum(['FIXED_BASE', 'DYNAMIC']),
   directorId: z.string().uuid().nullable().optional().or(z.literal('')),
+  motto: z.string().optional().nullable().or(z.literal('')),
+  logoUrl: z.string().optional().nullable().or(z.literal('')),
+  sealUrl: z.string().optional().nullable().or(z.literal('')),
 });
 
 export type InstitutionFormValues = z.infer<typeof institutionSchema>;

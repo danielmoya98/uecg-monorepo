@@ -87,6 +87,9 @@ export default function InstitutionForm({
       email: '',
       foundedYear: '',
       directorId: '',
+      motto: 'Por una educación transformadora y de excelencia',
+      logoUrl: '/assets/logo.svg',
+      sealUrl: '',
     },
   });
 
@@ -107,6 +110,9 @@ export default function InstitutionForm({
         levels: initialData.levels,
         schedulingMode: initialData.schedulingMode,
         directorId: initialData.directorId || initialData.director?.id || '',
+        motto: initialData.motto || 'Por una educación transformadora y de excelencia',
+        logoUrl: initialData.logoUrl || '/assets/logo.svg',
+        sealUrl: initialData.sealUrl || '',
       });
     }
   }, [initialData, reset]);
@@ -140,6 +146,9 @@ export default function InstitutionForm({
       email: data.email === '' ? undefined : data.email,
       phone: data.phone === '' ? undefined : data.phone,
       directorId: data.directorId ? data.directorId : null,
+      motto: data.motto || null,
+      logoUrl: data.logoUrl || null,
+      sealUrl: data.sealUrl || null,
     };
     onSubmit(payload);
   };
@@ -256,6 +265,97 @@ export default function InstitutionForm({
                     {errors.foundedYear.message}
                   </p>
                 )}
+              </div>
+            </div>
+          </section>
+
+          {/* Parámetros Oficiales e Identidad Gráfica */}
+          <section className="bg-white border border-uecg-line p-6 shadow-sm">
+            <div className="flex items-center justify-between border-b border-uecg-line pb-2 mb-4">
+              <h2 className="text-[11px] font-black uppercase tracking-widest text-uecg-blue flex items-center gap-2">
+                <BookOpen className="w-4 h-4" /> Parámetros Oficiales e Identidad Gráfica
+              </h2>
+              <span className="text-[9px] font-black uppercase tracking-widest bg-blue-50 text-uecg-blue border border-blue-200 px-2 py-0.5">
+                Libretas • RUDE • Carnets
+              </span>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-12 gap-5">
+              <div className="md:col-span-8 flex flex-col gap-4">
+                <div>
+                  <label htmlFor="motto" className="label-swiss !mb-1.5 block">
+                    Lema o Frase Institucional Oficial
+                  </label>
+                  <input
+                    id="motto"
+                    type="text"
+                    {...register('motto')}
+                    placeholder="Ej. Por una educación transformadora y de excelencia"
+                    className="w-full border border-uecg-line bg-gray-50 px-3 py-2.5 text-uecg-text focus:outline-none text-xs font-bold uppercase shadow-inner focus:bg-white focus:border-uecg-blue"
+                    disabled={isSubmitting}
+                  />
+                  <p className="mt-1 text-[9px] text-uecg-gray font-bold uppercase tracking-wider">
+                    Se imprime en encabezados de reportes, credenciales y libretas electrónicas.
+                  </p>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div>
+                    <label htmlFor="logoUrl" className="label-swiss !mb-1.5 block">
+                      Ruta del Logotipo Oficial (Vector/PNG)
+                    </label>
+                    <input
+                      id="logoUrl"
+                      type="text"
+                      {...register('logoUrl')}
+                      placeholder="/assets/logo.svg"
+                      className="w-full border border-uecg-line bg-gray-50 px-3 py-2.5 text-uecg-text focus:outline-none text-xs font-mono shadow-inner focus:bg-white focus:border-uecg-blue"
+                      disabled={isSubmitting}
+                    />
+                    <p className="mt-1 text-[9px] text-uecg-gray font-bold uppercase tracking-wider">
+                      Logotipo oficial de la UECG (usado en documentos oficiales).
+                    </p>
+                  </div>
+                  <div>
+                    <label htmlFor="sealUrl" className="label-swiss !mb-1.5 block">
+                      Ruta Sello Digital (Opcional)
+                    </label>
+                    <input
+                      id="sealUrl"
+                      type="text"
+                      {...register('sealUrl')}
+                      placeholder="Dejar vacío para rúbrica manual"
+                      className="w-full border border-uecg-line bg-gray-50 px-3 py-2.5 text-uecg-text focus:outline-none text-xs font-mono shadow-inner focus:bg-white focus:border-uecg-blue"
+                      disabled={isSubmitting}
+                    />
+                    <p className="mt-1 text-[9px] text-uecg-gray font-bold uppercase tracking-wider">
+                      Espacio normalizado para sello y firma física al imprimir.
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              {/* Previsualización del Logo Oficial */}
+              <div className="md:col-span-4 bg-gray-50 border border-uecg-line p-4 flex flex-col items-center justify-center text-center">
+                <span className="text-[8px] font-black uppercase tracking-widest text-uecg-gray mb-3">
+                  Logotipo Institucional Activo
+                </span>
+                <div className="w-24 h-24 bg-white border border-uecg-line shadow-sm flex items-center justify-center p-2 mb-2">
+                  <img
+                    src={watch('logoUrl') || '/assets/logo.svg'}
+                    alt="Logo UECG"
+                    className="max-h-full max-w-full object-contain"
+                    onError={(e) => {
+                      (e.target as HTMLImageElement).src = '/assets/logo.svg';
+                    }}
+                  />
+                </div>
+                <span className="text-[9px] font-bold text-uecg-dark uppercase tracking-widest">
+                  UECG Oficial
+                </span>
+                <span className="text-[8px] text-green-700 font-bold bg-green-50 border border-green-200 px-2 py-0.5 mt-1 uppercase">
+                  ✓ Configuración Activa
+                </span>
               </div>
             </div>
           </section>

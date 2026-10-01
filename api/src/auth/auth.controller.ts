@@ -543,7 +543,11 @@ export class AuthController {
     @CurrentUser() user: AuthenticatedUser,
     @Body() dto: RegisterFcmTokenDto,
   ) {
-    return this.authService.registerFcmToken(user.userId, dto.fcmToken);
+    return this.authService.registerFcmToken(
+      user.userId,
+      dto.fcmToken,
+      user.sessionId,
+    );
   }
 
   // ======================================================

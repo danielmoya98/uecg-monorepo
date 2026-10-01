@@ -48,6 +48,15 @@ enum EducationLevel {
   SECUNDARIA
 }
 
+enum SchoolGrade {
+  PRIMERO
+  SEGUNDO
+  TERCERO
+  CUARTO
+  QUINTO
+  SEXTO
+}
+
 // ==========================================
 // MODELOS
 // ========================================
@@ -154,8 +163,6 @@ model User {
   resetCode          String?   @map("reset_code")
   resetCodeExpiresAt DateTime? @map("reset_code_expires_at")
 
-  fcmTokens String[] @map("fcm_tokens")
-
   // 🔥 CORRECCIÓN: Relación exacta para saber qué profesor tomó la lista
   attendancesMarked AttendanceRecord[] @relation("AttendanceMarker")
   approvedJustifications AttendanceJustification[] @relation("JustificationApprover")
@@ -183,12 +190,14 @@ model UserSession {
   hashedRefreshToken String   @map("hashed_refresh_token")
   ipAddress          String?  @map("ip_address")
   userAgent          String?  @map("user_agent")
+  fcmToken           String?  @map("fcm_token")
   lastActiveAt       DateTime @default(now()) @map("last_active_at")
   createdAt          DateTime @default(now()) @map("created_at")
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId])
+  @@index([fcmToken])
   @@map("user_sessions")
 }
 
@@ -208,6 +217,11 @@ model Institution {
   phone       String?
   email       String?
   foundedYear Int?    @map("founded_year")
+
+  // Identidad y Acreditación Oficial UECG
+  motto   String? @map("motto")
+  logoUrl String? @map("logo_url")
+  sealUrl String? @map("seal_url")
 
   // Capacidades Operativas autorizadas
   shifts Shift[] // Ej. [MANANA, TARDE]
@@ -306,7 +320,7 @@ model Classroom {
   // Reglas RUE
   level   EducationLevel
   shift   Shift
-  grade   String
+  grade   SchoolGrade
   section String // PARALELO: Ej. "A", "B", "C"
 
   capacity Int @default(35) // Límite de alumnos por aula
@@ -467,8 +481,6 @@ model Student {
   disabilityDegree    String?
   hasAutism           Boolean @default(false)
   autismType          String?
-  learningDisability  Boolean @default(false)
-  extraordinaryTalent Boolean @default(false)
   disabilityRegistry  String?
   disabilityOrigin    String?
 
