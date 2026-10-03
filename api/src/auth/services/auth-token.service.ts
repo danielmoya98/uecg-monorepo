@@ -10,6 +10,7 @@ export interface SessionMetadata {
   ipAddress?: string;
   userAgent?: string;
   sessionId?: string;
+  fcmToken?: string;
 }
 
 @Injectable()
@@ -83,6 +84,7 @@ export class AuthTokenService {
           lastActiveAt: new Date(),
           ipAddress: sessionMetadata.ipAddress,
           userAgent: sessionMetadata.userAgent,
+          ...(sessionMetadata.fcmToken ? { fcmToken: sessionMetadata.fcmToken } : {}),
         },
       });
     } else {
@@ -109,6 +111,7 @@ export class AuthTokenService {
           deviceName: sessionMetadata?.deviceName || 'Dispositivo Desconocido',
           ipAddress: sessionMetadata?.ipAddress,
           userAgent: sessionMetadata?.userAgent,
+          fcmToken: sessionMetadata?.fcmToken,
         },
       });
     }

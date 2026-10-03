@@ -141,6 +141,32 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                               letterSpacing: 1.5, fontWeight: FontWeight.bold)),
                 ),
               ).animate().fade(delay: 500.ms).scaleXY(begin: 0.95),
+
+              const SizedBox(height: 16),
+
+              // Botón de Acceso Rápido con Carnet QR para Estudiantes
+              SizedBox(
+                width: double.infinity,
+                child: OutlinedButton.icon(
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: AppTheme.inkBlack,
+                    side: const BorderSide(color: AppTheme.inkBlack, width: 1.5),
+                    padding: const EdgeInsets.symmetric(vertical: 18),
+                    shape: const RoundedRectangleBorder(
+                        borderRadius: BorderRadius.zero),
+                  ),
+                  icon: const Icon(Icons.qr_code_scanner, size: 20),
+                  label: const Text(
+                    'ACCEDER CON CARNET QR (ALUMNOS)',
+                    style: TextStyle(
+                      letterSpacing: 1.2,
+                      fontWeight: FontWeight.bold,
+                      fontSize: 12,
+                    ),
+                  ),
+                  onPressed: () => context.push('/student-qr-login'),
+                ),
+              ).animate().fade(delay: 550.ms).slideY(begin: 0.1),
             ],
           ),
         ),

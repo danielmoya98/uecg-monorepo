@@ -19,6 +19,7 @@ import { AuthMobileService } from './services/auth-mobile.service';
 import { EncryptionService } from '../common/services/encryption.service';
 import { RegisterGuardianDto } from './dto/register-guardian.dto';
 import { RegisterStudentDto } from './dto/register-student.dto';
+import { StudentQrLoginDto } from './dto/student-qr-login.dto';
 import { SetupInitialDirectorDto } from './dto/setup-initial-director.dto';
 
 @Injectable()
@@ -367,6 +368,10 @@ export class AuthService {
 
   async registerStudent(dto: RegisterStudentDto) {
     return this.authMobileService.registerStudent(dto);
+  }
+
+  async studentQrLogin(dto: StudentQrLoginDto, sessionMetadata?: SessionMetadata) {
+    return this.authMobileService.studentQrLogin(dto, sessionMetadata);
   }
 
   // ======================================================

@@ -81,7 +81,10 @@ export const ModelName = {
   ContinuousAssessmentItem: 'ContinuousAssessmentItem',
   ContinuousAssessmentScore: 'ContinuousAssessmentScore',
   GradeSubmissionExtension: 'GradeSubmissionExtension',
-  AuditLog: 'AuditLog'
+  AuditLog: 'AuditLog',
+  TemporaryPickupPass: 'TemporaryPickupPass',
+  StudentDeparture: 'StudentDeparture',
+  HallwayCheckLog: 'HallwayCheckLog'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -339,6 +342,7 @@ export const StudentScalarFieldEnum = {
   talentModality: 'talentModality',
   qrTokenVersion: 'qrTokenVersion',
   hasActiveQr: 'hasActiveQr',
+  allowsAutonomousDeparture: 'allowsAutonomousDeparture',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
@@ -385,7 +389,9 @@ export type GuardianScalarFieldEnum = (typeof GuardianScalarFieldEnum)[keyof typ
 export const StudentGuardianScalarFieldEnum = {
   studentId: 'studentId',
   guardianId: 'guardianId',
-  relationship: 'relationship'
+  relationship: 'relationship',
+  canPickUp: 'canPickUp',
+  pickupNotes: 'pickupNotes'
 } as const
 
 export type StudentGuardianScalarFieldEnum = (typeof StudentGuardianScalarFieldEnum)[keyof typeof StudentGuardianScalarFieldEnum]
@@ -658,6 +664,59 @@ export const AuditLogScalarFieldEnum = {
 } as const
 
 export type AuditLogScalarFieldEnum = (typeof AuditLogScalarFieldEnum)[keyof typeof AuditLogScalarFieldEnum]
+
+
+export const TemporaryPickupPassScalarFieldEnum = {
+  id: 'id',
+  studentId: 'studentId',
+  requestedByGuardianId: 'requestedByGuardianId',
+  authorizedPersonName: 'authorizedPersonName',
+  authorizedPersonCi: 'authorizedPersonCi',
+  relationship: 'relationship',
+  validDate: 'validDate',
+  validUntil: 'validUntil',
+  qrToken: 'qrToken',
+  status: 'status',
+  notes: 'notes',
+  usedAt: 'usedAt',
+  verifiedById: 'verifiedById',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type TemporaryPickupPassScalarFieldEnum = (typeof TemporaryPickupPassScalarFieldEnum)[keyof typeof TemporaryPickupPassScalarFieldEnum]
+
+
+export const StudentDepartureScalarFieldEnum = {
+  id: 'id',
+  studentId: 'studentId',
+  departureType: 'departureType',
+  pickedUpByName: 'pickedUpByName',
+  pickedUpByCi: 'pickedUpByCi',
+  relationship: 'relationship',
+  temporaryPassId: 'temporaryPassId',
+  verifiedById: 'verifiedById',
+  timestamp: 'timestamp',
+  notes: 'notes',
+  crossNotifiedCount: 'crossNotifiedCount'
+} as const
+
+export type StudentDepartureScalarFieldEnum = (typeof StudentDepartureScalarFieldEnum)[keyof typeof StudentDepartureScalarFieldEnum]
+
+
+export const HallwayCheckLogScalarFieldEnum = {
+  id: 'id',
+  studentId: 'studentId',
+  inspectorId: 'inspectorId',
+  expectedSubject: 'expectedSubject',
+  expectedTeacher: 'expectedTeacher',
+  classroomName: 'classroomName',
+  hasHallwayPass: 'hasHallwayPass',
+  reason: 'reason',
+  timestamp: 'timestamp'
+} as const
+
+export type HallwayCheckLogScalarFieldEnum = (typeof HallwayCheckLogScalarFieldEnum)[keyof typeof HallwayCheckLogScalarFieldEnum]
 
 
 export const SortOrder = {

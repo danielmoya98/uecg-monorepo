@@ -414,7 +414,10 @@ export const ModelName = {
   ContinuousAssessmentItem: 'ContinuousAssessmentItem',
   ContinuousAssessmentScore: 'ContinuousAssessmentScore',
   GradeSubmissionExtension: 'GradeSubmissionExtension',
-  AuditLog: 'AuditLog'
+  AuditLog: 'AuditLog',
+  TemporaryPickupPass: 'TemporaryPickupPass',
+  StudentDeparture: 'StudentDeparture',
+  HallwayCheckLog: 'HallwayCheckLog'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -430,7 +433,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "role" | "permission" | "rolePermission" | "user" | "userSession" | "institution" | "academicYear" | "subject" | "classroom" | "teacherAssignment" | "classPeriod" | "scheduleSlot" | "student" | "enrollment" | "guardian" | "studentGuardian" | "rudeRecord" | "physicalSpace" | "dataUpdateRequest" | "attendanceRecord" | "attendanceJustification" | "teacherSubstitution" | "holiday" | "trimester" | "grade" | "gradeChangeRequest" | "gradeAudit" | "continuousAssessmentItem" | "continuousAssessmentScore" | "gradeSubmissionExtension" | "auditLog"
+    modelProps: "role" | "permission" | "rolePermission" | "user" | "userSession" | "institution" | "academicYear" | "subject" | "classroom" | "teacherAssignment" | "classPeriod" | "scheduleSlot" | "student" | "enrollment" | "guardian" | "studentGuardian" | "rudeRecord" | "physicalSpace" | "dataUpdateRequest" | "attendanceRecord" | "attendanceJustification" | "teacherSubstitution" | "holiday" | "trimester" | "grade" | "gradeChangeRequest" | "gradeAudit" | "continuousAssessmentItem" | "continuousAssessmentScore" | "gradeSubmissionExtension" | "auditLog" | "temporaryPickupPass" | "studentDeparture" | "hallwayCheckLog"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -2728,6 +2731,228 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    TemporaryPickupPass: {
+      payload: Prisma.$TemporaryPickupPassPayload<ExtArgs>
+      fields: Prisma.TemporaryPickupPassFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.TemporaryPickupPassFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TemporaryPickupPassPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.TemporaryPickupPassFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TemporaryPickupPassPayload>
+        }
+        findFirst: {
+          args: Prisma.TemporaryPickupPassFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TemporaryPickupPassPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.TemporaryPickupPassFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TemporaryPickupPassPayload>
+        }
+        findMany: {
+          args: Prisma.TemporaryPickupPassFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TemporaryPickupPassPayload>[]
+        }
+        create: {
+          args: Prisma.TemporaryPickupPassCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TemporaryPickupPassPayload>
+        }
+        createMany: {
+          args: Prisma.TemporaryPickupPassCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.TemporaryPickupPassCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TemporaryPickupPassPayload>[]
+        }
+        delete: {
+          args: Prisma.TemporaryPickupPassDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TemporaryPickupPassPayload>
+        }
+        update: {
+          args: Prisma.TemporaryPickupPassUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TemporaryPickupPassPayload>
+        }
+        deleteMany: {
+          args: Prisma.TemporaryPickupPassDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.TemporaryPickupPassUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.TemporaryPickupPassUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TemporaryPickupPassPayload>[]
+        }
+        upsert: {
+          args: Prisma.TemporaryPickupPassUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TemporaryPickupPassPayload>
+        }
+        aggregate: {
+          args: Prisma.TemporaryPickupPassAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateTemporaryPickupPass>
+        }
+        groupBy: {
+          args: Prisma.TemporaryPickupPassGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.TemporaryPickupPassGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.TemporaryPickupPassCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.TemporaryPickupPassCountAggregateOutputType> | number
+        }
+      }
+    }
+    StudentDeparture: {
+      payload: Prisma.$StudentDeparturePayload<ExtArgs>
+      fields: Prisma.StudentDepartureFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.StudentDepartureFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$StudentDeparturePayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.StudentDepartureFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$StudentDeparturePayload>
+        }
+        findFirst: {
+          args: Prisma.StudentDepartureFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$StudentDeparturePayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.StudentDepartureFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$StudentDeparturePayload>
+        }
+        findMany: {
+          args: Prisma.StudentDepartureFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$StudentDeparturePayload>[]
+        }
+        create: {
+          args: Prisma.StudentDepartureCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$StudentDeparturePayload>
+        }
+        createMany: {
+          args: Prisma.StudentDepartureCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.StudentDepartureCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$StudentDeparturePayload>[]
+        }
+        delete: {
+          args: Prisma.StudentDepartureDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$StudentDeparturePayload>
+        }
+        update: {
+          args: Prisma.StudentDepartureUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$StudentDeparturePayload>
+        }
+        deleteMany: {
+          args: Prisma.StudentDepartureDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.StudentDepartureUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.StudentDepartureUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$StudentDeparturePayload>[]
+        }
+        upsert: {
+          args: Prisma.StudentDepartureUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$StudentDeparturePayload>
+        }
+        aggregate: {
+          args: Prisma.StudentDepartureAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateStudentDeparture>
+        }
+        groupBy: {
+          args: Prisma.StudentDepartureGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.StudentDepartureGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.StudentDepartureCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.StudentDepartureCountAggregateOutputType> | number
+        }
+      }
+    }
+    HallwayCheckLog: {
+      payload: Prisma.$HallwayCheckLogPayload<ExtArgs>
+      fields: Prisma.HallwayCheckLogFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.HallwayCheckLogFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$HallwayCheckLogPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.HallwayCheckLogFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$HallwayCheckLogPayload>
+        }
+        findFirst: {
+          args: Prisma.HallwayCheckLogFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$HallwayCheckLogPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.HallwayCheckLogFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$HallwayCheckLogPayload>
+        }
+        findMany: {
+          args: Prisma.HallwayCheckLogFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$HallwayCheckLogPayload>[]
+        }
+        create: {
+          args: Prisma.HallwayCheckLogCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$HallwayCheckLogPayload>
+        }
+        createMany: {
+          args: Prisma.HallwayCheckLogCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.HallwayCheckLogCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$HallwayCheckLogPayload>[]
+        }
+        delete: {
+          args: Prisma.HallwayCheckLogDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$HallwayCheckLogPayload>
+        }
+        update: {
+          args: Prisma.HallwayCheckLogUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$HallwayCheckLogPayload>
+        }
+        deleteMany: {
+          args: Prisma.HallwayCheckLogDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.HallwayCheckLogUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.HallwayCheckLogUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$HallwayCheckLogPayload>[]
+        }
+        upsert: {
+          args: Prisma.HallwayCheckLogUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$HallwayCheckLogPayload>
+        }
+        aggregate: {
+          args: Prisma.HallwayCheckLogAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateHallwayCheckLog>
+        }
+        groupBy: {
+          args: Prisma.HallwayCheckLogGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.HallwayCheckLogGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.HallwayCheckLogCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.HallwayCheckLogCountAggregateOutputType> | number
+        }
+      }
+    }
   }
 } & {
   other: {
@@ -3006,6 +3231,7 @@ export const StudentScalarFieldEnum = {
   talentModality: 'talentModality',
   qrTokenVersion: 'qrTokenVersion',
   hasActiveQr: 'hasActiveQr',
+  allowsAutonomousDeparture: 'allowsAutonomousDeparture',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
@@ -3052,7 +3278,9 @@ export type GuardianScalarFieldEnum = (typeof GuardianScalarFieldEnum)[keyof typ
 export const StudentGuardianScalarFieldEnum = {
   studentId: 'studentId',
   guardianId: 'guardianId',
-  relationship: 'relationship'
+  relationship: 'relationship',
+  canPickUp: 'canPickUp',
+  pickupNotes: 'pickupNotes'
 } as const
 
 export type StudentGuardianScalarFieldEnum = (typeof StudentGuardianScalarFieldEnum)[keyof typeof StudentGuardianScalarFieldEnum]
@@ -3325,6 +3553,59 @@ export const AuditLogScalarFieldEnum = {
 } as const
 
 export type AuditLogScalarFieldEnum = (typeof AuditLogScalarFieldEnum)[keyof typeof AuditLogScalarFieldEnum]
+
+
+export const TemporaryPickupPassScalarFieldEnum = {
+  id: 'id',
+  studentId: 'studentId',
+  requestedByGuardianId: 'requestedByGuardianId',
+  authorizedPersonName: 'authorizedPersonName',
+  authorizedPersonCi: 'authorizedPersonCi',
+  relationship: 'relationship',
+  validDate: 'validDate',
+  validUntil: 'validUntil',
+  qrToken: 'qrToken',
+  status: 'status',
+  notes: 'notes',
+  usedAt: 'usedAt',
+  verifiedById: 'verifiedById',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type TemporaryPickupPassScalarFieldEnum = (typeof TemporaryPickupPassScalarFieldEnum)[keyof typeof TemporaryPickupPassScalarFieldEnum]
+
+
+export const StudentDepartureScalarFieldEnum = {
+  id: 'id',
+  studentId: 'studentId',
+  departureType: 'departureType',
+  pickedUpByName: 'pickedUpByName',
+  pickedUpByCi: 'pickedUpByCi',
+  relationship: 'relationship',
+  temporaryPassId: 'temporaryPassId',
+  verifiedById: 'verifiedById',
+  timestamp: 'timestamp',
+  notes: 'notes',
+  crossNotifiedCount: 'crossNotifiedCount'
+} as const
+
+export type StudentDepartureScalarFieldEnum = (typeof StudentDepartureScalarFieldEnum)[keyof typeof StudentDepartureScalarFieldEnum]
+
+
+export const HallwayCheckLogScalarFieldEnum = {
+  id: 'id',
+  studentId: 'studentId',
+  inspectorId: 'inspectorId',
+  expectedSubject: 'expectedSubject',
+  expectedTeacher: 'expectedTeacher',
+  classroomName: 'classroomName',
+  hasHallwayPass: 'hasHallwayPass',
+  reason: 'reason',
+  timestamp: 'timestamp'
+} as const
+
+export type HallwayCheckLogScalarFieldEnum = (typeof HallwayCheckLogScalarFieldEnum)[keyof typeof HallwayCheckLogScalarFieldEnum]
 
 
 export const SortOrder = {
@@ -3779,6 +4060,34 @@ export type EnumExtensionStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$
 export type ListEnumExtensionStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'ExtensionStatus[]'>
     
 
+
+/**
+ * Reference to a field of type 'TemporaryPassStatus'
+ */
+export type EnumTemporaryPassStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'TemporaryPassStatus'>
+    
+
+
+/**
+ * Reference to a field of type 'TemporaryPassStatus[]'
+ */
+export type ListEnumTemporaryPassStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'TemporaryPassStatus[]'>
+    
+
+
+/**
+ * Reference to a field of type 'DepartureType'
+ */
+export type EnumDepartureTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'DepartureType'>
+    
+
+
+/**
+ * Reference to a field of type 'DepartureType[]'
+ */
+export type ListEnumDepartureTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'DepartureType[]'>
+    
+
 /**
  * Batch Payload for updateMany & deleteMany & createMany
  */
@@ -3920,6 +4229,9 @@ export type GlobalOmitConfig = {
   continuousAssessmentScore?: Prisma.ContinuousAssessmentScoreOmit
   gradeSubmissionExtension?: Prisma.GradeSubmissionExtensionOmit
   auditLog?: Prisma.AuditLogOmit
+  temporaryPickupPass?: Prisma.TemporaryPickupPassOmit
+  studentDeparture?: Prisma.StudentDepartureOmit
+  hallwayCheckLog?: Prisma.HallwayCheckLogOmit
 }
 
 /* Types for Logging */

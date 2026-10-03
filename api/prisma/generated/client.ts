@@ -194,3 +194,18 @@ export type GradeSubmissionExtension = Prisma.GradeSubmissionExtensionModel
  * 
  */
 export type AuditLog = Prisma.AuditLogModel
+/**
+ * Model TemporaryPickupPass
+ * 
+ */
+export type TemporaryPickupPass = Prisma.TemporaryPickupPassModel
+/**
+ * Model StudentDeparture
+ * 
+ */
+export type StudentDeparture = Prisma.StudentDepartureModel
+/**
+ * Model HallwayCheckLog
+ * 
+ */
+export type HallwayCheckLog = Prisma.HallwayCheckLogModel

@@ -1,5 +1,7 @@
 # Logs & Sistema Operativo
 *.log
+*.rdb
+dump.rdb
 .DS_Store
 .directory
 Thumbs.db

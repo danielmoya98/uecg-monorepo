@@ -171,6 +171,9 @@ model User {
   createdSubstitutions   TeacherSubstitution[]     @relation("CreatedSubstitutions")
   grantedGradeExtensions GradeSubmissionExtension[] @relation("GrantedGradeExtensions")
   receivedGradeExtensions GradeSubmissionExtension[] @relation("ReceivedGradeExtensions")
+  verifiedTemporaryPasses TemporaryPickupPass[] @relation("VerifiedTemporaryPasses")
+  verifiedDepartures      StudentDeparture[]    @relation("VerifiedDepartures")
+  inspectorHallwayChecks  HallwayCheckLog[]     @relation("InspectorHallwayChecks")
   grades            Grade[]
   gradeAudits       GradeAudit[]
   auditLogs         AuditLog[]
@@ -513,9 +516,15 @@ model Student {
   // 🔥 NUEVO: Control de estado del carnet
   hasActiveQr    Boolean @default(false) @map("has_active_qr")
 
+  // Retiro Autónomo (Solo Secundaria)
+  allowsAutonomousDeparture Boolean @default(false) @map("allows_autonomous_departure")
+
   // Relaciones
-  enrollments Enrollment[]
-  guardians   StudentGuardian[]
+  enrollments     Enrollment[]
+  guardians       StudentGuardian[]
+  temporaryPasses TemporaryPickupPass[]
+  departures      StudentDeparture[]
+  hallwayChecks   HallwayCheckLog[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -572,19 +581,23 @@ model Guardian {
   ci              String? // Encriptado (ya NO es @unique)
   ciHash          String?   @unique @map("ci_hash") // El Hash para búsquedas
 
-  students StudentGuardian[]
-  user     User?
+  students        StudentGuardian[]
+  temporaryPasses TemporaryPickupPass[]
+  user            User?
 }
 
 model StudentGuardian {
   studentId    String
   guardianId   String
   relationship String // PADRE, MADRE, TUTOR
+  canPickUp    Boolean @default(true) @map("can_pick_up")
+  pickupNotes  String? @map("pickup_notes")
 
   student  Student  @relation(fields: [studentId], references: [id], onDelete: Cascade)
   guardian Guardian @relation(fields: [guardianId], references: [id], onDelete: Cascade)
 
   @@id([studentId, guardianId])
+  @@map("student_guardians")
 }
 
 // 4. EL FORMULARIO RUDE
@@ -1105,3 +1118,90 @@ model AuditLog {
   @@index([createdAt])
   @@map("audit_logs")
 }
+
+// ==========================================
+// MÓDULO: RETIRO SEGURO Y ECOSISTEMA QR (FASE 4)
+// ==========================================
+
+enum TemporaryPassStatus {
+  ACTIVE
+  USED
+  EXPIRED
+  CANCELLED
+}
+
+enum DepartureType {
+  TUTOR_PICKUP
+  AUTONOMOUS
+  TEMPORARY_PASS
+  AUTHORIZED_EARLY_LEAVE
+}
+
+model TemporaryPickupPass {
+  id                    String              @id @default(uuid())
+  studentId             String              @map("student_id")
+  requestedByGuardianId String              @map("requested_by_guardian_id")
+  authorizedPersonName  String              @map("authorized_person_name")
+  authorizedPersonCi    String              @map("authorized_person_ci")
+  relationship          String              @map("relationship") // ABUELA, TIO, TRANSPORTE, OTRO
+  validDate             DateTime            @map("valid_date")
+  validUntil            DateTime            @map("valid_until")
+  qrToken               String              @unique @map("qr_token")
+  status                TemporaryPassStatus @default(ACTIVE)
+  notes                 String?
+  usedAt                DateTime?           @map("used_at")
+  verifiedById          String?             @map("verified_by_id")
+
+  student             Student             @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  requestedByGuardian Guardian            @relation(fields: [requestedByGuardianId], references: [id], onDelete: Cascade)
+  verifiedBy          User?               @relation("VerifiedTemporaryPasses", fields: [verifiedById], references: [id])
+  departureLogs       StudentDeparture[]
+
+  createdAt           DateTime            @default(now()) @map("created_at")
+  updatedAt           DateTime            @updatedAt @map("updated_at")
+
+  @@index([studentId, validDate, status])
+  @@index([qrToken])
+  @@map("temporary_pickup_passes")
+}
+
+model StudentDeparture {
+  id                 String               @id @default(uuid())
+  studentId          String               @map("student_id")
+  departureType      DepartureType        @map("departure_type")
+  pickedUpByName     String               @map("picked_up_by_name")
+  pickedUpByCi       String?              @map("picked_up_by_ci")
+  relationship       String               @map("relationship")
+  temporaryPassId    String?              @map("temporary_pass_id")
+  verifiedById       String               @map("verified_by_id")
+  timestamp          DateTime             @default(now())
+  notes              String?
+  crossNotifiedCount Int                  @default(0) @map("cross_notified_count")
+
+  student       Student              @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  temporaryPass TemporaryPickupPass? @relation(fields: [temporaryPassId], references: [id])
+  verifiedBy    User                 @relation("VerifiedDepartures", fields: [verifiedById], references: [id])
+
+  @@index([studentId, timestamp])
+  @@index([timestamp])
+  @@map("student_departures")
+}
+
+model HallwayCheckLog {
+  id              String   @id @default(uuid())
+  studentId       String   @map("student_id")
+  inspectorId     String   @map("inspector_id")
+  expectedSubject String?  @map("expected_subject")
+  expectedTeacher String?  @map("expected_teacher")
+  classroomName   String?  @map("classroom_name")
+  hasHallwayPass  Boolean  @default(false) @map("has_hallway_pass")
+  reason          String?
+  timestamp       DateTime @default(now())
+
+  student   Student @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  inspector User    @relation("InspectorHallwayChecks", fields: [inspectorId], references: [id])
+
+  @@index([studentId, timestamp])
+  @@map("hallway_check_logs")
+}
+

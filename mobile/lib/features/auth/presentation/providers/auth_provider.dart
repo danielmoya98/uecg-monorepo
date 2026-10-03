@@ -125,6 +125,27 @@ class Auth extends _$Auth {
     }
   }
 
+  // LOGIN ESTUDIANTE CON CARNET QR
+  Future<bool> loginStudentQr(String qrToken) async {
+    try {
+      final user = await _repository.loginStudentQr(qrToken);
+      await SecureStorageService.setOnboardingSeen(true);
+      state = state.copyWith(
+        status: AuthStatus.authenticated,
+        user: user,
+        errorMessage: '',
+        isOffline: false,
+      );
+
+      await refreshProfile();
+      return true;
+    } catch (e) {
+      final errorMsg = e.toString().replaceAll('Exception: ', '');
+      state = state.copyWith(errorMessage: errorMsg);
+      return false;
+    }
+  }
+
   // PIN RÁPIDO DE 4 DÍGITOS Y DESBLOQUEO
   Future<void> setQuickPin(String pin) async {
     await SecureStorageService.saveQuickPin(pin);

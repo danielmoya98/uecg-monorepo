@@ -6,6 +6,7 @@ import '../../features/auth/presentation/screens/login_screen.dart';
 import '../../features/auth/presentation/screens/register_screen.dart';
 import '../../features/auth/presentation/screens/forgot_password_screen.dart';
 import '../../features/auth/presentation/screens/web_qr_scanner_screen.dart';
+import '../../features/auth/presentation/screens/student_qr_login_screen.dart';
 import '../../features/dashboard/presentation/screens/student_dashboard.dart';
 import '../../features/dashboard/presentation/screens/parent_dashboard.dart';
 import '../../features/dashboard/presentation/screens/teacher_dashboard.dart';
@@ -21,6 +22,10 @@ class AppRouter {
       GoRoute(path: '/onboarding', builder: (context, state) => const OnboardingScreen()),
       GoRoute(path: '/welcome', builder: (context, state) => const WelcomeScreen()),
       GoRoute(path: '/login', builder: (context, state) => const LoginScreen()),
+      GoRoute(
+        path: '/student-qr-login',
+        builder: (context, state) => const StudentQrLoginScreen(),
+      ),
       GoRoute(path: '/register', builder: (context, state) => const RegisterScreen()),
       GoRoute(
         path: '/forgot-password',

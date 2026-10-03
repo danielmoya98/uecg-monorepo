@@ -735,6 +735,40 @@ export type EnumExtensionStatusWithAggregatesFilter<$PrismaModel = never> = {
   _max?: Prisma.NestedEnumExtensionStatusFilter<$PrismaModel>
 }
 
+export type EnumTemporaryPassStatusFilter<$PrismaModel = never> = {
+  equals?: $Enums.TemporaryPassStatus | Prisma.EnumTemporaryPassStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.TemporaryPassStatus[] | Prisma.ListEnumTemporaryPassStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.TemporaryPassStatus[] | Prisma.ListEnumTemporaryPassStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumTemporaryPassStatusFilter<$PrismaModel> | $Enums.TemporaryPassStatus
+}
+
+export type EnumTemporaryPassStatusWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.TemporaryPassStatus | Prisma.EnumTemporaryPassStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.TemporaryPassStatus[] | Prisma.ListEnumTemporaryPassStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.TemporaryPassStatus[] | Prisma.ListEnumTemporaryPassStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumTemporaryPassStatusWithAggregatesFilter<$PrismaModel> | $Enums.TemporaryPassStatus
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumTemporaryPassStatusFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumTemporaryPassStatusFilter<$PrismaModel>
+}
+
+export type EnumDepartureTypeFilter<$PrismaModel = never> = {
+  equals?: $Enums.DepartureType | Prisma.EnumDepartureTypeFieldRefInput<$PrismaModel>
+  in?: $Enums.DepartureType[] | Prisma.ListEnumDepartureTypeFieldRefInput<$PrismaModel>
+  notIn?: $Enums.DepartureType[] | Prisma.ListEnumDepartureTypeFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumDepartureTypeFilter<$PrismaModel> | $Enums.DepartureType
+}
+
+export type EnumDepartureTypeWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.DepartureType | Prisma.EnumDepartureTypeFieldRefInput<$PrismaModel>
+  in?: $Enums.DepartureType[] | Prisma.ListEnumDepartureTypeFieldRefInput<$PrismaModel>
+  notIn?: $Enums.DepartureType[] | Prisma.ListEnumDepartureTypeFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumDepartureTypeWithAggregatesFilter<$PrismaModel> | $Enums.DepartureType
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumDepartureTypeFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumDepartureTypeFilter<$PrismaModel>
+}
+
 export type NestedStringFilter<$PrismaModel = never> = {
   equals?: string | Prisma.StringFieldRefInput<$PrismaModel>
   in?: string[] | Prisma.ListStringFieldRefInput<$PrismaModel>
@@ -1402,6 +1436,40 @@ export type NestedEnumExtensionStatusWithAggregatesFilter<$PrismaModel = never> 
   _count?: Prisma.NestedIntFilter<$PrismaModel>
   _min?: Prisma.NestedEnumExtensionStatusFilter<$PrismaModel>
   _max?: Prisma.NestedEnumExtensionStatusFilter<$PrismaModel>
+}
+
+export type NestedEnumTemporaryPassStatusFilter<$PrismaModel = never> = {
+  equals?: $Enums.TemporaryPassStatus | Prisma.EnumTemporaryPassStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.TemporaryPassStatus[] | Prisma.ListEnumTemporaryPassStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.TemporaryPassStatus[] | Prisma.ListEnumTemporaryPassStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumTemporaryPassStatusFilter<$PrismaModel> | $Enums.TemporaryPassStatus
+}
+
+export type NestedEnumTemporaryPassStatusWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.TemporaryPassStatus | Prisma.EnumTemporaryPassStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.TemporaryPassStatus[] | Prisma.ListEnumTemporaryPassStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.TemporaryPassStatus[] | Prisma.ListEnumTemporaryPassStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumTemporaryPassStatusWithAggregatesFilter<$PrismaModel> | $Enums.TemporaryPassStatus
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumTemporaryPassStatusFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumTemporaryPassStatusFilter<$PrismaModel>
+}
+
+export type NestedEnumDepartureTypeFilter<$PrismaModel = never> = {
+  equals?: $Enums.DepartureType | Prisma.EnumDepartureTypeFieldRefInput<$PrismaModel>
+  in?: $Enums.DepartureType[] | Prisma.ListEnumDepartureTypeFieldRefInput<$PrismaModel>
+  notIn?: $Enums.DepartureType[] | Prisma.ListEnumDepartureTypeFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumDepartureTypeFilter<$PrismaModel> | $Enums.DepartureType
+}
+
+export type NestedEnumDepartureTypeWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.DepartureType | Prisma.EnumDepartureTypeFieldRefInput<$PrismaModel>
+  in?: $Enums.DepartureType[] | Prisma.ListEnumDepartureTypeFieldRefInput<$PrismaModel>
+  notIn?: $Enums.DepartureType[] | Prisma.ListEnumDepartureTypeFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumDepartureTypeWithAggregatesFilter<$PrismaModel> | $Enums.DepartureType
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumDepartureTypeFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumDepartureTypeFilter<$PrismaModel>
 }
 
 

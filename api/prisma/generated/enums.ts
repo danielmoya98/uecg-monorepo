@@ -229,3 +229,23 @@ export const ExtensionStatus = {
 } as const
 
 export type ExtensionStatus = (typeof ExtensionStatus)[keyof typeof ExtensionStatus]
+
+
+export const TemporaryPassStatus = {
+  ACTIVE: 'ACTIVE',
+  USED: 'USED',
+  EXPIRED: 'EXPIRED',
+  CANCELLED: 'CANCELLED'
+} as const
+
+export type TemporaryPassStatus = (typeof TemporaryPassStatus)[keyof typeof TemporaryPassStatus]
+
+
+export const DepartureType = {
+  TUTOR_PICKUP: 'TUTOR_PICKUP',
+  AUTONOMOUS: 'AUTONOMOUS',
+  TEMPORARY_PASS: 'TEMPORARY_PASS',
+  AUTHORIZED_EARLY_LEAVE: 'AUTHORIZED_EARLY_LEAVE'
+} as const
+
+export type DepartureType = (typeof DepartureType)[keyof typeof DepartureType]

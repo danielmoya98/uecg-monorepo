@@ -27,6 +27,7 @@ import { AuditModule } from './audit/audit.module';
 import { DashboardModule } from './dashboard/dashboard.module';
 import { ReportsModule } from './reports/reports.module';
 import { RealtimeModule } from './realtime/realtime.module';
+import { DeparturesModule } from './departures/departures.module';
 
 @Module({
   imports: [
@@ -55,6 +56,7 @@ import { RealtimeModule } from './realtime/realtime.module';
     AuditModule,
     DashboardModule,
     ReportsModule,
+    DeparturesModule,
   ],
   controllers: [AppController],
   providers: [AppService],
