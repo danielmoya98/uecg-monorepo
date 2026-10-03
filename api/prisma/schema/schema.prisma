@@ -316,6 +316,7 @@ model Subject {
   isActive Boolean        @default(true) @map("is_active")
 
   assignments TeacherAssignment[]
+  annualSubjectSummaries AnnualSubjectSummary[]
 
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")
@@ -383,6 +384,7 @@ model TeacherAssignment {
   attendanceRecords AttendanceRecord[]
   continuousAssessmentItems ContinuousAssessmentItem[]
   gradeSubmissionExtensions GradeSubmissionExtension[]
+  annualSubjectSummaries    AnnualSubjectSummary[]
 
   @@unique([classroomId, subjectId])
   @@index([teacherId])
@@ -461,6 +463,15 @@ enum EnrollmentType {
   ANTIGUO
   TRASPASO
   EXTRANJERO
+}
+
+enum PromotionStatus {
+  PENDING
+  PROMOVIDO
+  RETENIDO
+  EGRESADO
+  RETIRADO
+  ABANDONO
 }
 
 // 1. EL ESTUDIANTE
@@ -564,6 +575,14 @@ model Enrollment {
   attendanceJustifications AttendanceJustification[]
   grades            Grade[]
   continuousAssessmentScores ContinuousAssessmentScore[]
+
+  // Cierre de Gestión y Promoción Anual
+  promotionStatus      PromotionStatus @default(PENDING) @map("promotion_status")
+  promotedClassroomId  String?         @map("promoted_classroom_id")
+  promotionDate        DateTime?       @map("promotion_date")
+  promotionNotes       String?         @map("promotion_notes")
+
+  annualSubjectSummaries AnnualSubjectSummary[]
 
   @@unique([studentId, academicYearId])
 }
@@ -1300,5 +1319,41 @@ model ParentCitation {
   @@index([status])
   @@map("parent_citations")
 }
+
+// ==========================================
+// CIERRE DE GESTIÓN, RECUPERATORIOS Y PROMOCIÓN
+// ==========================================
+
+model AnnualSubjectSummary {
+  id                  String   @id @default(uuid())
+  enrollmentId        String   @map("enrollment_id")
+  subjectId           String   @map("subject_id")
+  teacherAssignmentId String?  @map("teacher_assignment_id")
+
+  t1FinalScore        Int?     @map("t1_final_score")
+  t2FinalScore        Int?     @map("t2_final_score")
+  t3FinalScore        Int?     @map("t3_final_score")
+
+  annualAverage       Int?     @map("annual_average")     // round((T1 + T2 + T3) / 3)
+  needsDecemberExam   Boolean  @default(false) @map("needs_december_exam") // true si annualAverage < 51
+  decemberExamScore   Int?     @map("december_exam_score") // Examen extraordinario de recuperación en diciembre
+  finalAnnualScore    Int?     @map("final_annual_score")  // Nota definitiva legal
+  isApproved          Boolean  @default(false) @map("is_approved") // finalAnnualScore >= 51
+
+  registeredById      String?  @map("registered_by_id")
+  notes               String?
+
+  createdAt           DateTime @default(now()) @map("created_at")
+  updatedAt           DateTime @updatedAt @map("updated_at")
+
+  enrollment          Enrollment         @relation(fields: [enrollmentId], references: [id], onDelete: Cascade)
+  subject             Subject            @relation(fields: [subjectId], references: [id], onDelete: Restrict)
+  teacherAssignment   TeacherAssignment? @relation(fields: [teacherAssignmentId], references: [id], onDelete: SetNull)
+
+  @@unique([enrollmentId, subjectId])
+  @@index([enrollmentId, isApproved])
+  @@map("annual_subject_summaries")
+}
+
 
 

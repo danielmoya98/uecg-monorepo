@@ -110,6 +110,18 @@ export const EnrollmentType = {
 export type EnrollmentType = (typeof EnrollmentType)[keyof typeof EnrollmentType]
 
 
+export const PromotionStatus = {
+  PENDING: 'PENDING',
+  PROMOVIDO: 'PROMOVIDO',
+  RETENIDO: 'RETENIDO',
+  EGRESADO: 'EGRESADO',
+  RETIRADO: 'RETIRADO',
+  ABANDONO: 'ABANDONO'
+} as const
+
+export type PromotionStatus = (typeof PromotionStatus)[keyof typeof PromotionStatus]
+
+
 export const SchedulingMode = {
   FIXED_BASE: 'FIXED_BASE',
   DYNAMIC: 'DYNAMIC'

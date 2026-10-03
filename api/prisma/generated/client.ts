@@ -219,3 +219,8 @@ export type DisciplinaryRecord = Prisma.DisciplinaryRecordModel
  * 
  */
 export type ParentCitation = Prisma.ParentCitationModel
+/**
+ * Model AnnualSubjectSummary
+ * 
+ */
+export type AnnualSubjectSummary = Prisma.AnnualSubjectSummaryModel

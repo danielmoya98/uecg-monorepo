@@ -86,7 +86,8 @@ export const ModelName = {
   StudentDeparture: 'StudentDeparture',
   HallwayCheckLog: 'HallwayCheckLog',
   DisciplinaryRecord: 'DisciplinaryRecord',
-  ParentCitation: 'ParentCitation'
+  ParentCitation: 'ParentCitation',
+  AnnualSubjectSummary: 'AnnualSubjectSummary'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -361,7 +362,11 @@ export const EnrollmentScalarFieldEnum = {
   status: 'status',
   date: 'date',
   receivedDocuments: 'receivedDocuments',
-  rudeUpdateCount: 'rudeUpdateCount'
+  rudeUpdateCount: 'rudeUpdateCount',
+  promotionStatus: 'promotionStatus',
+  promotedClassroomId: 'promotedClassroomId',
+  promotionDate: 'promotionDate',
+  promotionNotes: 'promotionNotes'
 } as const
 
 export type EnrollmentScalarFieldEnum = (typeof EnrollmentScalarFieldEnum)[keyof typeof EnrollmentScalarFieldEnum]
@@ -763,6 +768,28 @@ export const ParentCitationScalarFieldEnum = {
 } as const
 
 export type ParentCitationScalarFieldEnum = (typeof ParentCitationScalarFieldEnum)[keyof typeof ParentCitationScalarFieldEnum]
+
+
+export const AnnualSubjectSummaryScalarFieldEnum = {
+  id: 'id',
+  enrollmentId: 'enrollmentId',
+  subjectId: 'subjectId',
+  teacherAssignmentId: 'teacherAssignmentId',
+  t1FinalScore: 't1FinalScore',
+  t2FinalScore: 't2FinalScore',
+  t3FinalScore: 't3FinalScore',
+  annualAverage: 'annualAverage',
+  needsDecemberExam: 'needsDecemberExam',
+  decemberExamScore: 'decemberExamScore',
+  finalAnnualScore: 'finalAnnualScore',
+  isApproved: 'isApproved',
+  registeredById: 'registeredById',
+  notes: 'notes',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type AnnualSubjectSummaryScalarFieldEnum = (typeof AnnualSubjectSummaryScalarFieldEnum)[keyof typeof AnnualSubjectSummaryScalarFieldEnum]
 
 
 export const SortOrder = {

@@ -419,7 +419,8 @@ export const ModelName = {
   StudentDeparture: 'StudentDeparture',
   HallwayCheckLog: 'HallwayCheckLog',
   DisciplinaryRecord: 'DisciplinaryRecord',
-  ParentCitation: 'ParentCitation'
+  ParentCitation: 'ParentCitation',
+  AnnualSubjectSummary: 'AnnualSubjectSummary'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -435,7 +436,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "role" | "permission" | "rolePermission" | "user" | "userSession" | "institution" | "academicYear" | "subject" | "classroom" | "teacherAssignment" | "classPeriod" | "scheduleSlot" | "student" | "enrollment" | "guardian" | "studentGuardian" | "rudeRecord" | "physicalSpace" | "dataUpdateRequest" | "attendanceRecord" | "attendanceJustification" | "teacherSubstitution" | "holiday" | "trimester" | "grade" | "gradeChangeRequest" | "gradeAudit" | "continuousAssessmentItem" | "continuousAssessmentScore" | "gradeSubmissionExtension" | "auditLog" | "temporaryPickupPass" | "studentDeparture" | "hallwayCheckLog" | "disciplinaryRecord" | "parentCitation"
+    modelProps: "role" | "permission" | "rolePermission" | "user" | "userSession" | "institution" | "academicYear" | "subject" | "classroom" | "teacherAssignment" | "classPeriod" | "scheduleSlot" | "student" | "enrollment" | "guardian" | "studentGuardian" | "rudeRecord" | "physicalSpace" | "dataUpdateRequest" | "attendanceRecord" | "attendanceJustification" | "teacherSubstitution" | "holiday" | "trimester" | "grade" | "gradeChangeRequest" | "gradeAudit" | "continuousAssessmentItem" | "continuousAssessmentScore" | "gradeSubmissionExtension" | "auditLog" | "temporaryPickupPass" | "studentDeparture" | "hallwayCheckLog" | "disciplinaryRecord" | "parentCitation" | "annualSubjectSummary"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -3103,6 +3104,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    AnnualSubjectSummary: {
+      payload: Prisma.$AnnualSubjectSummaryPayload<ExtArgs>
+      fields: Prisma.AnnualSubjectSummaryFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.AnnualSubjectSummaryFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AnnualSubjectSummaryPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.AnnualSubjectSummaryFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AnnualSubjectSummaryPayload>
+        }
+        findFirst: {
+          args: Prisma.AnnualSubjectSummaryFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AnnualSubjectSummaryPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.AnnualSubjectSummaryFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AnnualSubjectSummaryPayload>
+        }
+        findMany: {
+          args: Prisma.AnnualSubjectSummaryFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AnnualSubjectSummaryPayload>[]
+        }
+        create: {
+          args: Prisma.AnnualSubjectSummaryCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AnnualSubjectSummaryPayload>
+        }
+        createMany: {
+          args: Prisma.AnnualSubjectSummaryCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.AnnualSubjectSummaryCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AnnualSubjectSummaryPayload>[]
+        }
+        delete: {
+          args: Prisma.AnnualSubjectSummaryDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AnnualSubjectSummaryPayload>
+        }
+        update: {
+          args: Prisma.AnnualSubjectSummaryUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AnnualSubjectSummaryPayload>
+        }
+        deleteMany: {
+          args: Prisma.AnnualSubjectSummaryDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.AnnualSubjectSummaryUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.AnnualSubjectSummaryUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AnnualSubjectSummaryPayload>[]
+        }
+        upsert: {
+          args: Prisma.AnnualSubjectSummaryUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AnnualSubjectSummaryPayload>
+        }
+        aggregate: {
+          args: Prisma.AnnualSubjectSummaryAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateAnnualSubjectSummary>
+        }
+        groupBy: {
+          args: Prisma.AnnualSubjectSummaryGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AnnualSubjectSummaryGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.AnnualSubjectSummaryCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AnnualSubjectSummaryCountAggregateOutputType> | number
+        }
+      }
+    }
   }
 } & {
   other: {
@@ -3398,7 +3473,11 @@ export const EnrollmentScalarFieldEnum = {
   status: 'status',
   date: 'date',
   receivedDocuments: 'receivedDocuments',
-  rudeUpdateCount: 'rudeUpdateCount'
+  rudeUpdateCount: 'rudeUpdateCount',
+  promotionStatus: 'promotionStatus',
+  promotedClassroomId: 'promotedClassroomId',
+  promotionDate: 'promotionDate',
+  promotionNotes: 'promotionNotes'
 } as const
 
 export type EnrollmentScalarFieldEnum = (typeof EnrollmentScalarFieldEnum)[keyof typeof EnrollmentScalarFieldEnum]
@@ -3802,6 +3881,28 @@ export const ParentCitationScalarFieldEnum = {
 export type ParentCitationScalarFieldEnum = (typeof ParentCitationScalarFieldEnum)[keyof typeof ParentCitationScalarFieldEnum]
 
 
+export const AnnualSubjectSummaryScalarFieldEnum = {
+  id: 'id',
+  enrollmentId: 'enrollmentId',
+  subjectId: 'subjectId',
+  teacherAssignmentId: 'teacherAssignmentId',
+  t1FinalScore: 't1FinalScore',
+  t2FinalScore: 't2FinalScore',
+  t3FinalScore: 't3FinalScore',
+  annualAverage: 'annualAverage',
+  needsDecemberExam: 'needsDecemberExam',
+  decemberExamScore: 'decemberExamScore',
+  finalAnnualScore: 'finalAnnualScore',
+  isApproved: 'isApproved',
+  registeredById: 'registeredById',
+  notes: 'notes',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type AnnualSubjectSummaryScalarFieldEnum = (typeof AnnualSubjectSummaryScalarFieldEnum)[keyof typeof AnnualSubjectSummaryScalarFieldEnum]
+
+
 export const SortOrder = {
   asc: 'asc',
   desc: 'desc'
@@ -4112,6 +4213,20 @@ export type JsonFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'J
  * Reference to a field of type 'QueryMode'
  */
 export type EnumQueryModeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'QueryMode'>
+    
+
+
+/**
+ * Reference to a field of type 'PromotionStatus'
+ */
+export type EnumPromotionStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'PromotionStatus'>
+    
+
+
+/**
+ * Reference to a field of type 'PromotionStatus[]'
+ */
+export type ListEnumPromotionStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'PromotionStatus[]'>
     
 
 
@@ -4484,6 +4599,7 @@ export type GlobalOmitConfig = {
   hallwayCheckLog?: Prisma.HallwayCheckLogOmit
   disciplinaryRecord?: Prisma.DisciplinaryRecordOmit
   parentCitation?: Prisma.ParentCitationOmit
+  annualSubjectSummary?: Prisma.AnnualSubjectSummaryOmit
 }
 
 /* Types for Logging */

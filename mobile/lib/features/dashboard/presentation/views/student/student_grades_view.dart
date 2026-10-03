@@ -63,17 +63,27 @@ class _StudentGradesViewState extends ConsumerState<StudentGradesView> {
             );
           }
 
+          final isAnnualTab = _selectedTrimesterIndex == report.trimesters.length;
           final safeIndex = _selectedTrimesterIndex < report.trimesters.length
               ? _selectedTrimesterIndex
               : 0;
           final currentTrimester = report.trimesters[safeIndex];
 
-          // Extraer las notas del trimestre seleccionado
+          // Extraer las notas del trimestre o resumen anual
           final List<int> validScores = [];
-          for (final sub in report.subjects) {
-            final grade = sub.trimesterGrades[currentTrimester.id];
-            if (grade?.finalScore != null) {
-              validScores.add(grade!.finalScore!);
+          if (isAnnualTab) {
+            for (final sub in report.subjects) {
+              final score = sub.annualSummary?.finalAnnualScore ?? sub.annualSummary?.annualAverage;
+              if (score != null) {
+                validScores.add(score);
+              }
+            }
+          } else {
+            for (final sub in report.subjects) {
+              final grade = sub.trimesterGrades[currentTrimester.id];
+              if (grade?.finalScore != null) {
+                validScores.add(grade!.finalScore!);
+              }
             }
           }
 
@@ -99,7 +109,7 @@ class _StudentGradesViewState extends ConsumerState<StudentGradesView> {
               ),
               const SizedBox(height: 16),
 
-              // Selector de Trimestres Dinámico
+              // Selector de Trimestres Dinámico + Tab Resumen Anual
               Container(
                 padding: const EdgeInsets.all(4.0),
                 decoration: BoxDecoration(
@@ -107,50 +117,153 @@ class _StudentGradesViewState extends ConsumerState<StudentGradesView> {
                   border: Border.all(color: AppTheme.lineGray, width: 1),
                 ),
                 child: Row(
-                  children: List.generate(report.trimesters.length, (index) {
-                    final trim = report.trimesters[index];
-                    final isSelected = safeIndex == index;
-                    return Expanded(
+                  children: [
+                    ...List.generate(report.trimesters.length, (index) {
+                      final trim = report.trimesters[index];
+                      final isSelected = !isAnnualTab && safeIndex == index;
+                      return Expanded(
+                        child: GestureDetector(
+                          onTap: () => setState(() => _selectedTrimesterIndex = index),
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(vertical: 10),
+                            decoration: BoxDecoration(
+                              color: isSelected ? AppTheme.inkBlack : Colors.transparent,
+                            ),
+                            child: Column(
+                              children: [
+                                Text(
+                                  trim.displayName,
+                                  textAlign: TextAlign.center,
+                                  style: textTheme.labelSmall?.copyWith(
+                                    color: isSelected ? AppTheme.pureWhite : AppTheme.inkBlack,
+                                    fontWeight: FontWeight.bold,
+                                    fontSize: 10,
+                                  ),
+                                ),
+                                const SizedBox(height: 2),
+                                Text(
+                                  trim.statusLabel,
+                                  style: TextStyle(
+                                    fontSize: 8,
+                                    fontWeight: FontWeight.w900,
+                                    color: trim.isOpen
+                                        ? (isSelected ? Colors.greenAccent : Colors.green.shade700)
+                                        : (isSelected ? Colors.white60 : Colors.grey.shade600),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      );
+                    }),
+                    // Tab de Resumen Anual
+                    Expanded(
                       child: GestureDetector(
-                        onTap: () => setState(() => _selectedTrimesterIndex = index),
+                        onTap: () => setState(() => _selectedTrimesterIndex = report.trimesters.length),
                         child: Container(
                           padding: const EdgeInsets.symmetric(vertical: 10),
                           decoration: BoxDecoration(
-                            color: isSelected ? AppTheme.inkBlack : Colors.transparent,
+                            color: isAnnualTab ? AppTheme.inkBlack : Colors.transparent,
                           ),
                           child: Column(
                             children: [
                               Text(
-                                trim.displayName,
+                                'ANUAL',
                                 textAlign: TextAlign.center,
                                 style: textTheme.labelSmall?.copyWith(
-                                  color: isSelected ? AppTheme.pureWhite : AppTheme.inkBlack,
+                                  color: isAnnualTab ? AppTheme.pureWhite : AppTheme.inkBlack,
                                   fontWeight: FontWeight.bold,
                                   fontSize: 10,
                                 ),
                               ),
                               const SizedBox(height: 2),
                               Text(
-                                trim.statusLabel,
+                                'LEY 070',
                                 style: TextStyle(
                                   fontSize: 8,
                                   fontWeight: FontWeight.w900,
-                                  color: trim.isOpen
-                                      ? (isSelected ? Colors.greenAccent : Colors.green.shade700)
-                                      : (isSelected ? Colors.white60 : Colors.grey.shade600),
+                                  color: isAnnualTab ? Colors.amberAccent : AppTheme.swissBlue,
                                 ),
                               ),
                             ],
                           ),
                         ),
                       ),
-                    );
-                  }),
+                    ),
+                  ],
                 ),
               ),
               const SizedBox(height: 20),
 
-              // Promedio Global del Trimestre Seleccionado
+              // Dictamen de Promoción en el Resumen Anual (si existe)
+              if (isAnnualTab && report.promotionStatus != null) ...[
+                Container(
+                  padding: const EdgeInsets.all(16.0),
+                  decoration: BoxDecoration(
+                    color: report.promotionStatus == 'PROMOVIDO' || report.promotionStatus == 'EGRESADO'
+                        ? Colors.green.shade50
+                        : (report.promotionStatus == 'RETENIDO' ? Colors.red.shade50 : Colors.amber.shade50),
+                    border: Border.all(
+                      color: report.promotionStatus == 'PROMOVIDO' || report.promotionStatus == 'EGRESADO'
+                          ? Colors.green.shade700
+                          : (report.promotionStatus == 'RETENIDO' ? Colors.red.shade700 : Colors.amber.shade800),
+                      width: 1.5,
+                    ),
+                  ),
+                  child: Row(
+                    children: [
+                      Icon(
+                        report.promotionStatus == 'PROMOVIDO' || report.promotionStatus == 'EGRESADO'
+                            ? Icons.verified
+                            : (report.promotionStatus == 'RETENIDO' ? Icons.error_outline : Icons.pending_actions),
+                        color: report.promotionStatus == 'PROMOVIDO' || report.promotionStatus == 'EGRESADO'
+                            ? Colors.green.shade800
+                            : (report.promotionStatus == 'RETENIDO' ? Colors.red.shade800 : Colors.amber.shade900),
+                        size: 28,
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'DICTAMEN DE PROMOCIÓN ANUAL',
+                              style: TextStyle(
+                                fontSize: 9,
+                                fontWeight: FontWeight.bold,
+                                letterSpacing: 0.8,
+                                color: Colors.grey.shade800,
+                              ),
+                            ),
+                            const SizedBox(height: 2),
+                            Text(
+                              report.promotionBadgeText,
+                              style: TextStyle(
+                                fontSize: 13,
+                                fontWeight: FontWeight.w900,
+                                color: report.promotionStatus == 'PROMOVIDO' || report.promotionStatus == 'EGRESADO'
+                                    ? Colors.green.shade900
+                                    : (report.promotionStatus == 'RETENIDO' ? Colors.red.shade900 : Colors.amber.shade900),
+                              ),
+                            ),
+                            if (report.promotionNotes != null && report.promotionNotes!.isNotEmpty) ...[
+                              const SizedBox(height: 4),
+                              Text(
+                                report.promotionNotes!,
+                                style: TextStyle(fontSize: 10, color: Colors.grey.shade700, fontStyle: FontStyle.italic),
+                              ),
+                            ],
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 16),
+              ],
+
+              // Promedio Global
               Container(
                 padding: const EdgeInsets.all(20.0),
                 decoration: BoxDecoration(
@@ -159,8 +272,13 @@ class _StudentGradesViewState extends ConsumerState<StudentGradesView> {
                 ),
                 child: Column(
                   children: [
-                    Text('PROMEDIO DEL TRIMESTRE (${currentTrimester.displayName.toUpperCase()})',
-                        style: textTheme.labelSmall),
+                    Text(
+                      isAnnualTab
+                          ? 'PROMEDIO ANUAL CONSOLIDADO (T1 + T2 + T3) / 3'
+                          : 'PROMEDIO DEL TRIMESTRE (${currentTrimester.displayName.toUpperCase()})',
+                      style: textTheme.labelSmall,
+                      textAlign: TextAlign.center,
+                    ),
                     const SizedBox(height: 8),
                     Text(
                       average,
@@ -171,16 +289,20 @@ class _StudentGradesViewState extends ConsumerState<StudentGradesView> {
                     ),
                     const SizedBox(height: 4),
                     Text(
-                      'ESCALA LEY 070 (0 - 100 PTS • MÍNIMO 51 PTS)',
+                      'ESCALA LEY 070 (0 - 100 PTS • MÍNIMO APROBATORIO 51 PTS)',
                       style: textTheme.labelSmall?.copyWith(
                           fontSize: 9, color: AppTheme.inkBlack.withOpacity(0.6)),
+                      textAlign: TextAlign.center,
                     ),
                   ],
                 ),
               ),
               const SizedBox(height: 24),
 
-              Text('DETALLE POR MATERIA', style: textTheme.labelSmall),
+              Text(
+                isAnnualTab ? 'SÁBANA DE NOTAS ANUALES POR MATERIA' : 'DETALLE POR MATERIA',
+                style: textTheme.labelSmall,
+              ),
               const SizedBox(height: 12),
 
               if (report.subjects.isEmpty)
@@ -191,6 +313,103 @@ class _StudentGradesViewState extends ConsumerState<StudentGradesView> {
                 ),
 
               ...report.subjects.map((sub) {
+                if (isAnnualTab) {
+                  final summary = sub.annualSummary;
+                  final finalScore = summary?.finalAnnualScore ?? summary?.annualAverage;
+                  final isPassing = finalScore != null && finalScore >= 51;
+
+                  return Container(
+                    margin: const EdgeInsets.only(bottom: 8.0),
+                    padding: const EdgeInsets.all(14.0),
+                    decoration: BoxDecoration(
+                      border: Border.all(
+                        color: finalScore == null
+                            ? AppTheme.lineGray
+                            : (isPassing ? Colors.green.shade200 : Colors.red.shade300),
+                        width: 1,
+                      ),
+                    ),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(sub.subjectName,
+                                  style: textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.bold)),
+                              Text('Prof. ${sub.teacherName}',
+                                  style: TextStyle(fontSize: 10, color: Colors.grey.shade600)),
+                              const SizedBox(height: 4),
+                              if (summary != null) ...[
+                                Text(
+                                  'T1: ${summary.t1FinalScore ?? '-'} • T2: ${summary.t2FinalScore ?? '-'} • T3: ${summary.t3FinalScore ?? '-'} • Prom: ${summary.annualAverage ?? '-'}',
+                                  style: TextStyle(
+                                    fontSize: 10,
+                                    color: Colors.grey.shade700,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                                if (summary.decemberExamScore != null)
+                                  Text(
+                                    'Recuperatorio Diciembre: ${summary.decemberExamScore} pts',
+                                    style: const TextStyle(
+                                      fontSize: 10,
+                                      color: Colors.amber,
+                                      fontWeight: FontWeight.bold,
+                                    ),
+                                  ),
+                              ] else
+                                const Text(
+                                  'Promedio anual pendiente de consolidación',
+                                  style: TextStyle(fontSize: 10, color: Colors.grey, fontStyle: FontStyle.italic),
+                                ),
+                            ],
+                          ),
+                        ),
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+                          decoration: BoxDecoration(
+                            color: finalScore == null
+                                ? AppTheme.pureWhite
+                                : (isPassing ? Colors.green.shade50 : Colors.red.shade50),
+                            border: Border.all(
+                              color: finalScore == null
+                                  ? AppTheme.lineGray
+                                  : (isPassing ? Colors.green.shade800 : Colors.red.shade800),
+                              width: 1,
+                            ),
+                          ),
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Text(
+                                finalScore != null ? finalScore.toString() : '--',
+                                style: textTheme.bodyLarge?.copyWith(
+                                  color: finalScore == null
+                                      ? Colors.grey
+                                      : (isPassing ? Colors.green.shade800 : Colors.red.shade800),
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                              if (finalScore != null)
+                                Text(
+                                  isPassing ? 'APROBADO' : 'REPROBADO',
+                                  style: TextStyle(
+                                    fontSize: 7,
+                                    fontWeight: FontWeight.w900,
+                                    color: isPassing ? Colors.green.shade800 : Colors.red.shade800,
+                                  ),
+                                ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                  );
+                }
+
+                // Renderizado para vista trimestral regular
                 final grade = sub.trimesterGrades[currentTrimester.id];
                 final score = grade?.finalScore;
 
