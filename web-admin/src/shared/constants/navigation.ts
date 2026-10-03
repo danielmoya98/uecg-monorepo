@@ -129,6 +129,13 @@ export const MASTER_SIDEBAR_CATEGORIES: NavCategory[] = [
         desc: "Reportes globales de calificaciones",
         permissions: ["read:all:Grade"],
       },
+      {
+        name: "Regencia & Disciplina",
+        href: "/discipline",
+        icon: ShieldAlert,
+        desc: "Kárdex disciplinario y citaciones a padres",
+        permissions: ["read:all:Discipline", "manage:all:Discipline"],
+      },
     ],
   },
 

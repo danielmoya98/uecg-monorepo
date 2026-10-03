@@ -249,3 +249,45 @@ export const DepartureType = {
 } as const
 
 export type DepartureType = (typeof DepartureType)[keyof typeof DepartureType]
+
+
+export const DisciplinaryFaultType = {
+  LEVE: 'LEVE',
+  GRAVE: 'GRAVE',
+  MUY_GRAVE: 'MUY_GRAVE'
+} as const
+
+export type DisciplinaryFaultType = (typeof DisciplinaryFaultType)[keyof typeof DisciplinaryFaultType]
+
+
+export const DisciplinarySanctionStatus = {
+  ACTIVE: 'ACTIVE',
+  FULFILLED: 'FULFILLED',
+  CANCELLED: 'CANCELLED'
+} as const
+
+export type DisciplinarySanctionStatus = (typeof DisciplinarySanctionStatus)[keyof typeof DisciplinarySanctionStatus]
+
+
+export const CitationReason = {
+  DISCIPLINARY: 'DISCIPLINARY',
+  ACADEMIC_PERFORMANCE: 'ACADEMIC_PERFORMANCE',
+  REPEATED_ABSENCES: 'REPEATED_ABSENCES',
+  BEHAVIOR: 'BEHAVIOR',
+  DIRECTIVE_SUMMONS: 'DIRECTIVE_SUMMONS',
+  OTHER: 'OTHER'
+} as const
+
+export type CitationReason = (typeof CitationReason)[keyof typeof CitationReason]
+
+
+export const CitationStatus = {
+  PENDING: 'PENDING',
+  NOTIFIED: 'NOTIFIED',
+  CONFIRMED_BY_PARENT: 'CONFIRMED_BY_PARENT',
+  ATTENDED: 'ATTENDED',
+  UNATTENDED: 'UNATTENDED',
+  CANCELLED: 'CANCELLED'
+} as const
+
+export type CitationStatus = (typeof CitationStatus)[keyof typeof CitationStatus]

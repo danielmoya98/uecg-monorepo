@@ -769,6 +769,74 @@ export type EnumDepartureTypeWithAggregatesFilter<$PrismaModel = never> = {
   _max?: Prisma.NestedEnumDepartureTypeFilter<$PrismaModel>
 }
 
+export type EnumDisciplinaryFaultTypeFilter<$PrismaModel = never> = {
+  equals?: $Enums.DisciplinaryFaultType | Prisma.EnumDisciplinaryFaultTypeFieldRefInput<$PrismaModel>
+  in?: $Enums.DisciplinaryFaultType[] | Prisma.ListEnumDisciplinaryFaultTypeFieldRefInput<$PrismaModel>
+  notIn?: $Enums.DisciplinaryFaultType[] | Prisma.ListEnumDisciplinaryFaultTypeFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumDisciplinaryFaultTypeFilter<$PrismaModel> | $Enums.DisciplinaryFaultType
+}
+
+export type EnumDisciplinarySanctionStatusFilter<$PrismaModel = never> = {
+  equals?: $Enums.DisciplinarySanctionStatus | Prisma.EnumDisciplinarySanctionStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.DisciplinarySanctionStatus[] | Prisma.ListEnumDisciplinarySanctionStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.DisciplinarySanctionStatus[] | Prisma.ListEnumDisciplinarySanctionStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumDisciplinarySanctionStatusFilter<$PrismaModel> | $Enums.DisciplinarySanctionStatus
+}
+
+export type EnumDisciplinaryFaultTypeWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.DisciplinaryFaultType | Prisma.EnumDisciplinaryFaultTypeFieldRefInput<$PrismaModel>
+  in?: $Enums.DisciplinaryFaultType[] | Prisma.ListEnumDisciplinaryFaultTypeFieldRefInput<$PrismaModel>
+  notIn?: $Enums.DisciplinaryFaultType[] | Prisma.ListEnumDisciplinaryFaultTypeFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumDisciplinaryFaultTypeWithAggregatesFilter<$PrismaModel> | $Enums.DisciplinaryFaultType
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumDisciplinaryFaultTypeFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumDisciplinaryFaultTypeFilter<$PrismaModel>
+}
+
+export type EnumDisciplinarySanctionStatusWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.DisciplinarySanctionStatus | Prisma.EnumDisciplinarySanctionStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.DisciplinarySanctionStatus[] | Prisma.ListEnumDisciplinarySanctionStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.DisciplinarySanctionStatus[] | Prisma.ListEnumDisciplinarySanctionStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumDisciplinarySanctionStatusWithAggregatesFilter<$PrismaModel> | $Enums.DisciplinarySanctionStatus
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumDisciplinarySanctionStatusFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumDisciplinarySanctionStatusFilter<$PrismaModel>
+}
+
+export type EnumCitationReasonFilter<$PrismaModel = never> = {
+  equals?: $Enums.CitationReason | Prisma.EnumCitationReasonFieldRefInput<$PrismaModel>
+  in?: $Enums.CitationReason[] | Prisma.ListEnumCitationReasonFieldRefInput<$PrismaModel>
+  notIn?: $Enums.CitationReason[] | Prisma.ListEnumCitationReasonFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumCitationReasonFilter<$PrismaModel> | $Enums.CitationReason
+}
+
+export type EnumCitationStatusFilter<$PrismaModel = never> = {
+  equals?: $Enums.CitationStatus | Prisma.EnumCitationStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.CitationStatus[] | Prisma.ListEnumCitationStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.CitationStatus[] | Prisma.ListEnumCitationStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumCitationStatusFilter<$PrismaModel> | $Enums.CitationStatus
+}
+
+export type EnumCitationReasonWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.CitationReason | Prisma.EnumCitationReasonFieldRefInput<$PrismaModel>
+  in?: $Enums.CitationReason[] | Prisma.ListEnumCitationReasonFieldRefInput<$PrismaModel>
+  notIn?: $Enums.CitationReason[] | Prisma.ListEnumCitationReasonFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumCitationReasonWithAggregatesFilter<$PrismaModel> | $Enums.CitationReason
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumCitationReasonFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumCitationReasonFilter<$PrismaModel>
+}
+
+export type EnumCitationStatusWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.CitationStatus | Prisma.EnumCitationStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.CitationStatus[] | Prisma.ListEnumCitationStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.CitationStatus[] | Prisma.ListEnumCitationStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumCitationStatusWithAggregatesFilter<$PrismaModel> | $Enums.CitationStatus
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumCitationStatusFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumCitationStatusFilter<$PrismaModel>
+}
+
 export type NestedStringFilter<$PrismaModel = never> = {
   equals?: string | Prisma.StringFieldRefInput<$PrismaModel>
   in?: string[] | Prisma.ListStringFieldRefInput<$PrismaModel>
@@ -1470,6 +1538,74 @@ export type NestedEnumDepartureTypeWithAggregatesFilter<$PrismaModel = never> = 
   _count?: Prisma.NestedIntFilter<$PrismaModel>
   _min?: Prisma.NestedEnumDepartureTypeFilter<$PrismaModel>
   _max?: Prisma.NestedEnumDepartureTypeFilter<$PrismaModel>
+}
+
+export type NestedEnumDisciplinaryFaultTypeFilter<$PrismaModel = never> = {
+  equals?: $Enums.DisciplinaryFaultType | Prisma.EnumDisciplinaryFaultTypeFieldRefInput<$PrismaModel>
+  in?: $Enums.DisciplinaryFaultType[] | Prisma.ListEnumDisciplinaryFaultTypeFieldRefInput<$PrismaModel>
+  notIn?: $Enums.DisciplinaryFaultType[] | Prisma.ListEnumDisciplinaryFaultTypeFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumDisciplinaryFaultTypeFilter<$PrismaModel> | $Enums.DisciplinaryFaultType
+}
+
+export type NestedEnumDisciplinarySanctionStatusFilter<$PrismaModel = never> = {
+  equals?: $Enums.DisciplinarySanctionStatus | Prisma.EnumDisciplinarySanctionStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.DisciplinarySanctionStatus[] | Prisma.ListEnumDisciplinarySanctionStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.DisciplinarySanctionStatus[] | Prisma.ListEnumDisciplinarySanctionStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumDisciplinarySanctionStatusFilter<$PrismaModel> | $Enums.DisciplinarySanctionStatus
+}
+
+export type NestedEnumDisciplinaryFaultTypeWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.DisciplinaryFaultType | Prisma.EnumDisciplinaryFaultTypeFieldRefInput<$PrismaModel>
+  in?: $Enums.DisciplinaryFaultType[] | Prisma.ListEnumDisciplinaryFaultTypeFieldRefInput<$PrismaModel>
+  notIn?: $Enums.DisciplinaryFaultType[] | Prisma.ListEnumDisciplinaryFaultTypeFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumDisciplinaryFaultTypeWithAggregatesFilter<$PrismaModel> | $Enums.DisciplinaryFaultType
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumDisciplinaryFaultTypeFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumDisciplinaryFaultTypeFilter<$PrismaModel>
+}
+
+export type NestedEnumDisciplinarySanctionStatusWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.DisciplinarySanctionStatus | Prisma.EnumDisciplinarySanctionStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.DisciplinarySanctionStatus[] | Prisma.ListEnumDisciplinarySanctionStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.DisciplinarySanctionStatus[] | Prisma.ListEnumDisciplinarySanctionStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumDisciplinarySanctionStatusWithAggregatesFilter<$PrismaModel> | $Enums.DisciplinarySanctionStatus
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumDisciplinarySanctionStatusFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumDisciplinarySanctionStatusFilter<$PrismaModel>
+}
+
+export type NestedEnumCitationReasonFilter<$PrismaModel = never> = {
+  equals?: $Enums.CitationReason | Prisma.EnumCitationReasonFieldRefInput<$PrismaModel>
+  in?: $Enums.CitationReason[] | Prisma.ListEnumCitationReasonFieldRefInput<$PrismaModel>
+  notIn?: $Enums.CitationReason[] | Prisma.ListEnumCitationReasonFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumCitationReasonFilter<$PrismaModel> | $Enums.CitationReason
+}
+
+export type NestedEnumCitationStatusFilter<$PrismaModel = never> = {
+  equals?: $Enums.CitationStatus | Prisma.EnumCitationStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.CitationStatus[] | Prisma.ListEnumCitationStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.CitationStatus[] | Prisma.ListEnumCitationStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumCitationStatusFilter<$PrismaModel> | $Enums.CitationStatus
+}
+
+export type NestedEnumCitationReasonWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.CitationReason | Prisma.EnumCitationReasonFieldRefInput<$PrismaModel>
+  in?: $Enums.CitationReason[] | Prisma.ListEnumCitationReasonFieldRefInput<$PrismaModel>
+  notIn?: $Enums.CitationReason[] | Prisma.ListEnumCitationReasonFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumCitationReasonWithAggregatesFilter<$PrismaModel> | $Enums.CitationReason
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumCitationReasonFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumCitationReasonFilter<$PrismaModel>
+}
+
+export type NestedEnumCitationStatusWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.CitationStatus | Prisma.EnumCitationStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.CitationStatus[] | Prisma.ListEnumCitationStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.CitationStatus[] | Prisma.ListEnumCitationStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumCitationStatusWithAggregatesFilter<$PrismaModel> | $Enums.CitationStatus
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumCitationStatusFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumCitationStatusFilter<$PrismaModel>
 }
 
 

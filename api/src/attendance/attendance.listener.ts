@@ -105,7 +105,10 @@ export class AttendanceListener {
   ) {
     let shouldNotify = false;
 
-    switch (institution.notificationFrequency) {
+    const frequency =
+      institution?.notificationFrequency || NotificationFrequency.ALERTS_ONLY;
+
+    switch (frequency) {
       case NotificationFrequency.PER_CLASS:
         shouldNotify = true;
         break;
@@ -123,6 +126,14 @@ export class AttendanceListener {
           where: { enrollmentId, date: dateOnly },
         });
         if (recordsToday <= 1) shouldNotify = true;
+        break;
+      default:
+        if (
+          status === AttendanceStatus.LATE ||
+          status === AttendanceStatus.ABSENT
+        ) {
+          shouldNotify = true;
+        }
         break;
     }
 
