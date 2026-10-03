@@ -2,7 +2,7 @@ import { ShieldCheck, Settings2, Trash2, Users } from 'lucide-react'
 import type { Role } from '../api/rbac.service'
 import type { RoleDrawerMode } from './role-drawer'
 
-const PROTECTED_ROLES = ['SUPER_ADMIN', 'DIRECTOR', 'DOCENTE', 'PADRE', 'ESTUDIANTE']
+const PROTECTED_ROLES = ['SUPER_ADMIN', 'DIRECTOR', 'DOCENTE', 'ADMINISTRATIVO', 'PADRE', 'ESTUDIANTE']
 
 interface RoleCardProps {
   role: Role

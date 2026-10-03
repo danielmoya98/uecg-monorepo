@@ -59,6 +59,18 @@ export const EducationLevel = {
 export type EducationLevel = (typeof EducationLevel)[keyof typeof EducationLevel]
 
 
+export const SchoolGrade = {
+  PRIMERO: 'PRIMERO',
+  SEGUNDO: 'SEGUNDO',
+  TERCERO: 'TERCERO',
+  CUARTO: 'CUARTO',
+  QUINTO: 'QUINTO',
+  SEXTO: 'SEXTO'
+} as const
+
+export type SchoolGrade = (typeof SchoolGrade)[keyof typeof SchoolGrade]
+
+
 export const AcademicStatus = {
   PLANNING: 'PLANNING',
   ACTIVE: 'ACTIVE',
@@ -173,6 +185,15 @@ export const JustificationStatus = {
 export type JustificationStatus = (typeof JustificationStatus)[keyof typeof JustificationStatus]
 
 
+export const SubstitutionStatus = {
+  ACTIVE: 'ACTIVE',
+  COMPLETED: 'COMPLETED',
+  CANCELLED: 'CANCELLED'
+} as const
+
+export type SubstitutionStatus = (typeof SubstitutionStatus)[keyof typeof SubstitutionStatus]
+
+
 export const TrimesterName = {
   PRIMER_TRIMESTRE: 'PRIMER_TRIMESTRE',
   SEGUNDO_TRIMESTRE: 'SEGUNDO_TRIMESTRE',
@@ -189,3 +210,42 @@ export const GradeStatus = {
 } as const
 
 export type GradeStatus = (typeof GradeStatus)[keyof typeof GradeStatus]
+
+
+export const AssessmentDimension = {
+  SER: 'SER',
+  SABER: 'SABER',
+  HACER: 'HACER',
+  AUTOEVALUACION: 'AUTOEVALUACION'
+} as const
+
+export type AssessmentDimension = (typeof AssessmentDimension)[keyof typeof AssessmentDimension]
+
+
+export const ExtensionStatus = {
+  ACTIVE: 'ACTIVE',
+  EXPIRED: 'EXPIRED',
+  REVOKED: 'REVOKED'
+} as const
+
+export type ExtensionStatus = (typeof ExtensionStatus)[keyof typeof ExtensionStatus]
+
+
+export const TemporaryPassStatus = {
+  ACTIVE: 'ACTIVE',
+  USED: 'USED',
+  EXPIRED: 'EXPIRED',
+  CANCELLED: 'CANCELLED'
+} as const
+
+export type TemporaryPassStatus = (typeof TemporaryPassStatus)[keyof typeof TemporaryPassStatus]
+
+
+export const DepartureType = {
+  TUTOR_PICKUP: 'TUTOR_PICKUP',
+  AUTONOMOUS: 'AUTONOMOUS',
+  TEMPORARY_PASS: 'TEMPORARY_PASS',
+  AUTHORIZED_EARLY_LEAVE: 'AUTHORIZED_EARLY_LEAVE'
+} as const
+
+export type DepartureType = (typeof DepartureType)[keyof typeof DepartureType]

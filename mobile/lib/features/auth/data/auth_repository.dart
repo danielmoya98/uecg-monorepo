@@ -53,6 +53,46 @@ class AuthRepository {
     }
   }
 
+  // LOGIN ESTUDIANTE CON CARNET QR
+  Future<Map<String, dynamic>> loginStudentQr(String qrToken) async {
+    try {
+      String? fcmToken;
+      try {
+        fcmToken = await FirebaseMessaging.instance.getToken();
+      } catch (_) {}
+
+      final response = await _dio.post(
+        '/auth/student-qr-login',
+        data: {
+          'qrToken': qrToken,
+          'deviceType': 'MOBILE',
+          'deviceName': 'App Móvil UECG',
+          'fcmToken': fcmToken,
+        },
+      );
+      final data = response.data['data'] ?? response.data;
+
+      final tokens = data['tokens'] as Map<String, dynamic>?;
+      final token = tokens?['accessToken'] ?? data['accessToken'];
+      if (token != null) {
+        await SecureStorageService.saveToken(token);
+      }
+      final refreshToken = tokens?['refreshToken'] ?? data['refreshToken'];
+      if (refreshToken != null) {
+        await SecureStorageService.saveRefreshToken(refreshToken);
+      }
+
+      final user = data['user'] as Map<String, dynamic>;
+      await SecureStorageService.saveCachedUser(jsonEncode(user));
+
+      return user;
+    } on DioException catch (e) {
+      final msg = e.response?.data?['message'];
+      if (msg != null) throw Exception(msg.toString());
+      throw Exception('Error al validar carnet QR');
+    }
+  }
+
   // 2. REGISTRO PADRE / TUTOR
   Future<Map<String, dynamic>> registerGuardian(String ci, String email, String password) async {
     try {

@@ -13,6 +13,7 @@ import { InjectQueue } from '@nestjs/bullmq';
 import { Queue } from 'bullmq';
 import { SystemPermissions } from '../auth/constants/permissions.constant';
 import { AuthenticatedUser } from '../auth/interfaces/authenticated-user.interface';
+import { GradeExtensionsService } from './grade-extensions.service';
 
 @Injectable()
 export class GradesService {
@@ -21,6 +22,7 @@ export class GradesService {
   constructor(
     private prisma: PrismaService,
     @InjectQueue('notifications-queue') private notificationsQueue: Queue,
+    private gradeExtensionsService: GradeExtensionsService,
   ) {}
 
   // ==========================================
@@ -113,11 +115,6 @@ export class GradesService {
     });
 
     if (!trimester) throw new NotFoundException('Trimestre no encontrado');
-    if (!trimester.isOpen) {
-      throw new ForbiddenException(
-        'El trimestre actual se encuentra cerrado. Comuníquese con Dirección para solicitar una corrección.',
-      );
-    }
 
     const enrollment = await this.prisma.enrollment.findUnique({
       where: { id: data.enrollmentId },
@@ -133,6 +130,23 @@ export class GradesService {
 
     // Validación ABAC de propiedad
     this.verifyAssignmentOwnership(assignment, user);
+
+    if (!trimester.isOpen) {
+      const activeExtension =
+        await this.gradeExtensionsService.findActiveExtension(
+          assignment.teacherId,
+          data.trimesterId,
+          data.teacherAssignmentId,
+        );
+      if (!activeExtension) {
+        throw new ForbiddenException(
+          'El trimestre actual se encuentra cerrado. Comuníquese con Dirección para solicitar una prórroga o corrección.',
+        );
+      }
+      this.logger.log(
+        `Calificación individual autorizada bajo prórroga para docente ${assignment.teacherId} en trimestre ${trimester.id}`,
+      );
+    }
 
     const existingGrade = await this.prisma.grade.findUnique({
       where: {
@@ -280,11 +294,6 @@ export class GradesService {
     });
 
     if (!trimester) throw new NotFoundException('Trimestre no encontrado');
-    if (!trimester.isOpen) {
-      throw new ForbiddenException(
-        'El trimestre actual se encuentra cerrado. Comuníquese con Dirección para solicitar una corrección.',
-      );
-    }
 
     const assignment = await this.prisma.teacherAssignment.findUnique({
       where: { id: data.teacherAssignmentId },
@@ -296,11 +305,28 @@ export class GradesService {
     // Validación ABAC de propiedad
     this.verifyAssignmentOwnership(assignment, user);
 
+    if (!trimester.isOpen) {
+      const activeExtension =
+        await this.gradeExtensionsService.findActiveExtension(
+          assignment.teacherId,
+          data.trimesterId,
+          data.teacherAssignmentId,
+        );
+      if (!activeExtension) {
+        throw new ForbiddenException(
+          'El trimestre actual se encuentra cerrado. Comuníquese con Dirección para solicitar una prórroga o corrección.',
+        );
+      }
+      this.logger.log(
+        `Planilla masiva autorizada bajo prórroga para docente ${assignment.teacherId} en trimestre ${trimester.id}`,
+      );
+    }
+
     // Validación estricta de pertenencia y estado de los estudiantes
     const validEnrollments = await this.prisma.enrollment.findMany({
       where: {
         classroomId: assignment.classroomId,
-        status: { in: ['INSCRITO', 'OBSERVADO'] },
+        status: { in: ['INSCRITO', 'OBSERVADO', 'REVISION_SIE'] },
         id: { in: data.grades.map((g) => g.enrollmentId) },
       },
       select: { id: true },

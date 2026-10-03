@@ -12,6 +12,7 @@ import { IdentityService } from '../identity/identity.service';
 import {
   AttendanceStatus,
   AttendanceMethod,
+  SubstitutionStatus,
 } from '../../prisma/generated/client';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { CACHE_MANAGER } from '@nestjs/cache-manager';
@@ -50,6 +51,18 @@ export class AttendanceService {
     return new Date(`${year}-${month}-${day}T00:00:00.000Z`);
   }
 
+  /**
+   * Helper para desplazar horas "HH:mm" sumando minutos en memoria (Horario de Invierno)
+   * No altera ningún registro de class_periods en la base de datos.
+   */
+  private shiftTimeString(timeStr: string, minutesToAdd: number): string {
+    const [hours, minutes] = timeStr.split(':').map(Number);
+    const totalMinutes = hours * 60 + minutes + minutesToAdd;
+    const newHours = Math.floor(totalMinutes / 60) % 24;
+    const newMins = totalMinutes % 60;
+    return `${String(newHours).padStart(2, '0')}:${String(newMins).padStart(2, '0')}`;
+  }
+
   // ==========================================
   // HELPER: REGLAS DE INSTITUCIÓN (DESDE SERVICIO CENTRAL)
   // ==========================================
@@ -82,11 +95,12 @@ export class AttendanceService {
   }
 
   // ==========================================
-  // 🔥 HELPER: ABAC - VERIFICAR PROPIEDAD DEL CURSO
+  // 🔥 HELPER: ABAC - VERIFICAR PROPIEDAD DEL CURSO (TITULAR O SUPLENTE ACTIVO)
   // ==========================================
   private async verifyTeacherClassroomAccess(
     user: AuthenticatedUser,
     classroomId: string,
+    targetDateInput?: Date | string,
   ) {
     const permissions = user.permissions || [];
 
@@ -98,13 +112,31 @@ export class AttendanceService {
 
     if (isPowerUser) return;
 
+    // 1. Docente Titular de alguna materia en este curso
     const isAssigned = await this.prisma.teacherAssignment.findFirst({
       where: { classroomId: classroomId, teacherId: user.userId },
     });
 
-    if (!isAssigned) {
+    if (isAssigned) return;
+
+    // 2. Docente Suplente con Relevo Activo en la fecha objetivo
+    const checkDate = targetDateInput
+      ? this.getSafeLocalDate(targetDateInput)
+      : this.getSafeLocalDate(new Date());
+
+    const isSubstitute = await this.prisma.teacherSubstitution.findFirst({
+      where: {
+        substituteTeacherId: user.userId,
+        status: SubstitutionStatus.ACTIVE,
+        startDate: { lte: checkDate },
+        endDate: { gte: checkDate },
+        teacherAssignment: { classroomId: classroomId },
+      },
+    });
+
+    if (!isSubstitute) {
       throw new ForbiddenException(
-        'Privacidad: No tienes carga horaria asignada a este curso. Acceso denegado.',
+        'Privacidad: No tienes carga horaria asignada ni suplencia activa en este curso. Acceso denegado.',
       );
     }
   }
@@ -114,7 +146,8 @@ export class AttendanceService {
   // ==========================================
   async getDailySchedule(date: string, user: AuthenticatedUser) {
     const targetDate = new Date(date);
-    const dayOfWeek = targetDate.getDay(); // getDay() usa la hora local, getUTCDay() era frágil
+    const dayOfWeek = targetDate.getDay(); // getDay() usa la hora local
+    const dateOnly = this.getSafeLocalDate(date);
 
     const permissions = user.permissions || [];
     const isPowerUser =
@@ -122,12 +155,32 @@ export class AttendanceService {
       permissions.includes(SystemPermissions.READ_ALL_ATTENDANCE) ||
       permissions.includes(SystemPermissions.MANAGE_ALL_ATTENDANCE);
 
+    // 🔄 Obtener asignaciones donde el usuario es titular o suplente activo hoy
+    let substituteAssignmentIds: string[] = [];
+    if (!isPowerUser) {
+      const activeSubs = await this.prisma.teacherSubstitution.findMany({
+        where: {
+          substituteTeacherId: user.userId,
+          status: SubstitutionStatus.ACTIVE,
+          startDate: { lte: dateOnly },
+          endDate: { gte: dateOnly },
+        },
+        select: { teacherAssignmentId: true },
+      });
+      substituteAssignmentIds = activeSubs.map((s) => s.teacherAssignmentId);
+    }
+
     const slots = await this.prisma.scheduleSlot.findMany({
       where: {
         dayOfWeek: dayOfWeek,
         ...(isPowerUser
           ? {}
-          : { teacherAssignment: { teacherId: user.userId } }),
+          : {
+              OR: [
+                { teacherAssignment: { teacherId: user.userId } },
+                { teacherAssignmentId: { in: substituteAssignmentIds } },
+              ],
+            }),
       },
       include: {
         classPeriod: true,
@@ -136,6 +189,11 @@ export class AttendanceService {
         physicalSpace: true,
       },
     });
+
+    // ❄️ Reglas dinámicas de Horario de Invierno (Calculado en memoria sin tocar la BD)
+    const institution = await this.getInstitutionRules();
+    const isWinter = institution.winterScheduleEnabled;
+    const delayMins = institution.winterScheduleDelayMinutes;
 
     const groupedByAssignment: Record<string, any[]> = {};
     for (const slot of slots) {
@@ -155,6 +213,22 @@ export class AttendanceService {
 
       let currentBlock: any = null;
       for (const slot of assignmentSlots) {
+        // En turno mañana, la primera hora y periodos matutinos inician +delayMins después.
+        // TODO: [FUTURE-TURNO-TARDE] Horario de Invierno para Turno Tarde: Los estudiantes salen media hora antes (-winterScheduleDelayMinutes al horario de salida/último periodo). Actualmente UECG opera únicamente en Turno Mañana. Cuando se habilite Turno Tarde, activar el desplazamiento en shift === Shift.TARDE.
+        const isMorning = slot.classPeriod.shift === 'MANANA';
+        const effectiveStartTime =
+          isWinter && isMorning
+            ? this.shiftTimeString(slot.classPeriod.startTime, delayMins)
+            : slot.classPeriod.startTime;
+        const effectiveEndTime =
+          isWinter && isMorning
+            ? this.shiftTimeString(slot.classPeriod.endTime, delayMins)
+            : slot.classPeriod.endTime;
+
+        const isSubstitutedSlot =
+          slot.teacherAssignment.teacherId !== user.userId &&
+          substituteAssignmentIds.includes(slot.teacherAssignmentId);
+
         if (!currentBlock) {
           currentBlock = {
             id: `block_${slot.id}`,
@@ -163,13 +237,19 @@ export class AttendanceService {
             subjectName: slot.teacherAssignment.subject.name,
             teacherName: slot.teacherAssignment.teacher.fullName,
             teacherAssignmentId: slot.teacherAssignmentId,
-            startTime: slot.classPeriod.startTime,
-            endTime: slot.classPeriod.endTime,
+            startTime: effectiveStartTime,
+            endTime: effectiveEndTime,
+            originalStartTime: slot.classPeriod.startTime,
+            originalEndTime: slot.classPeriod.endTime,
+            isWinterSchedule: isWinter && isMorning,
+            winterScheduleDelayMinutes: isWinter && isMorning ? delayMins : 0,
+            isSubstitution: isSubstitutedSlot,
             classPeriodIds: [slot.classPeriodId],
             periodNames: [slot.classPeriod.name],
           };
         } else {
-          currentBlock.endTime = slot.classPeriod.endTime;
+          currentBlock.endTime = effectiveEndTime;
+          currentBlock.originalEndTime = slot.classPeriod.endTime;
           currentBlock.classPeriodIds.push(slot.classPeriodId);
           currentBlock.periodNames.push(slot.classPeriod.name);
         }
@@ -187,7 +267,7 @@ export class AttendanceService {
     date: string,
     user: AuthenticatedUser,
   ) {
-    await this.verifyTeacherClassroomAccess(user, classroomId);
+    await this.verifyTeacherClassroomAccess(user, classroomId, date);
 
     const dateOnly = this.getSafeLocalDate(date);
 
@@ -206,14 +286,43 @@ export class AttendanceService {
         date: dateOnly,
         enrollmentId: { in: enrollments.map((e) => e.id) },
       },
+      include: {
+        justificationRef: true,
+      },
     });
+
+    // 🏥 Buscar licencias médicas y justificaciones formales aprobadas vigentes para la fecha
+    const activeJustifications =
+      await this.prisma.attendanceJustification.findMany({
+        where: {
+          status: 'APPROVED',
+          enrollment: { classroomId },
+          startDate: { lte: dateOnly },
+          endDate: { gte: dateOnly },
+        },
+      });
+
+    const justificationMap = new Map(
+      activeJustifications.map((j) => [j.enrollmentId, j]),
+    );
 
     return enrollments.map((enrollment) => {
       const record = records.find((r) => r.enrollmentId === enrollment.id);
+      const justification = justificationMap.get(enrollment.id);
+
       return {
         enrollmentId: enrollment.id,
         student: enrollment.student,
         record: record || null,
+        activeJustification: justification
+          ? {
+              id: justification.id,
+              reason: justification.reason,
+              startDate: justification.startDate,
+              endDate: justification.endDate,
+              documentUrl: justification.documentUrl,
+            }
+          : null,
       };
     });
   }
@@ -226,7 +335,11 @@ export class AttendanceService {
     user: AuthenticatedUser,
   ) {
     await this.ensureActiveTrimesterExists();
-    await this.verifyTeacherClassroomAccess(user, bulkData.classroomId);
+    await this.verifyTeacherClassroomAccess(
+      user,
+      bulkData.classroomId,
+      bulkData.date,
+    );
 
     const dateOnly = this.getSafeLocalDate(bulkData.date);
     const now = new Date();
@@ -237,9 +350,39 @@ export class AttendanceService {
     const periodIds: string[] =
       bulkData.classPeriodIds ||
       (bulkData.classPeriodId ? [bulkData.classPeriodId] : []);
+
+    // 🏥 Buscar licencias aprobadas vigentes para hoy para correlación automática
+    const enrollmentIds = bulkData.records.map((r) => r.enrollmentId);
+    const activeJustifications =
+      await this.prisma.attendanceJustification.findMany({
+        where: {
+          status: 'APPROVED',
+          enrollmentId: { in: enrollmentIds },
+          startDate: { lte: dateOnly },
+          endDate: { gte: dateOnly },
+        },
+      });
+
+    const justificationMap = new Map(
+      activeJustifications.map((j) => [j.enrollmentId, j]),
+    );
+
     const upsertOperations: any[] = [];
 
     for (const record of bulkData.records) {
+      const activeJustification = justificationMap.get(record.enrollmentId);
+
+      // Si existe una licencia aprobada, se asigna forzosamente EXCUSED y se vincula justificationId
+      const finalStatus = activeJustification
+        ? AttendanceStatus.EXCUSED
+        : record.status;
+      const finalJustificationId = activeJustification
+        ? activeJustification.id
+        : record.justificationId || null;
+      const finalJustificationText = activeJustification
+        ? `Licencia aprobada: ${activeJustification.reason}`
+        : null;
+
       for (const periodId of periodIds) {
         upsertOperations.push(
           this.prisma.attendanceRecord.upsert({
@@ -251,18 +394,24 @@ export class AttendanceService {
               },
             },
             update: {
-              status: record.status,
+              status: finalStatus,
               method: AttendanceMethod.MANUAL,
               markedById: user.userId,
+              teacherAssignmentId: bulkData.teacherAssignmentId || undefined,
+              justificationId: finalJustificationId,
+              justification: finalJustificationText,
               timestamp: now,
             },
             create: {
               enrollmentId: record.enrollmentId,
               classPeriodId: periodId,
               date: dateOnly,
-              status: record.status,
+              status: finalStatus,
               method: AttendanceMethod.MANUAL,
               markedById: user.userId,
+              teacherAssignmentId: bulkData.teacherAssignmentId || null,
+              justificationId: finalJustificationId,
+              justification: finalJustificationText,
               timestamp: now,
             },
           }),
@@ -277,6 +426,8 @@ export class AttendanceService {
       records: bulkData.records,
       institutionRules: institution,
       timestamp: now,
+      teacherAssignmentId: bulkData.teacherAssignmentId,
+      markedById: user.userId,
     });
 
     return {
@@ -329,14 +480,45 @@ export class AttendanceService {
     if (!firstPeriod)
       throw new NotFoundException('Periodo de clase no encontrado.');
 
-    const status = this.calculateAttendanceStatus(
-      firstPeriod.startTime,
+    // ❄️ Desplazamiento dinámico en memoria si aplica Horario de Invierno en Turno Mañana
+    const isMorning = firstPeriod.shift === 'MANANA';
+    const effectiveStartTime =
+      institution.winterScheduleEnabled && isMorning
+        ? this.shiftTimeString(
+            firstPeriod.startTime,
+            institution.winterScheduleDelayMinutes,
+          )
+        : firstPeriod.startTime;
+
+    const calculatedStatus = this.calculateAttendanceStatus(
+      effectiveStartTime,
       institution.lateToleranceMinutes,
       institution.absentToleranceMinutes,
     );
 
     const now = new Date();
     const dateOnly = this.getSafeLocalDate(now);
+
+    // 🏥 Comprobar si tiene justificación aprobada vigente
+    const activeJustification =
+      await this.prisma.attendanceJustification.findFirst({
+        where: {
+          enrollmentId: enrollment.id,
+          status: 'APPROVED',
+          startDate: { lte: dateOnly },
+          endDate: { gte: dateOnly },
+        },
+      });
+
+    const status = activeJustification
+      ? AttendanceStatus.EXCUSED
+      : calculatedStatus;
+    const justificationId = activeJustification
+      ? activeJustification.id
+      : null;
+    const justificationText = activeJustification
+      ? `Licencia aprobada: ${activeJustification.reason}`
+      : null;
 
     try {
       await this.prisma.$transaction(
@@ -350,6 +532,9 @@ export class AttendanceService {
               method: dto.method || AttendanceMethod.QR,
               timestamp: now,
               markedById: user.userId,
+              teacherAssignmentId: dto.teacherAssignmentId || null,
+              justificationId: justificationId,
+              justification: justificationText,
             },
           }),
         ),
@@ -476,6 +661,27 @@ export class AttendanceService {
     const periodIds: string[] =
       dto.classPeriodIds || (dto.classPeriodId ? [dto.classPeriodId] : []);
 
+    // 🏥 Comprobar si existe licencia médica aprobada vigente
+    const activeJustification =
+      await this.prisma.attendanceJustification.findFirst({
+        where: {
+          enrollmentId: dto.enrollmentId,
+          status: 'APPROVED',
+          startDate: { lte: dateOnly },
+          endDate: { gte: dateOnly },
+        },
+      });
+
+    const finalStatus = activeJustification
+      ? AttendanceStatus.EXCUSED
+      : dto.status;
+    const finalJustificationId = activeJustification
+      ? activeJustification.id
+      : dto.justificationId || null;
+    const finalJustificationText = activeJustification
+      ? `Licencia aprobada: ${activeJustification.reason}`
+      : null;
+
     const upsertOperations = periodIds.map((pId) =>
       this.prisma.attendanceRecord.upsert({
         where: {
@@ -486,18 +692,24 @@ export class AttendanceService {
           },
         },
         update: {
-          status: dto.status,
+          status: finalStatus,
           method: AttendanceMethod.MANUAL,
           markedById: user.userId,
+          teacherAssignmentId: dto.teacherAssignmentId || undefined,
+          justificationId: finalJustificationId,
+          justification: finalJustificationText,
           timestamp: now,
         },
         create: {
           enrollmentId: dto.enrollmentId,
           classPeriodId: pId,
           date: dateOnly,
-          status: dto.status,
+          status: finalStatus,
           method: AttendanceMethod.MANUAL,
           markedById: user.userId,
+          teacherAssignmentId: dto.teacherAssignmentId || null,
+          justificationId: finalJustificationId,
+          justification: finalJustificationText,
           timestamp: now,
         },
       }),

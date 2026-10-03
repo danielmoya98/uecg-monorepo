@@ -42,7 +42,16 @@ export class NotificationsProcessor extends WorkerHost {
             guardians: {
               include: {
                 guardian: {
-                  include: { user: true }, // Necesitamos el usuario del padre para sacar el fcmToken
+                  include: {
+                    user: {
+                      include: {
+                        sessions: {
+                          where: { fcmToken: { not: null } },
+                          select: { fcmToken: true },
+                        },
+                      },
+                    },
+                  },
                 },
               },
             },
@@ -57,12 +66,11 @@ export class NotificationsProcessor extends WorkerHost {
     // 2. Extraemos todos los tokens de los padres vinculados
     const tokens: string[] = [];
     enrollment.student.guardians.forEach((sg) => {
-      if (
-        sg.guardian.user?.fcmTokens &&
-        sg.guardian.user.fcmTokens.length > 0
-      ) {
-        tokens.push(...sg.guardian.user.fcmTokens);
-      }
+      sg.guardian.user?.sessions?.forEach((s: { fcmToken?: string | null }) => {
+        if (s.fcmToken) {
+          tokens.push(s.fcmToken);
+        }
+      });
     });
 
     if (tokens.length === 0) {

@@ -13,6 +13,7 @@ interface AcademicYearDrawerProps {
   onClose: () => void
   mode: DrawerMode
   data?: AcademicYearData | null
+  suggestedYear?: number
   onSubmit: (payload: AcademicYearPayload) => void
   onDelete: (id: string) => void
   isSubmitting: boolean
@@ -23,6 +24,7 @@ export default function AcademicYearDrawer({
   onClose,
   mode,
   data,
+  suggestedYear,
   onSubmit,
   onDelete,
   isSubmitting,
@@ -52,7 +54,7 @@ export default function AcademicYearDrawer({
         status: data.status,
       })
     } else if (isOpen && mode === 'create') {
-      const currentYearValue = new Date().getFullYear()
+      const currentYearValue = suggestedYear || new Date().getFullYear()
       reset({
         year: currentYearValue,
         name: `Gestión Académica ${currentYearValue}`,
@@ -61,7 +63,7 @@ export default function AcademicYearDrawer({
         status: 'PLANNING',
       })
     }
-  }, [isOpen, data, mode, reset])
+  }, [isOpen, data, mode, suggestedYear, reset])
 
   const handleFormSubmit = (formData: AcademicYearFormValues) => {
     const payload: AcademicYearPayload = {

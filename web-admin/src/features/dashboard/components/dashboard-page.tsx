@@ -1,3 +1,5 @@
+import { useState } from 'react'
+import { Server, Building2 } from 'lucide-react'
 import { useRouteContext } from '@tanstack/react-router'
 import { useRootStats, useGlobalStats, useTeacherStats } from '../hooks/use-dashboard-stats'
 import RootMetricsWidget from './root-metrics-widget'
@@ -7,27 +9,39 @@ import TeacherMetricsWidget from './teacher-metrics-widget'
 export default function DashboardPage() {
   const { can, canAny, user } = useRouteContext({ from: '/_authenticated' })
 
+  const isSuperAdmin = user?.role === 'SUPER_ADMIN'
+  const isDirector = user?.role === 'DIRECTOR'
+  const isDocente = user?.role === 'DOCENTE'
+
+  const [superAdminTab, setSuperAdminTab] = useState<'system' | 'school'>('system')
+
   // Layer ABAC Dinámico extraído de la memoria central
-  const showRootLayer = can('manage:all', 'User') || can('manage:all', 'Role')
+  const showRootLayer = isSuperAdmin || can('manage:all', 'User') || can('manage:all', 'Role')
 
-  const showAdminLayer = canAny([
-    { action: 'read:all', subject: 'Student' },
-    { action: 'manage:all', subject: 'Institution' },
-    { action: 'read:all', subject: 'Grade' },
-    { action: 'manage:all', subject: 'AcademicYear' },
-  ])
+  const showAdminLayer =
+    (!isSuperAdmin && isDirector) ||
+    canAny([
+      { action: 'read:all', subject: 'Student' },
+      { action: 'manage:all', subject: 'Institution' },
+      { action: 'read:all', subject: 'Grade' },
+      { action: 'manage:all', subject: 'AcademicYear' },
+    ])
 
-  const showTeacherLayer = canAny([
-    { action: 'read:own', subject: 'Student' },
-    { action: 'update:own', subject: 'Grade' },
-    { action: 'create:own', subject: 'Attendance' },
-  ])
+  const showTeacherLayer =
+    isDocente ||
+    (!isSuperAdmin &&
+      !isDirector &&
+      canAny([
+        { action: 'read:own', subject: 'Student' },
+        { action: 'update:own', subject: 'Grade' },
+        { action: 'create:own', subject: 'Attendance' },
+      ]))
 
   const { data: rootStats, isLoading: isLoadingRoot } = useRootStats({
     enabled: showRootLayer,
   })
   const { data: globalStats, isLoading: isLoadingGlobal } = useGlobalStats({
-    enabled: showAdminLayer,
+    enabled: isSuperAdmin || showAdminLayer,
   })
   const { data: teacherStats, isLoading: isLoadingTeacher } = useTeacherStats({
     enabled: showTeacherLayer,
@@ -35,29 +49,70 @@ export default function DashboardPage() {
 
   return (
     <div className="flex flex-col gap-8 w-full pb-10 transition-all duration-500">
-      <header className="mb-0">
+      <header className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-uecg-line pb-4">
+        <div>
+          <h1 className="text-3xl font-black uppercase tracking-tighter text-uecg-text">
+            Hola, <span className="text-uecg-blue">{user?.fullName?.split(' ')[0] || 'Usuario'}</span>
+          </h1>
+          <p className="text-[10px] font-bold text-uecg-gray uppercase tracking-widest mt-1">
+            {new Date().toLocaleDateString('es-BO', {
+              weekday: 'long',
+              year: 'numeric',
+              month: 'long',
+              day: 'numeric',
+            })}
+          </p>
+        </div>
 
-        <h1 className="text-3xl font-black uppercase tracking-tighter text-uecg-text">
-          Hola, <span className="text-uecg-blue">{user?.fullName?.split(' ')[0] || 'Usuario'}</span>
-        </h1>
-        <p className="text-[10px] font-bold text-uecg-gray uppercase tracking-widest mt-1">
-          {new Date().toLocaleDateString('es-BO', {
-            weekday: 'long',
-            year: 'numeric',
-            month: 'long',
-            day: 'numeric',
-          })}
-        </p>
+        {/* Selector de Perspectiva para SUPER_ADMIN */}
+        {isSuperAdmin && (
+          <div className="flex items-center gap-1 bg-gray-100 p-1 border border-uecg-line">
+            <button
+              type="button"
+              onClick={() => setSuperAdminTab('system')}
+              className={`flex items-center gap-2 px-3 py-1.5 text-[10px] font-black uppercase tracking-widest transition-all cursor-pointer ${
+                superAdminTab === 'system'
+                  ? 'bg-uecg-dark text-white shadow-sm'
+                  : 'text-uecg-gray hover:text-uecg-text'
+              }`}
+            >
+              <Server className="w-3.5 h-3.5" /> Centro de Mando
+            </button>
+            <button
+              type="button"
+              onClick={() => setSuperAdminTab('school')}
+              className={`flex items-center gap-2 px-3 py-1.5 text-[10px] font-black uppercase tracking-widest transition-all cursor-pointer ${
+                superAdminTab === 'school'
+                  ? 'bg-uecg-dark text-white shadow-sm'
+                  : 'text-uecg-gray hover:text-uecg-text'
+              }`}
+            >
+              <Building2 className="w-3.5 h-3.5" /> Estado del Colegio
+            </button>
+          </div>
+        )}
       </header>
 
       <div className="flex flex-col gap-10">
-        {showRootLayer && (
-          <RootMetricsWidget stats={rootStats} isLoading={isLoadingRoot} />
+        {/* Vista SUPER_ADMIN: Alterna según la pestaña seleccionada */}
+        {isSuperAdmin && (
+          <>
+            {superAdminTab === 'system' && (
+              <RootMetricsWidget stats={rootStats} isLoading={isLoadingRoot} />
+            )}
+            {superAdminTab === 'school' && (
+              <GlobalMetricsWidget stats={globalStats} isLoading={isLoadingGlobal} />
+            )}
+          </>
         )}
-        {showAdminLayer && (
+
+        {/* Vista DIRECTOR y roles administrativos: Ven Estado del Colegio */}
+        {!isSuperAdmin && showAdminLayer && (
           <GlobalMetricsWidget stats={globalStats} isLoading={isLoadingGlobal} />
         )}
-        {showTeacherLayer && (
+
+        {/* Vista DOCENTE: Ve su libreta y clases */}
+        {!isSuperAdmin && showTeacherLayer && (
           <TeacherMetricsWidget stats={teacherStats} isLoading={isLoadingTeacher} />
         )}
       </div>

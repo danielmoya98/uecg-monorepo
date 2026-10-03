@@ -12,7 +12,7 @@ import {
   ValidateIf,
 } from 'class-validator';
 import { Transform } from 'class-transformer';
-import { EducationLevel, Shift } from '../../../prisma/generated/client';
+import { EducationLevel, Shift, SchoolGrade } from '../../../prisma/generated/client';
 
 export class CreateClassroomDto {
   @ApiProperty({
@@ -42,14 +42,14 @@ export class CreateClassroomDto {
   shift: Shift;
 
   @ApiProperty({
-    example: 'Primero',
-    description: 'Grado del curso',
+    enum: SchoolGrade,
+    example: SchoolGrade.PRIMERO,
+    description: 'Grado escolar canónico (PRIMERO a SEXTO)',
   })
-  @IsString()
-  @IsNotEmpty()
-  @MaxLength(30)
-  @Transform(({ value }) => value?.trim())
-  grade: string;
+  @IsEnum(SchoolGrade, {
+    message: 'El grado del curso debe ser un valor canónico válido (PRIMERO a SEXTO)',
+  })
+  grade: SchoolGrade;
 
   @ApiProperty({
     example: 'A',

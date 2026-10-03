@@ -10,6 +10,7 @@ export interface SessionMetadata {
   ipAddress?: string;
   userAgent?: string;
   sessionId?: string;
+  fcmToken?: string;
 }
 
 @Injectable()
@@ -43,11 +44,14 @@ export class AuthTokenService {
     permissions: string[],
     sessionMetadata?: SessionMetadata,
   ) {
+    const sessionId = sessionMetadata?.sessionId || crypto.randomUUID();
+
     const basePayload = {
       sub: userId,
       email,
       roleName,
       permissions,
+      sessionId,
     };
 
     const [accessToken, refreshToken] = await Promise.all([
@@ -80,6 +84,7 @@ export class AuthTokenService {
           lastActiveAt: new Date(),
           ipAddress: sessionMetadata.ipAddress,
           userAgent: sessionMetadata.userAgent,
+          ...(sessionMetadata.fcmToken ? { fcmToken: sessionMetadata.fcmToken } : {}),
         },
       });
     } else {
@@ -99,12 +104,14 @@ export class AuthTokenService {
       // Crear nueva sesión multidispositivo
       await this.prisma.userSession.create({
         data: {
+          id: sessionId,
           userId,
           hashedRefreshToken,
           deviceType: sessionMetadata?.deviceType || 'UNKNOWN',
           deviceName: sessionMetadata?.deviceName || 'Dispositivo Desconocido',
           ipAddress: sessionMetadata?.ipAddress,
           userAgent: sessionMetadata?.userAgent,
+          fcmToken: sessionMetadata?.fcmToken,
         },
       });
     }

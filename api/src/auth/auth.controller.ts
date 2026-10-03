@@ -22,6 +22,7 @@ import { AuthService } from './auth.service';
 import { LoginDto } from './dto/login.dto';
 import { RegisterGuardianDto } from './dto/register-guardian.dto';
 import { RegisterStudentDto } from './dto/register-student.dto';
+import { StudentQrLoginDto } from './dto/student-qr-login.dto';
 import { ResetPasswordDto } from './dto/reset-password.dto';
 import { SetupPasswordDto } from './dto/setup-password.dto';
 import { RequestPasswordResetDto } from './dto/request-password-reset.dto';
@@ -263,6 +264,43 @@ export class AuthController {
         status: result.status,
         message: result.message,
         user: result.user,
+        accessToken: result.tokens.accessToken,
+        refreshToken: result.tokens.refreshToken,
+        access_token: result.tokens.accessToken,
+      };
+    }
+
+    return result;
+  }
+
+  // ======================================================
+  // LOGIN RÁPIDO PARA ALUMNOS CON CARNET QR (FASE 4)
+  // ======================================================
+
+  @Post('student-qr-login')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({
+    summary: 'Autenticación rápida de estudiantes mediante Carnet QR firmado',
+  })
+  async studentQrLogin(
+    @Body() dto: StudentQrLoginDto,
+    @Req() req: Request,
+    @Res({ passthrough: true }) res: Response,
+  ) {
+    const sessionMetadata = this.extractSessionMetadata(req);
+    const result = await this.authService.studentQrLogin(dto, sessionMetadata);
+
+    if (result.status === 'SUCCESS' && result.tokens) {
+      this.setTokenCookies(
+        res,
+        result.tokens.accessToken,
+        result.tokens.refreshToken,
+      );
+
+      return {
+        status: result.status,
+        user: result.user,
+        studentInfo: result.studentInfo,
         accessToken: result.tokens.accessToken,
         refreshToken: result.tokens.refreshToken,
         access_token: result.tokens.accessToken,
@@ -543,7 +581,11 @@ export class AuthController {
     @CurrentUser() user: AuthenticatedUser,
     @Body() dto: RegisterFcmTokenDto,
   ) {
-    return this.authService.registerFcmToken(user.userId, dto.fcmToken);
+    return this.authService.registerFcmToken(
+      user.userId,
+      dto.fcmToken,
+      user.sessionId,
+    );
   }
 
   // ======================================================

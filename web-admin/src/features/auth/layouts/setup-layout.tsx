@@ -1,5 +1,24 @@
 import type { ReactNode } from 'react'
 import { motion } from 'framer-motion'
+import { AuthVisualPanel, type AuthSlide } from '../components/auth-visual-panel'
+
+const SETUP_SLIDES: AuthSlide[] = [
+  {
+    image: 'https://images.unsplash.com/photo-1580582932707-520aed937b7b?auto=format&fit=crop&w=1600&q=80',
+    tag: 'SEGURIDAD & ACREDITACIÓN',
+    text: 'Actualización obligatoria de clave institucional para la protección del expediente académico y registros oficiales.',
+  },
+  {
+    image: 'https://images.unsplash.com/photo-1555421689-491a97ff2040?auto=format&fit=crop&w=1600&q=80',
+    tag: 'CONFIDENCIALIDAD DE DATOS',
+    text: 'Cifrado de extremo a extremo y auditoría de accesos conforme a la normativa de resguardo educativo boliviano.',
+  },
+  {
+    image: 'https://images.unsplash.com/photo-1497633762265-9d179a990aa6?auto=format&fit=crop&w=1600&q=80',
+    tag: 'IDENTIDAD DIGITAL UECG',
+    text: 'Acceso seguro y verificado para la dirección, plantel docente y personal acreditado de la Unidad Educativa.',
+  },
+]
 
 interface Props {
   children: ReactNode
@@ -9,52 +28,16 @@ export function SetupLayout({
   children,
 }: Props) {
   return (
-    <main className="flex min-h-screen flex-col bg-white lg:flex-row">
-      <section className="relative flex flex-col justify-between overflow-hidden bg-uecg-dark text-white p-10 lg:w-[55%] lg:p-20 border-r border-uecg-line">
-        <div className="absolute inset-0 bg-[linear-gradient(rgba(255,255,255,0.03)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.03)_1px,transparent_1px)] bg-[size:40px_40px]" />
-
-        <motion.div
-          initial={{ opacity: 0, scale: 0.8, rotate: -30 }}
-          animate={{ opacity: 0.05, scale: 1, rotate: -12 }}
-          transition={{ duration: 1.2, ease: [0.16, 1, 0.3, 1] }}
-          className="absolute -right-12 top-12 w-80 h-80 border-[16px] border-white"
-        />
-
-        <div className="relative z-10">
-          <motion.span
-            initial={{ opacity: 0, x: -15 }}
-            animate={{ opacity: 1, x: 0 }}
-            transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
-            className="text-[10px] font-black uppercase tracking-[0.3em] text-red-300 block mb-2"
-          >
-            Seguridad Requerida
-          </motion.span>
-
-          <motion.h1
-            initial={{ opacity: 0, y: 15 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.7, delay: 0.15, ease: [0.16, 1, 0.3, 1] }}
-            className="text-7xl font-black tracking-tighter leading-none"
-          >
-            PROTOCOLO
-          </motion.h1>
-        </div>
-
-        <motion.div
-          initial={{ opacity: 0, x: -10 }}
-          animate={{ opacity: 1, x: 0 }}
-          transition={{ duration: 0.6, delay: 0.3 }}
-          className="relative z-10"
-        >
-          <p className="max-w-lg text-sm text-white/70 border-l-2 border-red-600 pl-4">
-            Actualización obligatoria de clave institucional para la
-            protección del expediente académico.
-          </p>
-        </motion.div>
-      </section>
+    <main className="flex min-h-screen flex-col bg-white lg:flex-row selection:bg-uecg-blue selection:text-white">
+      <AuthVisualPanel
+        title="PROTOCOLO"
+        subtitle="Seguridad Requerida"
+        badgeText="PRIMER ACCESO INSTITUCIONAL"
+        slides={SETUP_SLIDES}
+      />
 
       <section className="relative flex items-center justify-center p-8 lg:w-[45%] lg:p-16 bg-gray-50">
-        <div className="absolute top-0 left-0 w-full h-2 bg-red-600" />
+        <div className="absolute top-0 left-0 w-full h-2 bg-uecg-blue" />
 
         <motion.div
           initial={{ opacity: 0, y: 20 }}

@@ -22,6 +22,7 @@ import {
 import { useLogin } from '../hooks/use-login'
 import { AuthService } from '../api/auth.service'
 import { QrLoginPanel } from './qr-login-panel'
+import { ForgotPasswordModal } from './forgot-password-modal'
 
 export function LoginForm() {
   const loginMutation = useLogin()
@@ -29,9 +30,11 @@ export function LoginForm() {
   const [showPassword, setShowPassword] = useState(false)
   const [activeTab, setActiveTab] = useState<'CREDENTIALS' | 'QR'>('CREDENTIALS')
   const [isUninitialized, setIsUninitialized] = useState(false)
+  const [isForgotPasswordOpen, setIsForgotPasswordOpen] = useState(false)
   const {
     register,
     handleSubmit,
+    setValue,
     formState: { errors },
   } = useForm<LoginFormValues>({
     resolver: zodResolver(loginSchema),
@@ -180,6 +183,16 @@ export function LoginForm() {
               required
               {...register('password')}
             />
+
+            <div className="flex justify-end -mt-2">
+              <button
+                type="button"
+                onClick={() => setIsForgotPasswordOpen(true)}
+                className="text-[10px] font-bold text-uecg-gray hover:text-uecg-blue transition-colors uppercase tracking-wider cursor-pointer"
+              >
+                ¿Olvidaste tu contraseña?
+              </button>
+            </div>
           </div>
 
           <button
@@ -199,6 +212,16 @@ export function LoginForm() {
       ) : (
         <QrLoginPanel />
       )}
+
+      {/* MODAL DE RECUPERACIÓN DE CONTRASEÑA */}
+      <ForgotPasswordModal
+        isOpen={isForgotPasswordOpen}
+        onClose={() => setIsForgotPasswordOpen(false)}
+        onSuccess={(recoveredEmail) => {
+          setValue('email', recoveredEmail)
+          setValue('password', '')
+        }}
+      />
     </div>
   )
 }

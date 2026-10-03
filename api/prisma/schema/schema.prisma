@@ -48,6 +48,15 @@ enum EducationLevel {
   SECUNDARIA
 }
 
+enum SchoolGrade {
+  PRIMERO
+  SEGUNDO
+  TERCERO
+  CUARTO
+  QUINTO
+  SEXTO
+}
+
 // ==========================================
 // MODELOS
 // ========================================
@@ -154,11 +163,17 @@ model User {
   resetCode          String?   @map("reset_code")
   resetCodeExpiresAt DateTime? @map("reset_code_expires_at")
 
-  fcmTokens String[] @map("fcm_tokens")
-
   // 🔥 CORRECCIÓN: Relación exacta para saber qué profesor tomó la lista
   attendancesMarked AttendanceRecord[] @relation("AttendanceMarker")
   approvedJustifications AttendanceJustification[] @relation("JustificationApprover")
+  originalSubstitutions  TeacherSubstitution[]     @relation("OriginalTeacherSubstitutions")
+  assignedSubstitutions  TeacherSubstitution[]     @relation("SubstituteTeacherSubstitutions")
+  createdSubstitutions   TeacherSubstitution[]     @relation("CreatedSubstitutions")
+  grantedGradeExtensions GradeSubmissionExtension[] @relation("GrantedGradeExtensions")
+  receivedGradeExtensions GradeSubmissionExtension[] @relation("ReceivedGradeExtensions")
+  verifiedTemporaryPasses TemporaryPickupPass[] @relation("VerifiedTemporaryPasses")
+  verifiedDepartures      StudentDeparture[]    @relation("VerifiedDepartures")
+  inspectorHallwayChecks  HallwayCheckLog[]     @relation("InspectorHallwayChecks")
   grades            Grade[]
   gradeAudits       GradeAudit[]
   auditLogs         AuditLog[]
@@ -183,12 +198,14 @@ model UserSession {
   hashedRefreshToken String   @map("hashed_refresh_token")
   ipAddress          String?  @map("ip_address")
   userAgent          String?  @map("user_agent")
+  fcmToken           String?  @map("fcm_token")
   lastActiveAt       DateTime @default(now()) @map("last_active_at")
   createdAt          DateTime @default(now()) @map("created_at")
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId])
+  @@index([fcmToken])
   @@map("user_sessions")
 }
 
@@ -208,6 +225,11 @@ model Institution {
   phone       String?
   email       String?
   foundedYear Int?    @map("founded_year")
+
+  // Identidad y Acreditación Oficial UECG
+  motto   String? @map("motto")
+  logoUrl String? @map("logo_url")
+  sealUrl String? @map("seal_url")
 
   // Capacidades Operativas autorizadas
   shifts Shift[] // Ej. [MANANA, TARDE]
@@ -241,6 +263,10 @@ model Institution {
   lateToleranceMinutes      Int                   @default(5) @map("late_tolerance_minutes")
   absentToleranceMinutes    Int                   @default(15) @map("absent_tolerance_minutes")
   notificationFrequency     NotificationFrequency @default(ALERTS_ONLY) @map("notification_frequency")
+
+  // 🔥 Horario de Invierno Dinámico (Desplazamiento en minutos sin alterar BD de periodos)
+  winterScheduleEnabled      Boolean               @default(false) @map("winter_schedule_enabled")
+  winterScheduleDelayMinutes Int                   @default(30)    @map("winter_schedule_delay_minutes")
 
   @@map("institutions")
 }
@@ -306,7 +332,7 @@ model Classroom {
   // Reglas RUE
   level   EducationLevel
   shift   Shift
-  grade   String
+  grade   SchoolGrade
   section String // PARALELO: Ej. "A", "B", "C"
 
   capacity Int @default(35) // Límite de alumnos por aula
@@ -348,8 +374,12 @@ model TeacherAssignment {
 
   createdAt     DateTime       @default(now()) @map("created_at")
   updatedAt     DateTime       @updatedAt @map("updated_at")
-  scheduleSlots ScheduleSlot[]
-  grades        Grade[]
+  scheduleSlots     ScheduleSlot[]
+  grades            Grade[]
+  substitutions     TeacherSubstitution[]
+  attendanceRecords AttendanceRecord[]
+  continuousAssessmentItems ContinuousAssessmentItem[]
+  gradeSubmissionExtensions GradeSubmissionExtension[]
 
   @@unique([classroomId, subjectId])
   @@index([teacherId])
@@ -467,8 +497,6 @@ model Student {
   disabilityDegree    String?
   hasAutism           Boolean @default(false)
   autismType          String?
-  learningDisability  Boolean @default(false)
-  extraordinaryTalent Boolean @default(false)
   disabilityRegistry  String?
   disabilityOrigin    String?
 
@@ -488,9 +516,15 @@ model Student {
   // 🔥 NUEVO: Control de estado del carnet
   hasActiveQr    Boolean @default(false) @map("has_active_qr")
 
+  // Retiro Autónomo (Solo Secundaria)
+  allowsAutonomousDeparture Boolean @default(false) @map("allows_autonomous_departure")
+
   // Relaciones
-  enrollments Enrollment[]
-  guardians   StudentGuardian[]
+  enrollments     Enrollment[]
+  guardians       StudentGuardian[]
+  temporaryPasses TemporaryPickupPass[]
+  departures      StudentDeparture[]
+  hallwayChecks   HallwayCheckLog[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -524,6 +558,7 @@ model Enrollment {
   attendanceRecords AttendanceRecord[]
   attendanceJustifications AttendanceJustification[]
   grades            Grade[]
+  continuousAssessmentScores ContinuousAssessmentScore[]
 
   @@unique([studentId, academicYearId])
 }
@@ -546,19 +581,23 @@ model Guardian {
   ci              String? // Encriptado (ya NO es @unique)
   ciHash          String?   @unique @map("ci_hash") // El Hash para búsquedas
 
-  students StudentGuardian[]
-  user     User?
+  students        StudentGuardian[]
+  temporaryPasses TemporaryPickupPass[]
+  user            User?
 }
 
 model StudentGuardian {
   studentId    String
   guardianId   String
   relationship String // PADRE, MADRE, TUTOR
+  canPickUp    Boolean @default(true) @map("can_pick_up")
+  pickupNotes  String? @map("pickup_notes")
 
   student  Student  @relation(fields: [studentId], references: [id], onDelete: Cascade)
   guardian Guardian @relation(fields: [guardianId], references: [id], onDelete: Cascade)
 
   @@id([studentId, guardianId])
+  @@map("student_guardians")
 }
 
 // 4. EL FORMULARIO RUDE
@@ -750,6 +789,14 @@ model AttendanceRecord {
   markedById String?  @map("marked_by_id")
   marker     User?    @relation("AttendanceMarker", fields: [markedById], references: [id])
 
+  // 🔥 Vínculo con Asignación Docente (Carga Horaria / Materia)
+  teacherAssignmentId String?            @map("teacher_assignment_id")
+  teacherAssignment   TeacherAssignment? @relation(fields: [teacherAssignmentId], references: [id], onDelete: SetNull)
+
+  // 🔥 Vínculo con Justificación / Licencia Médica Formal
+  justificationId  String?                  @map("justification_id")
+  justificationRef AttendanceJustification? @relation(fields: [justificationId], references: [id], onDelete: SetNull)
+
   justification String?
 
   createdAt DateTime @default(now()) @map("created_at")
@@ -759,6 +806,8 @@ model AttendanceRecord {
   @@index([date, classPeriodId])
   @@index([enrollmentId, date])
   @@index([date, status])
+  @@index([teacherAssignmentId, date])
+  @@index([justificationId])
   @@map("attendance_records")
 }
 
@@ -783,6 +832,8 @@ model AttendanceJustification {
   approvedById String?             @map("approved_by_id")
   approvedBy   User?               @relation("JustificationApprover", fields: [approvedById], references: [id])
 
+  attendanceRecords AttendanceRecord[]
+
   createdAt    DateTime            @default(now()) @map("created_at")
   updatedAt    DateTime            @updatedAt @map("updated_at")
 
@@ -791,7 +842,41 @@ model AttendanceJustification {
   @@map("attendance_justifications")
 }
 
-// 3. FERIADOS Y DÍAS NO LECTIVOS
+// 3. SUPLENCIAS Y RELEVOS TEMPORALES DE DOCENTES
+enum SubstitutionStatus {
+  ACTIVE
+  COMPLETED
+  CANCELLED
+}
+
+model TeacherSubstitution {
+  id                  String             @id @default(uuid())
+  teacherAssignmentId String             @map("teacher_assignment_id")
+  teacherAssignment   TeacherAssignment  @relation(fields: [teacherAssignmentId], references: [id], onDelete: Cascade)
+
+  originalTeacherId   String             @map("original_teacher_id")
+  originalTeacher     User               @relation("OriginalTeacherSubstitutions", fields: [originalTeacherId], references: [id])
+
+  substituteTeacherId String             @map("substitute_teacher_id")
+  substituteTeacher   User               @relation("SubstituteTeacherSubstitutions", fields: [substituteTeacherId], references: [id])
+
+  startDate           DateTime           @map("start_date") @db.Date
+  endDate             DateTime           @map("end_date") @db.Date
+  reason              String?
+  status              SubstitutionStatus @default(ACTIVE)
+
+  createdById         String?            @map("created_by_id")
+  createdBy           User?              @relation("CreatedSubstitutions", fields: [createdById], references: [id])
+
+  createdAt           DateTime           @default(now()) @map("created_at")
+  updatedAt           DateTime           @updatedAt @map("updated_at")
+
+  @@index([substituteTeacherId, startDate, endDate])
+  @@index([teacherAssignmentId, status])
+  @@map("teacher_substitutions")
+}
+
+// 4. FERIADOS Y DÍAS NO LECTIVOS
 model Holiday {
   id             String        @id @default(uuid())
   name           String        // Ej: "Día del Trabajo", "Carnaval", "Feriado Departamental"
@@ -839,6 +924,8 @@ model Trimester {
 
   academicYear AcademicYear @relation(fields: [academicYearId], references: [id], onDelete: Cascade)
   grades       Grade[]
+  continuousAssessmentItems ContinuousAssessmentItem[]
+  gradeSubmissionExtensions GradeSubmissionExtension[]
 
   @@unique([academicYearId, name])
   @@unique([academicYearId, order])
@@ -929,6 +1016,85 @@ model GradeAudit {
 }
 
 // ==========================================
+// EVALUACIÓN CONTINUA Y PRÓRROGAS LEY 070
+// ==========================================
+
+enum AssessmentDimension {
+  SER
+  SABER
+  HACER
+  AUTOEVALUACION
+}
+
+enum ExtensionStatus {
+  ACTIVE
+  EXPIRED
+  REVOKED
+}
+
+// 5. ACTIVIDADES DE EVALUACIÓN CONTINUA (Tareas, exámenes, prácticas de aula)
+model ContinuousAssessmentItem {
+  id                  String              @id @default(uuid())
+  teacherAssignmentId String              @map("teacher_assignment_id")
+  trimesterId         String              @map("trimester_id")
+  dimension           AssessmentDimension
+  title               String              @db.VarChar(150)
+  description         String?             @db.Text
+  maxScore            Int                 @default(100) @map("max_score")
+  activityDate        DateTime            @map("activity_date") @db.Date
+  createdAt           DateTime            @default(now()) @map("created_at")
+  updatedAt           DateTime            @updatedAt @map("updated_at")
+
+  teacherAssignment TeacherAssignment           @relation(fields: [teacherAssignmentId], references: [id], onDelete: Cascade)
+  trimester         Trimester                   @relation(fields: [trimesterId], references: [id], onDelete: Cascade)
+  scores            ContinuousAssessmentScore[]
+
+  @@index([teacherAssignmentId, trimesterId, dimension])
+  @@map("continuous_assessment_items")
+}
+
+// 6. CALIFICACIONES DE EVALUACIÓN CONTINUA POR ESTUDIANTE
+model ContinuousAssessmentScore {
+  id           String   @id @default(uuid())
+  itemId       String   @map("item_id")
+  enrollmentId String   @map("enrollment_id")
+  score        Float    // Calificación obtenida (0 a maxScore)
+  notes        String?  @db.VarChar(255)
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  item       ContinuousAssessmentItem @relation(fields: [itemId], references: [id], onDelete: Cascade)
+  enrollment Enrollment               @relation(fields: [enrollmentId], references: [id], onDelete: Cascade)
+
+  @@unique([itemId, enrollmentId])
+  @@index([enrollmentId])
+  @@map("continuous_assessment_scores")
+}
+
+// 7. PRÓRROGAS INDIVIDUALES POR DOCENTE REZAGADO
+model GradeSubmissionExtension {
+  id                  String          @id @default(uuid())
+  teacherId           String          @map("teacher_id")
+  teacherAssignmentId String?         @map("teacher_assignment_id")
+  trimesterId         String          @map("trimester_id")
+  grantedById         String          @map("granted_by_id")
+  reason              String          @db.Text
+  expiresAt           DateTime        @map("expires_at")
+  status              ExtensionStatus @default(ACTIVE)
+  createdAt           DateTime        @default(now()) @map("created_at")
+  updatedAt           DateTime        @updatedAt @map("updated_at")
+
+  teacher           User               @relation("ReceivedGradeExtensions", fields: [teacherId], references: [id], onDelete: Cascade)
+  teacherAssignment TeacherAssignment? @relation(fields: [teacherAssignmentId], references: [id], onDelete: SetNull)
+  trimester         Trimester          @relation(fields: [trimesterId], references: [id], onDelete: Cascade)
+  grantedBy         User               @relation("GrantedGradeExtensions", fields: [grantedById], references: [id], onDelete: Restrict)
+
+  @@index([teacherId, trimesterId, status])
+  @@index([expiresAt])
+  @@map("grade_submission_extensions")
+}
+
+// ==========================================
 // MÓDULO DE AUDITORÍA GLOBAL
 // ==========================================
 model AuditLog {
@@ -952,3 +1118,90 @@ model AuditLog {
   @@index([createdAt])
   @@map("audit_logs")
 }
+
+// ==========================================
+// MÓDULO: RETIRO SEGURO Y ECOSISTEMA QR (FASE 4)
+// ==========================================
+
+enum TemporaryPassStatus {
+  ACTIVE
+  USED
+  EXPIRED
+  CANCELLED
+}
+
+enum DepartureType {
+  TUTOR_PICKUP
+  AUTONOMOUS
+  TEMPORARY_PASS
+  AUTHORIZED_EARLY_LEAVE
+}
+
+model TemporaryPickupPass {
+  id                    String              @id @default(uuid())
+  studentId             String              @map("student_id")
+  requestedByGuardianId String              @map("requested_by_guardian_id")
+  authorizedPersonName  String              @map("authorized_person_name")
+  authorizedPersonCi    String              @map("authorized_person_ci")
+  relationship          String              @map("relationship") // ABUELA, TIO, TRANSPORTE, OTRO
+  validDate             DateTime            @map("valid_date")
+  validUntil            DateTime            @map("valid_until")
+  qrToken               String              @unique @map("qr_token")
+  status                TemporaryPassStatus @default(ACTIVE)
+  notes                 String?
+  usedAt                DateTime?           @map("used_at")
+  verifiedById          String?             @map("verified_by_id")
+
+  student             Student             @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  requestedByGuardian Guardian            @relation(fields: [requestedByGuardianId], references: [id], onDelete: Cascade)
+  verifiedBy          User?               @relation("VerifiedTemporaryPasses", fields: [verifiedById], references: [id])
+  departureLogs       StudentDeparture[]
+
+  createdAt           DateTime            @default(now()) @map("created_at")
+  updatedAt           DateTime            @updatedAt @map("updated_at")
+
+  @@index([studentId, validDate, status])
+  @@index([qrToken])
+  @@map("temporary_pickup_passes")
+}
+
+model StudentDeparture {
+  id                 String               @id @default(uuid())
+  studentId          String               @map("student_id")
+  departureType      DepartureType        @map("departure_type")
+  pickedUpByName     String               @map("picked_up_by_name")
+  pickedUpByCi       String?              @map("picked_up_by_ci")
+  relationship       String               @map("relationship")
+  temporaryPassId    String?              @map("temporary_pass_id")
+  verifiedById       String               @map("verified_by_id")
+  timestamp          DateTime             @default(now())
+  notes              String?
+  crossNotifiedCount Int                  @default(0) @map("cross_notified_count")
+
+  student       Student              @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  temporaryPass TemporaryPickupPass? @relation(fields: [temporaryPassId], references: [id])
+  verifiedBy    User                 @relation("VerifiedDepartures", fields: [verifiedById], references: [id])
+
+  @@index([studentId, timestamp])
+  @@index([timestamp])
+  @@map("student_departures")
+}
+
+model HallwayCheckLog {
+  id              String   @id @default(uuid())
+  studentId       String   @map("student_id")
+  inspectorId     String   @map("inspector_id")
+  expectedSubject String?  @map("expected_subject")
+  expectedTeacher String?  @map("expected_teacher")
+  classroomName   String?  @map("classroom_name")
+  hasHallwayPass  Boolean  @default(false) @map("has_hallway_pass")
+  reason          String?
+  timestamp       DateTime @default(now())
+
+  student   Student @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  inspector User    @relation("InspectorHallwayChecks", fields: [inspectorId], references: [id])
+
+  @@index([studentId, timestamp])
+  @@map("hallway_check_logs")
+}
+

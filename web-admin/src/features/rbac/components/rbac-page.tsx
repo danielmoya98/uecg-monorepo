@@ -53,9 +53,9 @@ export default function RbacPage() {
         {/* Cabecera Brutalista */}
         <RbacHeader onOpenCreate={() => handleAction('create')} />
 
-        {/* Selector de Pestañas Geométrico (Swiss Tab System) */}
+        {/* Selector de Pestañas Suizo Brutalista */}
         <div
-          className="flex border-b border-uecg-line w-full gap-2.5 mt-2"
+          className="flex border-b border-uecg-line dark:border-zinc-800 w-full gap-2 mt-2 pb-0"
           role="tablist"
           aria-label="Opciones de administración de seguridad"
         >
@@ -65,11 +65,11 @@ export default function RbacPage() {
             aria-selected={activeTab === 'list'}
             aria-controls="panel-roles-list"
             onClick={() => setActiveTab('list')}
-            className={`px-5 py-3.5 font-black uppercase tracking-widest text-[10px] flex items-center gap-2 cursor-pointer border-t-[3px] transition-all ${
+            className={`px-5 py-3 font-black uppercase tracking-widest text-[10px] flex items-center gap-2.5 cursor-pointer border transition-all duration-200 outline-none ${
               activeTab === 'list'
-                ? 'border-uecg-blue text-uecg-blue bg-white font-black'
-                : 'border-transparent text-uecg-gray hover:text-uecg-dark hover:bg-gray-50'
-            } focus:outline-none focus:ring-1 focus:ring-uecg-blue`}
+                ? 'bg-uecg-dark text-white border-uecg-dark shadow-sm dark:bg-zinc-800 dark:border-zinc-700'
+                : 'bg-white dark:bg-zinc-900 text-uecg-gray dark:text-zinc-400 border-uecg-line dark:border-zinc-800 hover:text-uecg-dark dark:hover:text-white hover:border-uecg-dark'
+            }`}
           >
             <Layers className="w-4 h-4 shrink-0" />
             Perfiles Registrados
@@ -80,11 +80,11 @@ export default function RbacPage() {
             aria-selected={activeTab === 'matrix'}
             aria-controls="panel-security-matrix"
             onClick={() => setActiveTab('matrix')}
-            className={`px-5 py-3.5 font-black uppercase tracking-widest text-[10px] flex items-center gap-2 cursor-pointer border-t-[3px] transition-all ${
+            className={`px-5 py-3 font-black uppercase tracking-widest text-[10px] flex items-center gap-2.5 cursor-pointer border transition-all duration-200 outline-none ${
               activeTab === 'matrix'
-                ? 'border-uecg-blue text-uecg-blue bg-white font-black'
-                : 'border-transparent text-uecg-gray hover:text-uecg-dark hover:bg-gray-50'
-            } focus:outline-none focus:ring-1 focus:ring-uecg-blue`}
+                ? 'bg-uecg-dark text-white border-uecg-dark shadow-sm dark:bg-zinc-800 dark:border-zinc-700'
+                : 'bg-white dark:bg-zinc-900 text-uecg-gray dark:text-zinc-400 border-uecg-line dark:border-zinc-800 hover:text-uecg-dark dark:hover:text-white hover:border-uecg-dark'
+            }`}
           >
             <ShieldCheck className="w-4 h-4 shrink-0" />
             Matriz de Permisos Global

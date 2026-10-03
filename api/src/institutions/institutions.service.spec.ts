@@ -164,7 +164,11 @@ describe('InstitutionsService', () => {
         skip: 0,
         take: 10,
         orderBy: { createdAt: 'desc' },
-        include: { director: { select: { fullName: true, email: true } } },
+        include: {
+          director: {
+            select: { id: true, fullName: true, email: true, ci: true },
+          },
+        },
       });
       expect(result.meta.total).toBe(1);
       expect(result.data).toEqual([mockInstitution]);
@@ -179,7 +183,11 @@ describe('InstitutionsService', () => {
 
       expect(mockPrisma.institution.findUnique).toHaveBeenCalledWith({
         where: { id: 'inst-uuid' },
-        include: { director: { select: { fullName: true, email: true } } },
+        include: {
+          director: {
+            select: { id: true, fullName: true, email: true, ci: true },
+          },
+        },
       });
       expect(result.data).toEqual(mockInstitution);
     });
@@ -210,6 +218,11 @@ describe('InstitutionsService', () => {
       expect(mockPrisma.institution.update).toHaveBeenCalledWith({
         where: { id: 'inst-uuid' },
         data: dto,
+        include: {
+          director: {
+            select: { id: true, fullName: true, email: true, ci: true },
+          },
+        },
       });
       expect(result.data.name).toBe('Nombre Modificado');
     });

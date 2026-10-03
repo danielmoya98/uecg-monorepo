@@ -63,4 +63,25 @@ export class UpdateAttendanceSettingsDto {
     message: 'Frecuencia de notificación inválida',
   })
   notificationFrequency?: NotificationFrequency;
+
+  @ApiPropertyOptional({
+    description: 'Habilitar régimen de Horario de Invierno (+30 min al ingreso en turno mañana)',
+    example: false,
+  })
+  @IsOptional()
+  @IsBoolean()
+  winterScheduleEnabled?: boolean;
+
+  @ApiPropertyOptional({
+    description: 'Minutos de desplazamiento para Horario de Invierno (por defecto 30 minutos)',
+    example: 30,
+  })
+  @IsOptional()
+  @Type(() => Number)
+  @IsInt()
+  @Min(0)
+  @Max(120, {
+    message: 'El desplazamiento de horario de invierno no puede superar los 120 minutos',
+  })
+  winterScheduleDelayMinutes?: number;
 }

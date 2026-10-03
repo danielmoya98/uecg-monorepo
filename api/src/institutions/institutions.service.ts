@@ -117,7 +117,11 @@ export class InstitutionsService {
         skip,
         take: limit,
         orderBy,
-        include: { director: { select: { fullName: true, email: true } } },
+        include: {
+          director: {
+            select: { id: true, fullName: true, email: true, ci: true },
+          },
+        },
       }),
     ]);
 
@@ -130,7 +134,11 @@ export class InstitutionsService {
   async findOne(id: string) {
     const institution = await this.prisma.institution.findUnique({
       where: { id },
-      include: { director: { select: { fullName: true, email: true } } },
+      include: {
+        director: {
+          select: { id: true, fullName: true, email: true, ci: true },
+        },
+      },
     });
     if (!institution) throw new NotFoundException('Institución no encontrada');
     return { data: institution };
@@ -150,6 +158,11 @@ export class InstitutionsService {
     const updated = await this.prisma.institution.update({
       where: { id },
       data: updateData,
+      include: {
+        director: {
+          select: { id: true, fullName: true, email: true, ci: true },
+        },
+      },
     });
     this.institutionConfig.invalidate();
 
@@ -236,6 +249,8 @@ export class InstitutionsService {
       lateToleranceMinutes: institution.lateToleranceMinutes,
       absentToleranceMinutes: institution.absentToleranceMinutes,
       notificationFrequency: institution.notificationFrequency,
+      winterScheduleEnabled: institution.winterScheduleEnabled,
+      winterScheduleDelayMinutes: institution.winterScheduleDelayMinutes,
     };
   }
 
@@ -246,6 +261,8 @@ export class InstitutionsService {
       lateToleranceMinutes?: number;
       absentToleranceMinutes?: number;
       notificationFrequency?: string;
+      winterScheduleEnabled?: boolean;
+      winterScheduleDelayMinutes?: number;
     },
     userId?: string,
   ) {
@@ -271,6 +288,8 @@ export class InstitutionsService {
         lateToleranceMinutes: data.lateToleranceMinutes,
         absentToleranceMinutes: data.absentToleranceMinutes,
         notificationFrequency: data.notificationFrequency as any,
+        winterScheduleEnabled: data.winterScheduleEnabled,
+        winterScheduleDelayMinutes: data.winterScheduleDelayMinutes,
       },
       select: {
         enableQrAttendance: true,
@@ -278,6 +297,8 @@ export class InstitutionsService {
         lateToleranceMinutes: true,
         absentToleranceMinutes: true,
         notificationFrequency: true,
+        winterScheduleEnabled: true,
+        winterScheduleDelayMinutes: true,
       },
     });
 

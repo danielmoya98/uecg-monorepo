@@ -61,8 +61,6 @@ export type StudentMinAggregateOutputType = {
   disabilityDegree: string | null
   hasAutism: boolean | null
   autismType: string | null
-  learningDisability: boolean | null
-  extraordinaryTalent: boolean | null
   disabilityRegistry: string | null
   disabilityOrigin: string | null
   learningDisabilityStatus: string | null
@@ -71,6 +69,7 @@ export type StudentMinAggregateOutputType = {
   talentIQ: string | null
   qrTokenVersion: number | null
   hasActiveQr: boolean | null
+  allowsAutonomousDeparture: boolean | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -102,8 +101,6 @@ export type StudentMaxAggregateOutputType = {
   disabilityDegree: string | null
   hasAutism: boolean | null
   autismType: string | null
-  learningDisability: boolean | null
-  extraordinaryTalent: boolean | null
   disabilityRegistry: string | null
   disabilityOrigin: string | null
   learningDisabilityStatus: string | null
@@ -112,6 +109,7 @@ export type StudentMaxAggregateOutputType = {
   talentIQ: string | null
   qrTokenVersion: number | null
   hasActiveQr: boolean | null
+  allowsAutonomousDeparture: boolean | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -143,8 +141,6 @@ export type StudentCountAggregateOutputType = {
   disabilityDegree: number
   hasAutism: number
   autismType: number
-  learningDisability: number
-  extraordinaryTalent: number
   disabilityRegistry: number
   disabilityOrigin: number
   learningDisabilityStatus: number
@@ -157,6 +153,7 @@ export type StudentCountAggregateOutputType = {
   talentModality: number
   qrTokenVersion: number
   hasActiveQr: number
+  allowsAutonomousDeparture: number
   createdAt: number
   updatedAt: number
   _all: number
@@ -198,8 +195,6 @@ export type StudentMinAggregateInputType = {
   disabilityDegree?: true
   hasAutism?: true
   autismType?: true
-  learningDisability?: true
-  extraordinaryTalent?: true
   disabilityRegistry?: true
   disabilityOrigin?: true
   learningDisabilityStatus?: true
@@ -208,6 +203,7 @@ export type StudentMinAggregateInputType = {
   talentIQ?: true
   qrTokenVersion?: true
   hasActiveQr?: true
+  allowsAutonomousDeparture?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -239,8 +235,6 @@ export type StudentMaxAggregateInputType = {
   disabilityDegree?: true
   hasAutism?: true
   autismType?: true
-  learningDisability?: true
-  extraordinaryTalent?: true
   disabilityRegistry?: true
   disabilityOrigin?: true
   learningDisabilityStatus?: true
@@ -249,6 +243,7 @@ export type StudentMaxAggregateInputType = {
   talentIQ?: true
   qrTokenVersion?: true
   hasActiveQr?: true
+  allowsAutonomousDeparture?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -280,8 +275,6 @@ export type StudentCountAggregateInputType = {
   disabilityDegree?: true
   hasAutism?: true
   autismType?: true
-  learningDisability?: true
-  extraordinaryTalent?: true
   disabilityRegistry?: true
   disabilityOrigin?: true
   learningDisabilityStatus?: true
@@ -294,6 +287,7 @@ export type StudentCountAggregateInputType = {
   talentModality?: true
   qrTokenVersion?: true
   hasActiveQr?: true
+  allowsAutonomousDeparture?: true
   createdAt?: true
   updatedAt?: true
   _all?: true
@@ -412,8 +406,6 @@ export type StudentGroupByOutputType = {
   disabilityDegree: string | null
   hasAutism: boolean
   autismType: string | null
-  learningDisability: boolean
-  extraordinaryTalent: boolean
   disabilityRegistry: string | null
   disabilityOrigin: string | null
   learningDisabilityStatus: string
@@ -426,6 +418,7 @@ export type StudentGroupByOutputType = {
   talentModality: string[]
   qrTokenVersion: number
   hasActiveQr: boolean
+  allowsAutonomousDeparture: boolean
   createdAt: Date
   updatedAt: Date
   _count: StudentCountAggregateOutputType | null
@@ -480,8 +473,6 @@ export type StudentWhereInput = {
   disabilityDegree?: Prisma.StringNullableFilter<"Student"> | string | null
   hasAutism?: Prisma.BoolFilter<"Student"> | boolean
   autismType?: Prisma.StringNullableFilter<"Student"> | string | null
-  learningDisability?: Prisma.BoolFilter<"Student"> | boolean
-  extraordinaryTalent?: Prisma.BoolFilter<"Student"> | boolean
   disabilityRegistry?: Prisma.StringNullableFilter<"Student"> | string | null
   disabilityOrigin?: Prisma.StringNullableFilter<"Student"> | string | null
   learningDisabilityStatus?: Prisma.StringFilter<"Student"> | string
@@ -494,10 +485,14 @@ export type StudentWhereInput = {
   talentModality?: Prisma.StringNullableListFilter<"Student">
   qrTokenVersion?: Prisma.IntFilter<"Student"> | number
   hasActiveQr?: Prisma.BoolFilter<"Student"> | boolean
+  allowsAutonomousDeparture?: Prisma.BoolFilter<"Student"> | boolean
   createdAt?: Prisma.DateTimeFilter<"Student"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Student"> | Date | string
   enrollments?: Prisma.EnrollmentListRelationFilter
   guardians?: Prisma.StudentGuardianListRelationFilter
+  temporaryPasses?: Prisma.TemporaryPickupPassListRelationFilter
+  departures?: Prisma.StudentDepartureListRelationFilter
+  hallwayChecks?: Prisma.HallwayCheckLogListRelationFilter
   user?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
 }
 
@@ -528,8 +523,6 @@ export type StudentOrderByWithRelationInput = {
   disabilityDegree?: Prisma.SortOrderInput | Prisma.SortOrder
   hasAutism?: Prisma.SortOrder
   autismType?: Prisma.SortOrderInput | Prisma.SortOrder
-  learningDisability?: Prisma.SortOrder
-  extraordinaryTalent?: Prisma.SortOrder
   disabilityRegistry?: Prisma.SortOrderInput | Prisma.SortOrder
   disabilityOrigin?: Prisma.SortOrderInput | Prisma.SortOrder
   learningDisabilityStatus?: Prisma.SortOrder
@@ -542,10 +535,14 @@ export type StudentOrderByWithRelationInput = {
   talentModality?: Prisma.SortOrder
   qrTokenVersion?: Prisma.SortOrder
   hasActiveQr?: Prisma.SortOrder
+  allowsAutonomousDeparture?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   enrollments?: Prisma.EnrollmentOrderByRelationAggregateInput
   guardians?: Prisma.StudentGuardianOrderByRelationAggregateInput
+  temporaryPasses?: Prisma.TemporaryPickupPassOrderByRelationAggregateInput
+  departures?: Prisma.StudentDepartureOrderByRelationAggregateInput
+  hallwayChecks?: Prisma.HallwayCheckLogOrderByRelationAggregateInput
   user?: Prisma.UserOrderByWithRelationInput
 }
 
@@ -579,8 +576,6 @@ export type StudentWhereUniqueInput = Prisma.AtLeast<{
   disabilityDegree?: Prisma.StringNullableFilter<"Student"> | string | null
   hasAutism?: Prisma.BoolFilter<"Student"> | boolean
   autismType?: Prisma.StringNullableFilter<"Student"> | string | null
-  learningDisability?: Prisma.BoolFilter<"Student"> | boolean
-  extraordinaryTalent?: Prisma.BoolFilter<"Student"> | boolean
   disabilityRegistry?: Prisma.StringNullableFilter<"Student"> | string | null
   disabilityOrigin?: Prisma.StringNullableFilter<"Student"> | string | null
   learningDisabilityStatus?: Prisma.StringFilter<"Student"> | string
@@ -593,10 +588,14 @@ export type StudentWhereUniqueInput = Prisma.AtLeast<{
   talentModality?: Prisma.StringNullableListFilter<"Student">
   qrTokenVersion?: Prisma.IntFilter<"Student"> | number
   hasActiveQr?: Prisma.BoolFilter<"Student"> | boolean
+  allowsAutonomousDeparture?: Prisma.BoolFilter<"Student"> | boolean
   createdAt?: Prisma.DateTimeFilter<"Student"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Student"> | Date | string
   enrollments?: Prisma.EnrollmentListRelationFilter
   guardians?: Prisma.StudentGuardianListRelationFilter
+  temporaryPasses?: Prisma.TemporaryPickupPassListRelationFilter
+  departures?: Prisma.StudentDepartureListRelationFilter
+  hallwayChecks?: Prisma.HallwayCheckLogListRelationFilter
   user?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
 }, "id" | "rudeCode" | "ciHash">
 
@@ -627,8 +626,6 @@ export type StudentOrderByWithAggregationInput = {
   disabilityDegree?: Prisma.SortOrderInput | Prisma.SortOrder
   hasAutism?: Prisma.SortOrder
   autismType?: Prisma.SortOrderInput | Prisma.SortOrder
-  learningDisability?: Prisma.SortOrder
-  extraordinaryTalent?: Prisma.SortOrder
   disabilityRegistry?: Prisma.SortOrderInput | Prisma.SortOrder
   disabilityOrigin?: Prisma.SortOrderInput | Prisma.SortOrder
   learningDisabilityStatus?: Prisma.SortOrder
@@ -641,6 +638,7 @@ export type StudentOrderByWithAggregationInput = {
   talentModality?: Prisma.SortOrder
   qrTokenVersion?: Prisma.SortOrder
   hasActiveQr?: Prisma.SortOrder
+  allowsAutonomousDeparture?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   _count?: Prisma.StudentCountOrderByAggregateInput
@@ -680,8 +678,6 @@ export type StudentScalarWhereWithAggregatesInput = {
   disabilityDegree?: Prisma.StringNullableWithAggregatesFilter<"Student"> | string | null
   hasAutism?: Prisma.BoolWithAggregatesFilter<"Student"> | boolean
   autismType?: Prisma.StringNullableWithAggregatesFilter<"Student"> | string | null
-  learningDisability?: Prisma.BoolWithAggregatesFilter<"Student"> | boolean
-  extraordinaryTalent?: Prisma.BoolWithAggregatesFilter<"Student"> | boolean
   disabilityRegistry?: Prisma.StringNullableWithAggregatesFilter<"Student"> | string | null
   disabilityOrigin?: Prisma.StringNullableWithAggregatesFilter<"Student"> | string | null
   learningDisabilityStatus?: Prisma.StringWithAggregatesFilter<"Student"> | string
@@ -694,6 +690,7 @@ export type StudentScalarWhereWithAggregatesInput = {
   talentModality?: Prisma.StringNullableListFilter<"Student">
   qrTokenVersion?: Prisma.IntWithAggregatesFilter<"Student"> | number
   hasActiveQr?: Prisma.BoolWithAggregatesFilter<"Student"> | boolean
+  allowsAutonomousDeparture?: Prisma.BoolWithAggregatesFilter<"Student"> | boolean
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Student"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"Student"> | Date | string
 }
@@ -725,8 +722,6 @@ export type StudentCreateInput = {
   disabilityDegree?: string | null
   hasAutism?: boolean
   autismType?: string | null
-  learningDisability?: boolean
-  extraordinaryTalent?: boolean
   disabilityRegistry?: string | null
   disabilityOrigin?: string | null
   learningDisabilityStatus?: string
@@ -739,10 +734,14 @@ export type StudentCreateInput = {
   talentModality?: Prisma.StudentCreatetalentModalityInput | string[]
   qrTokenVersion?: number
   hasActiveQr?: boolean
+  allowsAutonomousDeparture?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   enrollments?: Prisma.EnrollmentCreateNestedManyWithoutStudentInput
   guardians?: Prisma.StudentGuardianCreateNestedManyWithoutStudentInput
+  temporaryPasses?: Prisma.TemporaryPickupPassCreateNestedManyWithoutStudentInput
+  departures?: Prisma.StudentDepartureCreateNestedManyWithoutStudentInput
+  hallwayChecks?: Prisma.HallwayCheckLogCreateNestedManyWithoutStudentInput
   user?: Prisma.UserCreateNestedOneWithoutStudentInput
 }
 
@@ -773,8 +772,6 @@ export type StudentUncheckedCreateInput = {
   disabilityDegree?: string | null
   hasAutism?: boolean
   autismType?: string | null
-  learningDisability?: boolean
-  extraordinaryTalent?: boolean
   disabilityRegistry?: string | null
   disabilityOrigin?: string | null
   learningDisabilityStatus?: string
@@ -787,10 +784,14 @@ export type StudentUncheckedCreateInput = {
   talentModality?: Prisma.StudentCreatetalentModalityInput | string[]
   qrTokenVersion?: number
   hasActiveQr?: boolean
+  allowsAutonomousDeparture?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   enrollments?: Prisma.EnrollmentUncheckedCreateNestedManyWithoutStudentInput
   guardians?: Prisma.StudentGuardianUncheckedCreateNestedManyWithoutStudentInput
+  temporaryPasses?: Prisma.TemporaryPickupPassUncheckedCreateNestedManyWithoutStudentInput
+  departures?: Prisma.StudentDepartureUncheckedCreateNestedManyWithoutStudentInput
+  hallwayChecks?: Prisma.HallwayCheckLogUncheckedCreateNestedManyWithoutStudentInput
   user?: Prisma.UserUncheckedCreateNestedOneWithoutStudentInput
 }
 
@@ -821,8 +822,6 @@ export type StudentUpdateInput = {
   disabilityDegree?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   hasAutism?: Prisma.BoolFieldUpdateOperationsInput | boolean
   autismType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  learningDisability?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  extraordinaryTalent?: Prisma.BoolFieldUpdateOperationsInput | boolean
   disabilityRegistry?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   disabilityOrigin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   learningDisabilityStatus?: Prisma.StringFieldUpdateOperationsInput | string
@@ -835,10 +834,14 @@ export type StudentUpdateInput = {
   talentModality?: Prisma.StudentUpdatetalentModalityInput | string[]
   qrTokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
   hasActiveQr?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  allowsAutonomousDeparture?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   enrollments?: Prisma.EnrollmentUpdateManyWithoutStudentNestedInput
   guardians?: Prisma.StudentGuardianUpdateManyWithoutStudentNestedInput
+  temporaryPasses?: Prisma.TemporaryPickupPassUpdateManyWithoutStudentNestedInput
+  departures?: Prisma.StudentDepartureUpdateManyWithoutStudentNestedInput
+  hallwayChecks?: Prisma.HallwayCheckLogUpdateManyWithoutStudentNestedInput
   user?: Prisma.UserUpdateOneWithoutStudentNestedInput
 }
 
@@ -869,8 +872,6 @@ export type StudentUncheckedUpdateInput = {
   disabilityDegree?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   hasAutism?: Prisma.BoolFieldUpdateOperationsInput | boolean
   autismType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  learningDisability?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  extraordinaryTalent?: Prisma.BoolFieldUpdateOperationsInput | boolean
   disabilityRegistry?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   disabilityOrigin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   learningDisabilityStatus?: Prisma.StringFieldUpdateOperationsInput | string
@@ -883,10 +884,14 @@ export type StudentUncheckedUpdateInput = {
   talentModality?: Prisma.StudentUpdatetalentModalityInput | string[]
   qrTokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
   hasActiveQr?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  allowsAutonomousDeparture?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   enrollments?: Prisma.EnrollmentUncheckedUpdateManyWithoutStudentNestedInput
   guardians?: Prisma.StudentGuardianUncheckedUpdateManyWithoutStudentNestedInput
+  temporaryPasses?: Prisma.TemporaryPickupPassUncheckedUpdateManyWithoutStudentNestedInput
+  departures?: Prisma.StudentDepartureUncheckedUpdateManyWithoutStudentNestedInput
+  hallwayChecks?: Prisma.HallwayCheckLogUncheckedUpdateManyWithoutStudentNestedInput
   user?: Prisma.UserUncheckedUpdateOneWithoutStudentNestedInput
 }
 
@@ -917,8 +922,6 @@ export type StudentCreateManyInput = {
   disabilityDegree?: string | null
   hasAutism?: boolean
   autismType?: string | null
-  learningDisability?: boolean
-  extraordinaryTalent?: boolean
   disabilityRegistry?: string | null
   disabilityOrigin?: string | null
   learningDisabilityStatus?: string
@@ -931,6 +934,7 @@ export type StudentCreateManyInput = {
   talentModality?: Prisma.StudentCreatetalentModalityInput | string[]
   qrTokenVersion?: number
   hasActiveQr?: boolean
+  allowsAutonomousDeparture?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -962,8 +966,6 @@ export type StudentUpdateManyMutationInput = {
   disabilityDegree?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   hasAutism?: Prisma.BoolFieldUpdateOperationsInput | boolean
   autismType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  learningDisability?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  extraordinaryTalent?: Prisma.BoolFieldUpdateOperationsInput | boolean
   disabilityRegistry?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   disabilityOrigin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   learningDisabilityStatus?: Prisma.StringFieldUpdateOperationsInput | string
@@ -976,6 +978,7 @@ export type StudentUpdateManyMutationInput = {
   talentModality?: Prisma.StudentUpdatetalentModalityInput | string[]
   qrTokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
   hasActiveQr?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  allowsAutonomousDeparture?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -1007,8 +1010,6 @@ export type StudentUncheckedUpdateManyInput = {
   disabilityDegree?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   hasAutism?: Prisma.BoolFieldUpdateOperationsInput | boolean
   autismType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  learningDisability?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  extraordinaryTalent?: Prisma.BoolFieldUpdateOperationsInput | boolean
   disabilityRegistry?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   disabilityOrigin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   learningDisabilityStatus?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1021,6 +1022,7 @@ export type StudentUncheckedUpdateManyInput = {
   talentModality?: Prisma.StudentUpdatetalentModalityInput | string[]
   qrTokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
   hasActiveQr?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  allowsAutonomousDeparture?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -1028,6 +1030,14 @@ export type StudentUncheckedUpdateManyInput = {
 export type StudentNullableScalarRelationFilter = {
   is?: Prisma.StudentWhereInput | null
   isNot?: Prisma.StudentWhereInput | null
+}
+
+export type StringNullableListFilter<$PrismaModel = never> = {
+  equals?: string[] | Prisma.ListStringFieldRefInput<$PrismaModel> | null
+  has?: string | Prisma.StringFieldRefInput<$PrismaModel> | null
+  hasEvery?: string[] | Prisma.ListStringFieldRefInput<$PrismaModel>
+  hasSome?: string[] | Prisma.ListStringFieldRefInput<$PrismaModel>
+  isEmpty?: boolean
 }
 
 export type StudentCountOrderByAggregateInput = {
@@ -1057,8 +1067,6 @@ export type StudentCountOrderByAggregateInput = {
   disabilityDegree?: Prisma.SortOrder
   hasAutism?: Prisma.SortOrder
   autismType?: Prisma.SortOrder
-  learningDisability?: Prisma.SortOrder
-  extraordinaryTalent?: Prisma.SortOrder
   disabilityRegistry?: Prisma.SortOrder
   disabilityOrigin?: Prisma.SortOrder
   learningDisabilityStatus?: Prisma.SortOrder
@@ -1071,6 +1079,7 @@ export type StudentCountOrderByAggregateInput = {
   talentModality?: Prisma.SortOrder
   qrTokenVersion?: Prisma.SortOrder
   hasActiveQr?: Prisma.SortOrder
+  allowsAutonomousDeparture?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -1106,8 +1115,6 @@ export type StudentMaxOrderByAggregateInput = {
   disabilityDegree?: Prisma.SortOrder
   hasAutism?: Prisma.SortOrder
   autismType?: Prisma.SortOrder
-  learningDisability?: Prisma.SortOrder
-  extraordinaryTalent?: Prisma.SortOrder
   disabilityRegistry?: Prisma.SortOrder
   disabilityOrigin?: Prisma.SortOrder
   learningDisabilityStatus?: Prisma.SortOrder
@@ -1116,6 +1123,7 @@ export type StudentMaxOrderByAggregateInput = {
   talentIQ?: Prisma.SortOrder
   qrTokenVersion?: Prisma.SortOrder
   hasActiveQr?: Prisma.SortOrder
+  allowsAutonomousDeparture?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -1147,8 +1155,6 @@ export type StudentMinOrderByAggregateInput = {
   disabilityDegree?: Prisma.SortOrder
   hasAutism?: Prisma.SortOrder
   autismType?: Prisma.SortOrder
-  learningDisability?: Prisma.SortOrder
-  extraordinaryTalent?: Prisma.SortOrder
   disabilityRegistry?: Prisma.SortOrder
   disabilityOrigin?: Prisma.SortOrder
   learningDisabilityStatus?: Prisma.SortOrder
@@ -1157,6 +1163,7 @@ export type StudentMinOrderByAggregateInput = {
   talentIQ?: Prisma.SortOrder
   qrTokenVersion?: Prisma.SortOrder
   hasActiveQr?: Prisma.SortOrder
+  allowsAutonomousDeparture?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -1254,6 +1261,48 @@ export type StudentUpdateOneRequiredWithoutGuardiansNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.StudentUpdateToOneWithWhereWithoutGuardiansInput, Prisma.StudentUpdateWithoutGuardiansInput>, Prisma.StudentUncheckedUpdateWithoutGuardiansInput>
 }
 
+export type StudentCreateNestedOneWithoutTemporaryPassesInput = {
+  create?: Prisma.XOR<Prisma.StudentCreateWithoutTemporaryPassesInput, Prisma.StudentUncheckedCreateWithoutTemporaryPassesInput>
+  connectOrCreate?: Prisma.StudentCreateOrConnectWithoutTemporaryPassesInput
+  connect?: Prisma.StudentWhereUniqueInput
+}
+
+export type StudentUpdateOneRequiredWithoutTemporaryPassesNestedInput = {
+  create?: Prisma.XOR<Prisma.StudentCreateWithoutTemporaryPassesInput, Prisma.StudentUncheckedCreateWithoutTemporaryPassesInput>
+  connectOrCreate?: Prisma.StudentCreateOrConnectWithoutTemporaryPassesInput
+  upsert?: Prisma.StudentUpsertWithoutTemporaryPassesInput
+  connect?: Prisma.StudentWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.StudentUpdateToOneWithWhereWithoutTemporaryPassesInput, Prisma.StudentUpdateWithoutTemporaryPassesInput>, Prisma.StudentUncheckedUpdateWithoutTemporaryPassesInput>
+}
+
+export type StudentCreateNestedOneWithoutDeparturesInput = {
+  create?: Prisma.XOR<Prisma.StudentCreateWithoutDeparturesInput, Prisma.StudentUncheckedCreateWithoutDeparturesInput>
+  connectOrCreate?: Prisma.StudentCreateOrConnectWithoutDeparturesInput
+  connect?: Prisma.StudentWhereUniqueInput
+}
+
+export type StudentUpdateOneRequiredWithoutDeparturesNestedInput = {
+  create?: Prisma.XOR<Prisma.StudentCreateWithoutDeparturesInput, Prisma.StudentUncheckedCreateWithoutDeparturesInput>
+  connectOrCreate?: Prisma.StudentCreateOrConnectWithoutDeparturesInput
+  upsert?: Prisma.StudentUpsertWithoutDeparturesInput
+  connect?: Prisma.StudentWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.StudentUpdateToOneWithWhereWithoutDeparturesInput, Prisma.StudentUpdateWithoutDeparturesInput>, Prisma.StudentUncheckedUpdateWithoutDeparturesInput>
+}
+
+export type StudentCreateNestedOneWithoutHallwayChecksInput = {
+  create?: Prisma.XOR<Prisma.StudentCreateWithoutHallwayChecksInput, Prisma.StudentUncheckedCreateWithoutHallwayChecksInput>
+  connectOrCreate?: Prisma.StudentCreateOrConnectWithoutHallwayChecksInput
+  connect?: Prisma.StudentWhereUniqueInput
+}
+
+export type StudentUpdateOneRequiredWithoutHallwayChecksNestedInput = {
+  create?: Prisma.XOR<Prisma.StudentCreateWithoutHallwayChecksInput, Prisma.StudentUncheckedCreateWithoutHallwayChecksInput>
+  connectOrCreate?: Prisma.StudentCreateOrConnectWithoutHallwayChecksInput
+  upsert?: Prisma.StudentUpsertWithoutHallwayChecksInput
+  connect?: Prisma.StudentWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.StudentUpdateToOneWithWhereWithoutHallwayChecksInput, Prisma.StudentUpdateWithoutHallwayChecksInput>, Prisma.StudentUncheckedUpdateWithoutHallwayChecksInput>
+}
+
 export type StudentCreateWithoutUserInput = {
   id?: string
   rudeCode?: string | null
@@ -1281,8 +1330,6 @@ export type StudentCreateWithoutUserInput = {
   disabilityDegree?: string | null
   hasAutism?: boolean
   autismType?: string | null
-  learningDisability?: boolean
-  extraordinaryTalent?: boolean
   disabilityRegistry?: string | null
   disabilityOrigin?: string | null
   learningDisabilityStatus?: string
@@ -1295,10 +1342,14 @@ export type StudentCreateWithoutUserInput = {
   talentModality?: Prisma.StudentCreatetalentModalityInput | string[]
   qrTokenVersion?: number
   hasActiveQr?: boolean
+  allowsAutonomousDeparture?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   enrollments?: Prisma.EnrollmentCreateNestedManyWithoutStudentInput
   guardians?: Prisma.StudentGuardianCreateNestedManyWithoutStudentInput
+  temporaryPasses?: Prisma.TemporaryPickupPassCreateNestedManyWithoutStudentInput
+  departures?: Prisma.StudentDepartureCreateNestedManyWithoutStudentInput
+  hallwayChecks?: Prisma.HallwayCheckLogCreateNestedManyWithoutStudentInput
 }
 
 export type StudentUncheckedCreateWithoutUserInput = {
@@ -1328,8 +1379,6 @@ export type StudentUncheckedCreateWithoutUserInput = {
   disabilityDegree?: string | null
   hasAutism?: boolean
   autismType?: string | null
-  learningDisability?: boolean
-  extraordinaryTalent?: boolean
   disabilityRegistry?: string | null
   disabilityOrigin?: string | null
   learningDisabilityStatus?: string
@@ -1342,10 +1391,14 @@ export type StudentUncheckedCreateWithoutUserInput = {
   talentModality?: Prisma.StudentCreatetalentModalityInput | string[]
   qrTokenVersion?: number
   hasActiveQr?: boolean
+  allowsAutonomousDeparture?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   enrollments?: Prisma.EnrollmentUncheckedCreateNestedManyWithoutStudentInput
   guardians?: Prisma.StudentGuardianUncheckedCreateNestedManyWithoutStudentInput
+  temporaryPasses?: Prisma.TemporaryPickupPassUncheckedCreateNestedManyWithoutStudentInput
+  departures?: Prisma.StudentDepartureUncheckedCreateNestedManyWithoutStudentInput
+  hallwayChecks?: Prisma.HallwayCheckLogUncheckedCreateNestedManyWithoutStudentInput
 }
 
 export type StudentCreateOrConnectWithoutUserInput = {
@@ -1391,8 +1444,6 @@ export type StudentUpdateWithoutUserInput = {
   disabilityDegree?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   hasAutism?: Prisma.BoolFieldUpdateOperationsInput | boolean
   autismType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  learningDisability?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  extraordinaryTalent?: Prisma.BoolFieldUpdateOperationsInput | boolean
   disabilityRegistry?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   disabilityOrigin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   learningDisabilityStatus?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1405,10 +1456,14 @@ export type StudentUpdateWithoutUserInput = {
   talentModality?: Prisma.StudentUpdatetalentModalityInput | string[]
   qrTokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
   hasActiveQr?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  allowsAutonomousDeparture?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   enrollments?: Prisma.EnrollmentUpdateManyWithoutStudentNestedInput
   guardians?: Prisma.StudentGuardianUpdateManyWithoutStudentNestedInput
+  temporaryPasses?: Prisma.TemporaryPickupPassUpdateManyWithoutStudentNestedInput
+  departures?: Prisma.StudentDepartureUpdateManyWithoutStudentNestedInput
+  hallwayChecks?: Prisma.HallwayCheckLogUpdateManyWithoutStudentNestedInput
 }
 
 export type StudentUncheckedUpdateWithoutUserInput = {
@@ -1438,8 +1493,6 @@ export type StudentUncheckedUpdateWithoutUserInput = {
   disabilityDegree?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   hasAutism?: Prisma.BoolFieldUpdateOperationsInput | boolean
   autismType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  learningDisability?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  extraordinaryTalent?: Prisma.BoolFieldUpdateOperationsInput | boolean
   disabilityRegistry?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   disabilityOrigin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   learningDisabilityStatus?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1452,10 +1505,14 @@ export type StudentUncheckedUpdateWithoutUserInput = {
   talentModality?: Prisma.StudentUpdatetalentModalityInput | string[]
   qrTokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
   hasActiveQr?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  allowsAutonomousDeparture?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   enrollments?: Prisma.EnrollmentUncheckedUpdateManyWithoutStudentNestedInput
   guardians?: Prisma.StudentGuardianUncheckedUpdateManyWithoutStudentNestedInput
+  temporaryPasses?: Prisma.TemporaryPickupPassUncheckedUpdateManyWithoutStudentNestedInput
+  departures?: Prisma.StudentDepartureUncheckedUpdateManyWithoutStudentNestedInput
+  hallwayChecks?: Prisma.HallwayCheckLogUncheckedUpdateManyWithoutStudentNestedInput
 }
 
 export type StudentCreateWithoutEnrollmentsInput = {
@@ -1485,8 +1542,6 @@ export type StudentCreateWithoutEnrollmentsInput = {
   disabilityDegree?: string | null
   hasAutism?: boolean
   autismType?: string | null
-  learningDisability?: boolean
-  extraordinaryTalent?: boolean
   disabilityRegistry?: string | null
   disabilityOrigin?: string | null
   learningDisabilityStatus?: string
@@ -1499,9 +1554,13 @@ export type StudentCreateWithoutEnrollmentsInput = {
   talentModality?: Prisma.StudentCreatetalentModalityInput | string[]
   qrTokenVersion?: number
   hasActiveQr?: boolean
+  allowsAutonomousDeparture?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   guardians?: Prisma.StudentGuardianCreateNestedManyWithoutStudentInput
+  temporaryPasses?: Prisma.TemporaryPickupPassCreateNestedManyWithoutStudentInput
+  departures?: Prisma.StudentDepartureCreateNestedManyWithoutStudentInput
+  hallwayChecks?: Prisma.HallwayCheckLogCreateNestedManyWithoutStudentInput
   user?: Prisma.UserCreateNestedOneWithoutStudentInput
 }
 
@@ -1532,8 +1591,6 @@ export type StudentUncheckedCreateWithoutEnrollmentsInput = {
   disabilityDegree?: string | null
   hasAutism?: boolean
   autismType?: string | null
-  learningDisability?: boolean
-  extraordinaryTalent?: boolean
   disabilityRegistry?: string | null
   disabilityOrigin?: string | null
   learningDisabilityStatus?: string
@@ -1546,9 +1603,13 @@ export type StudentUncheckedCreateWithoutEnrollmentsInput = {
   talentModality?: Prisma.StudentCreatetalentModalityInput | string[]
   qrTokenVersion?: number
   hasActiveQr?: boolean
+  allowsAutonomousDeparture?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   guardians?: Prisma.StudentGuardianUncheckedCreateNestedManyWithoutStudentInput
+  temporaryPasses?: Prisma.TemporaryPickupPassUncheckedCreateNestedManyWithoutStudentInput
+  departures?: Prisma.StudentDepartureUncheckedCreateNestedManyWithoutStudentInput
+  hallwayChecks?: Prisma.HallwayCheckLogUncheckedCreateNestedManyWithoutStudentInput
   user?: Prisma.UserUncheckedCreateNestedOneWithoutStudentInput
 }
 
@@ -1595,8 +1656,6 @@ export type StudentUpdateWithoutEnrollmentsInput = {
   disabilityDegree?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   hasAutism?: Prisma.BoolFieldUpdateOperationsInput | boolean
   autismType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  learningDisability?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  extraordinaryTalent?: Prisma.BoolFieldUpdateOperationsInput | boolean
   disabilityRegistry?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   disabilityOrigin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   learningDisabilityStatus?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1609,9 +1668,13 @@ export type StudentUpdateWithoutEnrollmentsInput = {
   talentModality?: Prisma.StudentUpdatetalentModalityInput | string[]
   qrTokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
   hasActiveQr?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  allowsAutonomousDeparture?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   guardians?: Prisma.StudentGuardianUpdateManyWithoutStudentNestedInput
+  temporaryPasses?: Prisma.TemporaryPickupPassUpdateManyWithoutStudentNestedInput
+  departures?: Prisma.StudentDepartureUpdateManyWithoutStudentNestedInput
+  hallwayChecks?: Prisma.HallwayCheckLogUpdateManyWithoutStudentNestedInput
   user?: Prisma.UserUpdateOneWithoutStudentNestedInput
 }
 
@@ -1642,8 +1705,6 @@ export type StudentUncheckedUpdateWithoutEnrollmentsInput = {
   disabilityDegree?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   hasAutism?: Prisma.BoolFieldUpdateOperationsInput | boolean
   autismType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  learningDisability?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  extraordinaryTalent?: Prisma.BoolFieldUpdateOperationsInput | boolean
   disabilityRegistry?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   disabilityOrigin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   learningDisabilityStatus?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1656,9 +1717,13 @@ export type StudentUncheckedUpdateWithoutEnrollmentsInput = {
   talentModality?: Prisma.StudentUpdatetalentModalityInput | string[]
   qrTokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
   hasActiveQr?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  allowsAutonomousDeparture?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   guardians?: Prisma.StudentGuardianUncheckedUpdateManyWithoutStudentNestedInput
+  temporaryPasses?: Prisma.TemporaryPickupPassUncheckedUpdateManyWithoutStudentNestedInput
+  departures?: Prisma.StudentDepartureUncheckedUpdateManyWithoutStudentNestedInput
+  hallwayChecks?: Prisma.HallwayCheckLogUncheckedUpdateManyWithoutStudentNestedInput
   user?: Prisma.UserUncheckedUpdateOneWithoutStudentNestedInput
 }
 
@@ -1689,8 +1754,6 @@ export type StudentCreateWithoutGuardiansInput = {
   disabilityDegree?: string | null
   hasAutism?: boolean
   autismType?: string | null
-  learningDisability?: boolean
-  extraordinaryTalent?: boolean
   disabilityRegistry?: string | null
   disabilityOrigin?: string | null
   learningDisabilityStatus?: string
@@ -1703,9 +1766,13 @@ export type StudentCreateWithoutGuardiansInput = {
   talentModality?: Prisma.StudentCreatetalentModalityInput | string[]
   qrTokenVersion?: number
   hasActiveQr?: boolean
+  allowsAutonomousDeparture?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   enrollments?: Prisma.EnrollmentCreateNestedManyWithoutStudentInput
+  temporaryPasses?: Prisma.TemporaryPickupPassCreateNestedManyWithoutStudentInput
+  departures?: Prisma.StudentDepartureCreateNestedManyWithoutStudentInput
+  hallwayChecks?: Prisma.HallwayCheckLogCreateNestedManyWithoutStudentInput
   user?: Prisma.UserCreateNestedOneWithoutStudentInput
 }
 
@@ -1736,8 +1803,6 @@ export type StudentUncheckedCreateWithoutGuardiansInput = {
   disabilityDegree?: string | null
   hasAutism?: boolean
   autismType?: string | null
-  learningDisability?: boolean
-  extraordinaryTalent?: boolean
   disabilityRegistry?: string | null
   disabilityOrigin?: string | null
   learningDisabilityStatus?: string
@@ -1750,9 +1815,13 @@ export type StudentUncheckedCreateWithoutGuardiansInput = {
   talentModality?: Prisma.StudentCreatetalentModalityInput | string[]
   qrTokenVersion?: number
   hasActiveQr?: boolean
+  allowsAutonomousDeparture?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   enrollments?: Prisma.EnrollmentUncheckedCreateNestedManyWithoutStudentInput
+  temporaryPasses?: Prisma.TemporaryPickupPassUncheckedCreateNestedManyWithoutStudentInput
+  departures?: Prisma.StudentDepartureUncheckedCreateNestedManyWithoutStudentInput
+  hallwayChecks?: Prisma.HallwayCheckLogUncheckedCreateNestedManyWithoutStudentInput
   user?: Prisma.UserUncheckedCreateNestedOneWithoutStudentInput
 }
 
@@ -1799,8 +1868,6 @@ export type StudentUpdateWithoutGuardiansInput = {
   disabilityDegree?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   hasAutism?: Prisma.BoolFieldUpdateOperationsInput | boolean
   autismType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  learningDisability?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  extraordinaryTalent?: Prisma.BoolFieldUpdateOperationsInput | boolean
   disabilityRegistry?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   disabilityOrigin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   learningDisabilityStatus?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1813,9 +1880,13 @@ export type StudentUpdateWithoutGuardiansInput = {
   talentModality?: Prisma.StudentUpdatetalentModalityInput | string[]
   qrTokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
   hasActiveQr?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  allowsAutonomousDeparture?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   enrollments?: Prisma.EnrollmentUpdateManyWithoutStudentNestedInput
+  temporaryPasses?: Prisma.TemporaryPickupPassUpdateManyWithoutStudentNestedInput
+  departures?: Prisma.StudentDepartureUpdateManyWithoutStudentNestedInput
+  hallwayChecks?: Prisma.HallwayCheckLogUpdateManyWithoutStudentNestedInput
   user?: Prisma.UserUpdateOneWithoutStudentNestedInput
 }
 
@@ -1846,8 +1917,6 @@ export type StudentUncheckedUpdateWithoutGuardiansInput = {
   disabilityDegree?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   hasAutism?: Prisma.BoolFieldUpdateOperationsInput | boolean
   autismType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  learningDisability?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  extraordinaryTalent?: Prisma.BoolFieldUpdateOperationsInput | boolean
   disabilityRegistry?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   disabilityOrigin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   learningDisabilityStatus?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1860,9 +1929,649 @@ export type StudentUncheckedUpdateWithoutGuardiansInput = {
   talentModality?: Prisma.StudentUpdatetalentModalityInput | string[]
   qrTokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
   hasActiveQr?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  allowsAutonomousDeparture?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   enrollments?: Prisma.EnrollmentUncheckedUpdateManyWithoutStudentNestedInput
+  temporaryPasses?: Prisma.TemporaryPickupPassUncheckedUpdateManyWithoutStudentNestedInput
+  departures?: Prisma.StudentDepartureUncheckedUpdateManyWithoutStudentNestedInput
+  hallwayChecks?: Prisma.HallwayCheckLogUncheckedUpdateManyWithoutStudentNestedInput
+  user?: Prisma.UserUncheckedUpdateOneWithoutStudentNestedInput
+}
+
+export type StudentCreateWithoutTemporaryPassesInput = {
+  id?: string
+  rudeCode?: string | null
+  documentType?: string
+  complement?: string | null
+  expedition?: string | null
+  ci?: string | null
+  ciHash?: string | null
+  lastNamePaterno?: string | null
+  lastNameMaterno?: string | null
+  names: string
+  gender: $Enums.Gender
+  birthDate: Date | string
+  birthCountry?: string
+  birthDepartment?: string | null
+  birthProvince?: string | null
+  birthLocality?: string | null
+  certOficialia?: string | null
+  certLibro?: string | null
+  certPartida?: string | null
+  certFolio?: string | null
+  hasDisability?: boolean
+  disabilityCode?: string | null
+  disabilityType?: string | null
+  disabilityDegree?: string | null
+  hasAutism?: boolean
+  autismType?: string | null
+  disabilityRegistry?: string | null
+  disabilityOrigin?: string | null
+  learningDisabilityStatus?: string
+  learningDisabilityTypes?: Prisma.StudentCreatelearningDisabilityTypesInput | string[]
+  learningSupportLocation?: Prisma.StudentCreatelearningSupportLocationInput | string[]
+  hasExtraordinaryTalent?: boolean
+  talentType?: string | null
+  talentSpecifics?: Prisma.StudentCreatetalentSpecificsInput | string[]
+  talentIQ?: string | null
+  talentModality?: Prisma.StudentCreatetalentModalityInput | string[]
+  qrTokenVersion?: number
+  hasActiveQr?: boolean
+  allowsAutonomousDeparture?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  enrollments?: Prisma.EnrollmentCreateNestedManyWithoutStudentInput
+  guardians?: Prisma.StudentGuardianCreateNestedManyWithoutStudentInput
+  departures?: Prisma.StudentDepartureCreateNestedManyWithoutStudentInput
+  hallwayChecks?: Prisma.HallwayCheckLogCreateNestedManyWithoutStudentInput
+  user?: Prisma.UserCreateNestedOneWithoutStudentInput
+}
+
+export type StudentUncheckedCreateWithoutTemporaryPassesInput = {
+  id?: string
+  rudeCode?: string | null
+  documentType?: string
+  complement?: string | null
+  expedition?: string | null
+  ci?: string | null
+  ciHash?: string | null
+  lastNamePaterno?: string | null
+  lastNameMaterno?: string | null
+  names: string
+  gender: $Enums.Gender
+  birthDate: Date | string
+  birthCountry?: string
+  birthDepartment?: string | null
+  birthProvince?: string | null
+  birthLocality?: string | null
+  certOficialia?: string | null
+  certLibro?: string | null
+  certPartida?: string | null
+  certFolio?: string | null
+  hasDisability?: boolean
+  disabilityCode?: string | null
+  disabilityType?: string | null
+  disabilityDegree?: string | null
+  hasAutism?: boolean
+  autismType?: string | null
+  disabilityRegistry?: string | null
+  disabilityOrigin?: string | null
+  learningDisabilityStatus?: string
+  learningDisabilityTypes?: Prisma.StudentCreatelearningDisabilityTypesInput | string[]
+  learningSupportLocation?: Prisma.StudentCreatelearningSupportLocationInput | string[]
+  hasExtraordinaryTalent?: boolean
+  talentType?: string | null
+  talentSpecifics?: Prisma.StudentCreatetalentSpecificsInput | string[]
+  talentIQ?: string | null
+  talentModality?: Prisma.StudentCreatetalentModalityInput | string[]
+  qrTokenVersion?: number
+  hasActiveQr?: boolean
+  allowsAutonomousDeparture?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  enrollments?: Prisma.EnrollmentUncheckedCreateNestedManyWithoutStudentInput
+  guardians?: Prisma.StudentGuardianUncheckedCreateNestedManyWithoutStudentInput
+  departures?: Prisma.StudentDepartureUncheckedCreateNestedManyWithoutStudentInput
+  hallwayChecks?: Prisma.HallwayCheckLogUncheckedCreateNestedManyWithoutStudentInput
+  user?: Prisma.UserUncheckedCreateNestedOneWithoutStudentInput
+}
+
+export type StudentCreateOrConnectWithoutTemporaryPassesInput = {
+  where: Prisma.StudentWhereUniqueInput
+  create: Prisma.XOR<Prisma.StudentCreateWithoutTemporaryPassesInput, Prisma.StudentUncheckedCreateWithoutTemporaryPassesInput>
+}
+
+export type StudentUpsertWithoutTemporaryPassesInput = {
+  update: Prisma.XOR<Prisma.StudentUpdateWithoutTemporaryPassesInput, Prisma.StudentUncheckedUpdateWithoutTemporaryPassesInput>
+  create: Prisma.XOR<Prisma.StudentCreateWithoutTemporaryPassesInput, Prisma.StudentUncheckedCreateWithoutTemporaryPassesInput>
+  where?: Prisma.StudentWhereInput
+}
+
+export type StudentUpdateToOneWithWhereWithoutTemporaryPassesInput = {
+  where?: Prisma.StudentWhereInput
+  data: Prisma.XOR<Prisma.StudentUpdateWithoutTemporaryPassesInput, Prisma.StudentUncheckedUpdateWithoutTemporaryPassesInput>
+}
+
+export type StudentUpdateWithoutTemporaryPassesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  rudeCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  documentType?: Prisma.StringFieldUpdateOperationsInput | string
+  complement?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  expedition?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ci?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ciHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastNamePaterno?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastNameMaterno?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  names?: Prisma.StringFieldUpdateOperationsInput | string
+  gender?: Prisma.EnumGenderFieldUpdateOperationsInput | $Enums.Gender
+  birthDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  birthCountry?: Prisma.StringFieldUpdateOperationsInput | string
+  birthDepartment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  birthProvince?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  birthLocality?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  certOficialia?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  certLibro?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  certPartida?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  certFolio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  hasDisability?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  disabilityCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  disabilityType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  disabilityDegree?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  hasAutism?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  autismType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  disabilityRegistry?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  disabilityOrigin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  learningDisabilityStatus?: Prisma.StringFieldUpdateOperationsInput | string
+  learningDisabilityTypes?: Prisma.StudentUpdatelearningDisabilityTypesInput | string[]
+  learningSupportLocation?: Prisma.StudentUpdatelearningSupportLocationInput | string[]
+  hasExtraordinaryTalent?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  talentType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  talentSpecifics?: Prisma.StudentUpdatetalentSpecificsInput | string[]
+  talentIQ?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  talentModality?: Prisma.StudentUpdatetalentModalityInput | string[]
+  qrTokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  hasActiveQr?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  allowsAutonomousDeparture?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  enrollments?: Prisma.EnrollmentUpdateManyWithoutStudentNestedInput
+  guardians?: Prisma.StudentGuardianUpdateManyWithoutStudentNestedInput
+  departures?: Prisma.StudentDepartureUpdateManyWithoutStudentNestedInput
+  hallwayChecks?: Prisma.HallwayCheckLogUpdateManyWithoutStudentNestedInput
+  user?: Prisma.UserUpdateOneWithoutStudentNestedInput
+}
+
+export type StudentUncheckedUpdateWithoutTemporaryPassesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  rudeCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  documentType?: Prisma.StringFieldUpdateOperationsInput | string
+  complement?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  expedition?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ci?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ciHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastNamePaterno?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastNameMaterno?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  names?: Prisma.StringFieldUpdateOperationsInput | string
+  gender?: Prisma.EnumGenderFieldUpdateOperationsInput | $Enums.Gender
+  birthDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  birthCountry?: Prisma.StringFieldUpdateOperationsInput | string
+  birthDepartment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  birthProvince?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  birthLocality?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  certOficialia?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  certLibro?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  certPartida?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  certFolio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  hasDisability?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  disabilityCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  disabilityType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  disabilityDegree?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  hasAutism?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  autismType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  disabilityRegistry?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  disabilityOrigin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  learningDisabilityStatus?: Prisma.StringFieldUpdateOperationsInput | string
+  learningDisabilityTypes?: Prisma.StudentUpdatelearningDisabilityTypesInput | string[]
+  learningSupportLocation?: Prisma.StudentUpdatelearningSupportLocationInput | string[]
+  hasExtraordinaryTalent?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  talentType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  talentSpecifics?: Prisma.StudentUpdatetalentSpecificsInput | string[]
+  talentIQ?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  talentModality?: Prisma.StudentUpdatetalentModalityInput | string[]
+  qrTokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  hasActiveQr?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  allowsAutonomousDeparture?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  enrollments?: Prisma.EnrollmentUncheckedUpdateManyWithoutStudentNestedInput
+  guardians?: Prisma.StudentGuardianUncheckedUpdateManyWithoutStudentNestedInput
+  departures?: Prisma.StudentDepartureUncheckedUpdateManyWithoutStudentNestedInput
+  hallwayChecks?: Prisma.HallwayCheckLogUncheckedUpdateManyWithoutStudentNestedInput
+  user?: Prisma.UserUncheckedUpdateOneWithoutStudentNestedInput
+}
+
+export type StudentCreateWithoutDeparturesInput = {
+  id?: string
+  rudeCode?: string | null
+  documentType?: string
+  complement?: string | null
+  expedition?: string | null
+  ci?: string | null
+  ciHash?: string | null
+  lastNamePaterno?: string | null
+  lastNameMaterno?: string | null
+  names: string
+  gender: $Enums.Gender
+  birthDate: Date | string
+  birthCountry?: string
+  birthDepartment?: string | null
+  birthProvince?: string | null
+  birthLocality?: string | null
+  certOficialia?: string | null
+  certLibro?: string | null
+  certPartida?: string | null
+  certFolio?: string | null
+  hasDisability?: boolean
+  disabilityCode?: string | null
+  disabilityType?: string | null
+  disabilityDegree?: string | null
+  hasAutism?: boolean
+  autismType?: string | null
+  disabilityRegistry?: string | null
+  disabilityOrigin?: string | null
+  learningDisabilityStatus?: string
+  learningDisabilityTypes?: Prisma.StudentCreatelearningDisabilityTypesInput | string[]
+  learningSupportLocation?: Prisma.StudentCreatelearningSupportLocationInput | string[]
+  hasExtraordinaryTalent?: boolean
+  talentType?: string | null
+  talentSpecifics?: Prisma.StudentCreatetalentSpecificsInput | string[]
+  talentIQ?: string | null
+  talentModality?: Prisma.StudentCreatetalentModalityInput | string[]
+  qrTokenVersion?: number
+  hasActiveQr?: boolean
+  allowsAutonomousDeparture?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  enrollments?: Prisma.EnrollmentCreateNestedManyWithoutStudentInput
+  guardians?: Prisma.StudentGuardianCreateNestedManyWithoutStudentInput
+  temporaryPasses?: Prisma.TemporaryPickupPassCreateNestedManyWithoutStudentInput
+  hallwayChecks?: Prisma.HallwayCheckLogCreateNestedManyWithoutStudentInput
+  user?: Prisma.UserCreateNestedOneWithoutStudentInput
+}
+
+export type StudentUncheckedCreateWithoutDeparturesInput = {
+  id?: string
+  rudeCode?: string | null
+  documentType?: string
+  complement?: string | null
+  expedition?: string | null
+  ci?: string | null
+  ciHash?: string | null
+  lastNamePaterno?: string | null
+  lastNameMaterno?: string | null
+  names: string
+  gender: $Enums.Gender
+  birthDate: Date | string
+  birthCountry?: string
+  birthDepartment?: string | null
+  birthProvince?: string | null
+  birthLocality?: string | null
+  certOficialia?: string | null
+  certLibro?: string | null
+  certPartida?: string | null
+  certFolio?: string | null
+  hasDisability?: boolean
+  disabilityCode?: string | null
+  disabilityType?: string | null
+  disabilityDegree?: string | null
+  hasAutism?: boolean
+  autismType?: string | null
+  disabilityRegistry?: string | null
+  disabilityOrigin?: string | null
+  learningDisabilityStatus?: string
+  learningDisabilityTypes?: Prisma.StudentCreatelearningDisabilityTypesInput | string[]
+  learningSupportLocation?: Prisma.StudentCreatelearningSupportLocationInput | string[]
+  hasExtraordinaryTalent?: boolean
+  talentType?: string | null
+  talentSpecifics?: Prisma.StudentCreatetalentSpecificsInput | string[]
+  talentIQ?: string | null
+  talentModality?: Prisma.StudentCreatetalentModalityInput | string[]
+  qrTokenVersion?: number
+  hasActiveQr?: boolean
+  allowsAutonomousDeparture?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  enrollments?: Prisma.EnrollmentUncheckedCreateNestedManyWithoutStudentInput
+  guardians?: Prisma.StudentGuardianUncheckedCreateNestedManyWithoutStudentInput
+  temporaryPasses?: Prisma.TemporaryPickupPassUncheckedCreateNestedManyWithoutStudentInput
+  hallwayChecks?: Prisma.HallwayCheckLogUncheckedCreateNestedManyWithoutStudentInput
+  user?: Prisma.UserUncheckedCreateNestedOneWithoutStudentInput
+}
+
+export type StudentCreateOrConnectWithoutDeparturesInput = {
+  where: Prisma.StudentWhereUniqueInput
+  create: Prisma.XOR<Prisma.StudentCreateWithoutDeparturesInput, Prisma.StudentUncheckedCreateWithoutDeparturesInput>
+}
+
+export type StudentUpsertWithoutDeparturesInput = {
+  update: Prisma.XOR<Prisma.StudentUpdateWithoutDeparturesInput, Prisma.StudentUncheckedUpdateWithoutDeparturesInput>
+  create: Prisma.XOR<Prisma.StudentCreateWithoutDeparturesInput, Prisma.StudentUncheckedCreateWithoutDeparturesInput>
+  where?: Prisma.StudentWhereInput
+}
+
+export type StudentUpdateToOneWithWhereWithoutDeparturesInput = {
+  where?: Prisma.StudentWhereInput
+  data: Prisma.XOR<Prisma.StudentUpdateWithoutDeparturesInput, Prisma.StudentUncheckedUpdateWithoutDeparturesInput>
+}
+
+export type StudentUpdateWithoutDeparturesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  rudeCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  documentType?: Prisma.StringFieldUpdateOperationsInput | string
+  complement?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  expedition?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ci?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ciHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastNamePaterno?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastNameMaterno?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  names?: Prisma.StringFieldUpdateOperationsInput | string
+  gender?: Prisma.EnumGenderFieldUpdateOperationsInput | $Enums.Gender
+  birthDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  birthCountry?: Prisma.StringFieldUpdateOperationsInput | string
+  birthDepartment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  birthProvince?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  birthLocality?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  certOficialia?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  certLibro?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  certPartida?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  certFolio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  hasDisability?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  disabilityCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  disabilityType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  disabilityDegree?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  hasAutism?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  autismType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  disabilityRegistry?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  disabilityOrigin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  learningDisabilityStatus?: Prisma.StringFieldUpdateOperationsInput | string
+  learningDisabilityTypes?: Prisma.StudentUpdatelearningDisabilityTypesInput | string[]
+  learningSupportLocation?: Prisma.StudentUpdatelearningSupportLocationInput | string[]
+  hasExtraordinaryTalent?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  talentType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  talentSpecifics?: Prisma.StudentUpdatetalentSpecificsInput | string[]
+  talentIQ?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  talentModality?: Prisma.StudentUpdatetalentModalityInput | string[]
+  qrTokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  hasActiveQr?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  allowsAutonomousDeparture?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  enrollments?: Prisma.EnrollmentUpdateManyWithoutStudentNestedInput
+  guardians?: Prisma.StudentGuardianUpdateManyWithoutStudentNestedInput
+  temporaryPasses?: Prisma.TemporaryPickupPassUpdateManyWithoutStudentNestedInput
+  hallwayChecks?: Prisma.HallwayCheckLogUpdateManyWithoutStudentNestedInput
+  user?: Prisma.UserUpdateOneWithoutStudentNestedInput
+}
+
+export type StudentUncheckedUpdateWithoutDeparturesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  rudeCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  documentType?: Prisma.StringFieldUpdateOperationsInput | string
+  complement?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  expedition?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ci?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ciHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastNamePaterno?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastNameMaterno?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  names?: Prisma.StringFieldUpdateOperationsInput | string
+  gender?: Prisma.EnumGenderFieldUpdateOperationsInput | $Enums.Gender
+  birthDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  birthCountry?: Prisma.StringFieldUpdateOperationsInput | string
+  birthDepartment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  birthProvince?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  birthLocality?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  certOficialia?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  certLibro?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  certPartida?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  certFolio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  hasDisability?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  disabilityCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  disabilityType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  disabilityDegree?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  hasAutism?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  autismType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  disabilityRegistry?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  disabilityOrigin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  learningDisabilityStatus?: Prisma.StringFieldUpdateOperationsInput | string
+  learningDisabilityTypes?: Prisma.StudentUpdatelearningDisabilityTypesInput | string[]
+  learningSupportLocation?: Prisma.StudentUpdatelearningSupportLocationInput | string[]
+  hasExtraordinaryTalent?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  talentType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  talentSpecifics?: Prisma.StudentUpdatetalentSpecificsInput | string[]
+  talentIQ?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  talentModality?: Prisma.StudentUpdatetalentModalityInput | string[]
+  qrTokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  hasActiveQr?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  allowsAutonomousDeparture?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  enrollments?: Prisma.EnrollmentUncheckedUpdateManyWithoutStudentNestedInput
+  guardians?: Prisma.StudentGuardianUncheckedUpdateManyWithoutStudentNestedInput
+  temporaryPasses?: Prisma.TemporaryPickupPassUncheckedUpdateManyWithoutStudentNestedInput
+  hallwayChecks?: Prisma.HallwayCheckLogUncheckedUpdateManyWithoutStudentNestedInput
+  user?: Prisma.UserUncheckedUpdateOneWithoutStudentNestedInput
+}
+
+export type StudentCreateWithoutHallwayChecksInput = {
+  id?: string
+  rudeCode?: string | null
+  documentType?: string
+  complement?: string | null
+  expedition?: string | null
+  ci?: string | null
+  ciHash?: string | null
+  lastNamePaterno?: string | null
+  lastNameMaterno?: string | null
+  names: string
+  gender: $Enums.Gender
+  birthDate: Date | string
+  birthCountry?: string
+  birthDepartment?: string | null
+  birthProvince?: string | null
+  birthLocality?: string | null
+  certOficialia?: string | null
+  certLibro?: string | null
+  certPartida?: string | null
+  certFolio?: string | null
+  hasDisability?: boolean
+  disabilityCode?: string | null
+  disabilityType?: string | null
+  disabilityDegree?: string | null
+  hasAutism?: boolean
+  autismType?: string | null
+  disabilityRegistry?: string | null
+  disabilityOrigin?: string | null
+  learningDisabilityStatus?: string
+  learningDisabilityTypes?: Prisma.StudentCreatelearningDisabilityTypesInput | string[]
+  learningSupportLocation?: Prisma.StudentCreatelearningSupportLocationInput | string[]
+  hasExtraordinaryTalent?: boolean
+  talentType?: string | null
+  talentSpecifics?: Prisma.StudentCreatetalentSpecificsInput | string[]
+  talentIQ?: string | null
+  talentModality?: Prisma.StudentCreatetalentModalityInput | string[]
+  qrTokenVersion?: number
+  hasActiveQr?: boolean
+  allowsAutonomousDeparture?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  enrollments?: Prisma.EnrollmentCreateNestedManyWithoutStudentInput
+  guardians?: Prisma.StudentGuardianCreateNestedManyWithoutStudentInput
+  temporaryPasses?: Prisma.TemporaryPickupPassCreateNestedManyWithoutStudentInput
+  departures?: Prisma.StudentDepartureCreateNestedManyWithoutStudentInput
+  user?: Prisma.UserCreateNestedOneWithoutStudentInput
+}
+
+export type StudentUncheckedCreateWithoutHallwayChecksInput = {
+  id?: string
+  rudeCode?: string | null
+  documentType?: string
+  complement?: string | null
+  expedition?: string | null
+  ci?: string | null
+  ciHash?: string | null
+  lastNamePaterno?: string | null
+  lastNameMaterno?: string | null
+  names: string
+  gender: $Enums.Gender
+  birthDate: Date | string
+  birthCountry?: string
+  birthDepartment?: string | null
+  birthProvince?: string | null
+  birthLocality?: string | null
+  certOficialia?: string | null
+  certLibro?: string | null
+  certPartida?: string | null
+  certFolio?: string | null
+  hasDisability?: boolean
+  disabilityCode?: string | null
+  disabilityType?: string | null
+  disabilityDegree?: string | null
+  hasAutism?: boolean
+  autismType?: string | null
+  disabilityRegistry?: string | null
+  disabilityOrigin?: string | null
+  learningDisabilityStatus?: string
+  learningDisabilityTypes?: Prisma.StudentCreatelearningDisabilityTypesInput | string[]
+  learningSupportLocation?: Prisma.StudentCreatelearningSupportLocationInput | string[]
+  hasExtraordinaryTalent?: boolean
+  talentType?: string | null
+  talentSpecifics?: Prisma.StudentCreatetalentSpecificsInput | string[]
+  talentIQ?: string | null
+  talentModality?: Prisma.StudentCreatetalentModalityInput | string[]
+  qrTokenVersion?: number
+  hasActiveQr?: boolean
+  allowsAutonomousDeparture?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  enrollments?: Prisma.EnrollmentUncheckedCreateNestedManyWithoutStudentInput
+  guardians?: Prisma.StudentGuardianUncheckedCreateNestedManyWithoutStudentInput
+  temporaryPasses?: Prisma.TemporaryPickupPassUncheckedCreateNestedManyWithoutStudentInput
+  departures?: Prisma.StudentDepartureUncheckedCreateNestedManyWithoutStudentInput
+  user?: Prisma.UserUncheckedCreateNestedOneWithoutStudentInput
+}
+
+export type StudentCreateOrConnectWithoutHallwayChecksInput = {
+  where: Prisma.StudentWhereUniqueInput
+  create: Prisma.XOR<Prisma.StudentCreateWithoutHallwayChecksInput, Prisma.StudentUncheckedCreateWithoutHallwayChecksInput>
+}
+
+export type StudentUpsertWithoutHallwayChecksInput = {
+  update: Prisma.XOR<Prisma.StudentUpdateWithoutHallwayChecksInput, Prisma.StudentUncheckedUpdateWithoutHallwayChecksInput>
+  create: Prisma.XOR<Prisma.StudentCreateWithoutHallwayChecksInput, Prisma.StudentUncheckedCreateWithoutHallwayChecksInput>
+  where?: Prisma.StudentWhereInput
+}
+
+export type StudentUpdateToOneWithWhereWithoutHallwayChecksInput = {
+  where?: Prisma.StudentWhereInput
+  data: Prisma.XOR<Prisma.StudentUpdateWithoutHallwayChecksInput, Prisma.StudentUncheckedUpdateWithoutHallwayChecksInput>
+}
+
+export type StudentUpdateWithoutHallwayChecksInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  rudeCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  documentType?: Prisma.StringFieldUpdateOperationsInput | string
+  complement?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  expedition?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ci?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ciHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastNamePaterno?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastNameMaterno?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  names?: Prisma.StringFieldUpdateOperationsInput | string
+  gender?: Prisma.EnumGenderFieldUpdateOperationsInput | $Enums.Gender
+  birthDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  birthCountry?: Prisma.StringFieldUpdateOperationsInput | string
+  birthDepartment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  birthProvince?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  birthLocality?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  certOficialia?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  certLibro?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  certPartida?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  certFolio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  hasDisability?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  disabilityCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  disabilityType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  disabilityDegree?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  hasAutism?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  autismType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  disabilityRegistry?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  disabilityOrigin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  learningDisabilityStatus?: Prisma.StringFieldUpdateOperationsInput | string
+  learningDisabilityTypes?: Prisma.StudentUpdatelearningDisabilityTypesInput | string[]
+  learningSupportLocation?: Prisma.StudentUpdatelearningSupportLocationInput | string[]
+  hasExtraordinaryTalent?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  talentType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  talentSpecifics?: Prisma.StudentUpdatetalentSpecificsInput | string[]
+  talentIQ?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  talentModality?: Prisma.StudentUpdatetalentModalityInput | string[]
+  qrTokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  hasActiveQr?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  allowsAutonomousDeparture?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  enrollments?: Prisma.EnrollmentUpdateManyWithoutStudentNestedInput
+  guardians?: Prisma.StudentGuardianUpdateManyWithoutStudentNestedInput
+  temporaryPasses?: Prisma.TemporaryPickupPassUpdateManyWithoutStudentNestedInput
+  departures?: Prisma.StudentDepartureUpdateManyWithoutStudentNestedInput
+  user?: Prisma.UserUpdateOneWithoutStudentNestedInput
+}
+
+export type StudentUncheckedUpdateWithoutHallwayChecksInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  rudeCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  documentType?: Prisma.StringFieldUpdateOperationsInput | string
+  complement?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  expedition?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ci?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ciHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastNamePaterno?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastNameMaterno?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  names?: Prisma.StringFieldUpdateOperationsInput | string
+  gender?: Prisma.EnumGenderFieldUpdateOperationsInput | $Enums.Gender
+  birthDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  birthCountry?: Prisma.StringFieldUpdateOperationsInput | string
+  birthDepartment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  birthProvince?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  birthLocality?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  certOficialia?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  certLibro?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  certPartida?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  certFolio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  hasDisability?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  disabilityCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  disabilityType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  disabilityDegree?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  hasAutism?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  autismType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  disabilityRegistry?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  disabilityOrigin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  learningDisabilityStatus?: Prisma.StringFieldUpdateOperationsInput | string
+  learningDisabilityTypes?: Prisma.StudentUpdatelearningDisabilityTypesInput | string[]
+  learningSupportLocation?: Prisma.StudentUpdatelearningSupportLocationInput | string[]
+  hasExtraordinaryTalent?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  talentType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  talentSpecifics?: Prisma.StudentUpdatetalentSpecificsInput | string[]
+  talentIQ?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  talentModality?: Prisma.StudentUpdatetalentModalityInput | string[]
+  qrTokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  hasActiveQr?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  allowsAutonomousDeparture?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  enrollments?: Prisma.EnrollmentUncheckedUpdateManyWithoutStudentNestedInput
+  guardians?: Prisma.StudentGuardianUncheckedUpdateManyWithoutStudentNestedInput
+  temporaryPasses?: Prisma.TemporaryPickupPassUncheckedUpdateManyWithoutStudentNestedInput
+  departures?: Prisma.StudentDepartureUncheckedUpdateManyWithoutStudentNestedInput
   user?: Prisma.UserUncheckedUpdateOneWithoutStudentNestedInput
 }
 
@@ -1874,11 +2583,17 @@ export type StudentUncheckedUpdateWithoutGuardiansInput = {
 export type StudentCountOutputType = {
   enrollments: number
   guardians: number
+  temporaryPasses: number
+  departures: number
+  hallwayChecks: number
 }
 
 export type StudentCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   enrollments?: boolean | StudentCountOutputTypeCountEnrollmentsArgs
   guardians?: boolean | StudentCountOutputTypeCountGuardiansArgs
+  temporaryPasses?: boolean | StudentCountOutputTypeCountTemporaryPassesArgs
+  departures?: boolean | StudentCountOutputTypeCountDeparturesArgs
+  hallwayChecks?: boolean | StudentCountOutputTypeCountHallwayChecksArgs
 }
 
 /**
@@ -1903,6 +2618,27 @@ export type StudentCountOutputTypeCountEnrollmentsArgs<ExtArgs extends runtime.T
  */
 export type StudentCountOutputTypeCountGuardiansArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   where?: Prisma.StudentGuardianWhereInput
+}
+
+/**
+ * StudentCountOutputType without action
+ */
+export type StudentCountOutputTypeCountTemporaryPassesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.TemporaryPickupPassWhereInput
+}
+
+/**
+ * StudentCountOutputType without action
+ */
+export type StudentCountOutputTypeCountDeparturesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.StudentDepartureWhereInput
+}
+
+/**
+ * StudentCountOutputType without action
+ */
+export type StudentCountOutputTypeCountHallwayChecksArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.HallwayCheckLogWhereInput
 }
 
 
@@ -1933,8 +2669,6 @@ export type StudentSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   disabilityDegree?: boolean
   hasAutism?: boolean
   autismType?: boolean
-  learningDisability?: boolean
-  extraordinaryTalent?: boolean
   disabilityRegistry?: boolean
   disabilityOrigin?: boolean
   learningDisabilityStatus?: boolean
@@ -1947,10 +2681,14 @@ export type StudentSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   talentModality?: boolean
   qrTokenVersion?: boolean
   hasActiveQr?: boolean
+  allowsAutonomousDeparture?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   enrollments?: boolean | Prisma.Student$enrollmentsArgs<ExtArgs>
   guardians?: boolean | Prisma.Student$guardiansArgs<ExtArgs>
+  temporaryPasses?: boolean | Prisma.Student$temporaryPassesArgs<ExtArgs>
+  departures?: boolean | Prisma.Student$departuresArgs<ExtArgs>
+  hallwayChecks?: boolean | Prisma.Student$hallwayChecksArgs<ExtArgs>
   user?: boolean | Prisma.Student$userArgs<ExtArgs>
   _count?: boolean | Prisma.StudentCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["student"]>
@@ -1982,8 +2720,6 @@ export type StudentSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exten
   disabilityDegree?: boolean
   hasAutism?: boolean
   autismType?: boolean
-  learningDisability?: boolean
-  extraordinaryTalent?: boolean
   disabilityRegistry?: boolean
   disabilityOrigin?: boolean
   learningDisabilityStatus?: boolean
@@ -1996,6 +2732,7 @@ export type StudentSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exten
   talentModality?: boolean
   qrTokenVersion?: boolean
   hasActiveQr?: boolean
+  allowsAutonomousDeparture?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }, ExtArgs["result"]["student"]>
@@ -2027,8 +2764,6 @@ export type StudentSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Exten
   disabilityDegree?: boolean
   hasAutism?: boolean
   autismType?: boolean
-  learningDisability?: boolean
-  extraordinaryTalent?: boolean
   disabilityRegistry?: boolean
   disabilityOrigin?: boolean
   learningDisabilityStatus?: boolean
@@ -2041,6 +2776,7 @@ export type StudentSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Exten
   talentModality?: boolean
   qrTokenVersion?: boolean
   hasActiveQr?: boolean
+  allowsAutonomousDeparture?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }, ExtArgs["result"]["student"]>
@@ -2072,8 +2808,6 @@ export type StudentSelectScalar = {
   disabilityDegree?: boolean
   hasAutism?: boolean
   autismType?: boolean
-  learningDisability?: boolean
-  extraordinaryTalent?: boolean
   disabilityRegistry?: boolean
   disabilityOrigin?: boolean
   learningDisabilityStatus?: boolean
@@ -2086,14 +2820,18 @@ export type StudentSelectScalar = {
   talentModality?: boolean
   qrTokenVersion?: boolean
   hasActiveQr?: boolean
+  allowsAutonomousDeparture?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type StudentOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "rudeCode" | "documentType" | "complement" | "expedition" | "ci" | "ciHash" | "lastNamePaterno" | "lastNameMaterno" | "names" | "gender" | "birthDate" | "birthCountry" | "birthDepartment" | "birthProvince" | "birthLocality" | "certOficialia" | "certLibro" | "certPartida" | "certFolio" | "hasDisability" | "disabilityCode" | "disabilityType" | "disabilityDegree" | "hasAutism" | "autismType" | "learningDisability" | "extraordinaryTalent" | "disabilityRegistry" | "disabilityOrigin" | "learningDisabilityStatus" | "learningDisabilityTypes" | "learningSupportLocation" | "hasExtraordinaryTalent" | "talentType" | "talentSpecifics" | "talentIQ" | "talentModality" | "qrTokenVersion" | "hasActiveQr" | "createdAt" | "updatedAt", ExtArgs["result"]["student"]>
+export type StudentOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "rudeCode" | "documentType" | "complement" | "expedition" | "ci" | "ciHash" | "lastNamePaterno" | "lastNameMaterno" | "names" | "gender" | "birthDate" | "birthCountry" | "birthDepartment" | "birthProvince" | "birthLocality" | "certOficialia" | "certLibro" | "certPartida" | "certFolio" | "hasDisability" | "disabilityCode" | "disabilityType" | "disabilityDegree" | "hasAutism" | "autismType" | "disabilityRegistry" | "disabilityOrigin" | "learningDisabilityStatus" | "learningDisabilityTypes" | "learningSupportLocation" | "hasExtraordinaryTalent" | "talentType" | "talentSpecifics" | "talentIQ" | "talentModality" | "qrTokenVersion" | "hasActiveQr" | "allowsAutonomousDeparture" | "createdAt" | "updatedAt", ExtArgs["result"]["student"]>
 export type StudentInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   enrollments?: boolean | Prisma.Student$enrollmentsArgs<ExtArgs>
   guardians?: boolean | Prisma.Student$guardiansArgs<ExtArgs>
+  temporaryPasses?: boolean | Prisma.Student$temporaryPassesArgs<ExtArgs>
+  departures?: boolean | Prisma.Student$departuresArgs<ExtArgs>
+  hallwayChecks?: boolean | Prisma.Student$hallwayChecksArgs<ExtArgs>
   user?: boolean | Prisma.Student$userArgs<ExtArgs>
   _count?: boolean | Prisma.StudentCountOutputTypeDefaultArgs<ExtArgs>
 }
@@ -2105,6 +2843,9 @@ export type $StudentPayload<ExtArgs extends runtime.Types.Extensions.InternalArg
   objects: {
     enrollments: Prisma.$EnrollmentPayload<ExtArgs>[]
     guardians: Prisma.$StudentGuardianPayload<ExtArgs>[]
+    temporaryPasses: Prisma.$TemporaryPickupPassPayload<ExtArgs>[]
+    departures: Prisma.$StudentDeparturePayload<ExtArgs>[]
+    hallwayChecks: Prisma.$HallwayCheckLogPayload<ExtArgs>[]
     user: Prisma.$UserPayload<ExtArgs> | null
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
@@ -2134,8 +2875,6 @@ export type $StudentPayload<ExtArgs extends runtime.Types.Extensions.InternalArg
     disabilityDegree: string | null
     hasAutism: boolean
     autismType: string | null
-    learningDisability: boolean
-    extraordinaryTalent: boolean
     disabilityRegistry: string | null
     disabilityOrigin: string | null
     learningDisabilityStatus: string
@@ -2148,6 +2887,7 @@ export type $StudentPayload<ExtArgs extends runtime.Types.Extensions.InternalArg
     talentModality: string[]
     qrTokenVersion: number
     hasActiveQr: boolean
+    allowsAutonomousDeparture: boolean
     createdAt: Date
     updatedAt: Date
   }, ExtArgs["result"]["student"]>
@@ -2546,6 +3286,9 @@ export interface Prisma__StudentClient<T, Null = never, ExtArgs extends runtime.
   readonly [Symbol.toStringTag]: "PrismaPromise"
   enrollments<T extends Prisma.Student$enrollmentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Student$enrollmentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$EnrollmentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   guardians<T extends Prisma.Student$guardiansArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Student$guardiansArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$StudentGuardianPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  temporaryPasses<T extends Prisma.Student$temporaryPassesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Student$temporaryPassesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$TemporaryPickupPassPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  departures<T extends Prisma.Student$departuresArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Student$departuresArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$StudentDeparturePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  hallwayChecks<T extends Prisma.Student$hallwayChecksArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Student$hallwayChecksArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$HallwayCheckLogPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   user<T extends Prisma.Student$userArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Student$userArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
@@ -2602,8 +3345,6 @@ export interface StudentFieldRefs {
   readonly disabilityDegree: Prisma.FieldRef<"Student", 'String'>
   readonly hasAutism: Prisma.FieldRef<"Student", 'Boolean'>
   readonly autismType: Prisma.FieldRef<"Student", 'String'>
-  readonly learningDisability: Prisma.FieldRef<"Student", 'Boolean'>
-  readonly extraordinaryTalent: Prisma.FieldRef<"Student", 'Boolean'>
   readonly disabilityRegistry: Prisma.FieldRef<"Student", 'String'>
   readonly disabilityOrigin: Prisma.FieldRef<"Student", 'String'>
   readonly learningDisabilityStatus: Prisma.FieldRef<"Student", 'String'>
@@ -2616,6 +3357,7 @@ export interface StudentFieldRefs {
   readonly talentModality: Prisma.FieldRef<"Student", 'String[]'>
   readonly qrTokenVersion: Prisma.FieldRef<"Student", 'Int'>
   readonly hasActiveQr: Prisma.FieldRef<"Student", 'Boolean'>
+  readonly allowsAutonomousDeparture: Prisma.FieldRef<"Student", 'Boolean'>
   readonly createdAt: Prisma.FieldRef<"Student", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"Student", 'DateTime'>
 }
@@ -3056,6 +3798,78 @@ export type Student$guardiansArgs<ExtArgs extends runtime.Types.Extensions.Inter
   take?: number
   skip?: number
   distinct?: Prisma.StudentGuardianScalarFieldEnum | Prisma.StudentGuardianScalarFieldEnum[]
+}
+
+/**
+ * Student.temporaryPasses
+ */
+export type Student$temporaryPassesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the TemporaryPickupPass
+   */
+  select?: Prisma.TemporaryPickupPassSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the TemporaryPickupPass
+   */
+  omit?: Prisma.TemporaryPickupPassOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.TemporaryPickupPassInclude<ExtArgs> | null
+  where?: Prisma.TemporaryPickupPassWhereInput
+  orderBy?: Prisma.TemporaryPickupPassOrderByWithRelationInput | Prisma.TemporaryPickupPassOrderByWithRelationInput[]
+  cursor?: Prisma.TemporaryPickupPassWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.TemporaryPickupPassScalarFieldEnum | Prisma.TemporaryPickupPassScalarFieldEnum[]
+}
+
+/**
+ * Student.departures
+ */
+export type Student$departuresArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the StudentDeparture
+   */
+  select?: Prisma.StudentDepartureSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the StudentDeparture
+   */
+  omit?: Prisma.StudentDepartureOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.StudentDepartureInclude<ExtArgs> | null
+  where?: Prisma.StudentDepartureWhereInput
+  orderBy?: Prisma.StudentDepartureOrderByWithRelationInput | Prisma.StudentDepartureOrderByWithRelationInput[]
+  cursor?: Prisma.StudentDepartureWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.StudentDepartureScalarFieldEnum | Prisma.StudentDepartureScalarFieldEnum[]
+}
+
+/**
+ * Student.hallwayChecks
+ */
+export type Student$hallwayChecksArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the HallwayCheckLog
+   */
+  select?: Prisma.HallwayCheckLogSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the HallwayCheckLog
+   */
+  omit?: Prisma.HallwayCheckLogOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.HallwayCheckLogInclude<ExtArgs> | null
+  where?: Prisma.HallwayCheckLogWhereInput
+  orderBy?: Prisma.HallwayCheckLogOrderByWithRelationInput | Prisma.HallwayCheckLogOrderByWithRelationInput[]
+  cursor?: Prisma.HallwayCheckLogWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.HallwayCheckLogScalarFieldEnum | Prisma.HallwayCheckLogScalarFieldEnum[]
 }
 
 /**

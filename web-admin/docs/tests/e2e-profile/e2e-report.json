@@ -1,0 +1,46 @@
+[
+  {
+    "case": "1. Login SuperAdmin",
+    "status": "PASS",
+    "screenshot": "D:\\PROYECTOS\\LAB-CONTROL\\uecg-monorepo\\web-admin\\docs\\tests\\e2e-profile\\01_dashboard_superadmin.png"
+  },
+  {
+    "case": "2. Carga Inicial de Perfil",
+    "status": "PASS",
+    "screenshot": "D:\\PROYECTOS\\LAB-CONTROL\\uecg-monorepo\\web-admin\\docs\\tests\\e2e-profile\\02_perfil_inicial.png"
+  },
+  {
+    "case": "3. Bloqueo de caracteres inválidos (Nombre sin números, CI y Celular solo dígitos)",
+    "status": "PASS",
+    "details": {
+      "nameVal": "DAniel julio",
+      "ciVal": "12345678",
+      "phoneVal": "12345678",
+      "hasNumbersInName": false,
+      "hasLettersInCi": false,
+      "hasLettersInPhone": false
+    },
+    "screenshot": "D:\\PROYECTOS\\LAB-CONTROL\\uecg-monorepo\\web-admin\\docs\\tests\\e2e-profile\\03_validacion_negativa_bloqueo.png"
+  },
+  {
+    "case": "4. Actualización Válida del Perfil",
+    "status": "PASS",
+    "screenshot": "D:\\PROYECTOS\\LAB-CONTROL\\uecg-monorepo\\web-admin\\docs\\tests\\e2e-profile\\04_perfil_actualizado_exito.png"
+  },
+  {
+    "case": "5. Sincronización en Tiempo Real TopBar / Dropdown (Iniciales DM y Nombre Completo)",
+    "status": "PASS",
+    "details": {
+      "avatarInitials": "DM",
+      "dropdownUserName": "DANIEL MOYA SUPERADMIN",
+      "isInitialsDM": true,
+      "isNameUpdated": true
+    },
+    "screenshot": "D:\\PROYECTOS\\LAB-CONTROL\\uecg-monorepo\\web-admin\\docs\\tests\\e2e-profile\\05_topbar_actualizado_tiempo_real.png"
+  },
+  {
+    "case": "6. Historial de Actividad y Refresco en Vivo",
+    "status": "PASS",
+    "screenshot": "D:\\PROYECTOS\\LAB-CONTROL\\uecg-monorepo\\web-admin\\docs\\tests\\e2e-profile\\06_historial_actividad_refresco.png"
+  }
+]

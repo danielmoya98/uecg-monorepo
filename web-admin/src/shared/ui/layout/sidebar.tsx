@@ -39,11 +39,30 @@ export function Sidebar() {
     });
   };
 
+  const [sidebarScope, setSidebarScope] = useState<'system' | 'all'>(() => {
+    return (localStorage.getItem('uecg_sidebar_scope') as 'system' | 'all') || 'system';
+  });
+
+  const handleScopeChange = (scope: 'system' | 'all') => {
+    setSidebarScope(scope);
+    localStorage.setItem('uecg_sidebar_scope', scope);
+  };
+
   // Filtramos categorías y sus ítems autorizados
-  const allowedCategories = MASTER_SIDEBAR_CATEGORIES.map((category) => ({
-    ...category,
-    items: category.items.filter(isItemAllowed),
-  })).filter((category) => category.items.length > 0);
+  const allowedCategories = MASTER_SIDEBAR_CATEGORIES.map((category) => {
+    let items = category.items.filter(isItemAllowed);
+    if (isAdmin && sidebarScope === 'system') {
+      if (category.id === 'secretariat' || category.id === 'classroom_ops') {
+        items = [];
+      } else if (category.id === 'academic_planning') {
+        items = items.filter((it) => it.href === '/academic-years');
+      }
+    }
+    return {
+      ...category,
+      items,
+    };
+  }).filter((category) => category.items.length > 0);
 
   // Estado del acordeón: qué categorías están desplegadas
   const [openCategories, setOpenCategories] = useState<Record<string, boolean>>(() => {
@@ -101,9 +120,9 @@ export function Sidebar() {
         <span
           className={`text-[8px] font-black uppercase tracking-[0.3em] mb-1 flex items-center gap-1 transition-opacity ${
             isExpanded ? "opacity-100" : "opacity-0 hidden"
-          } ${isAdmin ? "text-[#00FF88]" : "text-blue-300/70"}`}
+          } ${isAdmin ? "text-blue-300 font-bold" : "text-blue-300/70"}`}
         >
-          {isAdmin && <ShieldCheck className="w-3 h-3" />}
+          {isAdmin && <ShieldCheck className="w-3 h-3 text-blue-400" />}
           {isAdmin ? "Sistema Raíz" : "Panel Operativo"}
         </span>
         <h2 className="text-2xl mt-0.5 text-white font-black tracking-tighter flex items-center gap-1">
@@ -111,6 +130,36 @@ export function Sidebar() {
           {!isExpanded && <span className="w-1.5 h-1.5 bg-uecg-blue mb-2" />}
         </h2>
       </div>
+
+      {/* Selector de Ámbito de Navegación (Solo SUPER_ADMIN) */}
+      {isAdmin && isExpanded && (
+        <div className="px-3 pt-3 pb-1 border-b border-white/5">
+          <div className="flex items-center bg-black/40 p-0.5 border border-white/10">
+            <button
+              type="button"
+              onClick={() => handleScopeChange('system')}
+              className={`flex-1 py-1 text-[8px] font-black uppercase tracking-wider text-center transition-all cursor-pointer ${
+                sidebarScope === 'system'
+                  ? 'bg-uecg-blue text-white shadow-sm'
+                  : 'text-white/40 hover:text-white'
+              }`}
+            >
+              Núcleo Sistema
+            </button>
+            <button
+              type="button"
+              onClick={() => handleScopeChange('all')}
+              className={`flex-1 py-1 text-[8px] font-black uppercase tracking-wider text-center transition-all cursor-pointer ${
+                sidebarScope === 'all'
+                  ? 'bg-uecg-blue text-white shadow-sm'
+                  : 'text-white/40 hover:text-white'
+              }`}
+            >
+              Ver Todo
+            </button>
+          </div>
+        </div>
+      )}
 
       {/* Navegación Categorizada con Acordeón */}
       <nav className="flex-1 flex flex-col pt-4 gap-3 px-3 overflow-y-auto custom-scrollbar relative z-10">
@@ -252,9 +301,7 @@ export function Sidebar() {
         {isExpanded ? (
           <div className="flex items-center gap-3">
             <div
-              className={`w-8 h-8 bg-white/5 border border-white/10 flex items-center justify-center shrink-0 ${
-                isAdmin ? "text-[#00FF88]" : "text-white"
-              }`}
+              className="w-8 h-8 bg-white/5 border border-white/10 flex items-center justify-center shrink-0 text-white"
             >
               <span className="text-[10px] font-black">{isAdmin ? "SA" : "BO"}</span>
             </div>

@@ -1,15 +1,19 @@
+import { useState } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { useRouteContext } from '@tanstack/react-router'
-import { CheckCircle2, Clock, XCircle, AlertCircle } from 'lucide-react'
+import { CheckCircle2, Clock, XCircle, AlertCircle, Zap } from 'lucide-react'
 
 import { toast } from 'sonner'
 import { AttendanceService } from '../api/attendance.service'
 import type { ManualAttendancePayload } from '../types/attendance.types'
+import { ExceptionAttendanceDrawer } from './exception-attendance-drawer'
 
 interface AttendanceMonitorProps {
   classroomId: string
   classPeriodId: string
   allClassPeriodIds?: string[]
+  teacherAssignmentId?: string
+  courseTitle?: string
   date?: string
 }
 
@@ -25,10 +29,13 @@ export const AttendanceMonitor = ({
   classroomId,
   classPeriodId,
   allClassPeriodIds,
+  teacherAssignmentId,
+  courseTitle = 'Curso',
   date,
 }: AttendanceMonitorProps) => {
   const queryClient = useQueryClient()
   const { can } = useRouteContext({ from: '/_authenticated' })
+  const [isExceptionDrawerOpen, setIsExceptionDrawerOpen] = useState(false)
 
   const canMarkAttendance =
     can('create:own', 'Attendance') || can('manage:all', 'Attendance')
@@ -175,6 +182,29 @@ export const AttendanceMonitor = ({
         </div>
       </div>
 
+      {/* BARRA DE ACCIÓN RÁPIDA: MARCADO POR EXCEPCIÓN */}
+      {canMarkAttendance && (
+        <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 bg-white p-4 border border-uecg-line shadow-xs">
+          <div>
+            <h3 className="text-xs font-black uppercase text-uecg-dark tracking-wider flex items-center gap-1.5">
+              <Zap className="w-3.5 h-3.5 fill-amber-500 text-amber-500" />
+              Toma de Asistencia Ágil
+            </h3>
+            <p className="text-[10px] font-bold text-uecg-gray uppercase mt-0.5">
+              Todos los alumnos inician como PRESENTES. Solo toque faltas o atrasos antes de enviar.
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={() => setIsExceptionDrawerOpen(true)}
+            className="px-4 py-2 bg-amber-400 hover:bg-amber-500 text-uecg-dark font-black uppercase text-[11px] tracking-widest rounded-sm shadow-xs flex items-center gap-2 transition-all cursor-pointer select-none"
+          >
+            <Zap className="w-3.5 h-3.5 fill-current" />
+            Marcado por Excepción (10s)
+          </button>
+        </div>
+      )}
+
       {/* TABLA DE ALUMNOS Y ACCIONES */}
       <div className="bg-white border border-uecg-line overflow-hidden shadow-sm">
         <table className="w-full text-left border-collapse">
@@ -260,6 +290,21 @@ export const AttendanceMonitor = ({
           </tbody>
         </table>
       </div>
+
+      {/* MODAL / DRAWER DE MARCADO POR EXCEPCIÓN */}
+      <ExceptionAttendanceDrawer
+        isOpen={isExceptionDrawerOpen}
+        onClose={() => setIsExceptionDrawerOpen(false)}
+        classroomId={classroomId}
+        classPeriodId={classPeriodId}
+        allClassPeriodIds={allClassPeriodIds}
+        teacherAssignmentId={teacherAssignmentId}
+        courseTitle={courseTitle}
+        date={date}
+        onSuccess={() => {
+          queryClient.invalidateQueries({ queryKey: ['attendanceMonitor', classroomId, classPeriodId, date] })
+        }}
+      />
     </div>
   )
 }

@@ -106,3 +106,177 @@ export interface ChangeRequest {
     }
   }
 }
+
+export type AssessmentDimension = 'SER' | 'SABER' | 'HACER' | 'AUTOEVALUACION'
+
+export interface ContinuousAssessmentItem {
+  id: string
+  teacherAssignmentId: string
+  trimesterId: string
+  dimension: AssessmentDimension
+  title: string
+  description?: string | null
+  maxScore: number
+  dueDate?: string | null
+  createdAt: string
+  _count?: {
+    scores: number
+  }
+}
+
+export interface ContinuousAssessmentScore {
+  id: string
+  continuousItemId: string
+  enrollmentId: string
+  score: number | null
+  isExempt: boolean
+  feedback?: string | null
+  enrollment: {
+    id: string
+    student: Student
+  }
+}
+
+export interface CreateContinuousItemPayload {
+  teacherAssignmentId: string
+  trimesterId: string
+  dimension: AssessmentDimension
+  title: string
+  description?: string
+  maxScore?: number
+  dueDate?: string
+}
+
+export interface RecordContinuousScoresPayload {
+  scores: Array<{
+    enrollmentId: string
+    score?: number | null
+    isExempt?: boolean
+    feedback?: string
+  }>
+}
+
+export interface StudentContinuousSummary {
+  enrollmentId: string
+  studentName: string
+  serAvg: number
+  saberAvg: number
+  hacerAvg: number
+  autoAvg: number
+  totalCalculated: number
+  isConsolidated: boolean
+}
+
+export interface ContinuousSummaryResponse {
+  teacherAssignmentId: string
+  trimesterId: string
+  itemsCount: {
+    SER: number
+    SABER: number
+    HACER: number
+    AUTOEVALUACION: number
+  }
+  studentSummaries: StudentContinuousSummary[]
+}
+
+export type ExtensionStatus = 'ACTIVE' | 'EXPIRED' | 'REVOKED'
+
+export interface GradeSubmissionExtension {
+  id: string
+  teacherId: string
+  teacherAssignmentId?: string | null
+  trimesterId: string
+  reason: string
+  expiresAt: string
+  status: ExtensionStatus
+  grantedById: string
+  createdAt: string
+  teacher?: {
+    id: string
+    fullName: string
+    email: string
+  }
+  teacherAssignment?: {
+    id: string
+    subject: {
+      name: string
+    }
+    classroom: {
+      grade: string
+      section: string
+      level: string
+    }
+  } | null
+  trimester?: {
+    id: string
+    name: string
+  }
+  grantedBy?: {
+    id: string
+    fullName: string
+  }
+}
+
+export interface CreateGradeExtensionPayload {
+  teacherId: string
+  teacherAssignmentId?: string
+  trimesterId: string
+  reason: string
+  expiresAt: string
+}
+
+export interface PreSieSubjectScore {
+  scoreSer: number | null
+  scoreSaber: number | null
+  scoreHacer: number | null
+  scoreAuto: number | null
+  totalScore: number | null
+  recoveryScore: number | null
+  finalScore: number | null
+  status: 'CONFORME' | 'ADVERTENCIA' | 'CRITICO'
+  notes: string[]
+}
+
+export interface PreSieStudentRow {
+  enrollmentId: string
+  studentId: string
+  rudeCode?: string
+  fullName: string
+  studentStatus: string
+  subjects: Record<string, PreSieSubjectScore>
+  overallStatus: 'CONFORME' | 'ADVERTENCIA' | 'CRITICO'
+}
+
+export interface PreSieConsistencyIssue {
+  severity: 'CRITICO' | 'ADVERTENCIA'
+  studentName: string
+  studentRude?: string
+  subjectName: string
+  message: string
+}
+
+export interface PreSieMatrixResponse {
+  classroomId: string
+  classroomName: string
+  gradeLevel: string
+  section: string
+  trimesterId: string
+  trimesterName: string
+  subjects: Array<{
+    id: string
+    name: string
+    teacherName: string
+    assignmentId: string
+  }>
+  students: PreSieStudentRow[]
+  consistencySummary: {
+    overallStatus: 'CONFORME' | 'ADVERTENCIA' | 'CRITICO'
+    totalStudents: number
+    totalGradesExpected: number
+    compliantGrades: number
+    warningCount: number
+    criticalCount: number
+    issues: PreSieConsistencyIssue[]
+  }
+}
+

@@ -1,6 +1,7 @@
 import { Fragment } from "react";
 import { Page, Text, View, Document, StyleSheet } from "@react-pdf/renderer";
 import { numeroALetras } from "@/shared/utils/number-to-letters";
+import { GRADE_DISPLAY_MAP } from "@/features/classrooms/types/classrooms.types";
 
 // Interfaces estrictas para erradicar el tipo 'any'
 export interface Asignatura {
@@ -137,8 +138,45 @@ const styles = StyleSheet.create({
     fontSize: 6.5,
   },
   tableCell: { margin: "auto", marginTop: 2, fontSize: 7 },
-  signatures: { flexDirection: "row", justifyContent: "space-around", marginTop: 50 },
-  signBox: { borderTopWidth: 1, borderTopColor: "#000000", width: 140, textAlign: "center", paddingTop: 5, fontSize: 7 },
+  signatures: { flexDirection: "row", justifyContent: "space-between", marginTop: 35, paddingHorizontal: 10 },
+  signBox: { width: "30%", alignItems: "center" },
+  sealFrame: {
+    width: 90,
+    height: 55,
+    borderWidth: 1,
+    borderColor: "#9ca3af",
+    borderStyle: "dashed",
+    justifyContent: "center",
+    alignItems: "center",
+    marginBottom: 6,
+    backgroundColor: "#fafafa",
+  },
+  sealFrameText: {
+    fontSize: 5.5,
+    color: "#9ca3af",
+    textAlign: "center",
+    textTransform: "uppercase",
+  },
+  signLine: {
+    borderTopWidth: 1,
+    borderTopColor: "#000000",
+    width: "100%",
+    marginBottom: 3,
+  },
+  signTitle: {
+    fontSize: 7.5,
+    fontWeight: "bold",
+    color: "#111827",
+    textTransform: "uppercase",
+    textAlign: "center",
+  },
+  signSubtitle: {
+    fontSize: 6,
+    color: "#4b5563",
+    marginTop: 1.5,
+    textTransform: "uppercase",
+    textAlign: "center",
+  },
 });
 
 export const BolivianLibreta = ({ data }: BolivianLibretaProps) => {
@@ -217,7 +255,7 @@ export const BolivianLibreta = ({ data }: BolivianLibretaProps) => {
           <Text style={styles.labelBold}>
             Año de Escolaridad:{" "}
             <Text style={{ fontWeight: "normal" }}>
-              {`${classroom.grade || ""} "${classroom.section || ""}"`}
+              {`${GRADE_DISPLAY_MAP[classroom.grade] || classroom.grade || ""} "${classroom.section || ""}"`}
             </Text>
           </Text>
         </View>
@@ -299,16 +337,31 @@ export const BolivianLibreta = ({ data }: BolivianLibretaProps) => {
           ))}
         </View>
 
-        {/* ZONA DE FIRMAS */}
+        {/* ZONA DE FIRMAS Y SELLOS OFICIALES PARA RÚBRICA FÍSICA AL IMPRIMIR */}
         <View style={styles.signatures}>
           <View style={styles.signBox}>
-            <Text>Sello Unidad Educativa</Text>
+            <View style={styles.sealFrame}>
+              <Text style={styles.sealFrameText}>Espacio para Sello{"\n"}Oficial Redondo</Text>
+            </View>
+            <View style={styles.signLine} />
+            <Text style={styles.signTitle}>Sello Establecimiento</Text>
+            <Text style={styles.signSubtitle}>U.E. Colegio Che Guevara</Text>
           </View>
           <View style={styles.signBox}>
-            <Text>Firma Director(a)</Text>
+            <View style={styles.sealFrame}>
+              <Text style={styles.sealFrameText}>Espacio para Firma{"\n"}y Sello Pie</Text>
+            </View>
+            <View style={styles.signLine} />
+            <Text style={styles.signTitle}>Directora Titular</Text>
+            <Text style={styles.signSubtitle}>Firma y Sello Oficial</Text>
           </View>
           <View style={styles.signBox}>
-            <Text>Firma Maestra/o</Text>
+            <View style={styles.sealFrame}>
+              <Text style={styles.sealFrameText}>Espacio para Rúbrica{"\n"}Docente Asesor</Text>
+            </View>
+            <View style={styles.signLine} />
+            <Text style={styles.signTitle}>Docente Asesor(a)</Text>
+            <Text style={styles.signSubtitle}>Firma y Aclaración</Text>
           </View>
         </View>
       </Page>

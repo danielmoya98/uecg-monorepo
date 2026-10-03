@@ -14,6 +14,7 @@ export interface SwissSearchInputProps {
   showViewToggle?: boolean
   className?: string
   inputRef?: React.RefObject<HTMLInputElement | null>
+  onlyLetters?: boolean
 }
 
 export function SwissSearchInput({
@@ -26,6 +27,7 @@ export function SwissSearchInput({
   showViewToggle = false,
   className = '',
   inputRef: externalRef,
+  onlyLetters = false,
 }: SwissSearchInputProps) {
   const localRef = useRef<HTMLInputElement>(null)
   const inputRef = externalRef || localRef
@@ -41,6 +43,57 @@ export function SwissSearchInput({
     document.addEventListener('keydown', handleKeyDown)
     return () => document.removeEventListener('keydown', handleKeyDown)
   }, [inputRef])
+
+  // Restricción estricta de teclas: bloquear dígitos numéricos y símbolos si onlyLetters es true
+  const handleInputKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (onlyLetters) {
+      if (e.ctrlKey || e.metaKey || e.altKey) return
+
+      const allowedNavKeys = [
+        'Backspace',
+        'Delete',
+        'ArrowLeft',
+        'ArrowRight',
+        'ArrowUp',
+        'ArrowDown',
+        'Home',
+        'End',
+        'Tab',
+        'Enter',
+        'Escape',
+      ]
+      if (allowedNavKeys.includes(e.key)) return
+
+      // Si es un número (0-9) u otro caracter no alfabético/espacio, prevenir
+      if (!/^[a-zA-ZáéíóúÁÉÍÓÚüÜñÑ\s]$/.test(e.key)) {
+        e.preventDefault()
+      }
+    }
+  }
+
+  // Sanitización reactiva en tiempo real
+  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    let nextVal = e.target.value
+    if (onlyLetters) {
+      nextVal = nextVal.replace(/[^a-zA-ZáéíóúÁÉÍÓÚüÜñÑ\s]/g, '')
+    }
+    onChange(nextVal)
+  }
+
+  // Sanitización ante eventos de pegado (Paste)
+  const handleInputPaste = (e: React.ClipboardEvent<HTMLInputElement>) => {
+    if (onlyLetters) {
+      e.preventDefault()
+      const pasted = e.clipboardData.getData('text')
+      const sanitized = pasted.replace(/[^a-zA-ZáéíóúÁÉÍÓÚüÜñÑ\s]/g, '')
+      const input = e.currentTarget
+      const start = input.selectionStart || 0
+      const end = input.selectionEnd || 0
+      const current = input.value
+      const result = current.slice(0, start) + sanitized + current.slice(end)
+      onChange(result)
+    }
+  }
 
   return (
     <div className={`flex flex-1 gap-2 ${className}`}>
@@ -58,7 +111,9 @@ export function SwissSearchInput({
           type="text"
           placeholder={placeholder}
           value={value}
-          onChange={(e) => onChange(e.target.value)}
+          onKeyDown={handleInputKeyDown}
+          onChange={handleInputChange}
+          onPaste={handleInputPaste}
           className="w-full h-full border border-uecg-line bg-white dark:bg-zinc-900 dark:border-zinc-700 pl-11 pr-16 py-3 text-uecg-text dark:text-zinc-100 focus:border-uecg-blue focus:outline-none uppercase text-[11px] font-bold tracking-widest placeholder:text-gray-400 dark:placeholder:text-zinc-500 transition-colors shadow-sm"
         />
 

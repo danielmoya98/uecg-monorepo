@@ -32,6 +32,7 @@ export type UserSessionMinAggregateOutputType = {
   hashedRefreshToken: string | null
   ipAddress: string | null
   userAgent: string | null
+  fcmToken: string | null
   lastActiveAt: Date | null
   createdAt: Date | null
 }
@@ -44,6 +45,7 @@ export type UserSessionMaxAggregateOutputType = {
   hashedRefreshToken: string | null
   ipAddress: string | null
   userAgent: string | null
+  fcmToken: string | null
   lastActiveAt: Date | null
   createdAt: Date | null
 }
@@ -56,6 +58,7 @@ export type UserSessionCountAggregateOutputType = {
   hashedRefreshToken: number
   ipAddress: number
   userAgent: number
+  fcmToken: number
   lastActiveAt: number
   createdAt: number
   _all: number
@@ -70,6 +73,7 @@ export type UserSessionMinAggregateInputType = {
   hashedRefreshToken?: true
   ipAddress?: true
   userAgent?: true
+  fcmToken?: true
   lastActiveAt?: true
   createdAt?: true
 }
@@ -82,6 +86,7 @@ export type UserSessionMaxAggregateInputType = {
   hashedRefreshToken?: true
   ipAddress?: true
   userAgent?: true
+  fcmToken?: true
   lastActiveAt?: true
   createdAt?: true
 }
@@ -94,6 +99,7 @@ export type UserSessionCountAggregateInputType = {
   hashedRefreshToken?: true
   ipAddress?: true
   userAgent?: true
+  fcmToken?: true
   lastActiveAt?: true
   createdAt?: true
   _all?: true
@@ -179,6 +185,7 @@ export type UserSessionGroupByOutputType = {
   hashedRefreshToken: string
   ipAddress: string | null
   userAgent: string | null
+  fcmToken: string | null
   lastActiveAt: Date
   createdAt: Date
   _count: UserSessionCountAggregateOutputType | null
@@ -212,6 +219,7 @@ export type UserSessionWhereInput = {
   hashedRefreshToken?: Prisma.StringFilter<"UserSession"> | string
   ipAddress?: Prisma.StringNullableFilter<"UserSession"> | string | null
   userAgent?: Prisma.StringNullableFilter<"UserSession"> | string | null
+  fcmToken?: Prisma.StringNullableFilter<"UserSession"> | string | null
   lastActiveAt?: Prisma.DateTimeFilter<"UserSession"> | Date | string
   createdAt?: Prisma.DateTimeFilter<"UserSession"> | Date | string
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
@@ -225,6 +233,7 @@ export type UserSessionOrderByWithRelationInput = {
   hashedRefreshToken?: Prisma.SortOrder
   ipAddress?: Prisma.SortOrderInput | Prisma.SortOrder
   userAgent?: Prisma.SortOrderInput | Prisma.SortOrder
+  fcmToken?: Prisma.SortOrderInput | Prisma.SortOrder
   lastActiveAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   user?: Prisma.UserOrderByWithRelationInput
@@ -241,6 +250,7 @@ export type UserSessionWhereUniqueInput = Prisma.AtLeast<{
   hashedRefreshToken?: Prisma.StringFilter<"UserSession"> | string
   ipAddress?: Prisma.StringNullableFilter<"UserSession"> | string | null
   userAgent?: Prisma.StringNullableFilter<"UserSession"> | string | null
+  fcmToken?: Prisma.StringNullableFilter<"UserSession"> | string | null
   lastActiveAt?: Prisma.DateTimeFilter<"UserSession"> | Date | string
   createdAt?: Prisma.DateTimeFilter<"UserSession"> | Date | string
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
@@ -254,6 +264,7 @@ export type UserSessionOrderByWithAggregationInput = {
   hashedRefreshToken?: Prisma.SortOrder
   ipAddress?: Prisma.SortOrderInput | Prisma.SortOrder
   userAgent?: Prisma.SortOrderInput | Prisma.SortOrder
+  fcmToken?: Prisma.SortOrderInput | Prisma.SortOrder
   lastActiveAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   _count?: Prisma.UserSessionCountOrderByAggregateInput
@@ -272,6 +283,7 @@ export type UserSessionScalarWhereWithAggregatesInput = {
   hashedRefreshToken?: Prisma.StringWithAggregatesFilter<"UserSession"> | string
   ipAddress?: Prisma.StringNullableWithAggregatesFilter<"UserSession"> | string | null
   userAgent?: Prisma.StringNullableWithAggregatesFilter<"UserSession"> | string | null
+  fcmToken?: Prisma.StringNullableWithAggregatesFilter<"UserSession"> | string | null
   lastActiveAt?: Prisma.DateTimeWithAggregatesFilter<"UserSession"> | Date | string
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"UserSession"> | Date | string
 }
@@ -283,6 +295,7 @@ export type UserSessionCreateInput = {
   hashedRefreshToken: string
   ipAddress?: string | null
   userAgent?: string | null
+  fcmToken?: string | null
   lastActiveAt?: Date | string
   createdAt?: Date | string
   user: Prisma.UserCreateNestedOneWithoutSessionsInput
@@ -296,6 +309,7 @@ export type UserSessionUncheckedCreateInput = {
   hashedRefreshToken: string
   ipAddress?: string | null
   userAgent?: string | null
+  fcmToken?: string | null
   lastActiveAt?: Date | string
   createdAt?: Date | string
 }
@@ -307,6 +321,7 @@ export type UserSessionUpdateInput = {
   hashedRefreshToken?: Prisma.StringFieldUpdateOperationsInput | string
   ipAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   userAgent?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fcmToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastActiveAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user?: Prisma.UserUpdateOneRequiredWithoutSessionsNestedInput
@@ -320,6 +335,7 @@ export type UserSessionUncheckedUpdateInput = {
   hashedRefreshToken?: Prisma.StringFieldUpdateOperationsInput | string
   ipAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   userAgent?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fcmToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastActiveAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -332,6 +348,7 @@ export type UserSessionCreateManyInput = {
   hashedRefreshToken: string
   ipAddress?: string | null
   userAgent?: string | null
+  fcmToken?: string | null
   lastActiveAt?: Date | string
   createdAt?: Date | string
 }
@@ -343,6 +360,7 @@ export type UserSessionUpdateManyMutationInput = {
   hashedRefreshToken?: Prisma.StringFieldUpdateOperationsInput | string
   ipAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   userAgent?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fcmToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastActiveAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -355,6 +373,7 @@ export type UserSessionUncheckedUpdateManyInput = {
   hashedRefreshToken?: Prisma.StringFieldUpdateOperationsInput | string
   ipAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   userAgent?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fcmToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastActiveAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -377,6 +396,7 @@ export type UserSessionCountOrderByAggregateInput = {
   hashedRefreshToken?: Prisma.SortOrder
   ipAddress?: Prisma.SortOrder
   userAgent?: Prisma.SortOrder
+  fcmToken?: Prisma.SortOrder
   lastActiveAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
@@ -389,6 +409,7 @@ export type UserSessionMaxOrderByAggregateInput = {
   hashedRefreshToken?: Prisma.SortOrder
   ipAddress?: Prisma.SortOrder
   userAgent?: Prisma.SortOrder
+  fcmToken?: Prisma.SortOrder
   lastActiveAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
@@ -401,6 +422,7 @@ export type UserSessionMinOrderByAggregateInput = {
   hashedRefreshToken?: Prisma.SortOrder
   ipAddress?: Prisma.SortOrder
   userAgent?: Prisma.SortOrder
+  fcmToken?: Prisma.SortOrder
   lastActiveAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
@@ -454,6 +476,7 @@ export type UserSessionCreateWithoutUserInput = {
   hashedRefreshToken: string
   ipAddress?: string | null
   userAgent?: string | null
+  fcmToken?: string | null
   lastActiveAt?: Date | string
   createdAt?: Date | string
 }
@@ -465,6 +488,7 @@ export type UserSessionUncheckedCreateWithoutUserInput = {
   hashedRefreshToken: string
   ipAddress?: string | null
   userAgent?: string | null
+  fcmToken?: string | null
   lastActiveAt?: Date | string
   createdAt?: Date | string
 }
@@ -506,6 +530,7 @@ export type UserSessionScalarWhereInput = {
   hashedRefreshToken?: Prisma.StringFilter<"UserSession"> | string
   ipAddress?: Prisma.StringNullableFilter<"UserSession"> | string | null
   userAgent?: Prisma.StringNullableFilter<"UserSession"> | string | null
+  fcmToken?: Prisma.StringNullableFilter<"UserSession"> | string | null
   lastActiveAt?: Prisma.DateTimeFilter<"UserSession"> | Date | string
   createdAt?: Prisma.DateTimeFilter<"UserSession"> | Date | string
 }
@@ -517,6 +542,7 @@ export type UserSessionCreateManyUserInput = {
   hashedRefreshToken: string
   ipAddress?: string | null
   userAgent?: string | null
+  fcmToken?: string | null
   lastActiveAt?: Date | string
   createdAt?: Date | string
 }
@@ -528,6 +554,7 @@ export type UserSessionUpdateWithoutUserInput = {
   hashedRefreshToken?: Prisma.StringFieldUpdateOperationsInput | string
   ipAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   userAgent?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fcmToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastActiveAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -539,6 +566,7 @@ export type UserSessionUncheckedUpdateWithoutUserInput = {
   hashedRefreshToken?: Prisma.StringFieldUpdateOperationsInput | string
   ipAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   userAgent?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fcmToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastActiveAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -550,6 +578,7 @@ export type UserSessionUncheckedUpdateManyWithoutUserInput = {
   hashedRefreshToken?: Prisma.StringFieldUpdateOperationsInput | string
   ipAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   userAgent?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fcmToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastActiveAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -564,6 +593,7 @@ export type UserSessionSelect<ExtArgs extends runtime.Types.Extensions.InternalA
   hashedRefreshToken?: boolean
   ipAddress?: boolean
   userAgent?: boolean
+  fcmToken?: boolean
   lastActiveAt?: boolean
   createdAt?: boolean
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
@@ -577,6 +607,7 @@ export type UserSessionSelectCreateManyAndReturn<ExtArgs extends runtime.Types.E
   hashedRefreshToken?: boolean
   ipAddress?: boolean
   userAgent?: boolean
+  fcmToken?: boolean
   lastActiveAt?: boolean
   createdAt?: boolean
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
@@ -590,6 +621,7 @@ export type UserSessionSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.E
   hashedRefreshToken?: boolean
   ipAddress?: boolean
   userAgent?: boolean
+  fcmToken?: boolean
   lastActiveAt?: boolean
   createdAt?: boolean
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
@@ -603,11 +635,12 @@ export type UserSessionSelectScalar = {
   hashedRefreshToken?: boolean
   ipAddress?: boolean
   userAgent?: boolean
+  fcmToken?: boolean
   lastActiveAt?: boolean
   createdAt?: boolean
 }
 
-export type UserSessionOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "deviceType" | "deviceName" | "hashedRefreshToken" | "ipAddress" | "userAgent" | "lastActiveAt" | "createdAt", ExtArgs["result"]["userSession"]>
+export type UserSessionOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "deviceType" | "deviceName" | "hashedRefreshToken" | "ipAddress" | "userAgent" | "fcmToken" | "lastActiveAt" | "createdAt", ExtArgs["result"]["userSession"]>
 export type UserSessionInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
 }
@@ -631,6 +664,7 @@ export type $UserSessionPayload<ExtArgs extends runtime.Types.Extensions.Interna
     hashedRefreshToken: string
     ipAddress: string | null
     userAgent: string | null
+    fcmToken: string | null
     lastActiveAt: Date
     createdAt: Date
   }, ExtArgs["result"]["userSession"]>
@@ -1064,6 +1098,7 @@ export interface UserSessionFieldRefs {
   readonly hashedRefreshToken: Prisma.FieldRef<"UserSession", 'String'>
   readonly ipAddress: Prisma.FieldRef<"UserSession", 'String'>
   readonly userAgent: Prisma.FieldRef<"UserSession", 'String'>
+  readonly fcmToken: Prisma.FieldRef<"UserSession", 'String'>
   readonly lastActiveAt: Prisma.FieldRef<"UserSession", 'DateTime'>
   readonly createdAt: Prisma.FieldRef<"UserSession", 'DateTime'>
 }

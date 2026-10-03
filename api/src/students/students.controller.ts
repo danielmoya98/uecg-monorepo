@@ -99,14 +99,35 @@ export class StudentsController {
     const dbUser = await this.prisma.user.findUnique({ where: { id: userId } });
     if (!dbUser) return { status: 'ERROR', message: 'Usuario no encontrado' };
 
-    // Usamos Set para no guardar tokens duplicados si el padre desinstala e instala la app
-    const tokens = new Set<string>(dbUser.fcmTokens || []);
-    tokens.add(dto.fcmToken);
+    let session = user.sessionId
+      ? await this.prisma.userSession.findFirst({
+          where: { id: user.sessionId, userId },
+        })
+      : null;
 
-    await this.prisma.user.update({
-      where: { id: userId },
-      data: { fcmTokens: Array.from(tokens) },
-    });
+    if (!session) {
+      session = await this.prisma.userSession.findFirst({
+        where: { userId },
+        orderBy: { lastActiveAt: 'desc' },
+      });
+    }
+
+    if (session) {
+      await this.prisma.userSession.update({
+        where: { id: session.id },
+        data: { fcmToken: dto.fcmToken, lastActiveAt: new Date() },
+      });
+    } else {
+      await this.prisma.userSession.create({
+        data: {
+          userId,
+          hashedRefreshToken: 'STUDENT_MOBILE_FCM',
+          deviceType: 'MOBILE',
+          deviceName: 'Dispositivo Móvil',
+          fcmToken: dto.fcmToken,
+        },
+      });
+    }
 
     return {
       status: 'SUCCESS',

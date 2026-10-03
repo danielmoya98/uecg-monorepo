@@ -136,6 +136,7 @@ interface AssignmentPanelProps {
   isAssignPending: boolean
   onDeleteRequest: (assignment: TeacherAssignment) => void
   onReassignRequest?: (assignment: TeacherAssignment) => void
+  onSubstitutionRequest?: (assignment: TeacherAssignment) => void
   onOpenCloneDrawer: (assignments: TeacherAssignment[]) => void
 }
 
@@ -151,6 +152,7 @@ export const AssignmentPanel = ({
   isAssignPending,
   onDeleteRequest,
   onReassignRequest,
+  onSubstitutionRequest,
   onOpenCloneDrawer,
 }: AssignmentPanelProps) => {
   const {
@@ -325,6 +327,7 @@ export const AssignmentPanel = ({
           isFetching={isFetchingAssignments}
           onDeleteRequest={onDeleteRequest}
           onReassignRequest={onReassignRequest}
+          onSubstitutionRequest={onSubstitutionRequest}
           canManage={canManage}
         />
       </div>

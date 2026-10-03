@@ -1,11 +1,12 @@
 import { useQuery } from "@tanstack/react-query";
-import { History, Loader2, ShieldAlert, CheckCircle } from "lucide-react";
+import { History, Loader2, ShieldAlert, CheckCircle, RefreshCw } from "lucide-react";
 import { ProfileService } from "../api/profile.service";
 
 export function SecurityLogsTable() {
-  const { data: logs = [], isLoading } = useQuery({
+  const { data: logs = [], isLoading, isFetching, refetch } = useQuery({
     queryKey: ["personal-security-logs"],
     queryFn: ProfileService.getSecurityLogs,
+    refetchInterval: 15000, // Refresco automático en segundo plano cada 15 segundos
   });
 
   const getStatusBadge = (statusCode: number) => {
@@ -25,10 +26,19 @@ export function SecurityLogsTable() {
 
   return (
     <section className="bg-white border border-uecg-line p-6 shadow-sm flex flex-col gap-4">
-      <div className="border-b border-uecg-line pb-3">
+      <div className="flex items-center justify-between border-b border-uecg-line pb-3">
         <h2 className="text-[11px] font-black uppercase tracking-widest text-uecg-blue flex items-center gap-2">
           <History className="w-3.5 h-3.5" /> Historial de Actividad y Accesos Recientes
         </h2>
+        <button
+          onClick={() => refetch()}
+          disabled={isFetching}
+          className="flex items-center gap-1.5 text-[9px] font-black uppercase tracking-wider text-uecg-blue hover:text-uecg-dark transition-colors cursor-pointer disabled:opacity-50"
+          title="Actualizar registros ahora"
+        >
+          <RefreshCw className={`w-3 h-3 ${isFetching ? "animate-spin" : ""}`} />
+          {isFetching ? "Actualizando..." : "Refrescar"}
+        </button>
       </div>
 
       {isLoading ? (

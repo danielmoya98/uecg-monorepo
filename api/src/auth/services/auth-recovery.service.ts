@@ -1,4 +1,4 @@
-import { Injectable, UnauthorizedException } from '@nestjs/common';
+import { Injectable, UnauthorizedException, Logger } from '@nestjs/common';
 import * as crypto from 'crypto';
 import * as bcrypt from 'bcrypt';
 import { PrismaService } from '../../prisma/prisma.service';
@@ -8,6 +8,8 @@ import { AuthTokenService } from './auth-token.service';
 
 @Injectable()
 export class AuthRecoveryService {
+  private readonly logger = new Logger(AuthRecoveryService.name);
+
   constructor(
     private prisma: PrismaService,
     private encryptionService: EncryptionService,
@@ -67,6 +69,7 @@ export class AuthRecoveryService {
     // ======================================================
 
     const resetCode = crypto.randomInt(100000, 999999).toString();
+    this.logger.log(`🔑 [DEV-OTP] Código de recuperación generado para ${targetEmail}: ${resetCode}`);
 
     // ======================================================
     // HASH OTP

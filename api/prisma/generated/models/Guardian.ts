@@ -263,6 +263,7 @@ export type GuardianWhereInput = {
   ci?: Prisma.StringNullableFilter<"Guardian"> | string | null
   ciHash?: Prisma.StringNullableFilter<"Guardian"> | string | null
   students?: Prisma.StudentGuardianListRelationFilter
+  temporaryPasses?: Prisma.TemporaryPickupPassListRelationFilter
   user?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
 }
 
@@ -283,6 +284,7 @@ export type GuardianOrderByWithRelationInput = {
   ci?: Prisma.SortOrderInput | Prisma.SortOrder
   ciHash?: Prisma.SortOrderInput | Prisma.SortOrder
   students?: Prisma.StudentGuardianOrderByRelationAggregateInput
+  temporaryPasses?: Prisma.TemporaryPickupPassOrderByRelationAggregateInput
   user?: Prisma.UserOrderByWithRelationInput
 }
 
@@ -306,6 +308,7 @@ export type GuardianWhereUniqueInput = Prisma.AtLeast<{
   institution?: Prisma.StringNullableFilter<"Guardian"> | string | null
   ci?: Prisma.StringNullableFilter<"Guardian"> | string | null
   students?: Prisma.StudentGuardianListRelationFilter
+  temporaryPasses?: Prisma.TemporaryPickupPassListRelationFilter
   user?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
 }, "id" | "ciHash">
 
@@ -368,6 +371,7 @@ export type GuardianCreateInput = {
   ci?: string | null
   ciHash?: string | null
   students?: Prisma.StudentGuardianCreateNestedManyWithoutGuardianInput
+  temporaryPasses?: Prisma.TemporaryPickupPassCreateNestedManyWithoutRequestedByGuardianInput
   user?: Prisma.UserCreateNestedOneWithoutGuardianInput
 }
 
@@ -388,6 +392,7 @@ export type GuardianUncheckedCreateInput = {
   ci?: string | null
   ciHash?: string | null
   students?: Prisma.StudentGuardianUncheckedCreateNestedManyWithoutGuardianInput
+  temporaryPasses?: Prisma.TemporaryPickupPassUncheckedCreateNestedManyWithoutRequestedByGuardianInput
   user?: Prisma.UserUncheckedCreateNestedOneWithoutGuardianInput
 }
 
@@ -408,6 +413,7 @@ export type GuardianUpdateInput = {
   ci?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   ciHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   students?: Prisma.StudentGuardianUpdateManyWithoutGuardianNestedInput
+  temporaryPasses?: Prisma.TemporaryPickupPassUpdateManyWithoutRequestedByGuardianNestedInput
   user?: Prisma.UserUpdateOneWithoutGuardianNestedInput
 }
 
@@ -428,6 +434,7 @@ export type GuardianUncheckedUpdateInput = {
   ci?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   ciHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   students?: Prisma.StudentGuardianUncheckedUpdateManyWithoutGuardianNestedInput
+  temporaryPasses?: Prisma.TemporaryPickupPassUncheckedUpdateManyWithoutRequestedByGuardianNestedInput
   user?: Prisma.UserUncheckedUpdateOneWithoutGuardianNestedInput
 }
 
@@ -579,6 +586,20 @@ export type GuardianUpdateOneRequiredWithoutStudentsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.GuardianUpdateToOneWithWhereWithoutStudentsInput, Prisma.GuardianUpdateWithoutStudentsInput>, Prisma.GuardianUncheckedUpdateWithoutStudentsInput>
 }
 
+export type GuardianCreateNestedOneWithoutTemporaryPassesInput = {
+  create?: Prisma.XOR<Prisma.GuardianCreateWithoutTemporaryPassesInput, Prisma.GuardianUncheckedCreateWithoutTemporaryPassesInput>
+  connectOrCreate?: Prisma.GuardianCreateOrConnectWithoutTemporaryPassesInput
+  connect?: Prisma.GuardianWhereUniqueInput
+}
+
+export type GuardianUpdateOneRequiredWithoutTemporaryPassesNestedInput = {
+  create?: Prisma.XOR<Prisma.GuardianCreateWithoutTemporaryPassesInput, Prisma.GuardianUncheckedCreateWithoutTemporaryPassesInput>
+  connectOrCreate?: Prisma.GuardianCreateOrConnectWithoutTemporaryPassesInput
+  upsert?: Prisma.GuardianUpsertWithoutTemporaryPassesInput
+  connect?: Prisma.GuardianWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.GuardianUpdateToOneWithWhereWithoutTemporaryPassesInput, Prisma.GuardianUpdateWithoutTemporaryPassesInput>, Prisma.GuardianUncheckedUpdateWithoutTemporaryPassesInput>
+}
+
 export type GuardianCreateWithoutUserInput = {
   id?: string
   complement?: string | null
@@ -596,6 +617,7 @@ export type GuardianCreateWithoutUserInput = {
   ci?: string | null
   ciHash?: string | null
   students?: Prisma.StudentGuardianCreateNestedManyWithoutGuardianInput
+  temporaryPasses?: Prisma.TemporaryPickupPassCreateNestedManyWithoutRequestedByGuardianInput
 }
 
 export type GuardianUncheckedCreateWithoutUserInput = {
@@ -615,6 +637,7 @@ export type GuardianUncheckedCreateWithoutUserInput = {
   ci?: string | null
   ciHash?: string | null
   students?: Prisma.StudentGuardianUncheckedCreateNestedManyWithoutGuardianInput
+  temporaryPasses?: Prisma.TemporaryPickupPassUncheckedCreateNestedManyWithoutRequestedByGuardianInput
 }
 
 export type GuardianCreateOrConnectWithoutUserInput = {
@@ -650,6 +673,7 @@ export type GuardianUpdateWithoutUserInput = {
   ci?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   ciHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   students?: Prisma.StudentGuardianUpdateManyWithoutGuardianNestedInput
+  temporaryPasses?: Prisma.TemporaryPickupPassUpdateManyWithoutRequestedByGuardianNestedInput
 }
 
 export type GuardianUncheckedUpdateWithoutUserInput = {
@@ -669,6 +693,7 @@ export type GuardianUncheckedUpdateWithoutUserInput = {
   ci?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   ciHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   students?: Prisma.StudentGuardianUncheckedUpdateManyWithoutGuardianNestedInput
+  temporaryPasses?: Prisma.TemporaryPickupPassUncheckedUpdateManyWithoutRequestedByGuardianNestedInput
 }
 
 export type GuardianCreateWithoutStudentsInput = {
@@ -687,6 +712,7 @@ export type GuardianCreateWithoutStudentsInput = {
   institution?: string | null
   ci?: string | null
   ciHash?: string | null
+  temporaryPasses?: Prisma.TemporaryPickupPassCreateNestedManyWithoutRequestedByGuardianInput
   user?: Prisma.UserCreateNestedOneWithoutGuardianInput
 }
 
@@ -706,6 +732,7 @@ export type GuardianUncheckedCreateWithoutStudentsInput = {
   institution?: string | null
   ci?: string | null
   ciHash?: string | null
+  temporaryPasses?: Prisma.TemporaryPickupPassUncheckedCreateNestedManyWithoutRequestedByGuardianInput
   user?: Prisma.UserUncheckedCreateNestedOneWithoutGuardianInput
 }
 
@@ -741,6 +768,7 @@ export type GuardianUpdateWithoutStudentsInput = {
   institution?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   ci?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   ciHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  temporaryPasses?: Prisma.TemporaryPickupPassUpdateManyWithoutRequestedByGuardianNestedInput
   user?: Prisma.UserUpdateOneWithoutGuardianNestedInput
 }
 
@@ -760,6 +788,103 @@ export type GuardianUncheckedUpdateWithoutStudentsInput = {
   institution?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   ci?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   ciHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  temporaryPasses?: Prisma.TemporaryPickupPassUncheckedUpdateManyWithoutRequestedByGuardianNestedInput
+  user?: Prisma.UserUncheckedUpdateOneWithoutGuardianNestedInput
+}
+
+export type GuardianCreateWithoutTemporaryPassesInput = {
+  id?: string
+  complement?: string | null
+  expedition?: string | null
+  lastNamePaterno?: string | null
+  lastNameMaterno?: string | null
+  names: string
+  occupation?: string | null
+  educationLevel?: string | null
+  phone?: string | null
+  language?: string | null
+  birthDate?: Date | string | null
+  jobTitle?: string | null
+  institution?: string | null
+  ci?: string | null
+  ciHash?: string | null
+  students?: Prisma.StudentGuardianCreateNestedManyWithoutGuardianInput
+  user?: Prisma.UserCreateNestedOneWithoutGuardianInput
+}
+
+export type GuardianUncheckedCreateWithoutTemporaryPassesInput = {
+  id?: string
+  complement?: string | null
+  expedition?: string | null
+  lastNamePaterno?: string | null
+  lastNameMaterno?: string | null
+  names: string
+  occupation?: string | null
+  educationLevel?: string | null
+  phone?: string | null
+  language?: string | null
+  birthDate?: Date | string | null
+  jobTitle?: string | null
+  institution?: string | null
+  ci?: string | null
+  ciHash?: string | null
+  students?: Prisma.StudentGuardianUncheckedCreateNestedManyWithoutGuardianInput
+  user?: Prisma.UserUncheckedCreateNestedOneWithoutGuardianInput
+}
+
+export type GuardianCreateOrConnectWithoutTemporaryPassesInput = {
+  where: Prisma.GuardianWhereUniqueInput
+  create: Prisma.XOR<Prisma.GuardianCreateWithoutTemporaryPassesInput, Prisma.GuardianUncheckedCreateWithoutTemporaryPassesInput>
+}
+
+export type GuardianUpsertWithoutTemporaryPassesInput = {
+  update: Prisma.XOR<Prisma.GuardianUpdateWithoutTemporaryPassesInput, Prisma.GuardianUncheckedUpdateWithoutTemporaryPassesInput>
+  create: Prisma.XOR<Prisma.GuardianCreateWithoutTemporaryPassesInput, Prisma.GuardianUncheckedCreateWithoutTemporaryPassesInput>
+  where?: Prisma.GuardianWhereInput
+}
+
+export type GuardianUpdateToOneWithWhereWithoutTemporaryPassesInput = {
+  where?: Prisma.GuardianWhereInput
+  data: Prisma.XOR<Prisma.GuardianUpdateWithoutTemporaryPassesInput, Prisma.GuardianUncheckedUpdateWithoutTemporaryPassesInput>
+}
+
+export type GuardianUpdateWithoutTemporaryPassesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  complement?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  expedition?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastNamePaterno?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastNameMaterno?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  names?: Prisma.StringFieldUpdateOperationsInput | string
+  occupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  educationLevel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  language?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  birthDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  jobTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  institution?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ci?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ciHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  students?: Prisma.StudentGuardianUpdateManyWithoutGuardianNestedInput
+  user?: Prisma.UserUpdateOneWithoutGuardianNestedInput
+}
+
+export type GuardianUncheckedUpdateWithoutTemporaryPassesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  complement?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  expedition?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastNamePaterno?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastNameMaterno?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  names?: Prisma.StringFieldUpdateOperationsInput | string
+  occupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  educationLevel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  language?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  birthDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  jobTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  institution?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ci?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ciHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  students?: Prisma.StudentGuardianUncheckedUpdateManyWithoutGuardianNestedInput
   user?: Prisma.UserUncheckedUpdateOneWithoutGuardianNestedInput
 }
 
@@ -770,10 +895,12 @@ export type GuardianUncheckedUpdateWithoutStudentsInput = {
 
 export type GuardianCountOutputType = {
   students: number
+  temporaryPasses: number
 }
 
 export type GuardianCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   students?: boolean | GuardianCountOutputTypeCountStudentsArgs
+  temporaryPasses?: boolean | GuardianCountOutputTypeCountTemporaryPassesArgs
 }
 
 /**
@@ -791,6 +918,13 @@ export type GuardianCountOutputTypeDefaultArgs<ExtArgs extends runtime.Types.Ext
  */
 export type GuardianCountOutputTypeCountStudentsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   where?: Prisma.StudentGuardianWhereInput
+}
+
+/**
+ * GuardianCountOutputType without action
+ */
+export type GuardianCountOutputTypeCountTemporaryPassesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.TemporaryPickupPassWhereInput
 }
 
 
@@ -811,6 +945,7 @@ export type GuardianSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs
   ci?: boolean
   ciHash?: boolean
   students?: boolean | Prisma.Guardian$studentsArgs<ExtArgs>
+  temporaryPasses?: boolean | Prisma.Guardian$temporaryPassesArgs<ExtArgs>
   user?: boolean | Prisma.Guardian$userArgs<ExtArgs>
   _count?: boolean | Prisma.GuardianCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["guardian"]>
@@ -872,6 +1007,7 @@ export type GuardianSelectScalar = {
 export type GuardianOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "complement" | "expedition" | "lastNamePaterno" | "lastNameMaterno" | "names" | "occupation" | "educationLevel" | "phone" | "language" | "birthDate" | "jobTitle" | "institution" | "ci" | "ciHash", ExtArgs["result"]["guardian"]>
 export type GuardianInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   students?: boolean | Prisma.Guardian$studentsArgs<ExtArgs>
+  temporaryPasses?: boolean | Prisma.Guardian$temporaryPassesArgs<ExtArgs>
   user?: boolean | Prisma.Guardian$userArgs<ExtArgs>
   _count?: boolean | Prisma.GuardianCountOutputTypeDefaultArgs<ExtArgs>
 }
@@ -882,6 +1018,7 @@ export type $GuardianPayload<ExtArgs extends runtime.Types.Extensions.InternalAr
   name: "Guardian"
   objects: {
     students: Prisma.$StudentGuardianPayload<ExtArgs>[]
+    temporaryPasses: Prisma.$TemporaryPickupPassPayload<ExtArgs>[]
     user: Prisma.$UserPayload<ExtArgs> | null
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
@@ -1295,6 +1432,7 @@ readonly fields: GuardianFieldRefs;
 export interface Prisma__GuardianClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
   students<T extends Prisma.Guardian$studentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Guardian$studentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$StudentGuardianPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  temporaryPasses<T extends Prisma.Guardian$temporaryPassesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Guardian$temporaryPassesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$TemporaryPickupPassPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   user<T extends Prisma.Guardian$userArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Guardian$userArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
@@ -1754,6 +1892,30 @@ export type Guardian$studentsArgs<ExtArgs extends runtime.Types.Extensions.Inter
   take?: number
   skip?: number
   distinct?: Prisma.StudentGuardianScalarFieldEnum | Prisma.StudentGuardianScalarFieldEnum[]
+}
+
+/**
+ * Guardian.temporaryPasses
+ */
+export type Guardian$temporaryPassesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the TemporaryPickupPass
+   */
+  select?: Prisma.TemporaryPickupPassSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the TemporaryPickupPass
+   */
+  omit?: Prisma.TemporaryPickupPassOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.TemporaryPickupPassInclude<ExtArgs> | null
+  where?: Prisma.TemporaryPickupPassWhereInput
+  orderBy?: Prisma.TemporaryPickupPassOrderByWithRelationInput | Prisma.TemporaryPickupPassOrderByWithRelationInput[]
+  cursor?: Prisma.TemporaryPickupPassWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.TemporaryPickupPassScalarFieldEnum | Prisma.TemporaryPickupPassScalarFieldEnum[]
 }
 
 /**

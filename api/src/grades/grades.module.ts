@@ -1,22 +1,40 @@
 import { Module } from '@nestjs/common';
-import { BullModule } from '@nestjs/bullmq'; // 🔥 Necesario para la cola de notificaciones
+import { BullModule } from '@nestjs/bullmq';
 import { GradesController } from './grades.controller';
 import { GradesService } from './grades.service';
-import { PrismaModule } from '../prisma/prisma.module'; // 🔥 Necesario para la DB
+import { ContinuousAssessmentController } from './continuous-assessment.controller';
+import { ContinuousAssessmentService } from './continuous-assessment.service';
+import { GradeExtensionsController } from './grade-extensions.controller';
+import { GradeExtensionsService } from './grade-extensions.service';
+import { PreSieController } from './pre-sie.controller';
+import { PreSieService } from './pre-sie.service';
+import { PrismaModule } from '../prisma/prisma.module';
 
 @Module({
   imports: [
-    // 1. Conexión a la Base de Datos
     PrismaModule,
-
-    // 2. Registro de la cola para que el Service pueda inyectarla
-    // Esto resuelve el error "BullQueue_notifications-queue"
     BullModule.registerQueue({
       name: 'notifications-queue',
     }),
   ],
-  controllers: [GradesController],
-  providers: [GradesService],
-  exports: [GradesService], // Exportamos por si otros módulos necesitan consultar notas
+  controllers: [
+    GradesController,
+    ContinuousAssessmentController,
+    GradeExtensionsController,
+    PreSieController,
+  ],
+  providers: [
+    GradesService,
+    ContinuousAssessmentService,
+    GradeExtensionsService,
+    PreSieService,
+  ],
+  exports: [
+    GradesService,
+    ContinuousAssessmentService,
+    GradeExtensionsService,
+    PreSieService,
+  ],
 })
 export class GradesModule {}
+

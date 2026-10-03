@@ -22,19 +22,27 @@ export default function UsersFilters({
     { id: 'SUPER_ADMIN', label: 'Administradores' },
     { id: 'DIRECTOR', label: 'Directores' },
     { id: 'DOCENTE', label: 'Docentes' },
+    { id: 'ADMINISTRATIVO', label: 'Administrativos / Secretaría' },
     { id: 'PADRE', label: 'Padres' },
   ]
+
+  const handleSearchChange = (val: string) => {
+    // Aceptar exclusivamente letras, tildes y espacios (búsqueda estricta por nombres)
+    const sanitized = val.replace(/[^a-zA-ZáéíóúÁÉÍÓÚüÜñÑ\s]/g, '')
+    onSearchChange(sanitized)
+  }
 
   return (
     <div className="flex flex-col md:flex-row gap-4">
       {/* Buscador Suizo con Toggle Table / Grid */}
       <SwissSearchInput
         value={searchTerm}
-        onChange={onSearchChange}
-        placeholder="BUSCAR POR NOMBRE O CORREO EN EL SERVIDOR... (CTRL+K)"
+        onChange={handleSearchChange}
+        placeholder="BUSCAR POR NOMBRE EN EL SERVIDOR... (CTRL+K)"
         viewMode={viewMode}
         onViewModeChange={onViewModeChange}
         showViewToggle={true}
+        onlyLetters={true}
       />
 
       {/* Selector Suizo de Roles */}

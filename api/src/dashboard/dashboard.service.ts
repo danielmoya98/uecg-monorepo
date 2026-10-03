@@ -106,12 +106,8 @@ export class DashboardService {
       return cached;
     }
 
-    const [totalUsers, totalRoles] = await Promise.all([
-      this.prisma.user.count(),
-
-      this.prisma.role.count(),
-    ]);
-
+    const dbStart = Date.now();
+    let dbLatencyMs = 1;
     let dbSize = 'Desconocido';
 
     try {
@@ -122,22 +118,170 @@ export class DashboardService {
         `;
 
       dbSize = result[0]?.size || '0 MB';
+      dbLatencyMs = Math.max(1, Date.now() - dbStart);
     } catch {
       this.logger.warn('⚠️ No se pudo obtener tamaño BD');
     }
 
-    const payload = {
-      accounts: totalUsers,
+    const [
+      totalUsers,
+      totalRoles,
+      activeUsers,
+      inactiveUsers,
+      pendingPasswordChange,
+      rolesWithCounts,
+      institution,
+      activeYear,
+      recentAuditLogs,
+    ] = await Promise.all([
+      this.prisma.user.count(),
+      this.prisma.role.count(),
+      this.prisma.user.count({ where: { status: 'ACTIVE' } }),
+      this.prisma.user.count({ where: { status: 'INACTIVE' } }),
+      this.prisma.user.count({ where: { requiresPasswordChange: true } }),
+      this.prisma.role.findMany({
+        select: {
+          name: true,
+          _count: {
+            select: { users: true },
+          },
+        },
+        orderBy: { name: 'asc' },
+      }),
+      this.prisma.institution.findFirst({
+        include: {
+          director: {
+            select: {
+              fullName: true,
+              email: true,
+            },
+          },
+        },
+      }),
+      this.prisma.academicYear.findFirst({
+        where: { status: 'ACTIVE' },
+        select: { year: true, name: true, status: true },
+      }),
+      this.prisma.auditLog.findMany({
+        take: 6,
+        orderBy: { createdAt: 'desc' },
+        include: {
+          user: {
+            select: {
+              fullName: true,
+              email: true,
+              role: {
+                select: { name: true },
+              },
+            },
+          },
+        },
+      }),
+    ]);
 
-      roles: totalRoles,
+    // Role distribution mapping
+    const roleDistribution = (rolesWithCounts || []).map((r) => ({
+      role: r.name,
+      count: r._count?.users ?? 0,
+    }));
 
-      dbSize,
+    // Services health
+    let redisStatus = 'ONLINE';
+    try {
+      await this.cacheManager.get('health-check-ping');
+    } catch {
+      redisStatus = 'OFFLINE';
+    }
 
-      status: 'ONLINE',
+    const uptimeSeconds = Math.floor(process.uptime());
+    const hours = Math.floor(uptimeSeconds / 3600);
+    const minutes = Math.floor((uptimeSeconds % 3600) / 60);
+    const uptimeStr = `${hours}h ${minutes}m`;
+
+    const servicesHealth = {
+      database: 'ONLINE',
+      dbLatency: `${dbLatencyMs} ms`,
+      redis: redisStatus,
+      apiUptime: uptimeStr,
+      nodeVersion: process.version,
+      environment: process.env.NODE_ENV || 'development',
+      serverTime: new Date().toISOString(),
     };
 
-    // 🔥 FIX TTL
-    await this.cacheManager.set(cacheKey, payload, 60 * 15);
+    // System Alerts
+    const systemAlerts: { type: 'warning' | 'info' | 'critical'; message: string }[] = [];
+
+    if (!institution) {
+      systemAlerts.push({
+        type: 'critical',
+        message: 'No se ha configurado ninguna institución educativa en el sistema.',
+      });
+    } else if (!institution.directorId) {
+      systemAlerts.push({
+        type: 'warning',
+        message: 'La institución no cuenta con un Director Titular asignado en funciones.',
+      });
+    }
+
+    if (!activeYear) {
+      systemAlerts.push({
+        type: 'warning',
+        message: 'No existe una Gestión Escolar activa. Las inscripciones y calificaciones están pausadas.',
+      });
+    }
+
+    if (inactiveUsers > 0) {
+      systemAlerts.push({
+        type: 'info',
+        message: `Existen ${inactiveUsers} cuenta(s) de personal en estado inactivo o suspendidas.`,
+      });
+    }
+
+    const payload = {
+      accounts: totalUsers,
+      roles: totalRoles,
+      dbSize,
+      status: 'ONLINE',
+      latency: `${dbLatencyMs}ms`,
+      roleDistribution,
+      accountStatus: {
+        active: activeUsers,
+        inactive: inactiveUsers,
+        pendingPasswordChange,
+      },
+      institutionSummary: institution
+        ? {
+            id: institution.id,
+            rueCode: institution.rueCode,
+            name: institution.name,
+            directorName: institution.director?.fullName ?? null,
+            directorEmail: institution.director?.email ?? null,
+            activeYear: activeYear?.year ?? null,
+            activeYearStatus: activeYear?.status ?? null,
+          }
+        : null,
+      servicesHealth,
+      recentAuditLogs: (recentAuditLogs || []).map((log) => ({
+        id: log.id,
+        method: log.method,
+        route: log.route,
+        statusCode: log.statusCode,
+        ipAddress: log.ipAddress,
+        userAgent: log.userAgent,
+        createdAt: log.createdAt,
+        user: log.user
+          ? {
+              fullName: log.user.fullName,
+              email: log.user.email,
+              role: log.user.role?.name ?? null,
+            }
+          : null,
+      })),
+      systemAlerts,
+    };
+
+    // Cache TTL 30 seconds for live command center responsiveness
+    await this.cacheManager.set(cacheKey, payload, 30);
 
     return payload;
   }

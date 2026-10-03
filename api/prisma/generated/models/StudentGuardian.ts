@@ -28,18 +28,24 @@ export type StudentGuardianMinAggregateOutputType = {
   studentId: string | null
   guardianId: string | null
   relationship: string | null
+  canPickUp: boolean | null
+  pickupNotes: string | null
 }
 
 export type StudentGuardianMaxAggregateOutputType = {
   studentId: string | null
   guardianId: string | null
   relationship: string | null
+  canPickUp: boolean | null
+  pickupNotes: string | null
 }
 
 export type StudentGuardianCountAggregateOutputType = {
   studentId: number
   guardianId: number
   relationship: number
+  canPickUp: number
+  pickupNotes: number
   _all: number
 }
 
@@ -48,18 +54,24 @@ export type StudentGuardianMinAggregateInputType = {
   studentId?: true
   guardianId?: true
   relationship?: true
+  canPickUp?: true
+  pickupNotes?: true
 }
 
 export type StudentGuardianMaxAggregateInputType = {
   studentId?: true
   guardianId?: true
   relationship?: true
+  canPickUp?: true
+  pickupNotes?: true
 }
 
 export type StudentGuardianCountAggregateInputType = {
   studentId?: true
   guardianId?: true
   relationship?: true
+  canPickUp?: true
+  pickupNotes?: true
   _all?: true
 }
 
@@ -139,6 +151,8 @@ export type StudentGuardianGroupByOutputType = {
   studentId: string
   guardianId: string
   relationship: string
+  canPickUp: boolean
+  pickupNotes: string | null
   _count: StudentGuardianCountAggregateOutputType | null
   _min: StudentGuardianMinAggregateOutputType | null
   _max: StudentGuardianMaxAggregateOutputType | null
@@ -166,6 +180,8 @@ export type StudentGuardianWhereInput = {
   studentId?: Prisma.StringFilter<"StudentGuardian"> | string
   guardianId?: Prisma.StringFilter<"StudentGuardian"> | string
   relationship?: Prisma.StringFilter<"StudentGuardian"> | string
+  canPickUp?: Prisma.BoolFilter<"StudentGuardian"> | boolean
+  pickupNotes?: Prisma.StringNullableFilter<"StudentGuardian"> | string | null
   student?: Prisma.XOR<Prisma.StudentScalarRelationFilter, Prisma.StudentWhereInput>
   guardian?: Prisma.XOR<Prisma.GuardianScalarRelationFilter, Prisma.GuardianWhereInput>
 }
@@ -174,6 +190,8 @@ export type StudentGuardianOrderByWithRelationInput = {
   studentId?: Prisma.SortOrder
   guardianId?: Prisma.SortOrder
   relationship?: Prisma.SortOrder
+  canPickUp?: Prisma.SortOrder
+  pickupNotes?: Prisma.SortOrderInput | Prisma.SortOrder
   student?: Prisma.StudentOrderByWithRelationInput
   guardian?: Prisma.GuardianOrderByWithRelationInput
 }
@@ -186,6 +204,8 @@ export type StudentGuardianWhereUniqueInput = Prisma.AtLeast<{
   studentId?: Prisma.StringFilter<"StudentGuardian"> | string
   guardianId?: Prisma.StringFilter<"StudentGuardian"> | string
   relationship?: Prisma.StringFilter<"StudentGuardian"> | string
+  canPickUp?: Prisma.BoolFilter<"StudentGuardian"> | boolean
+  pickupNotes?: Prisma.StringNullableFilter<"StudentGuardian"> | string | null
   student?: Prisma.XOR<Prisma.StudentScalarRelationFilter, Prisma.StudentWhereInput>
   guardian?: Prisma.XOR<Prisma.GuardianScalarRelationFilter, Prisma.GuardianWhereInput>
 }, "studentId_guardianId">
@@ -194,6 +214,8 @@ export type StudentGuardianOrderByWithAggregationInput = {
   studentId?: Prisma.SortOrder
   guardianId?: Prisma.SortOrder
   relationship?: Prisma.SortOrder
+  canPickUp?: Prisma.SortOrder
+  pickupNotes?: Prisma.SortOrderInput | Prisma.SortOrder
   _count?: Prisma.StudentGuardianCountOrderByAggregateInput
   _max?: Prisma.StudentGuardianMaxOrderByAggregateInput
   _min?: Prisma.StudentGuardianMinOrderByAggregateInput
@@ -206,10 +228,14 @@ export type StudentGuardianScalarWhereWithAggregatesInput = {
   studentId?: Prisma.StringWithAggregatesFilter<"StudentGuardian"> | string
   guardianId?: Prisma.StringWithAggregatesFilter<"StudentGuardian"> | string
   relationship?: Prisma.StringWithAggregatesFilter<"StudentGuardian"> | string
+  canPickUp?: Prisma.BoolWithAggregatesFilter<"StudentGuardian"> | boolean
+  pickupNotes?: Prisma.StringNullableWithAggregatesFilter<"StudentGuardian"> | string | null
 }
 
 export type StudentGuardianCreateInput = {
   relationship: string
+  canPickUp?: boolean
+  pickupNotes?: string | null
   student: Prisma.StudentCreateNestedOneWithoutGuardiansInput
   guardian: Prisma.GuardianCreateNestedOneWithoutStudentsInput
 }
@@ -218,10 +244,14 @@ export type StudentGuardianUncheckedCreateInput = {
   studentId: string
   guardianId: string
   relationship: string
+  canPickUp?: boolean
+  pickupNotes?: string | null
 }
 
 export type StudentGuardianUpdateInput = {
   relationship?: Prisma.StringFieldUpdateOperationsInput | string
+  canPickUp?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  pickupNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   student?: Prisma.StudentUpdateOneRequiredWithoutGuardiansNestedInput
   guardian?: Prisma.GuardianUpdateOneRequiredWithoutStudentsNestedInput
 }
@@ -230,22 +260,30 @@ export type StudentGuardianUncheckedUpdateInput = {
   studentId?: Prisma.StringFieldUpdateOperationsInput | string
   guardianId?: Prisma.StringFieldUpdateOperationsInput | string
   relationship?: Prisma.StringFieldUpdateOperationsInput | string
+  canPickUp?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  pickupNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type StudentGuardianCreateManyInput = {
   studentId: string
   guardianId: string
   relationship: string
+  canPickUp?: boolean
+  pickupNotes?: string | null
 }
 
 export type StudentGuardianUpdateManyMutationInput = {
   relationship?: Prisma.StringFieldUpdateOperationsInput | string
+  canPickUp?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  pickupNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type StudentGuardianUncheckedUpdateManyInput = {
   studentId?: Prisma.StringFieldUpdateOperationsInput | string
   guardianId?: Prisma.StringFieldUpdateOperationsInput | string
   relationship?: Prisma.StringFieldUpdateOperationsInput | string
+  canPickUp?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  pickupNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type StudentGuardianListRelationFilter = {
@@ -267,18 +305,24 @@ export type StudentGuardianCountOrderByAggregateInput = {
   studentId?: Prisma.SortOrder
   guardianId?: Prisma.SortOrder
   relationship?: Prisma.SortOrder
+  canPickUp?: Prisma.SortOrder
+  pickupNotes?: Prisma.SortOrder
 }
 
 export type StudentGuardianMaxOrderByAggregateInput = {
   studentId?: Prisma.SortOrder
   guardianId?: Prisma.SortOrder
   relationship?: Prisma.SortOrder
+  canPickUp?: Prisma.SortOrder
+  pickupNotes?: Prisma.SortOrder
 }
 
 export type StudentGuardianMinOrderByAggregateInput = {
   studentId?: Prisma.SortOrder
   guardianId?: Prisma.SortOrder
   relationship?: Prisma.SortOrder
+  canPickUp?: Prisma.SortOrder
+  pickupNotes?: Prisma.SortOrder
 }
 
 export type StudentGuardianCreateNestedManyWithoutStudentInput = {
@@ -367,12 +411,16 @@ export type StudentGuardianUncheckedUpdateManyWithoutGuardianNestedInput = {
 
 export type StudentGuardianCreateWithoutStudentInput = {
   relationship: string
+  canPickUp?: boolean
+  pickupNotes?: string | null
   guardian: Prisma.GuardianCreateNestedOneWithoutStudentsInput
 }
 
 export type StudentGuardianUncheckedCreateWithoutStudentInput = {
   guardianId: string
   relationship: string
+  canPickUp?: boolean
+  pickupNotes?: string | null
 }
 
 export type StudentGuardianCreateOrConnectWithoutStudentInput = {
@@ -408,16 +456,22 @@ export type StudentGuardianScalarWhereInput = {
   studentId?: Prisma.StringFilter<"StudentGuardian"> | string
   guardianId?: Prisma.StringFilter<"StudentGuardian"> | string
   relationship?: Prisma.StringFilter<"StudentGuardian"> | string
+  canPickUp?: Prisma.BoolFilter<"StudentGuardian"> | boolean
+  pickupNotes?: Prisma.StringNullableFilter<"StudentGuardian"> | string | null
 }
 
 export type StudentGuardianCreateWithoutGuardianInput = {
   relationship: string
+  canPickUp?: boolean
+  pickupNotes?: string | null
   student: Prisma.StudentCreateNestedOneWithoutGuardiansInput
 }
 
 export type StudentGuardianUncheckedCreateWithoutGuardianInput = {
   studentId: string
   relationship: string
+  canPickUp?: boolean
+  pickupNotes?: string | null
 }
 
 export type StudentGuardianCreateOrConnectWithoutGuardianInput = {
@@ -449,41 +503,57 @@ export type StudentGuardianUpdateManyWithWhereWithoutGuardianInput = {
 export type StudentGuardianCreateManyStudentInput = {
   guardianId: string
   relationship: string
+  canPickUp?: boolean
+  pickupNotes?: string | null
 }
 
 export type StudentGuardianUpdateWithoutStudentInput = {
   relationship?: Prisma.StringFieldUpdateOperationsInput | string
+  canPickUp?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  pickupNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   guardian?: Prisma.GuardianUpdateOneRequiredWithoutStudentsNestedInput
 }
 
 export type StudentGuardianUncheckedUpdateWithoutStudentInput = {
   guardianId?: Prisma.StringFieldUpdateOperationsInput | string
   relationship?: Prisma.StringFieldUpdateOperationsInput | string
+  canPickUp?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  pickupNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type StudentGuardianUncheckedUpdateManyWithoutStudentInput = {
   guardianId?: Prisma.StringFieldUpdateOperationsInput | string
   relationship?: Prisma.StringFieldUpdateOperationsInput | string
+  canPickUp?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  pickupNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type StudentGuardianCreateManyGuardianInput = {
   studentId: string
   relationship: string
+  canPickUp?: boolean
+  pickupNotes?: string | null
 }
 
 export type StudentGuardianUpdateWithoutGuardianInput = {
   relationship?: Prisma.StringFieldUpdateOperationsInput | string
+  canPickUp?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  pickupNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   student?: Prisma.StudentUpdateOneRequiredWithoutGuardiansNestedInput
 }
 
 export type StudentGuardianUncheckedUpdateWithoutGuardianInput = {
   studentId?: Prisma.StringFieldUpdateOperationsInput | string
   relationship?: Prisma.StringFieldUpdateOperationsInput | string
+  canPickUp?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  pickupNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type StudentGuardianUncheckedUpdateManyWithoutGuardianInput = {
   studentId?: Prisma.StringFieldUpdateOperationsInput | string
   relationship?: Prisma.StringFieldUpdateOperationsInput | string
+  canPickUp?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  pickupNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 
@@ -492,6 +562,8 @@ export type StudentGuardianSelect<ExtArgs extends runtime.Types.Extensions.Inter
   studentId?: boolean
   guardianId?: boolean
   relationship?: boolean
+  canPickUp?: boolean
+  pickupNotes?: boolean
   student?: boolean | Prisma.StudentDefaultArgs<ExtArgs>
   guardian?: boolean | Prisma.GuardianDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["studentGuardian"]>
@@ -500,6 +572,8 @@ export type StudentGuardianSelectCreateManyAndReturn<ExtArgs extends runtime.Typ
   studentId?: boolean
   guardianId?: boolean
   relationship?: boolean
+  canPickUp?: boolean
+  pickupNotes?: boolean
   student?: boolean | Prisma.StudentDefaultArgs<ExtArgs>
   guardian?: boolean | Prisma.GuardianDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["studentGuardian"]>
@@ -508,6 +582,8 @@ export type StudentGuardianSelectUpdateManyAndReturn<ExtArgs extends runtime.Typ
   studentId?: boolean
   guardianId?: boolean
   relationship?: boolean
+  canPickUp?: boolean
+  pickupNotes?: boolean
   student?: boolean | Prisma.StudentDefaultArgs<ExtArgs>
   guardian?: boolean | Prisma.GuardianDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["studentGuardian"]>
@@ -516,9 +592,11 @@ export type StudentGuardianSelectScalar = {
   studentId?: boolean
   guardianId?: boolean
   relationship?: boolean
+  canPickUp?: boolean
+  pickupNotes?: boolean
 }
 
-export type StudentGuardianOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"studentId" | "guardianId" | "relationship", ExtArgs["result"]["studentGuardian"]>
+export type StudentGuardianOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"studentId" | "guardianId" | "relationship" | "canPickUp" | "pickupNotes", ExtArgs["result"]["studentGuardian"]>
 export type StudentGuardianInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   student?: boolean | Prisma.StudentDefaultArgs<ExtArgs>
   guardian?: boolean | Prisma.GuardianDefaultArgs<ExtArgs>
@@ -542,6 +620,8 @@ export type $StudentGuardianPayload<ExtArgs extends runtime.Types.Extensions.Int
     studentId: string
     guardianId: string
     relationship: string
+    canPickUp: boolean
+    pickupNotes: string | null
   }, ExtArgs["result"]["studentGuardian"]>
   composites: {}
 }
@@ -970,6 +1050,8 @@ export interface StudentGuardianFieldRefs {
   readonly studentId: Prisma.FieldRef<"StudentGuardian", 'String'>
   readonly guardianId: Prisma.FieldRef<"StudentGuardian", 'String'>
   readonly relationship: Prisma.FieldRef<"StudentGuardian", 'String'>
+  readonly canPickUp: Prisma.FieldRef<"StudentGuardian", 'Boolean'>
+  readonly pickupNotes: Prisma.FieldRef<"StudentGuardian", 'String'>
 }
     
 

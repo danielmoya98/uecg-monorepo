@@ -1,6 +1,6 @@
 import { ArrowRight, BookOpen, MapPin, Trash2, UserCheck, Users } from 'lucide-react'
 import { SwissEmptyState } from '@/shared/ui'
-import type { Classroom } from '../types/classrooms.types'
+import { GRADE_DISPLAY_MAP, type Classroom } from '../types/classrooms.types'
 
 interface ClassroomsGridProps {
   classrooms: Classroom[]
@@ -75,7 +75,7 @@ export function ClassroomsGrid({
                   </div>
                   <div className="flex-1 min-w-0">
                     <p className="font-black uppercase tracking-tight text-sm text-uecg-dark truncate group-hover:text-uecg-blue transition-colors">
-                      {c.grade} "{c.section}"
+                      {GRADE_DISPLAY_MAP[c.grade] || c.grade} "{c.section}"
                     </p>
                     <div className="flex items-center gap-1 mt-1">
                       <span

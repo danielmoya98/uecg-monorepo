@@ -12,17 +12,18 @@ import { RegisterStudentDto } from '../dto/register-student.dto';
 import { RegisterGuardianDto } from '../dto/register-guardian.dto';
 
 import { EncryptionService } from '../../common/services/encryption.service';
-
 import { AuthTokenService } from './auth-token.service';
+import { IdentityService } from '../../identity/identity.service';
+import { StudentQrLoginDto } from '../dto/student-qr-login.dto';
+import * as crypto from 'crypto';
 
 @Injectable()
 export class AuthMobileService {
   constructor(
     private prisma: PrismaService,
-
     private encryptionService: EncryptionService,
-
     private authTokenService: AuthTokenService,
+    private identityService: IdentityService,
   ) {}
 
   async registerGuardian(dto: RegisterGuardianDto) {
@@ -216,6 +217,150 @@ export class AuthMobileService {
       tokens: {
         accessToken: tokens.accessToken,
         refreshToken: tokens.refreshToken,
+      },
+    };
+  }
+
+  // ======================================================
+  // LOGIN RÁPIDO PARA ALUMNOS CON CARNET QR (FASE 4)
+  // ======================================================
+  async studentQrLogin(
+    dto: StudentQrLoginDto,
+    metadata?: { ipAddress?: string; userAgent?: string },
+  ) {
+    // 1. Validar la firma criptográfica HMAC del Carnet QR
+    const studentId = await this.identityService.validateQrToken(dto.qrToken);
+
+    const student = await this.prisma.student.findUnique({
+      where: { id: studentId },
+      include: {
+        user: {
+          include: {
+            role: {
+              include: {
+                permissions: {
+                  include: {
+                    permission: true,
+                  },
+                },
+              },
+            },
+          },
+        },
+        enrollments: {
+          where: { academicYear: { status: 'ACTIVE' } },
+          include: { classroom: true },
+          take: 1,
+        },
+      },
+    });
+
+    if (!student) {
+      throw new NotFoundException('Estudiante no encontrado en la base institucional.');
+    }
+
+    if (!student.hasActiveQr) {
+      throw new UnauthorizedException('El carnet del estudiante se encuentra inactivo o revocado.');
+    }
+
+    let user = student.user;
+
+    // 2. Si el estudiante aún no tiene cuenta de User vinculada, aprovisionarla al vuelo
+    if (!user) {
+      let roleEstudiante = await this.prisma.role.findFirst({
+        where: { name: { in: ['ESTUDIANTE', 'ALUMNO'] } },
+        include: {
+          permissions: {
+            include: { permission: true },
+          },
+        },
+      });
+
+      if (!roleEstudiante) {
+        roleEstudiante = await this.prisma.role.create({
+          data: {
+            name: 'ESTUDIANTE',
+            description: 'Acceso estudiantil UECG',
+          },
+          include: {
+            permissions: {
+              include: { permission: true },
+            },
+          },
+        });
+      }
+
+      const institutionalEmail = this.generateInstitutionalEmail(
+        student.names,
+        student.lastNamePaterno || '',
+        student.ci,
+        '',
+      );
+
+      const randomPassword = crypto.randomBytes(16).toString('hex');
+      const hashedPassword = await this.authTokenService.hashPassword(randomPassword);
+
+      user = await this.prisma.user.create({
+        data: {
+          email: institutionalEmail,
+          password: hashedPassword,
+          fullName: `${student.names} ${student.lastNamePaterno || ''}`.trim(),
+          roleId: roleEstudiante.id,
+          studentId: student.id,
+          status: 'ACTIVE',
+          requiresPasswordChange: false,
+        },
+        include: {
+          role: {
+            include: {
+              permissions: {
+                include: { permission: true },
+              },
+            },
+          },
+        },
+      });
+    }
+
+    const userPermissions =
+      user.role?.permissions.map(
+        (rp) => `${rp.permission.action}:${rp.permission.subject}`,
+      ) || [];
+
+    const tokens = await this.authTokenService.generateTokens(
+      user.id,
+      user.email,
+      user.role?.name || 'ESTUDIANTE',
+      userPermissions,
+      {
+        deviceType: dto.deviceType || 'MOBILE',
+        deviceName: dto.deviceName || 'Acceso por Carnet QR',
+        ipAddress: metadata?.ipAddress,
+        userAgent: metadata?.userAgent,
+        fcmToken: dto.fcmToken,
+      },
+    );
+
+    const classroom = student.enrollments[0]?.classroom;
+
+    return {
+      status: 'SUCCESS',
+      user: {
+        id: user.id,
+        fullName: user.fullName,
+        role: user.role?.name || 'ESTUDIANTE',
+        email: user.email,
+        permissions: userPermissions,
+      },
+      tokens: {
+        accessToken: tokens.accessToken,
+        refreshToken: tokens.refreshToken,
+      },
+      studentInfo: {
+        id: student.id,
+        fullName: `${student.names} ${student.lastNamePaterno || ''}`.trim(),
+        classroom: classroom ? `${classroom.grade} "${classroom.section}" - ${classroom.level}` : 'Sin Aula',
+        level: classroom?.level || 'PRIMARIA',
       },
     };
   }

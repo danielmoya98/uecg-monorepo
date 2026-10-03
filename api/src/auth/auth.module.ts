@@ -18,12 +18,14 @@ import { AuthRecoveryService } from './services/auth-recovery.service';
 import { AuthMobileService } from './services/auth-mobile.service';
 import { MailModule } from '../mail/mail.module';
 import { MailQueueModule } from '../queues/mail/mail.queue.module';
+import { IdentityModule } from '../identity/identity.module';
 
 @Module({
   imports: [
     PassportModule.register({ defaultStrategy: 'jwt' }),
     MailModule,
     MailQueueModule,
+    IdentityModule,
     JwtModule.registerAsync({
       imports: [ConfigModule],
       inject: [ConfigService],

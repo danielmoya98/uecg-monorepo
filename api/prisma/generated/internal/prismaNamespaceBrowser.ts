@@ -72,12 +72,19 @@ export const ModelName = {
   DataUpdateRequest: 'DataUpdateRequest',
   AttendanceRecord: 'AttendanceRecord',
   AttendanceJustification: 'AttendanceJustification',
+  TeacherSubstitution: 'TeacherSubstitution',
   Holiday: 'Holiday',
   Trimester: 'Trimester',
   Grade: 'Grade',
   GradeChangeRequest: 'GradeChangeRequest',
   GradeAudit: 'GradeAudit',
-  AuditLog: 'AuditLog'
+  ContinuousAssessmentItem: 'ContinuousAssessmentItem',
+  ContinuousAssessmentScore: 'ContinuousAssessmentScore',
+  GradeSubmissionExtension: 'GradeSubmissionExtension',
+  AuditLog: 'AuditLog',
+  TemporaryPickupPass: 'TemporaryPickupPass',
+  StudentDeparture: 'StudentDeparture',
+  HallwayCheckLog: 'HallwayCheckLog'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -149,7 +156,6 @@ export const UserScalarFieldEnum = {
   recoveryEmail: 'recoveryEmail',
   resetCode: 'resetCode',
   resetCodeExpiresAt: 'resetCodeExpiresAt',
-  fcmTokens: 'fcmTokens',
   failedLoginAttempts: 'failedLoginAttempts',
   lockoutUntil: 'lockoutUntil'
 } as const
@@ -165,6 +171,7 @@ export const UserSessionScalarFieldEnum = {
   hashedRefreshToken: 'hashedRefreshToken',
   ipAddress: 'ipAddress',
   userAgent: 'userAgent',
+  fcmToken: 'fcmToken',
   lastActiveAt: 'lastActiveAt',
   createdAt: 'createdAt'
 } as const
@@ -184,6 +191,9 @@ export const InstitutionScalarFieldEnum = {
   phone: 'phone',
   email: 'email',
   foundedYear: 'foundedYear',
+  motto: 'motto',
+  logoUrl: 'logoUrl',
+  sealUrl: 'sealUrl',
   shifts: 'shifts',
   levels: 'levels',
   directorId: 'directorId',
@@ -197,7 +207,9 @@ export const InstitutionScalarFieldEnum = {
   enableBiometricAttendance: 'enableBiometricAttendance',
   lateToleranceMinutes: 'lateToleranceMinutes',
   absentToleranceMinutes: 'absentToleranceMinutes',
-  notificationFrequency: 'notificationFrequency'
+  notificationFrequency: 'notificationFrequency',
+  winterScheduleEnabled: 'winterScheduleEnabled',
+  winterScheduleDelayMinutes: 'winterScheduleDelayMinutes'
 } as const
 
 export type InstitutionScalarFieldEnum = (typeof InstitutionScalarFieldEnum)[keyof typeof InstitutionScalarFieldEnum]
@@ -318,8 +330,6 @@ export const StudentScalarFieldEnum = {
   disabilityDegree: 'disabilityDegree',
   hasAutism: 'hasAutism',
   autismType: 'autismType',
-  learningDisability: 'learningDisability',
-  extraordinaryTalent: 'extraordinaryTalent',
   disabilityRegistry: 'disabilityRegistry',
   disabilityOrigin: 'disabilityOrigin',
   learningDisabilityStatus: 'learningDisabilityStatus',
@@ -332,6 +342,7 @@ export const StudentScalarFieldEnum = {
   talentModality: 'talentModality',
   qrTokenVersion: 'qrTokenVersion',
   hasActiveQr: 'hasActiveQr',
+  allowsAutonomousDeparture: 'allowsAutonomousDeparture',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
@@ -378,7 +389,9 @@ export type GuardianScalarFieldEnum = (typeof GuardianScalarFieldEnum)[keyof typ
 export const StudentGuardianScalarFieldEnum = {
   studentId: 'studentId',
   guardianId: 'guardianId',
-  relationship: 'relationship'
+  relationship: 'relationship',
+  canPickUp: 'canPickUp',
+  pickupNotes: 'pickupNotes'
 } as const
 
 export type StudentGuardianScalarFieldEnum = (typeof StudentGuardianScalarFieldEnum)[keyof typeof StudentGuardianScalarFieldEnum]
@@ -470,6 +483,8 @@ export const AttendanceRecordScalarFieldEnum = {
   method: 'method',
   timestamp: 'timestamp',
   markedById: 'markedById',
+  teacherAssignmentId: 'teacherAssignmentId',
+  justificationId: 'justificationId',
   justification: 'justification',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
@@ -492,6 +507,23 @@ export const AttendanceJustificationScalarFieldEnum = {
 } as const
 
 export type AttendanceJustificationScalarFieldEnum = (typeof AttendanceJustificationScalarFieldEnum)[keyof typeof AttendanceJustificationScalarFieldEnum]
+
+
+export const TeacherSubstitutionScalarFieldEnum = {
+  id: 'id',
+  teacherAssignmentId: 'teacherAssignmentId',
+  originalTeacherId: 'originalTeacherId',
+  substituteTeacherId: 'substituteTeacherId',
+  startDate: 'startDate',
+  endDate: 'endDate',
+  reason: 'reason',
+  status: 'status',
+  createdById: 'createdById',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type TeacherSubstitutionScalarFieldEnum = (typeof TeacherSubstitutionScalarFieldEnum)[keyof typeof TeacherSubstitutionScalarFieldEnum]
 
 
 export const HolidayScalarFieldEnum = {
@@ -575,6 +607,51 @@ export const GradeAuditScalarFieldEnum = {
 export type GradeAuditScalarFieldEnum = (typeof GradeAuditScalarFieldEnum)[keyof typeof GradeAuditScalarFieldEnum]
 
 
+export const ContinuousAssessmentItemScalarFieldEnum = {
+  id: 'id',
+  teacherAssignmentId: 'teacherAssignmentId',
+  trimesterId: 'trimesterId',
+  dimension: 'dimension',
+  title: 'title',
+  description: 'description',
+  maxScore: 'maxScore',
+  activityDate: 'activityDate',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type ContinuousAssessmentItemScalarFieldEnum = (typeof ContinuousAssessmentItemScalarFieldEnum)[keyof typeof ContinuousAssessmentItemScalarFieldEnum]
+
+
+export const ContinuousAssessmentScoreScalarFieldEnum = {
+  id: 'id',
+  itemId: 'itemId',
+  enrollmentId: 'enrollmentId',
+  score: 'score',
+  notes: 'notes',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type ContinuousAssessmentScoreScalarFieldEnum = (typeof ContinuousAssessmentScoreScalarFieldEnum)[keyof typeof ContinuousAssessmentScoreScalarFieldEnum]
+
+
+export const GradeSubmissionExtensionScalarFieldEnum = {
+  id: 'id',
+  teacherId: 'teacherId',
+  teacherAssignmentId: 'teacherAssignmentId',
+  trimesterId: 'trimesterId',
+  grantedById: 'grantedById',
+  reason: 'reason',
+  expiresAt: 'expiresAt',
+  status: 'status',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type GradeSubmissionExtensionScalarFieldEnum = (typeof GradeSubmissionExtensionScalarFieldEnum)[keyof typeof GradeSubmissionExtensionScalarFieldEnum]
+
+
 export const AuditLogScalarFieldEnum = {
   id: 'id',
   userId: 'userId',
@@ -587,6 +664,59 @@ export const AuditLogScalarFieldEnum = {
 } as const
 
 export type AuditLogScalarFieldEnum = (typeof AuditLogScalarFieldEnum)[keyof typeof AuditLogScalarFieldEnum]
+
+
+export const TemporaryPickupPassScalarFieldEnum = {
+  id: 'id',
+  studentId: 'studentId',
+  requestedByGuardianId: 'requestedByGuardianId',
+  authorizedPersonName: 'authorizedPersonName',
+  authorizedPersonCi: 'authorizedPersonCi',
+  relationship: 'relationship',
+  validDate: 'validDate',
+  validUntil: 'validUntil',
+  qrToken: 'qrToken',
+  status: 'status',
+  notes: 'notes',
+  usedAt: 'usedAt',
+  verifiedById: 'verifiedById',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type TemporaryPickupPassScalarFieldEnum = (typeof TemporaryPickupPassScalarFieldEnum)[keyof typeof TemporaryPickupPassScalarFieldEnum]
+
+
+export const StudentDepartureScalarFieldEnum = {
+  id: 'id',
+  studentId: 'studentId',
+  departureType: 'departureType',
+  pickedUpByName: 'pickedUpByName',
+  pickedUpByCi: 'pickedUpByCi',
+  relationship: 'relationship',
+  temporaryPassId: 'temporaryPassId',
+  verifiedById: 'verifiedById',
+  timestamp: 'timestamp',
+  notes: 'notes',
+  crossNotifiedCount: 'crossNotifiedCount'
+} as const
+
+export type StudentDepartureScalarFieldEnum = (typeof StudentDepartureScalarFieldEnum)[keyof typeof StudentDepartureScalarFieldEnum]
+
+
+export const HallwayCheckLogScalarFieldEnum = {
+  id: 'id',
+  studentId: 'studentId',
+  inspectorId: 'inspectorId',
+  expectedSubject: 'expectedSubject',
+  expectedTeacher: 'expectedTeacher',
+  classroomName: 'classroomName',
+  hasHallwayPass: 'hasHallwayPass',
+  reason: 'reason',
+  timestamp: 'timestamp'
+} as const
+
+export type HallwayCheckLogScalarFieldEnum = (typeof HallwayCheckLogScalarFieldEnum)[keyof typeof HallwayCheckLogScalarFieldEnum]
 
 
 export const SortOrder = {

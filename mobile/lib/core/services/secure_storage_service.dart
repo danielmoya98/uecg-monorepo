@@ -4,7 +4,6 @@ import 'package:shared_preferences/shared_preferences.dart';
 class SecureStorageService {
   static const _secureStorage = FlutterSecureStorage(
     aOptions: AndroidOptions(
-      encryptedSharedPreferences: true,
       resetOnError: true,
     ),
     iOptions: IOSOptions(

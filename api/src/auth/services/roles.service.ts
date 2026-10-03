@@ -167,6 +167,7 @@ export class RolesService {
       'SUPER_ADMIN',
       'DIRECTOR',
       'DOCENTE',
+      'ADMINISTRATIVO',
       'PADRE',
       'ESTUDIANTE',
     ];

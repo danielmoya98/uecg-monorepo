@@ -195,6 +195,10 @@ export type TeacherAssignmentWhereInput = {
   teacher?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
   scheduleSlots?: Prisma.ScheduleSlotListRelationFilter
   grades?: Prisma.GradeListRelationFilter
+  substitutions?: Prisma.TeacherSubstitutionListRelationFilter
+  attendanceRecords?: Prisma.AttendanceRecordListRelationFilter
+  continuousAssessmentItems?: Prisma.ContinuousAssessmentItemListRelationFilter
+  gradeSubmissionExtensions?: Prisma.GradeSubmissionExtensionListRelationFilter
 }
 
 export type TeacherAssignmentOrderByWithRelationInput = {
@@ -209,6 +213,10 @@ export type TeacherAssignmentOrderByWithRelationInput = {
   teacher?: Prisma.UserOrderByWithRelationInput
   scheduleSlots?: Prisma.ScheduleSlotOrderByRelationAggregateInput
   grades?: Prisma.GradeOrderByRelationAggregateInput
+  substitutions?: Prisma.TeacherSubstitutionOrderByRelationAggregateInput
+  attendanceRecords?: Prisma.AttendanceRecordOrderByRelationAggregateInput
+  continuousAssessmentItems?: Prisma.ContinuousAssessmentItemOrderByRelationAggregateInput
+  gradeSubmissionExtensions?: Prisma.GradeSubmissionExtensionOrderByRelationAggregateInput
 }
 
 export type TeacherAssignmentWhereUniqueInput = Prisma.AtLeast<{
@@ -227,6 +235,10 @@ export type TeacherAssignmentWhereUniqueInput = Prisma.AtLeast<{
   teacher?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
   scheduleSlots?: Prisma.ScheduleSlotListRelationFilter
   grades?: Prisma.GradeListRelationFilter
+  substitutions?: Prisma.TeacherSubstitutionListRelationFilter
+  attendanceRecords?: Prisma.AttendanceRecordListRelationFilter
+  continuousAssessmentItems?: Prisma.ContinuousAssessmentItemListRelationFilter
+  gradeSubmissionExtensions?: Prisma.GradeSubmissionExtensionListRelationFilter
 }, "id" | "classroomId_subjectId">
 
 export type TeacherAssignmentOrderByWithAggregationInput = {
@@ -262,6 +274,10 @@ export type TeacherAssignmentCreateInput = {
   teacher: Prisma.UserCreateNestedOneWithoutTeacherAssignmentsInput
   scheduleSlots?: Prisma.ScheduleSlotCreateNestedManyWithoutTeacherAssignmentInput
   grades?: Prisma.GradeCreateNestedManyWithoutTeacherAssignmentInput
+  substitutions?: Prisma.TeacherSubstitutionCreateNestedManyWithoutTeacherAssignmentInput
+  attendanceRecords?: Prisma.AttendanceRecordCreateNestedManyWithoutTeacherAssignmentInput
+  continuousAssessmentItems?: Prisma.ContinuousAssessmentItemCreateNestedManyWithoutTeacherAssignmentInput
+  gradeSubmissionExtensions?: Prisma.GradeSubmissionExtensionCreateNestedManyWithoutTeacherAssignmentInput
 }
 
 export type TeacherAssignmentUncheckedCreateInput = {
@@ -273,6 +289,10 @@ export type TeacherAssignmentUncheckedCreateInput = {
   updatedAt?: Date | string
   scheduleSlots?: Prisma.ScheduleSlotUncheckedCreateNestedManyWithoutTeacherAssignmentInput
   grades?: Prisma.GradeUncheckedCreateNestedManyWithoutTeacherAssignmentInput
+  substitutions?: Prisma.TeacherSubstitutionUncheckedCreateNestedManyWithoutTeacherAssignmentInput
+  attendanceRecords?: Prisma.AttendanceRecordUncheckedCreateNestedManyWithoutTeacherAssignmentInput
+  continuousAssessmentItems?: Prisma.ContinuousAssessmentItemUncheckedCreateNestedManyWithoutTeacherAssignmentInput
+  gradeSubmissionExtensions?: Prisma.GradeSubmissionExtensionUncheckedCreateNestedManyWithoutTeacherAssignmentInput
 }
 
 export type TeacherAssignmentUpdateInput = {
@@ -284,6 +304,10 @@ export type TeacherAssignmentUpdateInput = {
   teacher?: Prisma.UserUpdateOneRequiredWithoutTeacherAssignmentsNestedInput
   scheduleSlots?: Prisma.ScheduleSlotUpdateManyWithoutTeacherAssignmentNestedInput
   grades?: Prisma.GradeUpdateManyWithoutTeacherAssignmentNestedInput
+  substitutions?: Prisma.TeacherSubstitutionUpdateManyWithoutTeacherAssignmentNestedInput
+  attendanceRecords?: Prisma.AttendanceRecordUpdateManyWithoutTeacherAssignmentNestedInput
+  continuousAssessmentItems?: Prisma.ContinuousAssessmentItemUpdateManyWithoutTeacherAssignmentNestedInput
+  gradeSubmissionExtensions?: Prisma.GradeSubmissionExtensionUpdateManyWithoutTeacherAssignmentNestedInput
 }
 
 export type TeacherAssignmentUncheckedUpdateInput = {
@@ -295,6 +319,10 @@ export type TeacherAssignmentUncheckedUpdateInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   scheduleSlots?: Prisma.ScheduleSlotUncheckedUpdateManyWithoutTeacherAssignmentNestedInput
   grades?: Prisma.GradeUncheckedUpdateManyWithoutTeacherAssignmentNestedInput
+  substitutions?: Prisma.TeacherSubstitutionUncheckedUpdateManyWithoutTeacherAssignmentNestedInput
+  attendanceRecords?: Prisma.AttendanceRecordUncheckedUpdateManyWithoutTeacherAssignmentNestedInput
+  continuousAssessmentItems?: Prisma.ContinuousAssessmentItemUncheckedUpdateManyWithoutTeacherAssignmentNestedInput
+  gradeSubmissionExtensions?: Prisma.GradeSubmissionExtensionUncheckedUpdateManyWithoutTeacherAssignmentNestedInput
 }
 
 export type TeacherAssignmentCreateManyInput = {
@@ -366,6 +394,11 @@ export type TeacherAssignmentMinOrderByAggregateInput = {
 export type TeacherAssignmentScalarRelationFilter = {
   is?: Prisma.TeacherAssignmentWhereInput
   isNot?: Prisma.TeacherAssignmentWhereInput
+}
+
+export type TeacherAssignmentNullableScalarRelationFilter = {
+  is?: Prisma.TeacherAssignmentWhereInput | null
+  isNot?: Prisma.TeacherAssignmentWhereInput | null
 }
 
 export type TeacherAssignmentCreateNestedManyWithoutTeacherInput = {
@@ -508,6 +541,36 @@ export type TeacherAssignmentUpdateOneRequiredWithoutScheduleSlotsNestedInput = 
   update?: Prisma.XOR<Prisma.XOR<Prisma.TeacherAssignmentUpdateToOneWithWhereWithoutScheduleSlotsInput, Prisma.TeacherAssignmentUpdateWithoutScheduleSlotsInput>, Prisma.TeacherAssignmentUncheckedUpdateWithoutScheduleSlotsInput>
 }
 
+export type TeacherAssignmentCreateNestedOneWithoutAttendanceRecordsInput = {
+  create?: Prisma.XOR<Prisma.TeacherAssignmentCreateWithoutAttendanceRecordsInput, Prisma.TeacherAssignmentUncheckedCreateWithoutAttendanceRecordsInput>
+  connectOrCreate?: Prisma.TeacherAssignmentCreateOrConnectWithoutAttendanceRecordsInput
+  connect?: Prisma.TeacherAssignmentWhereUniqueInput
+}
+
+export type TeacherAssignmentUpdateOneWithoutAttendanceRecordsNestedInput = {
+  create?: Prisma.XOR<Prisma.TeacherAssignmentCreateWithoutAttendanceRecordsInput, Prisma.TeacherAssignmentUncheckedCreateWithoutAttendanceRecordsInput>
+  connectOrCreate?: Prisma.TeacherAssignmentCreateOrConnectWithoutAttendanceRecordsInput
+  upsert?: Prisma.TeacherAssignmentUpsertWithoutAttendanceRecordsInput
+  disconnect?: Prisma.TeacherAssignmentWhereInput | boolean
+  delete?: Prisma.TeacherAssignmentWhereInput | boolean
+  connect?: Prisma.TeacherAssignmentWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.TeacherAssignmentUpdateToOneWithWhereWithoutAttendanceRecordsInput, Prisma.TeacherAssignmentUpdateWithoutAttendanceRecordsInput>, Prisma.TeacherAssignmentUncheckedUpdateWithoutAttendanceRecordsInput>
+}
+
+export type TeacherAssignmentCreateNestedOneWithoutSubstitutionsInput = {
+  create?: Prisma.XOR<Prisma.TeacherAssignmentCreateWithoutSubstitutionsInput, Prisma.TeacherAssignmentUncheckedCreateWithoutSubstitutionsInput>
+  connectOrCreate?: Prisma.TeacherAssignmentCreateOrConnectWithoutSubstitutionsInput
+  connect?: Prisma.TeacherAssignmentWhereUniqueInput
+}
+
+export type TeacherAssignmentUpdateOneRequiredWithoutSubstitutionsNestedInput = {
+  create?: Prisma.XOR<Prisma.TeacherAssignmentCreateWithoutSubstitutionsInput, Prisma.TeacherAssignmentUncheckedCreateWithoutSubstitutionsInput>
+  connectOrCreate?: Prisma.TeacherAssignmentCreateOrConnectWithoutSubstitutionsInput
+  upsert?: Prisma.TeacherAssignmentUpsertWithoutSubstitutionsInput
+  connect?: Prisma.TeacherAssignmentWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.TeacherAssignmentUpdateToOneWithWhereWithoutSubstitutionsInput, Prisma.TeacherAssignmentUpdateWithoutSubstitutionsInput>, Prisma.TeacherAssignmentUncheckedUpdateWithoutSubstitutionsInput>
+}
+
 export type TeacherAssignmentCreateNestedOneWithoutGradesInput = {
   create?: Prisma.XOR<Prisma.TeacherAssignmentCreateWithoutGradesInput, Prisma.TeacherAssignmentUncheckedCreateWithoutGradesInput>
   connectOrCreate?: Prisma.TeacherAssignmentCreateOrConnectWithoutGradesInput
@@ -522,6 +585,36 @@ export type TeacherAssignmentUpdateOneRequiredWithoutGradesNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.TeacherAssignmentUpdateToOneWithWhereWithoutGradesInput, Prisma.TeacherAssignmentUpdateWithoutGradesInput>, Prisma.TeacherAssignmentUncheckedUpdateWithoutGradesInput>
 }
 
+export type TeacherAssignmentCreateNestedOneWithoutContinuousAssessmentItemsInput = {
+  create?: Prisma.XOR<Prisma.TeacherAssignmentCreateWithoutContinuousAssessmentItemsInput, Prisma.TeacherAssignmentUncheckedCreateWithoutContinuousAssessmentItemsInput>
+  connectOrCreate?: Prisma.TeacherAssignmentCreateOrConnectWithoutContinuousAssessmentItemsInput
+  connect?: Prisma.TeacherAssignmentWhereUniqueInput
+}
+
+export type TeacherAssignmentUpdateOneRequiredWithoutContinuousAssessmentItemsNestedInput = {
+  create?: Prisma.XOR<Prisma.TeacherAssignmentCreateWithoutContinuousAssessmentItemsInput, Prisma.TeacherAssignmentUncheckedCreateWithoutContinuousAssessmentItemsInput>
+  connectOrCreate?: Prisma.TeacherAssignmentCreateOrConnectWithoutContinuousAssessmentItemsInput
+  upsert?: Prisma.TeacherAssignmentUpsertWithoutContinuousAssessmentItemsInput
+  connect?: Prisma.TeacherAssignmentWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.TeacherAssignmentUpdateToOneWithWhereWithoutContinuousAssessmentItemsInput, Prisma.TeacherAssignmentUpdateWithoutContinuousAssessmentItemsInput>, Prisma.TeacherAssignmentUncheckedUpdateWithoutContinuousAssessmentItemsInput>
+}
+
+export type TeacherAssignmentCreateNestedOneWithoutGradeSubmissionExtensionsInput = {
+  create?: Prisma.XOR<Prisma.TeacherAssignmentCreateWithoutGradeSubmissionExtensionsInput, Prisma.TeacherAssignmentUncheckedCreateWithoutGradeSubmissionExtensionsInput>
+  connectOrCreate?: Prisma.TeacherAssignmentCreateOrConnectWithoutGradeSubmissionExtensionsInput
+  connect?: Prisma.TeacherAssignmentWhereUniqueInput
+}
+
+export type TeacherAssignmentUpdateOneWithoutGradeSubmissionExtensionsNestedInput = {
+  create?: Prisma.XOR<Prisma.TeacherAssignmentCreateWithoutGradeSubmissionExtensionsInput, Prisma.TeacherAssignmentUncheckedCreateWithoutGradeSubmissionExtensionsInput>
+  connectOrCreate?: Prisma.TeacherAssignmentCreateOrConnectWithoutGradeSubmissionExtensionsInput
+  upsert?: Prisma.TeacherAssignmentUpsertWithoutGradeSubmissionExtensionsInput
+  disconnect?: Prisma.TeacherAssignmentWhereInput | boolean
+  delete?: Prisma.TeacherAssignmentWhereInput | boolean
+  connect?: Prisma.TeacherAssignmentWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.TeacherAssignmentUpdateToOneWithWhereWithoutGradeSubmissionExtensionsInput, Prisma.TeacherAssignmentUpdateWithoutGradeSubmissionExtensionsInput>, Prisma.TeacherAssignmentUncheckedUpdateWithoutGradeSubmissionExtensionsInput>
+}
+
 export type TeacherAssignmentCreateWithoutTeacherInput = {
   id?: string
   createdAt?: Date | string
@@ -530,6 +623,10 @@ export type TeacherAssignmentCreateWithoutTeacherInput = {
   subject: Prisma.SubjectCreateNestedOneWithoutAssignmentsInput
   scheduleSlots?: Prisma.ScheduleSlotCreateNestedManyWithoutTeacherAssignmentInput
   grades?: Prisma.GradeCreateNestedManyWithoutTeacherAssignmentInput
+  substitutions?: Prisma.TeacherSubstitutionCreateNestedManyWithoutTeacherAssignmentInput
+  attendanceRecords?: Prisma.AttendanceRecordCreateNestedManyWithoutTeacherAssignmentInput
+  continuousAssessmentItems?: Prisma.ContinuousAssessmentItemCreateNestedManyWithoutTeacherAssignmentInput
+  gradeSubmissionExtensions?: Prisma.GradeSubmissionExtensionCreateNestedManyWithoutTeacherAssignmentInput
 }
 
 export type TeacherAssignmentUncheckedCreateWithoutTeacherInput = {
@@ -540,6 +637,10 @@ export type TeacherAssignmentUncheckedCreateWithoutTeacherInput = {
   updatedAt?: Date | string
   scheduleSlots?: Prisma.ScheduleSlotUncheckedCreateNestedManyWithoutTeacherAssignmentInput
   grades?: Prisma.GradeUncheckedCreateNestedManyWithoutTeacherAssignmentInput
+  substitutions?: Prisma.TeacherSubstitutionUncheckedCreateNestedManyWithoutTeacherAssignmentInput
+  attendanceRecords?: Prisma.AttendanceRecordUncheckedCreateNestedManyWithoutTeacherAssignmentInput
+  continuousAssessmentItems?: Prisma.ContinuousAssessmentItemUncheckedCreateNestedManyWithoutTeacherAssignmentInput
+  gradeSubmissionExtensions?: Prisma.GradeSubmissionExtensionUncheckedCreateNestedManyWithoutTeacherAssignmentInput
 }
 
 export type TeacherAssignmentCreateOrConnectWithoutTeacherInput = {
@@ -588,6 +689,10 @@ export type TeacherAssignmentCreateWithoutSubjectInput = {
   teacher: Prisma.UserCreateNestedOneWithoutTeacherAssignmentsInput
   scheduleSlots?: Prisma.ScheduleSlotCreateNestedManyWithoutTeacherAssignmentInput
   grades?: Prisma.GradeCreateNestedManyWithoutTeacherAssignmentInput
+  substitutions?: Prisma.TeacherSubstitutionCreateNestedManyWithoutTeacherAssignmentInput
+  attendanceRecords?: Prisma.AttendanceRecordCreateNestedManyWithoutTeacherAssignmentInput
+  continuousAssessmentItems?: Prisma.ContinuousAssessmentItemCreateNestedManyWithoutTeacherAssignmentInput
+  gradeSubmissionExtensions?: Prisma.GradeSubmissionExtensionCreateNestedManyWithoutTeacherAssignmentInput
 }
 
 export type TeacherAssignmentUncheckedCreateWithoutSubjectInput = {
@@ -598,6 +703,10 @@ export type TeacherAssignmentUncheckedCreateWithoutSubjectInput = {
   updatedAt?: Date | string
   scheduleSlots?: Prisma.ScheduleSlotUncheckedCreateNestedManyWithoutTeacherAssignmentInput
   grades?: Prisma.GradeUncheckedCreateNestedManyWithoutTeacherAssignmentInput
+  substitutions?: Prisma.TeacherSubstitutionUncheckedCreateNestedManyWithoutTeacherAssignmentInput
+  attendanceRecords?: Prisma.AttendanceRecordUncheckedCreateNestedManyWithoutTeacherAssignmentInput
+  continuousAssessmentItems?: Prisma.ContinuousAssessmentItemUncheckedCreateNestedManyWithoutTeacherAssignmentInput
+  gradeSubmissionExtensions?: Prisma.GradeSubmissionExtensionUncheckedCreateNestedManyWithoutTeacherAssignmentInput
 }
 
 export type TeacherAssignmentCreateOrConnectWithoutSubjectInput = {
@@ -634,6 +743,10 @@ export type TeacherAssignmentCreateWithoutClassroomInput = {
   teacher: Prisma.UserCreateNestedOneWithoutTeacherAssignmentsInput
   scheduleSlots?: Prisma.ScheduleSlotCreateNestedManyWithoutTeacherAssignmentInput
   grades?: Prisma.GradeCreateNestedManyWithoutTeacherAssignmentInput
+  substitutions?: Prisma.TeacherSubstitutionCreateNestedManyWithoutTeacherAssignmentInput
+  attendanceRecords?: Prisma.AttendanceRecordCreateNestedManyWithoutTeacherAssignmentInput
+  continuousAssessmentItems?: Prisma.ContinuousAssessmentItemCreateNestedManyWithoutTeacherAssignmentInput
+  gradeSubmissionExtensions?: Prisma.GradeSubmissionExtensionCreateNestedManyWithoutTeacherAssignmentInput
 }
 
 export type TeacherAssignmentUncheckedCreateWithoutClassroomInput = {
@@ -644,6 +757,10 @@ export type TeacherAssignmentUncheckedCreateWithoutClassroomInput = {
   updatedAt?: Date | string
   scheduleSlots?: Prisma.ScheduleSlotUncheckedCreateNestedManyWithoutTeacherAssignmentInput
   grades?: Prisma.GradeUncheckedCreateNestedManyWithoutTeacherAssignmentInput
+  substitutions?: Prisma.TeacherSubstitutionUncheckedCreateNestedManyWithoutTeacherAssignmentInput
+  attendanceRecords?: Prisma.AttendanceRecordUncheckedCreateNestedManyWithoutTeacherAssignmentInput
+  continuousAssessmentItems?: Prisma.ContinuousAssessmentItemUncheckedCreateNestedManyWithoutTeacherAssignmentInput
+  gradeSubmissionExtensions?: Prisma.GradeSubmissionExtensionUncheckedCreateNestedManyWithoutTeacherAssignmentInput
 }
 
 export type TeacherAssignmentCreateOrConnectWithoutClassroomInput = {
@@ -680,6 +797,10 @@ export type TeacherAssignmentCreateWithoutScheduleSlotsInput = {
   subject: Prisma.SubjectCreateNestedOneWithoutAssignmentsInput
   teacher: Prisma.UserCreateNestedOneWithoutTeacherAssignmentsInput
   grades?: Prisma.GradeCreateNestedManyWithoutTeacherAssignmentInput
+  substitutions?: Prisma.TeacherSubstitutionCreateNestedManyWithoutTeacherAssignmentInput
+  attendanceRecords?: Prisma.AttendanceRecordCreateNestedManyWithoutTeacherAssignmentInput
+  continuousAssessmentItems?: Prisma.ContinuousAssessmentItemCreateNestedManyWithoutTeacherAssignmentInput
+  gradeSubmissionExtensions?: Prisma.GradeSubmissionExtensionCreateNestedManyWithoutTeacherAssignmentInput
 }
 
 export type TeacherAssignmentUncheckedCreateWithoutScheduleSlotsInput = {
@@ -690,6 +811,10 @@ export type TeacherAssignmentUncheckedCreateWithoutScheduleSlotsInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   grades?: Prisma.GradeUncheckedCreateNestedManyWithoutTeacherAssignmentInput
+  substitutions?: Prisma.TeacherSubstitutionUncheckedCreateNestedManyWithoutTeacherAssignmentInput
+  attendanceRecords?: Prisma.AttendanceRecordUncheckedCreateNestedManyWithoutTeacherAssignmentInput
+  continuousAssessmentItems?: Prisma.ContinuousAssessmentItemUncheckedCreateNestedManyWithoutTeacherAssignmentInput
+  gradeSubmissionExtensions?: Prisma.GradeSubmissionExtensionUncheckedCreateNestedManyWithoutTeacherAssignmentInput
 }
 
 export type TeacherAssignmentCreateOrConnectWithoutScheduleSlotsInput = {
@@ -716,6 +841,10 @@ export type TeacherAssignmentUpdateWithoutScheduleSlotsInput = {
   subject?: Prisma.SubjectUpdateOneRequiredWithoutAssignmentsNestedInput
   teacher?: Prisma.UserUpdateOneRequiredWithoutTeacherAssignmentsNestedInput
   grades?: Prisma.GradeUpdateManyWithoutTeacherAssignmentNestedInput
+  substitutions?: Prisma.TeacherSubstitutionUpdateManyWithoutTeacherAssignmentNestedInput
+  attendanceRecords?: Prisma.AttendanceRecordUpdateManyWithoutTeacherAssignmentNestedInput
+  continuousAssessmentItems?: Prisma.ContinuousAssessmentItemUpdateManyWithoutTeacherAssignmentNestedInput
+  gradeSubmissionExtensions?: Prisma.GradeSubmissionExtensionUpdateManyWithoutTeacherAssignmentNestedInput
 }
 
 export type TeacherAssignmentUncheckedUpdateWithoutScheduleSlotsInput = {
@@ -726,6 +855,154 @@ export type TeacherAssignmentUncheckedUpdateWithoutScheduleSlotsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   grades?: Prisma.GradeUncheckedUpdateManyWithoutTeacherAssignmentNestedInput
+  substitutions?: Prisma.TeacherSubstitutionUncheckedUpdateManyWithoutTeacherAssignmentNestedInput
+  attendanceRecords?: Prisma.AttendanceRecordUncheckedUpdateManyWithoutTeacherAssignmentNestedInput
+  continuousAssessmentItems?: Prisma.ContinuousAssessmentItemUncheckedUpdateManyWithoutTeacherAssignmentNestedInput
+  gradeSubmissionExtensions?: Prisma.GradeSubmissionExtensionUncheckedUpdateManyWithoutTeacherAssignmentNestedInput
+}
+
+export type TeacherAssignmentCreateWithoutAttendanceRecordsInput = {
+  id?: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  classroom: Prisma.ClassroomCreateNestedOneWithoutSubjectAssignmentsInput
+  subject: Prisma.SubjectCreateNestedOneWithoutAssignmentsInput
+  teacher: Prisma.UserCreateNestedOneWithoutTeacherAssignmentsInput
+  scheduleSlots?: Prisma.ScheduleSlotCreateNestedManyWithoutTeacherAssignmentInput
+  grades?: Prisma.GradeCreateNestedManyWithoutTeacherAssignmentInput
+  substitutions?: Prisma.TeacherSubstitutionCreateNestedManyWithoutTeacherAssignmentInput
+  continuousAssessmentItems?: Prisma.ContinuousAssessmentItemCreateNestedManyWithoutTeacherAssignmentInput
+  gradeSubmissionExtensions?: Prisma.GradeSubmissionExtensionCreateNestedManyWithoutTeacherAssignmentInput
+}
+
+export type TeacherAssignmentUncheckedCreateWithoutAttendanceRecordsInput = {
+  id?: string
+  classroomId: string
+  subjectId: string
+  teacherId: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  scheduleSlots?: Prisma.ScheduleSlotUncheckedCreateNestedManyWithoutTeacherAssignmentInput
+  grades?: Prisma.GradeUncheckedCreateNestedManyWithoutTeacherAssignmentInput
+  substitutions?: Prisma.TeacherSubstitutionUncheckedCreateNestedManyWithoutTeacherAssignmentInput
+  continuousAssessmentItems?: Prisma.ContinuousAssessmentItemUncheckedCreateNestedManyWithoutTeacherAssignmentInput
+  gradeSubmissionExtensions?: Prisma.GradeSubmissionExtensionUncheckedCreateNestedManyWithoutTeacherAssignmentInput
+}
+
+export type TeacherAssignmentCreateOrConnectWithoutAttendanceRecordsInput = {
+  where: Prisma.TeacherAssignmentWhereUniqueInput
+  create: Prisma.XOR<Prisma.TeacherAssignmentCreateWithoutAttendanceRecordsInput, Prisma.TeacherAssignmentUncheckedCreateWithoutAttendanceRecordsInput>
+}
+
+export type TeacherAssignmentUpsertWithoutAttendanceRecordsInput = {
+  update: Prisma.XOR<Prisma.TeacherAssignmentUpdateWithoutAttendanceRecordsInput, Prisma.TeacherAssignmentUncheckedUpdateWithoutAttendanceRecordsInput>
+  create: Prisma.XOR<Prisma.TeacherAssignmentCreateWithoutAttendanceRecordsInput, Prisma.TeacherAssignmentUncheckedCreateWithoutAttendanceRecordsInput>
+  where?: Prisma.TeacherAssignmentWhereInput
+}
+
+export type TeacherAssignmentUpdateToOneWithWhereWithoutAttendanceRecordsInput = {
+  where?: Prisma.TeacherAssignmentWhereInput
+  data: Prisma.XOR<Prisma.TeacherAssignmentUpdateWithoutAttendanceRecordsInput, Prisma.TeacherAssignmentUncheckedUpdateWithoutAttendanceRecordsInput>
+}
+
+export type TeacherAssignmentUpdateWithoutAttendanceRecordsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  classroom?: Prisma.ClassroomUpdateOneRequiredWithoutSubjectAssignmentsNestedInput
+  subject?: Prisma.SubjectUpdateOneRequiredWithoutAssignmentsNestedInput
+  teacher?: Prisma.UserUpdateOneRequiredWithoutTeacherAssignmentsNestedInput
+  scheduleSlots?: Prisma.ScheduleSlotUpdateManyWithoutTeacherAssignmentNestedInput
+  grades?: Prisma.GradeUpdateManyWithoutTeacherAssignmentNestedInput
+  substitutions?: Prisma.TeacherSubstitutionUpdateManyWithoutTeacherAssignmentNestedInput
+  continuousAssessmentItems?: Prisma.ContinuousAssessmentItemUpdateManyWithoutTeacherAssignmentNestedInput
+  gradeSubmissionExtensions?: Prisma.GradeSubmissionExtensionUpdateManyWithoutTeacherAssignmentNestedInput
+}
+
+export type TeacherAssignmentUncheckedUpdateWithoutAttendanceRecordsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  classroomId?: Prisma.StringFieldUpdateOperationsInput | string
+  subjectId?: Prisma.StringFieldUpdateOperationsInput | string
+  teacherId?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  scheduleSlots?: Prisma.ScheduleSlotUncheckedUpdateManyWithoutTeacherAssignmentNestedInput
+  grades?: Prisma.GradeUncheckedUpdateManyWithoutTeacherAssignmentNestedInput
+  substitutions?: Prisma.TeacherSubstitutionUncheckedUpdateManyWithoutTeacherAssignmentNestedInput
+  continuousAssessmentItems?: Prisma.ContinuousAssessmentItemUncheckedUpdateManyWithoutTeacherAssignmentNestedInput
+  gradeSubmissionExtensions?: Prisma.GradeSubmissionExtensionUncheckedUpdateManyWithoutTeacherAssignmentNestedInput
+}
+
+export type TeacherAssignmentCreateWithoutSubstitutionsInput = {
+  id?: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  classroom: Prisma.ClassroomCreateNestedOneWithoutSubjectAssignmentsInput
+  subject: Prisma.SubjectCreateNestedOneWithoutAssignmentsInput
+  teacher: Prisma.UserCreateNestedOneWithoutTeacherAssignmentsInput
+  scheduleSlots?: Prisma.ScheduleSlotCreateNestedManyWithoutTeacherAssignmentInput
+  grades?: Prisma.GradeCreateNestedManyWithoutTeacherAssignmentInput
+  attendanceRecords?: Prisma.AttendanceRecordCreateNestedManyWithoutTeacherAssignmentInput
+  continuousAssessmentItems?: Prisma.ContinuousAssessmentItemCreateNestedManyWithoutTeacherAssignmentInput
+  gradeSubmissionExtensions?: Prisma.GradeSubmissionExtensionCreateNestedManyWithoutTeacherAssignmentInput
+}
+
+export type TeacherAssignmentUncheckedCreateWithoutSubstitutionsInput = {
+  id?: string
+  classroomId: string
+  subjectId: string
+  teacherId: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  scheduleSlots?: Prisma.ScheduleSlotUncheckedCreateNestedManyWithoutTeacherAssignmentInput
+  grades?: Prisma.GradeUncheckedCreateNestedManyWithoutTeacherAssignmentInput
+  attendanceRecords?: Prisma.AttendanceRecordUncheckedCreateNestedManyWithoutTeacherAssignmentInput
+  continuousAssessmentItems?: Prisma.ContinuousAssessmentItemUncheckedCreateNestedManyWithoutTeacherAssignmentInput
+  gradeSubmissionExtensions?: Prisma.GradeSubmissionExtensionUncheckedCreateNestedManyWithoutTeacherAssignmentInput
+}
+
+export type TeacherAssignmentCreateOrConnectWithoutSubstitutionsInput = {
+  where: Prisma.TeacherAssignmentWhereUniqueInput
+  create: Prisma.XOR<Prisma.TeacherAssignmentCreateWithoutSubstitutionsInput, Prisma.TeacherAssignmentUncheckedCreateWithoutSubstitutionsInput>
+}
+
+export type TeacherAssignmentUpsertWithoutSubstitutionsInput = {
+  update: Prisma.XOR<Prisma.TeacherAssignmentUpdateWithoutSubstitutionsInput, Prisma.TeacherAssignmentUncheckedUpdateWithoutSubstitutionsInput>
+  create: Prisma.XOR<Prisma.TeacherAssignmentCreateWithoutSubstitutionsInput, Prisma.TeacherAssignmentUncheckedCreateWithoutSubstitutionsInput>
+  where?: Prisma.TeacherAssignmentWhereInput
+}
+
+export type TeacherAssignmentUpdateToOneWithWhereWithoutSubstitutionsInput = {
+  where?: Prisma.TeacherAssignmentWhereInput
+  data: Prisma.XOR<Prisma.TeacherAssignmentUpdateWithoutSubstitutionsInput, Prisma.TeacherAssignmentUncheckedUpdateWithoutSubstitutionsInput>
+}
+
+export type TeacherAssignmentUpdateWithoutSubstitutionsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  classroom?: Prisma.ClassroomUpdateOneRequiredWithoutSubjectAssignmentsNestedInput
+  subject?: Prisma.SubjectUpdateOneRequiredWithoutAssignmentsNestedInput
+  teacher?: Prisma.UserUpdateOneRequiredWithoutTeacherAssignmentsNestedInput
+  scheduleSlots?: Prisma.ScheduleSlotUpdateManyWithoutTeacherAssignmentNestedInput
+  grades?: Prisma.GradeUpdateManyWithoutTeacherAssignmentNestedInput
+  attendanceRecords?: Prisma.AttendanceRecordUpdateManyWithoutTeacherAssignmentNestedInput
+  continuousAssessmentItems?: Prisma.ContinuousAssessmentItemUpdateManyWithoutTeacherAssignmentNestedInput
+  gradeSubmissionExtensions?: Prisma.GradeSubmissionExtensionUpdateManyWithoutTeacherAssignmentNestedInput
+}
+
+export type TeacherAssignmentUncheckedUpdateWithoutSubstitutionsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  classroomId?: Prisma.StringFieldUpdateOperationsInput | string
+  subjectId?: Prisma.StringFieldUpdateOperationsInput | string
+  teacherId?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  scheduleSlots?: Prisma.ScheduleSlotUncheckedUpdateManyWithoutTeacherAssignmentNestedInput
+  grades?: Prisma.GradeUncheckedUpdateManyWithoutTeacherAssignmentNestedInput
+  attendanceRecords?: Prisma.AttendanceRecordUncheckedUpdateManyWithoutTeacherAssignmentNestedInput
+  continuousAssessmentItems?: Prisma.ContinuousAssessmentItemUncheckedUpdateManyWithoutTeacherAssignmentNestedInput
+  gradeSubmissionExtensions?: Prisma.GradeSubmissionExtensionUncheckedUpdateManyWithoutTeacherAssignmentNestedInput
 }
 
 export type TeacherAssignmentCreateWithoutGradesInput = {
@@ -736,6 +1013,10 @@ export type TeacherAssignmentCreateWithoutGradesInput = {
   subject: Prisma.SubjectCreateNestedOneWithoutAssignmentsInput
   teacher: Prisma.UserCreateNestedOneWithoutTeacherAssignmentsInput
   scheduleSlots?: Prisma.ScheduleSlotCreateNestedManyWithoutTeacherAssignmentInput
+  substitutions?: Prisma.TeacherSubstitutionCreateNestedManyWithoutTeacherAssignmentInput
+  attendanceRecords?: Prisma.AttendanceRecordCreateNestedManyWithoutTeacherAssignmentInput
+  continuousAssessmentItems?: Prisma.ContinuousAssessmentItemCreateNestedManyWithoutTeacherAssignmentInput
+  gradeSubmissionExtensions?: Prisma.GradeSubmissionExtensionCreateNestedManyWithoutTeacherAssignmentInput
 }
 
 export type TeacherAssignmentUncheckedCreateWithoutGradesInput = {
@@ -746,6 +1027,10 @@ export type TeacherAssignmentUncheckedCreateWithoutGradesInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   scheduleSlots?: Prisma.ScheduleSlotUncheckedCreateNestedManyWithoutTeacherAssignmentInput
+  substitutions?: Prisma.TeacherSubstitutionUncheckedCreateNestedManyWithoutTeacherAssignmentInput
+  attendanceRecords?: Prisma.AttendanceRecordUncheckedCreateNestedManyWithoutTeacherAssignmentInput
+  continuousAssessmentItems?: Prisma.ContinuousAssessmentItemUncheckedCreateNestedManyWithoutTeacherAssignmentInput
+  gradeSubmissionExtensions?: Prisma.GradeSubmissionExtensionUncheckedCreateNestedManyWithoutTeacherAssignmentInput
 }
 
 export type TeacherAssignmentCreateOrConnectWithoutGradesInput = {
@@ -772,6 +1057,10 @@ export type TeacherAssignmentUpdateWithoutGradesInput = {
   subject?: Prisma.SubjectUpdateOneRequiredWithoutAssignmentsNestedInput
   teacher?: Prisma.UserUpdateOneRequiredWithoutTeacherAssignmentsNestedInput
   scheduleSlots?: Prisma.ScheduleSlotUpdateManyWithoutTeacherAssignmentNestedInput
+  substitutions?: Prisma.TeacherSubstitutionUpdateManyWithoutTeacherAssignmentNestedInput
+  attendanceRecords?: Prisma.AttendanceRecordUpdateManyWithoutTeacherAssignmentNestedInput
+  continuousAssessmentItems?: Prisma.ContinuousAssessmentItemUpdateManyWithoutTeacherAssignmentNestedInput
+  gradeSubmissionExtensions?: Prisma.GradeSubmissionExtensionUpdateManyWithoutTeacherAssignmentNestedInput
 }
 
 export type TeacherAssignmentUncheckedUpdateWithoutGradesInput = {
@@ -782,6 +1071,154 @@ export type TeacherAssignmentUncheckedUpdateWithoutGradesInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   scheduleSlots?: Prisma.ScheduleSlotUncheckedUpdateManyWithoutTeacherAssignmentNestedInput
+  substitutions?: Prisma.TeacherSubstitutionUncheckedUpdateManyWithoutTeacherAssignmentNestedInput
+  attendanceRecords?: Prisma.AttendanceRecordUncheckedUpdateManyWithoutTeacherAssignmentNestedInput
+  continuousAssessmentItems?: Prisma.ContinuousAssessmentItemUncheckedUpdateManyWithoutTeacherAssignmentNestedInput
+  gradeSubmissionExtensions?: Prisma.GradeSubmissionExtensionUncheckedUpdateManyWithoutTeacherAssignmentNestedInput
+}
+
+export type TeacherAssignmentCreateWithoutContinuousAssessmentItemsInput = {
+  id?: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  classroom: Prisma.ClassroomCreateNestedOneWithoutSubjectAssignmentsInput
+  subject: Prisma.SubjectCreateNestedOneWithoutAssignmentsInput
+  teacher: Prisma.UserCreateNestedOneWithoutTeacherAssignmentsInput
+  scheduleSlots?: Prisma.ScheduleSlotCreateNestedManyWithoutTeacherAssignmentInput
+  grades?: Prisma.GradeCreateNestedManyWithoutTeacherAssignmentInput
+  substitutions?: Prisma.TeacherSubstitutionCreateNestedManyWithoutTeacherAssignmentInput
+  attendanceRecords?: Prisma.AttendanceRecordCreateNestedManyWithoutTeacherAssignmentInput
+  gradeSubmissionExtensions?: Prisma.GradeSubmissionExtensionCreateNestedManyWithoutTeacherAssignmentInput
+}
+
+export type TeacherAssignmentUncheckedCreateWithoutContinuousAssessmentItemsInput = {
+  id?: string
+  classroomId: string
+  subjectId: string
+  teacherId: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  scheduleSlots?: Prisma.ScheduleSlotUncheckedCreateNestedManyWithoutTeacherAssignmentInput
+  grades?: Prisma.GradeUncheckedCreateNestedManyWithoutTeacherAssignmentInput
+  substitutions?: Prisma.TeacherSubstitutionUncheckedCreateNestedManyWithoutTeacherAssignmentInput
+  attendanceRecords?: Prisma.AttendanceRecordUncheckedCreateNestedManyWithoutTeacherAssignmentInput
+  gradeSubmissionExtensions?: Prisma.GradeSubmissionExtensionUncheckedCreateNestedManyWithoutTeacherAssignmentInput
+}
+
+export type TeacherAssignmentCreateOrConnectWithoutContinuousAssessmentItemsInput = {
+  where: Prisma.TeacherAssignmentWhereUniqueInput
+  create: Prisma.XOR<Prisma.TeacherAssignmentCreateWithoutContinuousAssessmentItemsInput, Prisma.TeacherAssignmentUncheckedCreateWithoutContinuousAssessmentItemsInput>
+}
+
+export type TeacherAssignmentUpsertWithoutContinuousAssessmentItemsInput = {
+  update: Prisma.XOR<Prisma.TeacherAssignmentUpdateWithoutContinuousAssessmentItemsInput, Prisma.TeacherAssignmentUncheckedUpdateWithoutContinuousAssessmentItemsInput>
+  create: Prisma.XOR<Prisma.TeacherAssignmentCreateWithoutContinuousAssessmentItemsInput, Prisma.TeacherAssignmentUncheckedCreateWithoutContinuousAssessmentItemsInput>
+  where?: Prisma.TeacherAssignmentWhereInput
+}
+
+export type TeacherAssignmentUpdateToOneWithWhereWithoutContinuousAssessmentItemsInput = {
+  where?: Prisma.TeacherAssignmentWhereInput
+  data: Prisma.XOR<Prisma.TeacherAssignmentUpdateWithoutContinuousAssessmentItemsInput, Prisma.TeacherAssignmentUncheckedUpdateWithoutContinuousAssessmentItemsInput>
+}
+
+export type TeacherAssignmentUpdateWithoutContinuousAssessmentItemsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  classroom?: Prisma.ClassroomUpdateOneRequiredWithoutSubjectAssignmentsNestedInput
+  subject?: Prisma.SubjectUpdateOneRequiredWithoutAssignmentsNestedInput
+  teacher?: Prisma.UserUpdateOneRequiredWithoutTeacherAssignmentsNestedInput
+  scheduleSlots?: Prisma.ScheduleSlotUpdateManyWithoutTeacherAssignmentNestedInput
+  grades?: Prisma.GradeUpdateManyWithoutTeacherAssignmentNestedInput
+  substitutions?: Prisma.TeacherSubstitutionUpdateManyWithoutTeacherAssignmentNestedInput
+  attendanceRecords?: Prisma.AttendanceRecordUpdateManyWithoutTeacherAssignmentNestedInput
+  gradeSubmissionExtensions?: Prisma.GradeSubmissionExtensionUpdateManyWithoutTeacherAssignmentNestedInput
+}
+
+export type TeacherAssignmentUncheckedUpdateWithoutContinuousAssessmentItemsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  classroomId?: Prisma.StringFieldUpdateOperationsInput | string
+  subjectId?: Prisma.StringFieldUpdateOperationsInput | string
+  teacherId?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  scheduleSlots?: Prisma.ScheduleSlotUncheckedUpdateManyWithoutTeacherAssignmentNestedInput
+  grades?: Prisma.GradeUncheckedUpdateManyWithoutTeacherAssignmentNestedInput
+  substitutions?: Prisma.TeacherSubstitutionUncheckedUpdateManyWithoutTeacherAssignmentNestedInput
+  attendanceRecords?: Prisma.AttendanceRecordUncheckedUpdateManyWithoutTeacherAssignmentNestedInput
+  gradeSubmissionExtensions?: Prisma.GradeSubmissionExtensionUncheckedUpdateManyWithoutTeacherAssignmentNestedInput
+}
+
+export type TeacherAssignmentCreateWithoutGradeSubmissionExtensionsInput = {
+  id?: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  classroom: Prisma.ClassroomCreateNestedOneWithoutSubjectAssignmentsInput
+  subject: Prisma.SubjectCreateNestedOneWithoutAssignmentsInput
+  teacher: Prisma.UserCreateNestedOneWithoutTeacherAssignmentsInput
+  scheduleSlots?: Prisma.ScheduleSlotCreateNestedManyWithoutTeacherAssignmentInput
+  grades?: Prisma.GradeCreateNestedManyWithoutTeacherAssignmentInput
+  substitutions?: Prisma.TeacherSubstitutionCreateNestedManyWithoutTeacherAssignmentInput
+  attendanceRecords?: Prisma.AttendanceRecordCreateNestedManyWithoutTeacherAssignmentInput
+  continuousAssessmentItems?: Prisma.ContinuousAssessmentItemCreateNestedManyWithoutTeacherAssignmentInput
+}
+
+export type TeacherAssignmentUncheckedCreateWithoutGradeSubmissionExtensionsInput = {
+  id?: string
+  classroomId: string
+  subjectId: string
+  teacherId: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  scheduleSlots?: Prisma.ScheduleSlotUncheckedCreateNestedManyWithoutTeacherAssignmentInput
+  grades?: Prisma.GradeUncheckedCreateNestedManyWithoutTeacherAssignmentInput
+  substitutions?: Prisma.TeacherSubstitutionUncheckedCreateNestedManyWithoutTeacherAssignmentInput
+  attendanceRecords?: Prisma.AttendanceRecordUncheckedCreateNestedManyWithoutTeacherAssignmentInput
+  continuousAssessmentItems?: Prisma.ContinuousAssessmentItemUncheckedCreateNestedManyWithoutTeacherAssignmentInput
+}
+
+export type TeacherAssignmentCreateOrConnectWithoutGradeSubmissionExtensionsInput = {
+  where: Prisma.TeacherAssignmentWhereUniqueInput
+  create: Prisma.XOR<Prisma.TeacherAssignmentCreateWithoutGradeSubmissionExtensionsInput, Prisma.TeacherAssignmentUncheckedCreateWithoutGradeSubmissionExtensionsInput>
+}
+
+export type TeacherAssignmentUpsertWithoutGradeSubmissionExtensionsInput = {
+  update: Prisma.XOR<Prisma.TeacherAssignmentUpdateWithoutGradeSubmissionExtensionsInput, Prisma.TeacherAssignmentUncheckedUpdateWithoutGradeSubmissionExtensionsInput>
+  create: Prisma.XOR<Prisma.TeacherAssignmentCreateWithoutGradeSubmissionExtensionsInput, Prisma.TeacherAssignmentUncheckedCreateWithoutGradeSubmissionExtensionsInput>
+  where?: Prisma.TeacherAssignmentWhereInput
+}
+
+export type TeacherAssignmentUpdateToOneWithWhereWithoutGradeSubmissionExtensionsInput = {
+  where?: Prisma.TeacherAssignmentWhereInput
+  data: Prisma.XOR<Prisma.TeacherAssignmentUpdateWithoutGradeSubmissionExtensionsInput, Prisma.TeacherAssignmentUncheckedUpdateWithoutGradeSubmissionExtensionsInput>
+}
+
+export type TeacherAssignmentUpdateWithoutGradeSubmissionExtensionsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  classroom?: Prisma.ClassroomUpdateOneRequiredWithoutSubjectAssignmentsNestedInput
+  subject?: Prisma.SubjectUpdateOneRequiredWithoutAssignmentsNestedInput
+  teacher?: Prisma.UserUpdateOneRequiredWithoutTeacherAssignmentsNestedInput
+  scheduleSlots?: Prisma.ScheduleSlotUpdateManyWithoutTeacherAssignmentNestedInput
+  grades?: Prisma.GradeUpdateManyWithoutTeacherAssignmentNestedInput
+  substitutions?: Prisma.TeacherSubstitutionUpdateManyWithoutTeacherAssignmentNestedInput
+  attendanceRecords?: Prisma.AttendanceRecordUpdateManyWithoutTeacherAssignmentNestedInput
+  continuousAssessmentItems?: Prisma.ContinuousAssessmentItemUpdateManyWithoutTeacherAssignmentNestedInput
+}
+
+export type TeacherAssignmentUncheckedUpdateWithoutGradeSubmissionExtensionsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  classroomId?: Prisma.StringFieldUpdateOperationsInput | string
+  subjectId?: Prisma.StringFieldUpdateOperationsInput | string
+  teacherId?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  scheduleSlots?: Prisma.ScheduleSlotUncheckedUpdateManyWithoutTeacherAssignmentNestedInput
+  grades?: Prisma.GradeUncheckedUpdateManyWithoutTeacherAssignmentNestedInput
+  substitutions?: Prisma.TeacherSubstitutionUncheckedUpdateManyWithoutTeacherAssignmentNestedInput
+  attendanceRecords?: Prisma.AttendanceRecordUncheckedUpdateManyWithoutTeacherAssignmentNestedInput
+  continuousAssessmentItems?: Prisma.ContinuousAssessmentItemUncheckedUpdateManyWithoutTeacherAssignmentNestedInput
 }
 
 export type TeacherAssignmentCreateManyTeacherInput = {
@@ -800,6 +1237,10 @@ export type TeacherAssignmentUpdateWithoutTeacherInput = {
   subject?: Prisma.SubjectUpdateOneRequiredWithoutAssignmentsNestedInput
   scheduleSlots?: Prisma.ScheduleSlotUpdateManyWithoutTeacherAssignmentNestedInput
   grades?: Prisma.GradeUpdateManyWithoutTeacherAssignmentNestedInput
+  substitutions?: Prisma.TeacherSubstitutionUpdateManyWithoutTeacherAssignmentNestedInput
+  attendanceRecords?: Prisma.AttendanceRecordUpdateManyWithoutTeacherAssignmentNestedInput
+  continuousAssessmentItems?: Prisma.ContinuousAssessmentItemUpdateManyWithoutTeacherAssignmentNestedInput
+  gradeSubmissionExtensions?: Prisma.GradeSubmissionExtensionUpdateManyWithoutTeacherAssignmentNestedInput
 }
 
 export type TeacherAssignmentUncheckedUpdateWithoutTeacherInput = {
@@ -810,6 +1251,10 @@ export type TeacherAssignmentUncheckedUpdateWithoutTeacherInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   scheduleSlots?: Prisma.ScheduleSlotUncheckedUpdateManyWithoutTeacherAssignmentNestedInput
   grades?: Prisma.GradeUncheckedUpdateManyWithoutTeacherAssignmentNestedInput
+  substitutions?: Prisma.TeacherSubstitutionUncheckedUpdateManyWithoutTeacherAssignmentNestedInput
+  attendanceRecords?: Prisma.AttendanceRecordUncheckedUpdateManyWithoutTeacherAssignmentNestedInput
+  continuousAssessmentItems?: Prisma.ContinuousAssessmentItemUncheckedUpdateManyWithoutTeacherAssignmentNestedInput
+  gradeSubmissionExtensions?: Prisma.GradeSubmissionExtensionUncheckedUpdateManyWithoutTeacherAssignmentNestedInput
 }
 
 export type TeacherAssignmentUncheckedUpdateManyWithoutTeacherInput = {
@@ -836,6 +1281,10 @@ export type TeacherAssignmentUpdateWithoutSubjectInput = {
   teacher?: Prisma.UserUpdateOneRequiredWithoutTeacherAssignmentsNestedInput
   scheduleSlots?: Prisma.ScheduleSlotUpdateManyWithoutTeacherAssignmentNestedInput
   grades?: Prisma.GradeUpdateManyWithoutTeacherAssignmentNestedInput
+  substitutions?: Prisma.TeacherSubstitutionUpdateManyWithoutTeacherAssignmentNestedInput
+  attendanceRecords?: Prisma.AttendanceRecordUpdateManyWithoutTeacherAssignmentNestedInput
+  continuousAssessmentItems?: Prisma.ContinuousAssessmentItemUpdateManyWithoutTeacherAssignmentNestedInput
+  gradeSubmissionExtensions?: Prisma.GradeSubmissionExtensionUpdateManyWithoutTeacherAssignmentNestedInput
 }
 
 export type TeacherAssignmentUncheckedUpdateWithoutSubjectInput = {
@@ -846,6 +1295,10 @@ export type TeacherAssignmentUncheckedUpdateWithoutSubjectInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   scheduleSlots?: Prisma.ScheduleSlotUncheckedUpdateManyWithoutTeacherAssignmentNestedInput
   grades?: Prisma.GradeUncheckedUpdateManyWithoutTeacherAssignmentNestedInput
+  substitutions?: Prisma.TeacherSubstitutionUncheckedUpdateManyWithoutTeacherAssignmentNestedInput
+  attendanceRecords?: Prisma.AttendanceRecordUncheckedUpdateManyWithoutTeacherAssignmentNestedInput
+  continuousAssessmentItems?: Prisma.ContinuousAssessmentItemUncheckedUpdateManyWithoutTeacherAssignmentNestedInput
+  gradeSubmissionExtensions?: Prisma.GradeSubmissionExtensionUncheckedUpdateManyWithoutTeacherAssignmentNestedInput
 }
 
 export type TeacherAssignmentUncheckedUpdateManyWithoutSubjectInput = {
@@ -872,6 +1325,10 @@ export type TeacherAssignmentUpdateWithoutClassroomInput = {
   teacher?: Prisma.UserUpdateOneRequiredWithoutTeacherAssignmentsNestedInput
   scheduleSlots?: Prisma.ScheduleSlotUpdateManyWithoutTeacherAssignmentNestedInput
   grades?: Prisma.GradeUpdateManyWithoutTeacherAssignmentNestedInput
+  substitutions?: Prisma.TeacherSubstitutionUpdateManyWithoutTeacherAssignmentNestedInput
+  attendanceRecords?: Prisma.AttendanceRecordUpdateManyWithoutTeacherAssignmentNestedInput
+  continuousAssessmentItems?: Prisma.ContinuousAssessmentItemUpdateManyWithoutTeacherAssignmentNestedInput
+  gradeSubmissionExtensions?: Prisma.GradeSubmissionExtensionUpdateManyWithoutTeacherAssignmentNestedInput
 }
 
 export type TeacherAssignmentUncheckedUpdateWithoutClassroomInput = {
@@ -882,6 +1339,10 @@ export type TeacherAssignmentUncheckedUpdateWithoutClassroomInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   scheduleSlots?: Prisma.ScheduleSlotUncheckedUpdateManyWithoutTeacherAssignmentNestedInput
   grades?: Prisma.GradeUncheckedUpdateManyWithoutTeacherAssignmentNestedInput
+  substitutions?: Prisma.TeacherSubstitutionUncheckedUpdateManyWithoutTeacherAssignmentNestedInput
+  attendanceRecords?: Prisma.AttendanceRecordUncheckedUpdateManyWithoutTeacherAssignmentNestedInput
+  continuousAssessmentItems?: Prisma.ContinuousAssessmentItemUncheckedUpdateManyWithoutTeacherAssignmentNestedInput
+  gradeSubmissionExtensions?: Prisma.GradeSubmissionExtensionUncheckedUpdateManyWithoutTeacherAssignmentNestedInput
 }
 
 export type TeacherAssignmentUncheckedUpdateManyWithoutClassroomInput = {
@@ -900,11 +1361,19 @@ export type TeacherAssignmentUncheckedUpdateManyWithoutClassroomInput = {
 export type TeacherAssignmentCountOutputType = {
   scheduleSlots: number
   grades: number
+  substitutions: number
+  attendanceRecords: number
+  continuousAssessmentItems: number
+  gradeSubmissionExtensions: number
 }
 
 export type TeacherAssignmentCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   scheduleSlots?: boolean | TeacherAssignmentCountOutputTypeCountScheduleSlotsArgs
   grades?: boolean | TeacherAssignmentCountOutputTypeCountGradesArgs
+  substitutions?: boolean | TeacherAssignmentCountOutputTypeCountSubstitutionsArgs
+  attendanceRecords?: boolean | TeacherAssignmentCountOutputTypeCountAttendanceRecordsArgs
+  continuousAssessmentItems?: boolean | TeacherAssignmentCountOutputTypeCountContinuousAssessmentItemsArgs
+  gradeSubmissionExtensions?: boolean | TeacherAssignmentCountOutputTypeCountGradeSubmissionExtensionsArgs
 }
 
 /**
@@ -931,6 +1400,34 @@ export type TeacherAssignmentCountOutputTypeCountGradesArgs<ExtArgs extends runt
   where?: Prisma.GradeWhereInput
 }
 
+/**
+ * TeacherAssignmentCountOutputType without action
+ */
+export type TeacherAssignmentCountOutputTypeCountSubstitutionsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.TeacherSubstitutionWhereInput
+}
+
+/**
+ * TeacherAssignmentCountOutputType without action
+ */
+export type TeacherAssignmentCountOutputTypeCountAttendanceRecordsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.AttendanceRecordWhereInput
+}
+
+/**
+ * TeacherAssignmentCountOutputType without action
+ */
+export type TeacherAssignmentCountOutputTypeCountContinuousAssessmentItemsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.ContinuousAssessmentItemWhereInput
+}
+
+/**
+ * TeacherAssignmentCountOutputType without action
+ */
+export type TeacherAssignmentCountOutputTypeCountGradeSubmissionExtensionsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.GradeSubmissionExtensionWhereInput
+}
+
 
 export type TeacherAssignmentSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -944,6 +1441,10 @@ export type TeacherAssignmentSelect<ExtArgs extends runtime.Types.Extensions.Int
   teacher?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   scheduleSlots?: boolean | Prisma.TeacherAssignment$scheduleSlotsArgs<ExtArgs>
   grades?: boolean | Prisma.TeacherAssignment$gradesArgs<ExtArgs>
+  substitutions?: boolean | Prisma.TeacherAssignment$substitutionsArgs<ExtArgs>
+  attendanceRecords?: boolean | Prisma.TeacherAssignment$attendanceRecordsArgs<ExtArgs>
+  continuousAssessmentItems?: boolean | Prisma.TeacherAssignment$continuousAssessmentItemsArgs<ExtArgs>
+  gradeSubmissionExtensions?: boolean | Prisma.TeacherAssignment$gradeSubmissionExtensionsArgs<ExtArgs>
   _count?: boolean | Prisma.TeacherAssignmentCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["teacherAssignment"]>
 
@@ -987,6 +1488,10 @@ export type TeacherAssignmentInclude<ExtArgs extends runtime.Types.Extensions.In
   teacher?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   scheduleSlots?: boolean | Prisma.TeacherAssignment$scheduleSlotsArgs<ExtArgs>
   grades?: boolean | Prisma.TeacherAssignment$gradesArgs<ExtArgs>
+  substitutions?: boolean | Prisma.TeacherAssignment$substitutionsArgs<ExtArgs>
+  attendanceRecords?: boolean | Prisma.TeacherAssignment$attendanceRecordsArgs<ExtArgs>
+  continuousAssessmentItems?: boolean | Prisma.TeacherAssignment$continuousAssessmentItemsArgs<ExtArgs>
+  gradeSubmissionExtensions?: boolean | Prisma.TeacherAssignment$gradeSubmissionExtensionsArgs<ExtArgs>
   _count?: boolean | Prisma.TeacherAssignmentCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type TeacherAssignmentIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1008,6 +1513,10 @@ export type $TeacherAssignmentPayload<ExtArgs extends runtime.Types.Extensions.I
     teacher: Prisma.$UserPayload<ExtArgs>
     scheduleSlots: Prisma.$ScheduleSlotPayload<ExtArgs>[]
     grades: Prisma.$GradePayload<ExtArgs>[]
+    substitutions: Prisma.$TeacherSubstitutionPayload<ExtArgs>[]
+    attendanceRecords: Prisma.$AttendanceRecordPayload<ExtArgs>[]
+    continuousAssessmentItems: Prisma.$ContinuousAssessmentItemPayload<ExtArgs>[]
+    gradeSubmissionExtensions: Prisma.$GradeSubmissionExtensionPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1415,6 +1924,10 @@ export interface Prisma__TeacherAssignmentClient<T, Null = never, ExtArgs extend
   teacher<T extends Prisma.UserDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.UserDefaultArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   scheduleSlots<T extends Prisma.TeacherAssignment$scheduleSlotsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.TeacherAssignment$scheduleSlotsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ScheduleSlotPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   grades<T extends Prisma.TeacherAssignment$gradesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.TeacherAssignment$gradesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$GradePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  substitutions<T extends Prisma.TeacherAssignment$substitutionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.TeacherAssignment$substitutionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$TeacherSubstitutionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  attendanceRecords<T extends Prisma.TeacherAssignment$attendanceRecordsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.TeacherAssignment$attendanceRecordsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AttendanceRecordPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  continuousAssessmentItems<T extends Prisma.TeacherAssignment$continuousAssessmentItemsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.TeacherAssignment$continuousAssessmentItemsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ContinuousAssessmentItemPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  gradeSubmissionExtensions<T extends Prisma.TeacherAssignment$gradeSubmissionExtensionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.TeacherAssignment$gradeSubmissionExtensionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$GradeSubmissionExtensionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1896,6 +2409,102 @@ export type TeacherAssignment$gradesArgs<ExtArgs extends runtime.Types.Extension
   take?: number
   skip?: number
   distinct?: Prisma.GradeScalarFieldEnum | Prisma.GradeScalarFieldEnum[]
+}
+
+/**
+ * TeacherAssignment.substitutions
+ */
+export type TeacherAssignment$substitutionsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the TeacherSubstitution
+   */
+  select?: Prisma.TeacherSubstitutionSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the TeacherSubstitution
+   */
+  omit?: Prisma.TeacherSubstitutionOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.TeacherSubstitutionInclude<ExtArgs> | null
+  where?: Prisma.TeacherSubstitutionWhereInput
+  orderBy?: Prisma.TeacherSubstitutionOrderByWithRelationInput | Prisma.TeacherSubstitutionOrderByWithRelationInput[]
+  cursor?: Prisma.TeacherSubstitutionWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.TeacherSubstitutionScalarFieldEnum | Prisma.TeacherSubstitutionScalarFieldEnum[]
+}
+
+/**
+ * TeacherAssignment.attendanceRecords
+ */
+export type TeacherAssignment$attendanceRecordsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the AttendanceRecord
+   */
+  select?: Prisma.AttendanceRecordSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the AttendanceRecord
+   */
+  omit?: Prisma.AttendanceRecordOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.AttendanceRecordInclude<ExtArgs> | null
+  where?: Prisma.AttendanceRecordWhereInput
+  orderBy?: Prisma.AttendanceRecordOrderByWithRelationInput | Prisma.AttendanceRecordOrderByWithRelationInput[]
+  cursor?: Prisma.AttendanceRecordWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.AttendanceRecordScalarFieldEnum | Prisma.AttendanceRecordScalarFieldEnum[]
+}
+
+/**
+ * TeacherAssignment.continuousAssessmentItems
+ */
+export type TeacherAssignment$continuousAssessmentItemsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ContinuousAssessmentItem
+   */
+  select?: Prisma.ContinuousAssessmentItemSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the ContinuousAssessmentItem
+   */
+  omit?: Prisma.ContinuousAssessmentItemOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ContinuousAssessmentItemInclude<ExtArgs> | null
+  where?: Prisma.ContinuousAssessmentItemWhereInput
+  orderBy?: Prisma.ContinuousAssessmentItemOrderByWithRelationInput | Prisma.ContinuousAssessmentItemOrderByWithRelationInput[]
+  cursor?: Prisma.ContinuousAssessmentItemWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.ContinuousAssessmentItemScalarFieldEnum | Prisma.ContinuousAssessmentItemScalarFieldEnum[]
+}
+
+/**
+ * TeacherAssignment.gradeSubmissionExtensions
+ */
+export type TeacherAssignment$gradeSubmissionExtensionsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the GradeSubmissionExtension
+   */
+  select?: Prisma.GradeSubmissionExtensionSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the GradeSubmissionExtension
+   */
+  omit?: Prisma.GradeSubmissionExtensionOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.GradeSubmissionExtensionInclude<ExtArgs> | null
+  where?: Prisma.GradeSubmissionExtensionWhereInput
+  orderBy?: Prisma.GradeSubmissionExtensionOrderByWithRelationInput | Prisma.GradeSubmissionExtensionOrderByWithRelationInput[]
+  cursor?: Prisma.GradeSubmissionExtensionWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.GradeSubmissionExtensionScalarFieldEnum | Prisma.GradeSubmissionExtensionScalarFieldEnum[]
 }
 
 /**

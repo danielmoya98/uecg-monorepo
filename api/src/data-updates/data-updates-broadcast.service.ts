@@ -73,7 +73,14 @@ export class DataUpdatesBroadcastService {
           include: {
             guardian: {
               include: {
-                user: true,
+                user: {
+                  include: {
+                    sessions: {
+                      where: { fcmToken: { not: null } },
+                      select: { fcmToken: true },
+                    },
+                  },
+                },
               },
             },
           },
@@ -88,9 +95,9 @@ export class DataUpdatesBroadcastService {
 
     const fcmTokens = new Set<string>();
     student.guardians.forEach((g) => {
-      if (g.guardian.user?.fcmTokens) {
-        g.guardian.user.fcmTokens.forEach((token) => fcmTokens.add(token));
-      }
+      g.guardian.user?.sessions?.forEach((s: { fcmToken?: string | null }) => {
+        if (s.fcmToken) fcmTokens.add(s.fcmToken);
+      });
     });
 
     const tokensArray = Array.from(fcmTokens);
@@ -128,9 +135,13 @@ export class DataUpdatesBroadcastService {
 
     // Evaluamos los tutores y aplicamos el resolver inteligente
     for (const g of guardians) {
+      const guardianFcmTokens = (g.guardian.user?.sessions || [])
+        .map((s: { fcmToken?: string | null }) => s.fcmToken)
+        .filter(Boolean) as string[];
+
       const profile = {
         guardianId: g.guardian.id,
-        fcmTokens: g.guardian.user?.fcmTokens || [],
+        fcmTokens: guardianFcmTokens,
         email: g.guardian.user?.email || g.guardian.user?.recoveryEmail || null,
         phone: g.guardian.phone || null,
       };
@@ -199,7 +210,14 @@ export class DataUpdatesBroadcastService {
               include: {
                 guardian: {
                   include: {
-                    user: true,
+                    user: {
+                      include: {
+                        sessions: {
+                          where: { fcmToken: { not: null } },
+                          select: { fcmToken: true },
+                        },
+                      },
+                    },
                   },
                 },
               },
@@ -242,7 +260,14 @@ export class DataUpdatesBroadcastService {
               include: {
                 guardian: {
                   include: {
-                    user: true,
+                    user: {
+                      include: {
+                        sessions: {
+                          where: { fcmToken: { not: null } },
+                          select: { fcmToken: true },
+                        },
+                      },
+                    },
                   },
                 },
               },
@@ -301,7 +326,14 @@ export class DataUpdatesBroadcastService {
               include: {
                 guardian: {
                   include: {
-                    user: true,
+                    user: {
+                      include: {
+                        sessions: {
+                          where: { fcmToken: { not: null } },
+                          select: { fcmToken: true },
+                        },
+                      },
+                    },
                   },
                 },
               },
@@ -325,9 +357,13 @@ export class DataUpdatesBroadcastService {
       let studentHandled = false;
 
       for (const g of guardians) {
+        const guardianFcmTokens = (g.guardian.user?.sessions || [])
+          .map((s: { fcmToken?: string | null }) => s.fcmToken)
+          .filter(Boolean) as string[];
+
         const profile = {
           guardianId: g.guardian.id,
-          fcmTokens: g.guardian.user?.fcmTokens || [],
+          fcmTokens: guardianFcmTokens,
           email: g.guardian.user?.email || g.guardian.user?.recoveryEmail || null,
           phone: g.guardian.phone || null,
         };
@@ -378,19 +414,21 @@ export class DataUpdatesBroadcastService {
   // CAMPAÑA MASIVA (ALL PARENTS)
   // ======================================================
   async broadcastToAll() {
-    const users = await this.prisma.user.findMany({
+    const sessions = await this.prisma.userSession.findMany({
       where: {
-        role: { name: 'PADRE' },
-        status: 'ACTIVE',
-        fcmTokens: { isEmpty: false },
+        fcmToken: { not: null },
+        user: {
+          role: { name: 'PADRE' },
+          status: 'ACTIVE',
+        },
       },
-      select: { fcmTokens: true },
+      select: { fcmToken: true },
     });
 
     const fcmTokens = new Set<string>();
-    users.forEach((user) =>
-      user.fcmTokens.forEach((token) => fcmTokens.add(token)),
-    );
+    sessions.forEach((s) => {
+      if (s.fcmToken) fcmTokens.add(s.fcmToken);
+    });
 
     const tokensArray = Array.from(fcmTokens);
     if (tokensArray.length === 0) {

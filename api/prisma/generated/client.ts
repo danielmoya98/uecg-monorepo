@@ -145,6 +145,11 @@ export type AttendanceRecord = Prisma.AttendanceRecordModel
  */
 export type AttendanceJustification = Prisma.AttendanceJustificationModel
 /**
+ * Model TeacherSubstitution
+ * 
+ */
+export type TeacherSubstitution = Prisma.TeacherSubstitutionModel
+/**
  * Model Holiday
  * 
  */
@@ -170,7 +175,37 @@ export type GradeChangeRequest = Prisma.GradeChangeRequestModel
  */
 export type GradeAudit = Prisma.GradeAuditModel
 /**
+ * Model ContinuousAssessmentItem
+ * 
+ */
+export type ContinuousAssessmentItem = Prisma.ContinuousAssessmentItemModel
+/**
+ * Model ContinuousAssessmentScore
+ * 
+ */
+export type ContinuousAssessmentScore = Prisma.ContinuousAssessmentScoreModel
+/**
+ * Model GradeSubmissionExtension
+ * 
+ */
+export type GradeSubmissionExtension = Prisma.GradeSubmissionExtensionModel
+/**
  * Model AuditLog
  * 
  */
 export type AuditLog = Prisma.AuditLogModel
+/**
+ * Model TemporaryPickupPass
+ * 
+ */
+export type TemporaryPickupPass = Prisma.TemporaryPickupPassModel
+/**
+ * Model StudentDeparture
+ * 
+ */
+export type StudentDeparture = Prisma.StudentDepartureModel
+/**
+ * Model HallwayCheckLog
+ * 
+ */
+export type HallwayCheckLog = Prisma.HallwayCheckLogModel

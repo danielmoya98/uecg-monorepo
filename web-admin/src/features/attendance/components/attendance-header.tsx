@@ -1,4 +1,12 @@
-import { ClipboardCheck, Users, QrCode, UserCheck } from 'lucide-react'
+import {
+  ClipboardCheck,
+  Users,
+  QrCode,
+  UserCheck,
+  ShieldCheck,
+  Compass,
+  History,
+} from 'lucide-react'
 import { motion } from 'framer-motion'
 import { PageHeader } from '@/shared/ui/page-header'
 import type { AttendanceTab } from '../hooks/use-attendance-workspace'
@@ -17,6 +25,9 @@ export const AttendanceHeader = ({
   const tabs = [
     { id: 'monitor' as const, label: 'Monitor en Vivo', icon: Users },
     { id: 'scanner' as const, label: 'Estación QR', icon: QrCode },
+    { id: 'departures' as const, label: 'Retiro y Portería', icon: ShieldCheck },
+    { id: 'hallway' as const, label: 'Inspector Pasillo', icon: Compass },
+    { id: 'departures-history' as const, label: 'Bitácora Salidas', icon: History },
     ...(canJustify
       ? [{ id: 'justifications' as const, label: 'Licencias / Justificar', icon: UserCheck }]
       : []),

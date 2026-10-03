@@ -10,7 +10,12 @@ import { ClassroomsService } from '../api/classrooms.service'
 import { UsersService } from '@/features/users/api/users.service'
 import { InstitutionsService } from '@/features/institutions/api/institutions.service'
 import { PhysicalSpacesService } from '@/features/physical-spaces'
-import type { Classroom, ClassroomPayload } from '../types/classrooms.types'
+import {
+  SCHOOL_GRADES,
+  GRADE_DISPLAY_MAP,
+  type Classroom,
+  type ClassroomPayload,
+} from '../types/classrooms.types'
 
 
 interface ClassroomDrawerProps {
@@ -33,8 +38,6 @@ const SHIFT_LABELS: Record<string, string> = {
   NOCHE: 'Noche',
 }
 
-const GRADES_REGULAR = ['Primero', 'Segundo', 'Tercero', 'Cuarto', 'Quinto', 'Sexto']
-const GRADES_INICIAL = ['Primera Sección', 'Segunda Sección']
 const SECTIONS = ['A', 'B', 'C', 'D', 'E']
 
 export const ClassroomDrawer = ({
@@ -106,7 +109,7 @@ export const ClassroomDrawer = ({
   const currentAdvisor = watch('advisorId')
   const currentBaseRoom = watch('baseRoomId')
 
-  const availableGrades = currentLevel === 'INICIAL' ? GRADES_INICIAL : GRADES_REGULAR
+  const availableGrades = SCHOOL_GRADES;
 
   // 3. Sincronizar Form con datos recibidos en Edit/Delete
   useEffect(() => {
@@ -125,7 +128,7 @@ export const ClassroomDrawer = ({
       reset({
         level: defaultLevel,
         shift: (allowedShifts[0] as any) || 'MANANA',
-        grade: defaultLevel === 'INICIAL' ? GRADES_INICIAL[0] : GRADES_REGULAR[0],
+        grade: 'PRIMERO',
         section: 'A',
         capacity: 35,
         advisorId: null,
@@ -137,8 +140,7 @@ export const ClassroomDrawer = ({
   // Ajustar grado automáticamente al cambiar nivel en modo Creación
   useEffect(() => {
     if (mode === 'create' && currentLevel) {
-      const firstAvailableGrade = currentLevel === 'INICIAL' ? GRADES_INICIAL[0] : GRADES_REGULAR[0]
-      setValue('grade', firstAvailableGrade, { shouldValidate: true })
+      setValue('grade', 'PRIMERO', { shouldValidate: true })
     }
   }, [currentLevel, mode, setValue])
 
@@ -246,7 +248,7 @@ export const ClassroomDrawer = ({
                         ADVERTENCIA DE SISTEMA
                       </h3>
                       <p className="text-xs font-bold text-red-900 mt-2 uppercase tracking-widest border border-red-200 bg-white px-3 py-1 inline-block">
-                        {data?.grade} "{data?.section}" - {data?.level}
+                        {GRADE_DISPLAY_MAP[data?.grade || ''] || data?.grade} "{data?.section}" - {data?.level}
                       </p>
                     </div>
                     <p className="text-[10px] text-red-700/80 uppercase tracking-widest leading-relaxed mt-2">
@@ -340,7 +342,10 @@ export const ClassroomDrawer = ({
                       <CustomSelect
                         value={currentGrade || ''}
                         onChange={(v) => setValue('grade', v, { shouldValidate: true })}
-                        options={availableGrades.map((g) => ({ value: g, label: g }))}
+                        options={availableGrades.map((g) => ({
+                          value: g.value,
+                          label: `${g.shortLabel} de Secundaria (${GRADE_DISPLAY_MAP[g.value]})`,
+                        }))}
                         placeholder="Seleccione..."
                         disabled={isSubmitting}
                         hasError={!!errors.grade}
