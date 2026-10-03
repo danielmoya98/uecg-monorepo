@@ -187,3 +187,13 @@ export type StudentDeparture = Prisma.StudentDepartureModel
  * 
  */
 export type HallwayCheckLog = Prisma.HallwayCheckLogModel
+/**
+ * Model DisciplinaryRecord
+ * 
+ */
+export type DisciplinaryRecord = Prisma.DisciplinaryRecordModel
+/**
+ * Model ParentCitation
+ * 
+ */
+export type ParentCitation = Prisma.ParentCitationModel

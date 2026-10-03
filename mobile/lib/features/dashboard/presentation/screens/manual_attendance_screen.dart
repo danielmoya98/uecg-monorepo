@@ -228,8 +228,65 @@ class _ManualAttendanceScreenState
             if (st == 'EXCUSED') excusedCount++;
           }
 
+          final isOffline = ref.watch(isOfflineProvider);
+          final pendingOfflineCount = ref.watch(offlineSyncProvider);
+
           return Column(
             children: [
+              // Banner reactivo de contingencia offline
+              if (isOffline || pendingOfflineCount > 0)
+                Container(
+                  width: double.infinity,
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                  color: const Color(0xFFFEF3C7),
+                  child: Row(
+                    children: [
+                      const Icon(Icons.cloud_off,
+                          size: 16, color: Color(0xFFD97706)),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Text(
+                          isOffline
+                              ? '⚡ MODO FUERA DE LÍNEA (Sin conexión a red)'
+                              : '⚡ REGISTROS PENDIENTES: $pendingOfflineCount guardados localmente',
+                          style: const TextStyle(
+                            fontSize: 11,
+                            fontWeight: FontWeight.bold,
+                            color: Color(0xFF92400E),
+                          ),
+                        ),
+                      ),
+                      if (!isOffline && pendingOfflineCount > 0)
+                        GestureDetector(
+                          onTap: () async {
+                            final synced = await ref
+                                .read(offlineSyncProvider.notifier)
+                                .syncAll();
+                            if (context.mounted) {
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                SnackBar(
+                                  content: Text(
+                                      'Sincronizados $synced registros offline.'),
+                                  backgroundColor: const Color(0xFF10B981),
+                                ),
+                              );
+                            }
+                          },
+                          child: const Text(
+                            'SINCRONIZAR AHORA',
+                            style: TextStyle(
+                              fontSize: 10,
+                              fontWeight: FontWeight.bold,
+                              color: Color(0xFFB45309),
+                              decoration: TextDecoration.underline,
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+
               // Barra de acciones y resumen
               Container(
                 padding:

@@ -417,7 +417,9 @@ export const ModelName = {
   AuditLog: 'AuditLog',
   TemporaryPickupPass: 'TemporaryPickupPass',
   StudentDeparture: 'StudentDeparture',
-  HallwayCheckLog: 'HallwayCheckLog'
+  HallwayCheckLog: 'HallwayCheckLog',
+  DisciplinaryRecord: 'DisciplinaryRecord',
+  ParentCitation: 'ParentCitation'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -433,7 +435,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "role" | "permission" | "rolePermission" | "user" | "userSession" | "institution" | "academicYear" | "subject" | "classroom" | "teacherAssignment" | "classPeriod" | "scheduleSlot" | "student" | "enrollment" | "guardian" | "studentGuardian" | "rudeRecord" | "physicalSpace" | "dataUpdateRequest" | "attendanceRecord" | "attendanceJustification" | "teacherSubstitution" | "holiday" | "trimester" | "grade" | "gradeChangeRequest" | "gradeAudit" | "continuousAssessmentItem" | "continuousAssessmentScore" | "gradeSubmissionExtension" | "auditLog" | "temporaryPickupPass" | "studentDeparture" | "hallwayCheckLog"
+    modelProps: "role" | "permission" | "rolePermission" | "user" | "userSession" | "institution" | "academicYear" | "subject" | "classroom" | "teacherAssignment" | "classPeriod" | "scheduleSlot" | "student" | "enrollment" | "guardian" | "studentGuardian" | "rudeRecord" | "physicalSpace" | "dataUpdateRequest" | "attendanceRecord" | "attendanceJustification" | "teacherSubstitution" | "holiday" | "trimester" | "grade" | "gradeChangeRequest" | "gradeAudit" | "continuousAssessmentItem" | "continuousAssessmentScore" | "gradeSubmissionExtension" | "auditLog" | "temporaryPickupPass" | "studentDeparture" | "hallwayCheckLog" | "disciplinaryRecord" | "parentCitation"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -2953,6 +2955,154 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    DisciplinaryRecord: {
+      payload: Prisma.$DisciplinaryRecordPayload<ExtArgs>
+      fields: Prisma.DisciplinaryRecordFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.DisciplinaryRecordFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DisciplinaryRecordPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.DisciplinaryRecordFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DisciplinaryRecordPayload>
+        }
+        findFirst: {
+          args: Prisma.DisciplinaryRecordFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DisciplinaryRecordPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.DisciplinaryRecordFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DisciplinaryRecordPayload>
+        }
+        findMany: {
+          args: Prisma.DisciplinaryRecordFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DisciplinaryRecordPayload>[]
+        }
+        create: {
+          args: Prisma.DisciplinaryRecordCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DisciplinaryRecordPayload>
+        }
+        createMany: {
+          args: Prisma.DisciplinaryRecordCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.DisciplinaryRecordCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DisciplinaryRecordPayload>[]
+        }
+        delete: {
+          args: Prisma.DisciplinaryRecordDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DisciplinaryRecordPayload>
+        }
+        update: {
+          args: Prisma.DisciplinaryRecordUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DisciplinaryRecordPayload>
+        }
+        deleteMany: {
+          args: Prisma.DisciplinaryRecordDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.DisciplinaryRecordUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.DisciplinaryRecordUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DisciplinaryRecordPayload>[]
+        }
+        upsert: {
+          args: Prisma.DisciplinaryRecordUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DisciplinaryRecordPayload>
+        }
+        aggregate: {
+          args: Prisma.DisciplinaryRecordAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateDisciplinaryRecord>
+        }
+        groupBy: {
+          args: Prisma.DisciplinaryRecordGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.DisciplinaryRecordGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.DisciplinaryRecordCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.DisciplinaryRecordCountAggregateOutputType> | number
+        }
+      }
+    }
+    ParentCitation: {
+      payload: Prisma.$ParentCitationPayload<ExtArgs>
+      fields: Prisma.ParentCitationFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.ParentCitationFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ParentCitationPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.ParentCitationFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ParentCitationPayload>
+        }
+        findFirst: {
+          args: Prisma.ParentCitationFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ParentCitationPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.ParentCitationFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ParentCitationPayload>
+        }
+        findMany: {
+          args: Prisma.ParentCitationFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ParentCitationPayload>[]
+        }
+        create: {
+          args: Prisma.ParentCitationCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ParentCitationPayload>
+        }
+        createMany: {
+          args: Prisma.ParentCitationCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.ParentCitationCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ParentCitationPayload>[]
+        }
+        delete: {
+          args: Prisma.ParentCitationDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ParentCitationPayload>
+        }
+        update: {
+          args: Prisma.ParentCitationUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ParentCitationPayload>
+        }
+        deleteMany: {
+          args: Prisma.ParentCitationDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.ParentCitationUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.ParentCitationUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ParentCitationPayload>[]
+        }
+        upsert: {
+          args: Prisma.ParentCitationUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ParentCitationPayload>
+        }
+        aggregate: {
+          args: Prisma.ParentCitationAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateParentCitation>
+        }
+        groupBy: {
+          args: Prisma.ParentCitationGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ParentCitationGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.ParentCitationCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ParentCitationCountAggregateOutputType> | number
+        }
+      }
+    }
   }
 } & {
   other: {
@@ -3608,6 +3758,50 @@ export const HallwayCheckLogScalarFieldEnum = {
 export type HallwayCheckLogScalarFieldEnum = (typeof HallwayCheckLogScalarFieldEnum)[keyof typeof HallwayCheckLogScalarFieldEnum]
 
 
+export const DisciplinaryRecordScalarFieldEnum = {
+  id: 'id',
+  studentId: 'studentId',
+  reportedById: 'reportedById',
+  academicYearId: 'academicYearId',
+  faultType: 'faultType',
+  title: 'title',
+  description: 'description',
+  location: 'location',
+  incidentDate: 'incidentDate',
+  sanction: 'sanction',
+  sanctionStatus: 'sanctionStatus',
+  witnesses: 'witnesses',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type DisciplinaryRecordScalarFieldEnum = (typeof DisciplinaryRecordScalarFieldEnum)[keyof typeof DisciplinaryRecordScalarFieldEnum]
+
+
+export const ParentCitationScalarFieldEnum = {
+  id: 'id',
+  citationNumber: 'citationNumber',
+  studentId: 'studentId',
+  guardianId: 'guardianId',
+  issuedById: 'issuedById',
+  disciplinaryRecordId: 'disciplinaryRecordId',
+  reason: 'reason',
+  title: 'title',
+  description: 'description',
+  scheduledDate: 'scheduledDate',
+  location: 'location',
+  status: 'status',
+  parentConfirmedAt: 'parentConfirmedAt',
+  parentResponseNotes: 'parentResponseNotes',
+  attendanceMinutes: 'attendanceMinutes',
+  attendedAt: 'attendedAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type ParentCitationScalarFieldEnum = (typeof ParentCitationScalarFieldEnum)[keyof typeof ParentCitationScalarFieldEnum]
+
+
 export const SortOrder = {
   asc: 'asc',
   desc: 'desc'
@@ -4088,6 +4282,62 @@ export type EnumDepartureTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$Pr
 export type ListEnumDepartureTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'DepartureType[]'>
     
 
+
+/**
+ * Reference to a field of type 'DisciplinaryFaultType'
+ */
+export type EnumDisciplinaryFaultTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'DisciplinaryFaultType'>
+    
+
+
+/**
+ * Reference to a field of type 'DisciplinaryFaultType[]'
+ */
+export type ListEnumDisciplinaryFaultTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'DisciplinaryFaultType[]'>
+    
+
+
+/**
+ * Reference to a field of type 'DisciplinarySanctionStatus'
+ */
+export type EnumDisciplinarySanctionStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'DisciplinarySanctionStatus'>
+    
+
+
+/**
+ * Reference to a field of type 'DisciplinarySanctionStatus[]'
+ */
+export type ListEnumDisciplinarySanctionStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'DisciplinarySanctionStatus[]'>
+    
+
+
+/**
+ * Reference to a field of type 'CitationReason'
+ */
+export type EnumCitationReasonFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'CitationReason'>
+    
+
+
+/**
+ * Reference to a field of type 'CitationReason[]'
+ */
+export type ListEnumCitationReasonFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'CitationReason[]'>
+    
+
+
+/**
+ * Reference to a field of type 'CitationStatus'
+ */
+export type EnumCitationStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'CitationStatus'>
+    
+
+
+/**
+ * Reference to a field of type 'CitationStatus[]'
+ */
+export type ListEnumCitationStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'CitationStatus[]'>
+    
+
 /**
  * Batch Payload for updateMany & deleteMany & createMany
  */
@@ -4232,6 +4482,8 @@ export type GlobalOmitConfig = {
   temporaryPickupPass?: Prisma.TemporaryPickupPassOmit
   studentDeparture?: Prisma.StudentDepartureOmit
   hallwayCheckLog?: Prisma.HallwayCheckLogOmit
+  disciplinaryRecord?: Prisma.DisciplinaryRecordOmit
+  parentCitation?: Prisma.ParentCitationOmit
 }
 
 /* Types for Logging */

@@ -49,6 +49,14 @@ export enum SystemPermissions {
   MANAGE_ALL_INSTITUTION = 'manage:all:Institution',
   READ_ALL_AUDIT = 'read:all:Audit',
 
+  // DISCIPLINE & CITATIONS (Regencia)
+  MANAGE_ALL_DISCIPLINE = 'manage:all:Discipline',
+  READ_ALL_DISCIPLINE = 'read:all:Discipline',
+  READ_OWN_DISCIPLINE = 'read:own:Discipline',
+  MANAGE_ALL_CITATION = 'manage:all:Citation',
+  READ_ALL_CITATION = 'read:all:Citation',
+  READ_OWN_CITATION = 'read:own:Citation',
+
   // GUARDIANS (App Móvil)
   READ_OWN_GUARDIAN = 'read:own:Guardian', // 🔥 Permiso exclusivo para Padres
 }

@@ -84,7 +84,9 @@ export const ModelName = {
   AuditLog: 'AuditLog',
   TemporaryPickupPass: 'TemporaryPickupPass',
   StudentDeparture: 'StudentDeparture',
-  HallwayCheckLog: 'HallwayCheckLog'
+  HallwayCheckLog: 'HallwayCheckLog',
+  DisciplinaryRecord: 'DisciplinaryRecord',
+  ParentCitation: 'ParentCitation'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -717,6 +719,50 @@ export const HallwayCheckLogScalarFieldEnum = {
 } as const
 
 export type HallwayCheckLogScalarFieldEnum = (typeof HallwayCheckLogScalarFieldEnum)[keyof typeof HallwayCheckLogScalarFieldEnum]
+
+
+export const DisciplinaryRecordScalarFieldEnum = {
+  id: 'id',
+  studentId: 'studentId',
+  reportedById: 'reportedById',
+  academicYearId: 'academicYearId',
+  faultType: 'faultType',
+  title: 'title',
+  description: 'description',
+  location: 'location',
+  incidentDate: 'incidentDate',
+  sanction: 'sanction',
+  sanctionStatus: 'sanctionStatus',
+  witnesses: 'witnesses',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type DisciplinaryRecordScalarFieldEnum = (typeof DisciplinaryRecordScalarFieldEnum)[keyof typeof DisciplinaryRecordScalarFieldEnum]
+
+
+export const ParentCitationScalarFieldEnum = {
+  id: 'id',
+  citationNumber: 'citationNumber',
+  studentId: 'studentId',
+  guardianId: 'guardianId',
+  issuedById: 'issuedById',
+  disciplinaryRecordId: 'disciplinaryRecordId',
+  reason: 'reason',
+  title: 'title',
+  description: 'description',
+  scheduledDate: 'scheduledDate',
+  location: 'location',
+  status: 'status',
+  parentConfirmedAt: 'parentConfirmedAt',
+  parentResponseNotes: 'parentResponseNotes',
+  attendanceMinutes: 'attendanceMinutes',
+  attendedAt: 'attendedAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type ParentCitationScalarFieldEnum = (typeof ParentCitationScalarFieldEnum)[keyof typeof ParentCitationScalarFieldEnum]
 
 
 export const SortOrder = {

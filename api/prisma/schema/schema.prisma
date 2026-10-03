@@ -174,6 +174,8 @@ model User {
   verifiedTemporaryPasses TemporaryPickupPass[] @relation("VerifiedTemporaryPasses")
   verifiedDepartures      StudentDeparture[]    @relation("VerifiedDepartures")
   inspectorHallwayChecks  HallwayCheckLog[]     @relation("InspectorHallwayChecks")
+  reportedDisciplinaryRecords DisciplinaryRecord[] @relation("ReportedDisciplinaryRecords")
+  issuedCitations             ParentCitation[]     @relation("IssuedCitations")
   grades            Grade[]
   gradeAudits       GradeAudit[]
   auditLogs         AuditLog[]
@@ -297,6 +299,7 @@ model AcademicYear {
   enrollments Enrollment[]
   trimesters  Trimester[]
   holidays    Holiday[]
+  disciplinaryRecords DisciplinaryRecord[]
 
   @@map("academic_years")
 }
@@ -525,6 +528,8 @@ model Student {
   temporaryPasses TemporaryPickupPass[]
   departures      StudentDeparture[]
   hallwayChecks   HallwayCheckLog[]
+  disciplinaryRecords DisciplinaryRecord[]
+  citations           ParentCitation[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -583,6 +588,7 @@ model Guardian {
 
   students        StudentGuardian[]
   temporaryPasses TemporaryPickupPass[]
+  citations       ParentCitation[]
   user            User?
 }
 
@@ -1204,4 +1210,95 @@ model HallwayCheckLog {
   @@index([studentId, timestamp])
   @@map("hallway_check_logs")
 }
+
+// ==========================================
+// 🛡️ FASE 5: KÁRDEX DISCIPLINARIO Y CITACIONES DIGITALES (REGENCIA)
+// ==========================================
+
+enum DisciplinaryFaultType {
+  LEVE
+  GRAVE
+  MUY_GRAVE
+}
+
+enum DisciplinarySanctionStatus {
+  ACTIVE
+  FULFILLED
+  CANCELLED
+}
+
+enum CitationReason {
+  DISCIPLINARY
+  ACADEMIC_PERFORMANCE
+  REPEATED_ABSENCES
+  BEHAVIOR
+  DIRECTIVE_SUMMONS
+  OTHER
+}
+
+enum CitationStatus {
+  PENDING
+  NOTIFIED
+  CONFIRMED_BY_PARENT
+  ATTENDED
+  UNATTENDED
+  CANCELLED
+}
+
+model DisciplinaryRecord {
+  id             String                     @id @default(uuid())
+  studentId      String                     @map("student_id")
+  reportedById   String                     @map("reported_by_id")
+  academicYearId String                     @map("academic_year_id")
+  faultType      DisciplinaryFaultType      @map("fault_type")
+  title          String
+  description    String
+  location       String?
+  incidentDate   DateTime                   @default(now()) @map("incident_date")
+  sanction       String?
+  sanctionStatus DisciplinarySanctionStatus @default(ACTIVE) @map("sanction_status")
+  witnesses      String?
+  createdAt      DateTime                   @default(now()) @map("created_at")
+  updatedAt      DateTime                   @updatedAt @map("updated_at")
+
+  student      Student          @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  reportedBy   User             @relation("ReportedDisciplinaryRecords", fields: [reportedById], references: [id])
+  academicYear AcademicYear     @relation(fields: [academicYearId], references: [id])
+  citations    ParentCitation[]
+
+  @@index([studentId, incidentDate])
+  @@index([faultType])
+  @@map("disciplinary_records")
+}
+
+model ParentCitation {
+  id                   String         @id @default(uuid())
+  citationNumber       String         @unique @map("citation_number")
+  studentId            String         @map("student_id")
+  guardianId           String?        @map("guardian_id")
+  issuedById           String         @map("issued_by_id")
+  disciplinaryRecordId String?        @map("disciplinary_record_id")
+  reason               CitationReason @default(DISCIPLINARY)
+  title                String
+  description          String
+  scheduledDate        DateTime       @map("scheduled_date")
+  location             String         @default("Regencia / Inspectoría General")
+  status               CitationStatus @default(PENDING)
+  parentConfirmedAt    DateTime?      @map("parent_confirmed_at")
+  parentResponseNotes  String?        @map("parent_response_notes")
+  attendanceMinutes    String?        @map("attendance_minutes")
+  attendedAt           DateTime?      @map("attended_at")
+  createdAt            DateTime       @default(now()) @map("created_at")
+  updatedAt            DateTime       @updatedAt @map("updated_at")
+
+  student            Student             @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  guardian           Guardian?           @relation(fields: [guardianId], references: [id])
+  issuedBy           User                @relation("IssuedCitations", fields: [issuedById], references: [id])
+  disciplinaryRecord DisciplinaryRecord? @relation(fields: [disciplinaryRecordId], references: [id])
+
+  @@index([studentId, scheduledDate])
+  @@index([status])
+  @@map("parent_citations")
+}
+
 

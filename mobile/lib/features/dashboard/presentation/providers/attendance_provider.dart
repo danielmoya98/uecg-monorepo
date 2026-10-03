@@ -1,7 +1,25 @@
+import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/legacy.dart';
 import '../../data/models/attendance_block_model.dart';
 import '../../data/repositories/attendance_repository.dart';
+
+/// Stream provider de estado de conectividad de red
+final connectivityStreamProvider =
+    StreamProvider<List<ConnectivityResult>>((ref) {
+  return Connectivity().onConnectivityChanged;
+});
+
+/// Provider booleano que determina si el dispositivo está sin conexión a internet
+final isOfflineProvider = Provider<bool>((ref) {
+  final connectivityAsync = ref.watch(connectivityStreamProvider);
+  return connectivityAsync.when(
+    data: (results) =>
+        results.isEmpty || results.contains(ConnectivityResult.none),
+    loading: () => false,
+    error: (_, __) => false,
+  );
+});
 
 final attendanceRepositoryProvider = Provider<AttendanceRepository>((ref) {
   return AttendanceRepository();
@@ -84,5 +102,18 @@ class OfflineSyncNotifier extends StateNotifier<int> {
 final offlineSyncProvider =
     StateNotifierProvider<OfflineSyncNotifier, int>((ref) {
   final repo = ref.watch(attendanceRepositoryProvider);
-  return OfflineSyncNotifier(repo);
+  final notifier = OfflineSyncNotifier(repo);
+
+  // Auto-sincronización idempotente al recuperar conexión a internet
+  ref.listen(connectivityStreamProvider, (previous, next) {
+    next.whenData((results) {
+      final isOnline =
+          results.isNotEmpty && !results.contains(ConnectivityResult.none);
+      if (isOnline) {
+        notifier.syncAll();
+      }
+    });
+  });
+
+  return notifier;
 });

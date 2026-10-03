@@ -244,6 +244,7 @@ export type AcademicYearWhereInput = {
   enrollments?: Prisma.EnrollmentListRelationFilter
   trimesters?: Prisma.TrimesterListRelationFilter
   holidays?: Prisma.HolidayListRelationFilter
+  disciplinaryRecords?: Prisma.DisciplinaryRecordListRelationFilter
 }
 
 export type AcademicYearOrderByWithRelationInput = {
@@ -259,6 +260,7 @@ export type AcademicYearOrderByWithRelationInput = {
   enrollments?: Prisma.EnrollmentOrderByRelationAggregateInput
   trimesters?: Prisma.TrimesterOrderByRelationAggregateInput
   holidays?: Prisma.HolidayOrderByRelationAggregateInput
+  disciplinaryRecords?: Prisma.DisciplinaryRecordOrderByRelationAggregateInput
 }
 
 export type AcademicYearWhereUniqueInput = Prisma.AtLeast<{
@@ -277,6 +279,7 @@ export type AcademicYearWhereUniqueInput = Prisma.AtLeast<{
   enrollments?: Prisma.EnrollmentListRelationFilter
   trimesters?: Prisma.TrimesterListRelationFilter
   holidays?: Prisma.HolidayListRelationFilter
+  disciplinaryRecords?: Prisma.DisciplinaryRecordListRelationFilter
 }, "id" | "year">
 
 export type AcademicYearOrderByWithAggregationInput = {
@@ -322,6 +325,7 @@ export type AcademicYearCreateInput = {
   enrollments?: Prisma.EnrollmentCreateNestedManyWithoutAcademicYearInput
   trimesters?: Prisma.TrimesterCreateNestedManyWithoutAcademicYearInput
   holidays?: Prisma.HolidayCreateNestedManyWithoutAcademicYearInput
+  disciplinaryRecords?: Prisma.DisciplinaryRecordCreateNestedManyWithoutAcademicYearInput
 }
 
 export type AcademicYearUncheckedCreateInput = {
@@ -337,6 +341,7 @@ export type AcademicYearUncheckedCreateInput = {
   enrollments?: Prisma.EnrollmentUncheckedCreateNestedManyWithoutAcademicYearInput
   trimesters?: Prisma.TrimesterUncheckedCreateNestedManyWithoutAcademicYearInput
   holidays?: Prisma.HolidayUncheckedCreateNestedManyWithoutAcademicYearInput
+  disciplinaryRecords?: Prisma.DisciplinaryRecordUncheckedCreateNestedManyWithoutAcademicYearInput
 }
 
 export type AcademicYearUpdateInput = {
@@ -352,6 +357,7 @@ export type AcademicYearUpdateInput = {
   enrollments?: Prisma.EnrollmentUpdateManyWithoutAcademicYearNestedInput
   trimesters?: Prisma.TrimesterUpdateManyWithoutAcademicYearNestedInput
   holidays?: Prisma.HolidayUpdateManyWithoutAcademicYearNestedInput
+  disciplinaryRecords?: Prisma.DisciplinaryRecordUpdateManyWithoutAcademicYearNestedInput
 }
 
 export type AcademicYearUncheckedUpdateInput = {
@@ -367,6 +373,7 @@ export type AcademicYearUncheckedUpdateInput = {
   enrollments?: Prisma.EnrollmentUncheckedUpdateManyWithoutAcademicYearNestedInput
   trimesters?: Prisma.TrimesterUncheckedUpdateManyWithoutAcademicYearNestedInput
   holidays?: Prisma.HolidayUncheckedUpdateManyWithoutAcademicYearNestedInput
+  disciplinaryRecords?: Prisma.DisciplinaryRecordUncheckedUpdateManyWithoutAcademicYearNestedInput
 }
 
 export type AcademicYearCreateManyInput = {
@@ -515,6 +522,20 @@ export type AcademicYearUpdateOneRequiredWithoutTrimestersNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.AcademicYearUpdateToOneWithWhereWithoutTrimestersInput, Prisma.AcademicYearUpdateWithoutTrimestersInput>, Prisma.AcademicYearUncheckedUpdateWithoutTrimestersInput>
 }
 
+export type AcademicYearCreateNestedOneWithoutDisciplinaryRecordsInput = {
+  create?: Prisma.XOR<Prisma.AcademicYearCreateWithoutDisciplinaryRecordsInput, Prisma.AcademicYearUncheckedCreateWithoutDisciplinaryRecordsInput>
+  connectOrCreate?: Prisma.AcademicYearCreateOrConnectWithoutDisciplinaryRecordsInput
+  connect?: Prisma.AcademicYearWhereUniqueInput
+}
+
+export type AcademicYearUpdateOneRequiredWithoutDisciplinaryRecordsNestedInput = {
+  create?: Prisma.XOR<Prisma.AcademicYearCreateWithoutDisciplinaryRecordsInput, Prisma.AcademicYearUncheckedCreateWithoutDisciplinaryRecordsInput>
+  connectOrCreate?: Prisma.AcademicYearCreateOrConnectWithoutDisciplinaryRecordsInput
+  upsert?: Prisma.AcademicYearUpsertWithoutDisciplinaryRecordsInput
+  connect?: Prisma.AcademicYearWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.AcademicYearUpdateToOneWithWhereWithoutDisciplinaryRecordsInput, Prisma.AcademicYearUpdateWithoutDisciplinaryRecordsInput>, Prisma.AcademicYearUncheckedUpdateWithoutDisciplinaryRecordsInput>
+}
+
 export type AcademicYearCreateWithoutClassroomsInput = {
   id?: string
   year: number
@@ -527,6 +548,7 @@ export type AcademicYearCreateWithoutClassroomsInput = {
   enrollments?: Prisma.EnrollmentCreateNestedManyWithoutAcademicYearInput
   trimesters?: Prisma.TrimesterCreateNestedManyWithoutAcademicYearInput
   holidays?: Prisma.HolidayCreateNestedManyWithoutAcademicYearInput
+  disciplinaryRecords?: Prisma.DisciplinaryRecordCreateNestedManyWithoutAcademicYearInput
 }
 
 export type AcademicYearUncheckedCreateWithoutClassroomsInput = {
@@ -541,6 +563,7 @@ export type AcademicYearUncheckedCreateWithoutClassroomsInput = {
   enrollments?: Prisma.EnrollmentUncheckedCreateNestedManyWithoutAcademicYearInput
   trimesters?: Prisma.TrimesterUncheckedCreateNestedManyWithoutAcademicYearInput
   holidays?: Prisma.HolidayUncheckedCreateNestedManyWithoutAcademicYearInput
+  disciplinaryRecords?: Prisma.DisciplinaryRecordUncheckedCreateNestedManyWithoutAcademicYearInput
 }
 
 export type AcademicYearCreateOrConnectWithoutClassroomsInput = {
@@ -571,6 +594,7 @@ export type AcademicYearUpdateWithoutClassroomsInput = {
   enrollments?: Prisma.EnrollmentUpdateManyWithoutAcademicYearNestedInput
   trimesters?: Prisma.TrimesterUpdateManyWithoutAcademicYearNestedInput
   holidays?: Prisma.HolidayUpdateManyWithoutAcademicYearNestedInput
+  disciplinaryRecords?: Prisma.DisciplinaryRecordUpdateManyWithoutAcademicYearNestedInput
 }
 
 export type AcademicYearUncheckedUpdateWithoutClassroomsInput = {
@@ -585,6 +609,7 @@ export type AcademicYearUncheckedUpdateWithoutClassroomsInput = {
   enrollments?: Prisma.EnrollmentUncheckedUpdateManyWithoutAcademicYearNestedInput
   trimesters?: Prisma.TrimesterUncheckedUpdateManyWithoutAcademicYearNestedInput
   holidays?: Prisma.HolidayUncheckedUpdateManyWithoutAcademicYearNestedInput
+  disciplinaryRecords?: Prisma.DisciplinaryRecordUncheckedUpdateManyWithoutAcademicYearNestedInput
 }
 
 export type AcademicYearCreateWithoutEnrollmentsInput = {
@@ -599,6 +624,7 @@ export type AcademicYearCreateWithoutEnrollmentsInput = {
   classrooms?: Prisma.ClassroomCreateNestedManyWithoutAcademicYearInput
   trimesters?: Prisma.TrimesterCreateNestedManyWithoutAcademicYearInput
   holidays?: Prisma.HolidayCreateNestedManyWithoutAcademicYearInput
+  disciplinaryRecords?: Prisma.DisciplinaryRecordCreateNestedManyWithoutAcademicYearInput
 }
 
 export type AcademicYearUncheckedCreateWithoutEnrollmentsInput = {
@@ -613,6 +639,7 @@ export type AcademicYearUncheckedCreateWithoutEnrollmentsInput = {
   classrooms?: Prisma.ClassroomUncheckedCreateNestedManyWithoutAcademicYearInput
   trimesters?: Prisma.TrimesterUncheckedCreateNestedManyWithoutAcademicYearInput
   holidays?: Prisma.HolidayUncheckedCreateNestedManyWithoutAcademicYearInput
+  disciplinaryRecords?: Prisma.DisciplinaryRecordUncheckedCreateNestedManyWithoutAcademicYearInput
 }
 
 export type AcademicYearCreateOrConnectWithoutEnrollmentsInput = {
@@ -643,6 +670,7 @@ export type AcademicYearUpdateWithoutEnrollmentsInput = {
   classrooms?: Prisma.ClassroomUpdateManyWithoutAcademicYearNestedInput
   trimesters?: Prisma.TrimesterUpdateManyWithoutAcademicYearNestedInput
   holidays?: Prisma.HolidayUpdateManyWithoutAcademicYearNestedInput
+  disciplinaryRecords?: Prisma.DisciplinaryRecordUpdateManyWithoutAcademicYearNestedInput
 }
 
 export type AcademicYearUncheckedUpdateWithoutEnrollmentsInput = {
@@ -657,6 +685,7 @@ export type AcademicYearUncheckedUpdateWithoutEnrollmentsInput = {
   classrooms?: Prisma.ClassroomUncheckedUpdateManyWithoutAcademicYearNestedInput
   trimesters?: Prisma.TrimesterUncheckedUpdateManyWithoutAcademicYearNestedInput
   holidays?: Prisma.HolidayUncheckedUpdateManyWithoutAcademicYearNestedInput
+  disciplinaryRecords?: Prisma.DisciplinaryRecordUncheckedUpdateManyWithoutAcademicYearNestedInput
 }
 
 export type AcademicYearCreateWithoutHolidaysInput = {
@@ -671,6 +700,7 @@ export type AcademicYearCreateWithoutHolidaysInput = {
   classrooms?: Prisma.ClassroomCreateNestedManyWithoutAcademicYearInput
   enrollments?: Prisma.EnrollmentCreateNestedManyWithoutAcademicYearInput
   trimesters?: Prisma.TrimesterCreateNestedManyWithoutAcademicYearInput
+  disciplinaryRecords?: Prisma.DisciplinaryRecordCreateNestedManyWithoutAcademicYearInput
 }
 
 export type AcademicYearUncheckedCreateWithoutHolidaysInput = {
@@ -685,6 +715,7 @@ export type AcademicYearUncheckedCreateWithoutHolidaysInput = {
   classrooms?: Prisma.ClassroomUncheckedCreateNestedManyWithoutAcademicYearInput
   enrollments?: Prisma.EnrollmentUncheckedCreateNestedManyWithoutAcademicYearInput
   trimesters?: Prisma.TrimesterUncheckedCreateNestedManyWithoutAcademicYearInput
+  disciplinaryRecords?: Prisma.DisciplinaryRecordUncheckedCreateNestedManyWithoutAcademicYearInput
 }
 
 export type AcademicYearCreateOrConnectWithoutHolidaysInput = {
@@ -715,6 +746,7 @@ export type AcademicYearUpdateWithoutHolidaysInput = {
   classrooms?: Prisma.ClassroomUpdateManyWithoutAcademicYearNestedInput
   enrollments?: Prisma.EnrollmentUpdateManyWithoutAcademicYearNestedInput
   trimesters?: Prisma.TrimesterUpdateManyWithoutAcademicYearNestedInput
+  disciplinaryRecords?: Prisma.DisciplinaryRecordUpdateManyWithoutAcademicYearNestedInput
 }
 
 export type AcademicYearUncheckedUpdateWithoutHolidaysInput = {
@@ -729,6 +761,7 @@ export type AcademicYearUncheckedUpdateWithoutHolidaysInput = {
   classrooms?: Prisma.ClassroomUncheckedUpdateManyWithoutAcademicYearNestedInput
   enrollments?: Prisma.EnrollmentUncheckedUpdateManyWithoutAcademicYearNestedInput
   trimesters?: Prisma.TrimesterUncheckedUpdateManyWithoutAcademicYearNestedInput
+  disciplinaryRecords?: Prisma.DisciplinaryRecordUncheckedUpdateManyWithoutAcademicYearNestedInput
 }
 
 export type AcademicYearCreateWithoutTrimestersInput = {
@@ -743,6 +776,7 @@ export type AcademicYearCreateWithoutTrimestersInput = {
   classrooms?: Prisma.ClassroomCreateNestedManyWithoutAcademicYearInput
   enrollments?: Prisma.EnrollmentCreateNestedManyWithoutAcademicYearInput
   holidays?: Prisma.HolidayCreateNestedManyWithoutAcademicYearInput
+  disciplinaryRecords?: Prisma.DisciplinaryRecordCreateNestedManyWithoutAcademicYearInput
 }
 
 export type AcademicYearUncheckedCreateWithoutTrimestersInput = {
@@ -757,6 +791,7 @@ export type AcademicYearUncheckedCreateWithoutTrimestersInput = {
   classrooms?: Prisma.ClassroomUncheckedCreateNestedManyWithoutAcademicYearInput
   enrollments?: Prisma.EnrollmentUncheckedCreateNestedManyWithoutAcademicYearInput
   holidays?: Prisma.HolidayUncheckedCreateNestedManyWithoutAcademicYearInput
+  disciplinaryRecords?: Prisma.DisciplinaryRecordUncheckedCreateNestedManyWithoutAcademicYearInput
 }
 
 export type AcademicYearCreateOrConnectWithoutTrimestersInput = {
@@ -787,6 +822,7 @@ export type AcademicYearUpdateWithoutTrimestersInput = {
   classrooms?: Prisma.ClassroomUpdateManyWithoutAcademicYearNestedInput
   enrollments?: Prisma.EnrollmentUpdateManyWithoutAcademicYearNestedInput
   holidays?: Prisma.HolidayUpdateManyWithoutAcademicYearNestedInput
+  disciplinaryRecords?: Prisma.DisciplinaryRecordUpdateManyWithoutAcademicYearNestedInput
 }
 
 export type AcademicYearUncheckedUpdateWithoutTrimestersInput = {
@@ -801,6 +837,83 @@ export type AcademicYearUncheckedUpdateWithoutTrimestersInput = {
   classrooms?: Prisma.ClassroomUncheckedUpdateManyWithoutAcademicYearNestedInput
   enrollments?: Prisma.EnrollmentUncheckedUpdateManyWithoutAcademicYearNestedInput
   holidays?: Prisma.HolidayUncheckedUpdateManyWithoutAcademicYearNestedInput
+  disciplinaryRecords?: Prisma.DisciplinaryRecordUncheckedUpdateManyWithoutAcademicYearNestedInput
+}
+
+export type AcademicYearCreateWithoutDisciplinaryRecordsInput = {
+  id?: string
+  year: number
+  name: string
+  startDate: Date | string
+  endDate: Date | string
+  status?: $Enums.AcademicStatus
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  classrooms?: Prisma.ClassroomCreateNestedManyWithoutAcademicYearInput
+  enrollments?: Prisma.EnrollmentCreateNestedManyWithoutAcademicYearInput
+  trimesters?: Prisma.TrimesterCreateNestedManyWithoutAcademicYearInput
+  holidays?: Prisma.HolidayCreateNestedManyWithoutAcademicYearInput
+}
+
+export type AcademicYearUncheckedCreateWithoutDisciplinaryRecordsInput = {
+  id?: string
+  year: number
+  name: string
+  startDate: Date | string
+  endDate: Date | string
+  status?: $Enums.AcademicStatus
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  classrooms?: Prisma.ClassroomUncheckedCreateNestedManyWithoutAcademicYearInput
+  enrollments?: Prisma.EnrollmentUncheckedCreateNestedManyWithoutAcademicYearInput
+  trimesters?: Prisma.TrimesterUncheckedCreateNestedManyWithoutAcademicYearInput
+  holidays?: Prisma.HolidayUncheckedCreateNestedManyWithoutAcademicYearInput
+}
+
+export type AcademicYearCreateOrConnectWithoutDisciplinaryRecordsInput = {
+  where: Prisma.AcademicYearWhereUniqueInput
+  create: Prisma.XOR<Prisma.AcademicYearCreateWithoutDisciplinaryRecordsInput, Prisma.AcademicYearUncheckedCreateWithoutDisciplinaryRecordsInput>
+}
+
+export type AcademicYearUpsertWithoutDisciplinaryRecordsInput = {
+  update: Prisma.XOR<Prisma.AcademicYearUpdateWithoutDisciplinaryRecordsInput, Prisma.AcademicYearUncheckedUpdateWithoutDisciplinaryRecordsInput>
+  create: Prisma.XOR<Prisma.AcademicYearCreateWithoutDisciplinaryRecordsInput, Prisma.AcademicYearUncheckedCreateWithoutDisciplinaryRecordsInput>
+  where?: Prisma.AcademicYearWhereInput
+}
+
+export type AcademicYearUpdateToOneWithWhereWithoutDisciplinaryRecordsInput = {
+  where?: Prisma.AcademicYearWhereInput
+  data: Prisma.XOR<Prisma.AcademicYearUpdateWithoutDisciplinaryRecordsInput, Prisma.AcademicYearUncheckedUpdateWithoutDisciplinaryRecordsInput>
+}
+
+export type AcademicYearUpdateWithoutDisciplinaryRecordsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  year?: Prisma.IntFieldUpdateOperationsInput | number
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  startDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  endDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  status?: Prisma.EnumAcademicStatusFieldUpdateOperationsInput | $Enums.AcademicStatus
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  classrooms?: Prisma.ClassroomUpdateManyWithoutAcademicYearNestedInput
+  enrollments?: Prisma.EnrollmentUpdateManyWithoutAcademicYearNestedInput
+  trimesters?: Prisma.TrimesterUpdateManyWithoutAcademicYearNestedInput
+  holidays?: Prisma.HolidayUpdateManyWithoutAcademicYearNestedInput
+}
+
+export type AcademicYearUncheckedUpdateWithoutDisciplinaryRecordsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  year?: Prisma.IntFieldUpdateOperationsInput | number
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  startDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  endDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  status?: Prisma.EnumAcademicStatusFieldUpdateOperationsInput | $Enums.AcademicStatus
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  classrooms?: Prisma.ClassroomUncheckedUpdateManyWithoutAcademicYearNestedInput
+  enrollments?: Prisma.EnrollmentUncheckedUpdateManyWithoutAcademicYearNestedInput
+  trimesters?: Prisma.TrimesterUncheckedUpdateManyWithoutAcademicYearNestedInput
+  holidays?: Prisma.HolidayUncheckedUpdateManyWithoutAcademicYearNestedInput
 }
 
 
@@ -813,6 +926,7 @@ export type AcademicYearCountOutputType = {
   enrollments: number
   trimesters: number
   holidays: number
+  disciplinaryRecords: number
 }
 
 export type AcademicYearCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -820,6 +934,7 @@ export type AcademicYearCountOutputTypeSelect<ExtArgs extends runtime.Types.Exte
   enrollments?: boolean | AcademicYearCountOutputTypeCountEnrollmentsArgs
   trimesters?: boolean | AcademicYearCountOutputTypeCountTrimestersArgs
   holidays?: boolean | AcademicYearCountOutputTypeCountHolidaysArgs
+  disciplinaryRecords?: boolean | AcademicYearCountOutputTypeCountDisciplinaryRecordsArgs
 }
 
 /**
@@ -860,6 +975,13 @@ export type AcademicYearCountOutputTypeCountHolidaysArgs<ExtArgs extends runtime
   where?: Prisma.HolidayWhereInput
 }
 
+/**
+ * AcademicYearCountOutputType without action
+ */
+export type AcademicYearCountOutputTypeCountDisciplinaryRecordsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.DisciplinaryRecordWhereInput
+}
+
 
 export type AcademicYearSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -874,6 +996,7 @@ export type AcademicYearSelect<ExtArgs extends runtime.Types.Extensions.Internal
   enrollments?: boolean | Prisma.AcademicYear$enrollmentsArgs<ExtArgs>
   trimesters?: boolean | Prisma.AcademicYear$trimestersArgs<ExtArgs>
   holidays?: boolean | Prisma.AcademicYear$holidaysArgs<ExtArgs>
+  disciplinaryRecords?: boolean | Prisma.AcademicYear$disciplinaryRecordsArgs<ExtArgs>
   _count?: boolean | Prisma.AcademicYearCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["academicYear"]>
 
@@ -916,6 +1039,7 @@ export type AcademicYearInclude<ExtArgs extends runtime.Types.Extensions.Interna
   enrollments?: boolean | Prisma.AcademicYear$enrollmentsArgs<ExtArgs>
   trimesters?: boolean | Prisma.AcademicYear$trimestersArgs<ExtArgs>
   holidays?: boolean | Prisma.AcademicYear$holidaysArgs<ExtArgs>
+  disciplinaryRecords?: boolean | Prisma.AcademicYear$disciplinaryRecordsArgs<ExtArgs>
   _count?: boolean | Prisma.AcademicYearCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type AcademicYearIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
@@ -928,6 +1052,7 @@ export type $AcademicYearPayload<ExtArgs extends runtime.Types.Extensions.Intern
     enrollments: Prisma.$EnrollmentPayload<ExtArgs>[]
     trimesters: Prisma.$TrimesterPayload<ExtArgs>[]
     holidays: Prisma.$HolidayPayload<ExtArgs>[]
+    disciplinaryRecords: Prisma.$DisciplinaryRecordPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1336,6 +1461,7 @@ export interface Prisma__AcademicYearClient<T, Null = never, ExtArgs extends run
   enrollments<T extends Prisma.AcademicYear$enrollmentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.AcademicYear$enrollmentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$EnrollmentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   trimesters<T extends Prisma.AcademicYear$trimestersArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.AcademicYear$trimestersArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$TrimesterPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   holidays<T extends Prisma.AcademicYear$holidaysArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.AcademicYear$holidaysArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$HolidayPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  disciplinaryRecords<T extends Prisma.AcademicYear$disciplinaryRecordsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.AcademicYear$disciplinaryRecordsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$DisciplinaryRecordPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1859,6 +1985,30 @@ export type AcademicYear$holidaysArgs<ExtArgs extends runtime.Types.Extensions.I
   take?: number
   skip?: number
   distinct?: Prisma.HolidayScalarFieldEnum | Prisma.HolidayScalarFieldEnum[]
+}
+
+/**
+ * AcademicYear.disciplinaryRecords
+ */
+export type AcademicYear$disciplinaryRecordsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the DisciplinaryRecord
+   */
+  select?: Prisma.DisciplinaryRecordSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the DisciplinaryRecord
+   */
+  omit?: Prisma.DisciplinaryRecordOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.DisciplinaryRecordInclude<ExtArgs> | null
+  where?: Prisma.DisciplinaryRecordWhereInput
+  orderBy?: Prisma.DisciplinaryRecordOrderByWithRelationInput | Prisma.DisciplinaryRecordOrderByWithRelationInput[]
+  cursor?: Prisma.DisciplinaryRecordWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.DisciplinaryRecordScalarFieldEnum | Prisma.DisciplinaryRecordScalarFieldEnum[]
 }
 
 /**

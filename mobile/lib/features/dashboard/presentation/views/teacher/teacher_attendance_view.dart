@@ -14,10 +14,79 @@ class TeacherAttendanceView extends ConsumerWidget {
     final today = getTodayDateString();
     final scheduleAsync = ref.watch(teacherDailyScheduleProvider(today));
     final pendingOfflineCount = ref.watch(offlineSyncProvider);
+    final isOffline = ref.watch(isOfflineProvider);
 
     return ListView(
       padding: const EdgeInsets.all(24.0),
       children: [
+        if (isOffline || pendingOfflineCount > 0)
+          Container(
+            margin: const EdgeInsets.only(bottom: 16.0),
+            padding: const EdgeInsets.all(12.0),
+            decoration: BoxDecoration(
+              color: const Color(0xFFFEF3C7),
+              border: Border.all(color: const Color(0xFFF59E0B)),
+            ),
+            child: Row(
+              children: [
+                const Icon(Icons.cloud_off, size: 20, color: Color(0xFFD97706)),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        isOffline
+                            ? 'MODO FUERA DE LÍNEA ACTIVO'
+                            : 'SINCRONIZACIÓN PENDIENTE',
+                        style: const TextStyle(
+                          fontSize: 11,
+                          fontWeight: FontWeight.bold,
+                          color: Color(0xFF92400E),
+                        ),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        isOffline
+                            ? 'Puede tomar asistencia en el aula sin señal. Se guardará localmente.'
+                            : '$pendingOfflineCount registros en cola local listos para subir.',
+                        style: const TextStyle(
+                          fontSize: 10,
+                          color: Color(0xFFB45309),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                if (!isOffline && pendingOfflineCount > 0)
+                  ElevatedButton(
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: const Color(0xFFD97706),
+                      foregroundColor: Colors.white,
+                      elevation: 0,
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 10, vertical: 6),
+                    ),
+                    onPressed: () async {
+                      final sm = ScaffoldMessenger.of(context);
+                      final count = await ref
+                          .read(offlineSyncProvider.notifier)
+                          .syncAll();
+                      sm.showSnackBar(
+                        SnackBar(
+                          content: Text(
+                              'Sincronizados $count registros con éxito.'),
+                          backgroundColor: const Color(0xFF10B981),
+                        ),
+                      );
+                    },
+                    child: const Text('SUBIR',
+                        style: TextStyle(
+                            fontSize: 10, fontWeight: FontWeight.bold)),
+                  ),
+              ],
+            ),
+          ),
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
