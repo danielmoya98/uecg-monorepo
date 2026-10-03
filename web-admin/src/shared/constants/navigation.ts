@@ -186,6 +186,13 @@ export const MASTER_SIDEBAR_CATEGORIES: NavCategory[] = [
         desc: "Aulas, laboratorios y canchas",
         permissions: ["manage:all:PhysicalSpace"],
       },
+      {
+        name: "Cierre & Promoción",
+        href: "/academic-closure",
+        icon: GraduationCap,
+        desc: "Promedios anuales, recuperatorios y migración",
+        permissions: ["manage:all:AnnualClosure", "manage:all:AcademicYear"],
+      },
     ],
   },
 

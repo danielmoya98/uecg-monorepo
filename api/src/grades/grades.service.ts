@@ -821,6 +821,11 @@ export class GradesService {
             },
           },
         },
+        annualSubjectSummaries: {
+          include: {
+            subject: true,
+          },
+        },
       },
     });
 
@@ -858,6 +863,16 @@ export class GradesService {
             finalScore: number | null;
           }
         >;
+        annualSummary: {
+          t1FinalScore: number | null;
+          t2FinalScore: number | null;
+          t3FinalScore: number | null;
+          annualAverage: number | null;
+          needsDecemberExam: boolean;
+          decemberExamScore: number | null;
+          finalAnnualScore: number | null;
+          isApproved: boolean | null;
+        } | null;
       }
     >();
 
@@ -869,6 +884,7 @@ export class GradesService {
         area: assignment.subject.area,
         teacherName: assignment.teacher.fullName,
         trimesterGrades: {},
+        annualSummary: null,
       });
     }
 
@@ -884,6 +900,28 @@ export class GradesService {
           recoveryScore: grade.recoveryScore,
           finalScore: grade.finalScore,
         };
+      }
+    }
+
+    // Incorporar resúmenes anuales por asignatura si existen
+    if (enrollment.annualSubjectSummaries) {
+      for (const summary of enrollment.annualSubjectSummaries) {
+        // Encontrar por subjectId
+        for (const entry of subjectsMap.values()) {
+          if (entry.subjectId === summary.subjectId) {
+            entry.annualSummary = {
+              t1FinalScore: summary.t1FinalScore,
+              t2FinalScore: summary.t2FinalScore,
+              t3FinalScore: summary.t3FinalScore,
+              annualAverage: summary.annualAverage,
+              needsDecemberExam: summary.needsDecemberExam,
+              decemberExamScore: summary.decemberExamScore,
+              finalAnnualScore: summary.finalAnnualScore,
+              isApproved: summary.isApproved,
+            };
+            break;
+          }
+        }
       }
     }
 
@@ -907,6 +945,8 @@ export class GradesService {
         level: enrollment.classroom.level,
         shift: enrollment.classroom.shift,
       },
+      promotionStatus: enrollment.promotionStatus,
+      promotionNotes: enrollment.promotionNotes,
       trimesters,
       subjects: Array.from(subjectsMap.values()),
     };

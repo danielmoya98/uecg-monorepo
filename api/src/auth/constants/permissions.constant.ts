@@ -59,6 +59,11 @@ export enum SystemPermissions {
 
   // GUARDIANS (App Móvil)
   READ_OWN_GUARDIAN = 'read:own:Guardian', // 🔥 Permiso exclusivo para Padres
+
+  // CIERRE DE GESTIÓN Y PROMOCIÓN ANUAL
+  MANAGE_ALL_ANNUAL_CLOSURE = 'manage:all:AnnualClosure',
+  READ_ALL_ANNUAL_CLOSURE = 'read:all:AnnualClosure',
+  READ_OWN_ANNUAL_CLOSURE = 'read:own:AnnualClosure',
 }
 
 // Mantenemos tu tipo original para que el decorador no explote

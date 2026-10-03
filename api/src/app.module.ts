@@ -29,6 +29,7 @@ import { ReportsModule } from './reports/reports.module';
 import { RealtimeModule } from './realtime/realtime.module';
 import { DeparturesModule } from './departures/departures.module';
 import { DisciplineModule } from './discipline/discipline.module';
+import { AnnualClosureModule } from './annual-closure/annual-closure.module';
 
 @Module({
   imports: [
@@ -59,6 +60,7 @@ import { DisciplineModule } from './discipline/discipline.module';
     ReportsModule,
     DeparturesModule,
     DisciplineModule,
+    AnnualClosureModule,
   ],
   controllers: [AppController],
   providers: [AppService],

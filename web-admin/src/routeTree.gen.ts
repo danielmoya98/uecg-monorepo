@@ -33,6 +33,7 @@ import { Route as AuthenticatedClassroomsRouteImport } from './app/router/_authe
 import { Route as AuthenticatedAuditRouteImport } from './app/router/_authenticated/audit'
 import { Route as AuthenticatedAttendanceRouteImport } from './app/router/_authenticated/attendance'
 import { Route as AuthenticatedAcademicYearsRouteImport } from './app/router/_authenticated/academic-years'
+import { Route as AuthenticatedAcademicClosureRouteImport } from './app/router/_authenticated/academic-closure'
 import { Route as AuthenticatedStudentsIndexRouteImport } from './app/router/_authenticated/students.index'
 import { Route as AuthenticatedEnrollmentsIndexRouteImport } from './app/router/_authenticated/enrollments.index'
 import { Route as AuthenticatedStudentsImportRouteImport } from './app/router/_authenticated/students.import'
@@ -204,6 +205,16 @@ const AuthenticatedAcademicYearsRoute =
       (d) => d.Route,
     ),
   )
+const AuthenticatedAcademicClosureRoute =
+  AuthenticatedAcademicClosureRouteImport.update({
+    id: '/academic-closure',
+    path: '/academic-closure',
+    getParentRoute: () => AuthenticatedRoute,
+  } as any).lazy(() =>
+    import('./app/router/_authenticated/academic-closure.lazy').then(
+      (d) => d.Route,
+    ),
+  )
 const AuthenticatedStudentsIndexRoute =
   AuthenticatedStudentsIndexRouteImport.update({
     id: '/',
@@ -249,6 +260,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/setup-password': typeof SetupPasswordRoute
   '/setup-wizard': typeof SetupWizardRoute
+  '/academic-closure': typeof AuthenticatedAcademicClosureRoute
   '/academic-years': typeof AuthenticatedAcademicYearsRoute
   '/attendance': typeof AuthenticatedAttendanceRoute
   '/audit': typeof AuthenticatedAuditRoute
@@ -278,6 +290,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/setup-password': typeof SetupPasswordRoute
   '/setup-wizard': typeof SetupWizardRoute
+  '/academic-closure': typeof AuthenticatedAcademicClosureRoute
   '/academic-years': typeof AuthenticatedAcademicYearsRoute
   '/attendance': typeof AuthenticatedAttendanceRoute
   '/audit': typeof AuthenticatedAuditRoute
@@ -307,6 +320,7 @@ export interface FileRoutesById {
   '/_authenticated': typeof AuthenticatedRouteWithChildren
   '/setup-password': typeof SetupPasswordRoute
   '/setup-wizard': typeof SetupWizardRoute
+  '/_authenticated/academic-closure': typeof AuthenticatedAcademicClosureRoute
   '/_authenticated/academic-years': typeof AuthenticatedAcademicYearsRoute
   '/_authenticated/attendance': typeof AuthenticatedAttendanceRoute
   '/_authenticated/audit': typeof AuthenticatedAuditRoute
@@ -338,6 +352,7 @@ export interface FileRouteTypes {
     | '/'
     | '/setup-password'
     | '/setup-wizard'
+    | '/academic-closure'
     | '/academic-years'
     | '/attendance'
     | '/audit'
@@ -367,6 +382,7 @@ export interface FileRouteTypes {
     | '/'
     | '/setup-password'
     | '/setup-wizard'
+    | '/academic-closure'
     | '/academic-years'
     | '/attendance'
     | '/audit'
@@ -395,6 +411,7 @@ export interface FileRouteTypes {
     | '/_authenticated'
     | '/setup-password'
     | '/setup-wizard'
+    | '/_authenticated/academic-closure'
     | '/_authenticated/academic-years'
     | '/_authenticated/attendance'
     | '/_authenticated/audit'
@@ -599,6 +616,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAcademicYearsRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
+    '/_authenticated/academic-closure': {
+      id: '/_authenticated/academic-closure'
+      path: '/academic-closure'
+      fullPath: '/academic-closure'
+      preLoaderRoute: typeof AuthenticatedAcademicClosureRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
     '/_authenticated/students/': {
       id: '/_authenticated/students/'
       path: '/'
@@ -662,6 +686,7 @@ const AuthenticatedStudentsRouteWithChildren =
   )
 
 interface AuthenticatedRouteChildren {
+  AuthenticatedAcademicClosureRoute: typeof AuthenticatedAcademicClosureRoute
   AuthenticatedAcademicYearsRoute: typeof AuthenticatedAcademicYearsRoute
   AuthenticatedAttendanceRoute: typeof AuthenticatedAttendanceRoute
   AuthenticatedAuditRoute: typeof AuthenticatedAuditRoute
@@ -684,6 +709,7 @@ interface AuthenticatedRouteChildren {
 }
 
 const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
+  AuthenticatedAcademicClosureRoute: AuthenticatedAcademicClosureRoute,
   AuthenticatedAcademicYearsRoute: AuthenticatedAcademicYearsRoute,
   AuthenticatedAttendanceRoute: AuthenticatedAttendanceRoute,
   AuthenticatedAuditRoute: AuthenticatedAuditRoute,

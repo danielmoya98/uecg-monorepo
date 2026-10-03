@@ -74,6 +74,41 @@ class TrimesterScore {
   }
 }
 
+class AnnualSubjectSummaryModel {
+  final int? t1FinalScore;
+  final int? t2FinalScore;
+  final int? t3FinalScore;
+  final int? annualAverage;
+  final bool needsDecemberExam;
+  final int? decemberExamScore;
+  final int? finalAnnualScore;
+  final bool? isApproved;
+
+  const AnnualSubjectSummaryModel({
+    this.t1FinalScore,
+    this.t2FinalScore,
+    this.t3FinalScore,
+    this.annualAverage,
+    this.needsDecemberExam = false,
+    this.decemberExamScore,
+    this.finalAnnualScore,
+    this.isApproved,
+  });
+
+  factory AnnualSubjectSummaryModel.fromJson(Map<String, dynamic> json) {
+    return AnnualSubjectSummaryModel(
+      t1FinalScore: json['t1FinalScore'] as int?,
+      t2FinalScore: json['t2FinalScore'] as int?,
+      t3FinalScore: json['t3FinalScore'] as int?,
+      annualAverage: json['annualAverage'] as int?,
+      needsDecemberExam: json['needsDecemberExam'] as bool? ?? false,
+      decemberExamScore: json['decemberExamScore'] as int?,
+      finalAnnualScore: json['finalAnnualScore'] as int?,
+      isApproved: json['isApproved'] as bool?,
+    );
+  }
+}
+
 class SubjectGradesModel {
   final String assignmentId;
   final String subjectId;
@@ -81,6 +116,7 @@ class SubjectGradesModel {
   final String? area;
   final String teacherName;
   final Map<String, TrimesterScore> trimesterGrades;
+  final AnnualSubjectSummaryModel? annualSummary;
 
   const SubjectGradesModel({
     required this.assignmentId,
@@ -89,6 +125,7 @@ class SubjectGradesModel {
     this.area,
     required this.teacherName,
     required this.trimesterGrades,
+    this.annualSummary,
   });
 
   factory SubjectGradesModel.fromJson(Map<String, dynamic> json) {
@@ -101,6 +138,8 @@ class SubjectGradesModel {
       }
     });
 
+    final rawAnnual = json['annualSummary'] as Map<String, dynamic>?;
+
     return SubjectGradesModel(
       assignmentId: json['assignmentId'] as String? ?? '',
       subjectId: json['subjectId'] as String? ?? '',
@@ -108,6 +147,7 @@ class SubjectGradesModel {
       area: json['area'] as String?,
       teacherName: json['teacherName'] as String? ?? 'Profesor',
       trimesterGrades: mapped,
+      annualSummary: rawAnnual != null ? AnnualSubjectSummaryModel.fromJson(rawAnnual) : null,
     );
   }
 }
@@ -116,6 +156,8 @@ class GradesReportModel {
   final String academicYearName;
   final String studentFullName;
   final String classroomLabel;
+  final String? promotionStatus;
+  final String? promotionNotes;
   final List<TrimesterInfo> trimesters;
   final List<SubjectGradesModel> subjects;
 
@@ -123,9 +165,31 @@ class GradesReportModel {
     required this.academicYearName,
     required this.studentFullName,
     required this.classroomLabel,
+    this.promotionStatus,
+    this.promotionNotes,
     required this.trimesters,
     required this.subjects,
   });
+
+  bool get hasAnnualSummaries =>
+      subjects.any((s) => s.annualSummary != null);
+
+  String get promotionBadgeText {
+    switch (promotionStatus) {
+      case 'PROMOVIDO':
+        return 'PROMOVIDO AL SIGUIENTE CURSO';
+      case 'RETENIDO':
+        return 'RETENIDO (REFORZAMIENTO REQUERIDO)';
+      case 'EGRESADO':
+        return 'BACHILLER EGRESADO';
+      case 'RETIRADO':
+        return 'RETIRADO';
+      case 'ABANDONO':
+        return 'ABANDONO';
+      default:
+        return 'EN EVALUACIÓN ANUAL';
+    }
+  }
 
   factory GradesReportModel.fromJson(Map<String, dynamic> json) {
     final year = json['academicYear'] as Map<String, dynamic>? ?? {};
@@ -150,9 +214,11 @@ class GradesReportModel {
         '${classroom['grade'] ?? ''} "${classroom['section'] ?? ''}" - ${classroom['level'] ?? ''}';
 
     return GradesReportModel(
-      academicYearName: year['name'] as String? ?? '',
+      academicYearName: year['name'] as String? ?? (year['year']?.toString() ?? ''),
       studentFullName: studentFullName.isNotEmpty ? studentFullName : 'Estudiante',
       classroomLabel: classroomLabel,
+      promotionStatus: json['promotionStatus'] as String?,
+      promotionNotes: json['promotionNotes'] as String?,
       trimesters: trimesters,
       subjects: subjects,
     );
