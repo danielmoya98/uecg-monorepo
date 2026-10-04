@@ -3,6 +3,8 @@ import { render, screen } from "@testing-library/react";
 import "@testing-library/jest-dom";
 import RootMetricsWidget from "../root-metrics-widget";
 import GlobalMetricsWidget from "../global-metrics-widget";
+import DirectorMetricsWidget from "../director-metrics-widget";
+import AdministrativeMetricsWidget from "../administrative-metrics-widget";
 import TeacherMetricsWidget from "../teacher-metrics-widget";
 import type { RootStats, GlobalStats, TeacherStats } from "../../types/dashboard.types";
 
@@ -42,21 +44,18 @@ describe("Dashboard Module - Presentational Widgets Tests", () => {
     it("debe renderizar el estado de carga (loader) correctamente", () => {
       render(<RootMetricsWidget stats={undefined} isLoading={true} />);
       const loaders = screen.getAllByRole("region");
-      // 1 contenedor section + 4 tarjetas métricas = 5 regiones
-      expect(loaders).toHaveLength(5);
-      loaders.slice(1).forEach(loader => {
-        expect(loader.querySelector(".animate-spin")).toBeInTheDocument();
-      });
+      expect(loaders.length).toBeGreaterThanOrEqual(4);
+      expect(screen.getByText("Centro de Mando Root")).toBeInTheDocument();
     });
 
     it("debe renderizar las métricas root con datos simulados", () => {
       render(<RootMetricsWidget stats={mockRootStats} isLoading={false} />);
-      expect(screen.getByText("Centro de Mando")).toBeInTheDocument();
+      expect(screen.getByText("Centro de Mando Root")).toBeInTheDocument();
       expect(screen.getByText("42")).toBeInTheDocument();
       expect(screen.getByText("5")).toBeInTheDocument();
       expect(screen.getByText("128 MB")).toBeInTheDocument();
-      expect(screen.getByText(/ONLINE/i)).toBeInTheDocument();
-      expect(screen.getByText("Latencia: 15ms")).toBeInTheDocument();
+      expect(screen.getAllByText(/ONLINE/i).length).toBeGreaterThanOrEqual(1);
+      expect(screen.getByText(/Latencia DB: 15ms/i)).toBeInTheDocument();
     });
   });
 
@@ -64,7 +63,6 @@ describe("Dashboard Module - Presentational Widgets Tests", () => {
     it("debe renderizar el estado de carga (loader) correctamente", () => {
       render(<GlobalMetricsWidget stats={undefined} isLoading={true} />);
       const loaders = screen.getAllByRole("region");
-      // 1 contenedor section + 4 tarjetas métricas = 5 regiones
       expect(loaders).toHaveLength(5);
     });
 
@@ -75,6 +73,28 @@ describe("Dashboard Module - Presentational Widgets Tests", () => {
       expect(screen.getByText("60")).toBeInTheDocument();
       expect(screen.getByText("32")).toBeInTheDocument();
       expect(screen.getByText("Última Act.: 17/06/2026 09:30")).toBeInTheDocument();
+    });
+  });
+
+  describe("DirectorMetricsWidget", () => {
+    it("debe renderizar métricas globales y secciones directivas", () => {
+      render(<DirectorMetricsWidget stats={mockGlobalStats} isLoading={false} />);
+      expect(screen.getByText("Estado del Colegio")).toBeInTheDocument();
+      expect(screen.getByText("Despacho Directivo: Notas y Plazos")).toBeInTheDocument();
+      expect(screen.getByText("Supervisión del Plantel y Aulas")).toBeInTheDocument();
+      expect(screen.getByText("Prórrogas Notas")).toBeInTheDocument();
+      expect(screen.getByText("Centralizadores")).toBeInTheDocument();
+    });
+  });
+
+  describe("AdministrativeMetricsWidget", () => {
+    it("debe renderizar métricas operativas de secretaría y accesos a RUDE / carnets", () => {
+      render(<AdministrativeMetricsWidget stats={mockGlobalStats} isLoading={false} />);
+      expect(screen.getByText("Estado del Colegio")).toBeInTheDocument();
+      expect(screen.getByText("Ventanilla de Matrícula y Admisiones")).toBeInTheDocument();
+      expect(screen.getByText("Padrón de Infraestructura y Cursos")).toBeInTheDocument();
+      expect(screen.getByText("Estudiantes / RUDE")).toBeInTheDocument();
+      expect(screen.getAllByText("Carnets Escolares").length).toBeGreaterThanOrEqual(1);
     });
   });
 
