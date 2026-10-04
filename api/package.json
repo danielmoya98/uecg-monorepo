@@ -21,7 +21,8 @@
     "format": "prettier --write \"src/**/*.ts\" \"test/**/*.ts\"",
     "start:prod": "node dist/src/main.js",
     "verify:superadmin": "ts-node -r tsconfig-paths/register scripts/verify-superadmin.ts",
-    "qa:certify:21-modules": "ts-node -r tsconfig-paths/register scripts/qa-certify-21-modules.ts"
+    "qa:certify:21-modules": "ts-node -r tsconfig-paths/register scripts/qa-certify-21-modules.ts",
+    "qa:certify:director": "ts-node -r tsconfig-paths/register scripts/qa-certify-director-modules.ts"
   },
   "dependencies": {
     "@casl/ability": "^6.8.1",
