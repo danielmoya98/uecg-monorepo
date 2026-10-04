@@ -10,7 +10,8 @@
     "preview": "vite preview",
     "test": "vitest run",
     "test:watch": "vitest",
-    "qa:screenshots": "node scripts/capture-all-modules.cjs"
+    "qa:screenshots": "node scripts/capture-all-modules.cjs",
+    "qa:screenshots:director": "node scripts/capture-director-modules.cjs"
   },
   "dependencies": {
     "@hello-pangea/dnd": "^18.0.1",
