@@ -185,6 +185,7 @@ model User {
   lockoutUntil        DateTime? @map("lockout_until")
   sessions            UserSession[]
   reviewedDataUpdates DataUpdateRequest[] @relation("ReviewedDataUpdates")
+  notifications       Notification[]
 
   @@index([status, roleId])
   @@index([institutionId, status])
@@ -1355,5 +1356,31 @@ model AnnualSubjectSummary {
   @@map("annual_subject_summaries")
 }
 
+// ==========================================
+// NOTIFICACIONES DEL SISTEMA (WEB ADMIN & TIEMPO REAL)
+// ==========================================
 
+enum SystemNotificationType {
+  INFO
+  SUCCESS
+  WARNING
+  CRITICAL
+  ACTION_REQUIRED
+}
 
+model Notification {
+  id        String                 @id @default(uuid())
+  userId    String                 @map("user_id")
+  user      User                   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  type      SystemNotificationType @default(INFO)
+  title     String
+  message   String
+  link      String?
+  read      Boolean                @default(false)
+  metadata  Json?
+  createdAt DateTime               @default(now()) @map("created_at")
+
+  @@index([userId, read])
+  @@index([userId, createdAt(sort: Desc)])
+  @@map("notifications")
+}

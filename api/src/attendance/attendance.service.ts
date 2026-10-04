@@ -845,6 +845,10 @@ export class AttendanceService {
       },
     });
 
+    this.eventEmitter.emit('attendance.justification.created', {
+      studentName: `${enrollment.student.names} ${enrollment.student.lastNamePaterno || ''}`.trim(),
+    });
+
     return {
       message: 'Licencia registrada exitosamente.',
       data: justification,

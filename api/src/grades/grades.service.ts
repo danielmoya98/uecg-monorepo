@@ -14,6 +14,7 @@ import { Queue } from 'bullmq';
 import { SystemPermissions } from '../auth/constants/permissions.constant';
 import { AuthenticatedUser } from '../auth/interfaces/authenticated-user.interface';
 import { GradeExtensionsService } from './grade-extensions.service';
+import { EventEmitter2 } from '@nestjs/event-emitter';
 
 @Injectable()
 export class GradesService {
@@ -23,6 +24,7 @@ export class GradesService {
     private prisma: PrismaService,
     @InjectQueue('notifications-queue') private notificationsQueue: Queue,
     private gradeExtensionsService: GradeExtensionsService,
+    private eventEmitter: EventEmitter2,
   ) {}
 
   // ==========================================
@@ -555,7 +557,11 @@ export class GradesService {
   ) {
     const grade = await this.prisma.grade.findUnique({
       where: { id: data.gradeId },
-      include: { teacherAssignment: true },
+      include: {
+        teacherAssignment: {
+          include: { subject: true, teacher: true },
+        },
+      },
     });
 
     if (!grade)
@@ -574,7 +580,7 @@ export class GradesService {
       );
     }
 
-    return await this.prisma.gradeChangeRequest.create({
+    const createdRequest = await this.prisma.gradeChangeRequest.create({
       data: {
         gradeId: data.gradeId,
         requestedById: user.userId,
@@ -587,6 +593,13 @@ export class GradesService {
         status: 'PENDING',
       },
     });
+
+    this.eventEmitter.emit('grade.change.requested', {
+      teacherName: grade.teacherAssignment.teacher?.fullName || 'Docente',
+      subjectName: grade.teacherAssignment.subject?.name || 'Materia',
+    });
+
+    return createdRequest;
   }
 
   async getPendingRequests() {
@@ -625,7 +638,7 @@ export class GradesService {
     if (request.status !== 'PENDING')
       throw new ForbiddenException('Esta solicitud ya fue resuelta');
 
-    return await this.prisma.$transaction(async (tx) => {
+    const result = await this.prisma.$transaction(async (tx) => {
       const resolvedReq = await tx.gradeChangeRequest.update({
         where: { id: requestId },
         data: {
@@ -713,6 +726,15 @@ export class GradesService {
 
       return resolvedReq;
     });
+
+    this.eventEmitter.emit('grade.change.resolved', {
+      teacherUserId: request.requestedById,
+      status: data.status,
+      subjectName: request.grade.teacherAssignment?.subject?.name || 'Materia',
+      reason: data.rejectionReason,
+    });
+
+    return result;
   }
 
   // ==========================================

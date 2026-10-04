@@ -15,6 +15,8 @@ import {
   DisciplinaryFaultType,
 } from '../../prisma/generated/client';
 
+import { EventEmitter2 } from '@nestjs/event-emitter';
+
 @Injectable()
 export class DisciplineService {
   private readonly logger = new Logger(DisciplineService.name);
@@ -22,6 +24,7 @@ export class DisciplineService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly firebaseService: FirebaseService,
+    private readonly eventEmitter: EventEmitter2,
   ) {}
 
   // ==========================================
@@ -83,6 +86,11 @@ export class DisciplineService {
     this.logger.log(
       `Registro disciplinario (${dto.faultType}) asentado para ${student.names} por ${reportedById}`,
     );
+
+    this.eventEmitter.emit('discipline.incident.created', {
+      studentName: `${student.names} ${student.lastNamePaterno || ''}`.trim(),
+      faultType: dto.faultType,
+    });
 
     return record;
   }

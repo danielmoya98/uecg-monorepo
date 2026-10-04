@@ -180,6 +180,21 @@ export class DataUpdatesService {
         ipAddress: metadata?.ipAddress,
         userAgent: metadata?.userAgent,
       },
+      include: {
+        enrollment: {
+          include: { student: true },
+        },
+      },
+    });
+
+    const student = requestRecord.enrollment?.student;
+    const studentName = student
+      ? `${student.names} ${student.lastNamePaterno || ''}`.trim()
+      : 'Estudiante';
+
+    this.eventEmitter.emit('data.update.submitted', {
+      studentName,
+      enrollmentId: payload.enrollmentId,
     });
 
     return {
