@@ -1,45 +1,206 @@
 import { useState, useEffect, useRef } from "react";
-import { Bell, CheckCircle2, AlertTriangle } from "lucide-react";
+import {
+  Bell,
+  CheckCircle2,
+  AlertTriangle,
+  AlertOctagon,
+  Info,
+  Clock,
+  CheckCheck,
+  ExternalLink,
+} from "lucide-react";
+import { useNavigate } from "@tanstack/react-router";
+import { useNotifications, type SystemNotificationType } from "@/features/notifications";
+
+function getNotificationVisuals(type: SystemNotificationType) {
+  switch (type) {
+    case "SUCCESS":
+      return {
+        icon: CheckCircle2,
+        bgClass: "bg-green-50 text-green-600 border-green-200 group-hover:bg-green-600 group-hover:text-white",
+      };
+    case "WARNING":
+      return {
+        icon: AlertTriangle,
+        bgClass: "bg-amber-50 text-amber-600 border-amber-200 group-hover:bg-amber-500 group-hover:text-white",
+      };
+    case "CRITICAL":
+      return {
+        icon: AlertOctagon,
+        bgClass: "bg-red-50 text-red-600 border-red-200 group-hover:bg-red-600 group-hover:text-white",
+      };
+    case "ACTION_REQUIRED":
+      return {
+        icon: Clock,
+        bgClass: "bg-blue-50 text-uecg-blue border-blue-200 group-hover:bg-uecg-blue group-hover:text-white",
+      };
+    case "INFO":
+    default:
+      return {
+        icon: Info,
+        bgClass: "bg-slate-50 text-slate-600 border-slate-200 group-hover:bg-slate-600 group-hover:text-white",
+      };
+  }
+}
+
+function formatRelativeTime(dateString: string): string {
+  const date = new Date(dateString);
+  const now = new Date();
+  const diffInSeconds = Math.floor((now.getTime() - date.getTime()) / 1000);
+
+  if (diffInSeconds < 60) return "Hace un momento";
+  const diffInMinutes = Math.floor(diffInSeconds / 60);
+  if (diffInMinutes < 60) return `Hace ${diffInMinutes} min`;
+  const diffInHours = Math.floor(diffInMinutes / 60);
+  if (diffInHours < 24) return `Hace ${diffInHours} h`;
+  const diffInDays = Math.floor(diffInHours / 24);
+  if (diffInDays < 7) return `Hace ${diffInDays} d`;
+
+  return date.toLocaleDateString("es-BO", { day: "2-digit", month: "2-digit" });
+}
 
 export default function NotificationBell() {
   const [isOpen, setIsOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
+  const navigate = useNavigate();
+
+  const {
+    notifications,
+    unreadCount,
+    markAsRead,
+    markAllAsRead,
+    isMarkingAll,
+  } = useNotifications();
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
-      if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) setIsOpen(false);
+      if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
+        setIsOpen(false);
+      }
     };
     document.addEventListener("mousedown", handleClickOutside);
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
-  const notifications = [
-    { id: 1, type: "success", title: "Sincronización SIE Exitosa", time: "Hace 5 min", icon: CheckCircle2 },
-    { id: 2, type: "warning", title: "Docente sin carga horaria", time: "Hace 1 hora", icon: AlertTriangle },
-  ];
+  const handleNotificationClick = (id: string, read: boolean, link?: string | null) => {
+    if (!read) {
+      markAsRead(id);
+    }
+    if (link) {
+      setIsOpen(false);
+      navigate({ to: link as any });
+    }
+  };
 
   return (
     <div className="relative" ref={dropdownRef}>
-      <button onClick={() => setIsOpen(!isOpen)} className={`w-9 h-9 flex items-center justify-center border transition-all relative cursor-pointer outline-none ${isOpen ? "bg-blue-50 border-uecg-blue text-uecg-blue shadow-inner" : "bg-white border-uecg-line text-uecg-gray hover:border-gray-400 hover:text-uecg-dark shadow-sm"}`}>
+      <button
+        onClick={() => setIsOpen(!isOpen)}
+        aria-label="Notificaciones"
+        className={`w-9 h-9 flex items-center justify-center border transition-all relative cursor-pointer outline-none ${
+          isOpen
+            ? "bg-blue-50 border-uecg-blue text-uecg-blue shadow-inner"
+            : "bg-white border-uecg-line text-uecg-gray hover:border-gray-400 hover:text-uecg-dark shadow-sm"
+        }`}
+      >
         <Bell className="w-4 h-4" strokeWidth={2} />
-        <span className="absolute -top-1 -right-1 w-2.5 h-2.5 bg-red-500 border border-white rounded-none" />
+        {unreadCount > 0 && (
+          <span className="absolute -top-1 -right-1 flex h-4 min-w-[16px] px-1 items-center justify-center bg-red-600 text-white text-[9px] font-black tracking-tight leading-none shadow-sm">
+            {unreadCount > 9 ? "9+" : unreadCount}
+          </span>
+        )}
       </button>
 
       {isOpen && (
-        <div className="absolute right-0 top-full mt-4 w-80 border border-uecg-line bg-white shadow-2xl z-50 flex flex-col transition-all duration-200">
-          <div className="flex justify-between items-center p-4 border-b border-uecg-line bg-gray-50">
-            <p className="text-[9px] uppercase tracking-widest text-uecg-gray font-black flex items-center gap-2"><Bell className="w-3 h-3" /> Notificaciones del Sistema</p>
+        <div className="absolute right-0 top-full mt-3 w-88 border border-uecg-line bg-white shadow-2xl z-50 flex flex-col transition-all duration-200 animate-in fade-in zoom-in-95">
+          {/* Header */}
+          <div className="flex justify-between items-center px-4 py-3 border-b border-uecg-line bg-gray-50/80">
+            <div className="flex items-center gap-2">
+              <Bell className="w-3.5 h-3.5 text-uecg-blue" />
+              <p className="text-[10px] uppercase tracking-wider text-uecg-dark font-black">
+                Notificaciones
+              </p>
+              {unreadCount > 0 && (
+                <span className="px-1.5 py-0.5 bg-red-100 text-red-700 text-[9px] font-bold">
+                  {unreadCount} nuevas
+                </span>
+              )}
+            </div>
+
+            {unreadCount > 0 && (
+              <button
+                onClick={() => markAllAsRead()}
+                disabled={isMarkingAll}
+                className="text-[9px] font-bold text-uecg-blue hover:text-blue-700 uppercase tracking-wider flex items-center gap-1 transition-colors disabled:opacity-50 cursor-pointer"
+              >
+                <CheckCheck className="w-3 h-3" />
+                Marcar leídas
+              </button>
+            )}
           </div>
-          <div className="flex flex-col max-h-64 overflow-y-auto custom-scrollbar">
-            {notifications.map((notif) => {
-              const Icon = notif.icon;
-              return (
-                <div key={notif.id} className="flex items-start gap-4 p-4 border-b border-uecg-line hover:bg-gray-50 transition-colors cursor-pointer group">
-                  <div className={`w-8 h-8 flex items-center justify-center shrink-0 border ${notif.type === "success" ? "bg-green-50 text-green-600 border-green-200 group-hover:bg-green-600 group-hover:text-white" : "bg-yellow-50 text-yellow-600 border-yellow-200 group-hover:bg-yellow-500 group-hover:text-white"} transition-colors`}><Icon className="w-4 h-4" strokeWidth={2} /></div>
-                  <div className="flex flex-col justify-center"><p className="text-[10px] font-black text-uecg-text uppercase tracking-widest leading-tight">{notif.title}</p><p className="text-[9px] text-uecg-gray font-bold uppercase tracking-widest mt-1">{notif.time}</p></div>
-                </div>
-              );
-            })}
+
+          {/* List */}
+          <div className="flex flex-col max-h-80 overflow-y-auto divide-y divide-uecg-line/60 custom-scrollbar">
+            {notifications.length === 0 ? (
+              <div className="py-10 px-4 flex flex-col items-center justify-center text-center text-gray-400">
+                <Bell className="w-8 h-8 stroke-1 mb-2 text-gray-300" />
+                <p className="text-[11px] font-bold uppercase tracking-wider text-gray-500">
+                  Sin notificaciones
+                </p>
+                <p className="text-[10px] text-gray-400 mt-0.5">
+                  Los avisos y alertas en tiempo real aparecerán aquí.
+                </p>
+              </div>
+            ) : (
+              notifications.map((notif) => {
+                const { icon: Icon, bgClass } = getNotificationVisuals(notif.type);
+                return (
+                  <div
+                    key={notif.id}
+                    onClick={() => handleNotificationClick(notif.id, notif.read, notif.link)}
+                    className={`flex items-start gap-3 p-3.5 transition-colors cursor-pointer group ${
+                      notif.read ? "bg-white hover:bg-gray-50" : "bg-blue-50/40 hover:bg-blue-50/70"
+                    }`}
+                  >
+                    <div
+                      className={`w-7 h-7 flex items-center justify-center shrink-0 border ${bgClass} transition-colors mt-0.5`}
+                    >
+                      <Icon className="w-3.5 h-3.5" strokeWidth={2} />
+                    </div>
+
+                    <div className="flex flex-col flex-1 min-w-0">
+                      <div className="flex items-center justify-between gap-2">
+                        <p
+                          className={`text-[10px] tracking-tight leading-snug truncate ${
+                            notif.read ? "font-bold text-gray-800" : "font-black text-uecg-dark"
+                          }`}
+                        >
+                          {notif.title}
+                        </p>
+                        {!notif.read && (
+                          <span className="w-1.5 h-1.5 rounded-full bg-uecg-blue shrink-0" />
+                        )}
+                      </div>
+
+                      <p className="text-[10px] text-gray-600 line-clamp-2 mt-0.5 leading-relaxed">
+                        {notif.message}
+                      </p>
+
+                      <div className="flex items-center justify-between mt-1.5">
+                        <span className="text-[8px] text-uecg-gray font-bold uppercase tracking-wider">
+                          {formatRelativeTime(notif.createdAt)}
+                        </span>
+                        {notif.link && (
+                          <span className="text-[8px] text-uecg-blue font-bold flex items-center gap-0.5 group-hover:underline">
+                            Ver <ExternalLink className="w-2.5 h-2.5" />
+                          </span>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                );
+              })
+            )}
           </div>
         </div>
       )}

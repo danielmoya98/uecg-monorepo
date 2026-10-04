@@ -29,6 +29,7 @@ class RealtimeSSEClientImpl implements RealtimeSSEClient {
       'export-reports-ready',
       'export-ready',
       'institution-updated',
+      'notification-received',
     ]
     eventTypes.forEach((type) => {
       this.eventSource?.addEventListener(type, (event) => {
