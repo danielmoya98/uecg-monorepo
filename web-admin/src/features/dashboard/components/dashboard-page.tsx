@@ -4,6 +4,8 @@ import { useRouteContext } from '@tanstack/react-router'
 import { useRootStats, useGlobalStats, useTeacherStats } from '../hooks/use-dashboard-stats'
 import RootMetricsWidget from './root-metrics-widget'
 import GlobalMetricsWidget from './global-metrics-widget'
+import DirectorMetricsWidget from './director-metrics-widget'
+import AdministrativeMetricsWidget from './administrative-metrics-widget'
 import TeacherMetricsWidget from './teacher-metrics-widget'
 
 export default function DashboardPage() {
@@ -11,6 +13,7 @@ export default function DashboardPage() {
 
   const isSuperAdmin = user?.role === 'SUPER_ADMIN'
   const isDirector = user?.role === 'DIRECTOR'
+  const isAdministrativo = user?.role === 'ADMINISTRATIVO'
   const isDocente = user?.role === 'DOCENTE'
 
   const [superAdminTab, setSuperAdminTab] = useState<'system' | 'school'>('system')
@@ -19,7 +22,7 @@ export default function DashboardPage() {
   const showRootLayer = isSuperAdmin || can('manage:all', 'all')
 
   const showAdminLayer =
-    (!isSuperAdmin && isDirector) ||
+    (!isSuperAdmin && (isDirector || isAdministrativo)) ||
     canAny([
       { action: 'read:all', subject: 'Student' },
       { action: 'manage:all', subject: 'Institution' },
@@ -31,6 +34,7 @@ export default function DashboardPage() {
     isDocente ||
     (!isSuperAdmin &&
       !isDirector &&
+      !isAdministrativo &&
       canAny([
         { action: 'read:own', subject: 'Student' },
         { action: 'update:own', subject: 'Grade' },
@@ -94,7 +98,7 @@ export default function DashboardPage() {
       </header>
 
       <div className="flex flex-col gap-10">
-        {/* Vista SUPER_ADMIN: Alterna según la pestaña seleccionada */}
+        {/* 1. Vista SUPER_ADMIN: Alterna Centro de Mando / Estado Global */}
         {isSuperAdmin && (
           <>
             {superAdminTab === 'system' && (
@@ -106,12 +110,22 @@ export default function DashboardPage() {
           </>
         )}
 
-        {/* Vista DIRECTOR y roles administrativos: Ven Estado del Colegio */}
-        {!isSuperAdmin && showAdminLayer && (
+        {/* 2. Vista DIRECTOR: Estado del Colegio enriquecido con despacho directivo */}
+        {!isSuperAdmin && isDirector && (
+          <DirectorMetricsWidget stats={globalStats} isLoading={isLoadingGlobal} />
+        )}
+
+        {/* 3. Vista ADMINISTRATIVO: Estado del Colegio enfocado a secretaría, matrículas y RUDE */}
+        {!isSuperAdmin && !isDirector && isAdministrativo && (
+          <AdministrativeMetricsWidget stats={globalStats} isLoading={isLoadingGlobal} />
+        )}
+
+        {/* 4. Vista para otros perfiles con permisos administrativos globales */}
+        {!isSuperAdmin && !isDirector && !isAdministrativo && showAdminLayer && !showTeacherLayer && (
           <GlobalMetricsWidget stats={globalStats} isLoading={isLoadingGlobal} />
         )}
 
-        {/* Vista DOCENTE: Ve su libreta y clases */}
+        {/* 5. Vista DOCENTE: Libreta escolar y jornada del día */}
         {!isSuperAdmin && showTeacherLayer && (
           <TeacherMetricsWidget stats={teacherStats} isLoading={isLoadingTeacher} />
         )}
@@ -127,3 +141,4 @@ export default function DashboardPage() {
     </div>
   )
 }
+
