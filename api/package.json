@@ -20,7 +20,8 @@
     "build": "nest build",
     "format": "prettier --write \"src/**/*.ts\" \"test/**/*.ts\"",
     "start:prod": "node dist/src/main.js",
-    "verify:superadmin": "ts-node -r tsconfig-paths/register scripts/verify-superadmin.ts"
+    "verify:superadmin": "ts-node -r tsconfig-paths/register scripts/verify-superadmin.ts",
+    "qa:certify:21-modules": "ts-node -r tsconfig-paths/register scripts/qa-certify-21-modules.ts"
   },
   "dependencies": {
     "@casl/ability": "^6.8.1",
