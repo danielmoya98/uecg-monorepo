@@ -15,8 +15,8 @@ export default function DashboardPage() {
 
   const [superAdminTab, setSuperAdminTab] = useState<'system' | 'school'>('system')
 
-  // Layer ABAC Dinámico extraído de la memoria central
-  const showRootLayer = isSuperAdmin || can('manage:all', 'User') || can('manage:all', 'Role')
+  // Layer ABAC Dinámico extraído de la memoria central (Solo SUPER_ADMIN/Root)
+  const showRootLayer = isSuperAdmin || can('manage:all', 'all')
 
   const showAdminLayer =
     (!isSuperAdmin && isDirector) ||
