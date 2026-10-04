@@ -854,6 +854,23 @@ export type EnumCitationStatusWithAggregatesFilter<$PrismaModel = never> = {
   _max?: Prisma.NestedEnumCitationStatusFilter<$PrismaModel>
 }
 
+export type EnumSystemNotificationTypeFilter<$PrismaModel = never> = {
+  equals?: $Enums.SystemNotificationType | Prisma.EnumSystemNotificationTypeFieldRefInput<$PrismaModel>
+  in?: $Enums.SystemNotificationType[] | Prisma.ListEnumSystemNotificationTypeFieldRefInput<$PrismaModel>
+  notIn?: $Enums.SystemNotificationType[] | Prisma.ListEnumSystemNotificationTypeFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumSystemNotificationTypeFilter<$PrismaModel> | $Enums.SystemNotificationType
+}
+
+export type EnumSystemNotificationTypeWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.SystemNotificationType | Prisma.EnumSystemNotificationTypeFieldRefInput<$PrismaModel>
+  in?: $Enums.SystemNotificationType[] | Prisma.ListEnumSystemNotificationTypeFieldRefInput<$PrismaModel>
+  notIn?: $Enums.SystemNotificationType[] | Prisma.ListEnumSystemNotificationTypeFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumSystemNotificationTypeWithAggregatesFilter<$PrismaModel> | $Enums.SystemNotificationType
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumSystemNotificationTypeFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumSystemNotificationTypeFilter<$PrismaModel>
+}
+
 export type NestedStringFilter<$PrismaModel = never> = {
   equals?: string | Prisma.StringFieldRefInput<$PrismaModel>
   in?: string[] | Prisma.ListStringFieldRefInput<$PrismaModel>
@@ -1640,6 +1657,23 @@ export type NestedEnumCitationStatusWithAggregatesFilter<$PrismaModel = never> =
   _count?: Prisma.NestedIntFilter<$PrismaModel>
   _min?: Prisma.NestedEnumCitationStatusFilter<$PrismaModel>
   _max?: Prisma.NestedEnumCitationStatusFilter<$PrismaModel>
+}
+
+export type NestedEnumSystemNotificationTypeFilter<$PrismaModel = never> = {
+  equals?: $Enums.SystemNotificationType | Prisma.EnumSystemNotificationTypeFieldRefInput<$PrismaModel>
+  in?: $Enums.SystemNotificationType[] | Prisma.ListEnumSystemNotificationTypeFieldRefInput<$PrismaModel>
+  notIn?: $Enums.SystemNotificationType[] | Prisma.ListEnumSystemNotificationTypeFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumSystemNotificationTypeFilter<$PrismaModel> | $Enums.SystemNotificationType
+}
+
+export type NestedEnumSystemNotificationTypeWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.SystemNotificationType | Prisma.EnumSystemNotificationTypeFieldRefInput<$PrismaModel>
+  in?: $Enums.SystemNotificationType[] | Prisma.ListEnumSystemNotificationTypeFieldRefInput<$PrismaModel>
+  notIn?: $Enums.SystemNotificationType[] | Prisma.ListEnumSystemNotificationTypeFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumSystemNotificationTypeWithAggregatesFilter<$PrismaModel> | $Enums.SystemNotificationType
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumSystemNotificationTypeFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumSystemNotificationTypeFilter<$PrismaModel>
 }
 
 

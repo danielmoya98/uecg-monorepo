@@ -420,7 +420,8 @@ export const ModelName = {
   HallwayCheckLog: 'HallwayCheckLog',
   DisciplinaryRecord: 'DisciplinaryRecord',
   ParentCitation: 'ParentCitation',
-  AnnualSubjectSummary: 'AnnualSubjectSummary'
+  AnnualSubjectSummary: 'AnnualSubjectSummary',
+  Notification: 'Notification'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -436,7 +437,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "role" | "permission" | "rolePermission" | "user" | "userSession" | "institution" | "academicYear" | "subject" | "classroom" | "teacherAssignment" | "classPeriod" | "scheduleSlot" | "student" | "enrollment" | "guardian" | "studentGuardian" | "rudeRecord" | "physicalSpace" | "dataUpdateRequest" | "attendanceRecord" | "attendanceJustification" | "teacherSubstitution" | "holiday" | "trimester" | "grade" | "gradeChangeRequest" | "gradeAudit" | "continuousAssessmentItem" | "continuousAssessmentScore" | "gradeSubmissionExtension" | "auditLog" | "temporaryPickupPass" | "studentDeparture" | "hallwayCheckLog" | "disciplinaryRecord" | "parentCitation" | "annualSubjectSummary"
+    modelProps: "role" | "permission" | "rolePermission" | "user" | "userSession" | "institution" | "academicYear" | "subject" | "classroom" | "teacherAssignment" | "classPeriod" | "scheduleSlot" | "student" | "enrollment" | "guardian" | "studentGuardian" | "rudeRecord" | "physicalSpace" | "dataUpdateRequest" | "attendanceRecord" | "attendanceJustification" | "teacherSubstitution" | "holiday" | "trimester" | "grade" | "gradeChangeRequest" | "gradeAudit" | "continuousAssessmentItem" | "continuousAssessmentScore" | "gradeSubmissionExtension" | "auditLog" | "temporaryPickupPass" | "studentDeparture" | "hallwayCheckLog" | "disciplinaryRecord" | "parentCitation" | "annualSubjectSummary" | "notification"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -3178,6 +3179,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    Notification: {
+      payload: Prisma.$NotificationPayload<ExtArgs>
+      fields: Prisma.NotificationFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.NotificationFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NotificationPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.NotificationFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NotificationPayload>
+        }
+        findFirst: {
+          args: Prisma.NotificationFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NotificationPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.NotificationFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NotificationPayload>
+        }
+        findMany: {
+          args: Prisma.NotificationFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NotificationPayload>[]
+        }
+        create: {
+          args: Prisma.NotificationCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NotificationPayload>
+        }
+        createMany: {
+          args: Prisma.NotificationCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.NotificationCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NotificationPayload>[]
+        }
+        delete: {
+          args: Prisma.NotificationDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NotificationPayload>
+        }
+        update: {
+          args: Prisma.NotificationUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NotificationPayload>
+        }
+        deleteMany: {
+          args: Prisma.NotificationDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.NotificationUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.NotificationUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NotificationPayload>[]
+        }
+        upsert: {
+          args: Prisma.NotificationUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NotificationPayload>
+        }
+        aggregate: {
+          args: Prisma.NotificationAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateNotification>
+        }
+        groupBy: {
+          args: Prisma.NotificationGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.NotificationGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.NotificationCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.NotificationCountAggregateOutputType> | number
+        }
+      }
+    }
   }
 } & {
   other: {
@@ -3903,6 +3978,21 @@ export const AnnualSubjectSummaryScalarFieldEnum = {
 export type AnnualSubjectSummaryScalarFieldEnum = (typeof AnnualSubjectSummaryScalarFieldEnum)[keyof typeof AnnualSubjectSummaryScalarFieldEnum]
 
 
+export const NotificationScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  type: 'type',
+  title: 'title',
+  message: 'message',
+  link: 'link',
+  read: 'read',
+  metadata: 'metadata',
+  createdAt: 'createdAt'
+} as const
+
+export type NotificationScalarFieldEnum = (typeof NotificationScalarFieldEnum)[keyof typeof NotificationScalarFieldEnum]
+
+
 export const SortOrder = {
   asc: 'asc',
   desc: 'desc'
@@ -4453,6 +4543,20 @@ export type EnumCitationStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$P
 export type ListEnumCitationStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'CitationStatus[]'>
     
 
+
+/**
+ * Reference to a field of type 'SystemNotificationType'
+ */
+export type EnumSystemNotificationTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'SystemNotificationType'>
+    
+
+
+/**
+ * Reference to a field of type 'SystemNotificationType[]'
+ */
+export type ListEnumSystemNotificationTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'SystemNotificationType[]'>
+    
+
 /**
  * Batch Payload for updateMany & deleteMany & createMany
  */
@@ -4600,6 +4704,7 @@ export type GlobalOmitConfig = {
   disciplinaryRecord?: Prisma.DisciplinaryRecordOmit
   parentCitation?: Prisma.ParentCitationOmit
   annualSubjectSummary?: Prisma.AnnualSubjectSummaryOmit
+  notification?: Prisma.NotificationOmit
 }
 
 /* Types for Logging */

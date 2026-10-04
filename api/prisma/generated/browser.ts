@@ -202,3 +202,8 @@ export type ParentCitation = Prisma.ParentCitationModel
  * 
  */
 export type AnnualSubjectSummary = Prisma.AnnualSubjectSummaryModel
+/**
+ * Model Notification
+ * 
+ */
+export type Notification = Prisma.NotificationModel

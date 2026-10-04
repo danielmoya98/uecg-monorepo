@@ -303,3 +303,14 @@ export const CitationStatus = {
 } as const
 
 export type CitationStatus = (typeof CitationStatus)[keyof typeof CitationStatus]
+
+
+export const SystemNotificationType = {
+  INFO: 'INFO',
+  SUCCESS: 'SUCCESS',
+  WARNING: 'WARNING',
+  CRITICAL: 'CRITICAL',
+  ACTION_REQUIRED: 'ACTION_REQUIRED'
+} as const
+
+export type SystemNotificationType = (typeof SystemNotificationType)[keyof typeof SystemNotificationType]

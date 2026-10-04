@@ -87,7 +87,8 @@ export const ModelName = {
   HallwayCheckLog: 'HallwayCheckLog',
   DisciplinaryRecord: 'DisciplinaryRecord',
   ParentCitation: 'ParentCitation',
-  AnnualSubjectSummary: 'AnnualSubjectSummary'
+  AnnualSubjectSummary: 'AnnualSubjectSummary',
+  Notification: 'Notification'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -790,6 +791,21 @@ export const AnnualSubjectSummaryScalarFieldEnum = {
 } as const
 
 export type AnnualSubjectSummaryScalarFieldEnum = (typeof AnnualSubjectSummaryScalarFieldEnum)[keyof typeof AnnualSubjectSummaryScalarFieldEnum]
+
+
+export const NotificationScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  type: 'type',
+  title: 'title',
+  message: 'message',
+  link: 'link',
+  read: 'read',
+  metadata: 'metadata',
+  createdAt: 'createdAt'
+} as const
+
+export type NotificationScalarFieldEnum = (typeof NotificationScalarFieldEnum)[keyof typeof NotificationScalarFieldEnum]
 
 
 export const SortOrder = {

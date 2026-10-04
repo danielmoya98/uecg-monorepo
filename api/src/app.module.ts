@@ -30,12 +30,14 @@ import { RealtimeModule } from './realtime/realtime.module';
 import { DeparturesModule } from './departures/departures.module';
 import { DisciplineModule } from './discipline/discipline.module';
 import { AnnualClosureModule } from './annual-closure/annual-closure.module';
+import { SystemNotificationsModule } from './system-notifications/system-notifications.module';
 
 @Module({
   imports: [
     InfrastructureModule, // 🛠️ Toda la magia y configuración técnica está aislada aquí
     CommonModule,
     RealtimeModule,
+    SystemNotificationsModule,
     // 🏫 Dominios de Negocio
     UsersModule,
     AuthModule,
