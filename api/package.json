@@ -19,7 +19,8 @@
     "postinstall": "prisma generate",
     "build": "nest build",
     "format": "prettier --write \"src/**/*.ts\" \"test/**/*.ts\"",
-    "start:prod": "node dist/src/main.js"
+    "start:prod": "node dist/src/main.js",
+    "verify:superadmin": "ts-node -r tsconfig-paths/register scripts/verify-superadmin.ts"
   },
   "dependencies": {
     "@casl/ability": "^6.8.1",

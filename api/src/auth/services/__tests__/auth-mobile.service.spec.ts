@@ -4,12 +4,14 @@ import { AuthMobileService } from '../auth-mobile.service';
 import { PrismaService } from '../../../prisma/prisma.service';
 import { EncryptionService } from '../../../common/services/encryption.service';
 import { AuthTokenService } from '../auth-token.service';
+import { IdentityService } from '../../../identity/identity.service';
 
 describe('AuthMobileService', () => {
   let service: AuthMobileService;
   let prisma: PrismaService;
   let encryptionService: EncryptionService;
   let authTokenService: AuthTokenService;
+  let identityService: IdentityService;
 
   const mockPrismaService = {
     guardian: {
@@ -39,6 +41,10 @@ describe('AuthMobileService', () => {
     })),
   };
 
+  const mockIdentityService = {
+    validateQrToken: jest.fn(),
+  };
+
   beforeEach(async () => {
     const module: TestingModule = await Test.createTestingModule({
       providers: [
@@ -46,6 +52,7 @@ describe('AuthMobileService', () => {
         { provide: PrismaService, useValue: mockPrismaService },
         { provide: EncryptionService, useValue: mockEncryptionService },
         { provide: AuthTokenService, useValue: mockAuthTokenService },
+        { provide: IdentityService, useValue: mockIdentityService },
       ],
     }).compile();
 
@@ -53,6 +60,7 @@ describe('AuthMobileService', () => {
     prisma = module.get<PrismaService>(PrismaService);
     encryptionService = module.get<EncryptionService>(EncryptionService);
     authTokenService = module.get<AuthTokenService>(AuthTokenService);
+    identityService = module.get<IdentityService>(IdentityService);
 
     jest.clearAllMocks();
   });
