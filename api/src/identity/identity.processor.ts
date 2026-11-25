@@ -9,9 +9,9 @@ import { renderToBuffer } from '@react-pdf/renderer';
 import { CarnetTemplate } from './templates/carnet.template';
 import React from 'react';
 import { Logger } from '@nestjs/common';
-import archiver from 'archiver';
+const archiver = require('archiver');
 
-@Processor('export-queue')
+@Processor('identity-queue')
 export class IdentityProcessor extends WorkerHost {
   private readonly logger = new Logger(IdentityProcessor.name);
 
@@ -38,94 +38,140 @@ export class IdentityProcessor extends WorkerHost {
     this.logger.log('🪪 [WORKER] Iniciando generación de Carnets PVC...');
     const { academicYearId, level, classroomId, userId } = data;
 
-    // Obtenemos solo los inscritos activos
-    const enrollments = await this.prisma.enrollment.findMany({
-      where: {
-        academicYearId,
-        status: 'INSCRITO',
-        classroom: {
-          id: classroomId || undefined,
-          level: level || undefined,
+    try {
+      // Obtenemos solo los inscritos activos
+      const enrollments = await this.prisma.enrollment.findMany({
+        where: {
+          academicYearId,
+          status: 'INSCRITO',
+          classroom: {
+            id: classroomId || undefined,
+            level: level || undefined,
+          },
         },
-      },
-      include: { student: true, classroom: true, academicYear: true },
-    });
+        include: { student: true, classroom: true, academicYear: true },
+      });
 
-    const exportsDir = path.join(process.cwd(), 'temp-exports');
-    if (!fs.existsSync(exportsDir))
-      fs.mkdirSync(exportsDir, { recursive: true });
-
-    const zipFileName = `Lote_Carnets_${Date.now()}.zip`;
-    const zipFilePath = path.join(exportsDir, zipFileName);
-
-    const output = fs.createWriteStream(zipFilePath);
-    const archive = archiver('zip', { zlib: { level: 9 } });
-
-    const archivePromise = new Promise((resolve, reject) => {
-      output.on('close', resolve);
-      archive.on('error', reject);
-    });
-
-    archive.pipe(output);
-
-    // 🔥 OPTIMIZACIÓN: Procesamiento por lotes concurrentes para liberar el Event Loop de Node
-    const chunkArray = <T>(array: T[], size: number): T[][] => {
-      const chunked: T[][] = [];
-      for (let i = 0; i < array.length; i += size) {
-        chunked.push(array.slice(i, i + size));
+      if (enrollments.length === 0) {
+        this.logger.warn('⚠️ [WORKER] No hay inscritos activos para generar carnets.');
+        this.eventEmitter.emit('identity.massive.failed', {
+          userId,
+          academicYearId,
+          message: 'No se encontraron estudiantes inscritos con los filtros seleccionados.',
+        });
+        return;
       }
-      return chunked;
-    };
 
-    const batches = chunkArray(enrollments, 10);
-    for (const batch of batches) {
-      await Promise.all(
-        batch.map(async (enrollment) => {
-          try {
-            let qrResponse = await this.identityService.getStudentQR(
-              enrollment.student.id,
-            );
+      const exportsDir = path.join(process.cwd(), 'temp-exports');
+      if (!fs.existsSync(exportsDir)) {
+        fs.mkdirSync(exportsDir, { recursive: true });
+      }
 
-            // Si el alumno no tiene carnet activo, se genera automáticamente para el lote
-            if (!qrResponse.isActive) {
-              qrResponse = await this.identityService.generateNewQR(
+      const zipFileName = `Lote_Carnets_${Date.now()}.zip`;
+      const zipFilePath = path.join(exportsDir, zipFileName);
+
+      const output = fs.createWriteStream(zipFilePath);
+      const createArchive = archiver.default || archiver;
+      const archive = createArchive('zip', { zlib: { level: 9 } });
+
+      const archivePromise = new Promise((resolve, reject) => {
+        output.on('close', resolve);
+        archive.on('error', reject);
+      });
+
+      archive.pipe(output);
+
+      // Notificar progreso inicial
+      this.eventEmitter.emit('identity.massive.progress', {
+        userId,
+        academicYearId,
+        current: 0,
+        total: enrollments.length,
+        percentage: 0,
+      });
+
+      // 🔥 OPTIMIZACIÓN: Procesamiento por lotes concurrentes para liberar el Event Loop de Node
+      const chunkArray = <T>(array: T[], size: number): T[][] => {
+        const chunked: T[][] = [];
+        for (let i = 0; i < array.length; i += size) {
+          chunked.push(array.slice(i, i + size));
+        }
+        return chunked;
+      };
+
+      const batches = chunkArray(enrollments, 10);
+      let processedCount = 0;
+
+      for (const batch of batches) {
+        await Promise.all(
+          batch.map(async (enrollment) => {
+            try {
+              let qrResponse = await this.identityService.getStudentQR(
                 enrollment.student.id,
               );
+
+              // Si el alumno no tiene carnet activo, se genera automáticamente para el lote
+              if (!qrResponse.isActive) {
+                qrResponse = await this.identityService.generateNewQR(
+                  enrollment.student.id,
+                );
+              }
+
+              const qrBase64 = qrResponse.qr;
+
+              const pdfBuffer = await renderToBuffer(
+                React.createElement(CarnetTemplate, {
+                  student: enrollment.student,
+                  enrollment,
+                  qrBase64,
+                }),
+              );
+
+              // Carpeta interna en el ZIP: Nivel / Curso_Paralelo / Apellido_Nombre.pdf
+              const folderName = `${enrollment.classroom.level}/${enrollment.classroom.grade}_${enrollment.classroom.section}`;
+              const fileName = `${enrollment.student.lastNamePaterno}_${enrollment.student.names}_${enrollment.student.ci || 'SN'}.pdf`;
+
+              archive.append(pdfBuffer, { name: `${folderName}/${fileName}` });
+            } catch (error) {
+              this.logger.error(
+                `Error generando carnet para ${enrollment.student.id}`,
+                error instanceof Error ? error.stack : error,
+              );
             }
+          }),
+        );
 
-            const qrBase64 = qrResponse.qr;
+        processedCount += batch.length;
+        const percentage = Math.min(
+          100,
+          Math.round((processedCount / enrollments.length) * 100),
+        );
 
-            const pdfBuffer = await renderToBuffer(
-              React.createElement(CarnetTemplate, {
-                student: enrollment.student,
-                enrollment,
-                qrBase64,
-              }),
-            );
+        this.eventEmitter.emit('identity.massive.progress', {
+          userId,
+          academicYearId,
+          current: processedCount,
+          total: enrollments.length,
+          percentage,
+        });
+      }
 
-            // Carpeta interna en el ZIP: Nivel / Curso_Paralelo / Apellido_Nombre.pdf
-            const folderName = `${enrollment.classroom.level}/${enrollment.classroom.grade}_${enrollment.classroom.section}`;
-            const fileName = `${enrollment.student.lastNamePaterno}_${enrollment.student.names}_${enrollment.student.ci || 'SN'}.pdf`;
+      await archive.finalize();
+      await archivePromise;
 
-            archive.append(pdfBuffer, { name: `${folderName}/${fileName}` });
-          } catch (error) {
-            this.logger.error(
-              `Error generando carnet para ${enrollment.student.id}`,
-              error instanceof Error ? error.stack : error,
-            );
-          }
-        }),
-      );
+      this.logger.log(`✅ [WORKER] Lote de Carnets ZIP generado: ${zipFileName}`);
+      this.eventEmitter.emit('identity.massive.completed', {
+        userId,
+        academicYearId,
+        fileName: zipFileName,
+      });
+    } catch (err: any) {
+      this.logger.error('Error fatal procesando carnets masivos', err?.stack || err);
+      this.eventEmitter.emit('identity.massive.failed', {
+        userId,
+        academicYearId,
+        message: err?.message || 'Error inesperado generando el lote de carnets.',
+      });
     }
-
-    await archive.finalize();
-    await archivePromise;
-
-    this.logger.log(`✅ [WORKER] Lote de Carnets ZIP generado: ${zipFileName}`);
-    this.eventEmitter.emit('identity.massive.completed', {
-      userId,
-      academicYearId,
-      fileName: zipFileName,
-    });
   }
 }

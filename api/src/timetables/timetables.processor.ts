@@ -13,7 +13,7 @@ import { renderToBuffer } from '@react-pdf/renderer';
 import { TimetableTemplate } from './templates/timetable.template';
 import React from 'react';
 
-@Processor('export-queue')
+@Processor('timetables-queue')
 export class TimetablesProcessor extends WorkerHost {
   private readonly logger = new Logger(TimetablesProcessor.name);
 
@@ -39,58 +39,102 @@ export class TimetablesProcessor extends WorkerHost {
     );
     const { academicYearId, userId } = data;
 
-    // 🚀 PRECARGA DE DATOS: Obtenemos todas las aulas con su año escolar en una sola consulta
-    const classrooms = await this.prisma.classroom.findMany({
-      where: { academicYearId },
-      include: { academicYear: true },
-    });
+    try {
+      // 🚀 PRECARGA DE DATOS: Obtenemos todas las aulas con su año escolar en una sola consulta
+      const classrooms = await this.prisma.classroom.findMany({
+        where: { academicYearId },
+        include: { academicYear: true },
+      });
 
-    // 🚀 OPTIMIZACIÓN N+1: Cargamos todos los bloques horarios una vez y los agrupamos en memoria
-    const allPeriods = await this.prisma.classPeriod.findMany({
-      orderBy: { order: 'asc' },
-    });
+      if (classrooms.length === 0) {
+        this.logger.warn('⚠️ [WORKER] No hay aulas registradas en esta gestión.');
+        this.eventEmitter.emit('timetables.massive.failed', {
+          userId,
+          academicYearId,
+          message: 'No se encontraron cursos o aulas registrados en esta gestión académica.',
+        });
+        return;
+      }
 
-    const periodsByShift = {
-      MANANA: allPeriods.filter((p) => p.shift === 'MANANA'),
-      TARDE: allPeriods.filter((p) => p.shift === 'TARDE'),
-      NOCHE: allPeriods.filter((p) => p.shift === 'NOCHE'),
-    };
+      // 🚀 OPTIMIZACIÓN N+1: Cargamos todos los bloques horarios una vez y los agrupamos en memoria
+      const allPeriods = await this.prisma.classPeriod.findMany({
+        orderBy: { order: 'asc' },
+      });
 
-    const exportsDir = path.join(process.cwd(), 'temp-exports');
-    if (!fs.existsSync(exportsDir))
-      fs.mkdirSync(exportsDir, { recursive: true });
+      const periodsByShift = {
+        MANANA: allPeriods.filter((p) => p.shift === 'MANANA'),
+        TARDE: allPeriods.filter((p) => p.shift === 'TARDE'),
+        NOCHE: allPeriods.filter((p) => p.shift === 'NOCHE'),
+      };
 
-    const zipFileName = `Horarios_${academicYearId}_${Date.now()}.zip`;
-    const zipFilePath = path.join(exportsDir, zipFileName);
+      const exportsDir = path.join(process.cwd(), 'temp-exports');
+      if (!fs.existsSync(exportsDir))
+        fs.mkdirSync(exportsDir, { recursive: true });
 
-    const output = fs.createWriteStream(zipFilePath);
-    const createArchive = archiver.default || archiver;
-    const archive = createArchive('zip', { zlib: { level: 9 } });
+      const zipFileName = `Horarios_${academicYearId}_${Date.now()}.zip`;
+      const zipFilePath = path.join(exportsDir, zipFileName);
 
-    const archivePromise = new Promise((resolve, reject) => {
-      output.on('close', resolve);
-      archive.on('error', reject);
-    });
+      const output = fs.createWriteStream(zipFilePath);
+      const createArchive = archiver.default || archiver;
+      const archive = createArchive('zip', { zlib: { level: 9 } });
 
-    archive.pipe(output);
+      const archivePromise = new Promise((resolve, reject) => {
+        output.on('close', resolve);
+        archive.on('error', reject);
+      });
 
-    // 🚀 Bucle limpio y optimizado a O(1) consultas repetitivas de aulas y periodos
-    for (const classroom of classrooms) {
-      const periods = periodsByShift[classroom.shift] || [];
-      const pdfBuffer = await this.generatePdfBuffer(classroom, periods);
-      const fileName = `${classroom.level}/${classroom.grade}_${classroom.section}.pdf`;
-      archive.append(pdfBuffer, { name: fileName });
+      archive.pipe(output);
+
+      // Notificar progreso inicial
+      this.eventEmitter.emit('timetables.massive.progress', {
+        userId,
+        academicYearId,
+        current: 0,
+        total: classrooms.length,
+        percentage: 0,
+      });
+
+      let processedClassrooms = 0;
+
+      // 🚀 Bucle limpio y optimizado a O(1) consultas repetitivas de aulas y periodos
+      for (const classroom of classrooms) {
+        const periods = periodsByShift[classroom.shift] || [];
+        const pdfBuffer = await this.generatePdfBuffer(classroom, periods);
+        const fileName = `${classroom.level}/${classroom.grade}_${classroom.section}.pdf`;
+        archive.append(pdfBuffer, { name: fileName });
+
+        processedClassrooms++;
+        const percentage = Math.min(
+          100,
+          Math.round((processedClassrooms / classrooms.length) * 100),
+        );
+
+        this.eventEmitter.emit('timetables.massive.progress', {
+          userId,
+          academicYearId,
+          current: processedClassrooms,
+          total: classrooms.length,
+          percentage,
+        });
+      }
+
+      await archive.finalize();
+      await archivePromise;
+
+      this.logger.log(`✅ [WORKER] ZIP generado con éxito: ${zipFileName}`);
+      this.eventEmitter.emit('timetables.massive.completed', {
+        userId,
+        academicYearId,
+        fileName: zipFileName,
+      });
+    } catch (err: any) {
+      this.logger.error('Error fatal procesando horarios masivos', err?.stack || err);
+      this.eventEmitter.emit('timetables.massive.failed', {
+        userId,
+        academicYearId,
+        message: err?.message || 'Error inesperado generando el lote de horarios.',
+      });
     }
-
-    await archive.finalize();
-    await archivePromise;
-
-    this.logger.log(`✅ [WORKER] ZIP generado con éxito: ${zipFileName}`);
-    this.eventEmitter.emit('timetables.massive.completed', {
-      userId,
-      academicYearId,
-      fileName: zipFileName,
-    });
   }
 
   // 🔥 3. Generador optimizado sin N+1 query a base de datos de aulas y bloques

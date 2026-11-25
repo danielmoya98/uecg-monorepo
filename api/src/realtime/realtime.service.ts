@@ -93,6 +93,41 @@ export class RealtimeService {
     });
   }
 
+  @OnEvent('identity.massive.progress')
+  handleIdentityProgress(payload: {
+    userId: string;
+    academicYearId: string;
+    current: number;
+    total: number;
+    percentage: number;
+  }): void {
+    this.sendToUser(payload.userId, {
+      type: 'carnets-progress',
+      data: {
+        academicYearId: payload.academicYearId,
+        current: payload.current,
+        total: payload.total,
+        percentage: payload.percentage,
+        message: `Generando carnets: ${payload.current}/${payload.total} (${payload.percentage}%)`,
+      },
+    });
+  }
+
+  @OnEvent('identity.massive.failed')
+  handleIdentityFailed(payload: {
+    userId: string;
+    academicYearId: string;
+    message: string;
+  }): void {
+    this.sendToUser(payload.userId, {
+      type: 'carnets-failed',
+      data: {
+        academicYearId: payload.academicYearId,
+        message: payload.message,
+      },
+    });
+  }
+
   @OnEvent('identity.massive.completed')
   handleIdentityCompleted(payload: {
     userId: string;
@@ -104,6 +139,42 @@ export class RealtimeService {
       data: {
         message: '¡Tu lote de carnets está listo para impresión!',
         fileName: payload.fileName,
+        academicYearId: payload.academicYearId,
+      },
+    });
+  }
+
+  @OnEvent('timetables.massive.progress')
+  handleTimetablesProgress(payload: {
+    userId: string;
+    academicYearId: string;
+    current: number;
+    total: number;
+    percentage: number;
+  }): void {
+    this.sendToUser(payload.userId, {
+      type: 'export-progress',
+      data: {
+        academicYearId: payload.academicYearId,
+        current: payload.current,
+        total: payload.total,
+        percentage: payload.percentage,
+        message: `Compilando horarios: ${payload.current}/${payload.total} (${payload.percentage}%)`,
+      },
+    });
+  }
+
+  @OnEvent('timetables.massive.failed')
+  handleTimetablesFailed(payload: {
+    userId: string;
+    academicYearId: string;
+    message: string;
+  }): void {
+    this.sendToUser(payload.userId, {
+      type: 'export-failed',
+      data: {
+        academicYearId: payload.academicYearId,
+        message: payload.message,
       },
     });
   }
@@ -119,6 +190,7 @@ export class RealtimeService {
       data: {
         message: '¡Tus horarios masivos están listos!',
         fileName: payload.fileName,
+        academicYearId: payload.academicYearId,
       },
     });
   }

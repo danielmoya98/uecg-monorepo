@@ -8,7 +8,7 @@ import { IdentityProcessor } from './identity.processor';
 @Module({
   imports: [
     PrismaModule,
-    BullModule.registerQueue({ name: 'export-queue' }), // Reutiliza tu cola
+    BullModule.registerQueue({ name: 'identity-queue' }),
   ],
   controllers: [IdentityController],
   providers: [IdentityService, IdentityProcessor],

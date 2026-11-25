@@ -20,7 +20,7 @@ export class IdentityService {
   constructor(
     private prisma: PrismaService,
     private configService: ConfigService,
-    @InjectQueue('export-queue') private exportQueue: Queue,
+    @InjectQueue('identity-queue') private exportQueue: Queue,
   ) {}
 
   private getSecretKey(): string {

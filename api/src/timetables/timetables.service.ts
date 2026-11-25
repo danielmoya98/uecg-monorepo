@@ -23,7 +23,7 @@ export class TimetablesService {
   constructor(
     private prisma: PrismaService,
     private institutionConfig: InstitutionConfigService,
-    @InjectQueue('export-queue') private exportQueue: Queue,
+    @InjectQueue('timetables-queue') private exportQueue: Queue,
   ) {}
 
   async getPeriods(shift: Shift) {
