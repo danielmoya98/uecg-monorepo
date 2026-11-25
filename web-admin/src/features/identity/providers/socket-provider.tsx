@@ -39,7 +39,7 @@ class RealtimeSSEClientImpl implements RealtimeSSEClient {
       this.eventSource?.addEventListener(type, (event) => {
         try {
           const parsed = JSON.parse(event.data)
-          const payload = parsed?.data || parsed
+          const payload = parsed?.data !== undefined ? parsed.data : parsed
           const yearId = payload?.academicYearId || parsed?.academicYearId
 
           this.trigger(type, payload)
@@ -51,6 +51,27 @@ class RealtimeSSEClientImpl implements RealtimeSSEClient {
         }
       })
     })
+
+    // Fallback dual para mensajes no tipados o encapsulados
+    if (this.eventSource) {
+      this.eventSource.onmessage = (event) => {
+        try {
+          const parsed = JSON.parse(event.data)
+          const type = parsed?.type
+          const payload = parsed?.data !== undefined ? parsed.data : parsed
+          const yearId = payload?.academicYearId || parsed?.academicYearId
+
+          if (type) {
+            this.trigger(type, payload)
+            if (yearId) {
+              this.trigger(`${type}-${yearId}`, payload)
+            }
+          }
+        } catch {
+          // Ignorar pings o texto plano
+        }
+      }
+    }
   }
 
   on(event: string, callback: (data: any) => void): void {
