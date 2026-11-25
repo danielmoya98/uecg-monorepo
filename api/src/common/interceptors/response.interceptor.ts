@@ -32,6 +32,17 @@ export class ResponseInterceptor<T> implements NestInterceptor<
   ): Observable<ResponseFormat<T>> {
     const httpContext = context.switchToHttp();
     const request = httpContext.getRequest();
+
+    // 🔥 CRÍTICO: No transformar streams Server-Sent Events (SSE).
+    // Si se transforman, se destruye la propiedad 'type' del MessageEvent y
+    // el navegador jamás dispara los event listeners de EventSource ('export-ready', 'carnets-ready', etc.)
+    if (
+      request?.headers?.['accept'] === 'text/event-stream' ||
+      request?.url?.includes('/realtime')
+    ) {
+      return next.handle() as any;
+    }
+
     const requestId = request.headers['x-request-id'] || undefined;
 
     return next.handle().pipe(
