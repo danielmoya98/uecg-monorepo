@@ -2,6 +2,7 @@ import { createFileRoute, redirect, Outlet } from '@tanstack/react-router'
 import { PrivateDashboardLayout } from '@/app/layouts/private-dashboard-layout'
 import { SocketProvider } from '@/features/identity'
 import { TourOrchestrator } from '@/features/academic-years'
+import { BackgroundExportsOrchestrator } from '@/features/exports'
 
 // Eliminamos los prefijos visuales y centralizamos la aduana de red
 export const Route = createFileRoute('/_authenticated')({
@@ -24,6 +25,7 @@ function AuthenticatedRouteComponent() {
   return (
     <SocketProvider>
       <TourOrchestrator />
+      <BackgroundExportsOrchestrator />
       <PrivateDashboardLayout>
         {/* 🔥 ESTO INDICA A TANSTACK QUE AQUÍ VAN LAS SUBPÁGINAS */}
         <Outlet />

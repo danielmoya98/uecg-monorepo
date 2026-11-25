@@ -26,8 +26,12 @@ class RealtimeSSEClientImpl implements RealtimeSSEClient {
     // Connect listener to standard SSE event types
     const eventTypes = [
       'carnets-ready',
+      'carnets-progress',
+      'carnets-failed',
       'export-reports-ready',
       'export-ready',
+      'export-progress',
+      'export-failed',
       'institution-updated',
       'notification-received',
     ]
@@ -35,7 +39,13 @@ class RealtimeSSEClientImpl implements RealtimeSSEClient {
       this.eventSource?.addEventListener(type, (event) => {
         try {
           const parsed = JSON.parse(event.data)
-          this.trigger(type, parsed)
+          const payload = parsed?.data || parsed
+          const yearId = payload?.academicYearId || parsed?.academicYearId
+
+          this.trigger(type, payload)
+          if (yearId) {
+            this.trigger(`${type}-${yearId}`, payload)
+          }
         } catch (e) {
           console.error('[SSE] Error parseando datos del evento:', e)
         }
@@ -75,18 +85,15 @@ class RealtimeSSEClientImpl implements RealtimeSSEClient {
   }
 
   private trigger(type: string, data: any): void {
-    for (const [event, callbacks] of this.listeners.entries()) {
-      // Trigger callback if the event name matches exactly or starts with the type prefix
-      // (e.g., event 'export-reports-ready-123' matches type 'export-reports-ready')
-      if (event === type || event.startsWith(`${type}-`)) {
-        callbacks.forEach((cb) => {
-          try {
-            cb(data)
-          } catch (e) {
-            console.error('[SSE] Error ejecutando callback de evento:', e)
-          }
-        })
-      }
+    const callbacks = this.listeners.get(type)
+    if (callbacks) {
+      callbacks.forEach((cb) => {
+        try {
+          cb(data)
+        } catch (e) {
+          console.error('[SSE] Error ejecutando callback de evento:', e)
+        }
+      })
     }
   }
 }
