@@ -14,7 +14,7 @@ import { InstitutionsModule } from '../institutions/institutions.module';
     InstitutionsModule,
     // Registramos la cola específica para este módulo
     BullModule.registerQueue({
-      name: 'export-queue',
+      name: 'timetables-queue',
     }),
   ],
   controllers: [TimetablesController],

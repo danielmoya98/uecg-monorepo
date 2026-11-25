@@ -8,9 +8,11 @@ import {
   Clock,
   CheckCheck,
   ExternalLink,
+  Download,
 } from "lucide-react";
 import { useNavigate } from "@tanstack/react-router";
 import { useNotifications, type SystemNotificationType } from "@/features/notifications";
+import { downloadFileFromApi } from "@/shared/utils/download";
 
 function getNotificationVisuals(type: SystemNotificationType) {
   switch (type) {
@@ -92,6 +94,28 @@ export default function NotificationBell() {
     }
   };
 
+  const getDownloadInfo = (notif: any) => {
+    const meta = notif.metadata;
+    if (!meta) return null;
+    if (meta.downloadEndpoint && meta.fileName) {
+      return { endpoint: meta.downloadEndpoint, fileName: meta.fileName };
+    }
+    if (meta.fileName) {
+      const link = notif.link || "";
+      const title = (notif.title || "").toLowerCase();
+      if (link.includes("identity") || title.includes("carnet")) {
+        return { endpoint: `/identity/export/zip/download/${meta.fileName}`, fileName: meta.fileName };
+      }
+      if (link.includes("timetables") || title.includes("horario")) {
+        return { endpoint: `/timetables/export/zip/download/${meta.fileName}`, fileName: meta.fileName };
+      }
+      if (link.includes("reports") || title.includes("libreta")) {
+        return { endpoint: `/reports/export/zip/download/${meta.fileName}`, fileName: meta.fileName };
+      }
+    }
+    return null;
+  };
+
   return (
     <div className="relative" ref={dropdownRef}>
       <button
@@ -154,6 +178,8 @@ export default function NotificationBell() {
             ) : (
               notifications.map((notif) => {
                 const { icon: Icon, bgClass } = getNotificationVisuals(notif.type);
+                const downloadInfo = getDownloadInfo(notif);
+
                 return (
                   <div
                     key={notif.id}
@@ -185,6 +211,21 @@ export default function NotificationBell() {
                       <p className="text-[10px] text-gray-600 line-clamp-2 mt-0.5 leading-relaxed">
                         {notif.message}
                       </p>
+
+                      {downloadInfo && (
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            if (!notif.read) markAsRead(notif.id);
+                            downloadFileFromApi(downloadInfo.endpoint, downloadInfo.fileName);
+                          }}
+                          className="mt-2 py-1 px-2.5 bg-blue-50 hover:bg-uecg-blue text-uecg-blue hover:text-white border border-uecg-blue/30 text-[9px] font-black uppercase tracking-wider flex items-center gap-1.5 transition-colors cursor-pointer w-fit shadow-xs"
+                        >
+                          <Download className="w-3 h-3" />
+                          Descargar ZIP
+                        </button>
+                      )}
 
                       <div className="flex items-center justify-between mt-1.5">
                         <span className="text-[8px] text-uecg-gray font-bold uppercase tracking-wider">

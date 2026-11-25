@@ -66,7 +66,7 @@ describe('TimetablesService - Pruebas Unitarias', () => {
       providers: [
         TimetablesService,
         { provide: PrismaService, useValue: mockPrisma },
-        { provide: getQueueToken('export-queue'), useValue: mockQueue },
+        { provide: getQueueToken('timetables-queue'), useValue: mockQueue },
         { provide: InstitutionConfigService, useValue: mockInstitutionConfig },
       ],
     }).compile();

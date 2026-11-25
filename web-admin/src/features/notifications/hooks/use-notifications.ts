@@ -3,6 +3,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { NotificationsService } from '../api/notifications.service'
 import type { NotificationsResponse, SystemNotification } from '../types/notifications.types'
 import { useSocket } from '@/features/identity/providers/socket-provider'
+import { playNotificationSound } from '@/shared/utils/sound'
 
 export const NOTIFICATIONS_QUERY_KEY = ['notifications']
 
@@ -21,6 +22,7 @@ export function useNotifications() {
     if (!socket) return
 
     const handleNewNotification = (notification: SystemNotification) => {
+      playNotificationSound()
       queryClient.setQueryData<NotificationsResponse>(
         NOTIFICATIONS_QUERY_KEY,
         (prev) => {

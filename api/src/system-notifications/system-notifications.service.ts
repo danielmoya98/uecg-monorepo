@@ -153,7 +153,11 @@ export class SystemNotificationsService {
       title: 'Carnets Escolares Listos',
       message: 'El lote de credenciales y códigos QR está listo para impresión.',
       link: '/identity',
-      metadata: { fileName: payload.fileName, academicYearId: payload.academicYearId },
+      metadata: {
+        fileName: payload.fileName,
+        academicYearId: payload.academicYearId,
+        downloadEndpoint: `/identity/export/zip/download/${payload.fileName}`,
+      },
     });
   }
 
@@ -168,7 +172,11 @@ export class SystemNotificationsService {
       title: 'Horarios Escolares Listos',
       message: 'El archivo ZIP con los horarios escolares está listo para descarga.',
       link: '/timetables',
-      metadata: { fileName: payload.fileName, academicYearId: payload.academicYearId },
+      metadata: {
+        fileName: payload.fileName,
+        academicYearId: payload.academicYearId,
+        downloadEndpoint: `/timetables/export/zip/download/${payload.fileName}`,
+      },
     });
   }
 
