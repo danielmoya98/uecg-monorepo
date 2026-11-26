@@ -44,23 +44,52 @@ export class AuthService {
   // LOGIN
   // ======================================================
 
-  async login(email: string, pass: string, sessionMetadata?: SessionMetadata) {
-    const normalizedEmail = email.trim().toLowerCase();
+  async login(emailOrCi: string, pass: string, sessionMetadata?: SessionMetadata) {
+    const rawIdentifier = emailOrCi.trim();
+    const isEmail = rawIdentifier.includes('@');
+    const normalizedEmail = isEmail ? rawIdentifier.toLowerCase() : null;
+    const searchHash = !isEmail
+      ? (this.encryptionService.generateBlindIndex(rawIdentifier) as string)
+      : null;
 
-    const user = await this.prisma.user.findUnique({
-      where: { email: normalizedEmail },
-      include: {
-        role: {
-          include: {
-            permissions: {
-              include: {
-                permission: true,
+    let user;
+    if (isEmail && normalizedEmail) {
+      user = await this.prisma.user.findUnique({
+        where: { email: normalizedEmail },
+        include: {
+          role: {
+            include: {
+              permissions: {
+                include: {
+                  permission: true,
+                },
               },
             },
           },
         },
-      },
-    });
+      });
+    } else if (searchHash) {
+      user = await this.prisma.user.findFirst({
+        where: {
+          OR: [
+            { ciHash: searchHash },
+            { student: { ciHash: searchHash } },
+            { guardian: { ciHash: searchHash } },
+          ],
+        },
+        include: {
+          role: {
+            include: {
+              permissions: {
+                include: {
+                  permission: true,
+                },
+              },
+            },
+          },
+        },
+      });
+    }
 
     // ======================================================
     // USER NOT FOUND
@@ -68,7 +97,7 @@ export class AuthService {
 
     if (!user) {
       this.eventEmitter.emit('auth.login.failed', {
-        email: normalizedEmail,
+        email: normalizedEmail || rawIdentifier,
         reason: 'USER_NOT_FOUND',
       });
 
@@ -81,7 +110,7 @@ export class AuthService {
 
     if (user.status === 'INACTIVE') {
       this.eventEmitter.emit('auth.login.failed', {
-        email: normalizedEmail,
+        email: user.email,
         reason: 'ACCOUNT_DISABLED',
       });
 

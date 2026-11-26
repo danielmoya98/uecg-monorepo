@@ -1,13 +1,13 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { IsEmail, IsString, IsNotEmpty, MinLength } from 'class-validator';
+import { IsString, IsNotEmpty, MinLength } from 'class-validator';
 
 export class LoginDto {
   @ApiProperty({
     example: 'admin@uecg.edu.bo',
-    description: 'Correo institucional asignado',
+    description: 'Correo institucional asignado o Carnet de Identidad (CI)',
   })
-  @IsEmail({}, { message: 'El formato del correo institucional es inválido' })
-  @IsNotEmpty({ message: 'El correo electrónico es obligatorio' })
+  @IsString({ message: 'El correo o Carnet de Identidad debe ser una cadena de texto' })
+  @IsNotEmpty({ message: 'El correo electrónico o Carnet de Identidad es obligatorio' })
   email: string;
 
   @ApiProperty({
