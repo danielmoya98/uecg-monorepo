@@ -1,11 +1,23 @@
+import 'dart:io' show Platform;
+import 'package:flutter/foundation.dart';
 import 'package:dio/dio.dart';
 import '../services/secure_storage_service.dart';
 
 class ApiClient {
-  static const String baseUrl = String.fromEnvironment(
-    'API_URL',
-    defaultValue: 'https://ue-cheguevara-backend-1.onrender.com/api/v1',
-  );
+  static String get baseUrl {
+    const fromEnv = String.fromEnvironment('API_URL');
+    if (fromEnv.isNotEmpty) return fromEnv;
+
+    if (kDebugMode) {
+      if (!kIsWeb && Platform.isWindows) {
+        return 'http://127.0.0.1:4000/api/v1';
+      } else if (!kIsWeb && Platform.isAndroid) {
+        return 'http://10.0.2.2:4000/api/v1';
+      }
+    }
+
+    return 'https://ue-cheguevara-backend-1.onrender.com/api/v1';
+  }
 
   static final Dio _instance = _createDio();
 

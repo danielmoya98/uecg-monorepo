@@ -10,8 +10,17 @@ void main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
   // 2. Inicializar almacenamiento persistente y servicios
-  await SecureStorageService.init();
-  await PushNotificationService.initializeApp();
+  try {
+    await SecureStorageService.init();
+  } catch (e) {
+    debugPrint('⚠️ Error en SecureStorageService.init(): $e');
+  }
+
+  try {
+    await PushNotificationService.initializeApp();
+  } catch (e) {
+    debugPrint('⚠️ Error en PushNotificationService.initializeApp(): $e');
+  }
 
   // 3. Correr la app
   runApp(const ProviderScope(child: UECGApp()));

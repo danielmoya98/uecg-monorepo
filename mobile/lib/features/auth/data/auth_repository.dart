@@ -1,8 +1,8 @@
 import 'dart:convert';
 import 'package:dio/dio.dart';
-import 'package:firebase_messaging/firebase_messaging.dart';
 import '../../../../core/network/api_client.dart';
 import '../../../../core/services/secure_storage_service.dart';
+import '../../../../core/services/push_notification_service.dart';
 
 class AuthRepository {
   final Dio _dio = ApiClient.dio;
@@ -40,7 +40,7 @@ class AuthRepository {
 
       // Sincronizar Token FCM
       try {
-        String? fcmToken = await FirebaseMessaging.instance.getToken();
+        String? fcmToken = await PushNotificationService.getToken();
         if (fcmToken != null) {
           await syncFcmToken(fcmToken);
         }
@@ -49,6 +49,8 @@ class AuthRepository {
       return user;
     } on DioException catch (e) {
       if (e.response?.statusCode == 401) throw Exception('Credenciales incorrectas');
+      final msg = _extractErrorMessage(e);
+      if (msg != null) throw Exception(msg);
       throw Exception('Error al conectar con el servidor');
     }
   }
@@ -58,7 +60,7 @@ class AuthRepository {
     try {
       String? fcmToken;
       try {
-        fcmToken = await FirebaseMessaging.instance.getToken();
+        fcmToken = await PushNotificationService.getToken();
       } catch (_) {}
 
       final response = await _dio.post(
@@ -87,8 +89,8 @@ class AuthRepository {
 
       return user;
     } on DioException catch (e) {
-      final msg = e.response?.data?['message'];
-      if (msg != null) throw Exception(msg.toString());
+      final msg = _extractErrorMessage(e);
+      if (msg != null) throw Exception(msg);
       throw Exception('Error al validar carnet QR');
     }
   }
@@ -115,15 +117,19 @@ class AuthRepository {
       await SecureStorageService.saveCachedUser(jsonEncode(user));
 
       try {
-        String? fcmToken = await FirebaseMessaging.instance.getToken();
+        String? fcmToken = await PushNotificationService.getToken();
         if (fcmToken != null) {
           await syncFcmToken(fcmToken);
         }
       } catch (_) {}
 
       return user;
+    } on DioException catch (e) {
+      final msg = _extractErrorMessage(e);
+      if (msg != null) throw Exception(msg);
+      throw Exception('Error al registrar el tutor. Verifique sus datos.');
     } catch (e) {
-      throw Exception('Error al registrar el tutor. Verifique su CI.');
+      throw Exception(e.toString().replaceAll('Exception: ', ''));
     }
   }
 
@@ -149,16 +155,44 @@ class AuthRepository {
       await SecureStorageService.saveCachedUser(jsonEncode(user));
 
       try {
-        String? fcmToken = await FirebaseMessaging.instance.getToken();
+        String? fcmToken = await PushNotificationService.getToken();
         if (fcmToken != null) {
           await syncFcmToken(fcmToken);
         }
       } catch (_) {}
 
       return user;
-    } catch (e) {
+    } on DioException catch (e) {
+      final msg = _extractErrorMessage(e);
+      if (msg != null) throw Exception(msg);
       throw Exception('Error al registrar el estudiante. Verifique sus datos.');
+    } catch (e) {
+      throw Exception(e.toString().replaceAll('Exception: ', ''));
     }
+  }
+
+  // Helper para extraer el mensaje de error estructurado de la API NestJS
+  String? _extractErrorMessage(DioException e) {
+    if (e.type == DioExceptionType.connectionTimeout ||
+        e.type == DioExceptionType.connectionError ||
+        e.type == DioExceptionType.receiveTimeout) {
+      return 'No se pudo conectar con el servidor. Verifique su red.';
+    }
+    final dynamic data = e.response?.data;
+    if (data is Map<String, dynamic>) {
+      final dynamic err = data['error'];
+      if (err is Map<String, dynamic> && err['message'] != null) {
+        final m = err['message'];
+        if (m is List) return m.join(', ');
+        return m.toString();
+      }
+      final dynamic msg = data['message'];
+      if (msg != null) {
+        if (msg is List) return msg.join(', ');
+        return msg.toString();
+      }
+    }
+    return null;
   }
 
   // 4. RECUPERAR CONTRASEÑA (Paso 1)

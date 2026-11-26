@@ -1,3 +1,5 @@
+import 'dart:io' show Platform;
+import 'package:flutter/foundation.dart' show kIsWeb, debugPrint;
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -8,52 +10,82 @@ import '../services/secure_storage_service.dart';
 // OJO: Esta función debe estar FUERA de cualquier clase (Top-level)
 @pragma('vm:entry-point')
 Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
-  await Firebase.initializeApp();
-  print("Mensaje en background recibido: ${message.messageId}");
+  try {
+    await Firebase.initializeApp();
+    debugPrint("Mensaje en background recibido: ${message.messageId}");
+  } catch (e) {
+    debugPrint("Error en background handler: $e");
+  }
 }
 
 class PushNotificationService {
-  static final FirebaseMessaging _messaging = FirebaseMessaging.instance;
+  /// Verifica si la plataforma actual soporta Firebase Cloud Messaging de manera oficial
+  static bool get isSupportedPlatform {
+    if (kIsWeb) return true;
+    return Platform.isAndroid || Platform.isIOS || Platform.isMacOS;
+  }
+
+  static FirebaseMessaging get _messaging => FirebaseMessaging.instance;
 
   // 2. Inicialización principal
   static Future<void> initializeApp() async {
-    // Inicializar Firebase
-    await Firebase.initializeApp();
+    if (!isSupportedPlatform) {
+      debugPrint('ℹ️ [PushNotificationService] Plataforma de escritorio/no soportada para FCM. Notificaciones push desactivadas en este entorno.');
+      return;
+    }
 
-    // Registrar el handler de background
-    FirebaseMessaging.onBackgroundMessage(_firebaseMessagingBackgroundHandler);
+    try {
+      // Inicializar Firebase
+      await Firebase.initializeApp();
 
-    // Pedir permisos (Crítico para iOS y Android 13+)
-    NotificationSettings settings = await _messaging.requestPermission(
-      alert: true,
-      badge: true,
-      sound: true,
-    );
+      // Registrar el handler de background
+      FirebaseMessaging.onBackgroundMessage(_firebaseMessagingBackgroundHandler);
 
-    if (settings.authorizationStatus == AuthorizationStatus.authorized) {
-      print('Permiso de notificaciones concedido.');
+      // Pedir permisos (Crítico para iOS y Android 13+)
+      NotificationSettings settings = await _messaging.requestPermission(
+        alert: true,
+        badge: true,
+        sound: true,
+      );
 
-      // Obtener el Token actual
-      String? token = await _messaging.getToken();
-      if (token != null) {
-        print("FCM Token Actual: $token");
-        await _sendTokenToNestJS(token);
+      if (settings.authorizationStatus == AuthorizationStatus.authorized) {
+        debugPrint('Permiso de notificaciones concedido.');
+
+        // Obtener el Token actual
+        String? token = await _messaging.getToken();
+        if (token != null) {
+          debugPrint("FCM Token Actual: $token");
+          await _sendTokenToNestJS(token);
+        }
+
+        // Escuchar si Google rota el token de Firebase automáticamente
+        _messaging.onTokenRefresh.listen((newToken) async {
+          debugPrint("🔄 El FCM Token fue rotado por Firebase");
+          await _sendTokenToNestJS(newToken);
+        });
+
+        // 3. Escuchar notificaciones (App Abierta o en Segundo Plano)
+        FirebaseMessaging.onMessageOpenedApp.listen(_handleNotificationTap);
+
+        // 4. Escuchar si se abrió la app desde una notificación estando CERRADA
+        RemoteMessage? initialMessage = await _messaging.getInitialMessage();
+        if (initialMessage != null) {
+          _handleNotificationTap(initialMessage);
+        }
       }
+    } catch (e) {
+      debugPrint('⚠️ [PushNotificationService] No se pudo inicializar Firebase Cloud Messaging: $e');
+    }
+  }
 
-      // 🔥 NUEVO: Escuchar si Google rota el token de Firebase automáticamente
-      _messaging.onTokenRefresh.listen((newToken) async {
-        print("🔄 El FCM Token fue rotado por Firebase");
-        await _sendTokenToNestJS(newToken);
-      });
-
-      // 3. Escuchar notificaciones (App Abierta o en Segundo Plano)
-      FirebaseMessaging.onMessageOpenedApp.listen(_handleNotificationTap);
-
-      // 4. Escuchar si se abrió la app desde una notificación estando CERRADA
-      RemoteMessage? initialMessage = await _messaging.getInitialMessage();
-      if (initialMessage != null) {
-        _handleNotificationTap(initialMessage);
-      }
+  /// Obtiene de forma segura el FCM Token sin causar fallos en plataformas no soportadas
+  static Future<String?> getToken() async {
+    if (!isSupportedPlatform) return null;
+    try {
+      return await _messaging.getToken();
+    } catch (e) {
+      debugPrint('⚠️ [PushNotificationService] Error al obtener FCM Token: $e');
+      return null;
     }
   }
 
@@ -65,15 +97,22 @@ class PushNotificationService {
     }
   }
 
-  // 6. La Magia del In-App Browser (Swiss Style: sin salir de la app)
+  // 6. La Magia del In-App Browser (Swiss Style: sin salir de la app en móvil, o navegador predeterminado en desktop)
   static Future<void> _launchInAppWebView(String urlStr) async {
-    final Uri url = Uri.parse(urlStr);
-    if (!await launchUrl(
-      url,
-      mode: LaunchMode.inAppWebView,
-      webViewConfiguration: const WebViewConfiguration(enableJavaScript: true),
-    )) {
-      print('Error crítico: No se pudo abrir $url');
+    try {
+      final Uri url = Uri.parse(urlStr);
+      final bool canInApp = !kIsWeb && (Platform.isAndroid || Platform.isIOS);
+      final LaunchMode mode = canInApp ? LaunchMode.inAppWebView : LaunchMode.platformDefault;
+
+      if (!await launchUrl(
+        url,
+        mode: mode,
+        webViewConfiguration: const WebViewConfiguration(enableJavaScript: true),
+      )) {
+        debugPrint('Error crítico: No se pudo abrir $url');
+      }
+    } catch (e) {
+      debugPrint('Error al abrir URL $urlStr: $e');
     }
   }
 
@@ -86,7 +125,7 @@ class PushNotificationService {
       final authRepo = AuthRepository();
       await authRepo.syncFcmToken(fcmToken);
     } else {
-      print("Token FCM generado, pero no se envió a NestJS porque no hay sesión iniciada (No hay JWT).");
+      debugPrint("Token FCM generado, pero no se envió a NestJS porque no hay sesión iniciada (No hay JWT).");
     }
   }
 }
