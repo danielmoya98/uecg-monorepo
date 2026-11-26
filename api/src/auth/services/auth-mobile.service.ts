@@ -120,9 +120,10 @@ export class AuthMobileService {
   }
 
   async registerStudent(dto: RegisterStudentDto) {
-    const startDate = new Date(dto.birthDate);
-    const endDate = new Date(startDate);
-    endDate.setDate(endDate.getDate() + 1);
+    // 🛡️ Ventana tolerante de zona horaria (-24h / +48h) para absorber desfases de huso horario (UTC vs Bolivia UTC-4)
+    const baseDate = new Date(dto.birthDate);
+    const rangeStart = new Date(baseDate.getTime() - 24 * 60 * 60 * 1000);
+    const rangeEnd = new Date(baseDate.getTime() + 48 * 60 * 60 * 1000);
 
     const ciHash = this.encryptionService.generateBlindIndex(dto.ci);
 
@@ -130,8 +131,8 @@ export class AuthMobileService {
       where: {
         ciHash: ciHash as string,
         birthDate: {
-          gte: startDate,
-          lt: endDate,
+          gte: rangeStart,
+          lt: rangeEnd,
         },
       },
     });
