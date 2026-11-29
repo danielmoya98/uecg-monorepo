@@ -9,7 +9,8 @@ class MapboxConfig {
 
   static bool isPublicToken(String t) => t.startsWith('pk.') && t.length > 20;
 
-  static String tilesUrl({required bool dark}) =>
-      'https://api.mapbox.com/styles/v1/mapbox/${dark ? 'dark-v11' : 'streets-v12'}'
+  static String tilesUrl({required bool dark, bool satellite = false}) =>
+      'https://api.mapbox.com/styles/v1/mapbox/'
+      '${satellite ? 'satellite-streets-v12' : (dark ? 'dark-v11' : 'streets-v12')}'
       '/tiles/256/{z}/{x}/{y}@2x?access_token={accessToken}';
 }

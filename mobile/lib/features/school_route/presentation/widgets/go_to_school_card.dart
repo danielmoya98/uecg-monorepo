@@ -1,18 +1,52 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../core/theme/app_theme.dart';
+import '../../../dashboard/data/models/schedule_slot_model.dart';
+import '../../domain/departure_plan.dart';
+import '../../domain/school_route_models.dart';
+import '../providers/school_route_provider.dart';
 
-/// Acceso de color a "Ir al colegio" para el inicio de cada rol.
-class GoToSchoolCard extends StatelessWidget {
-  const GoToSchoolCard({super.key});
+/// Acceso de color a "Ir al colegio" para el inicio de cada rol. Si ya se
+/// calculó el camino alguna vez y hoy hay clases, sugiere la hora de salida.
+class GoToSchoolCard extends ConsumerWidget {
+  const GoToSchoolCard({super.key, this.todaySlots = const [], this.forChild = false});
 
   static const path = '/school-route';
 
+  final List<ScheduleSlotModel> todaySlots;
+
+  /// En el panel del tutor el horario es del hijo.
+  final bool forChild;
+
+  String _subtitle(TravelEstimate? eta, DateTime now) {
+    final first = DeparturePlan.firstClassToday(todaySlots, now);
+    if (first == null) return 'Mira el camino desde donde estás';
+    final (start, _) = first;
+    if (eta == null) {
+      return '${forChild ? 'Entra' : 'Entras'} a las ${hhmm(start)} · abre para calcular el tiempo';
+    }
+    final plan = DeparturePlan.compute(slots: todaySlots, travelSeconds: eta.seconds, now: now)!;
+    final trip = '${(eta.seconds / 60).round()} min ${_modeText(eta.mode)}';
+    return plan.status == DepartureStatus.leaveNow
+        ? '¡Hora de salir! Clase a las ${hhmm(start)} · $trip'
+        : 'Sal a las ${hhmm(plan.leaveAt)} · $trip';
+  }
+
+  static String _modeText(TravelMode mode) => switch (mode) {
+        TravelMode.walking => 'a pie',
+        TravelMode.driving => 'en auto',
+        TravelMode.cycling => 'en bici',
+      };
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final textTheme = Theme.of(context).textTheme;
+    final eta = ref.watch(lastTravelEstimateProvider).value;
+    final subtitle = _subtitle(eta, DateTime.now());
+
     return Padding(
       padding: const EdgeInsets.only(bottom: 16),
       child: Material(
@@ -31,7 +65,7 @@ class GoToSchoolCard extends StatelessWidget {
             borderRadius: BorderRadius.circular(AppTheme.radiusMd),
             onTap: () {
               HapticFeedback.selectionClick();
-              context.push(path);
+              context.push(path, extra: todaySlots);
             },
             child: Padding(
               padding: const EdgeInsets.all(16),
@@ -55,8 +89,9 @@ class GoToSchoolCard extends StatelessWidget {
                             style: textTheme.labelSmall?.copyWith(color: Colors.white, fontSize: 11, letterSpacing: 1)),
                         const SizedBox(height: 3),
                         Text(
-                          'Mira el camino desde donde estás',
-                          style: textTheme.bodyMedium?.copyWith(color: Colors.white.withValues(alpha: 0.9)),
+                          subtitle,
+                          key: const Key('go-to-school-subtitle'),
+                          style: textTheme.bodyMedium?.copyWith(color: Colors.white.withValues(alpha: 0.92)),
                         ),
                       ],
                     ),

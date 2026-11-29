@@ -200,7 +200,7 @@ class TeacherHomeView extends ConsumerWidget {
             ),
           ),
           const SizedBox(height: 20),
-          const GoToSchoolCard(),
+          GoToSchoolCard(todaySlots: schedule.value ?? const []),
           SwissCard(
             index: 4,
             label: 'HORARIO DE HOY',

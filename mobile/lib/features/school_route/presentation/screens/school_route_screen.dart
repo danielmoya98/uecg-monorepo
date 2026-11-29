@@ -7,13 +7,18 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/person_avatar.dart';
+import '../../../dashboard/data/models/schedule_slot_model.dart';
 import '../../data/mapbox_config.dart';
+import '../../domain/departure_plan.dart';
 import '../../domain/school_route_models.dart';
 import '../providers/school_route_provider.dart';
 
 /// "Ir al colegio": tu ubicación, el colegio y el camino entre ambos.
 class SchoolRouteScreen extends ConsumerStatefulWidget {
-  const SchoolRouteScreen({super.key, this.tokenOverride});
+  const SchoolRouteScreen({super.key, this.tokenOverride, this.todaySlots = const []});
+
+  /// Horario de hoy del usuario (o del hijo) para sugerir la hora de salida.
+  final List<ScheduleSlotModel> todaySlots;
 
   /// Solo para pruebas; en la app se usa [MapboxConfig.token].
   final String? tokenOverride;
@@ -67,6 +72,11 @@ class _SchoolRouteScreenState extends ConsumerState<SchoolRouteScreen> {
   @override
   Widget build(BuildContext context) {
     final state = ref.watch(schoolRouteProvider);
+    final satellite = ref.watch(satelliteProvider);
+    final route = state.route;
+    final plan = route == null
+        ? null
+        : DeparturePlan.compute(slots: widget.todaySlots, travelSeconds: route.durationSeconds.round(), now: DateTime.now());
     ref.listen(schoolRouteProvider, (prev, next) {
       if (prev?.route != next.route || prev?.origin != next.origin) _fit(next);
     });
@@ -75,7 +85,7 @@ class _SchoolRouteScreenState extends ConsumerState<SchoolRouteScreen> {
       backgroundColor: AppTheme.background,
       body: Stack(
         children: [
-          Positioned.fill(child: _configured ? _buildMap(state) : _NotConfigured()),
+          Positioned.fill(child: _configured ? _buildMap(state, satellite) : _NotConfigured()),
           Positioned(
             top: 0,
             left: 0,
@@ -97,10 +107,24 @@ class _SchoolRouteScreenState extends ConsumerState<SchoolRouteScreen> {
               child: SafeArea(
                 child: Padding(
                   padding: const EdgeInsets.all(12),
-                  child: _RoundButton(
-                    icon: Icons.my_location_rounded,
-                    tooltip: 'Actualizar mi ubicación',
-                    onTap: state.loading ? null : () => ref.read(schoolRouteProvider.notifier).locateAndRoute(),
+                  child: Column(
+                    children: [
+                      _RoundButton(
+                        icon: Icons.my_location_rounded,
+                        tooltip: 'Actualizar mi ubicación',
+                        onTap: state.loading ? null : () => ref.read(schoolRouteProvider.notifier).locateAndRoute(),
+                      ),
+                      const SizedBox(height: 10),
+                      _RoundButton(
+                        key: const Key('map-satellite'),
+                        icon: satellite ? Icons.map_rounded : Icons.satellite_alt_rounded,
+                        tooltip: satellite ? 'Ver mapa de calles' : 'Ver satélite',
+                        onTap: () {
+                          HapticFeedback.selectionClick();
+                          ref.read(satelliteProvider.notifier).toggle();
+                        },
+                      ),
+                    ],
                   ),
                 ),
               ),
@@ -109,6 +133,7 @@ class _SchoolRouteScreenState extends ConsumerState<SchoolRouteScreen> {
             alignment: Alignment.bottomCenter,
             child: _RoutePanel(
               state: state,
+              plan: plan,
               configured: _configured,
               onMode: (m) => ref.read(schoolRouteProvider.notifier).setMode(m),
               onRetry: () => ref.read(schoolRouteProvider.notifier).locateAndRoute(),
@@ -121,8 +146,9 @@ class _SchoolRouteScreenState extends ConsumerState<SchoolRouteScreen> {
     );
   }
 
-  Widget _buildMap(SchoolRouteState state) {
-    final routeColor = AppTheme.isDark ? AppAccent.sky.color : AppTheme.swissBlue;
+  Widget _buildMap(SchoolRouteState state, bool satellite) {
+    // Sobre satélite y modo oscuro la línea va en celeste para que resalte.
+    final routeColor = (AppTheme.isDark || satellite) ? const Color(0xFF38BDF8) : AppTheme.swissBlue;
     return FlutterMap(
       mapController: _map,
       options: MapOptions(
@@ -138,7 +164,7 @@ class _SchoolRouteScreenState extends ConsumerState<SchoolRouteScreen> {
       ),
       children: [
         TileLayer(
-          urlTemplate: MapboxConfig.tilesUrl(dark: AppTheme.isDark),
+          urlTemplate: MapboxConfig.tilesUrl(dark: AppTheme.isDark, satellite: satellite),
           additionalOptions: {'accessToken': _token},
           userAgentPackageName: 'com.example.uecg_app',
         ),
@@ -185,6 +211,7 @@ class _SchoolRouteScreenState extends ConsumerState<SchoolRouteScreen> {
 class _RoutePanel extends StatelessWidget {
   const _RoutePanel({
     required this.state,
+    required this.plan,
     required this.configured,
     required this.onMode,
     required this.onRetry,
@@ -193,6 +220,7 @@ class _RoutePanel extends StatelessWidget {
   });
 
   final SchoolRouteState state;
+  final DeparturePlan? plan;
   final bool configured;
   final ValueChanged<TravelMode> onMode;
   final VoidCallback onRetry;
@@ -314,6 +342,10 @@ class _RoutePanel extends StatelessWidget {
                     ],
                   ],
                 ),
+              if (plan != null && route != null && !state.loading && error == null) ...[
+                const SizedBox(height: 10),
+                _DepartureBanner(plan: plan!),
+              ],
               const SizedBox(height: 14),
               SizedBox(
                 width: double.infinity,
@@ -361,6 +393,25 @@ class _RoutePanel extends StatelessWidget {
           },
         ),
       ),
+    );
+  }
+}
+
+class _DepartureBanner extends StatelessWidget {
+  const _DepartureBanner({required this.plan});
+
+  final DeparturePlan plan;
+
+  @override
+  Widget build(BuildContext context) {
+    final late = plan.status == DepartureStatus.leaveNow;
+    final mins = plan.firstClass.difference(DateTime.now()).inMinutes;
+    return _Notice(
+      icon: late ? Icons.directions_run_rounded : Icons.alarm_rounded,
+      accent: late ? AppAccent.rose : AppAccent.amber,
+      text: late
+          ? '¡Sal ya! La primera clase (${plan.subject}) empieza en $mins min, a las ${hhmm(plan.firstClass)}.'
+          : 'Sal a las ${hhmm(plan.leaveAt)} para llegar a ${plan.subject} de las ${hhmm(plan.firstClass)}.',
     );
   }
 }
@@ -458,7 +509,7 @@ class _NotConfigured extends StatelessWidget {
 }
 
 class _RoundButton extends StatelessWidget {
-  const _RoundButton({required this.icon, required this.tooltip, required this.onTap});
+  const _RoundButton({super.key, required this.icon, required this.tooltip, required this.onTap});
 
   final IconData icon;
   final String tooltip;
