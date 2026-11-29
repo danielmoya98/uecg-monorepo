@@ -321,6 +321,53 @@ describe("AcademicYearsService - Pruebas Unitarias", () => {
     });
   });
 
+  describe("Activar una gestión clausura la anterior con las mismas reglas", () => {
+    const dto = {
+      year: 2027,
+      name: "Gestión Académica 2027",
+      startDate: new Date("2027-02-01"),
+      endDate: new Date("2027-11-30"),
+      status: AcademicStatus.ACTIVE,
+      gradingMode: GradingMode.DIRECT_SHEET,
+    };
+
+    it("rechaza activar la nueva si la gestión activa tiene trimestres abiertos", async () => {
+      mockPrisma.academicYear.findUnique.mockResolvedValue(null);
+      mockPrisma.academicYear.findMany.mockResolvedValue([{ id: "y2026", year: 2026 }]);
+      mockPrisma.trimester.findMany = jest.fn().mockResolvedValue([{ id: "t3", name: "3er Trimestre", isOpen: true }]);
+      mockPrisma.dataUpdateRequest = { count: jest.fn().mockResolvedValue(0) };
+
+      await expect(service.create(dto)).rejects.toThrow(/gestión activa 2026.*3er Trimestre/);
+      expect(mockPrisma.academicYear.updateMany).not.toHaveBeenCalled();
+      expect(mockPrisma.academicYear.create).not.toHaveBeenCalled();
+    });
+
+    it("rechaza activar la nueva si hay rectificaciones pendientes en la anterior", async () => {
+      mockPrisma.academicYear.findUnique.mockResolvedValue(null);
+      mockPrisma.academicYear.findMany.mockResolvedValue([{ id: "y2026", year: 2026 }]);
+      mockPrisma.trimester.findMany = jest.fn().mockResolvedValue([{ id: "t3", name: "3er Trimestre", isOpen: false }]);
+      mockPrisma.dataUpdateRequest = { count: jest.fn().mockResolvedValue(2) };
+
+      await expect(service.create(dto)).rejects.toThrow(ConflictException);
+      expect(mockPrisma.academicYear.updateMany).not.toHaveBeenCalled();
+    });
+
+    it("clausura la anterior y crea la nueva cuando la anterior está lista", async () => {
+      mockPrisma.academicYear.findUnique.mockResolvedValue(null);
+      mockPrisma.academicYear.findMany.mockResolvedValue([{ id: "y2026", year: 2026 }]);
+      mockPrisma.trimester.findMany = jest.fn().mockResolvedValue([{ id: "t3", name: "3er Trimestre", isOpen: false }]);
+      mockPrisma.dataUpdateRequest = { count: jest.fn().mockResolvedValue(0) };
+      mockPrisma.academicYear.create.mockResolvedValue({ id: "y2027", ...dto });
+
+      await service.create(dto);
+
+      expect(mockPrisma.academicYear.updateMany).toHaveBeenCalledWith(
+        expect.objectContaining({ data: { status: AcademicStatus.CLOSED } }),
+      );
+      expect(mockPrisma.academicYear.create).toHaveBeenCalled();
+    });
+  });
+
   describe("Integrity Guard y Cierre de Gestión", () => {
     it("debe rechazar clausurar la gestión (CLOSED) si existen trimestres aún abiertos", async () => {
       const mockYear = {
