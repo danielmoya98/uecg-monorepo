@@ -159,16 +159,18 @@ class PorteroStatTile extends StatelessWidget {
     required this.label,
     required this.value,
     required this.icon,
-    this.color = AppTheme.swissBlue,
-    this.soft = AppTheme.surfaceTint,
+    this.tint,
+    this.softTint,
     this.caption,
   });
 
   final String label;
   final Widget value;
   final IconData icon;
-  final Color color;
-  final Color soft;
+  final Color? tint;
+  final Color? softTint;
+  Color get color => tint ?? AppTheme.swissBlue;
+  Color get soft => softTint ?? AppTheme.surfaceTint;
   final String? caption;
 
   @override

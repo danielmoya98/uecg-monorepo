@@ -114,6 +114,9 @@ class ClassroomStudentAttendanceModel {
   final String? justificationId;
   final String? justificationReason;
 
+  /// MASCULINO | FEMENINO (para el avatar).
+  final String? gender;
+
   ClassroomStudentAttendanceModel({
     required this.enrollmentId,
     required this.studentId,
@@ -125,6 +128,7 @@ class ClassroomStudentAttendanceModel {
     this.hasActiveJustification = false,
     this.justificationId,
     this.justificationReason,
+    this.gender,
   });
 
   factory ClassroomStudentAttendanceModel.fromJson(Map<String, dynamic> json) {
@@ -155,6 +159,7 @@ class ClassroomStudentAttendanceModel {
       hasActiveJustification: hasJustification,
       justificationId: justification != null ? justification['id'] as String? : null,
       justificationReason: justification != null ? justification['reason'] as String? : null,
+      gender: student['gender']?.toString(),
     );
   }
 }

@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'core/theme/app_theme.dart';
+import 'core/theme/theme_mode_provider.dart';
 import 'core/routes/app_router.dart';
 import 'core/services/push_notification_service.dart';
 import 'core/services/secure_storage_service.dart';
@@ -26,6 +27,9 @@ void main() async {
   } catch (e) {
     debugPrint('⚠️ Error en PushNotificationService.initializeApp(): $e');
   }
+
+  // Tema elegido por el usuario (se lee antes de dibujar para no parpadear).
+  await ThemeModeNotifier.load();
 
   // 3. Correr la app
   runApp(const ProviderScope(child: UECGApp()));
@@ -75,7 +79,7 @@ class _UECGAppState extends ConsumerState<UECGApp> {
           backgroundColor: AppTheme.swissBlue,
           content: Row(
             children: [
-              const Icon(Icons.notifications_active_outlined, color: AppTheme.pureWhite),
+              const Icon(Icons.notifications_active_outlined, color: AppTheme.onBlue),
               const SizedBox(width: 12),
               Expanded(
                 child: Column(
@@ -86,7 +90,7 @@ class _UECGAppState extends ConsumerState<UECGApp> {
                       Text(
                         title,
                         style: const TextStyle(
-                          color: AppTheme.pureWhite,
+                          color: AppTheme.onBlue,
                           fontWeight: FontWeight.w800,
                         ),
                       ),
@@ -95,7 +99,7 @@ class _UECGAppState extends ConsumerState<UECGApp> {
                         body,
                         maxLines: 3,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(color: AppTheme.pureWhite),
+                        style: const TextStyle(color: AppTheme.onBlue),
                       ),
                   ],
                 ),
@@ -111,9 +115,12 @@ class _UECGAppState extends ConsumerState<UECGApp> {
     return MaterialApp.router(
       title: 'U.E. Ernesto Che Guevara',
       debugShowCheckedModeBanner: false,
-      theme: AppTheme.swissTheme,
+      theme: AppTheme.themeFor(AppPalette.light),
+      darkTheme: AppTheme.themeFor(AppPalette.dark),
+      themeMode: ref.watch(themeModeProvider),
       scaffoldMessengerKey: rootMessengerKey,
       routerConfig: AppRouter.router,
+      builder: (context, child) => AppThemeScope(child: child ?? const SizedBox.shrink()),
     );
   }
 }

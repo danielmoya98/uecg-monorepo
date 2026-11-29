@@ -107,7 +107,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
                 child: Container(
                   width: 96,
                   height: 96,
-                  decoration: const BoxDecoration(
+                  decoration: BoxDecoration(
                     color: AppTheme.pureWhite,
                     shape: BoxShape.circle,
                   ),
@@ -132,7 +132,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
                       width: 170, // Espacio negativo equilibrado
                       // 🔥 Esto pinta tu SVG azul de color blanco puro para contrastar
                       colorFilter: const ColorFilter.mode(
-                          AppTheme.pureWhite, BlendMode.srcIn),
+                          AppTheme.onBlue, BlendMode.srcIn),
                     ),
                     const SizedBox(height: 32),
 
@@ -140,7 +140,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
                     Text(
                       'U.E.C.G.',
                       style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                            color: AppTheme.pureWhite,
+                            color: AppTheme.onBlue,
                             letterSpacing:
                                 16.0, // Espaciado extremo premium institucional
                             fontWeight: FontWeight.w900, // Peso pesado
@@ -175,7 +175,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
               child: Container(
                 width: 24,
                 height: 24,
-                decoration: const BoxDecoration(
+                decoration: BoxDecoration(
                   color: AppTheme.pureWhite,
                   shape: BoxShape.circle,
                 ),

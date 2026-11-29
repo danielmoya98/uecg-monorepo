@@ -86,7 +86,7 @@ class _StudentDashboardState extends ConsumerState<StudentDashboard> {
                     padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 8),
                     child: Row(
                       children: [
-                        const Icon(Icons.cloud_off_rounded, size: 16, color: AppTheme.warning),
+                        Icon(Icons.cloud_off_rounded, size: 16, color: AppTheme.warning),
                         const SizedBox(width: 8),
                         Expanded(
                           child: Text(

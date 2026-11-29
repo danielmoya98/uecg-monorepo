@@ -23,7 +23,7 @@ class NotificationBell extends ConsumerWidget {
       icon: Stack(
         clipBehavior: Clip.none,
         children: [
-          const Icon(Icons.notifications_none_rounded,
+          Icon(Icons.notifications_none_rounded,
               color: AppTheme.inkBlack, size: 26),
           Positioned(
             right: -4,
@@ -44,7 +44,7 @@ class NotificationBell extends ConsumerWidget {
                   unread > 9 ? '9+' : '$unread',
                   textAlign: TextAlign.center,
                   style: const TextStyle(
-                    color: AppTheme.pureWhite,
+                    color: AppTheme.onBlue,
                     fontSize: 9,
                     fontWeight: FontWeight.w800,
                     height: 1.3,

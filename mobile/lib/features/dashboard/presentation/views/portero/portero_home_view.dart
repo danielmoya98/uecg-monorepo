@@ -76,7 +76,7 @@ class PorteroHomeView extends ConsumerWidget {
             onAction: () => onNavigate(2),
             content: recent.when(
               loading: () => const Column(children: [SkeletonBox(height: 14), SizedBox(height: 12), SkeletonBox(height: 14)]),
-              error: (e, _) => Text(apiErrorMessage(e, 'No se pudo cargar'), style: const TextStyle(color: AppTheme.danger)),
+              error: (e, _) => Text(apiErrorMessage(e, 'No se pudo cargar'), style: TextStyle(color: AppTheme.danger)),
               data: (items) => items.isEmpty
                   ? Padding(
                       padding: const EdgeInsets.symmetric(vertical: 8),
@@ -123,10 +123,10 @@ class _ScanHero extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        gradient: const LinearGradient(
+        gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [AppTheme.swissBlue, Color(0xFF2A2AB0)],
+          colors: [AppTheme.swissBlue, (AppTheme.isDark ? const Color(0xFF3A45C8) : const Color(0xFF2A2AB0))],
         ),
         borderRadius: BorderRadius.circular(AppTheme.radiusLg),
         boxShadow: [BoxShadow(color: AppTheme.swissBlue.withValues(alpha: 0.25), blurRadius: 20, offset: const Offset(0, 8))],
@@ -134,10 +134,10 @@ class _ScanHero extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('PORTERÍA', style: textTheme.labelSmall?.copyWith(color: AppTheme.pureWhite.withValues(alpha: 0.7))),
+          Text('PORTERÍA', style: textTheme.labelSmall?.copyWith(color: AppTheme.onBlue.withValues(alpha: 0.7))),
           const SizedBox(height: 6),
           Text('Escanea el carnet o el pase temporal para autorizar la salida.',
-              style: textTheme.titleMedium?.copyWith(color: AppTheme.pureWhite, fontWeight: FontWeight.w600, height: 1.3)),
+              style: textTheme.titleMedium?.copyWith(color: AppTheme.onBlue, fontWeight: FontWeight.w600, height: 1.3)),
           const SizedBox(height: 18),
           SizedBox(
             width: double.infinity,
@@ -160,8 +160,8 @@ class _ScanHero extends StatelessWidget {
             child: OutlinedButton.icon(
               key: const Key('portero-scan-hallway'),
               style: OutlinedButton.styleFrom(
-                foregroundColor: AppTheme.pureWhite,
-                side: BorderSide(color: AppTheme.pureWhite.withValues(alpha: 0.6)),
+                foregroundColor: AppTheme.onBlue,
+                side: BorderSide(color: AppTheme.onBlue.withValues(alpha: 0.6)),
                 padding: const EdgeInsets.symmetric(vertical: 14),
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppTheme.radiusSm)),
               ),
@@ -208,8 +208,8 @@ class _SummaryBlock extends StatelessWidget {
                 child: PorteroStatTile(
                   label: 'CONTROLES DE PASILLO',
                   icon: Icons.manage_search_rounded,
-                  color: s.hallwayWithoutPass > 0 ? AppTheme.danger : AppTheme.swissBlue,
-                  soft: s.hallwayWithoutPass > 0 ? AppTheme.dangerSoft : AppTheme.surfaceTint,
+                  tint: s.hallwayWithoutPass > 0 ? AppTheme.danger : AppTheme.swissBlue,
+                  softTint: s.hallwayWithoutPass > 0 ? AppTheme.dangerSoft : AppTheme.surfaceTint,
                   value: AnimatedCounter(value: s.hallwayChecks),
                   caption: s.hallwayWithoutPass > 0 ? '${s.hallwayWithoutPass} sin pase' : 'Todos con pase',
                 ),

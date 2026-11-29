@@ -154,6 +154,8 @@ export class GuardiansService {
         course: courseString,
         level: currentEnrollment?.classroom?.level ?? null,
         allowsAutonomousDeparture: student.allowsAutonomousDeparture ?? false,
+        gender: student.gender,
+        relationship: pivot.relationship,
         ci: decryptedCi, // 🔥 Envíamos el dato limpio
       };
     });
@@ -168,6 +170,8 @@ export class GuardiansService {
         firstName: user.guardian.names.split(' ')[0], // Solo el primer nombre
         lastName:
           `${user.guardian.lastNamePaterno || ''} ${user.guardian.lastNameMaterno || ''}`.trim(),
+        // PADRE / MADRE / TUTOR: la app lo usa para el avatar del tutor.
+        relationship: user.guardian.students[0]?.relationship ?? null,
         students: studentsMapped,
       },
     };

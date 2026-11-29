@@ -30,8 +30,8 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     if (_identifierCtrl.text.trim().isEmpty || _passwordCtrl.text.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
         content: Text('Por favor, complete todos los campos',
-            style: TextStyle(color: AppTheme.pureWhite)),
-        backgroundColor: AppTheme.inkBlack,
+            style: TextStyle(color: AppTheme.onBlue)),
+        backgroundColor: AppTheme.night,
       ));
       return;
     }
@@ -66,7 +66,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       appBar: AppBar(
         backgroundColor: AppTheme.pureWhite,
         elevation: 0,
-        iconTheme: const IconThemeData(color: AppTheme.inkBlack),
+        iconTheme: IconThemeData(color: AppTheme.inkBlack),
         bottom: const PreferredSize(
             preferredSize: Size.fromHeight(1), child: Divider(height: 1)),
       ),
@@ -126,7 +126,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                 child: ElevatedButton(
                   style: ElevatedButton.styleFrom(
                     backgroundColor: AppTheme.swissBlue,
-                    foregroundColor: AppTheme.pureWhite,
+                    foregroundColor: AppTheme.onBlue,
                     padding: const EdgeInsets.symmetric(vertical: 20),
                   ),
                   onPressed: _isLoading ? null : _handleLogin,
@@ -135,7 +135,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                           height: 20,
                           width: 20,
                           child: CircularProgressIndicator(
-                              color: AppTheme.pureWhite, strokeWidth: 2))
+                              color: AppTheme.onBlue, strokeWidth: 2))
                       : const Text('INGRESAR AL SISTEMA',
                           style: TextStyle(
                               letterSpacing: 1.5, fontWeight: FontWeight.bold)),
@@ -150,7 +150,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                 child: OutlinedButton.icon(
                   style: OutlinedButton.styleFrom(
                     foregroundColor: AppTheme.inkBlack,
-                    side: const BorderSide(color: AppTheme.inkBlack, width: 1.5),
+                    side: BorderSide(color: AppTheme.inkBlack, width: 1.5),
                     padding: const EdgeInsets.symmetric(vertical: 18),
                     shape: const RoundedRectangleBorder(
                         borderRadius: BorderRadius.zero),
@@ -185,7 +185,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
           controller: controller,
           obscureText: isPassword,
           style: textTheme.bodyLarge?.copyWith(color: AppTheme.inkBlack),
-          decoration: const InputDecoration(
+          decoration: InputDecoration(
             contentPadding: EdgeInsets.symmetric(horizontal: 16, vertical: 16),
             enabledBorder: OutlineInputBorder(
                 borderRadius: BorderRadius.zero,

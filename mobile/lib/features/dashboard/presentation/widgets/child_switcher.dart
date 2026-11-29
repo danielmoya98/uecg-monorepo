@@ -1,3 +1,4 @@
+import 'package:uecg_app/core/widgets/person_avatar.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -45,19 +46,7 @@ class ChildSwitcher extends ConsumerWidget {
               ),
               child: Row(
                 children: [
-                  CircleAvatar(
-                    radius: 14,
-                    backgroundColor: isSelected
-                        ? AppTheme.pureWhite.withValues(alpha: 0.2)
-                        : AppTheme.swissBlue.withValues(alpha: 0.1),
-                    child: Text(
-                      child.initials,
-                      style: textTheme.labelSmall?.copyWith(
-                        fontSize: 10,
-                        color: isSelected ? AppTheme.pureWhite : AppTheme.swissBlue,
-                      ),
-                    ),
-                  ),
+                  PersonAvatar(kind: PersonKind.ofStudent(child.gender), size: 30, onColor: isSelected),
                   const SizedBox(width: 10),
                   Column(
                     mainAxisAlignment: MainAxisAlignment.center,
@@ -68,7 +57,7 @@ class ChildSwitcher extends ConsumerWidget {
                         style: textTheme.titleMedium?.copyWith(
                           fontSize: 13,
                           fontWeight: FontWeight.w700,
-                          color: isSelected ? AppTheme.pureWhite : AppTheme.inkBlack,
+                          color: isSelected ? AppTheme.onBlue : AppTheme.inkBlack,
                         ),
                       ),
                       Text(
@@ -76,7 +65,7 @@ class ChildSwitcher extends ConsumerWidget {
                         style: textTheme.bodyLarge?.copyWith(
                           fontSize: 10.5,
                           color: isSelected
-                              ? AppTheme.pureWhite.withValues(alpha: 0.75)
+                              ? AppTheme.onBlue.withValues(alpha: 0.75)
                               : AppTheme.slateGray,
                         ),
                       ),

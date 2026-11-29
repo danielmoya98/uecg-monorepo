@@ -98,7 +98,7 @@ class ParentHomeView extends ConsumerWidget {
                       ),
                       child: Row(
                         children: [
-                          const Icon(Icons.mark_email_unread_outlined, color: AppTheme.warning),
+                          Icon(Icons.mark_email_unread_outlined, color: AppTheme.warning),
                           const SizedBox(width: 12),
                           Expanded(
                             child: Text(
@@ -108,7 +108,7 @@ class ParentHomeView extends ConsumerWidget {
                               style: textTheme.bodyLarge?.copyWith(fontSize: 13, color: AppTheme.warning, fontWeight: FontWeight.w600),
                             ),
                           ),
-                          const Icon(Icons.chevron_right_rounded, color: AppTheme.warning),
+                          Icon(Icons.chevron_right_rounded, color: AppTheme.warning),
                         ],
                       ),
                     ),
@@ -132,7 +132,7 @@ class ParentHomeView extends ConsumerWidget {
                       ),
                       child: Row(
                         children: [
-                          const Icon(Icons.event_busy_outlined, color: AppTheme.danger),
+                          Icon(Icons.event_busy_outlined, color: AppTheme.danger),
                           const SizedBox(width: 12),
                           Expanded(
                             child: Text(
@@ -140,7 +140,7 @@ class ParentHomeView extends ConsumerWidget {
                               style: textTheme.bodyLarge?.copyWith(fontSize: 13, color: AppTheme.danger, fontWeight: FontWeight.w600),
                             ),
                           ),
-                          const Icon(Icons.chevron_right_rounded, color: AppTheme.danger),
+                          Icon(Icons.chevron_right_rounded, color: AppTheme.danger),
                         ],
                       ),
                     ),
@@ -266,7 +266,8 @@ class _StatTile extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
-          color: AppTheme.surfaceTint,
+          color: Color.alphaBlend(color.withValues(alpha: AppTheme.isDark ? 0.14 : 0.07), AppTheme.pureWhite),
+          border: Border.all(color: color.withValues(alpha: 0.22)),
           borderRadius: BorderRadius.circular(AppTheme.radiusMd),
         ),
         child: Column(
@@ -327,7 +328,7 @@ class _TodayList extends StatelessWidget {
                   ),
                 ),
                 if (TimeUtils.isNow(s.startTime, s.endTime))
-                  const StatusPill(text: 'AHORA', color: AppTheme.swissBlue, soft: AppTheme.surfaceTint),
+                  StatusPill(text: 'AHORA', color: AppTheme.swissBlue, soft: AppTheme.surfaceTint),
               ],
             ),
           ),
@@ -401,14 +402,14 @@ class _NextClassCard extends StatelessWidget {
               children: [
                 Text(
                   next.inProgress ? 'CLASE EN CURSO' : 'PRÓXIMA CLASE · ${next.dayLabel}',
-                  style: textTheme.labelSmall?.copyWith(fontSize: 9.5, color: AppTheme.pureWhite.withValues(alpha: 0.75)),
+                  style: textTheme.labelSmall?.copyWith(fontSize: 9.5, color: AppTheme.onBlue.withValues(alpha: 0.75)),
                 ),
                 const SizedBox(height: 6),
                 Text(
                   slot.subjectName,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: textTheme.titleMedium?.copyWith(color: AppTheme.pureWhite, fontWeight: FontWeight.w800, fontSize: 17),
+                  style: textTheme.titleMedium?.copyWith(color: AppTheme.onBlue, fontWeight: FontWeight.w800, fontSize: 17),
                 ),
                 const SizedBox(height: 2),
                 Text(
@@ -418,7 +419,7 @@ class _NextClassCard extends StatelessWidget {
                   ].join(' · '),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: textTheme.bodyLarge?.copyWith(fontSize: 12, color: AppTheme.pureWhite.withValues(alpha: 0.85)),
+                  style: textTheme.bodyLarge?.copyWith(fontSize: 12, color: AppTheme.onBlue.withValues(alpha: 0.85)),
                 ),
               ],
             ),
@@ -426,7 +427,7 @@ class _NextClassCard extends StatelessWidget {
           const SizedBox(width: 12),
           Text(
             slot.startTime,
-            style: textTheme.displayLarge?.copyWith(fontSize: 24, color: AppTheme.pureWhite, letterSpacing: -0.5),
+            style: textTheme.displayLarge?.copyWith(fontSize: 24, color: AppTheme.onBlue, letterSpacing: -0.5),
           ),
         ],
       ),

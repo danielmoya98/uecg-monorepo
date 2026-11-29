@@ -1,3 +1,5 @@
+import 'package:uecg_app/core/widgets/person_avatar.dart';
+import 'package:uecg_app/core/theme/theme_mode_provider.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -56,12 +58,6 @@ class TeacherProfileView extends ConsumerWidget {
     final displayName = rawName.isEmpty ? 'Docente UECG' : toTitleCase(rawName);
     final email = (user?['email'] ?? '').toString().trim();
     final ci = (user?['ci'] ?? '').toString().trim();
-    final initials = displayName
-        .split(' ')
-        .where((w) => w.isNotEmpty)
-        .take(2)
-        .map((w) => w[0].toUpperCase())
-        .join();
     final students = courses.fold<int>(0, (sum, c) => sum + c.enrolledCount);
 
     return RefreshIndicator(
@@ -77,33 +73,14 @@ class TeacherProfileView extends ConsumerWidget {
           Reveal(
             child: Column(
               children: [
-                Container(
-                  width: 88,
-                  height: 88,
-                  alignment: Alignment.center,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    gradient: const LinearGradient(
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                      colors: [AppTheme.swissBlue, Color(0xFF2A2AB0)],
-                    ),
-                    boxShadow: [
-                      BoxShadow(color: AppTheme.swissBlue.withValues(alpha: 0.28), blurRadius: 20, offset: const Offset(0, 8)),
-                    ],
-                  ),
-                  child: Text(
-                    initials.isEmpty ? 'D' : initials,
-                    style: textTheme.displayLarge?.copyWith(fontSize: 32, color: AppTheme.pureWhite, letterSpacing: 0),
-                  ),
-                ),
+                PersonAvatar.hero(kind: PersonKind.teacher),
                 const SizedBox(height: 16),
                 Text(displayName, textAlign: TextAlign.center, style: textTheme.headlineMedium?.copyWith(fontSize: 22)),
                 const SizedBox(height: 8),
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                   decoration: BoxDecoration(color: AppTheme.swissBlue, borderRadius: BorderRadius.circular(20)),
-                  child: Text('DOCENTE', style: textTheme.labelSmall?.copyWith(fontSize: 10, color: AppTheme.pureWhite)),
+                  child: Text('DOCENTE', style: textTheme.labelSmall?.copyWith(fontSize: 10, color: AppTheme.onBlue)),
                 ),
               ],
             ),
@@ -159,6 +136,10 @@ class TeacherProfileView extends ConsumerWidget {
             ),
           ),
           SwissCard(
+            label: 'APARIENCIA',
+            content: const ThemeModeSelector(),
+          ),
+          SwissCard(
             index: 4,
             label: 'SEGURIDAD Y ACCESO',
             content: Column(
@@ -195,7 +176,7 @@ class TeacherProfileView extends ConsumerWidget {
                 icon: const Icon(Icons.logout_rounded, size: 18),
                 style: OutlinedButton.styleFrom(
                   foregroundColor: AppTheme.danger,
-                  side: const BorderSide(color: AppTheme.danger, width: 1),
+                  side: BorderSide(color: AppTheme.danger, width: 1),
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppTheme.radiusSm)),
                   padding: const EdgeInsets.symmetric(vertical: 16),
                 ),
@@ -279,12 +260,7 @@ class _ActionTile extends StatelessWidget {
       onTap: onTap,
       child: Row(
         children: [
-          Container(
-            width: 44,
-            height: 44,
-            decoration: BoxDecoration(color: AppTheme.surfaceTint, borderRadius: BorderRadius.circular(AppTheme.radiusSm)),
-            child: Icon(icon, color: AppTheme.swissBlue, size: 22),
-          ),
+          IconBadge(icon: icon, accent: AppAccent.values[icon.codePoint % AppAccent.values.length], size: 44),
           const SizedBox(width: 14),
           Expanded(
             child: Column(
@@ -296,7 +272,7 @@ class _ActionTile extends StatelessWidget {
               ],
             ),
           ),
-          const Icon(Icons.chevron_right_rounded, color: AppTheme.slateGray),
+          Icon(Icons.chevron_right_rounded, color: AppTheme.slateGray),
         ],
       ),
     );

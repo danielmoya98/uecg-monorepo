@@ -555,6 +555,7 @@ export class GradesService {
             lastNamePaterno: true,
             lastNameMaterno: true,
             ci: true,
+            gender: true,
           },
         },
         grades: {

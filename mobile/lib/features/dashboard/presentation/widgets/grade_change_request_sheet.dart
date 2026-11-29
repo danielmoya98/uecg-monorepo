@@ -132,7 +132,7 @@ class _GradeChangeRequestSheetState extends ConsumerState<GradeChangeRequestShee
               ),
               if (_error != null) ...[
                 const SizedBox(height: 10),
-                Text(_error!, style: const TextStyle(color: AppTheme.danger, fontSize: 12.5)),
+                Text(_error!, style: TextStyle(color: AppTheme.danger, fontSize: 12.5)),
               ],
               const SizedBox(height: 16),
               SizedBox(
@@ -141,7 +141,7 @@ class _GradeChangeRequestSheetState extends ConsumerState<GradeChangeRequestShee
                   key: const Key('change-send'),
                   style: ElevatedButton.styleFrom(
                     backgroundColor: AppTheme.swissBlue,
-                    foregroundColor: AppTheme.pureWhite,
+                    foregroundColor: AppTheme.onBlue,
                     padding: const EdgeInsets.symmetric(vertical: 14),
                   ),
                   onPressed: _saving ? null : _send,

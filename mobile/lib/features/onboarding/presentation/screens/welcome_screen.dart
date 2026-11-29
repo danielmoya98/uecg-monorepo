@@ -26,7 +26,7 @@ class WelcomeScreen extends StatelessWidget {
                 'assets/lg.svg',
                 width: screenWidth * 1.2,
                 colorFilter:
-                    const ColorFilter.mode(AppTheme.inkBlack, BlendMode.srcIn),
+                    ColorFilter.mode(AppTheme.inkBlack, BlendMode.srcIn),
               ),
             ),
           )
@@ -89,7 +89,7 @@ class WelcomeScreen extends StatelessWidget {
                       ElevatedButton(
                         style: ElevatedButton.styleFrom(
                           backgroundColor: AppTheme.swissBlue,
-                          foregroundColor: AppTheme.pureWhite,
+                          foregroundColor: AppTheme.onBlue,
                           padding: const EdgeInsets.symmetric(vertical: 20),
                           shape: const RoundedRectangleBorder(
                               borderRadius: BorderRadius.zero),
@@ -107,7 +107,7 @@ class WelcomeScreen extends StatelessWidget {
                       OutlinedButton(
                         style: OutlinedButton.styleFrom(
                           foregroundColor: AppTheme.inkBlack,
-                          side: const BorderSide(
+                          side: BorderSide(
                               color: AppTheme.inkBlack, width: 1.5),
                           padding: const EdgeInsets.symmetric(vertical: 20),
                           shape: const RoundedRectangleBorder(

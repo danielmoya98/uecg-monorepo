@@ -104,7 +104,7 @@ class _CourseTile extends StatelessWidget {
                       style: textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
                     ),
                   ),
-                  if (hasPending) const StatusPill(text: 'SIN SINCRONIZAR', color: AppTheme.warning, soft: AppTheme.warningSoft),
+                  if (hasPending) StatusPill(text: 'SIN SINCRONIZAR', color: AppTheme.warning, soft: AppTheme.warningSoft),
                 ],
               ),
               const SizedBox(height: 10),
@@ -123,7 +123,7 @@ class _CourseTile extends StatelessWidget {
                   children: [
                     Text('VER ESTUDIANTES Y NOTAS', style: textTheme.labelSmall?.copyWith(fontSize: 10, color: AppTheme.swissBlue)),
                     const SizedBox(width: 4),
-                    const Icon(Icons.arrow_forward_rounded, size: 14, color: AppTheme.swissBlue),
+                    Icon(Icons.arrow_forward_rounded, size: 14, color: AppTheme.swissBlue),
                   ],
                 ),
               ],

@@ -1,3 +1,4 @@
+import 'package:uecg_app/core/widgets/person_avatar.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/theme/app_theme.dart';
@@ -88,12 +89,12 @@ class _ManualAttendanceScreenState
 
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
+          SnackBar(
             content: Text(
               'Asistencia guardada exitosamente.',
               style: TextStyle(fontWeight: FontWeight.bold),
             ),
-            backgroundColor: Color(0xFF10B981),
+            backgroundColor: Colors.green.shade700,
             behavior: SnackBarBehavior.floating,
           ),
         );
@@ -104,7 +105,7 @@ class _ManualAttendanceScreenState
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(e.toString().replaceAll('Exception: ', '')),
-            backgroundColor: const Color(0xFFEF4444),
+            backgroundColor: Colors.red.shade800,
             behavior: SnackBarBehavior.floating,
           ),
         );
@@ -155,7 +156,7 @@ class _ManualAttendanceScreenState
       appBar: AppBar(
         backgroundColor: AppTheme.pureWhite,
         elevation: 0,
-        iconTheme: const IconThemeData(color: AppTheme.inkBlack),
+        iconTheme: IconThemeData(color: AppTheme.inkBlack),
         title: Text(
           widget.courseTitle != null
               ? 'MANUAL: ${widget.courseTitle!.toUpperCase()}'
@@ -168,7 +169,7 @@ class _ManualAttendanceScreenState
         ),
       ),
       body: studentsAsync.when(
-        loading: () => const Center(
+        loading: () => Center(
           child: CircularProgressIndicator(color: AppTheme.swissBlue),
         ),
         error: (err, _) => Center(
@@ -177,7 +178,7 @@ class _ManualAttendanceScreenState
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                const Icon(Icons.error_outline, size: 48, color: Colors.red),
+                Icon(Icons.error_outline, size: 48, color: AppTheme.danger),
                 const SizedBox(height: 16),
                 Text(
                   'No se pudo cargar la lista de estudiantes.',
@@ -193,7 +194,7 @@ class _ManualAttendanceScreenState
                 ElevatedButton(
                   style: ElevatedButton.styleFrom(
                     backgroundColor: AppTheme.swissBlue,
-                    foregroundColor: AppTheme.pureWhite,
+                    foregroundColor: AppTheme.onBlue,
                   ),
                   onPressed: () => ref.refresh(classroomAttendanceProvider(query)),
                   child: const Text('REINTENTAR'),
@@ -239,21 +240,21 @@ class _ManualAttendanceScreenState
                   width: double.infinity,
                   padding:
                       const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                  color: const Color(0xFFFEF3C7),
+                  color: AppTheme.warningSoft,
                   child: Row(
                     children: [
-                      const Icon(Icons.cloud_off,
-                          size: 16, color: Color(0xFFD97706)),
+                      Icon(Icons.cloud_off,
+                          size: 16, color: AppTheme.warning),
                       const SizedBox(width: 8),
                       Expanded(
                         child: Text(
                           isOffline
                               ? '⚡ MODO FUERA DE LÍNEA (Sin conexión a red)'
                               : '⚡ REGISTROS PENDIENTES: $pendingOfflineCount guardados localmente',
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 11,
                             fontWeight: FontWeight.bold,
-                            color: Color(0xFF92400E),
+                            color: AppTheme.warning,
                           ),
                         ),
                       ),
@@ -268,17 +269,17 @@ class _ManualAttendanceScreenState
                                 SnackBar(
                                   content: Text(
                                       'Sincronizados $synced registros offline.'),
-                                  backgroundColor: const Color(0xFF10B981),
+                                  backgroundColor: Colors.green.shade700,
                                 ),
                               );
                             }
                           },
-                          child: const Text(
+                          child: Text(
                             'SINCRONIZAR AHORA',
                             style: TextStyle(
                               fontSize: 10,
                               fontWeight: FontWeight.bold,
-                              color: Color(0xFFB45309),
+                              color: AppTheme.warning,
                               decoration: TextDecoration.underline,
                             ),
                           ),
@@ -291,7 +292,7 @@ class _ManualAttendanceScreenState
               Container(
                 padding:
                     const EdgeInsets.symmetric(horizontal: 24.0, vertical: 12.0),
-                decoration: const BoxDecoration(
+                decoration: BoxDecoration(
                   color: AppTheme.pureWhite,
                   border: Border(
                     bottom: BorderSide(color: AppTheme.lineGray, width: 1),
@@ -302,13 +303,13 @@ class _ManualAttendanceScreenState
                   children: [
                     Row(
                       children: [
-                        _buildSummaryBadge('P: $presentCount', const Color(0xFF10B981)),
+                        _buildSummaryBadge('P: $presentCount', AppTheme.success),
                         const SizedBox(width: 6),
-                        _buildSummaryBadge('A: $lateCount', const Color(0xFFF59E0B)),
+                        _buildSummaryBadge('A: $lateCount', AppTheme.warning),
                         const SizedBox(width: 6),
-                        _buildSummaryBadge('F: $absentCount', const Color(0xFFEF4444)),
+                        _buildSummaryBadge('F: $absentCount', AppTheme.danger),
                         const SizedBox(width: 6),
-                        _buildSummaryBadge('L: $excusedCount', const Color(0xFF3B82F6)),
+                        _buildSummaryBadge('L: $excusedCount', AppTheme.info),
                       ],
                     ),
                     TextButton.icon(
@@ -343,6 +344,8 @@ class _ManualAttendanceScreenState
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
+                          PersonAvatar(kind: PersonKind.ofStudent(student.gender), size: 36),
+                          const SizedBox(width: 10),
                           Expanded(
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
@@ -369,26 +372,26 @@ class _ManualAttendanceScreenState
                                     padding: const EdgeInsets.symmetric(
                                         horizontal: 6, vertical: 2),
                                     decoration: BoxDecoration(
-                                      color: const Color(0xFF3B82F6)
+                                      color: AppTheme.info
                                           .withValues(alpha: 0.12),
                                       borderRadius: BorderRadius.circular(2),
                                       border: Border.all(
-                                          color: const Color(0xFF3B82F6)
+                                          color: AppTheme.info
                                               .withValues(alpha: 0.4)),
                                     ),
                                     child: Row(
                                       mainAxisSize: MainAxisSize.min,
                                       children: [
-                                        const Icon(Icons.verified,
+                                        Icon(Icons.verified,
                                             size: 11,
-                                            color: Color(0xFF2563EB)),
+                                            color: AppTheme.info),
                                         const SizedBox(width: 4),
                                         Text(
                                           'LICENCIA: ${student.justificationReason ?? "Oficial"}',
-                                          style: const TextStyle(
+                                          style: TextStyle(
                                             fontSize: 9,
                                             fontWeight: FontWeight.bold,
-                                            color: Color(0xFF1D4ED8),
+                                            color: AppTheme.info,
                                           ),
                                         ),
                                       ],
@@ -403,7 +406,7 @@ class _ManualAttendanceScreenState
                               _buildStatusBlock(
                                 'P',
                                 currentStatus == 'PRESENT',
-                                const Color(0xFF10B981),
+                                AppTheme.success,
                                 student.hasActiveJustification
                                     ? null
                                     : () => setState(() => _studentStatuses[
@@ -413,7 +416,7 @@ class _ManualAttendanceScreenState
                               _buildStatusBlock(
                                 'A',
                                 currentStatus == 'LATE',
-                                const Color(0xFFF59E0B),
+                                AppTheme.warning,
                                 student.hasActiveJustification
                                     ? null
                                     : () => setState(() => _studentStatuses[
@@ -423,7 +426,7 @@ class _ManualAttendanceScreenState
                               _buildStatusBlock(
                                 'F',
                                 currentStatus == 'ABSENT',
-                                const Color(0xFFEF4444),
+                                AppTheme.danger,
                                 student.hasActiveJustification
                                     ? null
                                     : () => setState(() => _studentStatuses[
@@ -433,7 +436,7 @@ class _ManualAttendanceScreenState
                               _buildStatusBlock(
                                 'L',
                                 currentStatus == 'EXCUSED',
-                                const Color(0xFF3B82F6),
+                                AppTheme.info,
                                 student.hasActiveJustification
                                     ? null
                                     : () => setState(() => _studentStatuses[
@@ -453,14 +456,14 @@ class _ManualAttendanceScreenState
       ),
       bottomNavigationBar: Container(
         padding: const EdgeInsets.all(24.0),
-        decoration: const BoxDecoration(
+        decoration: BoxDecoration(
           border: Border(top: BorderSide(color: AppTheme.lineGray, width: 1)),
-          color: AppTheme.pureWhite,
+          color: AppTheme.onBlue,
         ),
         child: ElevatedButton(
           style: ElevatedButton.styleFrom(
             backgroundColor: AppTheme.swissBlue,
-            foregroundColor: AppTheme.pureWhite,
+            foregroundColor: AppTheme.onBlue,
             padding: const EdgeInsets.symmetric(vertical: 16),
           ),
           onPressed: _isSaving
@@ -521,7 +524,7 @@ class _ManualAttendanceScreenState
         child: Text(
           label,
           style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                color: isActive ? AppTheme.pureWhite : AppTheme.slateGray,
+                color: isActive ? AppTheme.onBlue : AppTheme.slateGray,
                 fontWeight: FontWeight.bold,
               ),
         ),

@@ -85,13 +85,23 @@ export class UsersService {
         address: true,
         specialty: true,
         role: { select: { name: true } },
+        student: { select: { gender: true } },
+        guardian: { select: { students: { select: { relationship: true }, take: 1 } } },
       },
     });
     if (!user) throw new NotFoundException('Usuario no encontrado');
 
+    const { student, guardian, ...rest } = user;
+    // Género para el avatar de la app: del estudiante, o del parentesco del tutor.
+    const relationship = guardian?.students[0]?.relationship?.toUpperCase();
+    const gender =
+      student?.gender ??
+      (relationship === 'MADRE' ? 'FEMENINO' : relationship === 'PADRE' ? 'MASCULINO' : null);
+
     // 🔥 Desencriptamos los datos antes de enviarlos al front
     return {
-      ...user,
+      ...rest,
+      gender,
       role: user.role?.name,
       ci: this.encryptionService.decrypt(user.ci),
       phone: this.encryptionService.decrypt(user.phone),

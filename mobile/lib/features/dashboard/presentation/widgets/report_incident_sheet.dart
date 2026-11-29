@@ -88,7 +88,7 @@ class _ReportIncidentSheetState extends ConsumerState<ReportIncidentSheet> {
     return Padding(
       padding: EdgeInsets.only(bottom: MediaQuery.of(context).viewInsets.bottom),
       child: Container(
-        decoration: const BoxDecoration(
+        decoration: BoxDecoration(
           color: AppTheme.pureWhite,
           borderRadius: BorderRadius.vertical(top: Radius.circular(AppTheme.radiusLg)),
         ),

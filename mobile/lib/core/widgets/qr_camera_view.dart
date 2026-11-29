@@ -29,19 +29,19 @@ class _Unavailable extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ColoredBox(
-      color: AppTheme.inkBlack,
+      color: AppTheme.night,
       child: Center(
         child: Padding(
           padding: const EdgeInsets.all(32),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(Icons.no_photography_outlined, color: AppTheme.pureWhite.withValues(alpha: 0.8), size: 40),
+              Icon(Icons.no_photography_outlined, color: AppTheme.onBlue.withValues(alpha: 0.8), size: 40),
               const SizedBox(height: 12),
               const Text(
                 'La cámara no está disponible en este dispositivo.\nUsa el ingreso manual del código.',
                 textAlign: TextAlign.center,
-                style: TextStyle(color: AppTheme.pureWhite, fontSize: 14, height: 1.4),
+                style: TextStyle(color: AppTheme.onBlue, fontSize: 14, height: 1.4),
               ),
             ],
           ),

@@ -53,13 +53,13 @@ class _QRAttendanceScreenState extends ConsumerState<QRAttendanceScreen> {
   Color _getStatusColor(String status) {
     switch (status) {
       case 'PRESENT':
-        return const Color(0xFF10B981);
+        return AppTheme.success;
       case 'LATE':
-        return const Color(0xFFF59E0B);
+        return AppTheme.warning;
       case 'ABSENT':
-        return const Color(0xFFEF4444);
+        return AppTheme.danger;
       case 'EXCUSED':
-        return const Color(0xFF3B82F6);
+        return AppTheme.info;
       default:
         return AppTheme.swissBlue;
     }
@@ -100,7 +100,7 @@ class _QRAttendanceScreenState extends ConsumerState<QRAttendanceScreen> {
               '${result.studentName} — $spanishStatus',
               style: const TextStyle(fontWeight: FontWeight.bold),
             ),
-            backgroundColor: statusColor,
+            backgroundColor: AppTheme.isDark ? Color.lerp(statusColor, Colors.black, 0.45) : statusColor,
             duration: const Duration(seconds: 2),
             behavior: SnackBarBehavior.floating,
           ),
@@ -112,7 +112,7 @@ class _QRAttendanceScreenState extends ConsumerState<QRAttendanceScreen> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(e.toString().replaceAll('Exception: ', '')),
-            backgroundColor: const Color(0xFFEF4444),
+            backgroundColor: Colors.red.shade800,
             duration: const Duration(seconds: 2),
             behavior: SnackBarBehavior.floating,
           ),
@@ -134,11 +134,11 @@ class _QRAttendanceScreenState extends ConsumerState<QRAttendanceScreen> {
     final settingsAsync = ref.watch(attendanceSettingsProvider);
 
     return Scaffold(
-      backgroundColor: AppTheme.inkBlack,
+      backgroundColor: AppTheme.night,
       appBar: AppBar(
         backgroundColor: AppTheme.pureWhite,
         elevation: 0,
-        iconTheme: const IconThemeData(color: AppTheme.inkBlack),
+        iconTheme: IconThemeData(color: AppTheme.inkBlack),
         title: Text(
           widget.courseTitle != null
               ? 'ESCÁNER: ${widget.courseTitle!.toUpperCase()}'
@@ -158,7 +158,7 @@ class _QRAttendanceScreenState extends ConsumerState<QRAttendanceScreen> {
       ),
       body: settingsAsync.when(
         loading: () => const Center(
-          child: CircularProgressIndicator(color: AppTheme.pureWhite),
+          child: CircularProgressIndicator(color: AppTheme.onBlue),
         ),
         error: (err, _) => Center(
           child: Padding(
@@ -166,7 +166,7 @@ class _QRAttendanceScreenState extends ConsumerState<QRAttendanceScreen> {
             child: Text(
               'No fue posible cargar las reglas de asistencia.\n$err',
               textAlign: TextAlign.center,
-              style: textTheme.bodyLarge?.copyWith(color: AppTheme.pureWhite),
+              style: textTheme.bodyLarge?.copyWith(color: AppTheme.onBlue),
             ),
           ),
         ),
@@ -183,7 +183,7 @@ class _QRAttendanceScreenState extends ConsumerState<QRAttendanceScreen> {
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const Icon(Icons.qr_code_scanner,
+                    Icon(Icons.qr_code_scanner,
                         size: 48, color: AppTheme.slateGray),
                     const SizedBox(height: 16),
                     Text(
@@ -225,7 +225,7 @@ class _QRAttendanceScreenState extends ConsumerState<QRAttendanceScreen> {
                 decoration: ShapeDecoration(
                   shape: QROverlayShape(
                     borderColor: _isProcessingScan
-                        ? const Color(0xFF10B981)
+                        ? AppTheme.success
                         : AppTheme.swissBlue,
                     borderWidth: 2,
                     overlayColor: AppTheme.inkBlack.withValues(alpha: 0.8),
@@ -244,7 +244,7 @@ class _QRAttendanceScreenState extends ConsumerState<QRAttendanceScreen> {
                       'POSICIONE EL CÓDIGO QR\nDENTRO DEL CUADRO',
                       textAlign: TextAlign.center,
                       style: textTheme.labelSmall
-                          ?.copyWith(color: AppTheme.pureWhite),
+                          ?.copyWith(color: AppTheme.onBlue),
                     ),
                     const SizedBox(height: 8),
                     Container(
@@ -258,7 +258,7 @@ class _QRAttendanceScreenState extends ConsumerState<QRAttendanceScreen> {
                       child: Text(
                         'Tolerancia de Atraso: ${settings.lateToleranceMinutes} min',
                         style: textTheme.bodySmall?.copyWith(
-                          color: AppTheme.pureWhite,
+                          color: AppTheme.onBlue,
                           fontSize: 10,
                         ),
                       ),
@@ -274,7 +274,7 @@ class _QRAttendanceScreenState extends ConsumerState<QRAttendanceScreen> {
                 right: 0,
                 child: Container(
                   height: 220,
-                  decoration: const BoxDecoration(
+                  decoration: BoxDecoration(
                     color: AppTheme.pureWhite,
                     border: Border(
                         top: BorderSide(color: AppTheme.lineGray, width: 1)),

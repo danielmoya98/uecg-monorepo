@@ -38,7 +38,7 @@ class _ConnectedDevicesModalState
         await ref.read(authProvider.notifier).revokeSession(sessionId);
     if (success && mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
+        SnackBar(
           content: Text('Sesión cerrada en el dispositivo remoto'),
           backgroundColor: AppTheme.swissBlue,
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.zero),
@@ -53,7 +53,7 @@ class _ConnectedDevicesModalState
         await ref.read(authProvider.notifier).revokeOtherSessions();
     if (success && mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
+        SnackBar(
           content: Text('Se cerraron las demás sesiones activas'),
           backgroundColor: AppTheme.swissBlue,
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.zero),
@@ -67,7 +67,7 @@ class _ConnectedDevicesModalState
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         color: AppTheme.pureWhite,
         borderRadius: BorderRadius.zero,
       ),
@@ -78,7 +78,7 @@ class _ConnectedDevicesModalState
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const Text(
+              Text(
                 'DISPOSITIVOS CONECTADOS',
                 style: TextStyle(
                   fontSize: 13,
@@ -101,9 +101,9 @@ class _ConnectedDevicesModalState
                 ),
             ],
           ),
-          const Divider(color: AppTheme.lineGray, height: 24),
+          Divider(color: AppTheme.lineGray, height: 24),
           if (_isLoading)
-            const Padding(
+            Padding(
               padding: EdgeInsets.symmetric(vertical: 24),
               child: Center(
                 child: CircularProgressIndicator(
@@ -113,7 +113,7 @@ class _ConnectedDevicesModalState
               ),
             )
           else if (_sessions.isEmpty)
-            const Padding(
+            Padding(
               padding: EdgeInsets.symmetric(vertical: 16),
               child: Center(
                 child: Text(
@@ -128,7 +128,7 @@ class _ConnectedDevicesModalState
               physics: const NeverScrollableScrollPhysics(),
               itemCount: _sessions.length,
               separatorBuilder: (_, __) =>
-                  const Divider(color: AppTheme.lineGray, height: 1),
+                  Divider(color: AppTheme.lineGray, height: 1),
               itemBuilder: (ctx, idx) {
                 final session = _sessions[idx];
                 final isCurrent = session['isCurrent'] == true;
@@ -166,7 +166,7 @@ class _ConnectedDevicesModalState
                               children: [
                                 Text(
                                   name.toUpperCase(),
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                     fontSize: 11,
                                     fontWeight: FontWeight.bold,
                                     color: AppTheme.inkBlack,
@@ -177,13 +177,13 @@ class _ConnectedDevicesModalState
                                   Container(
                                     padding: const EdgeInsets.symmetric(
                                         horizontal: 4, vertical: 1),
-                                    color: Colors.green.shade100,
+                                    color: AppTheme.successSoft,
                                     child: Text(
                                       'ESTE DISPOSITIVO',
                                       style: TextStyle(
                                         fontSize: 8,
                                         fontWeight: FontWeight.w900,
-                                        color: Colors.green.shade800,
+                                        color: AppTheme.success,
                                       ),
                                     ),
                                   ),
@@ -193,7 +193,7 @@ class _ConnectedDevicesModalState
                             const SizedBox(height: 2),
                             Text(
                               'IP: $ip',
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontSize: 10,
                                 color: AppTheme.slateGray,
                                 fontFamily: 'monospace',

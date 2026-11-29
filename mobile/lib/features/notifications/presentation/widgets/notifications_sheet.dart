@@ -46,7 +46,7 @@ class _NotificationsSheetState extends ConsumerState<NotificationsSheet> {
       expand: false,
       builder: (context, scrollController) {
         return Container(
-          decoration: const BoxDecoration(
+          decoration: BoxDecoration(
             color: AppTheme.pureWhite,
             borderRadius: BorderRadius.vertical(
               top: Radius.circular(AppTheme.radiusLg),
@@ -241,7 +241,7 @@ class _NotificationTile extends ConsumerWidget {
                           width: 8,
                           height: 8,
                           margin: const EdgeInsets.only(left: 8),
-                          decoration: const BoxDecoration(
+                          decoration: BoxDecoration(
                             color: AppTheme.swissBlue,
                             shape: BoxShape.circle,
                           ),

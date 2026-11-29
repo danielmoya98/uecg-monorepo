@@ -139,7 +139,7 @@ class _PorteroScanViewState extends ConsumerState<PorteroScanView> with WidgetsB
             showSelectedIcon: false,
             style: SegmentedButton.styleFrom(
               selectedBackgroundColor: AppTheme.swissBlue,
-              selectedForegroundColor: AppTheme.pureWhite,
+              selectedForegroundColor: AppTheme.onBlue,
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppTheme.radiusSm)),
             ),
             segments: const [
@@ -158,7 +158,7 @@ class _PorteroScanViewState extends ConsumerState<PorteroScanView> with WidgetsB
               child: Stack(
                 fit: StackFit.expand,
                 children: [
-                  const ColoredBox(color: AppTheme.inkBlack),
+                  ColoredBox(color: AppTheme.inkBlack),
                   if (camera != null)
                     QrCameraView(
                       controller: camera,
@@ -171,7 +171,7 @@ class _PorteroScanViewState extends ConsumerState<PorteroScanView> with WidgetsB
                   if (_busy)
                     const ColoredBox(
                       color: Color(0x88000000),
-                      child: Center(child: CircularProgressIndicator(color: AppTheme.pureWhite)),
+                      child: Center(child: CircularProgressIndicator(color: AppTheme.onBlue)),
                     ),
                   if (camera != null)
                     Positioned(
@@ -232,19 +232,19 @@ class _CameraUnavailable extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             Icon(paused ? Icons.pause_circle_outline_rounded : Icons.no_photography_outlined,
-                color: AppTheme.pureWhite.withValues(alpha: 0.8), size: 40),
+                color: AppTheme.onBlue.withValues(alpha: 0.8), size: 40),
             const SizedBox(height: 12),
             Text(
               paused ? 'Cámara en pausa' : 'No se pudo usar la cámara en este dispositivo.',
               textAlign: TextAlign.center,
-              style: textTheme.bodyLarge?.copyWith(color: AppTheme.pureWhite),
+              style: textTheme.bodyLarge?.copyWith(color: AppTheme.onBlue),
             ),
             if (!paused) ...[
               const SizedBox(height: 12),
               OutlinedButton(
                 style: OutlinedButton.styleFrom(
-                  foregroundColor: AppTheme.pureWhite,
-                  side: const BorderSide(color: AppTheme.pureWhite),
+                  foregroundColor: AppTheme.onBlue,
+                  side: const BorderSide(color: AppTheme.onBlue),
                 ),
                 onPressed: onManual,
                 child: const Text('INGRESAR CÓDIGO'),
@@ -279,7 +279,7 @@ class _CornersPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final paint = Paint()
-      ..color = AppTheme.pureWhite
+      ..color = AppTheme.onBlue
       ..strokeWidth = 4
       ..style = PaintingStyle.stroke
       ..strokeCap = StrokeCap.round;
@@ -323,7 +323,7 @@ class _RoundButton extends StatelessWidget {
         child: InkWell(
           customBorder: const CircleBorder(),
           onTap: onTap,
-          child: Padding(padding: const EdgeInsets.all(10), child: Icon(icon, color: AppTheme.pureWhite, size: 20)),
+          child: Padding(padding: const EdgeInsets.all(10), child: Icon(icon, color: AppTheme.onBlue, size: 20)),
         ),
       ),
     );

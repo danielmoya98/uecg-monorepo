@@ -162,7 +162,7 @@ class _CitationCardState extends ConsumerState<CitationCard> {
           const SizedBox(height: 10),
           Row(
             children: [
-              const Icon(Icons.event_outlined, size: 16, color: AppTheme.slateGray),
+              Icon(Icons.event_outlined, size: 16, color: AppTheme.slateGray),
               const SizedBox(width: 6),
               Expanded(child: Text(dateText, style: textTheme.bodyLarge?.copyWith(fontSize: 12.5))),
             ],
@@ -170,7 +170,7 @@ class _CitationCardState extends ConsumerState<CitationCard> {
           const SizedBox(height: 4),
           Row(
             children: [
-              const Icon(Icons.place_outlined, size: 16, color: AppTheme.slateGray),
+              Icon(Icons.place_outlined, size: 16, color: AppTheme.slateGray),
               const SizedBox(width: 6),
               Expanded(child: Text(c.location, style: textTheme.bodyLarge?.copyWith(fontSize: 12.5))),
             ],
@@ -256,7 +256,7 @@ class _NoticeTile extends ConsumerWidget {
                 width: 8,
                 height: 8,
                 margin: const EdgeInsets.only(top: 6, right: 10),
-                decoration: const BoxDecoration(color: AppTheme.swissBlue, shape: BoxShape.circle),
+                decoration: BoxDecoration(color: AppTheme.swissBlue, shape: BoxShape.circle),
               ),
             Expanded(
               child: Column(

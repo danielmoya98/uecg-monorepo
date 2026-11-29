@@ -32,7 +32,7 @@ class SwissBottomNavBar extends StatelessWidget {
     return Container(
       decoration: BoxDecoration(
         color: AppTheme.pureWhite,
-        border: const Border(top: BorderSide(color: AppTheme.lineGray, width: 1)),
+        border: Border(top: BorderSide(color: AppTheme.lineGray, width: 1)),
         boxShadow: [
           BoxShadow(
             color: AppTheme.swissBlue.withValues(alpha: 0.05),
@@ -58,7 +58,7 @@ class SwissBottomNavBar extends StatelessWidget {
                     top: 0,
                     width: itemWidth * 0.5,
                     height: 3,
-                    child: const DecoratedBox(
+                    child: DecoratedBox(
                       decoration: BoxDecoration(
                         color: AppTheme.swissBlue,
                         borderRadius:

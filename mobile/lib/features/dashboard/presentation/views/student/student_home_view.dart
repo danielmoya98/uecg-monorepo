@@ -101,7 +101,7 @@ class _ClassroomChips extends StatelessWidget {
             style: textTheme.labelSmall?.copyWith(
               fontSize: 10,
               letterSpacing: 1,
-              color: filled ? AppTheme.pureWhite : AppTheme.swissBlue,
+              color: filled ? AppTheme.onBlue : AppTheme.swissBlue,
             ),
           ),
         );
@@ -250,7 +250,7 @@ class _SlotRow extends StatelessWidget {
                 style: textTheme.labelSmall?.copyWith(
                   fontSize: 8,
                   letterSpacing: 1.2,
-                  color: isNow ? AppTheme.pureWhite : AppTheme.swissBlue,
+                  color: isNow ? AppTheme.onBlue : AppTheme.swissBlue,
                 ),
               ),
             ),

@@ -45,7 +45,7 @@ class StudentActivitiesEntry extends ConsumerWidget {
             padding: const EdgeInsets.all(16),
             child: Row(
               children: [
-                const Icon(Icons.assignment_outlined, color: AppTheme.swissBlue),
+                Icon(Icons.assignment_outlined, color: AppTheme.swissBlue),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Column(
@@ -65,7 +65,7 @@ class StudentActivitiesEntry extends ConsumerWidget {
                     ],
                   ),
                 ),
-                const Icon(Icons.chevron_right_rounded, color: AppTheme.slateGray),
+                Icon(Icons.chevron_right_rounded, color: AppTheme.slateGray),
               ],
             ),
           ),
@@ -90,7 +90,7 @@ class StudentActivitiesScreen extends ConsumerWidget {
         backgroundColor: AppTheme.pureWhite,
         surfaceTintColor: Colors.transparent,
         elevation: 0,
-        iconTheme: const IconThemeData(color: AppTheme.inkBlack),
+        iconTheme: IconThemeData(color: AppTheme.inkBlack),
         title: Text(childId == null ? 'MIS ACTIVIDADES' : 'ACTIVIDADES', style: textTheme.labelSmall),
       ),
       body: RefreshIndicator(
@@ -225,7 +225,7 @@ class _ActivityCard extends StatelessWidget {
           const SizedBox(height: 8),
           Row(
             children: [
-              const Icon(Icons.event_outlined, size: 14, color: AppTheme.slateGray),
+              Icon(Icons.event_outlined, size: 14, color: AppTheme.slateGray),
               const SizedBox(width: 4),
               Expanded(
                 child: Text(

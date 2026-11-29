@@ -217,7 +217,7 @@ class _DaySelector extends StatelessWidget {
                                 fontSize: 9.5,
                                 letterSpacing: 1,
                                 color: selected
-                                    ? AppTheme.pureWhite.withValues(alpha: 0.8)
+                                    ? AppTheme.onBlue.withValues(alpha: 0.8)
                                     : AppTheme.slateGray,
                               ),
                             ),
@@ -227,7 +227,7 @@ class _DaySelector extends StatelessWidget {
                               style: textTheme.titleMedium?.copyWith(
                                 fontSize: 17,
                                 fontWeight: FontWeight.w800,
-                                color: selected ? AppTheme.pureWhite : AppTheme.inkBlack,
+                                color: selected ? AppTheme.onBlue : AppTheme.inkBlack,
                               ),
                             ),
                             const SizedBox(height: 3),
@@ -237,7 +237,7 @@ class _DaySelector extends StatelessWidget {
                               decoration: BoxDecoration(
                                 shape: BoxShape.circle,
                                 color: isToday
-                                    ? (selected ? AppTheme.pureWhite : AppTheme.swissBlue)
+                                    ? (selected ? AppTheme.onBlue : AppTheme.swissBlue)
                                     : Colors.transparent,
                               ),
                             ),
@@ -358,7 +358,7 @@ class _ClassCard extends StatelessWidget {
                   padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                   decoration: BoxDecoration(color: AppTheme.swissBlue, borderRadius: BorderRadius.circular(8)),
                   child: Text('AHORA',
-                      style: textTheme.labelSmall?.copyWith(fontSize: 8, letterSpacing: 1.2, color: AppTheme.pureWhite)),
+                      style: textTheme.labelSmall?.copyWith(fontSize: 8, letterSpacing: 1.2, color: AppTheme.onBlue)),
                 ),
             ],
           ),
@@ -369,7 +369,7 @@ class _ClassCard extends StatelessWidget {
           const SizedBox(height: 10),
           Row(
             children: [
-              const Icon(Icons.place_outlined, size: 15, color: AppTheme.slateGray),
+              Icon(Icons.place_outlined, size: 15, color: AppTheme.slateGray),
               const SizedBox(width: 4),
               Expanded(
                 child: Text(slot.locationName,
@@ -396,7 +396,7 @@ class _BreakCard extends StatelessWidget {
       decoration: BoxDecoration(color: AppTheme.surfaceTint, borderRadius: BorderRadius.circular(AppTheme.radiusMd)),
       child: Row(
         children: [
-          const Icon(Icons.local_cafe_outlined, size: 18, color: AppTheme.slateGray),
+          Icon(Icons.local_cafe_outlined, size: 18, color: AppTheme.slateGray),
           const SizedBox(width: 10),
           Text('RECREO', style: textTheme.labelSmall?.copyWith(fontSize: 10, color: AppTheme.slateGray)),
         ],
@@ -436,7 +436,7 @@ class _ModeToggle extends StatelessWidget {
               label,
               style: textTheme.labelSmall?.copyWith(
                 fontSize: 10.5,
-                color: selected ? AppTheme.pureWhite : AppTheme.slateGray,
+                color: selected ? AppTheme.onBlue : AppTheme.slateGray,
               ),
             ),
           ),

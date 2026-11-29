@@ -82,6 +82,7 @@ export class IdentityService {
         names: true,
         lastNamePaterno: true,
         lastNameMaterno: true,
+        gender: true,
         rudeCode: true,
         hasActiveQr: true,
         qrTokenVersion: true,
@@ -117,6 +118,7 @@ export class IdentityService {
           .filter(Boolean)
           .join(' '),
         rudeCode: student.rudeCode,
+        gender: student.gender,
       },
       classroom: enrollment?.classroom ?? null,
       academicYear: enrollment?.academicYear ?? null,
