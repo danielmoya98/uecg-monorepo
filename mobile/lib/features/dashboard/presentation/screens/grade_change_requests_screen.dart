@@ -21,7 +21,7 @@ class GradeChangeRequestsScreen extends ConsumerWidget {
         backgroundColor: AppTheme.pureWhite,
         surfaceTintColor: Colors.transparent,
         elevation: 0,
-        iconTheme: const IconThemeData(color: AppTheme.inkBlack),
+        iconTheme: IconThemeData(color: AppTheme.inkBlack),
         title: Text('CAMBIOS DE NOTA', style: textTheme.labelSmall),
       ),
       body: RefreshIndicator(

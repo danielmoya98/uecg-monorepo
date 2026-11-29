@@ -21,12 +21,12 @@ class WebOnlyScreen extends ConsumerWidget {
             mainAxisAlignment: MainAxisAlignment.center,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Icon(Icons.desktop_windows_outlined, size: 40, color: AppTheme.swissBlue),
+              Icon(Icons.desktop_windows_outlined, size: 40, color: AppTheme.swissBlue),
               const SizedBox(height: 20),
               Text('PANEL $role'.toUpperCase(),
                   style: const TextStyle(fontWeight: FontWeight.w900, letterSpacing: 1.4, fontSize: 14)),
               const SizedBox(height: 12),
-              const Text(
+              Text(
                 'Tu rol se gestiona desde el panel web de la unidad educativa. '
                 'Ingresa desde una computadora; también puedes autorizar el acceso web escaneando el QR desde esta app.',
                 style: TextStyle(color: AppTheme.slateGray, height: 1.5),

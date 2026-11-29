@@ -44,7 +44,7 @@ class SeasonBanner extends ConsumerWidget {
               margin: const EdgeInsets.only(bottom: 8),
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
-                color: season.isWinter ? const Color(0xFFE0F2FE) : AppTheme.warningSoft,
+                color: season.isWinter ? AppAccent.sky.soft : AppTheme.warningSoft,
                 borderRadius: BorderRadius.circular(AppTheme.radiusMd),
               ),
               child: Row(
@@ -52,7 +52,7 @@ class SeasonBanner extends ConsumerWidget {
                 children: [
                   Icon(
                     season.isWinter ? Icons.ac_unit_rounded : Icons.event_busy_rounded,
-                    color: season.isWinter ? const Color(0xFF0369A1) : AppTheme.warning,
+                    color: season.isWinter ? AppAccent.sky.color : AppTheme.warning,
                   ),
                   const SizedBox(width: 12),
                   Expanded(
@@ -61,12 +61,12 @@ class SeasonBanner extends ConsumerWidget {
                       children: [
                         Text(
                           season.name,
-                          style: const TextStyle(fontWeight: FontWeight.w800, color: AppTheme.inkBlack),
+                          style: TextStyle(fontWeight: FontWeight.w800, color: AppTheme.inkBlack),
                         ),
                         const SizedBox(height: 2),
                         Text(
                           describe(season, upcoming: upcoming),
-                          style: const TextStyle(fontSize: 13, color: AppTheme.slateGray),
+                          style: TextStyle(fontSize: 13, color: AppTheme.slateGray),
                         ),
                       ],
                     ),

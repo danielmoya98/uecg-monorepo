@@ -62,13 +62,13 @@ class ExtensionRequestsScreen extends ConsumerWidget {
         backgroundColor: AppTheme.pureWhite,
         surfaceTintColor: Colors.transparent,
         elevation: 0,
-        iconTheme: const IconThemeData(color: AppTheme.inkBlack),
+        iconTheme: IconThemeData(color: AppTheme.inkBlack),
         title: Text('PRÓRROGA DE NOTAS', style: textTheme.labelSmall),
         bottom: const PreferredSize(preferredSize: Size.fromHeight(1), child: Divider(height: 1)),
       ),
       floatingActionButton: FloatingActionButton.extended(
         backgroundColor: AppTheme.swissBlue,
-        foregroundColor: AppTheme.pureWhite,
+        foregroundColor: AppTheme.onBlue,
         onPressed: () => _newRequest(context, ref),
         icon: const Icon(Icons.add_rounded),
         label: const Text('NUEVA SOLICITUD'),
@@ -267,7 +267,7 @@ class _NewExtensionRequestSheetState extends ConsumerState<NewExtensionRequestSh
     return Padding(
       padding: EdgeInsets.only(bottom: MediaQuery.of(context).viewInsets.bottom),
       child: Container(
-        decoration: const BoxDecoration(
+        decoration: BoxDecoration(
           color: AppTheme.pureWhite,
           borderRadius: BorderRadius.vertical(top: Radius.circular(AppTheme.radiusLg)),
         ),

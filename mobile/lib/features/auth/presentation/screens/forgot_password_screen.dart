@@ -72,7 +72,7 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
     setState(() => _isLoading = false);
 
     if (success && mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
         content: Text('Contraseña actualizada. Inicie sesión.'),
         backgroundColor: AppTheme.swissBlue,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.zero),
@@ -99,7 +99,7 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
       appBar: AppBar(
         backgroundColor: AppTheme.pureWhite,
         elevation: 0,
-        iconTheme: const IconThemeData(color: AppTheme.inkBlack),
+        iconTheme: IconThemeData(color: AppTheme.inkBlack),
         bottom: const PreferredSize(
             preferredSize: Size.fromHeight(1), child: Divider(height: 1)),
       ),
@@ -163,7 +163,7 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
                   child: ElevatedButton(
                     style: ElevatedButton.styleFrom(
                         backgroundColor: AppTheme.swissBlue,
-                        foregroundColor: AppTheme.pureWhite,
+                        foregroundColor: AppTheme.onBlue,
                         padding: const EdgeInsets.symmetric(vertical: 20)),
                     onPressed: _isLoading ? null : _requestVerificationCode,
                     child: _isLoading
@@ -171,7 +171,7 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
                             height: 20,
                             width: 20,
                             child: CircularProgressIndicator(
-                                color: AppTheme.pureWhite, strokeWidth: 2))
+                                color: AppTheme.onBlue, strokeWidth: 2))
                         : const Text('ENVIAR CÓDIGO'),
                   ),
                 ).animate().fade(delay: 400.ms).scaleXY(begin: 0.95),
@@ -195,8 +195,8 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
                   width: double.infinity,
                   child: ElevatedButton(
                     style: ElevatedButton.styleFrom(
-                        backgroundColor: AppTheme.inkBlack,
-                        foregroundColor: AppTheme.pureWhite,
+                        backgroundColor: AppTheme.night,
+                        foregroundColor: AppTheme.onBlue,
                         padding: const EdgeInsets.symmetric(vertical: 20)),
                     onPressed: _isLoading ? null : _updatePassword,
                     child: _isLoading
@@ -204,7 +204,7 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
                             height: 20,
                             width: 20,
                             child: CircularProgressIndicator(
-                                color: AppTheme.pureWhite, strokeWidth: 2))
+                                color: AppTheme.onBlue, strokeWidth: 2))
                         : const Text('ACTUALIZAR CONTRASEÑA'),
                   ),
                 ).animate().fade(delay: 300.ms).scaleXY(begin: 0.95),
@@ -226,7 +226,7 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
         TextFormField(
           controller: controller,
           obscureText: isPassword,
-          decoration: const InputDecoration(
+          decoration: InputDecoration(
             contentPadding: EdgeInsets.symmetric(horizontal: 16, vertical: 16),
             enabledBorder: OutlineInputBorder(
                 borderRadius: BorderRadius.zero,

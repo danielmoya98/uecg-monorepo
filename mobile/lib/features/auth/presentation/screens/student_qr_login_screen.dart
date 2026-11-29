@@ -47,7 +47,7 @@ class _StudentQrLoginScreenState extends ConsumerState<StudentQrLoginScreen> {
         SnackBar(
           content: Text(
             error.isNotEmpty ? error : 'Carnet QR no válido o expirado',
-            style: const TextStyle(color: AppTheme.pureWhite),
+            style: const TextStyle(color: AppTheme.onBlue),
           ),
           backgroundColor: Colors.red.shade800,
           shape: const RoundedRectangleBorder(borderRadius: BorderRadius.zero),
@@ -85,7 +85,7 @@ class _StudentQrLoginScreenState extends ConsumerState<StudentQrLoginScreen> {
           ElevatedButton(
             style: ElevatedButton.styleFrom(
               backgroundColor: AppTheme.swissBlue,
-              foregroundColor: AppTheme.pureWhite,
+              foregroundColor: AppTheme.onBlue,
               shape:
                   const RoundedRectangleBorder(borderRadius: BorderRadius.zero),
             ),
@@ -110,16 +110,16 @@ class _StudentQrLoginScreenState extends ConsumerState<StudentQrLoginScreen> {
       appBar: AppBar(
         backgroundColor: Colors.black,
         elevation: 0,
-        iconTheme: const IconThemeData(color: AppTheme.pureWhite),
+        iconTheme: const IconThemeData(color: AppTheme.onBlue),
         title: Text(
           'ACCESO CON CARNET QR',
-          style: textTheme.labelSmall?.copyWith(color: AppTheme.pureWhite),
+          style: textTheme.labelSmall?.copyWith(color: AppTheme.onBlue),
         ),
         actions: [
           IconButton(
             icon: Icon(
               _torchOn ? Icons.flash_on : Icons.flash_off,
-              color: AppTheme.pureWhite,
+              color: AppTheme.onBlue,
             ),
             onPressed: () {
               (PlatformSupport.cameraScanner ? _cameraController.toggleTorch() : null);
@@ -127,7 +127,7 @@ class _StudentQrLoginScreenState extends ConsumerState<StudentQrLoginScreen> {
             },
           ),
           IconButton(
-            icon: const Icon(Icons.keyboard, color: AppTheme.pureWhite),
+            icon: const Icon(Icons.keyboard, color: AppTheme.onBlue),
             onPressed: _showManualInputDialog,
           ),
         ],
@@ -155,7 +155,7 @@ class _StudentQrLoginScreenState extends ConsumerState<StudentQrLoginScreen> {
               height: 260,
               decoration: BoxDecoration(
                 border: Border.all(
-                  color: _isProcessing ? AppTheme.swissBlue : AppTheme.pureWhite,
+                  color: _isProcessing ? AppTheme.swissBlue : AppTheme.onBlue,
                   width: 3,
                 ),
               ),
@@ -178,7 +178,7 @@ class _StudentQrLoginScreenState extends ConsumerState<StudentQrLoginScreen> {
                           width: 20,
                           height: 20,
                           child: CircularProgressIndicator(
-                            color: AppTheme.pureWhite,
+                            color: AppTheme.onBlue,
                             strokeWidth: 2,
                           ),
                         ),
@@ -186,7 +186,7 @@ class _StudentQrLoginScreenState extends ConsumerState<StudentQrLoginScreen> {
                         Text(
                           'VALIDANDO IDENTIDAD...',
                           style: TextStyle(
-                            color: AppTheme.pureWhite,
+                            color: AppTheme.onBlue,
                             fontWeight: FontWeight.bold,
                             fontSize: 12,
                             letterSpacing: 1,
@@ -201,7 +201,7 @@ class _StudentQrLoginScreenState extends ConsumerState<StudentQrLoginScreen> {
                           'APROXIME EL CARNET QR DEL ESTUDIANTE',
                           textAlign: TextAlign.center,
                           style: TextStyle(
-                            color: AppTheme.pureWhite,
+                            color: AppTheme.onBlue,
                             fontWeight: FontWeight.bold,
                             fontSize: 11,
                             letterSpacing: 1,

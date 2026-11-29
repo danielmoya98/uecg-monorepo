@@ -1,3 +1,4 @@
+import 'package:uecg_app/core/widgets/person_avatar.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -142,7 +143,7 @@ class _CourseDetailScreenState extends ConsumerState<CourseDetailScreen> {
       backgroundColor: AppTheme.pureWhite,
       surfaceTintColor: Colors.transparent,
       elevation: 0,
-      iconTheme: const IconThemeData(color: AppTheme.inkBlack),
+      iconTheme: IconThemeData(color: AppTheme.inkBlack),
       title: Text(course?.displayName ?? 'CURSO', style: textTheme.labelSmall, maxLines: 1, overflow: TextOverflow.ellipsis),
       bottom: const PreferredSize(preferredSize: Size.fromHeight(1), child: Divider(height: 1)),
     );
@@ -331,7 +332,7 @@ class _CourseDetailScreenState extends ConsumerState<CourseDetailScreen> {
                               ? () async {
                                   final sent = await showGradeChangeRequestSheet(context, row: originals[row.enrollmentId]!);
                                   if (sent == true && context.mounted) {
-                                    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+                                    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
                                       content: Text('Solicitud enviada a Dirección. Te avisaremos la respuesta.'),
                                       backgroundColor: AppTheme.success,
                                     ));
@@ -396,7 +397,7 @@ class _CourseDetailScreenState extends ConsumerState<CourseDetailScreen> {
                 side: BorderSide.none,
                 labelStyle: textTheme.labelSmall?.copyWith(
                   fontSize: 10.5,
-                  color: t.id == selected.id ? AppTheme.pureWhite : AppTheme.slateGray,
+                  color: t.id == selected.id ? AppTheme.onBlue : AppTheme.slateGray,
                 ),
                 onSelected: (_) => _selectTrimester(t.id),
               ),
@@ -427,7 +428,7 @@ class _ContinuousEntry extends StatelessWidget {
           padding: const EdgeInsets.all(14),
           child: Row(
             children: [
-              const Icon(Icons.assignment_outlined, color: AppTheme.swissBlue),
+              Icon(Icons.assignment_outlined, color: AppTheme.swissBlue),
               const SizedBox(width: 12),
               Expanded(
                 child: Column(
@@ -440,7 +441,7 @@ class _ContinuousEntry extends StatelessWidget {
                   ],
                 ),
               ),
-              const Icon(Icons.chevron_right_rounded, color: AppTheme.slateGray),
+              Icon(Icons.chevron_right_rounded, color: AppTheme.slateGray),
             ],
           ),
         ),
@@ -542,15 +543,17 @@ class _StudentGradeCard extends StatelessWidget {
         children: [
           Row(
             children: [
+              PersonAvatar(kind: PersonKind.ofStudent(row.gender), size: 36),
+              const SizedBox(width: 10),
               Expanded(
                 child: Text(row.fullName, maxLines: 2, overflow: TextOverflow.ellipsis, style: textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
               ),
-              if (row.isLocked) const Padding(padding: EdgeInsets.only(right: 8), child: Icon(Icons.lock_outline_rounded, size: 16, color: AppTheme.slateGray)),
+              if (row.isLocked) Padding(padding: EdgeInsets.only(right: 8), child: Icon(Icons.lock_outline_rounded, size: 16, color: AppTheme.slateGray)),
               if (row.studentId.isNotEmpty)
                 IconButton(
                   tooltip: 'Reportar incidente',
                   visualDensity: VisualDensity.compact,
-                  icon: const Icon(Icons.flag_outlined, size: 18, color: AppTheme.slateGray),
+                  icon: Icon(Icons.flag_outlined, size: 18, color: AppTheme.slateGray),
                   onPressed: () => showReportIncidentSheet(context, studentId: row.studentId, studentName: row.fullName),
                 ),
               if (onRequestChange != null)
@@ -558,11 +561,11 @@ class _StudentGradeCard extends StatelessWidget {
                   key: Key('request-change-${row.enrollmentId}'),
                   tooltip: 'Solicitar cambio de nota',
                   visualDensity: VisualDensity.compact,
-                  icon: const Icon(Icons.edit_note_rounded, size: 20, color: AppTheme.swissBlue),
+                  icon: Icon(Icons.edit_note_rounded, size: 20, color: AppTheme.swissBlue),
                   onPressed: onRequestChange,
                 ),
               if (pending)
-                const Padding(
+                Padding(
                   padding: EdgeInsets.only(right: 8),
                   child: StatusPill(text: 'PENDIENTE', color: AppTheme.warning, soft: AppTheme.warningSoft),
                 ),
@@ -716,7 +719,7 @@ class _SaveBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
     return Container(
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         color: AppTheme.pureWhite,
         border: Border(top: BorderSide(color: AppTheme.lineGray)),
       ),

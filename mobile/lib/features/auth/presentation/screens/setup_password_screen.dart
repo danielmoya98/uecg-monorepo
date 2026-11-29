@@ -32,7 +32,7 @@ class _SetupPasswordScreenState extends ConsumerState<SetupPasswordScreen> {
 
   void _snack(String msg, {bool error = true}) {
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-      content: Text(msg, style: const TextStyle(color: AppTheme.pureWhite)),
+      content: Text(msg, style: const TextStyle(color: AppTheme.onBlue)),
       backgroundColor: error ? Colors.red.shade800 : AppTheme.inkBlack,
       shape: const RoundedRectangleBorder(borderRadius: BorderRadius.zero),
     ));
@@ -77,7 +77,7 @@ class _SetupPasswordScreenState extends ConsumerState<SetupPasswordScreen> {
       appBar: AppBar(
         backgroundColor: AppTheme.pureWhite,
         elevation: 0,
-        iconTheme: const IconThemeData(color: AppTheme.inkBlack),
+        iconTheme: IconThemeData(color: AppTheme.inkBlack),
         bottom: const PreferredSize(
             preferredSize: Size.fromHeight(1), child: Divider(height: 1)),
       ),
@@ -115,7 +115,7 @@ class _SetupPasswordScreenState extends ConsumerState<SetupPasswordScreen> {
                 child: ElevatedButton(
                   style: ElevatedButton.styleFrom(
                       backgroundColor: AppTheme.swissBlue,
-                      foregroundColor: AppTheme.pureWhite,
+                      foregroundColor: AppTheme.onBlue,
                       padding: const EdgeInsets.symmetric(vertical: 20)),
                   onPressed: _isLoading ? null : _submit,
                   child: _isLoading
@@ -123,7 +123,7 @@ class _SetupPasswordScreenState extends ConsumerState<SetupPasswordScreen> {
                           height: 20,
                           width: 20,
                           child: CircularProgressIndicator(
-                              color: AppTheme.pureWhite, strokeWidth: 2))
+                              color: AppTheme.onBlue, strokeWidth: 2))
                       : const Text('GUARDAR Y CONTINUAR',
                           style: TextStyle(
                               letterSpacing: 1.5, fontWeight: FontWeight.bold)),
@@ -158,10 +158,10 @@ class _SetupPasswordScreenState extends ConsumerState<SetupPasswordScreen> {
           decoration: InputDecoration(
             contentPadding:
                 const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
-            enabledBorder: const OutlineInputBorder(
+            enabledBorder: OutlineInputBorder(
                 borderRadius: BorderRadius.zero,
                 borderSide: BorderSide(color: AppTheme.lineGray, width: 1)),
-            focusedBorder: const OutlineInputBorder(
+            focusedBorder: OutlineInputBorder(
                 borderRadius: BorderRadius.zero,
                 borderSide: BorderSide(color: AppTheme.swissBlue, width: 2)),
             suffixIcon: IconButton(

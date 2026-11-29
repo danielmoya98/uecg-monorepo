@@ -34,7 +34,7 @@ class StudentCardSheet extends ConsumerWidget {
       expand: false,
       builder: (context, scrollController) {
         return Container(
-          decoration: const BoxDecoration(
+          decoration: BoxDecoration(
             color: AppTheme.pureWhite,
             borderRadius: BorderRadius.vertical(top: Radius.circular(AppTheme.radiusLg)),
           ),
@@ -110,13 +110,13 @@ class _CardFace extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
-    final white70 = AppTheme.pureWhite.withValues(alpha: 0.7);
+    final white70 = AppTheme.onBlue.withValues(alpha: 0.7);
 
     return Container(
       padding: const EdgeInsets.all(24),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(AppTheme.radiusLg),
-        gradient: const LinearGradient(
+        gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
           colors: [AppTheme.deepNight, AppTheme.swissBlue],
@@ -134,7 +134,7 @@ class _CardFace extends StatelessWidget {
         children: [
           Row(
             children: [
-              Text('UECG', style: textTheme.displayLarge?.copyWith(fontSize: 22, color: AppTheme.pureWhite, letterSpacing: 2)),
+              Text('UECG', style: textTheme.displayLarge?.copyWith(fontSize: 22, color: AppTheme.onBlue, letterSpacing: 2)),
               const Spacer(),
               Text(
                 (card.academicYearName ?? '').toUpperCase(),
@@ -147,7 +147,7 @@ class _CardFace extends StatelessWidget {
           const SizedBox(height: 4),
           Text(
             card.fullName,
-            style: textTheme.headlineMedium?.copyWith(fontSize: 20, color: AppTheme.pureWhite),
+            style: textTheme.headlineMedium?.copyWith(fontSize: 20, color: AppTheme.onBlue),
           ),
           const SizedBox(height: 16),
           Row(
@@ -163,7 +163,7 @@ class _CardFace extends StatelessWidget {
             child: Container(
               padding: const EdgeInsets.all(14),
               decoration: BoxDecoration(
-                color: AppTheme.pureWhite,
+                color: AppTheme.onBlue,
                 borderRadius: BorderRadius.circular(AppTheme.radiusMd),
               ),
               child: card.hasQr
@@ -172,13 +172,13 @@ class _CardFace extends StatelessWidget {
                       size: 190,
                       padding: EdgeInsets.zero,
                       errorCorrectionLevel: QrErrorCorrectLevel.H,
-                      eyeStyle: const QrEyeStyle(eyeShape: QrEyeShape.square, color: AppTheme.inkBlack),
-                      dataModuleStyle: const QrDataModuleStyle(
+                      eyeStyle: QrEyeStyle(eyeShape: QrEyeShape.square, color: AppTheme.inkBlack),
+                      dataModuleStyle: QrDataModuleStyle(
                         dataModuleShape: QrDataModuleShape.square,
                         color: AppTheme.inkBlack,
                       ),
                     )
-                  : const SizedBox(
+                  : SizedBox(
                       width: 190,
                       height: 190,
                       child: Icon(Icons.qr_code_2_rounded, size: 96, color: AppTheme.lineGray),
@@ -203,11 +203,11 @@ class _Field extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(label, style: textTheme.labelSmall?.copyWith(fontSize: 9.5, color: AppTheme.pureWhite.withValues(alpha: 0.7))),
+        Text(label, style: textTheme.labelSmall?.copyWith(fontSize: 9.5, color: AppTheme.onBlue.withValues(alpha: 0.7))),
         const SizedBox(height: 3),
         Text(
           value.isEmpty ? '—' : value,
-          style: textTheme.titleMedium?.copyWith(color: AppTheme.pureWhite, fontWeight: FontWeight.w700),
+          style: textTheme.titleMedium?.copyWith(color: AppTheme.onBlue, fontWeight: FontWeight.w700),
         ),
       ],
     );

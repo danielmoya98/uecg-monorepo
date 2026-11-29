@@ -59,18 +59,20 @@ enum ContinuousScoreStatus {
 }
 
 class ContinuousStudent {
-  const ContinuousStudent({required this.enrollmentId, required this.studentId, required this.fullName, this.rude});
+  const ContinuousStudent({required this.enrollmentId, required this.studentId, required this.fullName, this.rude, this.gender});
 
   final String enrollmentId;
   final String studentId;
   final String fullName;
   final String? rude;
+  final String? gender;
 
   factory ContinuousStudent.fromJson(Map<String, dynamic> j) => ContinuousStudent(
         enrollmentId: '${j['enrollmentId'] ?? ''}',
         studentId: '${j['studentId'] ?? ''}',
         fullName: '${j['fullName'] ?? 'Estudiante'}',
         rude: j['rude']?.toString(),
+        gender: j['gender']?.toString(),
       );
 }
 

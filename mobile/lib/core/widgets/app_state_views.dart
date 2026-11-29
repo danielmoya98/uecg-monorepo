@@ -72,7 +72,7 @@ class AppErrorState extends StatelessWidget {
         ),
         child: Column(
           children: [
-            const Icon(Icons.cloud_off_rounded, size: 34, color: AppTheme.danger),
+            Icon(Icons.cloud_off_rounded, size: 34, color: AppTheme.danger),
             const SizedBox(height: 12),
             Text(
               message,
@@ -91,7 +91,7 @@ class AppErrorState extends StatelessWidget {
                 label: const Text('REINTENTAR'),
                 style: OutlinedButton.styleFrom(
                   foregroundColor: AppTheme.danger,
-                  side: const BorderSide(color: AppTheme.danger),
+                  side: BorderSide(color: AppTheme.danger),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(AppTheme.radiusSm),
                   ),

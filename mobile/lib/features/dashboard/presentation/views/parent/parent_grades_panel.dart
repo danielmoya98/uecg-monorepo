@@ -108,7 +108,7 @@ class _ParentGradesPanelState extends ConsumerState<ParentGradesPanel> {
                       side: BorderSide.none,
                       labelStyle: textTheme.labelSmall?.copyWith(
                         fontSize: 10.5,
-                        color: i == index ? AppTheme.pureWhite : AppTheme.slateGray,
+                        color: i == index ? AppTheme.onBlue : AppTheme.slateGray,
                       ),
                       onSelected: (_) {
                         HapticFeedback.selectionClick();

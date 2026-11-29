@@ -283,7 +283,7 @@ class _PeriodSelector extends StatelessWidget {
             fontSize: 10,
             letterSpacing: 1,
             fontWeight: FontWeight.w800,
-            color: selected ? AppTheme.pureWhite : AppTheme.inkBlack,
+            color: selected ? AppTheme.onBlue : AppTheme.inkBlack,
           ),
         ),
         const SizedBox(height: 2),
@@ -294,7 +294,7 @@ class _PeriodSelector extends StatelessWidget {
             fontWeight: FontWeight.w900,
             letterSpacing: 0.6,
             color: selected
-                ? AppTheme.pureWhite.withValues(alpha: 0.75)
+                ? AppTheme.onBlue.withValues(alpha: 0.75)
                 : (isOpen ? AppTheme.success : AppTheme.slateGray),
           ),
         ),
@@ -413,7 +413,7 @@ class _PromotionBanner extends StatelessWidget {
                 if (report.promotionNotes != null && report.promotionNotes!.isNotEmpty) ...[
                   const SizedBox(height: 4),
                   Text(report.promotionNotes!,
-                      style: const TextStyle(fontSize: 11, color: AppTheme.slateGray, fontStyle: FontStyle.italic)),
+                      style: TextStyle(fontSize: 11, color: AppTheme.slateGray, fontStyle: FontStyle.italic)),
                 ],
               ],
             ),
@@ -526,7 +526,7 @@ class _TrimesterSubjectTile extends StatelessWidget {
               Padding(
                 padding: const EdgeInsets.only(top: 10),
                 child: Text('Reforzamiento: ${score!.recoveryScore} pts',
-                    style: const TextStyle(fontSize: 11, color: AppTheme.warning, fontWeight: FontWeight.w800)),
+                    style: TextStyle(fontSize: 11, color: AppTheme.warning, fontWeight: FontWeight.w800)),
               ),
           ],
         ],
@@ -601,7 +601,7 @@ class _AnnualSubjectTile extends StatelessWidget {
                     Padding(
                       padding: const EdgeInsets.only(top: 4),
                       child: Text('Recuperatorio de diciembre: ${summary.decemberExamScore} pts',
-                          style: const TextStyle(fontSize: 11, color: AppTheme.warning, fontWeight: FontWeight.w800)),
+                          style: TextStyle(fontSize: 11, color: AppTheme.warning, fontWeight: FontWeight.w800)),
                     ),
                 ] else
                   Text('Promedio anual pendiente de consolidación',

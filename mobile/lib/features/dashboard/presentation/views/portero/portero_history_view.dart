@@ -79,7 +79,7 @@ class _PorteroHistoryViewState extends ConsumerState<PorteroHistoryView> {
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        const Icon(Icons.calendar_today_outlined, size: 16, color: AppTheme.swissBlue),
+                        Icon(Icons.calendar_today_outlined, size: 16, color: AppTheme.swissBlue),
                         const SizedBox(width: 8),
                         Text(PorteroFormat.dayLabel(day),
                             style: textTheme.labelSmall?.copyWith(color: AppTheme.inkBlack, fontSize: 11.5)),
@@ -106,7 +106,7 @@ class _PorteroHistoryViewState extends ConsumerState<PorteroHistoryView> {
               showSelectedIcon: false,
               style: SegmentedButton.styleFrom(
                 selectedBackgroundColor: AppTheme.swissBlue,
-                selectedForegroundColor: AppTheme.pureWhite,
+                selectedForegroundColor: AppTheme.onBlue,
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppTheme.radiusSm)),
               ),
               segments: const [
@@ -254,7 +254,7 @@ class _PorteroHistoryViewState extends ConsumerState<PorteroHistoryView> {
         labelStyle: TextStyle(
           fontSize: 11,
           fontWeight: FontWeight.w700,
-          color: selected ? AppTheme.pureWhite : AppTheme.inkBlack,
+          color: selected ? AppTheme.onBlue : AppTheme.inkBlack,
         ),
         onSelected: (_) => setState(() => _type = type),
       ),

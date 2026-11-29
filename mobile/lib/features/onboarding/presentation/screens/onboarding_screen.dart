@@ -177,7 +177,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                             child: ElevatedButton(
                               style: ElevatedButton.styleFrom(
                                 backgroundColor: AppTheme.swissBlue,
-                                foregroundColor: AppTheme.pureWhite,
+                                foregroundColor: AppTheme.onBlue,
                                 padding:
                                     const EdgeInsets.symmetric(vertical: 24),
                                 shape: const RoundedRectangleBorder(
@@ -219,12 +219,12 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                                 child: Container(
                                   width: 56,
                                   height: 56,
-                                  decoration: const BoxDecoration(
+                                  decoration: BoxDecoration(
                                     color: AppTheme.inkBlack,
                                     shape: BoxShape.circle,
                                   ),
                                   child: const Icon(Icons.arrow_forward,
-                                      color: AppTheme.pureWhite),
+                                      color: AppTheme.onBlue),
                                 ),
                               ),
                             ],

@@ -24,12 +24,12 @@ class TeacherAttendanceView extends ConsumerWidget {
             margin: const EdgeInsets.only(bottom: 16.0),
             padding: const EdgeInsets.all(12.0),
             decoration: BoxDecoration(
-              color: const Color(0xFFFEF3C7),
+              color: AppTheme.warningSoft,
               border: Border.all(color: const Color(0xFFF59E0B)),
             ),
             child: Row(
               children: [
-                const Icon(Icons.cloud_off, size: 20, color: Color(0xFFD97706)),
+                Icon(Icons.cloud_off, size: 20, color: AppTheme.warning),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Column(
@@ -39,10 +39,10 @@ class TeacherAttendanceView extends ConsumerWidget {
                         isOffline
                             ? 'MODO FUERA DE LÍNEA ACTIVO'
                             : 'SINCRONIZACIÓN PENDIENTE',
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 11,
                           fontWeight: FontWeight.bold,
-                          color: Color(0xFF92400E),
+                          color: AppTheme.warning,
                         ),
                       ),
                       const SizedBox(height: 2),
@@ -61,7 +61,7 @@ class TeacherAttendanceView extends ConsumerWidget {
                 if (!isOffline && pendingOfflineCount > 0)
                   ElevatedButton(
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xFFD97706),
+                      backgroundColor: AppTheme.warning,
                       foregroundColor: Colors.white,
                       elevation: 0,
                       padding: const EdgeInsets.symmetric(
@@ -132,7 +132,7 @@ class TeacherAttendanceView extends ConsumerWidget {
         ),
         const SizedBox(height: 24),
         scheduleAsync.when(
-          loading: () => const Center(
+          loading: () => Center(
             child: Padding(
               padding: EdgeInsets.all(32.0),
               child: CircularProgressIndicator(color: AppTheme.swissBlue),
@@ -143,7 +143,7 @@ class TeacherAttendanceView extends ConsumerWidget {
               padding: const EdgeInsets.all(24.0),
               decoration: BoxDecoration(
                 border: Border.all(color: AppTheme.lineGray),
-                color: AppTheme.pureWhite,
+                color: AppTheme.onBlue,
               ),
               child: Column(
                 children: [
@@ -166,7 +166,7 @@ class TeacherAttendanceView extends ConsumerWidget {
                   ElevatedButton(
                     style: ElevatedButton.styleFrom(
                       backgroundColor: AppTheme.swissBlue,
-                      foregroundColor: AppTheme.pureWhite,
+                      foregroundColor: AppTheme.onBlue,
                     ),
                     onPressed: () =>
                         ref.refresh(teacherDailyScheduleProvider(today)),
@@ -182,11 +182,11 @@ class TeacherAttendanceView extends ConsumerWidget {
                 padding: const EdgeInsets.all(32.0),
                 decoration: BoxDecoration(
                   border: Border.all(color: AppTheme.lineGray),
-                  color: AppTheme.pureWhite,
+                  color: AppTheme.onBlue,
                 ),
                 child: Column(
                   children: [
-                    const Icon(Icons.event_busy,
+                    Icon(Icons.event_busy,
                         size: 40, color: AppTheme.slateGray),
                     const SizedBox(height: 12),
                     Text(
@@ -245,10 +245,10 @@ class TeacherAttendanceView extends ConsumerWidget {
                                   ),
                                   child: Text(
                                     '❄️ Horario de invierno',
-                                    style: const TextStyle(
+                                    style: TextStyle(
                                       fontSize: 10,
                                       fontWeight: FontWeight.bold,
-                                      color: Color(0xFF0369A1),
+                                      color: AppAccent.sky.color,
                                     ),
                                   ),
                                 ),
@@ -257,11 +257,11 @@ class TeacherAttendanceView extends ConsumerWidget {
                                   padding: const EdgeInsets.symmetric(
                                       horizontal: 6, vertical: 2),
                                   decoration: BoxDecoration(
-                                    color: const Color(0xFFD97706)
+                                    color: AppTheme.warning
                                         .withValues(alpha: 0.12),
                                     borderRadius: BorderRadius.circular(2),
                                     border: Border.all(
-                                        color: const Color(0xFFD97706)
+                                        color: AppTheme.warning
                                             .withValues(alpha: 0.35)),
                                   ),
                                   child: Text(
@@ -282,7 +282,7 @@ class TeacherAttendanceView extends ConsumerWidget {
                           label: const Text('ESCANEAR CARNETS (QR)'),
                           style: ElevatedButton.styleFrom(
                             backgroundColor: AppTheme.swissBlue,
-                            foregroundColor: AppTheme.pureWhite,
+                            foregroundColor: AppTheme.onBlue,
                           ),
                           onPressed: () => context.push(
                             '/attendance/qr',
@@ -304,7 +304,7 @@ class TeacherAttendanceView extends ConsumerWidget {
                             shape: const RoundedRectangleBorder(
                               borderRadius: BorderRadius.zero,
                             ),
-                            side: const BorderSide(color: AppTheme.lineGray),
+                            side: BorderSide(color: AppTheme.lineGray),
                           ),
                           onPressed: () => context.push(
                             '/attendance/manual',

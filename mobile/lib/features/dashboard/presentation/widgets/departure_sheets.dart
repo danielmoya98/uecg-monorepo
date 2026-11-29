@@ -155,14 +155,14 @@ class _DepartureSheetState extends ConsumerState<DepartureSheet> {
           _passBanner(r),
           const SizedBox(height: 12),
         ] else if (student.isPrimaria)
-          const PorteroBanner(
+          PorteroBanner(
             icon: Icons.child_care_rounded,
             text: 'Primaria: solo puede salir acompañado por un tutor autorizado o con pase temporal.',
             color: AppTheme.warning,
             soft: AppTheme.warningSoft,
           )
         else if (r.canLeaveAlone)
-          const PorteroBanner(
+          PorteroBanner(
             icon: Icons.verified_user_outlined,
             text: 'Los tutores autorizaron que salga solo (retiro autónomo).',
             color: AppTheme.success,
@@ -179,7 +179,7 @@ class _DepartureSheetState extends ConsumerState<DepartureSheet> {
         Text('¿QUIÉN RETIRA?', style: textTheme.labelSmall?.copyWith(fontSize: 10.5, color: AppTheme.slateGray)),
         const SizedBox(height: 10),
         if (_choices.isEmpty)
-          const PorteroBanner(
+          PorteroBanner(
             icon: Icons.block_rounded,
             text: 'No hay personas habilitadas para retirar a este estudiante. Comunícate con Dirección.',
             color: AppTheme.danger,
@@ -221,13 +221,13 @@ class _DepartureSheetState extends ConsumerState<DepartureSheet> {
             key: const Key('departure-confirm'),
             style: ElevatedButton.styleFrom(
               backgroundColor: AppTheme.swissBlue,
-              foregroundColor: AppTheme.pureWhite,
+              foregroundColor: AppTheme.onBlue,
               padding: const EdgeInsets.symmetric(vertical: 16),
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppTheme.radiusSm)),
             ),
             onPressed: _selected == null || _saving ? null : _confirm,
             icon: _saving
-                ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: AppTheme.pureWhite))
+                ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: AppTheme.onBlue))
                 : const Icon(Icons.logout_rounded, size: 18),
             label: Text(_saving ? 'REGISTRANDO…' : 'REGISTRAR SALIDA',
                 style: const TextStyle(fontWeight: FontWeight.bold, letterSpacing: 1.2)),
@@ -246,19 +246,19 @@ class _DepartureSheetState extends ConsumerState<DepartureSheet> {
           color: AppTheme.success,
           soft: AppTheme.successSoft,
         ),
-      'USED' => const PorteroBanner(
+      'USED' => PorteroBanner(
           icon: Icons.block_rounded,
           text: 'Este pase ya fue utilizado. No permite otra salida.',
           color: AppTheme.danger,
           soft: AppTheme.dangerSoft,
         ),
-      'CANCELLED' => const PorteroBanner(
+      'CANCELLED' => PorteroBanner(
           icon: Icons.cancel_outlined,
           text: 'El tutor canceló este pase.',
           color: AppTheme.danger,
           soft: AppTheme.dangerSoft,
         ),
-      _ => const PorteroBanner(
+      _ => PorteroBanner(
           icon: Icons.timer_off_outlined,
           text: 'El pase venció. Pide al tutor que genere uno nuevo.',
           color: AppTheme.danger,
@@ -283,10 +283,10 @@ class _StudentHeader extends StatelessWidget {
           width: 52,
           height: 52,
           alignment: Alignment.center,
-          decoration: const BoxDecoration(shape: BoxShape.circle, color: AppTheme.swissBlue),
+          decoration: BoxDecoration(shape: BoxShape.circle, color: AppTheme.swissBlue),
           child: Text(
             PorteroFormat.initials(name),
-            style: textTheme.titleMedium?.copyWith(color: AppTheme.pureWhite, fontWeight: FontWeight.w800),
+            style: textTheme.titleMedium?.copyWith(color: AppTheme.onBlue, fontWeight: FontWeight.w800),
           ),
         ),
         const SizedBox(width: 14),
@@ -416,8 +416,8 @@ class _ReceiptView extends StatelessWidget {
         Container(
           width: 72,
           height: 72,
-          decoration: const BoxDecoration(color: AppTheme.successSoft, shape: BoxShape.circle),
-          child: const Icon(Icons.check_rounded, size: 40, color: AppTheme.success),
+          decoration: BoxDecoration(color: AppTheme.successSoft, shape: BoxShape.circle),
+          child: Icon(Icons.check_rounded, size: 40, color: AppTheme.success),
         ),
         const SizedBox(height: 16),
         Text('SALIDA REGISTRADA', style: textTheme.labelSmall?.copyWith(color: AppTheme.success, fontSize: 12)),
@@ -525,21 +525,21 @@ class _HallwayCheckSheetState extends ConsumerState<HallwayCheckSheet> {
           _StudentHeader(student: result.student),
           const SizedBox(height: 16),
           if (result.hasHallwayPass)
-            const PorteroBanner(
+            PorteroBanner(
               icon: Icons.verified_rounded,
               text: 'Tiene pase de pasillo. Control registrado.',
               color: AppTheme.success,
               soft: AppTheme.successSoft,
             )
           else if (noClass)
-            const PorteroBanner(
+            PorteroBanner(
               icon: Icons.free_breakfast_outlined,
               text: 'No tiene clase en este momento (recreo o fuera de horario).',
               color: AppTheme.slateGray,
               soft: AppTheme.surfaceTint,
             )
           else
-            const PorteroBanner(
+            PorteroBanner(
               icon: Icons.warning_amber_rounded,
               text: 'Está fuera de clase sin pase. Indícale que vuelva al aula.',
               color: AppTheme.danger,
@@ -606,13 +606,13 @@ class _HallwayCheckSheetState extends ConsumerState<HallwayCheckSheet> {
             key: const Key('hallway-confirm'),
             style: ElevatedButton.styleFrom(
               backgroundColor: AppTheme.swissBlue,
-              foregroundColor: AppTheme.pureWhite,
+              foregroundColor: AppTheme.onBlue,
               padding: const EdgeInsets.symmetric(vertical: 16),
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppTheme.radiusSm)),
             ),
             onPressed: _checking ? null : _check,
             icon: _checking
-                ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: AppTheme.pureWhite))
+                ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: AppTheme.onBlue))
                 : const Icon(Icons.manage_search_rounded, size: 18),
             label: Text(_checking ? 'VERIFICANDO…' : 'VERIFICAR', style: const TextStyle(fontWeight: FontWeight.bold, letterSpacing: 1.2)),
           ),

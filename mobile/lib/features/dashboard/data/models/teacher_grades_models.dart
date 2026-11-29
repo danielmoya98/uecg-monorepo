@@ -135,6 +135,9 @@ class GradeSheetRow {
   /// Id de la nota guardada (necesario para pedir un cambio con trimestre cerrado).
   final String? gradeId;
 
+  /// MASCULINO | FEMENINO (para el avatar).
+  final String? gender;
+
   const GradeSheetRow({
     required this.enrollmentId,
     required this.fullName,
@@ -144,6 +147,7 @@ class GradeSheetRow {
     this.serverFinalScore,
     this.status = '',
     this.gradeId,
+    this.gender,
   });
 
   bool get isLocked => status == 'LOCKED';
@@ -168,6 +172,7 @@ class GradeSheetRow {
         serverFinalScore: serverFinalScore,
         status: status,
         gradeId: gradeId,
+        gender: gender,
       );
 
   factory GradeSheetRow.fromJson(Map<String, dynamic> json) {
@@ -197,6 +202,7 @@ class GradeSheetRow {
       serverFinalScore: n(grade['finalScore']),
       status: grade['status']?.toString() ?? '',
       gradeId: grade['id']?.toString(),
+      gender: student['gender']?.toString(),
     );
   }
 }

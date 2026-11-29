@@ -63,7 +63,7 @@ class ParentFollowUpView extends ConsumerWidget {
                               _labels[i],
                               style: textTheme.labelSmall?.copyWith(
                                 fontSize: 9.5,
-                                color: i == tab ? AppTheme.pureWhite : AppTheme.slateGray,
+                                color: i == tab ? AppTheme.onBlue : AppTheme.slateGray,
                               ),
                             ),
                           ),

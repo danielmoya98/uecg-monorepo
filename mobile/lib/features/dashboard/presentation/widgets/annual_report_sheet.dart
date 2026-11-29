@@ -35,7 +35,7 @@ class AnnualReportEntry extends StatelessWidget {
           padding: const EdgeInsets.all(16),
           child: Row(
             children: [
-              const Icon(Icons.workspace_premium_outlined, color: AppTheme.swissBlue),
+              Icon(Icons.workspace_premium_outlined, color: AppTheme.swissBlue),
               const SizedBox(width: 12),
               Expanded(
                 child: Column(
@@ -48,7 +48,7 @@ class AnnualReportEntry extends StatelessWidget {
                   ],
                 ),
               ),
-              const Icon(Icons.chevron_right_rounded, color: AppTheme.slateGray),
+              Icon(Icons.chevron_right_rounded, color: AppTheme.slateGray),
             ],
           ),
         ),
@@ -97,7 +97,7 @@ class _ReportBody extends StatelessWidget {
 
   final AnnualReportModel report;
 
-  static const _promotion = {
+  static Map<String, (String, Color, Color, IconData)> get _promotion => {
     'PROMOVIDO': ('PROMOVIDO', AppTheme.success, AppTheme.successSoft, Icons.verified_rounded),
     'EGRESADO': ('EGRESADO', AppTheme.success, AppTheme.successSoft, Icons.school_rounded),
     'RETENIDO': ('RETENIDO', AppTheme.danger, AppTheme.dangerSoft, Icons.report_outlined),
@@ -141,7 +141,7 @@ class _ReportBody extends StatelessWidget {
                 child: _Metric(
                   label: 'PROMEDIO FINAL',
                   value: r.overallAverage?.toString() ?? '—',
-                  color: (r.overallAverage ?? 0) >= GradeInsights.passingScore ? AppTheme.swissBlue : AppTheme.danger,
+                  tint: (r.overallAverage ?? 0) >= GradeInsights.passingScore ? AppTheme.swissBlue : AppTheme.danger,
                 ),
               ),
               Expanded(child: _Metric(label: 'APROBADAS', value: '${r.approved}/${r.subjects.length}')),
@@ -149,7 +149,7 @@ class _ReportBody extends StatelessWidget {
                 child: _Metric(
                   label: 'A 2DA INSTANCIA',
                   value: '${r.inDecemberExam}',
-                  color: r.inDecemberExam > 0 ? AppTheme.warning : AppTheme.swissBlue,
+                  tint: r.inDecemberExam > 0 ? AppTheme.warning : AppTheme.swissBlue,
                 ),
               ),
             ],
@@ -187,11 +187,12 @@ class _ReportBody extends StatelessWidget {
 }
 
 class _Metric extends StatelessWidget {
-  const _Metric({required this.label, required this.value, this.color = AppTheme.swissBlue});
+  const _Metric({required this.label, required this.value, this.tint});
 
   final String label;
   final String value;
-  final Color color;
+  final Color? tint;
+  Color get color => tint ?? AppTheme.swissBlue;
 
   @override
   Widget build(BuildContext context) {

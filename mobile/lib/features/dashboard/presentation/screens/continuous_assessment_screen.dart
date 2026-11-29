@@ -1,3 +1,4 @@
+import 'package:uecg_app/core/widgets/person_avatar.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -103,7 +104,7 @@ class _ContinuousAssessmentScreenState extends ConsumerState<ContinuousAssessmen
           backgroundColor: AppTheme.pureWhite,
           surfaceTintColor: Colors.transparent,
           elevation: 0,
-          iconTheme: const IconThemeData(color: AppTheme.inkBlack),
+          iconTheme: IconThemeData(color: AppTheme.inkBlack),
           title: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -112,7 +113,7 @@ class _ContinuousAssessmentScreenState extends ConsumerState<ContinuousAssessmen
                   style: textTheme.bodyLarge?.copyWith(fontSize: 11.5), maxLines: 1, overflow: TextOverflow.ellipsis),
             ],
           ),
-          bottom: const TabBar(
+          bottom: TabBar(
             labelColor: AppTheme.swissBlue,
             unselectedLabelColor: AppTheme.slateGray,
             indicatorColor: AppTheme.swissBlue,
@@ -123,7 +124,7 @@ class _ContinuousAssessmentScreenState extends ConsumerState<ContinuousAssessmen
             ? FloatingActionButton.extended(
                 key: const Key('continuous-new-item'),
                 backgroundColor: AppTheme.swissBlue,
-                foregroundColor: AppTheme.pureWhite,
+                foregroundColor: AppTheme.onBlue,
                 onPressed: _newItem,
                 icon: const Icon(Icons.add_rounded),
                 label: const Text('NUEVA ACTIVIDAD'),
@@ -170,7 +171,7 @@ class _ActivitiesTab extends ConsumerWidget {
                 margin: const EdgeInsets.only(bottom: 16),
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(color: AppTheme.dangerSoft, borderRadius: BorderRadius.circular(AppTheme.radiusSm)),
-                child: const Text('Trimestre cerrado · solo lectura.', style: TextStyle(color: AppTheme.danger, fontSize: 12.5)),
+                child: Text('Trimestre cerrado · solo lectura.', style: TextStyle(color: AppTheme.danger, fontSize: 12.5)),
               ),
             if (board.items.isEmpty)
               const AppEmptyState(
@@ -190,7 +191,7 @@ class _ActivitiesTab extends ConsumerWidget {
                     margin: const EdgeInsets.only(bottom: 8),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(AppTheme.radiusSm),
-                      side: const BorderSide(color: AppTheme.lineGray),
+                      side: BorderSide(color: AppTheme.lineGray),
                     ),
                     child: ListTile(
                       key: Key('continuous-item-${item.id}'),
@@ -209,7 +210,7 @@ class _ActivitiesTab extends ConsumerWidget {
                       trailing: editable
                           ? IconButton(
                               tooltip: 'Eliminar actividad',
-                              icon: const Icon(Icons.delete_outline_rounded, color: AppTheme.danger),
+                              icon: Icon(Icons.delete_outline_rounded, color: AppTheme.danger),
                               onPressed: () => onDelete(item),
                             )
                           : const Icon(Icons.chevron_right_rounded),
@@ -299,8 +300,8 @@ class _AverageRow extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.only(right: 8),
               child: avg.isConsolidated
-                  ? const StatusPill(text: 'EN PLANILLA', color: AppTheme.success, soft: AppTheme.successSoft)
-                  : const StatusPill(text: 'SIN APLICAR', color: AppTheme.warning, soft: AppTheme.warningSoft),
+                  ? StatusPill(text: 'EN PLANILLA', color: AppTheme.success, soft: AppTheme.successSoft)
+                  : StatusPill(text: 'SIN APLICAR', color: AppTheme.warning, soft: AppTheme.warningSoft),
             ),
           Text(n(avg.total), style: textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w900, color: AppTheme.swissBlue)),
         ],
@@ -461,7 +462,7 @@ class _NewItemSheetState extends ConsumerState<_NewItemSheet> {
               ],
               if (_error != null) ...[
                 const SizedBox(height: 10),
-                Text(_error!, style: const TextStyle(color: AppTheme.danger, fontSize: 12.5)),
+                Text(_error!, style: TextStyle(color: AppTheme.danger, fontSize: 12.5)),
               ],
               const SizedBox(height: 16),
               SizedBox(
@@ -470,7 +471,7 @@ class _NewItemSheetState extends ConsumerState<_NewItemSheet> {
                   key: const Key('continuous-item-save'),
                   style: ElevatedButton.styleFrom(
                     backgroundColor: AppTheme.swissBlue,
-                    foregroundColor: AppTheme.pureWhite,
+                    foregroundColor: AppTheme.onBlue,
                     padding: const EdgeInsets.symmetric(vertical: 14),
                   ),
                   onPressed: _saving ? null : _save,
@@ -585,7 +586,7 @@ class _ItemScoresScreenState extends ConsumerState<_ItemScoresScreen> {
         backgroundColor: AppTheme.pureWhite,
         surfaceTintColor: Colors.transparent,
         elevation: 0,
-        iconTheme: const IconThemeData(color: AppTheme.inkBlack),
+        iconTheme: IconThemeData(color: AppTheme.inkBlack),
         title: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -620,7 +621,7 @@ class _ItemScoresScreenState extends ConsumerState<_ItemScoresScreen> {
           if (_error != null)
             Padding(
               padding: const EdgeInsets.only(bottom: 12),
-              child: Text(_error!, style: const TextStyle(color: AppTheme.danger, fontSize: 12.5)),
+              child: Text(_error!, style: TextStyle(color: AppTheme.danger, fontSize: 12.5)),
             ),
           for (final s in widget.board.students)
             Container(
@@ -635,6 +636,8 @@ class _ItemScoresScreenState extends ConsumerState<_ItemScoresScreen> {
                 children: [
                   Row(
                     children: [
+                      PersonAvatar(kind: PersonKind.ofStudent(s.gender), size: 32),
+                      const SizedBox(width: 10),
                       Expanded(child: Text(s.fullName, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13.5))),
                       if (_status[s.enrollmentId] == ContinuousScoreStatus.delivered)
                         SizedBox(
@@ -650,7 +653,7 @@ class _ItemScoresScreenState extends ConsumerState<_ItemScoresScreen> {
                           ),
                         )
                       else if (_status[s.enrollmentId] == ContinuousScoreStatus.notDelivered)
-                        const Text('0', style: TextStyle(fontWeight: FontWeight.w900, color: AppTheme.danger)),
+                        Text('0', style: TextStyle(fontWeight: FontWeight.w900, color: AppTheme.danger)),
                     ],
                   ),
                   const SizedBox(height: 8),
@@ -669,7 +672,7 @@ class _ItemScoresScreenState extends ConsumerState<_ItemScoresScreen> {
                           labelStyle: TextStyle(
                             fontSize: 11.5,
                             fontWeight: FontWeight.w700,
-                            color: _status[s.enrollmentId] == st ? AppTheme.pureWhite : AppTheme.slateGray,
+                            color: _status[s.enrollmentId] == st ? AppTheme.onBlue : AppTheme.slateGray,
                           ),
                           onSelected: widget.editable ? (_) => _setStatus(s.enrollmentId, st) : null,
                         ),
@@ -692,7 +695,7 @@ class _ItemScoresScreenState extends ConsumerState<_ItemScoresScreen> {
                         padding: const EdgeInsets.only(bottom: 8),
                         child: Text(
                           'Se avisará a los tutores de $_newNotDelivered estudiante(s) que no entregaron.',
-                          style: const TextStyle(color: AppTheme.warning, fontSize: 12, fontWeight: FontWeight.w600),
+                          style: TextStyle(color: AppTheme.warning, fontSize: 12, fontWeight: FontWeight.w600),
                           textAlign: TextAlign.center,
                         ),
                       ),
@@ -702,7 +705,7 @@ class _ItemScoresScreenState extends ConsumerState<_ItemScoresScreen> {
                         key: const Key('continuous-scores-save'),
                         style: ElevatedButton.styleFrom(
                           backgroundColor: AppTheme.swissBlue,
-                          foregroundColor: AppTheme.pureWhite,
+                          foregroundColor: AppTheme.onBlue,
                           padding: const EdgeInsets.symmetric(vertical: 14),
                         ),
                         onPressed: _saving ? null : _save,

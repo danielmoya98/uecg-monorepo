@@ -15,7 +15,7 @@ class RequestAccessScreen extends ConsumerWidget {
       appBar: AppBar(
         backgroundColor: AppTheme.pureWhite,
         elevation: 0,
-        iconTheme: const IconThemeData(color: AppTheme.inkBlack),
+        iconTheme: IconThemeData(color: AppTheme.inkBlack),
         bottom: const PreferredSize(
             preferredSize: Size.fromHeight(1), child: Divider(height: 1)),
       ),
@@ -74,8 +74,8 @@ class RequestAccessScreen extends ConsumerWidget {
                 width: double.infinity,
                 child: ElevatedButton(
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: AppTheme.inkBlack,
-                    foregroundColor: AppTheme.pureWhite,
+                    backgroundColor: AppTheme.night,
+                    foregroundColor: AppTheme.onBlue,
                     padding: const EdgeInsets.symmetric(vertical: 20),
                   ),
                   onPressed: () {
@@ -104,7 +104,7 @@ class RequestAccessScreen extends ConsumerWidget {
         TextFormField(
           obscureText: isPassword,
           style: textTheme.bodyLarge?.copyWith(color: AppTheme.inkBlack),
-          decoration: const InputDecoration(
+          decoration: InputDecoration(
             contentPadding: EdgeInsets.symmetric(horizontal: 16, vertical: 16),
             enabledBorder: OutlineInputBorder(
                 borderRadius: BorderRadius.zero,

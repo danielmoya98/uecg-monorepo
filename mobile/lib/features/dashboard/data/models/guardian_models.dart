@@ -9,6 +9,9 @@ class GuardianChildModel {
   final String? level; // INICIAL | PRIMARIA | SECUNDARIA
   final bool allowsAutonomousDeparture;
 
+  /// MASCULINO | FEMENINO (para el avatar).
+  final String? gender;
+
   const GuardianChildModel({
     required this.id,
     required this.firstName,
@@ -16,6 +19,7 @@ class GuardianChildModel {
     required this.course,
     this.level,
     this.allowsAutonomousDeparture = false,
+    this.gender,
   });
 
   String get fullName => '$firstName $lastName'.trim();
@@ -37,6 +41,7 @@ class GuardianChildModel {
         course: course,
         level: level,
         allowsAutonomousDeparture: allowsAutonomousDeparture ?? this.allowsAutonomousDeparture,
+        gender: gender,
       );
 
   factory GuardianChildModel.fromJson(Map<String, dynamic> json) {
@@ -47,6 +52,7 @@ class GuardianChildModel {
       course: json['course']?.toString() ?? 'Sin asignar',
       level: json['level'] as String?,
       allowsAutonomousDeparture: json['allowsAutonomousDeparture'] as bool? ?? false,
+      gender: json['gender']?.toString(),
     );
   }
 }
@@ -57,10 +63,14 @@ class GuardianProfileModel {
   final String lastName;
   final List<GuardianChildModel> children;
 
+  /// PADRE | MADRE | TUTOR (para el avatar).
+  final String? relationship;
+
   const GuardianProfileModel({
     required this.firstName,
     required this.lastName,
     required this.children,
+    this.relationship,
   });
 
   String get fullName => '$firstName $lastName'.trim();
@@ -70,6 +80,7 @@ class GuardianProfileModel {
     return GuardianProfileModel(
       firstName: json['firstName']?.toString() ?? '',
       lastName: json['lastName']?.toString() ?? '',
+      relationship: json['relationship']?.toString(),
       children: raw
           .whereType<Map>()
           .map((e) => GuardianChildModel.fromJson(Map<String, dynamic>.from(e)))

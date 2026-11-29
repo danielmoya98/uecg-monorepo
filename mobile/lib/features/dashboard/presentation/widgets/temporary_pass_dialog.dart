@@ -340,7 +340,7 @@ class _TemporaryPassDialogState extends State<TemporaryPassDialog> {
             child: ElevatedButton(
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppTheme.swissBlue,
-                foregroundColor: AppTheme.pureWhite,
+                foregroundColor: AppTheme.onBlue,
                 padding: const EdgeInsets.symmetric(vertical: 16),
                 shape: const RoundedRectangleBorder(
                     borderRadius: BorderRadius.zero),
@@ -351,7 +351,7 @@ class _TemporaryPassDialogState extends State<TemporaryPassDialog> {
                       width: 20,
                       height: 20,
                       child: CircularProgressIndicator(
-                        color: AppTheme.pureWhite,
+                        color: AppTheme.onBlue,
                         strokeWidth: 2,
                       ),
                     )
@@ -382,30 +382,30 @@ class _TemporaryPassDialogState extends State<TemporaryPassDialog> {
         Container(
           padding: const EdgeInsets.all(12),
           decoration: BoxDecoration(
-            color: const Color(0xFFECFDF5),
+            color: AppTheme.successSoft,
             border: Border.all(color: const Color(0xFF34D399)),
           ),
           child: Row(
             children: [
-              const Icon(Icons.check_circle, color: Color(0xFF059669), size: 28),
+              Icon(Icons.check_circle, color: AppTheme.success, size: 28),
               const SizedBox(width: 12),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text(
+                    Text(
                       'PASE EMITIDO CON ÉXITO',
                       style: TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.bold,
-                        color: Color(0xFF064E3B),
+                        color: AppTheme.success,
                       ),
                     ),
-                    const Text(
+                    Text(
                       'Válido únicamente para el día de hoy hasta las 19:00.',
                       style: TextStyle(
                         fontSize: 10,
-                        color: Color(0xFF065F46),
+                        color: AppTheme.success,
                       ),
                     ),
                   ],
@@ -447,11 +447,11 @@ class _TemporaryPassDialogState extends State<TemporaryPassDialog> {
 
         Container(
           padding: const EdgeInsets.all(10),
-          color: Colors.amber.shade50,
+          color: AppTheme.warningSoft,
           child: Text(
             'IMPORTANTE: La persona autorizada debe presentar este código QR y su cédula física de identidad en portería para concretar la salida del menor.',
             textAlign: TextAlign.center,
-            style: TextStyle(fontSize: 10, color: Colors.amber.shade900),
+            style: TextStyle(fontSize: 10, color: AppTheme.warning),
           ),
         ),
         const SizedBox(height: 20),
@@ -460,8 +460,8 @@ class _TemporaryPassDialogState extends State<TemporaryPassDialog> {
           width: double.infinity,
           child: ElevatedButton(
             style: ElevatedButton.styleFrom(
-              backgroundColor: AppTheme.inkBlack,
-              foregroundColor: AppTheme.pureWhite,
+              backgroundColor: AppTheme.night,
+              foregroundColor: AppTheme.onBlue,
               padding: const EdgeInsets.symmetric(vertical: 14),
               shape:
                   const RoundedRectangleBorder(borderRadius: BorderRadius.zero),

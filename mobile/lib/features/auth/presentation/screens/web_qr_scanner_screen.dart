@@ -73,7 +73,7 @@ class _WebQrScannerScreenState extends ConsumerState<WebQrScannerScreen> {
       builder: (ctx) => AlertDialog(
         backgroundColor: AppTheme.pureWhite,
         shape: const RoundedRectangleBorder(borderRadius: BorderRadius.zero),
-        title: const Text(
+        title: Text(
           'ACCESO A WEB-ADMIN',
           style: TextStyle(
             fontSize: 14,
@@ -82,21 +82,21 @@ class _WebQrScannerScreenState extends ConsumerState<WebQrScannerScreen> {
             color: AppTheme.inkBlack,
           ),
         ),
-        content: const Text(
+        content: Text(
           '¿Desea autorizar el inicio de sesión en el navegador de la computadora del colegio con su cuenta docente?',
           style: TextStyle(fontSize: 13, color: AppTheme.slateGray),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(false),
-            child: const Text('CANCELAR',
+            child: Text('CANCELAR',
                 style: TextStyle(
                     fontWeight: FontWeight.bold, color: AppTheme.slateGray)),
           ),
           ElevatedButton(
             style: ElevatedButton.styleFrom(
               backgroundColor: AppTheme.swissBlue,
-              foregroundColor: AppTheme.pureWhite,
+              foregroundColor: AppTheme.onBlue,
               shape: const RoundedRectangleBorder(
                   borderRadius: BorderRadius.zero),
             ),
@@ -126,7 +126,7 @@ class _WebQrScannerScreenState extends ConsumerState<WebQrScannerScreen> {
             ],
           ),
           duration: Duration(seconds: 2),
-          backgroundColor: AppTheme.inkBlack,
+          backgroundColor: AppTheme.night,
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.zero),
         ),
       );
@@ -169,12 +169,12 @@ class _WebQrScannerScreenState extends ConsumerState<WebQrScannerScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppTheme.inkBlack,
+      backgroundColor: AppTheme.night,
       appBar: AppBar(
         backgroundColor: AppTheme.pureWhite,
         elevation: 0,
-        iconTheme: const IconThemeData(color: AppTheme.inkBlack),
-        title: const Text(
+        iconTheme: IconThemeData(color: AppTheme.inkBlack),
+        title: Text(
           'ESCANEAR QR DE ACCESO WEB',
           style: TextStyle(
             fontSize: 12,
@@ -183,7 +183,7 @@ class _WebQrScannerScreenState extends ConsumerState<WebQrScannerScreen> {
             color: AppTheme.inkBlack,
           ),
         ),
-        bottom: const PreferredSize(
+        bottom: PreferredSize(
           preferredSize: Size.fromHeight(1),
           child: Divider(height: 1, color: AppTheme.lineGray),
         ),
@@ -219,7 +219,7 @@ class _WebQrScannerScreenState extends ConsumerState<WebQrScannerScreen> {
             child: Container(
               padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 20),
               color: AppTheme.pureWhite.withValues(alpha: 0.95),
-              child: const Text(
+              child: Text(
                 'Apunte la cámara al código QR mostrado en la pantalla de la computadora para ingresar a la plataforma Web.',
                 textAlign: TextAlign.center,
                 style: TextStyle(

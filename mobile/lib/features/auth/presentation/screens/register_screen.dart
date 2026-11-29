@@ -78,7 +78,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
           ElevatedButton(
             style: ElevatedButton.styleFrom(
                 backgroundColor: AppTheme.swissBlue,
-                foregroundColor: AppTheme.pureWhite),
+                foregroundColor: AppTheme.onBlue),
             onPressed: () {
               Navigator.pop(context);
               context.go(_selectedRoleIndex == 0
@@ -101,7 +101,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
       appBar: AppBar(
         backgroundColor: AppTheme.pureWhite,
         elevation: 0,
-        iconTheme: const IconThemeData(color: AppTheme.inkBlack),
+        iconTheme: IconThemeData(color: AppTheme.inkBlack),
         bottom: const PreferredSize(
             preferredSize: Size.fromHeight(1), child: Divider(height: 1)),
       ),
@@ -174,8 +174,8 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                 width: double.infinity,
                 child: ElevatedButton(
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: AppTheme.inkBlack,
-                    foregroundColor: AppTheme.pureWhite,
+                    backgroundColor: AppTheme.night,
+                    foregroundColor: AppTheme.onBlue,
                     padding: const EdgeInsets.symmetric(vertical: 20),
                   ),
                   onPressed: _isLoading ? null : _handleRegister,
@@ -184,7 +184,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                           height: 20,
                           width: 20,
                           child: CircularProgressIndicator(
-                              color: AppTheme.pureWhite, strokeWidth: 2))
+                              color: AppTheme.onBlue, strokeWidth: 2))
                       : const Text('REGISTRAR IDENTIDAD',
                           style: TextStyle(
                               letterSpacing: 1.5, fontWeight: FontWeight.bold)),
@@ -211,7 +211,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
           alignment: Alignment.center,
           child: Text(label,
               style: textTheme.labelSmall?.copyWith(
-                  color: isSelected ? AppTheme.pureWhite : AppTheme.slateGray)),
+                  color: isSelected ? AppTheme.onBlue : AppTheme.slateGray)),
         ),
       ),
     );
@@ -227,7 +227,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
         TextFormField(
           controller: controller,
           obscureText: isPassword,
-          decoration: const InputDecoration(
+          decoration: InputDecoration(
             contentPadding: EdgeInsets.symmetric(horizontal: 16, vertical: 16),
             enabledBorder: OutlineInputBorder(
                 borderRadius: BorderRadius.zero,
@@ -286,7 +286,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                     letterSpacing: 1.2,
                     color: color)),
             Text('$score/4',
-                style: const TextStyle(
+                style: TextStyle(
                     fontSize: 9,
                     fontWeight: FontWeight.bold,
                     color: AppTheme.slateGray)),

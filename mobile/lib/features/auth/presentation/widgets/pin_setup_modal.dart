@@ -51,7 +51,7 @@ class _PinSetupModalState extends ConsumerState<PinSetupModal> {
 
     if (mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
+        SnackBar(
           content: Text('✅ PIN de acceso rápido configurado correctamente'),
           backgroundColor: AppTheme.swissBlue,
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.zero),
@@ -65,7 +65,7 @@ class _PinSetupModalState extends ConsumerState<PinSetupModal> {
     await ref.read(authProvider.notifier).removeQuickPin();
     if (mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
+        SnackBar(
           content: Text('PIN de acceso rápido desactivado'),
           backgroundColor: AppTheme.slateGray,
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.zero),
@@ -91,7 +91,7 @@ class _PinSetupModalState extends ConsumerState<PinSetupModal> {
         top: 24,
         bottom: MediaQuery.of(context).viewInsets.bottom + 24,
       ),
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         color: AppTheme.pureWhite,
         borderRadius: BorderRadius.zero,
       ),
@@ -104,7 +104,7 @@ class _PinSetupModalState extends ConsumerState<PinSetupModal> {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    const Text(
+                    Text(
                       'PIN DE ACCESO RÁPIDO',
                       style: TextStyle(
                         fontSize: 13,
@@ -128,21 +128,21 @@ class _PinSetupModalState extends ConsumerState<PinSetupModal> {
                   ],
                 ),
                 const SizedBox(height: 4),
-                const Text(
+                Text(
                   'Configure un código de 4 números para ingresar rápidamente y acceder sin conexión a internet.',
                   style: TextStyle(fontSize: 11, color: AppTheme.slateGray),
                 ),
-                const Divider(color: AppTheme.lineGray, height: 24),
+                Divider(color: AppTheme.lineGray, height: 24),
                 if (_errorMsg != null) ...[
                   Container(
                     padding: const EdgeInsets.all(8),
-                    color: Colors.red.shade50,
+                    color: AppTheme.dangerSoft,
                     child: Text(
                       _errorMsg!,
                       style: TextStyle(
                           fontSize: 11,
                           fontWeight: FontWeight.bold,
-                          color: Colors.red.shade800),
+                          color: AppTheme.danger),
                     ),
                   ),
                   const SizedBox(height: 12),
@@ -158,7 +158,7 @@ class _PinSetupModalState extends ConsumerState<PinSetupModal> {
                     fontWeight: FontWeight.w900,
                     letterSpacing: 8,
                   ),
-                  decoration: const InputDecoration(
+                  decoration: InputDecoration(
                     labelText: 'NUEVO PIN (4 DÍGITOS)',
                     counterText: '',
                     contentPadding:
@@ -187,7 +187,7 @@ class _PinSetupModalState extends ConsumerState<PinSetupModal> {
                     fontWeight: FontWeight.w900,
                     letterSpacing: 8,
                   ),
-                  decoration: const InputDecoration(
+                  decoration: InputDecoration(
                     labelText: 'CONFIRMAR PIN',
                     counterText: '',
                     contentPadding:
@@ -209,8 +209,8 @@ class _PinSetupModalState extends ConsumerState<PinSetupModal> {
                   width: double.infinity,
                   child: ElevatedButton(
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: AppTheme.inkBlack,
-                      foregroundColor: AppTheme.pureWhite,
+                      backgroundColor: AppTheme.night,
+                      foregroundColor: AppTheme.onBlue,
                       padding: const EdgeInsets.symmetric(vertical: 16),
                       shape: const RoundedRectangleBorder(
                           borderRadius: BorderRadius.zero),
