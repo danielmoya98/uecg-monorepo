@@ -1,10 +1,36 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:uecg_app/core/motion/app_motion.dart';
+import 'package:uecg_app/core/network/api_error.dart';
 import 'package:uecg_app/core/theme/app_theme.dart';
+import 'package:uecg_app/core/widgets/app_state_views.dart';
+import 'package:uecg_app/core/widgets/reveal.dart';
+import 'package:uecg_app/core/widgets/skeleton.dart';
+import 'package:uecg_app/features/dashboard/data/models/schedule_slot_model.dart';
+import 'package:uecg_app/features/dashboard/presentation/utils/time_utils.dart';
 import 'package:uecg_app/features/timetables/presentation/providers/timetables_provider.dart';
 
+/// Horario semanal del estudiante. Datos de `GET /timetables/my-schedule`.
 class StudentScheduleView extends ConsumerWidget {
   const StudentScheduleView({super.key});
+
+  static const _days = [
+    (id: 1, label: 'LUN'),
+    (id: 2, label: 'MAR'),
+    (id: 3, label: 'MIE'),
+    (id: 4, label: 'JUE'),
+    (id: 5, label: 'VIE'),
+    (id: 6, label: 'SAB'),
+  ];
+
+  /// Lunes de la semana en curso (si hoy es domingo, el de la semana próxima).
+  static DateTime _weekStart(DateTime now) {
+    final today = DateTime(now.year, now.month, now.day);
+    return now.weekday == DateTime.sunday
+        ? today.add(const Duration(days: 1))
+        : today.subtract(Duration(days: now.weekday - 1));
+  }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -12,156 +38,559 @@ class StudentScheduleView extends ConsumerWidget {
     final selectedDay = ref.watch(selectedScheduleDayProvider);
     final scheduleState = ref.watch(myScheduleProvider);
     final daySlots = ref.watch(filteredDayScheduleProvider);
+    final weekMode = ref.watch(scheduleWeekModeProvider);
 
-    const days = [
-      {'id': 1, 'label': 'LUN'},
-      {'id': 2, 'label': 'MAR'},
-      {'id': 3, 'label': 'MIE'},
-      {'id': 4, 'label': 'JUE'},
-      {'id': 5, 'label': 'VIE'},
-      {'id': 6, 'label': 'SAB'},
-    ];
+    final now = DateTime.now();
+    final monday = _weekStart(now);
+    final saturday = monday.add(const Duration(days: 5));
+    final weekLabel =
+        '${monday.day} ${TimeUtils.shortMonths[monday.month - 1]} – ${saturday.day} ${TimeUtils.shortMonths[saturday.month - 1]}';
+    final isTodaySelected = now.weekday == selectedDay;
 
     return RefreshIndicator(
-      onRefresh: () => ref.read(myScheduleProvider.notifier).refresh(),
       color: AppTheme.swissBlue,
+      onRefresh: () => ref.read(myScheduleProvider.notifier).refresh(),
       child: ListView(
-        padding: const EdgeInsets.all(24.0),
+        physics: const AlwaysScrollableScrollPhysics(),
+        padding: const EdgeInsets.fromLTRB(24, 16, 24, 32),
         children: [
-          Text('HORARIO SEMANAL', style: textTheme.labelSmall),
-          const SizedBox(height: 24),
-          Row(
-            children: days.map((day) {
-              final isSelected = day['id'] == selectedDay;
-              return Expanded(
-                child: GestureDetector(
-                  onTap: () {
-                    ref.read(selectedScheduleDayProvider.notifier).state = day['id'] as int;
-                  },
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(vertical: 12),
-                    decoration: BoxDecoration(
-                      color: isSelected ? AppTheme.swissBlue : AppTheme.pureWhite,
-                      border: Border.all(color: AppTheme.lineGray, width: 1),
-                    ),
-                    alignment: Alignment.center,
-                    child: Text(
-                      day['label'] as String,
-                      style: textTheme.labelSmall?.copyWith(
-                        color: isSelected ? AppTheme.pureWhite : AppTheme.slateGray,
-                        fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
-                      ),
-                    ),
-                  ),
-                ),
-              );
-            }).toList(),
+          Reveal(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text('HORARIO SEMANAL', style: textTheme.labelSmall),
+                const SizedBox(height: 6),
+                Text('Semana del $weekLabel', style: textTheme.headlineMedium?.copyWith(fontSize: 22)),
+              ],
+            ),
           ),
-          const SizedBox(height: 32),
-          scheduleState.when(
-            data: (_) {
-              if (daySlots.isEmpty) {
-                return Container(
-                  padding: const EdgeInsets.symmetric(vertical: 48, horizontal: 24),
-                  decoration: BoxDecoration(
-                    color: AppTheme.pureWhite,
-                    border: Border.all(color: AppTheme.lineGray),
-                  ),
-                  child: Column(
-                    children: [
-                      Icon(Icons.calendar_today_outlined, size: 36, color: AppTheme.slateGray.withValues(alpha: 0.5)),
-                      const SizedBox(height: 12),
-                      Text(
-                        'NO HAY CLASES PROGRAMADAS PARA ESTE DÍA',
-                        textAlign: TextAlign.center,
-                        style: textTheme.labelSmall?.copyWith(color: AppTheme.slateGray),
-                      ),
-                    ],
-                  ),
-                );
-              }
-
-              return Column(
-                children: daySlots.map((slot) {
-                  final isBreak = slot.isBreak;
-                  return Container(
-                    margin: const EdgeInsets.only(bottom: 16.0),
-                    padding: const EdgeInsets.all(16.0),
-                    decoration: BoxDecoration(
-                      color: isBreak ? AppTheme.lineGray.withValues(alpha: 0.3) : AppTheme.pureWhite,
-                      border: Border(
-                        left: BorderSide(
-                          color: isBreak ? AppTheme.slateGray : AppTheme.swissBlue,
-                          width: 4,
-                        ),
-                        top: const BorderSide(color: AppTheme.lineGray, width: 1),
-                        right: const BorderSide(color: AppTheme.lineGray, width: 1),
-                        bottom: const BorderSide(color: AppTheme.lineGray, width: 1),
-                      ),
-                    ),
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                slot.timeRange,
-                                style: textTheme.labelSmall?.copyWith(color: AppTheme.slateGray),
-                              ),
-                              const SizedBox(height: 4),
-                              Text(
-                                slot.subjectName,
-                                style: textTheme.bodyLarge?.copyWith(
-                                  fontWeight: FontWeight.bold,
-                                  color: AppTheme.inkBlack,
-                                ),
-                              ),
-                              if (slot.teacherName != null && slot.teacherName!.isNotEmpty) ...[
-                                const SizedBox(height: 2),
-                                Text(
-                                  'Prof. ${slot.teacherName}',
-                                  style: textTheme.bodyMedium?.copyWith(
-                                    color: AppTheme.slateGray,
-                                    fontSize: 12,
-                                  ),
-                                ),
-                              ],
-                              const SizedBox(height: 4),
-                              Text(
-                                slot.locationName,
-                                style: textTheme.bodyLarge?.copyWith(fontSize: 12),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ],
-                    ),
-                  );
-                }).toList(),
-              );
-            },
-            loading: () => const Center(
-              child: Padding(
-                padding: EdgeInsets.all(32.0),
-                child: CircularProgressIndicator(color: AppTheme.swissBlue),
+          const SizedBox(height: 20),
+          Reveal(
+            index: 1,
+            child: _ModeToggle(
+              weekMode: weekMode,
+              onChanged: (value) {
+                HapticFeedback.selectionClick();
+                ref.read(scheduleWeekModeProvider.notifier).state = value;
+              },
+            ),
+          ),
+          if (!weekMode) ...[
+            const SizedBox(height: 12),
+            Reveal(
+              index: 2,
+              child: _DaySelector(
+                monday: monday,
+                todayWeekday: now.weekday,
+                selectedDay: selectedDay,
+                onSelected: (id) {
+                  HapticFeedback.selectionClick();
+                  ref.read(selectedScheduleDayProvider.notifier).state = id;
+                },
               ),
             ),
-            error: (err, _) => Container(
-              padding: const EdgeInsets.all(16),
-              decoration: BoxDecoration(
-                color: Colors.red.shade50,
-                border: Border(left: BorderSide(color: Colors.red.shade700, width: 4)),
-              ),
-              child: Text(
-                'No se pudo cargar el horario: $err',
-                style: textTheme.bodyMedium?.copyWith(color: Colors.red.shade900),
+          ],
+          const SizedBox(height: 24),
+          scheduleState.when(
+            loading: () => const Column(
+              children: [
+                SkeletonCard(lines: 2),
+                SkeletonCard(lines: 2),
+                SkeletonCard(lines: 2),
+              ],
+            ),
+            error: (error, _) => AppErrorState(
+              message: apiErrorMessage(error, 'No se pudo cargar el horario.'),
+              onRetry: () => ref.read(myScheduleProvider.notifier).refresh(),
+            ),
+            data: (all) => weekMode
+                ? ScheduleWeekGrid(slots: all, todayWeekday: now.weekday)
+                : AnimatedSwitcher(
+              duration: AppMotion.scaled(context, AppMotion.base),
+              switchInCurve: AppMotion.enter,
+              child: KeyedSubtree(
+                key: ValueKey(selectedDay),
+                child: daySlots.isEmpty
+                    ? const AppEmptyState(
+                        icon: Icons.event_available_outlined,
+                        title: 'SIN CLASES ESTE DÍA',
+                        message: 'No hay clases programadas para el día seleccionado.',
+                      )
+                    : Column(
+                        children: [
+                          for (var i = 0; i < daySlots.length; i++)
+                            Reveal(
+                              index: i.clamp(0, 8).toInt(),
+                              child: _TimelineRow(
+                                slot: daySlots[i],
+                                isLast: i == daySlots.length - 1,
+                                highlightNow: isTodaySelected,
+                              ),
+                            ),
+                        ],
+                      ),
               ),
             ),
           ),
         ],
       ),
+    );
+  }
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Selector de día con indicador deslizante
+// ─────────────────────────────────────────────────────────────────────────────
+class _DaySelector extends StatelessWidget {
+  const _DaySelector({
+    required this.monday,
+    required this.todayWeekday,
+    required this.selectedDay,
+    required this.onSelected,
+  });
+
+  final DateTime monday;
+  final int todayWeekday;
+  final int selectedDay;
+  final ValueChanged<int> onSelected;
+
+  @override
+  Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+    final days = StudentScheduleView._days;
+    final count = days.length;
+    final index = (selectedDay - 1).clamp(0, count - 1).toInt();
+    final duration = AppMotion.scaled(context, AppMotion.base);
+
+    return Container(
+      height: 72,
+      padding: const EdgeInsets.all(4),
+      decoration: BoxDecoration(
+        color: AppTheme.surfaceTint,
+        borderRadius: BorderRadius.circular(AppTheme.radiusMd),
+      ),
+      child: Stack(
+        children: [
+          AnimatedAlign(
+            duration: duration,
+            curve: AppMotion.emphasized,
+            alignment: Alignment(-1.0 + 2.0 * index / (count - 1), 0),
+            child: FractionallySizedBox(
+              widthFactor: 1 / count,
+              heightFactor: 1,
+              child: Container(
+                decoration: BoxDecoration(
+                  color: AppTheme.swissBlue,
+                  borderRadius: BorderRadius.circular(AppTheme.radiusMd - 4),
+                  boxShadow: [
+                    BoxShadow(
+                      color: AppTheme.swissBlue.withValues(alpha: 0.25),
+                      blurRadius: 10,
+                      offset: const Offset(0, 4),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+          Row(
+            children: [
+              for (final day in days)
+                Expanded(
+                  child: Builder(builder: (context) {
+                    final selected = day.id == selectedDay;
+                    final isToday = day.id == todayWeekday;
+                    final date = monday.add(Duration(days: day.id - 1));
+                    return Semantics(
+                      button: true,
+                      selected: selected,
+                      label: '${day.label} ${date.day}',
+                      child: InkWell(
+                        borderRadius: BorderRadius.circular(AppTheme.radiusMd - 4),
+                        onTap: () => onSelected(day.id),
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Text(
+                              day.label,
+                              style: textTheme.labelSmall?.copyWith(
+                                fontSize: 9.5,
+                                letterSpacing: 1,
+                                color: selected
+                                    ? AppTheme.pureWhite.withValues(alpha: 0.8)
+                                    : AppTheme.slateGray,
+                              ),
+                            ),
+                            const SizedBox(height: 3),
+                            Text(
+                              '${date.day}',
+                              style: textTheme.titleMedium?.copyWith(
+                                fontSize: 17,
+                                fontWeight: FontWeight.w800,
+                                color: selected ? AppTheme.pureWhite : AppTheme.inkBlack,
+                              ),
+                            ),
+                            const SizedBox(height: 3),
+                            Container(
+                              width: 5,
+                              height: 5,
+                              decoration: BoxDecoration(
+                                shape: BoxShape.circle,
+                                color: isToday
+                                    ? (selected ? AppTheme.pureWhite : AppTheme.swissBlue)
+                                    : Colors.transparent,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    );
+                  }),
+                ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Fila de línea de tiempo
+// ─────────────────────────────────────────────────────────────────────────────
+class _TimelineRow extends StatelessWidget {
+  const _TimelineRow({
+    required this.slot,
+    required this.isLast,
+    required this.highlightNow,
+  });
+
+  final ScheduleSlotModel slot;
+  final bool isLast;
+  final bool highlightNow;
+
+  @override
+  Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+    final isNow = highlightNow && !slot.isBreak && TimeUtils.isNow(slot.startTime, slot.endTime);
+
+    return IntrinsicHeight(
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          SizedBox(
+            width: 48,
+            child: Padding(
+              padding: const EdgeInsets.only(top: 14),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(slot.startTime,
+                      style: textTheme.titleMedium?.copyWith(
+                        fontSize: 14,
+                        color: isNow ? AppTheme.swissBlue : AppTheme.inkBlack,
+                      )),
+                  Text(slot.endTime, style: textTheme.bodyLarge?.copyWith(fontSize: 11)),
+                ],
+              ),
+            ),
+          ),
+          SizedBox(
+            width: 24,
+            child: Column(
+              children: [
+                const SizedBox(height: 18),
+                Container(
+                  width: isNow ? 12 : 9,
+                  height: isNow ? 12 : 9,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: slot.isBreak
+                        ? AppTheme.slateGray.withValues(alpha: 0.4)
+                        : AppTheme.swissBlue,
+                    boxShadow: isNow
+                        ? [BoxShadow(color: AppTheme.swissBlue.withValues(alpha: 0.35), blurRadius: 8, spreadRadius: 3)]
+                        : null,
+                  ),
+                ),
+                if (!isLast)
+                  Expanded(child: Container(width: 1.5, color: AppTheme.lineGray)),
+              ],
+            ),
+          ),
+          Expanded(
+            child: Padding(
+              padding: EdgeInsets.only(bottom: isLast ? 0 : 12),
+              child: slot.isBreak ? _BreakCard(slot: slot) : _ClassCard(slot: slot, isNow: isNow),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _ClassCard extends StatelessWidget {
+  const _ClassCard({required this.slot, required this.isNow});
+
+  final ScheduleSlotModel slot;
+  final bool isNow;
+
+  @override
+  Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: isNow ? AppTheme.swissBlue.withValues(alpha: 0.06) : AppTheme.pureWhite,
+        borderRadius: BorderRadius.circular(AppTheme.radiusMd),
+        border: Border.all(color: isNow ? AppTheme.swissBlue : AppTheme.lineGray, width: isNow ? 1.5 : 1),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Expanded(child: Text(slot.subjectName, style: textTheme.titleMedium)),
+              if (isNow)
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                  decoration: BoxDecoration(color: AppTheme.swissBlue, borderRadius: BorderRadius.circular(8)),
+                  child: Text('AHORA',
+                      style: textTheme.labelSmall?.copyWith(fontSize: 8, letterSpacing: 1.2, color: AppTheme.pureWhite)),
+                ),
+            ],
+          ),
+          if (slot.teacherName != null && slot.teacherName!.isNotEmpty) ...[
+            const SizedBox(height: 4),
+            Text('Prof. ${slot.teacherName}', style: textTheme.bodyLarge?.copyWith(fontSize: 13)),
+          ],
+          const SizedBox(height: 10),
+          Row(
+            children: [
+              const Icon(Icons.place_outlined, size: 15, color: AppTheme.slateGray),
+              const SizedBox(width: 4),
+              Expanded(
+                child: Text(slot.locationName,
+                    maxLines: 1, overflow: TextOverflow.ellipsis, style: textTheme.bodyLarge?.copyWith(fontSize: 12.5)),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _BreakCard extends StatelessWidget {
+  const _BreakCard({required this.slot});
+
+  final ScheduleSlotModel slot;
+
+  @override
+  Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+      decoration: BoxDecoration(color: AppTheme.surfaceTint, borderRadius: BorderRadius.circular(AppTheme.radiusMd)),
+      child: Row(
+        children: [
+          const Icon(Icons.local_cafe_outlined, size: 18, color: AppTheme.slateGray),
+          const SizedBox(width: 10),
+          Text('RECREO', style: textTheme.labelSmall?.copyWith(fontSize: 10, color: AppTheme.slateGray)),
+        ],
+      ),
+    );
+  }
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Alternar entre vista por día y semana completa
+// ─────────────────────────────────────────────────────────────────────────────
+class _ModeToggle extends StatelessWidget {
+  const _ModeToggle({required this.weekMode, required this.onChanged});
+
+  final bool weekMode;
+  final ValueChanged<bool> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+    Widget option(String label, bool value) {
+      final selected = weekMode == value;
+      return Expanded(
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: () => onChanged(value),
+          child: AnimatedContainer(
+            duration: AppMotion.scaled(context, AppMotion.fast),
+            curve: AppMotion.enter,
+            padding: const EdgeInsets.symmetric(vertical: 10),
+            decoration: BoxDecoration(
+              color: selected ? AppTheme.swissBlue : Colors.transparent,
+              borderRadius: BorderRadius.circular(AppTheme.radiusSm),
+            ),
+            alignment: Alignment.center,
+            child: Text(
+              label,
+              style: textTheme.labelSmall?.copyWith(
+                fontSize: 10.5,
+                color: selected ? AppTheme.pureWhite : AppTheme.slateGray,
+              ),
+            ),
+          ),
+        ),
+      );
+    }
+
+    return Container(
+      padding: const EdgeInsets.all(4),
+      decoration: BoxDecoration(
+        color: AppTheme.surfaceTint,
+        borderRadius: BorderRadius.circular(AppTheme.radiusMd - 2),
+      ),
+      child: Row(children: [option('POR DÍA', false), option('SEMANA COMPLETA', true)]),
+    );
+  }
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Cuadrícula semanal: filas = periodos, columnas = días (scroll horizontal)
+// ─────────────────────────────────────────────────────────────────────────────
+class ScheduleWeekGrid extends StatelessWidget {
+  const ScheduleWeekGrid({super.key, required this.slots, required this.todayWeekday});
+
+  final List<ScheduleSlotModel> slots;
+  final int todayWeekday;
+
+  static const double _timeW = 54;
+  static const double _cellW = 104;
+  static const double _cellH = 64;
+
+  @override
+  Widget build(BuildContext context) {
+    if (slots.isEmpty) {
+      return const AppEmptyState(
+        icon: Icons.event_available_outlined,
+        title: 'SIN HORARIO',
+        message: 'Aún no hay clases programadas para tu curso.',
+      );
+    }
+
+    final textTheme = Theme.of(context).textTheme;
+    final days = StudentScheduleView._days;
+
+    // Periodos únicos ordenados por hora de inicio.
+    final rowsMap = <String, ScheduleSlotModel>{};
+    for (final s in slots) {
+      rowsMap.putIfAbsent('${s.startTime}-${s.endTime}', () => s);
+    }
+    final rows = rowsMap.values.toList()
+      ..sort((a, b) => (TimeUtils.toMinutes(a.startTime) ?? 0).compareTo(TimeUtils.toMinutes(b.startTime) ?? 0));
+
+    ScheduleSlotModel? cellFor(ScheduleSlotModel row, int day) {
+      for (final s in slots) {
+        if (s.dayOfWeek == day && s.startTime == row.startTime && s.endTime == row.endTime) return s;
+      }
+      return null;
+    }
+
+    return Reveal(
+      child: SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                const SizedBox(width: _timeW),
+                for (final d in days)
+                  Container(
+                    width: _cellW,
+                    padding: const EdgeInsets.only(bottom: 8),
+                    alignment: Alignment.center,
+                    child: Text(
+                      d.label,
+                      style: textTheme.labelSmall?.copyWith(
+                        fontSize: 10.5,
+                        color: d.id == todayWeekday ? AppTheme.swissBlue : AppTheme.slateGray,
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+            for (final row in rows)
+              Row(
+                children: [
+                  SizedBox(
+                    width: _timeW,
+                    height: _cellH,
+                    child: Align(
+                      alignment: Alignment.centerLeft,
+                      child: Text(row.startTime, style: textTheme.labelSmall?.copyWith(fontSize: 10)),
+                    ),
+                  ),
+                  for (final d in days)
+                    _GridCell(
+                      slot: cellFor(row, d.id),
+                      isToday: d.id == todayWeekday,
+                      width: _cellW,
+                      height: _cellH,
+                    ),
+                ],
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _GridCell extends StatelessWidget {
+  const _GridCell({required this.slot, required this.isToday, required this.width, required this.height});
+
+  final ScheduleSlotModel? slot;
+  final bool isToday;
+  final double width;
+  final double height;
+
+  @override
+  Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+    final s = slot;
+    final isBreak = s?.isBreak ?? false;
+
+    return Container(
+      width: width,
+      height: height,
+      padding: const EdgeInsets.all(3),
+      child: s == null
+          ? const SizedBox.shrink()
+          : Container(
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+              decoration: BoxDecoration(
+                color: isBreak
+                    ? AppTheme.surfaceTint
+                    : (isToday ? AppTheme.swissBlue.withValues(alpha: 0.1) : AppTheme.surfaceTint),
+                borderRadius: BorderRadius.circular(AppTheme.radiusSm),
+                border: isToday && !isBreak
+                    ? Border.all(color: AppTheme.swissBlue.withValues(alpha: 0.35))
+                    : null,
+              ),
+              alignment: Alignment.centerLeft,
+              child: Text(
+                isBreak ? 'RECREO' : s.subjectName,
+                maxLines: 3,
+                overflow: TextOverflow.ellipsis,
+                style: textTheme.bodyLarge?.copyWith(
+                  fontSize: 11,
+                  height: 1.25,
+                  fontWeight: isBreak ? FontWeight.w400 : FontWeight.w600,
+                  color: isBreak ? AppTheme.slateGray : AppTheme.inkBlack,
+                ),
+              ),
+            ),
     );
   }
 }

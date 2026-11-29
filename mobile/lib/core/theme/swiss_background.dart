@@ -26,7 +26,7 @@ class SwissBackground extends StatelessWidget {
           bottom: 0,
           child: Container(
             width: 1,
-            color: AppTheme.lineGray.withOpacity(0.3),
+            color: AppTheme.lineGray.withValues(alpha: 0.3),
           ),
         ),
 
@@ -41,12 +41,12 @@ class _SwissGeometryPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final strokePaint = Paint()
-      ..color = AppTheme.inkBlack.withOpacity(0.02) // Opacidad mínima
+      ..color = AppTheme.inkBlack.withValues(alpha: 0.02) // Opacidad mínima
       ..style = PaintingStyle.stroke
       ..strokeWidth = 2.0;
 
     final fillPaint = Paint()
-      ..color = AppTheme.swissBlue.withOpacity(0.015)
+      ..color = AppTheme.swissBlue.withValues(alpha: 0.015)
       ..style = PaintingStyle.fill;
 
     // Círculo masivo descentrado (Eje de rotación)

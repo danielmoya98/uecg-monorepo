@@ -1,8 +1,11 @@
 import 'package:dio/dio.dart';
 import '../../../../core/network/api_client.dart';
+import '../../../../core/network/api_error.dart';
 
 class DeparturesMobileRepository {
-  final Dio _dio = ApiClient.dio;
+  DeparturesMobileRepository({Dio? dio}) : _dio = dio ?? ApiClient.dio;
+
+  final Dio _dio;
 
   Future<Map<String, dynamic>> createTemporaryPass({
     required String studentId,
@@ -16,24 +19,37 @@ class DeparturesMobileRepository {
     String? reason,
   }) async {
     try {
+      // La API recibe un único nombre completo; teléfono y motivo viajan en `notes`.
+      final fullName = [guestNames, guestLastNamePaterno, guestLastNameMaterno]
+          .where((p) => p != null && p.trim().isNotEmpty)
+          .map((p) => p!.trim())
+          .join(' ');
+      final noteParts = <String>[
+        if (guestPhone.trim().isNotEmpty) 'Tel: ${guestPhone.trim()}',
+        if (reason != null && reason.trim().isNotEmpty) 'Motivo: ${reason.trim()}',
+      ];
+      var notes = noteParts.join(' | ');
+      if (notes.length > 300) notes = notes.substring(0, 300);
+
+      // Mediodía local (en UTC) para que la fecha no se corra de día al convertirla.
+      final now = DateTime.now();
+      final validDate = DateTime(now.year, now.month, now.day, 12).toUtc();
+
       final response = await _dio.post(
         '/departures/temporary-passes',
         data: {
           'studentId': studentId,
-          'guestNames': guestNames,
-          'guestLastNamePaterno': guestLastNamePaterno,
-          'guestLastNameMaterno': guestLastNameMaterno,
-          'guestCi': guestCi,
-          'guestPhone': guestPhone,
+          'authorizedPersonName': fullName,
+          'authorizedPersonCi': guestCi.trim(),
           'relationship': relationship,
-          'validUntil': validUntil.toIso8601String(),
-          'reason': reason,
+          'validDate': validDate.toIso8601String(),
+          'validUntil': validUntil.toUtc().toIso8601String(),
+          if (notes.isNotEmpty) 'notes': notes,
         },
       );
       return (response.data['data'] ?? response.data) as Map<String, dynamic>;
     } on DioException catch (e) {
-      final msg = e.response?.data?['message'];
-      throw Exception(msg?.toString() ?? 'Error al crear el pase temporal');
+      throw Exception(apiErrorMessage(e, 'Error al crear el pase temporal'));
     }
   }
 
@@ -46,8 +62,7 @@ class DeparturesMobileRepository {
       final data = response.data['data'] ?? response.data;
       return data is List ? data : [];
     } on DioException catch (e) {
-      final msg = e.response?.data?['message'];
-      throw Exception(msg?.toString() ?? 'Error al obtener pases temporales');
+      throw Exception(apiErrorMessage(e, 'Error al obtener pases temporales'));
     }
   }
 
@@ -55,8 +70,7 @@ class DeparturesMobileRepository {
     try {
       await _dio.patch('/departures/temporary-passes/$passId/cancel');
     } on DioException catch (e) {
-      final msg = e.response?.data?['message'];
-      throw Exception(msg?.toString() ?? 'Error al cancelar el pase');
+      throw Exception(apiErrorMessage(e, 'Error al cancelar el pase'));
     }
   }
 }

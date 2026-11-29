@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:flutter_svg/flutter_svg.dart'; // <-- Paquete clave para SVG
 import 'package:flutter_animate/flutter_animate.dart'; // <-- Paquete clave para animaciones pro
+import '../../../../core/routes/role_routes.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/services/secure_storage_service.dart';
 import '../../../auth/presentation/providers/auth_provider.dart';
@@ -45,22 +46,28 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
     await Future.delayed(const Duration(milliseconds: 400));
     if (!mounted) return;
 
-    // 4. NAVEGACIÓN ENRUTADA POR RIVERPOD
+    // 4. ESPERAR A QUE SE RESUELVA LA SESIÓN (máx. 4 s) Y NAVEGAR
+    await _waitForAuthResolution();
+    if (!mounted) return;
     _checkAuthAndNavigate();
+  }
+
+  /// Si hay token pero el perfil aún no responde, el estado sigue en `checking`.
+  /// Se espera (con tope) para no mandar al usuario a /welcome por error.
+  Future<void> _waitForAuthResolution() async {
+    final deadline = DateTime.now().add(const Duration(seconds: 4));
+    while (mounted &&
+        ref.read(authProvider).status == AuthStatus.checking &&
+        DateTime.now().isBefore(deadline)) {
+      await Future.delayed(const Duration(milliseconds: 100));
+    }
   }
 
   Future<void> _checkAuthAndNavigate() async {
     final authState = ref.read(authProvider);
 
     if (authState.status == AuthStatus.authenticated && authState.user != null) {
-      final role = (authState.user?['role'] ?? 'ESTUDIANTE').toString().toUpperCase();
-      if (role == 'DOCENTE' || role.contains('TEACHER') || role == 'DIRECTOR') {
-        context.go('/dashboard/teacher');
-      } else if (role == 'PADRE' || role == 'TUTOR' || role.contains('GUARDIAN')) {
-        context.go('/dashboard/parent');
-      } else {
-        context.go('/dashboard/student');
-      }
+      context.go(dashboardPathForRole(authState.user?['role']));
       return;
     }
 

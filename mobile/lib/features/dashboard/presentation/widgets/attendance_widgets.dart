@@ -1,0 +1,280 @@
+import 'package:flutter/material.dart';
+import 'package:uecg_app/core/motion/app_motion.dart';
+import 'package:uecg_app/core/theme/app_theme.dart';
+import 'package:uecg_app/core/widgets/animated_counter.dart';
+import 'package:uecg_app/core/widgets/score_ring.dart';
+import 'package:uecg_app/features/dashboard/data/models/attendance_summary_model.dart';
+import 'package:uecg_app/features/dashboard/presentation/utils/time_utils.dart';
+
+/// Widgets de asistencia compartidos por los roles estudiante y tutor.
+class AttendanceMonthSelector extends StatelessWidget {
+  const AttendanceMonthSelector({super.key, 
+    required this.label,
+    required this.canGoBack,
+    required this.canGoForward,
+    required this.onBack,
+    required this.onForward,
+  });
+
+  final String label;
+  final bool canGoBack;
+  final bool canGoForward;
+  final VoidCallback onBack;
+  final VoidCallback onForward;
+
+  @override
+  Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+    return Container(
+      decoration: BoxDecoration(
+        color: AppTheme.surfaceTint,
+        borderRadius: BorderRadius.circular(AppTheme.radiusSm),
+      ),
+      child: Row(
+        children: [
+          IconButton(
+            tooltip: 'Mes anterior',
+            visualDensity: VisualDensity.compact,
+            onPressed: canGoBack ? onBack : null,
+            icon: const Icon(Icons.chevron_left_rounded),
+            color: AppTheme.swissBlue,
+          ),
+          Expanded(
+            child: AnimatedSwitcher(
+              duration: AppMotion.fast,
+              child: Text(
+                label,
+                key: ValueKey(label),
+                textAlign: TextAlign.center,
+                style: textTheme.labelSmall?.copyWith(
+                  fontSize: 12,
+                  letterSpacing: 1.2,
+                  color: AppTheme.swissBlue,
+                ),
+              ),
+            ),
+          ),
+          IconButton(
+            tooltip: 'Mes siguiente',
+            visualDensity: VisualDensity.compact,
+            onPressed: canGoForward ? onForward : null,
+            icon: const Icon(Icons.chevron_right_rounded),
+            color: AppTheme.swissBlue,
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class AttendanceSummaryBody extends StatelessWidget {
+  const AttendanceSummaryBody({
+    super.key,
+    required this.summary,
+    required this.isCurrent,
+    this.onJustify,
+  });
+
+  final AttendanceSummaryModel summary;
+  final bool isCurrent;
+
+  /// Si se informa, las faltas y atrasos muestran el botón "JUSTIFICAR".
+  final ValueChanged<AttendanceIncidentModel>? onJustify;
+
+  @override
+  Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+    if (!summary.hasRecords) {
+      return EmptyLine(
+        icon: Icons.event_available_outlined,
+        text: isCurrent
+            ? 'Aún no hay registros de asistencia este mes.'
+            : 'No hay registros de asistencia en este mes.',
+      );
+    }
+    final rate = summary.attendanceRate ?? 0;
+    final when = isCurrent ? 'este mes' : 'en este mes';
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            ScoreRing(
+              value: rate,
+              size: 96,
+              strokeWidth: 8,
+              color: rate >= 80 ? AppTheme.success : AppTheme.warning,
+              child: AnimatedCounter(
+                value: rate,
+                decimals: 0,
+                suffix: '%',
+                style: textTheme.displayLarge?.copyWith(fontSize: 22, letterSpacing: -0.5),
+              ),
+            ),
+            const SizedBox(width: 20),
+            Expanded(
+              child: Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  CountChip(label: 'PRESENTES', value: summary.present, color: AppTheme.success, soft: AppTheme.successSoft),
+                  CountChip(label: 'ATRASOS', value: summary.late, color: AppTheme.warning, soft: AppTheme.warningSoft),
+                  CountChip(label: 'FALTAS', value: summary.absent, color: AppTheme.danger, soft: AppTheme.dangerSoft),
+                  CountChip(label: 'LICENCIAS', value: summary.excused, color: AppTheme.swissBlue, soft: AppTheme.surfaceTint),
+                ],
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 14),
+        Text(
+          summary.daysWithAbsence == 0
+              ? 'Sin días con falta $when.${isCurrent ? ' ¡Sigue así!' : ''}'
+              : '${summary.daysWithAbsence} ${summary.daysWithAbsence == 1 ? 'día' : 'días'} con falta $when.',
+          style: textTheme.bodyLarge?.copyWith(fontSize: 13),
+        ),
+        if (summary.recentIncidents.isNotEmpty) ...[
+          const SizedBox(height: 16),
+          const Divider(height: 1),
+          const SizedBox(height: 12),
+          for (final incident in summary.recentIncidents.take(6))
+            IncidentRow(incident: incident, onJustify: onJustify),
+        ],
+      ],
+    );
+  }
+}
+
+class CountChip extends StatelessWidget {
+  const CountChip({super.key, 
+    required this.label,
+    required this.value,
+    required this.color,
+    required this.soft,
+  });
+
+  final String label;
+  final int value;
+  final Color color;
+  final Color soft;
+
+  @override
+  Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+    return Container(
+      width: 72,
+      padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 8),
+      decoration: BoxDecoration(color: soft, borderRadius: BorderRadius.circular(AppTheme.radiusSm)),
+      child: Column(
+        children: [
+          Text('$value', style: textTheme.titleMedium?.copyWith(fontSize: 18, color: color, fontWeight: FontWeight.w800)),
+          const SizedBox(height: 2),
+          Text(label, style: textTheme.labelSmall?.copyWith(fontSize: 7.5, letterSpacing: 0.8, color: color)),
+        ],
+      ),
+    );
+  }
+}
+
+class IncidentRow extends StatelessWidget {
+  const IncidentRow({super.key, required this.incident, this.onJustify});
+
+  final AttendanceIncidentModel incident;
+  final ValueChanged<AttendanceIncidentModel>? onJustify;
+
+  bool get _canJustify =>
+      onJustify != null && (incident.status == 'ABSENT' || incident.status == 'LATE');
+
+  Color get _color {
+    switch (incident.status) {
+      case 'ABSENT':
+        return AppTheme.danger;
+      case 'LATE':
+        return AppTheme.warning;
+      default:
+        return AppTheme.swissBlue;
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+    final date = incident.parsedDate;
+    final dateLabel = date == null
+        ? incident.date
+        : '${date.day} ${TimeUtils.shortMonths[date.month - 1]}';
+
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 10),
+      child: Row(
+        children: [
+          Container(width: 8, height: 8, decoration: BoxDecoration(color: _color, shape: BoxShape.circle)),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Text(
+              '$dateLabel · ${incident.periodName ?? 'Periodo'}',
+              style: textTheme.bodyLarge?.copyWith(fontSize: 13, color: AppTheme.inkBlack),
+            ),
+          ),
+          Text(incident.statusLabel, style: textTheme.labelSmall?.copyWith(fontSize: 10, color: _color)),
+          if (_canJustify)
+            Padding(
+              padding: const EdgeInsets.only(left: 6),
+              child: InkWell(
+                borderRadius: BorderRadius.circular(8),
+                onTap: () => onJustify!(incident),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+                  child: Text('JUSTIFICAR',
+                      style: textTheme.labelSmall?.copyWith(fontSize: 9.5, color: AppTheme.swissBlue)),
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Piezas compartidas
+// ─────────────────────────────────────────────────────────────────────────────
+class StatusPill extends StatelessWidget {
+  const StatusPill({super.key, required this.text, required this.color, required this.soft});
+
+  final String text;
+  final Color color;
+  final Color soft;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+      decoration: BoxDecoration(color: soft, borderRadius: BorderRadius.circular(20)),
+      child: Text(
+        text,
+        style: Theme.of(context).textTheme.labelSmall?.copyWith(fontSize: 9.5, letterSpacing: 1.2, color: color),
+      ),
+    );
+  }
+}
+
+class EmptyLine extends StatelessWidget {
+  const EmptyLine({super.key, required this.icon, required this.text});
+
+  final IconData icon;
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        Icon(icon, size: 22, color: AppTheme.swissBlue.withValues(alpha: 0.6)),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Text(text, style: Theme.of(context).textTheme.bodyLarge?.copyWith(fontSize: 14, height: 1.4)),
+        ),
+      ],
+    );
+  }
+}

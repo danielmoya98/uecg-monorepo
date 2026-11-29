@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:flutter_animate/flutter_animate.dart';
+import '../../../../core/routes/role_routes.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/theme/swiss_background.dart';
 import '../providers/auth_provider.dart';
@@ -41,15 +42,14 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     setState(() => _isLoading = false);
 
     if (success && mounted) {
-      final role = ref.read(authProvider).user?['role'] ?? 'ESTUDIANTE';
-      if (role == 'DOCENTE' || role == 'DIRECTOR') {
-        context.go('/dashboard/teacher');
-      } else if (role == 'PADRE' || role == 'TUTOR') {
-        context.go('/dashboard/parent');
-      } else {
-        context.go('/dashboard/student');
-      }
+      context.go(dashboardPathForRole(ref.read(authProvider).user?['role']));
     } else if (mounted) {
+      // Contraseña temporal: pedir una nueva antes de abrir sesión
+      final setupToken = ref.read(authProvider.notifier).takePendingSetupToken();
+      if (setupToken != null) {
+        context.push('/setup-password', extra: setupToken);
+        return;
+      }
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(
         content: Text(ref.read(authProvider).errorMessage),
         backgroundColor: Colors.red.shade800,

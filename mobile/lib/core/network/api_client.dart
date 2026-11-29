@@ -4,19 +4,19 @@ import 'package:dio/dio.dart';
 import '../services/secure_storage_service.dart';
 
 class ApiClient {
+  /// URL de la API. La plataforma corre en un PC de la red local:
+  /// en un celular real se compila con la IP del PC, por ejemplo
+  /// `flutter run --dart-define-from-file=env/local.json` (ver `env/local.example.json`).
   static String get baseUrl {
     const fromEnv = String.fromEnvironment('API_URL');
-    if (fromEnv.isNotEmpty) return fromEnv;
-
-    if (kDebugMode) {
-      if (!kIsWeb && Platform.isWindows) {
-        return 'http://127.0.0.1:4000/api/v1';
-      } else if (!kIsWeb && Platform.isAndroid) {
-        return 'http://10.0.2.2:4000/api/v1';
-      }
+    if (fromEnv.isNotEmpty) {
+      // Tolera `--dart-define=API_URL=192.168.1.5:4000/api/v1` (sin esquema).
+      return fromEnv.contains('://') ? fromEnv : 'http://$fromEnv';
     }
-
-    return 'https://ue-cheguevara-backend-1.onrender.com/api/v1';
+    // Sin API_URL: el emulador de Android llega al PC por 10.0.2.2; escritorio y
+    // simulador de iOS, por localhost. No hay servidor en la nube.
+    if (!kIsWeb && Platform.isAndroid) return 'http://10.0.2.2:4000/api/v1';
+    return 'http://127.0.0.1:4000/api/v1';
   }
 
   static final Dio _instance = _createDio();

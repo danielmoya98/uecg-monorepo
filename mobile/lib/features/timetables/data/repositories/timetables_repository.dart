@@ -1,5 +1,6 @@
 import 'package:dio/dio.dart';
 import 'package:uecg_app/core/network/api_client.dart';
+import 'package:uecg_app/core/network/api_error.dart';
 import 'package:uecg_app/features/dashboard/data/models/schedule_slot_model.dart';
 
 class TimetablesRepository {
@@ -11,31 +12,9 @@ class TimetablesRepository {
   Future<List<ScheduleSlotModel>> getMySchedule() async {
     try {
       final response = await _dio.get('/timetables/my-schedule');
-      final data = response.data;
-
-      if (data is Map && data.containsKey('slots')) {
-        final List<dynamic> rawSlots = data['slots'] as List<dynamic>? ?? [];
-        return rawSlots
-            .map((item) => ScheduleSlotModel.fromJson(item as Map<String, dynamic>))
-            .toList();
-      }
-
-      // Si es tutor y viene con 'children'
-      if (data is Map && data.containsKey('children')) {
-        final List<dynamic> children = data['children'] as List<dynamic>? ?? [];
-        if (children.isNotEmpty) {
-          final firstChild = children.first as Map<String, dynamic>;
-          final List<dynamic> rawSlots = firstChild['slots'] as List<dynamic>? ?? [];
-          return rawSlots
-              .map((item) => ScheduleSlotModel.fromJson(item as Map<String, dynamic>))
-              .toList();
-        }
-      }
-
-      return [];
+      return _extractSlots(unwrapApiData(response.data));
     } on DioException catch (e) {
-      final errorMessage = e.response?.data?['message'] ?? 'Error al obtener el horario';
-      throw Exception(errorMessage);
+      throw Exception(apiErrorMessage(e, 'Error al obtener el horario'));
     } catch (e) {
       throw Exception('Error inesperado al cargar el horario: $e');
     }
@@ -45,32 +24,34 @@ class TimetablesRepository {
   Future<List<ScheduleSlotModel>> getTodaySchedule() async {
     try {
       final response = await _dio.get('/timetables/today');
-      final data = response.data;
-
-      if (data is Map && data.containsKey('slots')) {
-        final List<dynamic> rawSlots = data['slots'] as List<dynamic>? ?? [];
-        return rawSlots
-            .map((item) => ScheduleSlotModel.fromJson(item as Map<String, dynamic>))
-            .toList();
-      }
-
-      if (data is Map && data.containsKey('children')) {
-        final List<dynamic> children = data['children'] as List<dynamic>? ?? [];
-        if (children.isNotEmpty) {
-          final firstChild = children.first as Map<String, dynamic>;
-          final List<dynamic> rawSlots = firstChild['slots'] as List<dynamic>? ?? [];
-          return rawSlots
-              .map((item) => ScheduleSlotModel.fromJson(item as Map<String, dynamic>))
-              .toList();
-        }
-      }
-
-      return [];
+      return _extractSlots(unwrapApiData(response.data));
     } on DioException catch (e) {
-      final errorMessage = e.response?.data?['message'] ?? 'Error al obtener el horario de hoy';
-      throw Exception(errorMessage);
+      throw Exception(apiErrorMessage(e, 'Error al obtener el horario de hoy'));
     } catch (e) {
       throw Exception('Error inesperado al cargar el horario de hoy: $e');
     }
+  }
+
+  /// La API responde `{ role, slots }` (estudiante/docente) o
+  /// `{ role, children: [{ slots }] }` (tutor). La respuesta llega envuelta en
+  /// `{ success, data }`, que [unwrapApiData] ya removió.
+  List<ScheduleSlotModel> _extractSlots(dynamic data) {
+    if (data is! Map) return [];
+
+    List<dynamic>? rawSlots;
+    if (data['slots'] is List) {
+      rawSlots = data['slots'] as List<dynamic>;
+    } else if (data['children'] is List &&
+        (data['children'] as List<dynamic>).isNotEmpty) {
+      final firstChild = (data['children'] as List<dynamic>).first;
+      if (firstChild is Map && firstChild['slots'] is List) {
+        rawSlots = firstChild['slots'] as List<dynamic>;
+      }
+    }
+
+    return (rawSlots ?? const <dynamic>[])
+        .whereType<Map>()
+        .map((item) => ScheduleSlotModel.fromJson(Map<String, dynamic>.from(item)))
+        .toList();
   }
 }

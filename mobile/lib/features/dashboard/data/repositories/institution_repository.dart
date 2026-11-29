@@ -1,5 +1,6 @@
 import 'package:dio/dio.dart';
 import '../../../../core/network/api_client.dart';
+import '../../../../core/network/api_error.dart';
 import '../models/institution_model.dart';
 
 class InstitutionRepository {
@@ -42,8 +43,7 @@ class InstitutionRepository {
           e.type == DioExceptionType.receiveTimeout) {
         return _cachedAttendanceSettings;
       }
-      final message = e.response?.data?['message'] ??
-          'Error al obtener configuración de asistencia';
+      final message = apiErrorMessage(e, 'Error al obtener configuración de asistencia');
       throw Exception(message);
     } catch (e) {
       return _cachedAttendanceSettings;
@@ -67,8 +67,7 @@ class InstitutionRepository {
           e.type == DioExceptionType.receiveTimeout) {
         return _cachedCampaignSettings;
       }
-      final message = e.response?.data?['message'] ??
-          'Error al obtener configuración de campaña';
+      final message = apiErrorMessage(e, 'Error al obtener configuración de campaña');
       throw Exception(message);
     } catch (e) {
       return _cachedCampaignSettings;
@@ -97,7 +96,7 @@ class InstitutionRepository {
           : data as Map<String, dynamic>;
       return QRAttendanceResultModel.fromJson(map);
     } on DioException catch (e) {
-      final message = e.response?.data?['message'] ?? 'Error al validar código QR';
+      final message = apiErrorMessage(e, 'Error al validar código QR');
       throw Exception(message);
     } catch (e) {
       throw Exception('Error de escaneo: $e');

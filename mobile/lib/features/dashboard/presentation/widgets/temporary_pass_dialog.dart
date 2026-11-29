@@ -370,9 +370,10 @@ class _TemporaryPassDialogState extends State<TemporaryPassDialog> {
   }
 
   Widget _buildSuccessView(TextTheme textTheme) {
-    final token = _createdPass!['token']?.toString() ?? '';
-    final guestNames = _createdPass!['guestNames']?.toString() ?? _namesCtrl.text;
-    final guestCi = _createdPass!['guestCi']?.toString() ?? _ciCtrl.text;
+    final token = _createdPass!['qrToken']?.toString() ?? '';
+    final guestNames =
+        _createdPass!['authorizedPersonName']?.toString() ?? _namesCtrl.text;
+    final guestCi = _createdPass!['authorizedPersonCi']?.toString() ?? _ciCtrl.text;
 
     return Column(
       mainAxisSize: MainAxisSize.min,

@@ -136,6 +136,21 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
                         style: textTheme.bodyLarge)
                     .animate()
                     .fade(delay: 200.ms),
+                const SizedBox(height: 16),
+                Container(
+                  padding: const EdgeInsets.all(14),
+                  decoration: BoxDecoration(
+                    color: AppTheme.swissBlue.withValues(alpha: 0.06),
+                    border: Border(
+                        left: BorderSide(color: AppTheme.swissBlue, width: 3)),
+                  ),
+                  child: Text(
+                    'Si eres personal del colegio (portero, docente) y no tienes un correo '
+                    'de recuperación, pide a Dirección que restablezca tu contraseña. '
+                    'Te entregarán una temporal que cambiarás al ingresar.',
+                    style: textTheme.bodyMedium,
+                  ),
+                ).animate().fade(delay: 250.ms),
                 const SizedBox(height: 24),
                 _buildSwissTextField('DOCUMENTO DE IDENTIDAD O CORREO',
                         _identifierCtrl, false)

@@ -1,5 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:uecg_app/core/network/api_client.dart';
+import 'package:uecg_app/core/network/api_error.dart';
+import '../models/annual_report_model.dart';
 import '../models/grade_model.dart';
 
 class GradesRepository {
@@ -11,11 +13,10 @@ class GradesRepository {
   Future<GradesReportModel> getMyGrades() async {
     try {
       final response = await _dio.get('/grades/my-grades');
-      final data = response.data['data'] ?? response.data;
-      return GradesReportModel.fromJson(data as Map<String, dynamic>);
+      final data = unwrapApiData(response.data);
+      return GradesReportModel.fromJson(Map<String, dynamic>.from(data as Map));
     } on DioException catch (e) {
-      final errorMessage = e.response?.data?['message'] ?? 'Error al obtener calificaciones';
-      throw Exception(errorMessage);
+      throw Exception(apiErrorMessage(e, 'Error al obtener calificaciones'));
     } catch (e) {
       throw Exception('Error inesperado al cargar calificaciones: $e');
     }
@@ -28,10 +29,26 @@ class GradesRepository {
       final data = response.data['data'] ?? response.data;
       return GradesReportModel.fromJson(data as Map<String, dynamic>);
     } on DioException catch (e) {
-      final errorMessage = e.response?.data?['message'] ?? 'Error al obtener calificaciones del alumno';
-      throw Exception(errorMessage);
+      throw Exception(apiErrorMessage(e, 'Error al obtener calificaciones del alumno'));
     } catch (e) {
       throw Exception('Error inesperado al cargar calificaciones del alumno: $e');
+    }
+  }
+
+  /// Boletín anual (cierre de gestión) del estudiante autenticado.
+  Future<AnnualReportModel> getMyAnnualReport() => _annual('/annual-closure/my-report');
+
+  /// Boletín anual de un hijo (tutor). La API valida el vínculo.
+  Future<AnnualReportModel> getChildAnnualReport(String studentId) =>
+      _annual('/annual-closure/student-report/$studentId');
+
+  Future<AnnualReportModel> _annual(String path) async {
+    try {
+      final response = await _dio.get(path);
+      final data = unwrapApiData(response.data);
+      return AnnualReportModel.fromJson(Map<String, dynamic>.from(data as Map));
+    } on DioException catch (e) {
+      throw Exception(apiErrorMessage(e, 'No se pudo cargar el boletín anual'));
     }
   }
 }
