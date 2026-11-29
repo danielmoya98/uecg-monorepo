@@ -1,5 +1,13 @@
 export type AcademicYearStatus = 'PLANNING' | 'ACTIVE' | 'CLOSED'
 
+/** Cómo se califica en la gestión; se fija al crearla y no se cambia. */
+export type GradingMode = 'DIRECT_SHEET' | 'PEDAGOGICAL_NOTEBOOK'
+
+export const GRADING_MODE_LABEL: Record<GradingMode, string> = {
+  DIRECT_SHEET: 'Planilla directa',
+  PEDAGOGICAL_NOTEBOOK: 'Cuaderno pedagógico',
+}
+
 export interface AcademicYearData {
   id: string
   year: number
@@ -7,6 +15,7 @@ export interface AcademicYearData {
   startDate: string
   endDate: string
   status: AcademicYearStatus
+  gradingMode?: GradingMode
 }
 
 /** Gestión vigente (GET /academic-years/current): incluye sus trimestres. */
@@ -20,6 +29,8 @@ export interface AcademicYearPayload {
   startDate: string
   endDate: string
   status: AcademicYearStatus
+  /** Solo al crear: la API lo rechaza al editar. */
+  gradingMode?: GradingMode
 }
 
 export interface Trimester {

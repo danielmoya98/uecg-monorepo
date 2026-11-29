@@ -5,6 +5,8 @@ interface GradeRowProps {
   isTrimesterOpen: boolean
   scores: GradeInput
   onScoreChange: (field: keyof GradeInput, value: string) => void
+  /** Cuaderno pedagógico: Ser/Saber/Hacer/Auto se calculan desde las actividades. */
+  dimensionsLocked?: boolean
 }
 
 export const GradeRow = ({
@@ -12,7 +14,9 @@ export const GradeRow = ({
   isTrimesterOpen,
   scores,
   onScoreChange,
+  dimensionsLocked = false,
 }: GradeRowProps) => {
+  const canEditDimensions = isTrimesterOpen && !dimensionsLocked
   const studentName = `${studentData.student.lastNamePaterno} ${studentData.student.lastNameMaterno} ${studentData.student.names}`
 
   const hasAnyScore =
@@ -37,6 +41,7 @@ export const GradeRow = ({
 
   const handleInputChange = (field: keyof GradeInput, value: string, max: number) => {
     if (!isTrimesterOpen) return
+    if (field !== 'recovery' && dimensionsLocked) return
     if (value === '') {
       onScoreChange(field, '')
       return
@@ -48,7 +53,7 @@ export const GradeRow = ({
   }
 
   const inputClass = `w-full h-full text-center text-sm font-black tabular-nums focus:outline-none placeholder-gray-300 transition-colors ${
-    !isTrimesterOpen
+    !canEditDimensions
       ? 'bg-gray-100 cursor-not-allowed text-uecg-gray'
       : 'bg-transparent focus:bg-blue-50/50'
   }`
@@ -71,7 +76,7 @@ export const GradeRow = ({
           className={inputClass}
           value={scores.ser}
           onChange={(e) => handleInputChange('ser', e.target.value, 10)}
-          disabled={!isTrimesterOpen}
+          disabled={!canEditDimensions}
         />
       </td>
       <td className="p-0 border-l border-uecg-line w-16 relative">
@@ -84,7 +89,7 @@ export const GradeRow = ({
           className={inputClass}
           value={scores.saber}
           onChange={(e) => handleInputChange('saber', e.target.value, 45)}
-          disabled={!isTrimesterOpen}
+          disabled={!canEditDimensions}
         />
       </td>
       <td className="p-0 border-l border-uecg-line w-16 relative">
@@ -97,7 +102,7 @@ export const GradeRow = ({
           className={inputClass}
           value={scores.hacer}
           onChange={(e) => handleInputChange('hacer', e.target.value, 40)}
-          disabled={!isTrimesterOpen}
+          disabled={!canEditDimensions}
         />
       </td>
       <td className="p-0 border-l border-uecg-line w-16 relative">
@@ -110,7 +115,7 @@ export const GradeRow = ({
           className={inputClass}
           value={scores.auto}
           onChange={(e) => handleInputChange('auto', e.target.value, 5)}
-          disabled={!isTrimesterOpen}
+          disabled={!canEditDimensions}
         />
       </td>
       <td className="p-2 border-l border-uecg-line text-center w-16 font-black tabular-nums text-xs text-uecg-gray bg-gray-50/50">

@@ -40,9 +40,9 @@ describe('Módulo Academic Years - Pruebas Unitarias y de Humo', () => {
       )
 
       expect(screen.getByText('Gestión Académica 2026')).toBeInTheDocument()
-      expect(screen.getByText('AÑO: 2026')).toBeInTheDocument()
+      expect(screen.getByText(/AÑO: 2026/)).toBeInTheDocument()
       expect(screen.getByText('Gestión Académica 2027')).toBeInTheDocument()
-      expect(screen.getByText('AÑO: 2027')).toBeInTheDocument()
+      expect(screen.getByText(/AÑO: 2027/)).toBeInTheDocument()
 
       expect(screen.getByText('Activa')).toBeInTheDocument()
       expect(screen.getByText('Planificación')).toBeInTheDocument()
@@ -127,6 +127,47 @@ describe('Módulo Academic Years - Pruebas Unitarias y de Humo', () => {
       await waitFor(() => {
         expect(mockOnSubmit).toHaveBeenCalled()
       })
+      expect(mockOnSubmit.mock.calls[0][0]).toMatchObject({ gradingMode: 'DIRECT_SHEET' })
+    })
+
+    it('permite elegir el cuaderno pedagógico al crear la gestión', async () => {
+      render(
+        <AcademicYearDrawer
+          isOpen={true}
+          onClose={mockOnClose}
+          mode="create"
+          onSubmit={mockOnSubmit}
+          onDelete={mockOnDelete}
+          isSubmitting={false}
+        />
+      )
+      fireEvent.click(screen.getByLabelText(/Cuaderno pedagógico/i))
+      fireEvent.change(screen.getByLabelText('Fecha Inicio'), { target: { value: '2027-02-01' } })
+      fireEvent.change(screen.getByLabelText('Fecha Fin'), { target: { value: '2027-11-30' } })
+      fireEvent.click(screen.getByRole('button', { name: /Guardar Cambios/i }))
+
+      await waitFor(() => expect(mockOnSubmit).toHaveBeenCalled())
+      expect(mockOnSubmit.mock.calls.at(-1)![0]).toMatchObject({ gradingMode: 'PEDAGOGICAL_NOTEBOOK' })
+    })
+
+    it('al editar muestra el modo como fijo y no lo envía', async () => {
+      render(
+        <AcademicYearDrawer
+          isOpen={true}
+          onClose={mockOnClose}
+          mode="edit"
+          data={{ ...mockYears[1], gradingMode: 'PEDAGOGICAL_NOTEBOOK' }}
+          onSubmit={mockOnSubmit}
+          onDelete={mockOnDelete}
+          isSubmitting={false}
+        />
+      )
+      expect(screen.getByText(/Cuaderno pedagógico · fijado al crear/i)).toBeInTheDocument()
+      expect(screen.queryByRole('radio')).not.toBeInTheDocument()
+      fireEvent.click(screen.getByRole('button', { name: /Guardar Cambios/i }))
+
+      await waitFor(() => expect(mockOnSubmit).toHaveBeenCalled())
+      expect(mockOnSubmit.mock.calls.at(-1)![0]).not.toHaveProperty('gradingMode')
     })
 
     it('debe renderizar en modo delete y llamar a onDelete al confirmar', () => {

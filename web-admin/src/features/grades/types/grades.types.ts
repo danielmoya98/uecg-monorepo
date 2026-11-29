@@ -109,19 +109,29 @@ export interface ChangeRequest {
 
 export type AssessmentDimension = 'SER' | 'SABER' | 'HACER' | 'AUTOEVALUACION'
 
+/** ACTIVITY: actividad con entrega (se avisa a los estudiantes). ASSESSMENT: valoración en clase. */
+export type ContinuousItemKind = 'ACTIVITY' | 'ASSESSMENT'
+
+/** Estado de cada estudiante en una actividad. PENDING = sin registrar todavía. */
+export type ContinuousScoreStatus = 'DELIVERED' | 'NOT_DELIVERED' | 'EXEMPT' | 'PENDING'
+
 export interface ContinuousAssessmentItem {
   id: string
   teacherAssignmentId: string
   trimesterId: string
   dimension: AssessmentDimension
+  kind: ContinuousItemKind
   title: string
   description?: string | null
   maxScore: number
+  activityDate: string
   dueDate?: string | null
   createdAt: string
   _count?: {
     scores: number
   }
+  /** Conteo por estado de los estudiantes inscritos. */
+  statusCounts?: Record<ContinuousScoreStatus, number>
 }
 
 export interface ContinuousAssessmentScore {
@@ -129,7 +139,7 @@ export interface ContinuousAssessmentScore {
   continuousItemId: string
   enrollmentId: string
   score: number | null
-  isExempt: boolean
+  status: ContinuousScoreStatus
   feedback?: string | null
   enrollment: {
     id: string
@@ -144,14 +154,18 @@ export interface CreateContinuousItemPayload {
   title: string
   description?: string
   maxScore?: number
+  kind?: ContinuousItemKind
+  /** YYYY-MM-DD; por defecto hoy. */
+  activityDate?: string
+  /** YYYY-MM-DD; solo actividades con entrega. */
   dueDate?: string
 }
 
 export interface RecordContinuousScoresPayload {
   scores: Array<{
     enrollmentId: string
+    status: ContinuousScoreStatus
     score?: number | null
-    isExempt?: boolean
     feedback?: string
   }>
 }
