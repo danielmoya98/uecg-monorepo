@@ -1,3 +1,4 @@
+import 'package:uecg_app/features/school_route/presentation/widgets/go_to_school_card.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -72,6 +73,7 @@ class StudentHomeView extends ConsumerWidget {
           _TodayCard(onSeeAll: () => onNavigate?.call(2)),
           _PerformanceCard(onSeeAll: () => onNavigate?.call(1)),
           const _AttendanceCard(),
+          const GoToSchoolCard(),
         ],
       ),
     );

@@ -1,3 +1,4 @@
+import 'package:uecg_app/features/school_route/presentation/widgets/go_to_school_card.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../../core/network/api_error.dart';
@@ -69,6 +70,7 @@ class PorteroHomeView extends ConsumerWidget {
             ),
             data: (s) => _SummaryBlock(summary: s),
           ),
+          const GoToSchoolCard(),
           SwissCard(
             index: 4,
             label: 'ÚLTIMAS SALIDAS',
