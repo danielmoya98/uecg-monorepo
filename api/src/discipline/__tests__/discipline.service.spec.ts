@@ -3,7 +3,9 @@ import { DisciplineService } from '../discipline.service';
 import { PrismaService } from '../../prisma/prisma.service';
 import { FirebaseService } from '../../firebase/firebase.service';
 import { EventEmitter2 } from '@nestjs/event-emitter';
-import { NotFoundException, BadRequestException } from '@nestjs/common';
+import { EncryptionService } from '../../common/services/encryption.service';
+import { SystemNotificationsService } from '../../system-notifications/system-notifications.service';
+import { NotFoundException, BadRequestException, ForbiddenException } from '@nestjs/common';
 import { DisciplinaryFaultType, CitationReason, CitationStatus } from '../../../prisma/generated/client';
 
 describe('DisciplineService', () => {
@@ -41,6 +43,10 @@ describe('DisciplineService', () => {
     sendMulticastNotification: jest.fn().mockResolvedValue({ successCount: 1 }),
   };
 
+  const mockNotifications = {
+    createNotification: jest.fn().mockResolvedValue({ id: 'n1' }),
+  };
+
   const mockEventEmitter = {
     emit: jest.fn(),
   };
@@ -52,6 +58,8 @@ describe('DisciplineService', () => {
         { provide: PrismaService, useValue: mockPrisma },
         { provide: FirebaseService, useValue: mockFirebaseService },
         { provide: EventEmitter2, useValue: mockEventEmitter },
+        { provide: EncryptionService, useValue: { decrypt: jest.fn((v) => v) } },
+        { provide: SystemNotificationsService, useValue: mockNotifications },
       ],
     }).compile();
 
@@ -122,6 +130,7 @@ describe('DisciplineService', () => {
             guardianId: 'guard-1',
             guardian: {
               user: {
+                id: 'user-padre-1',
                 sessions: [{ fcmToken: 'token-fcm-123' }],
               },
             },
@@ -160,6 +169,12 @@ describe('DisciplineService', () => {
         }),
       );
       expect(mockFirebaseService.sendMulticastNotification).toHaveBeenCalled();
+      // También queda en la bandeja de la app del tutor.
+      expect(mockNotifications.createNotification).toHaveBeenCalledWith(
+        'user-padre-1',
+        expect.objectContaining({ type: 'ACTION_REQUIRED' }),
+        { push: false },
+      );
     });
   });
 
@@ -206,6 +221,36 @@ describe('DisciplineService', () => {
           'user-sin-guardian',
         ),
       ).rejects.toThrow(BadRequestException);
+    });
+  });
+
+  describe('acceso al kárdex y sanciones', () => {
+    beforeEach(() => {
+      mockPrisma.disciplinaryRecord.findMany.mockResolvedValue([]);
+      mockPrisma.disciplinaryRecord.count.mockResolvedValue(0);
+    });
+
+    it('un portero (sin permisos de disciplina ni de familia) no consulta el kárdex', async () => {
+      await expect(
+        service.getDisciplinaryRecords({}, { userId: 'p1', permissions: ['create:any:Departure', 'read:all:Departure'] } as any),
+      ).rejects.toThrow(ForbiddenException);
+    });
+
+    it('un docente solo ve estudiantes de los cursos donde dicta clases', async () => {
+      await service.getDisciplinaryRecords({}, { userId: 'doc-1', permissions: ['create:own:Attendance'] } as any);
+      const where = mockPrisma.disciplinaryRecord.findMany.mock.calls.at(-1)[0].where;
+      expect(JSON.stringify(where)).toContain('"teacherId":"doc-1"');
+    });
+
+    it('Dirección ve todo el kárdex', async () => {
+      await service.getDisciplinaryRecords({}, { userId: 'd1', permissions: ['read:all:Discipline'] } as any);
+      expect(mockPrisma.disciplinaryRecord.findMany.mock.calls.at(-1)[0].where).toEqual({});
+    });
+
+    it('cualquier manage:all que no sea de disciplina no cambia sanciones', async () => {
+      await expect(
+        service.updateSanctionStatus('r1', 'FULFILLED', { permissions: ['manage:all:Holiday', 'manage:all:Departure'] }),
+      ).rejects.toThrow(ForbiddenException);
     });
   });
 });

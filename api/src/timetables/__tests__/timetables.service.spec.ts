@@ -21,11 +21,12 @@ import {
 } from '@nestjs/common';
 import { Shift, SchedulingMode } from '../../../prisma/generated/client';
 import { InstitutionConfigService } from '../../institutions/institution-config.service';
+import { CalendarSeasonsService, DaySeasons } from '../../calendar-seasons/calendar-seasons.service';
 
 describe('TimetablesService - Pruebas Unitarias', () => {
   let service: TimetablesService;
 
-  const mockPrisma = {
+  const mockPrisma: Record<string, any> = {
     classPeriod: {
       findMany: jest.fn(),
       findUnique: jest.fn(),
@@ -68,6 +69,13 @@ describe('TimetablesService - Pruebas Unitarias', () => {
         { provide: PrismaService, useValue: mockPrisma },
         { provide: getQueueToken('timetables-queue'), useValue: mockQueue },
         { provide: InstitutionConfigService, useValue: mockInstitutionConfig },
+        {
+          provide: CalendarSeasonsService,
+          useValue: {
+            timetableSeason: jest.fn().mockResolvedValue(null),
+            forDay: jest.fn().mockResolvedValue(new DaySeasons('2026-06-01', [])),
+          },
+        },
       ],
     }).compile();
 
@@ -454,6 +462,7 @@ describe('TimetablesService - Pruebas Unitarias', () => {
       expect(result).toEqual({
         role: 'DOCENTE',
         slots: [{ id: 'slot-1', dayOfWeek: 1 }],
+        seasons: [],
       });
       expect(mockPrisma.scheduleSlot.findMany).toHaveBeenCalledWith(
         expect.objectContaining({
@@ -488,6 +497,7 @@ describe('TimetablesService - Pruebas Unitarias', () => {
         role: 'ESTUDIANTE',
         classroom: { id: 'classroom-id-1', grade: '3ro', section: 'A' },
         slots: [{ id: 'slot-2', dayOfWeek: 2 }],
+        seasons: [],
       });
     });
   });

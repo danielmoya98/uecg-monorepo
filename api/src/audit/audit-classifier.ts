@@ -1,0 +1,192 @@
+/**
+ * Clasifica una petición de mutación en una acción de negocio legible.
+ * Se evalúa al registrar el log: la base guarda categoría, acción y descripción
+ * ya resueltas (filtrables desde el panel de auditoría).
+ */
+export interface AuditClassification {
+  category: string;
+  action: string;
+  description: string;
+  /** Eventos de ruido (renovación de token, marcar leído) que no se registran. */
+  skip?: boolean;
+}
+
+type Rule = [
+  methods: string,
+  route: RegExp,
+  category: string,
+  action: string,
+  description: string,
+  skip?: boolean,
+];
+
+const RULES: Rule[] = [
+  // ── Sesión y acceso ───────────────────────────────────
+  ['POST', /\/auth\/refresh$/, 'ACCESO', 'AUTH_REFRESH', 'Renovó la sesión', true],
+  ['POST', /\/auth\/fcm-token$/, 'ACCESO', 'FCM_TOKEN', 'Registró dispositivo', true],
+  ['POST', /\/auth\/login$/, 'ACCESO', 'AUTH_LOGIN', 'Inició sesión'],
+  ['POST', /\/auth\/student-qr-login$/, 'ACCESO', 'AUTH_QR_LOGIN', 'Inició sesión con credencial QR'],
+  ['POST', /\/auth\/qr-challenge\/authorize$/, 'ACCESO', 'AUTH_QR_AUTHORIZE', 'Autorizó un inicio de sesión por QR'],
+  ['POST', /\/auth\/qr-challenge/, 'ACCESO', 'AUTH_QR_CHALLENGE', 'Generó un desafío de inicio por QR'],
+  ['POST', /\/auth\/logout$/, 'ACCESO', 'AUTH_LOGOUT', 'Cerró sesión'],
+  ['DELETE', /\/auth\/sessions\/other$/, 'ACCESO', 'SESSION_REVOKE_OTHERS', 'Cerró sus otras sesiones'],
+  ['DELETE', /\/admin\/sessions\/user\//, 'ACCESO', 'ADMIN_SESSIONS_REVOKE_USER', 'Cerró todas las sesiones de un usuario'],
+  ['DELETE', /\/admin\/sessions\//, 'ACCESO', 'ADMIN_SESSION_REVOKE', 'Cerró la sesión de otro usuario'],
+  ['DELETE', /\/auth\/sessions\//, 'ACCESO', 'SESSION_REVOKE', 'Cerró una sesión activa'],
+  ['POST', /\/auth\/forgot-password$/, 'ACCESO', 'PASSWORD_FORGOT', 'Solicitó recuperar su contraseña'],
+  ['POST', /\/auth\/reset-password$/, 'ACCESO', 'PASSWORD_RESET_SELF', 'Restableció su contraseña con código'],
+  ['POST', /\/auth\/setup-password$/, 'ACCESO', 'PASSWORD_SETUP', 'Definió su contraseña inicial'],
+  ['POST', /\/auth\/setup-initial-director$/, 'ACCESO', 'SETUP_DIRECTOR', 'Configuró el director inicial'],
+  ['POST', /\/auth\/register-(guardian|student)$/, 'ACCESO', 'SELF_REGISTER', 'Activó su cuenta desde la app'],
+  ['POST', /\/users\/profile\/change-password$/, 'ACCESO', 'PASSWORD_CHANGE', 'Cambió su contraseña'],
+  ['PATCH', /\/users\/profile$/, 'ACCESO', 'PROFILE_UPDATE', 'Actualizó su perfil'],
+
+  // ── Usuarios y roles ──────────────────────────────────
+  ['POST', /\/users\/[^/]+\/reset-password$/, 'USUARIOS Y ROLES', 'USER_RESET_PASSWORD', 'Restableció la contraseña de un usuario'],
+  ['PATCH', /\/users\/[^/]+\/reactivate$/, 'USUARIOS Y ROLES', 'USER_REACTIVATE', 'Reactivó una cuenta de usuario'],
+  ['POST', /\/users$/, 'USUARIOS Y ROLES', 'USER_CREATE', 'Creó un usuario'],
+  ['PATCH', /\/users\/[^/]+$/, 'USUARIOS Y ROLES', 'USER_UPDATE', 'Actualizó un usuario'],
+  ['DELETE', /\/users\/[^/]+$/, 'USUARIOS Y ROLES', 'USER_DEACTIVATE', 'Desactivó una cuenta de usuario'],
+  ['POST', /\/roles\/[^/]+\/reset-defaults$/, 'USUARIOS Y ROLES', 'ROLE_RESET', 'Restableció los permisos de un rol a sus valores por defecto'],
+  ['POST', /\/roles\/[^/]+\/activate$/, 'USUARIOS Y ROLES', 'ROLE_ACTIVATE', 'Activó una plantilla de rol'],
+  ['PATCH', /\/roles\/[^/]+\/permissions$/, 'USUARIOS Y ROLES', 'ROLE_PERMISSIONS', 'Modificó los permisos de un rol'],
+  ['POST', /\/roles$/, 'USUARIOS Y ROLES', 'ROLE_CREATE', 'Creó un rol'],
+  ['DELETE', /\/roles\//, 'USUARIOS Y ROLES', 'ROLE_DELETE', 'Eliminó un rol'],
+
+  // ── Gestión escolar ───────────────────────────────────
+  ['POST', /\/academic-years\/[^/]+\/clone-structure$/, 'GESTIÓN ESCOLAR', 'YEAR_CLONE', 'Clonó la estructura de una gestión'],
+  ['POST', /\/academic-years$/, 'GESTIÓN ESCOLAR', 'YEAR_CREATE', 'Creó una gestión académica'],
+  ['PATCH', /\/academic-years\//, 'GESTIÓN ESCOLAR', 'YEAR_UPDATE', 'Actualizó una gestión académica'],
+  ['DELETE', /\/academic-years\//, 'GESTIÓN ESCOLAR', 'YEAR_DELETE', 'Eliminó una gestión académica'],
+  ['PATCH', /\/trimesters\//, 'GESTIÓN ESCOLAR', 'TRIMESTER_UPDATE', 'Cambió fechas o estado de un trimestre'],
+  ['POST', /\/attendance\/holidays$/, 'GESTIÓN ESCOLAR', 'HOLIDAY_CREATE', 'Registró un feriado'],
+  ['DELETE', /\/attendance\/holidays\//, 'GESTIÓN ESCOLAR', 'HOLIDAY_DELETE', 'Eliminó un feriado'],
+  ['POST', /\/institutions$/, 'GESTIÓN ESCOLAR', 'INSTITUTION_CREATE', 'Registró una institución'],
+  ['PATCH', /\/institutions\//, 'GESTIÓN ESCOLAR', 'INSTITUTION_UPDATE', 'Modificó la configuración institucional'],
+  ['POST', /\/annual-closure\/calculate-averages$/, 'CIERRE DE GESTIÓN', 'CLOSURE_AVERAGES', 'Consolidó los promedios anuales'],
+  ['POST', /\/annual-closure\/december-exam$/, 'CIERRE DE GESTIÓN', 'CLOSURE_RECOVERY', 'Registró un examen de recuperación'],
+  ['POST', /\/annual-closure\/promotion-dictamen$/, 'CIERRE DE GESTIÓN', 'CLOSURE_DICTAMEN', 'Emitió dictámenes de promoción'],
+  ['POST', /\/annual-closure\/migrate-enrollments$/, 'CIERRE DE GESTIÓN', 'CLOSURE_MIGRATE', 'Migró matrículas a la siguiente gestión'],
+
+  // ── Infraestructura y horarios ────────────────────────
+  ['POST', /\/classrooms\/bulk$/, 'INFRAESTRUCTURA', 'CLASSROOM_BULK', 'Creó cursos en lote'],
+  ['POST', /\/classrooms$/, 'INFRAESTRUCTURA', 'CLASSROOM_CREATE', 'Creó un curso'],
+  ['PATCH', /\/classrooms\//, 'INFRAESTRUCTURA', 'CLASSROOM_UPDATE', 'Modificó un curso'],
+  ['DELETE', /\/classrooms\//, 'INFRAESTRUCTURA', 'CLASSROOM_DELETE', 'Eliminó un curso'],
+  ['POST', /\/physical-spaces$/, 'INFRAESTRUCTURA', 'SPACE_CREATE', 'Registró un espacio físico'],
+  ['PATCH', /\/physical-spaces\//, 'INFRAESTRUCTURA', 'SPACE_UPDATE', 'Modificó un espacio físico'],
+  ['DELETE', /\/physical-spaces\//, 'INFRAESTRUCTURA', 'SPACE_DELETE', 'Eliminó un espacio físico'],
+  ['POST', /\/class-periods$/, 'HORARIOS', 'PERIOD_CREATE', 'Agregó un bloque horario'],
+  ['PATCH', /\/class-periods\//, 'HORARIOS', 'PERIOD_UPDATE', 'Modificó un bloque horario'],
+  ['DELETE', /\/class-periods\//, 'HORARIOS', 'PERIOD_DELETE', 'Eliminó un bloque horario'],
+  ['PATCH', /\/timetables\/slot\/[^/]+\/space$/, 'HORARIOS', 'SLOT_SPACE', 'Cambió el espacio de una clase'],
+  ['POST', /\/timetables\/slot$/, 'HORARIOS', 'SLOT_CREATE', 'Programó una clase en el horario'],
+  ['DELETE', /\/timetables\/slot\//, 'HORARIOS', 'SLOT_DELETE', 'Quitó una clase del horario'],
+  ['POST', /\/timetables\/export/, 'HORARIOS', 'TIMETABLE_EXPORT', 'Exportó horarios'],
+
+  // ── Plan docente ──────────────────────────────────────
+  ['POST', /\/subjects$/, 'PLAN DOCENTE', 'SUBJECT_CREATE', 'Creó una materia'],
+  ['PATCH', /\/subjects\/[^/]+\/status$/, 'PLAN DOCENTE', 'SUBJECT_STATUS', 'Cambió el estado de una materia'],
+  ['PATCH', /\/subjects\//, 'PLAN DOCENTE', 'SUBJECT_UPDATE', 'Modificó una materia'],
+  ['DELETE', /\/subjects\//, 'PLAN DOCENTE', 'SUBJECT_DELETE', 'Eliminó una materia'],
+  ['POST', /\/teacher-assignments\/clone$/, 'PLAN DOCENTE', 'ASSIGN_CLONE', 'Clonó asignaciones docentes'],
+  ['POST', /\/teacher-assignments$/, 'PLAN DOCENTE', 'ASSIGN_CREATE', 'Asignó una materia a un docente'],
+  ['PATCH', /\/teacher-assignments\//, 'PLAN DOCENTE', 'ASSIGN_UPDATE', 'Modificó una asignación docente'],
+  ['DELETE', /\/teacher-assignments\//, 'PLAN DOCENTE', 'ASSIGN_DELETE', 'Quitó una asignación docente'],
+  ['POST', /\/teacher-substitutions$/, 'PLAN DOCENTE', 'SUBSTITUTION_CREATE', 'Registró una suplencia docente'],
+  ['PATCH', /\/teacher-substitutions\/[^/]+\/cancel$/, 'PLAN DOCENTE', 'SUBSTITUTION_CANCEL', 'Canceló una suplencia docente'],
+
+  // ── Calificaciones ────────────────────────────────────
+  ['POST', /\/grades\/continuous\/items$/, 'CALIFICACIONES', 'CA_ITEM_CREATE', 'Creó una actividad de evaluación continua'],
+  ['DELETE', /\/grades\/continuous\/items\//, 'CALIFICACIONES', 'CA_ITEM_DELETE', 'Eliminó una actividad de evaluación continua'],
+  ['PUT', /\/grades\/continuous\/items\/[^/]+\/scores$/, 'CALIFICACIONES', 'CA_SCORES', 'Registró notas de una actividad continua'],
+  ['POST', /\/grades\/continuous\/sync$/, 'CALIFICACIONES', 'CA_SYNC', 'Sincronizó la evaluación continua al trimestre'],
+  ['POST', /\/grades\/extensions$/, 'CALIFICACIONES', 'GRADE_EXTENSION', 'Otorgó una prórroga de carga de notas'],
+  ['PATCH', /\/grades\/extensions\/[^/]+\/revoke$/, 'CALIFICACIONES', 'GRADE_EXTENSION_REVOKE', 'Revocó una prórroga de carga de notas'],
+  ['POST', /\/grades\/extension-requests$/, 'CALIFICACIONES', 'GRADE_EXTENSION_REQUEST', 'Solicitó una prórroga de carga de notas'],
+  ['PATCH', /\/grades\/extension-requests\/[^/]+\/approve$/, 'CALIFICACIONES', 'GRADE_EXTENSION_REQUEST_APPROVE', 'Aprobó una solicitud de prórroga'],
+  ['PATCH', /\/grades\/extension-requests\/[^/]+\/reject$/, 'CALIFICACIONES', 'GRADE_EXTENSION_REQUEST_REJECT', 'Rechazó una solicitud de prórroga'],
+  ['POST', /\/grades\/change-requests$/, 'CALIFICACIONES', 'GRADE_CHANGE_REQUEST', 'Solicitó una rectificación de nota'],
+  ['PATCH', /\/grades\/change-requests\/[^/]+\/resolve$/, 'CALIFICACIONES', 'GRADE_CHANGE_RESOLVE', 'Resolvió una rectificación de nota'],
+  ['PUT|PATCH|POST', /\/grades(\/bulk)?$/, 'CALIFICACIONES', 'GRADE_SAVE', 'Registró calificaciones'],
+
+  // ── Asistencia ────────────────────────────────────────
+  ['POST', /\/attendance\/(bulk|manual)$/, 'ASISTENCIA', 'ATTENDANCE_MANUAL', 'Registró asistencia por lista'],
+  ['POST', /\/attendance\/scan$/, 'ASISTENCIA', 'ATTENDANCE_SCAN', 'Registró asistencia por QR'],
+  ['PATCH', /\/attendance\/justify\//, 'ASISTENCIA', 'ATTENDANCE_JUSTIFY', 'Justificó una inasistencia'],
+  ['POST', /\/(attendance|guardians\/students\/[^/]+)\/justifications$/, 'ASISTENCIA', 'JUSTIFICATION_REQUEST', 'Envió una solicitud de justificación'],
+  ['PATCH', /\/attendance\/justifications\/[^/]+\/review$/, 'ASISTENCIA', 'JUSTIFICATION_REVIEW', 'Resolvió una solicitud de justificación'],
+
+  // ── Secretaría ────────────────────────────────────────
+  ['POST', /\/students\/import-excel\//, 'SECRETARÍA', 'STUDENT_IMPORT', 'Importó estudiantes desde Excel'],
+  ['POST', /\/students\/register-rude$/, 'SECRETARÍA', 'RUDE_REGISTER', 'Registró un estudiante con RUDE completo'],
+  ['PATCH', /\/students\/fcm-token$/, 'SECRETARÍA', 'FCM_TOKEN', 'Registró dispositivo', true],
+  ['POST', /\/enrollments$/, 'SECRETARÍA', 'ENROLL_CREATE', 'Matriculó a un estudiante'],
+  ['PATCH', /\/enrollments\//, 'SECRETARÍA', 'ENROLL_UPDATE', 'Actualizó una matrícula'],
+  ['DELETE', /\/enrollments\//, 'SECRETARÍA', 'ENROLL_DELETE', 'Eliminó una matrícula'],
+  ['POST', /\/guardian-links\/student\//, 'SECRETARÍA', 'GUARDIAN_LINK', 'Vinculó un tutor a un estudiante'],
+  ['PATCH', /\/guardian-links\//, 'SECRETARÍA', 'GUARDIAN_LINK_UPDATE', 'Modificó el vínculo de un tutor'],
+  ['DELETE', /\/guardian-links\//, 'SECRETARÍA', 'GUARDIAN_UNLINK', 'Desvinculó a un tutor de un estudiante'],
+  ['POST', /\/data-updates\/(broadcast|generate-link)/, 'SECRETARÍA', 'DATA_UPDATE_REQUEST', 'Solicitó actualización de datos a tutores'],
+  ['POST', /\/data-updates\/public\/submit\//, 'SECRETARÍA', 'DATA_UPDATE_SUBMIT', 'Un tutor envió su actualización de datos'],
+  ['POST', /\/data-updates\/[^/]+\/approve$/, 'SECRETARÍA', 'DATA_UPDATE_APPROVE', 'Aprobó una actualización de datos'],
+  ['PATCH', /\/data-updates\/[^/]+\/reject$/, 'SECRETARÍA', 'DATA_UPDATE_REJECT', 'Rechazó una actualización de datos'],
+  ['PATCH', /\/data-updates\/[^/]+\/mark-physical$/, 'SECRETARÍA', 'DATA_UPDATE_PHYSICAL', 'Marcó la entrega física de un RUDE'],
+  ['POST', /\/identity\/generate\//, 'SECRETARÍA', 'QR_GENERATE', 'Generó una credencial QR'],
+  ['POST', /\/identity\/revoke\//, 'SECRETARÍA', 'QR_REVOKE', 'Revocó una credencial QR'],
+  ['POST', /\/identity\/export\//, 'SECRETARÍA', 'QR_EXPORT', 'Exportó credenciales en lote'],
+  ['POST', /\/reports\/grade-sheet$/, 'CALIFICACIONES', 'GRADE_SHEET_EXPORT', 'Exportó una sábana de notas en PDF'],
+  ['POST', /\/reports\/attendance-sheet$/, 'ASISTENCIA', 'ATTENDANCE_SHEET_EXPORT', 'Exportó una planilla de asistencia en PDF'],
+  ['POST', /\/reports\/bulletins/, 'SECRETARÍA', 'BULLETINS_EXPORT', 'Generó libretas en lote'],
+
+  // ── Disciplina ────────────────────────────────────────
+  ['POST', /\/discipline\/records$/, 'DISCIPLINA', 'DISCIPLINE_RECORD', 'Registró una falta disciplinaria'],
+  ['PATCH', /\/discipline\/records\/[^/]+\/sanction$/, 'DISCIPLINA', 'DISCIPLINE_SANCTION', 'Actualizó el estado de una sanción'],
+  ['POST', /\/discipline\/citations$/, 'DISCIPLINA', 'CITATION_CREATE', 'Emitió una citación a padres'],
+  ['PATCH', /\/discipline\/citations\/[^/]+\/confirm$/, 'DISCIPLINA', 'CITATION_CONFIRM', 'Confirmó una citación'],
+  ['PATCH', /\/discipline\/citations\/[^/]+\/resolve$/, 'DISCIPLINA', 'CITATION_RESOLVE', 'Resolvió una citación'],
+
+  // ── Portería / retiros ────────────────────────────────
+  ['POST', /\/departures\/verify-scan$/, 'PORTERÍA', 'DEPARTURE_VERIFY', 'Verificó un QR de salida'],
+  ['POST', /\/departures\/record$/, 'PORTERÍA', 'DEPARTURE_RECORD', 'Registró una salida de estudiante'],
+  ['POST', /\/departures\/hallway-check$/, 'PORTERÍA', 'HALLWAY_CHECK', 'Registró un control de pasillo'],
+  ['POST', /\/departures\/temporary-passes$/, 'PORTERÍA', 'PASS_CREATE', 'Generó un pase temporal de recojo'],
+  ['PATCH', /\/departures\/temporary-passes\/[^/]+\/cancel$/, 'PORTERÍA', 'PASS_CANCEL', 'Canceló un pase temporal'],
+  ['PATCH', /\/departures\/students\/[^/]+\/autonomous-departure$/, 'PORTERÍA', 'AUTONOMOUS_DEPARTURE', 'Cambió la autorización de retiro autónomo'],
+
+  // ── Comunicación ──────────────────────────────────────
+  ['POST', /\/notifications\/broadcast\/preview$/, 'COMUNICACIÓN', 'NOTICE_PREVIEW', 'Calculó la audiencia de un aviso', true],
+  ['POST', /\/notifications\/broadcast$/, 'COMUNICACIÓN', 'NOTICE_SEND', 'Envió un aviso masivo'],
+  ['PATCH', /\/notifications\/(read-all|[^/]+\/read)$/, 'COMUNICACIÓN', 'NOTIF_READ', 'Marcó notificaciones como leídas', true],
+  ['POST', /\/notifications\/test$/, 'COMUNICACIÓN', 'NOTIF_TEST', 'Envió una notificación de prueba'],
+];
+
+const FALLBACK_CATEGORY = 'OTROS';
+
+const FALLBACK_VERB: Record<string, string> = {
+  POST: 'Creó un registro',
+  PUT: 'Actualizó un registro',
+  PATCH: 'Actualizó un registro',
+  DELETE: 'Eliminó un registro',
+};
+
+export function classifyAudit(method: string, route: string): AuditClassification {
+  const path = (route || '').split('?')[0].replace(/\/+$/, '');
+  const m = (method || '').toUpperCase();
+
+  for (const [methods, re, category, action, description, skip] of RULES) {
+    if (methods.split('|').includes(m) && re.test(path)) {
+      return { category, action, description, skip };
+    }
+  }
+
+  return {
+    category: FALLBACK_CATEGORY,
+    action: `${m}_OTHER`,
+    description: FALLBACK_VERB[m] ?? 'Ejecutó una acción',
+  };
+}
+
+export const AUDIT_CATEGORIES: string[] = Array.from(
+  new Set([...RULES.map((r) => r[2]), FALLBACK_CATEGORY]),
+).sort();

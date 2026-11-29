@@ -9,7 +9,7 @@ import { InstitutionConfigService } from '../institutions/institution-config.ser
 export class MailService {
   private readonly logger = new Logger(MailService.name);
 
-  private transporter: nodemailer.Transporter;
+  private transporter: nodemailer.Transporter | null = null;
 
   constructor(
     private prisma: PrismaService,
@@ -20,15 +20,17 @@ export class MailService {
     // ======================================================
 
     if (!process.env.SMTP_USER || !process.env.SMTP_PASS) {
-      throw new Error('❌ SMTP_USER o SMTP_PASS no definidos');
+      this.logger.warn(
+        '⚠️ SMTP_USER/SMTP_PASS no definidos: el envío de correos queda desactivado. ' +
+          'La API funciona igual; el personal sin correo recupera su clave con Dirección.',
+      );
+      return;
     }
 
     this.transporter = nodemailer.createTransport({
       service: 'gmail',
-
       auth: {
         user: process.env.SMTP_USER,
-
         pass: process.env.SMTP_PASS,
       },
     });
@@ -114,6 +116,11 @@ export class MailService {
         </div>
       `,
     };
+
+    if (!this.transporter) {
+      this.logger.warn(`Correo a ${to} omitido: SMTP no configurado`);
+      return false;
+    }
 
     try {
       await this.transporter.sendMail(mailOptions);
@@ -213,6 +220,11 @@ export class MailService {
         </div>
       `,
     };
+
+    if (!this.transporter) {
+      this.logger.warn(`Correo a ${to} omitido: SMTP no configurado`);
+      return false;
+    }
 
     try {
       await this.transporter.sendMail(mailOptions);

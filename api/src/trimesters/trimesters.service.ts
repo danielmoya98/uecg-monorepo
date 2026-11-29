@@ -101,6 +101,10 @@ export class TrimestersService {
 
     if (!trimester) throw new NotFoundException('Trimestre no encontrado');
 
+    const toDateOnlyStr = (d: Date | string) =>
+      new Date(d).toISOString().slice(0, 10);
+
+    const hasNewDates = Boolean(data.startDate || data.endDate);
     const newStartDate = data.startDate
       ? new Date(data.startDate)
       : trimester.startDate;
@@ -108,21 +112,26 @@ export class TrimestersService {
       ? new Date(data.endDate)
       : trimester.endDate;
 
+    const newStartStr = toDateOnlyStr(newStartDate);
+    const newEndStr = toDateOnlyStr(newEndDate);
+
     // 2. Validaciones Lógicas Básicas
-    if (newStartDate >= newEndDate) {
+    if (newStartStr >= newEndStr) {
       throw new BadRequestException(
         'La fecha de inicio debe ser menor a la fecha de fin',
       );
     }
 
     // Boundary Validation: El trimestre no puede salirse de los límites de la gestión
-    if (
-      newStartDate < trimester.academicYear.startDate ||
-      newEndDate > trimester.academicYear.endDate
-    ) {
-      throw new BadRequestException(
-        `Las fechas del trimestre deben estar dentro del rango de la gestión ${trimester.academicYear.year}.`,
-      );
+    if (hasNewDates) {
+      const yearStartStr = toDateOnlyStr(trimester.academicYear.startDate);
+      const yearEndStr = toDateOnlyStr(trimester.academicYear.endDate);
+
+      if (newStartStr < yearStartStr || newEndStr > yearEndStr) {
+        throw new BadRequestException(
+          `Las fechas del trimestre (${newStartStr} al ${newEndStr}) deben estar dentro del rango de la gestión ${trimester.academicYear.year} (${yearStartStr} al ${yearEndStr}).`,
+        );
+      }
     }
 
     // Regla de Negocio: No se puede abrir un trimestre en una gestión no activa
@@ -132,25 +141,30 @@ export class TrimestersService {
       );
     }
 
-    // 3. Validación de No-Solapamiento con trimestres vecinos
-    const siblingTrimesters = await this.prisma.trimester.findMany({
-      where: {
-        academicYearId: trimester.academicYearId,
-        id: { not: id },
-      },
-      orderBy: { order: 'asc' },
-    });
+    // 3. Validación de No-Solapamiento con trimestres vecinos (si se modifican fechas)
+    if (hasNewDates) {
+      const siblingTrimesters = await this.prisma.trimester.findMany({
+        where: {
+          academicYearId: trimester.academicYearId,
+          id: { not: id },
+        },
+        orderBy: { order: 'asc' },
+      });
 
-    for (const sibling of siblingTrimesters) {
-      if (sibling.order < trimester.order && newStartDate < sibling.endDate) {
-        throw new BadRequestException(
-          `La fecha de inicio se solapa con el ${sibling.name} (finaliza el ${sibling.endDate.toISOString().split('T')[0]}).`,
-        );
-      }
-      if (sibling.order > trimester.order && newEndDate > sibling.startDate) {
-        throw new BadRequestException(
-          `La fecha de fin se solapa con el ${sibling.name} (inicia el ${sibling.startDate.toISOString().split('T')[0]}).`,
-        );
+      for (const sibling of siblingTrimesters) {
+        const sibStartStr = toDateOnlyStr(sibling.startDate);
+        const sibEndStr = toDateOnlyStr(sibling.endDate);
+
+        if (sibling.order < trimester.order && newStartStr < sibEndStr) {
+          throw new BadRequestException(
+            `La fecha de inicio se solapa con el ${sibling.name} (finaliza el ${sibEndStr}).`,
+          );
+        }
+        if (sibling.order > trimester.order && newEndStr > sibStartStr) {
+          throw new BadRequestException(
+            `La fecha de fin se solapa con el ${sibling.name} (inicia el ${sibStartStr}).`,
+          );
+        }
       }
     }
 

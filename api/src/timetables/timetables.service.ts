@@ -17,12 +17,18 @@ import { TimetableTemplate } from './templates/timetable.template';
 import React from 'react';
 
 import { InstitutionConfigService } from '../institutions/institution-config.service';
+import {
+  CalendarSeasonsService,
+  TimetableVariant,
+  todayInBolivia,
+} from '../calendar-seasons/calendar-seasons.service';
 
 @Injectable()
 export class TimetablesService {
   constructor(
     private prisma: PrismaService,
     private institutionConfig: InstitutionConfigService,
+    private seasons: CalendarSeasonsService,
     @InjectQueue('timetables-queue') private exportQueue: Queue,
   ) {}
 
@@ -199,32 +205,46 @@ export class TimetablesService {
     return { message: 'Casillero liberado exitosamente' };
   }
 
-  async exportSinglePdf(classroomId: string, res: Response) {
+  async exportSinglePdf(classroomId: string, res: Response, variant: TimetableVariant = 'auto') {
     const classroom = await this.prisma.classroom.findUnique({
       where: { id: classroomId },
       include: { academicYear: true },
     });
     if (!classroom) throw new NotFoundException('Curso no encontrado');
 
-    const periods = await this.getPeriods(classroom.shift);
+    const season = await this.seasons.timetableSeason(
+      classroom.academicYearId,
+      classroom.shift,
+      variant,
+    );
+    const periods = CalendarSeasonsService.withSeasonTimes(
+      await this.getPeriods(classroom.shift),
+      season,
+    );
     const slots = await this.getClassroomSchedule(classroomId);
 
     const pdfStream = await renderToStream(
-      React.createElement(TimetableTemplate, { classroom, periods, slots }),
+      React.createElement(TimetableTemplate, { classroom, periods, slots, season }),
     );
 
+    const suffix = season ? '_Invierno' : '';
     res.set({
       'Content-Type': 'application/pdf',
-      'Content-Disposition': `attachment; filename="Horario_${classroom.grade}_${classroom.section}.pdf"`,
+      'Content-Disposition': `attachment; filename="Horario_${classroom.grade}_${classroom.section}${suffix}.pdf"`,
     });
 
     pdfStream.pipe(res);
   }
 
-  async requestMassiveZip(academicYearId: string, userId: string) {
+  async requestMassiveZip(
+    academicYearId: string,
+    userId: string,
+    variant: TimetableVariant = 'auto',
+  ) {
     await this.exportQueue.add('generate-massive-zip', {
       academicYearId,
       userId,
+      variant,
     });
     return {
       message: 'Generación iniciada en segundo plano.',
@@ -314,7 +334,41 @@ export class TimetablesService {
     });
   }
 
+  /**
+   * Horario semanal del usuario con las horas que rigen HOY: durante el horario de
+   * invierno cada periodo trae las horas de la temporada (y las regulares en
+   * normalStartTime/normalEndTime). `seasons` lista las temporadas vigentes.
+   */
   async getMySchedule(userId: string) {
+    const [schedule, day] = await Promise.all([
+      this.loadMySchedule(userId),
+      this.seasons.forDay(todayInBolivia()),
+    ]);
+    const withTimes = (slots: any[]) =>
+      slots.map((slot) => {
+        if (!slot.classPeriod) return slot;
+        const t = day.time(slot.classPeriod);
+        return {
+          ...slot,
+          classPeriod: {
+            ...slot.classPeriod,
+            startTime: t.startTime,
+            endTime: t.endTime,
+            normalStartTime: slot.classPeriod.startTime,
+            normalEndTime: slot.classPeriod.endTime,
+            isSeasonal: t.seasonal,
+          },
+        };
+      });
+    const result: any = { ...schedule, seasons: day.all() };
+    if (Array.isArray(result.slots)) result.slots = withTimes(result.slots);
+    if (Array.isArray(result.children)) {
+      result.children = result.children.map((c: any) => ({ ...c, slots: withTimes(c.slots) }));
+    }
+    return result;
+  }
+
+  private async loadMySchedule(userId: string) {
     const user = await this.prisma.user.findUnique({
       where: { id: userId },
       include: {

@@ -1,13 +1,98 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import {
+  ForbiddenException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { EncryptionService } from '../common/services/encryption.service'; // 🔥 IMPORTADO
+import { AttendanceService } from '../attendance/attendance.service';
+import { DisciplineService } from '../discipline/discipline.service';
+import { CreateJustificationRequestDto } from './dto/create-justification-request.dto';
 
 @Injectable()
 export class GuardiansService {
   constructor(
     private prisma: PrismaService,
     private encryptionService: EncryptionService, // 🔥 INYECTADO
+    private attendanceService: AttendanceService,
+    private disciplineService: DisciplineService,
   ) {}
+
+  /**
+   * Verifica que el usuario sea tutor del estudiante. Es la única puerta de
+   * acceso a los datos de un hijo desde la app móvil.
+   */
+  async assertGuardianOfStudent(userId: string, studentId: string) {
+    const guardian = await this.prisma.guardian.findFirst({
+      where: { user: { id: userId } },
+      select: { id: true },
+    });
+    if (!guardian) {
+      throw new ForbiddenException(
+        'No tienes un perfil de tutor asociado a esta cuenta.',
+      );
+    }
+
+    const relation = await this.prisma.studentGuardian.findUnique({
+      where: { studentId_guardianId: { studentId, guardianId: guardian.id } },
+      select: { studentId: true },
+    });
+    if (!relation) {
+      throw new ForbiddenException(
+        'No tienes vinculación familiar registrada con este estudiante.',
+      );
+    }
+    return guardian.id;
+  }
+
+  async getChildAttendanceSummary(
+    userId: string,
+    studentId: string,
+    month?: string,
+  ) {
+    await this.assertGuardianOfStudent(userId, studentId);
+    return this.attendanceService.getAttendanceSummaryForStudent(
+      studentId,
+      month,
+    );
+  }
+
+  async getChildDiscipline(userId: string, studentId: string) {
+    await this.assertGuardianOfStudent(userId, studentId);
+    return this.disciplineService.getDisciplinaryRecordsForStudent(studentId);
+  }
+
+  async getChildJustifications(userId: string, studentId: string) {
+    await this.assertGuardianOfStudent(userId, studentId);
+    return this.attendanceService.getJustificationsForStudent(studentId);
+  }
+
+  async getChildJustificationWindow(userId: string, studentId: string) {
+    await this.assertGuardianOfStudent(userId, studentId);
+    return this.attendanceService.getJustificationWindowForStudent(studentId);
+  }
+
+  async requestChildJustification(
+    userId: string,
+    studentId: string,
+    dto: CreateJustificationRequestDto,
+  ) {
+    await this.assertGuardianOfStudent(userId, studentId);
+    return this.attendanceService.createGuardianJustificationRequest(
+      studentId,
+      dto,
+    );
+  }
+
+  /** Feriados de la gestión activa (el rol PADRE no tiene permisos de asistencia). */
+  async getHolidays() {
+    const activeYear = await this.prisma.academicYear.findFirst({
+      where: { status: 'ACTIVE' },
+      select: { id: true },
+    });
+    if (!activeYear) return [];
+    return this.attendanceService.getHolidays(activeYear.id);
+  }
 
   async getMyProfileAndStudents(userId: string) {
     // 1. Buscamos al usuario y navegamos por las relaciones hasta el aula
@@ -67,6 +152,8 @@ export class GuardiansService {
         lastName:
           `${student.lastNamePaterno || ''} ${student.lastNameMaterno || ''}`.trim(),
         course: courseString,
+        level: currentEnrollment?.classroom?.level ?? null,
+        allowsAutonomousDeparture: student.allowsAutonomousDeparture ?? false,
         ci: decryptedCi, // 🔥 Envíamos el dato limpio
       };
     });

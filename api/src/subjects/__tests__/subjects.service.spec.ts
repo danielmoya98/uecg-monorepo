@@ -1,3 +1,4 @@
+import { KnowledgeField } from '../constants/knowledge-field.enum';
 import { Test, TestingModule } from '@nestjs/testing';
 import { SubjectsService } from '../subjects.service';
 import { PrismaService } from '../../prisma/prisma.service';
@@ -43,7 +44,7 @@ describe('SubjectsService - Pruebas Unitarias', () => {
         name: 'Química',
         code: 'QUI',
         level: EducationLevel.SECUNDARIA,
-        area: 'Ciencia, Tecnología y Producción',
+        area: KnowledgeField.CIENCIA_TECNOLOGIA_Y_PRODUCCION,
         isActive: true,
       };
       mockPrisma.subject.create.mockResolvedValue(newSubject);
@@ -52,7 +53,7 @@ describe('SubjectsService - Pruebas Unitarias', () => {
         name: '  Química  ',
         code: 'QUI',
         level: EducationLevel.SECUNDARIA,
-        area: 'Ciencia, Tecnología y Producción',
+        area: KnowledgeField.CIENCIA_TECNOLOGIA_Y_PRODUCCION,
       };
 
       const result = await service.create(dto);
@@ -69,7 +70,7 @@ describe('SubjectsService - Pruebas Unitarias', () => {
           name: 'Química',
           code: 'QUI',
           level: EducationLevel.SECUNDARIA,
-          area: 'Ciencia, Tecnología y Producción',
+          area: KnowledgeField.CIENCIA_TECNOLOGIA_Y_PRODUCCION,
           requiresSpecialSpace: false,
           allowedSpaceType: null,
           isActive: true,
@@ -83,7 +84,7 @@ describe('SubjectsService - Pruebas Unitarias', () => {
       const dto = {
         name: 'Química',
         level: EducationLevel.SECUNDARIA,
-        area: 'Ciencia, Tecnología y Producción',
+        area: KnowledgeField.CIENCIA_TECNOLOGIA_Y_PRODUCCION,
       };
 
       await expect(service.create(dto)).rejects.toThrow(ConflictException);

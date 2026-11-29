@@ -9,9 +9,13 @@ import {
   HttpStatus,
   Get,
   Query,
+  ParseEnumPipe,
   Param,
+  Delete,
 } from '@nestjs/common';
 import { AttendanceService } from './attendance.service';
+import { Shift } from '../../prisma/generated/client';
+import { AttendanceTodayService } from './attendance-today.service';
 import { RegisterAttendanceDto } from './dto/register-attendance.dto';
 import { GetMonitorDto } from './dto/get-monitor.dto';
 import { ManualAttendanceDto } from './dto/manual-attendance.dto';
@@ -21,6 +25,8 @@ import { GetClassroomAttendanceDto } from './dto/get-classroom-attendance.dto';
 import { JustifyAttendanceDto } from './dto/justify-attendance.dto';
 import { CreateJustificationRangeDto } from './dto/create-justification-range.dto';
 import { CreateHolidayDto } from './dto/create-holiday.dto';
+import { ReviewJustificationDto } from './dto/review-justification.dto';
+import { GetMySummaryDto } from './dto/get-my-summary.dto';
 
 // 🔥 IMPORTACIONES ABAC
 import { AuthGuard } from '@nestjs/passport';
@@ -33,7 +39,10 @@ import { SystemPermissions } from '../auth/constants/permissions.constant';
 @Controller('attendance')
 @UseGuards(AuthGuard('jwt'), PermissionsGuard)
 export class AttendanceController {
-  constructor(private readonly attendanceService: AttendanceService) {}
+  constructor(
+    private readonly attendanceService: AttendanceService,
+    private readonly todayService: AttendanceTodayService,
+  ) {}
 
   // ==========================================
   // 👨‍🏫 RUTAS DEL DOCENTE
@@ -99,6 +108,18 @@ export class AttendanceController {
     return this.attendanceService.registerScan(dto, req.user);
   }
 
+  @Get('today-summary')
+  @RequirePermissions(
+    SystemPermissions.READ_ALL_ATTENDANCE,
+    SystemPermissions.MANAGE_ALL_ATTENDANCE,
+  )
+  @ApiOperation({
+    summary: 'Resumen del día para Dirección (estudiantes, periodos sin registrar, fugas)',
+  })
+  async getTodaySummary() {
+    return this.todayService.getTodaySummary();
+  }
+
   @Get('monitor')
   // 🔥 ABAC: Dejamos entrar al Docente (para ver su curso) y al Admin (para ver todos)
   @RequirePermissions(
@@ -125,6 +146,23 @@ export class AttendanceController {
     @Req() req: any,
   ) {
     return this.attendanceService.markManualAttendance(dto, req.user);
+  }
+
+  // ==========================================
+  // 🎒 RUTAS DEL ESTUDIANTE (APP MÓVIL)
+  // ==========================================
+
+  @Get('my-summary')
+  @RequirePermissions(
+    SystemPermissions.READ_OWN_STUDENT,
+    SystemPermissions.READ_OWN_GRADE,
+    SystemPermissions.MANAGE_ALL,
+  )
+  @ApiOperation({
+    summary: 'Estudiante consulta el resumen mensual de su propia asistencia',
+  })
+  async getMySummary(@Query() query: GetMySummaryDto, @Req() req: any) {
+    return this.attendanceService.getMyAttendanceSummary(req.user, query.month);
   }
 
   // ==========================================
@@ -172,6 +210,37 @@ export class AttendanceController {
     return this.attendanceService.createJustificationRange(dto, req.user);
   }
 
+  @Get('justifications/window')
+  @RequirePermissions(SystemPermissions.READ_ALL_ATTENDANCE)
+  @ApiOperation({
+    summary: 'Falta más antigua que aún está dentro del plazo de 5 días hábiles',
+  })
+  async getJustificationWindow(
+    @Query('shift', new ParseEnumPipe(Shift, { optional: true })) shift?: Shift,
+  ) {
+    return this.attendanceService.getJustificationWindow(shift);
+  }
+
+  @Get('justifications/pending')
+  @RequirePermissions(SystemPermissions.MANAGE_ALL_ATTENDANCE)
+  @ApiOperation({
+    summary: 'Lista las solicitudes de justificación pendientes (enviadas por tutores)',
+  })
+  async getPendingJustifications(@Req() req: any) {
+    return this.attendanceService.getPendingJustifications(req.user);
+  }
+
+  @Patch('justifications/:id/review')
+  @RequirePermissions(SystemPermissions.MANAGE_ALL_ATTENDANCE)
+  @ApiOperation({ summary: 'Aprueba o rechaza una solicitud de justificación' })
+  async reviewJustification(
+    @Param('id') id: string,
+    @Body() dto: ReviewJustificationDto,
+    @Req() req: any,
+  ) {
+    return this.attendanceService.reviewJustification(id, dto.approve, req.user);
+  }
+
   @Get('justifications/:enrollmentId')
   @RequirePermissions(SystemPermissions.READ_ALL_ATTENDANCE)
   @ApiOperation({ summary: 'Obtiene las licencias/justificaciones de un estudiante' })
@@ -195,6 +264,13 @@ export class AttendanceController {
   @ApiOperation({ summary: 'Registra un feriado o día no lectivo' })
   async createHoliday(@Body() dto: CreateHolidayDto, @Req() req: any) {
     return this.attendanceService.createHoliday(dto, req.user);
+  }
+
+  @Delete('holidays/:id')
+  @RequirePermissions(SystemPermissions.MANAGE_ALL_ATTENDANCE)
+  @ApiOperation({ summary: 'Elimina un feriado o día no lectivo' })
+  async deleteHoliday(@Param('id') id: string, @Req() req: any) {
+    return this.attendanceService.deleteHoliday(id, req.user);
   }
 
   @Get('holidays')

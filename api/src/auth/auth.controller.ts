@@ -16,7 +16,7 @@ import {
 } from '@nestjs/common';
 import type { Response, Request } from 'express';
 import { ApiTags, ApiOperation, ApiResponse } from '@nestjs/swagger';
-import { ThrottlerGuard, Throttle } from '@nestjs/throttler';
+import { Throttle } from '@nestjs/throttler';
 
 import { AuthService } from './auth.service';
 import { LoginDto } from './dto/login.dto';
@@ -43,13 +43,8 @@ export class AuthController {
 
   private extractSessionMetadata(req: Request): SessionMetadata {
     const userAgent = req.headers['user-agent'] || 'Desconocido';
-    const ipHeader =
-      (req.headers['x-forwarded-for'] as string) ||
-      req.socket.remoteAddress ||
-      '127.0.0.1';
-    const ipAddress = Array.isArray(ipHeader)
-      ? ipHeader[0]
-      : ipHeader.split(',')[0].trim();
+    // req.ip solo usa X-Forwarded-For si TRUST_PROXY está activo (ver main.ts).
+    const ipAddress = (req.ip || req.socket.remoteAddress || '127.0.0.1').replace(/^::ffff:/, '');
 
     let deviceType = 'WEB';
     if (/android/i.test(userAgent)) {
@@ -129,7 +124,6 @@ export class AuthController {
   // LOGIN
   // ======================================================
 
-  @UseGuards(ThrottlerGuard)
   @Throttle({
     default: {
       limit: 5,
@@ -372,6 +366,7 @@ export class AuthController {
     const sessions = await this.authService.getUserSessions(
       user.userId,
       currentRefreshToken,
+      user.sessionId,
     );
 
     return {
@@ -421,7 +416,6 @@ export class AuthController {
   // REGISTER GUARDIAN (Mobile)
   // ======================================================
 
-  @UseGuards(ThrottlerGuard)
   @Throttle({
     default: {
       limit: 3,
@@ -463,7 +457,6 @@ export class AuthController {
   // REGISTER STUDENT (Mobile)
   // ======================================================
 
-  @UseGuards(ThrottlerGuard)
   @Throttle({
     default: {
       limit: 3,
@@ -505,7 +498,6 @@ export class AuthController {
   // FORGOT PASSWORD
   // ======================================================
 
-  @UseGuards(ThrottlerGuard)
   @Throttle({
     default: {
       limit: 3,
@@ -525,7 +517,6 @@ export class AuthController {
   // RESET PASSWORD
   // ======================================================
 
-  @UseGuards(ThrottlerGuard)
   @Throttle({
     default: {
       limit: 5,

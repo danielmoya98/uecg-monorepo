@@ -6,7 +6,11 @@ import { OnEvent } from '@nestjs/event-emitter';
 
 import { PrismaService } from '../prisma/prisma.service';
 
-import { PaginationDto } from '../common/dto/pagination.dto';
+import { Prisma } from '../../prisma/generated/client';
+
+import { QueryAuditDto } from './dto/query-audit.dto';
+
+import { AUDIT_CATEGORIES } from './audit-classifier';
 
 import type { AuditEvent } from './interfaces/audit-event.interface';
 
@@ -38,6 +42,16 @@ export class AuditService {
           ipAddress: event.ipAddress,
 
           userAgent: event.userAgent,
+
+          category: event.category,
+
+          action: event.action,
+
+          description: event.description,
+
+          actorRole: event.actorRole,
+
+          actorLabel: event.actorLabel,
         },
       });
     } catch (error) {
@@ -102,93 +116,106 @@ export class AuditService {
   // PAGINATED LOGS
   // ======================================================
 
-  async getLogs(query: PaginationDto) {
-    const { page = 1, limit = 10, search } = query;
+  async getLogs(query: QueryAuditDto) {
+    const { page = 1, limit = 10, search, category, method, result, role, userId, from, to } = query;
 
     const skip = (page - 1) * limit;
 
-    // Búsqueda inteligente multi-campo: busca coincidencia parcial (contains)
-    // en ruta, actor (fullName, email) y coincidencia exacta en método HTTP.
-    const whereCondition = search
-      ? {
-          OR: [
-            {
-              route: {
-                contains: search,
-                mode: 'insensitive' as const,
-              },
-            },
-            {
-              method: {
-                equals: search.toUpperCase(),
-              },
-            },
-            {
-              user: {
-                fullName: {
-                  contains: search,
-                  mode: 'insensitive' as const,
-                },
-              },
-            },
-            {
-              user: {
-                email: {
-                  contains: search,
-                  mode: 'insensitive' as const,
-                },
-              },
-            },
-          ],
-        }
-      : {};
+    const and: Prisma.AuditLogWhereInput[] = [];
+
+    if (category) and.push({ category });
+    if (method) and.push({ method });
+    if (userId) and.push({ userId });
+    if (role) and.push({ actorRole: role });
+    if (result === 'SUCCESS') and.push({ statusCode: { lt: 400 } });
+    if (result === 'ERROR') and.push({ statusCode: { gte: 400 } });
+    if (from || to) {
+      and.push({
+        createdAt: {
+          ...(from && { gte: new Date(from) }),
+          ...(to && { lte: new Date(to) }),
+        },
+      });
+    }
+
+    // Búsqueda multi-campo: descripción, ruta, actor (usuario o instantánea) y método.
+    if (search) {
+      const contains = { contains: search, mode: 'insensitive' as const };
+      and.push({
+        OR: [
+          { description: contains },
+          { route: contains },
+          { actorLabel: contains },
+          { method: { equals: search.toUpperCase() } },
+          { user: { fullName: contains } },
+          { user: { email: contains } },
+        ],
+      });
+    }
+
+    const whereCondition: Prisma.AuditLogWhereInput = and.length ? { AND: and } : {};
 
     const [data, total] = await this.prisma.$transaction([
       this.prisma.auditLog.findMany({
         where: whereCondition,
-
         skip,
-
         take: limit,
-
-        orderBy: {
-          createdAt: 'desc',
-        },
-
+        orderBy: { createdAt: 'desc' },
         include: {
           user: {
             select: {
               fullName: true,
-
               email: true,
-
-              role: {
-                select: {
-                  name: true,
-                },
-              },
+              role: { select: { name: true } },
             },
           },
         },
       }),
-
-      this.prisma.auditLog.count({
-        where: whereCondition,
-      }),
+      this.prisma.auditLog.count({ where: whereCondition }),
     ]);
 
     return {
       data,
+      meta: { total, page, limit, totalPages: Math.ceil(total / limit) },
+    };
+  }
 
-      meta: {
-        total,
+  // ======================================================
+  // OPCIONES DE FILTRO (categorías, roles y actores con actividad)
+  // ======================================================
 
-        page,
+  async getFilterOptions() {
+    const [actorGroups, roleGroups] = await Promise.all([
+      this.prisma.auditLog.groupBy({
+        by: ['userId'],
+        where: { userId: { not: null } },
+        _count: { _all: true },
+        orderBy: { _count: { userId: 'desc' } },
+        take: 100,
+      }),
+      this.prisma.auditLog.groupBy({
+        by: ['actorRole'],
+        where: { actorRole: { not: null } },
+      }),
+    ]);
 
-        limit,
+    const users = await this.prisma.user.findMany({
+      where: { id: { in: actorGroups.map((g) => g.userId as string) } },
+      select: { id: true, fullName: true, role: { select: { name: true } } },
+    });
+    const byId = new Map(users.map((u) => [u.id, u]));
 
-        totalPages: Math.ceil(total / limit),
-      },
+    return {
+      categories: AUDIT_CATEGORIES,
+      roles: roleGroups.map((g) => g.actorRole as string).sort(),
+      actors: actorGroups
+        .map((g) => {
+          const u = byId.get(g.userId as string);
+          return u
+            ? { id: u.id, label: u.fullName, role: u.role?.name ?? null, count: g._count._all }
+            : null;
+        })
+        .filter(Boolean),
     };
   }
 

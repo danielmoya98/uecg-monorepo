@@ -14,11 +14,17 @@ import {
   Patch,
   Req,
   ParseUUIDPipe,
+  DefaultValuePipe,
+  ParseEnumPipe,
 } from '@nestjs/common';
 import { TimetablesService } from './timetables.service';
 import { CreateScheduleSlotDto } from './dto/create-schedule-slot.dto';
 import { UpdateSlotSpaceDto } from './dto/update-slot-space.dto';
-import { ApiTags, ApiOperation, ApiCookieAuth } from '@nestjs/swagger';
+import { ApiTags, ApiOperation, ApiCookieAuth, ApiQuery } from '@nestjs/swagger';
+import {
+  TIMETABLE_VARIANTS,
+  type TimetableVariant,
+} from '../calendar-seasons/calendar-seasons.service';
 import { Shift } from '../../prisma/generated/client';
 import { IdempotencyInterceptor } from '../common/interceptors/idempotency.interceptor';
 import type { Response } from 'express'; // 🔥 CORRECCIÓN: 'import type' para interfaces
@@ -95,24 +101,31 @@ export class TimetablesController {
   @Get('export/pdf/:classroomId')
   // 🔓 Lectura abierta: Cualquiera puede descargar el PDF de un curso específico
   @ApiOperation({ summary: 'Descarga el horario de un curso en PDF' })
+  @ApiQuery({ name: 'variant', required: false, enum: TIMETABLE_VARIANTS })
   exportPdf(
     @Param('classroomId', ParseUUIDPipe) classroomId: string,
     @Res() res: Response,
+    @Query('variant', new DefaultValuePipe('auto'), new ParseEnumPipe(TIMETABLE_VARIANTS))
+    variant: TimetableVariant,
   ) {
-    return this.timetablesService.exportSinglePdf(classroomId, res);
+    return this.timetablesService.exportSinglePdf(classroomId, res, variant);
   }
 
   @Post('export/zip/start/:academicYearId')
   @RequirePermissions(SystemPermissions.MANAGE_ALL_TIMETABLE) // 🔥 ABAC: Acción pesada, solo Administradores
   @HttpCode(HttpStatus.ACCEPTED)
   @ApiOperation({ summary: 'Añade la generación de ZIP a la cola (Asíncrono)' })
+  @ApiQuery({ name: 'variant', required: false, enum: TIMETABLE_VARIANTS })
   startZipExport(
     @Param('academicYearId', ParseUUIDPipe) academicYearId: string,
     @Req() req: any,
+    @Query('variant', new DefaultValuePipe('auto'), new ParseEnumPipe(TIMETABLE_VARIANTS))
+    variant: TimetableVariant,
   ) {
     return this.timetablesService.requestMassiveZip(
       academicYearId,
       req.user.userId,
+      variant,
     );
   }
 

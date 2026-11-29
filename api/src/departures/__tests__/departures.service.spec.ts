@@ -4,6 +4,8 @@ import { PrismaService } from '../../prisma/prisma.service';
 import { IdentityService } from '../../identity/identity.service';
 import { FirebaseService } from '../../firebase/firebase.service';
 import { ConfigService } from '@nestjs/config';
+import { SystemNotificationsService } from '../../system-notifications/system-notifications.service';
+import { EncryptionService } from '../../common/services/encryption.service';
 import { BadRequestException, NotFoundException } from '@nestjs/common';
 import { DepartureType, TemporaryPassStatus } from '../../../prisma/generated/client';
 
@@ -42,6 +44,10 @@ describe('DeparturesService', () => {
     sendMulticastNotification: jest.fn().mockResolvedValue({ successCount: 2 }),
   };
 
+  const mockNotificationsService = {
+    createNotification: jest.fn().mockResolvedValue({ id: 'n1' }),
+  };
+
   const mockConfigService = {
     get: jest.fn().mockReturnValue('mock-qr-secret'),
   };
@@ -54,6 +60,8 @@ describe('DeparturesService', () => {
         { provide: IdentityService, useValue: mockIdentityService },
         { provide: FirebaseService, useValue: mockFirebaseService },
         { provide: ConfigService, useValue: mockConfigService },
+        { provide: SystemNotificationsService, useValue: mockNotificationsService },
+        { provide: EncryptionService, useValue: { decrypt: jest.fn((v) => v) } },
       ],
     }).compile();
 
@@ -154,6 +162,67 @@ describe('DeparturesService', () => {
       await expect(service.recordDeparture(dto as any, 'regente-1')).rejects.toThrow(
         BadRequestException,
       );
+    });
+  });
+
+  describe('aviso a los tutores', () => {
+    it('deja aviso en la bandeja del otro tutor y no al que retiró en persona', async () => {
+      mockPrisma.student.findUnique.mockResolvedValue({
+        id: 'stud-1',
+        names: 'Mateo',
+        lastNamePaterno: 'Pérez',
+        allowsAutonomousDeparture: false,
+        enrollments: [{ classroom: { level: 'PRIMARIA' } }],
+        guardians: [
+          { guardian: { names: 'Juan', lastNamePaterno: 'Pérez', user: { id: 'u-papa', sessions: [] } } },
+          { guardian: { names: 'Ana', lastNamePaterno: 'López', user: { id: 'u-mama', sessions: [{ fcmToken: 'tok-1' }] } } },
+          { guardian: { names: 'Sin', lastNamePaterno: 'Cuenta', user: null } },
+        ],
+      });
+      mockPrisma.studentDeparture.create.mockResolvedValue({ id: 'dep-2', timestamp: new Date('2026-11-26T16:05:00Z') });
+      mockPrisma.studentDeparture.update.mockResolvedValue({});
+
+      const result = await service.recordDeparture(
+        {
+          studentId: 'stud-1',
+          departureType: DepartureType.TUTOR_PICKUP,
+          pickedUpByName: 'Pérez Juan',
+          relationship: 'PADRE',
+        } as any,
+        'portero-1',
+      );
+
+      expect(mockNotificationsService.createNotification).toHaveBeenCalledTimes(1);
+      expect(mockNotificationsService.createNotification).toHaveBeenCalledWith(
+        'u-mama',
+        expect.objectContaining({ message: expect.stringContaining('12:05') }),
+        // El push lo manda este servicio con sus propios datos: la bandeja no lo duplica.
+        { push: false },
+      );
+      expect(mockFirebaseService.sendMulticastNotification).toHaveBeenCalledWith(
+        ['tok-1'],
+        expect.any(String),
+        expect.any(String),
+        expect.any(Object),
+      );
+      expect(result.guardiansNotified).toBe(1);
+      expect(result.crossNotifiedCount).toBe(1);
+    });
+  });
+
+  describe('ventana del día en Bolivia (UTC-4)', () => {
+    it('el día empieza a las 04:00Z y dura 24 h', () => {
+      const { start, end } = DeparturesService.boliviaDayRange('2026-11-26');
+      expect(start.toISOString()).toBe('2026-11-26T04:00:00.000Z');
+      expect(end.toISOString()).toBe('2026-11-27T04:00:00.000Z');
+    });
+
+    it('rechaza fechas mal formadas', () => {
+      expect(() => DeparturesService.boliviaDayRange('26/11/2026')).toThrow(BadRequestException);
+    });
+
+    it('a las 23:30 de Bolivia sigue siendo el mismo día aunque en UTC ya sea mañana', () => {
+      expect(DeparturesService.boliviaToday(new Date('2026-11-27T03:30:00Z'))).toBe('2026-11-26');
     });
   });
 });

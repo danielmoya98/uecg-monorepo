@@ -207,3 +207,28 @@ export type AnnualSubjectSummary = Prisma.AnnualSubjectSummaryModel
  * 
  */
 export type Notification = Prisma.NotificationModel
+/**
+ * Model NoticeBroadcast
+ * 
+ */
+export type NoticeBroadcast = Prisma.NoticeBroadcastModel
+/**
+ * Model GradeExtensionRequest
+ * 
+ */
+export type GradeExtensionRequest = Prisma.GradeExtensionRequestModel
+/**
+ * Model CalendarSeason
+ * 
+ */
+export type CalendarSeason = Prisma.CalendarSeasonModel
+/**
+ * Model CalendarSeasonPeriod
+ * Hora de inicio/fin de cada periodo mientras dura la temporada (horario de invierno).
+ */
+export type CalendarSeasonPeriod = Prisma.CalendarSeasonPeriodModel
+/**
+ * Model CalendarSeasonChange
+ * Historial inmutable de cambios: queda aunque la temporada se borre.
+ */
+export type CalendarSeasonChange = Prisma.CalendarSeasonChangeModel

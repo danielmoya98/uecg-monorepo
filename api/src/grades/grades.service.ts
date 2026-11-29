@@ -602,6 +602,63 @@ export class GradesService {
     return createdRequest;
   }
 
+  /** Solicitudes de cambio de nota del docente: pendientes primero, luego las resueltas más recientes. */
+  async getMyChangeRequests(userId: string) {
+    const rows = await this.prisma.gradeChangeRequest.findMany({
+      where: { requestedById: userId },
+      include: {
+        grade: {
+          select: {
+            scoreSer: true,
+            scoreSaber: true,
+            scoreHacer: true,
+            scoreAuto: true,
+            enrollment: { select: { student: { select: { names: true, lastNamePaterno: true, lastNameMaterno: true } } } },
+            teacherAssignment: {
+              select: { subject: { select: { name: true } }, classroom: { select: { grade: true, section: true, level: true } } },
+            },
+            trimester: { select: { name: true } },
+          },
+        },
+      },
+      take: 100,
+    });
+    // El modelo no guarda fecha de creación: pendientes arriba y resueltas por fecha de resolución.
+    rows.sort((a, b) => {
+      if (a.status === 'PENDING' && b.status !== 'PENDING') return -1;
+      if (b.status === 'PENDING' && a.status !== 'PENDING') return 1;
+      return (b.resolvedAt?.getTime() ?? 0) - (a.resolvedAt?.getTime() ?? 0);
+    });
+    return rows.map((r) => {
+      const st = r.grade.enrollment.student;
+      const c = r.grade.teacherAssignment.classroom;
+      return {
+        id: r.id,
+        status: r.status,
+        reason: r.reason,
+        rejectionReason: r.rejectionReason,
+        resolvedAt: r.resolvedAt,
+        studentName: `${st.lastNamePaterno || ''} ${st.lastNameMaterno || ''} ${st.names}`.replace(/\s+/g, ' ').trim(),
+        subjectName: r.grade.teacherAssignment.subject.name,
+        courseLabel: `${c.grade} "${c.section}" ${c.level}`,
+        trimesterName: r.grade.trimester.name,
+        current: {
+          ser: r.grade.scoreSer,
+          saber: r.grade.scoreSaber,
+          hacer: r.grade.scoreHacer,
+          auto: r.grade.scoreAuto,
+        },
+        proposed: {
+          ser: r.proposedSer,
+          saber: r.proposedSaber,
+          hacer: r.proposedHacer,
+          auto: r.proposedAuto,
+          recovery: r.proposedRecovery,
+        },
+      };
+    });
+  }
+
   async getPendingRequests() {
     return await this.prisma.gradeChangeRequest.findMany({
       where: { status: 'PENDING' },

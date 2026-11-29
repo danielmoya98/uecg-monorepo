@@ -1,6 +1,7 @@
 import { Global, Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
-import { ThrottlerModule } from '@nestjs/throttler';
+import { ThrottlerModule, ThrottlerGuard } from '@nestjs/throttler';
+import { APP_GUARD } from '@nestjs/core';
 import { CacheModule } from '@nestjs/cache-manager';
 import { BullModule } from '@nestjs/bullmq';
 import { ScheduleModule } from '@nestjs/schedule';
@@ -62,7 +63,9 @@ function getRedisConfig(configService: ConfigService) {
     ScheduleModule.forRoot(),
 
     // 4. Rate Limiting (Protección contra DDoS/Spam - Límite relajado para SPAs)
-    ThrottlerModule.forRoot([{ ttl: 60000, limit: 300 }]),
+    // Límite por IP (un colegio completo puede salir por la misma IP: margen amplio).
+    // Los endpoints sensibles definen su propio @Throttle más estricto.
+    ThrottlerModule.forRoot([{ ttl: 60000, limit: 600 }]),
 
     // 5. Módulos Core Internos
     PrismaModule,
@@ -113,6 +116,7 @@ function getRedisConfig(configService: ConfigService) {
     }),
   ],
   // Exportamos lo que otros módulos necesitarán inyectar directamente
+  providers: [{ provide: APP_GUARD, useClass: ThrottlerGuard }],
   exports: [PrismaModule, FirebaseModule, CacheModule, BullModule],
 })
 export class InfrastructureModule {}

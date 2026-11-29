@@ -70,6 +70,59 @@ export class IdentityService {
     }
   }
 
+  /**
+   * Carnet digital del propio estudiante (app móvil).
+   * Devuelve el token firmado para que la app dibuje el QR localmente.
+   */
+  async getMyCard(userId: string) {
+    const student = await this.prisma.student.findFirst({
+      where: { user: { id: userId } },
+      select: {
+        id: true,
+        names: true,
+        lastNamePaterno: true,
+        lastNameMaterno: true,
+        rudeCode: true,
+        hasActiveQr: true,
+        qrTokenVersion: true,
+        enrollments: {
+          where: {
+            status: { in: ['INSCRITO', 'OBSERVADO'] },
+            academicYear: { status: 'ACTIVE' },
+          },
+          take: 1,
+          select: {
+            classroom: {
+              select: { level: true, shift: true, grade: true, section: true },
+            },
+            academicYear: { select: { name: true, year: true } },
+          },
+        },
+      },
+    });
+    if (!student) {
+      throw new NotFoundException(
+        'No se encontró un registro de estudiante vinculado a tu usuario.',
+      );
+    }
+
+    const enrollment = student.enrollments[0];
+    return {
+      isActive: student.hasActiveQr,
+      token: student.hasActiveQr
+        ? this.generateSignedToken(student.id, student.qrTokenVersion)
+        : null,
+      student: {
+        fullName: [student.names, student.lastNamePaterno, student.lastNameMaterno]
+          .filter(Boolean)
+          .join(' '),
+        rudeCode: student.rudeCode,
+      },
+      classroom: enrollment?.classroom ?? null,
+      academicYear: enrollment?.academicYear ?? null,
+    };
+  }
+
   async generateNewQR(studentId: string) {
     const student = await this.prisma.student.update({
       where: { id: studentId },

@@ -80,12 +80,12 @@ export type PrismaVersion = {
 }
 
 /**
- * Prisma Client JS version: 7.8.0
- * Query Engine version: 3c6e192761c0362d496ed980de936e2f3cebcd3a
+ * Prisma Client JS version: 7.10.1
+ * Query Engine version: d1b3f377ca835d73fd50954a5e22128b9ebdd6b8
  */
 export const prismaVersion: PrismaVersion = {
-  client: "7.8.0",
-  engine: "3c6e192761c0362d496ed980de936e2f3cebcd3a"
+  client: "7.10.1",
+  engine: "d1b3f377ca835d73fd50954a5e22128b9ebdd6b8"
 }
 
 /**
@@ -156,6 +156,19 @@ export type Subset<T, U> = {
 };
 
 /**
+ * Resolved type of the argument passed to the `PrismaClient` constructor.
+ *
+ * When called without a narrower options type (the common case), this resolves
+ * to `PrismaClientOptions` directly, which produces a clear TypeScript error
+ * message (`not assignable to parameter of type 'PrismaClientOptions'`) when
+ * the argument is missing or incomplete. When the user supplies a narrower
+ * options type (e.g. via a literal), it falls back to `Subset` to keep
+ * filtering out unknown properties.
+ */
+export type PrismaClientConstructorArgs<Options extends PrismaClientOptions> =
+  [PrismaClientOptions] extends [Options] ? PrismaClientOptions : Subset<Options, PrismaClientOptions>;
+
+/**
  * SelectSubset
  * @desc From `T` pick properties that exist in `U`. Simple version of Intersection.
  * Additionally, it validates, if both select and include are present. If the case, it errors.
@@ -187,7 +200,7 @@ type Without<T, U> = { [P in Exclude<keyof T, keyof U>]?: never };
 export type XOR<T, U> =
   T extends object ?
   U extends object ?
-    (Without<T, U> & U) | (Without<U, T> & T)
+    ((Without<T, U> & U) | (Without<U, T> & T)) & object
   : U : T
 
 
@@ -421,7 +434,12 @@ export const ModelName = {
   DisciplinaryRecord: 'DisciplinaryRecord',
   ParentCitation: 'ParentCitation',
   AnnualSubjectSummary: 'AnnualSubjectSummary',
-  Notification: 'Notification'
+  Notification: 'Notification',
+  NoticeBroadcast: 'NoticeBroadcast',
+  GradeExtensionRequest: 'GradeExtensionRequest',
+  CalendarSeason: 'CalendarSeason',
+  CalendarSeasonPeriod: 'CalendarSeasonPeriod',
+  CalendarSeasonChange: 'CalendarSeasonChange'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -437,7 +455,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "role" | "permission" | "rolePermission" | "user" | "userSession" | "institution" | "academicYear" | "subject" | "classroom" | "teacherAssignment" | "classPeriod" | "scheduleSlot" | "student" | "enrollment" | "guardian" | "studentGuardian" | "rudeRecord" | "physicalSpace" | "dataUpdateRequest" | "attendanceRecord" | "attendanceJustification" | "teacherSubstitution" | "holiday" | "trimester" | "grade" | "gradeChangeRequest" | "gradeAudit" | "continuousAssessmentItem" | "continuousAssessmentScore" | "gradeSubmissionExtension" | "auditLog" | "temporaryPickupPass" | "studentDeparture" | "hallwayCheckLog" | "disciplinaryRecord" | "parentCitation" | "annualSubjectSummary" | "notification"
+    modelProps: "role" | "permission" | "rolePermission" | "user" | "userSession" | "institution" | "academicYear" | "subject" | "classroom" | "teacherAssignment" | "classPeriod" | "scheduleSlot" | "student" | "enrollment" | "guardian" | "studentGuardian" | "rudeRecord" | "physicalSpace" | "dataUpdateRequest" | "attendanceRecord" | "attendanceJustification" | "teacherSubstitution" | "holiday" | "trimester" | "grade" | "gradeChangeRequest" | "gradeAudit" | "continuousAssessmentItem" | "continuousAssessmentScore" | "gradeSubmissionExtension" | "auditLog" | "temporaryPickupPass" | "studentDeparture" | "hallwayCheckLog" | "disciplinaryRecord" | "parentCitation" | "annualSubjectSummary" | "notification" | "noticeBroadcast" | "gradeExtensionRequest" | "calendarSeason" | "calendarSeasonPeriod" | "calendarSeasonChange"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -3253,6 +3271,376 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    NoticeBroadcast: {
+      payload: Prisma.$NoticeBroadcastPayload<ExtArgs>
+      fields: Prisma.NoticeBroadcastFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.NoticeBroadcastFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NoticeBroadcastPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.NoticeBroadcastFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NoticeBroadcastPayload>
+        }
+        findFirst: {
+          args: Prisma.NoticeBroadcastFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NoticeBroadcastPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.NoticeBroadcastFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NoticeBroadcastPayload>
+        }
+        findMany: {
+          args: Prisma.NoticeBroadcastFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NoticeBroadcastPayload>[]
+        }
+        create: {
+          args: Prisma.NoticeBroadcastCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NoticeBroadcastPayload>
+        }
+        createMany: {
+          args: Prisma.NoticeBroadcastCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.NoticeBroadcastCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NoticeBroadcastPayload>[]
+        }
+        delete: {
+          args: Prisma.NoticeBroadcastDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NoticeBroadcastPayload>
+        }
+        update: {
+          args: Prisma.NoticeBroadcastUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NoticeBroadcastPayload>
+        }
+        deleteMany: {
+          args: Prisma.NoticeBroadcastDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.NoticeBroadcastUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.NoticeBroadcastUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NoticeBroadcastPayload>[]
+        }
+        upsert: {
+          args: Prisma.NoticeBroadcastUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NoticeBroadcastPayload>
+        }
+        aggregate: {
+          args: Prisma.NoticeBroadcastAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateNoticeBroadcast>
+        }
+        groupBy: {
+          args: Prisma.NoticeBroadcastGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.NoticeBroadcastGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.NoticeBroadcastCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.NoticeBroadcastCountAggregateOutputType> | number
+        }
+      }
+    }
+    GradeExtensionRequest: {
+      payload: Prisma.$GradeExtensionRequestPayload<ExtArgs>
+      fields: Prisma.GradeExtensionRequestFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.GradeExtensionRequestFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GradeExtensionRequestPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.GradeExtensionRequestFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GradeExtensionRequestPayload>
+        }
+        findFirst: {
+          args: Prisma.GradeExtensionRequestFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GradeExtensionRequestPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.GradeExtensionRequestFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GradeExtensionRequestPayload>
+        }
+        findMany: {
+          args: Prisma.GradeExtensionRequestFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GradeExtensionRequestPayload>[]
+        }
+        create: {
+          args: Prisma.GradeExtensionRequestCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GradeExtensionRequestPayload>
+        }
+        createMany: {
+          args: Prisma.GradeExtensionRequestCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.GradeExtensionRequestCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GradeExtensionRequestPayload>[]
+        }
+        delete: {
+          args: Prisma.GradeExtensionRequestDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GradeExtensionRequestPayload>
+        }
+        update: {
+          args: Prisma.GradeExtensionRequestUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GradeExtensionRequestPayload>
+        }
+        deleteMany: {
+          args: Prisma.GradeExtensionRequestDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.GradeExtensionRequestUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.GradeExtensionRequestUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GradeExtensionRequestPayload>[]
+        }
+        upsert: {
+          args: Prisma.GradeExtensionRequestUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GradeExtensionRequestPayload>
+        }
+        aggregate: {
+          args: Prisma.GradeExtensionRequestAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateGradeExtensionRequest>
+        }
+        groupBy: {
+          args: Prisma.GradeExtensionRequestGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.GradeExtensionRequestGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.GradeExtensionRequestCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.GradeExtensionRequestCountAggregateOutputType> | number
+        }
+      }
+    }
+    CalendarSeason: {
+      payload: Prisma.$CalendarSeasonPayload<ExtArgs>
+      fields: Prisma.CalendarSeasonFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.CalendarSeasonFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CalendarSeasonPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.CalendarSeasonFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CalendarSeasonPayload>
+        }
+        findFirst: {
+          args: Prisma.CalendarSeasonFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CalendarSeasonPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.CalendarSeasonFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CalendarSeasonPayload>
+        }
+        findMany: {
+          args: Prisma.CalendarSeasonFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CalendarSeasonPayload>[]
+        }
+        create: {
+          args: Prisma.CalendarSeasonCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CalendarSeasonPayload>
+        }
+        createMany: {
+          args: Prisma.CalendarSeasonCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.CalendarSeasonCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CalendarSeasonPayload>[]
+        }
+        delete: {
+          args: Prisma.CalendarSeasonDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CalendarSeasonPayload>
+        }
+        update: {
+          args: Prisma.CalendarSeasonUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CalendarSeasonPayload>
+        }
+        deleteMany: {
+          args: Prisma.CalendarSeasonDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.CalendarSeasonUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.CalendarSeasonUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CalendarSeasonPayload>[]
+        }
+        upsert: {
+          args: Prisma.CalendarSeasonUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CalendarSeasonPayload>
+        }
+        aggregate: {
+          args: Prisma.CalendarSeasonAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateCalendarSeason>
+        }
+        groupBy: {
+          args: Prisma.CalendarSeasonGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.CalendarSeasonGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.CalendarSeasonCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.CalendarSeasonCountAggregateOutputType> | number
+        }
+      }
+    }
+    CalendarSeasonPeriod: {
+      payload: Prisma.$CalendarSeasonPeriodPayload<ExtArgs>
+      fields: Prisma.CalendarSeasonPeriodFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.CalendarSeasonPeriodFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CalendarSeasonPeriodPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.CalendarSeasonPeriodFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CalendarSeasonPeriodPayload>
+        }
+        findFirst: {
+          args: Prisma.CalendarSeasonPeriodFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CalendarSeasonPeriodPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.CalendarSeasonPeriodFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CalendarSeasonPeriodPayload>
+        }
+        findMany: {
+          args: Prisma.CalendarSeasonPeriodFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CalendarSeasonPeriodPayload>[]
+        }
+        create: {
+          args: Prisma.CalendarSeasonPeriodCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CalendarSeasonPeriodPayload>
+        }
+        createMany: {
+          args: Prisma.CalendarSeasonPeriodCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.CalendarSeasonPeriodCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CalendarSeasonPeriodPayload>[]
+        }
+        delete: {
+          args: Prisma.CalendarSeasonPeriodDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CalendarSeasonPeriodPayload>
+        }
+        update: {
+          args: Prisma.CalendarSeasonPeriodUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CalendarSeasonPeriodPayload>
+        }
+        deleteMany: {
+          args: Prisma.CalendarSeasonPeriodDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.CalendarSeasonPeriodUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.CalendarSeasonPeriodUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CalendarSeasonPeriodPayload>[]
+        }
+        upsert: {
+          args: Prisma.CalendarSeasonPeriodUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CalendarSeasonPeriodPayload>
+        }
+        aggregate: {
+          args: Prisma.CalendarSeasonPeriodAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateCalendarSeasonPeriod>
+        }
+        groupBy: {
+          args: Prisma.CalendarSeasonPeriodGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.CalendarSeasonPeriodGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.CalendarSeasonPeriodCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.CalendarSeasonPeriodCountAggregateOutputType> | number
+        }
+      }
+    }
+    CalendarSeasonChange: {
+      payload: Prisma.$CalendarSeasonChangePayload<ExtArgs>
+      fields: Prisma.CalendarSeasonChangeFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.CalendarSeasonChangeFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CalendarSeasonChangePayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.CalendarSeasonChangeFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CalendarSeasonChangePayload>
+        }
+        findFirst: {
+          args: Prisma.CalendarSeasonChangeFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CalendarSeasonChangePayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.CalendarSeasonChangeFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CalendarSeasonChangePayload>
+        }
+        findMany: {
+          args: Prisma.CalendarSeasonChangeFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CalendarSeasonChangePayload>[]
+        }
+        create: {
+          args: Prisma.CalendarSeasonChangeCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CalendarSeasonChangePayload>
+        }
+        createMany: {
+          args: Prisma.CalendarSeasonChangeCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.CalendarSeasonChangeCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CalendarSeasonChangePayload>[]
+        }
+        delete: {
+          args: Prisma.CalendarSeasonChangeDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CalendarSeasonChangePayload>
+        }
+        update: {
+          args: Prisma.CalendarSeasonChangeUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CalendarSeasonChangePayload>
+        }
+        deleteMany: {
+          args: Prisma.CalendarSeasonChangeDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.CalendarSeasonChangeUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.CalendarSeasonChangeUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CalendarSeasonChangePayload>[]
+        }
+        upsert: {
+          args: Prisma.CalendarSeasonChangeUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CalendarSeasonChangePayload>
+        }
+        aggregate: {
+          args: Prisma.CalendarSeasonChangeAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateCalendarSeasonChange>
+        }
+        groupBy: {
+          args: Prisma.CalendarSeasonChangeGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.CalendarSeasonChangeGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.CalendarSeasonChangeCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.CalendarSeasonChangeCountAggregateOutputType> | number
+        }
+      }
+    }
   }
 } & {
   other: {
@@ -3296,6 +3684,9 @@ export const RoleScalarFieldEnum = {
   id: 'id',
   name: 'name',
   description: 'description',
+  isSystem: 'isSystem',
+  isTemplate: 'isTemplate',
+  seedVersion: 'seedVersion',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
@@ -3345,6 +3736,7 @@ export const UserScalarFieldEnum = {
   recoveryEmail: 'recoveryEmail',
   resetCode: 'resetCode',
   resetCodeExpiresAt: 'resetCodeExpiresAt',
+  resetCodeAttempts: 'resetCodeAttempts',
   failedLoginAttempts: 'failedLoginAttempts',
   lockoutUntil: 'lockoutUntil'
 } as const
@@ -3381,8 +3773,6 @@ export const InstitutionScalarFieldEnum = {
   email: 'email',
   foundedYear: 'foundedYear',
   motto: 'motto',
-  logoUrl: 'logoUrl',
-  sealUrl: 'sealUrl',
   shifts: 'shifts',
   levels: 'levels',
   directorId: 'directorId',
@@ -3821,6 +4211,7 @@ export const ContinuousAssessmentScoreScalarFieldEnum = {
   itemId: 'itemId',
   enrollmentId: 'enrollmentId',
   score: 'score',
+  isExempt: 'isExempt',
   notes: 'notes',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
@@ -3853,6 +4244,11 @@ export const AuditLogScalarFieldEnum = {
   statusCode: 'statusCode',
   ipAddress: 'ipAddress',
   userAgent: 'userAgent',
+  category: 'category',
+  action: 'action',
+  description: 'description',
+  actorRole: 'actorRole',
+  actorLabel: 'actorLabel',
   createdAt: 'createdAt'
 } as const
 
@@ -3993,6 +4389,87 @@ export const NotificationScalarFieldEnum = {
 export type NotificationScalarFieldEnum = (typeof NotificationScalarFieldEnum)[keyof typeof NotificationScalarFieldEnum]
 
 
+export const NoticeBroadcastScalarFieldEnum = {
+  id: 'id',
+  senderId: 'senderId',
+  title: 'title',
+  message: 'message',
+  type: 'type',
+  link: 'link',
+  audience: 'audience',
+  recipientsCount: 'recipientsCount',
+  pushSent: 'pushSent',
+  pushFailed: 'pushFailed',
+  createdAt: 'createdAt'
+} as const
+
+export type NoticeBroadcastScalarFieldEnum = (typeof NoticeBroadcastScalarFieldEnum)[keyof typeof NoticeBroadcastScalarFieldEnum]
+
+
+export const GradeExtensionRequestScalarFieldEnum = {
+  id: 'id',
+  teacherId: 'teacherId',
+  teacherAssignmentId: 'teacherAssignmentId',
+  trimesterId: 'trimesterId',
+  reason: 'reason',
+  requestedUntil: 'requestedUntil',
+  status: 'status',
+  resolvedById: 'resolvedById',
+  resolvedAt: 'resolvedAt',
+  resolutionNote: 'resolutionNote',
+  extensionId: 'extensionId',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type GradeExtensionRequestScalarFieldEnum = (typeof GradeExtensionRequestScalarFieldEnum)[keyof typeof GradeExtensionRequestScalarFieldEnum]
+
+
+export const CalendarSeasonScalarFieldEnum = {
+  id: 'id',
+  academicYearId: 'academicYearId',
+  type: 'type',
+  name: 'name',
+  startDate: 'startDate',
+  endDate: 'endDate',
+  shift: 'shift',
+  notes: 'notes',
+  createdById: 'createdById',
+  updatedById: 'updatedById',
+  lastNotifiedAt: 'lastNotifiedAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type CalendarSeasonScalarFieldEnum = (typeof CalendarSeasonScalarFieldEnum)[keyof typeof CalendarSeasonScalarFieldEnum]
+
+
+export const CalendarSeasonPeriodScalarFieldEnum = {
+  id: 'id',
+  seasonId: 'seasonId',
+  classPeriodId: 'classPeriodId',
+  startTime: 'startTime',
+  endTime: 'endTime'
+} as const
+
+export type CalendarSeasonPeriodScalarFieldEnum = (typeof CalendarSeasonPeriodScalarFieldEnum)[keyof typeof CalendarSeasonPeriodScalarFieldEnum]
+
+
+export const CalendarSeasonChangeScalarFieldEnum = {
+  id: 'id',
+  seasonId: 'seasonId',
+  academicYearId: 'academicYearId',
+  action: 'action',
+  userId: 'userId',
+  before: 'before',
+  after: 'after',
+  reason: 'reason',
+  createdAt: 'createdAt'
+} as const
+
+export type CalendarSeasonChangeScalarFieldEnum = (typeof CalendarSeasonChangeScalarFieldEnum)[keyof typeof CalendarSeasonChangeScalarFieldEnum]
+
+
 export const SortOrder = {
   asc: 'asc',
   desc: 'desc'
@@ -4062,6 +4539,27 @@ export type ListStringFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaMod
 
 
 /**
+ * Reference to a field of type 'Boolean'
+ */
+export type BooleanFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Boolean'>
+    
+
+
+/**
+ * Reference to a field of type 'Int'
+ */
+export type IntFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Int'>
+    
+
+
+/**
+ * Reference to a field of type 'Int[]'
+ */
+export type ListIntFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Int[]'>
+    
+
+
+/**
  * Reference to a field of type 'DateTime'
  */
 export type DateTimeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'DateTime'>
@@ -4086,27 +4584,6 @@ export type EnumUserStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$Prism
  * Reference to a field of type 'UserStatus[]'
  */
 export type ListEnumUserStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'UserStatus[]'>
-    
-
-
-/**
- * Reference to a field of type 'Boolean'
- */
-export type BooleanFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Boolean'>
-    
-
-
-/**
- * Reference to a field of type 'Int'
- */
-export type IntFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Int'>
-    
-
-
-/**
- * Reference to a field of type 'Int[]'
- */
-export type ListIntFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Int[]'>
     
 
 
@@ -4557,6 +5034,48 @@ export type EnumSystemNotificationTypeFieldRefInput<$PrismaModel> = FieldRefInpu
 export type ListEnumSystemNotificationTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'SystemNotificationType[]'>
     
 
+
+/**
+ * Reference to a field of type 'ExtensionRequestStatus'
+ */
+export type EnumExtensionRequestStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'ExtensionRequestStatus'>
+    
+
+
+/**
+ * Reference to a field of type 'ExtensionRequestStatus[]'
+ */
+export type ListEnumExtensionRequestStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'ExtensionRequestStatus[]'>
+    
+
+
+/**
+ * Reference to a field of type 'CalendarSeasonType'
+ */
+export type EnumCalendarSeasonTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'CalendarSeasonType'>
+    
+
+
+/**
+ * Reference to a field of type 'CalendarSeasonType[]'
+ */
+export type ListEnumCalendarSeasonTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'CalendarSeasonType[]'>
+    
+
+
+/**
+ * Reference to a field of type 'CalendarSeasonAction'
+ */
+export type EnumCalendarSeasonActionFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'CalendarSeasonAction'>
+    
+
+
+/**
+ * Reference to a field of type 'CalendarSeasonAction[]'
+ */
+export type ListEnumCalendarSeasonActionFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'CalendarSeasonAction[]'>
+    
+
 /**
  * Batch Payload for updateMany & deleteMany & createMany
  */
@@ -4567,19 +5086,10 @@ export type BatchPayload = {
 export const defineExtension = runtime.Extensions.defineExtension as unknown as runtime.Types.Extensions.ExtendsHook<"define", TypeMapCb, runtime.Types.Extensions.DefaultArgs>
 export type DefaultPrismaClient = PrismaClient
 export type ErrorFormat = 'pretty' | 'colorless' | 'minimal'
-export type PrismaClientOptions = ({
-  /**
-   * Instance of a Driver Adapter, e.g., like one provided by `@prisma/adapter-pg`.
-   */
-  adapter: runtime.SqlDriverAdapterFactory
-  accelerateUrl?: never
-} | {
-  /**
-   * Prisma Accelerate URL allowing the client to connect through Accelerate instead of a direct database.
-   */
-  accelerateUrl: string
-  adapter?: never
-}) & {
+/**
+ * Options common to all variants of `PrismaClientOptions`, regardless of whether you connect to your database through a driver adapter or through Prisma Accelerate.
+ */
+export interface PrismaClientBaseOptions {
   /**
    * @default "colorless"
    */
@@ -4666,6 +5176,56 @@ export type PrismaClientOptions = ({
    */
   queryPlanCacheMaxSize?: number
 }
+
+/**
+ * `PrismaClient` options for connecting to your database through Prisma Accelerate instead of a driver adapter.
+ * 
+ * Learn more: https://pris.ly/d/accelerate
+ */
+export interface PrismaClientOptionsWithAccelerateUrl extends PrismaClientBaseOptions {
+  /**
+   * The Prisma Accelerate connection URL. Use this option to connect to your database through Prisma Accelerate instead of using a driver adapter to connect directly.
+   * 
+   * Learn more: https://pris.ly/d/accelerate
+   */
+  accelerateUrl: string
+  adapter?: never
+}
+
+/**
+ * `PrismaClient` options for connecting to your database through a driver adapter. This is the common case in Prisma 7.
+ * 
+ * Learn more: https://pris.ly/d/driver-adapters
+ */
+export interface PrismaClientOptionsWithAdapter extends PrismaClientBaseOptions {
+  /**
+   * A driver adapter that PrismaClient uses to connect to your database, such as the ones provided by `@prisma/adapter-pg`, `@prisma/adapter-libsql`, `@prisma/adapter-planetscale`, etc.
+   * 
+   * A driver adapter is **required** unless you connect to your database through Prisma Accelerate (in which case use `accelerateUrl` instead).
+   * 
+   * Learn more: https://pris.ly/d/driver-adapters
+   * 
+   * @example
+   * ```ts
+   * import { PrismaPg } from '@prisma/adapter-pg'
+   * import { PrismaClient } from './generated/prisma/client'
+   * 
+   * const adapter = new PrismaPg({ connectionString: process.env.DATABASE_URL })
+   * const prisma = new PrismaClient({ adapter })
+   * ```
+   */
+  adapter: runtime.SqlDriverAdapterFactory
+  accelerateUrl?: never
+}
+
+/**
+ * Options passed to the `PrismaClient` constructor.
+ * 
+ * A driver adapter (or, alternatively, a Prisma Accelerate URL) is **required**. See {@link PrismaClientOptionsWithAdapter} and {@link PrismaClientOptionsWithAccelerateUrl} for the two variants. All other properties live in {@link PrismaClientBaseOptions} and are optional.
+ * 
+ * Learn more about driver adapters: https://pris.ly/d/driver-adapters
+ */
+export type PrismaClientOptions = PrismaClientOptionsWithAccelerateUrl | PrismaClientOptionsWithAdapter
 export type GlobalOmitConfig = {
   role?: Prisma.RoleOmit
   permission?: Prisma.PermissionOmit
@@ -4705,6 +5265,11 @@ export type GlobalOmitConfig = {
   parentCitation?: Prisma.ParentCitationOmit
   annualSubjectSummary?: Prisma.AnnualSubjectSummaryOmit
   notification?: Prisma.NotificationOmit
+  noticeBroadcast?: Prisma.NoticeBroadcastOmit
+  gradeExtensionRequest?: Prisma.GradeExtensionRequestOmit
+  calendarSeason?: Prisma.CalendarSeasonOmit
+  calendarSeasonPeriod?: Prisma.CalendarSeasonPeriodOmit
+  calendarSeasonChange?: Prisma.CalendarSeasonChangeOmit
 }
 
 /* Types for Logging */

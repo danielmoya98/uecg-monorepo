@@ -2,7 +2,7 @@ import { Injectable, Logger } from '@nestjs/common';
 import { Cron } from '@nestjs/schedule';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { PrismaService } from '../prisma/prisma.service';
-import { InstitutionConfigService } from '../institutions/institution-config.service';
+import { CalendarSeasonsService } from '../calendar-seasons/calendar-seasons.service';
 import {
   AttendanceStatus,
   AttendanceMethod,
@@ -16,7 +16,7 @@ export class AttendanceCronService {
 
   constructor(
     private prisma: PrismaService,
-    private institutionConfig: InstitutionConfigService,
+    private seasons: CalendarSeasonsService,
     private eventEmitter: EventEmitter2,
   ) {}
 
@@ -33,7 +33,7 @@ export class AttendanceCronService {
   /**
    * ⏰ Cron Vigilante: Monitorea cada 15 minutos en horario escolar (Lunes a Viernes 08:00 - 18:00)
    * Detecta periodos de clase que concluyeron hace más de 15 minutos sin registro de asistencia.
-   * Aplica desplazamiento dinámico si el Horario de Invierno está activo.
+   * Usa las horas del horario de invierno cuando hay una temporada vigente.
    */
   @Cron('*/15 8-18 * * 1-5')
   async monitorUnregisteredClassPeriods() {
@@ -62,6 +62,10 @@ export class AttendanceCronService {
 
     if (holiday) return;
 
+    // Descanso pedagógico o suspensión general: nadie debe tomar asistencia.
+    const day = await this.seasons.forDay(dateOnly);
+    if (day.closure()) return;
+
     const now = new Date();
     // Obtener hora y minuto actual en zona horaria America/La_Paz (UTC-4)
     const timeFormatter = new Intl.DateTimeFormat('en-GB', {
@@ -77,11 +81,6 @@ export class AttendanceCronService {
     // Obtener día de la semana (0=Dom, 1=Lun, ..., 5=Vie)
     const dayOfWeek = now.getDay();
     if (dayOfWeek === 0 || dayOfWeek === 6) return;
-
-    // Reglas institucionales (para Horario de Invierno)
-    const institution = await this.institutionConfig.getOrNull();
-    const isWinter = institution?.winterScheduleEnabled ?? false;
-    const delayMins = institution?.winterScheduleDelayMinutes ?? 30;
 
     // 3. Buscar todas las clases agendadas para el día de hoy
     const scheduledSlots = await this.prisma.scheduleSlot.findMany({
@@ -103,11 +102,8 @@ export class AttendanceCronService {
     for (const slot of scheduledSlots) {
       if (slot.classPeriod.isBreak) continue;
 
-      const isMorning = slot.classPeriod.shift === Shift.MANANA;
-      const effectiveEndTime =
-        isWinter && isMorning
-          ? this.shiftTimeString(slot.classPeriod.endTime, delayMins)
-          : slot.classPeriod.endTime;
+      if (day.closure(slot.classPeriod.shift)) continue;
+      const effectiveEndTime = day.time(slot.classPeriod).endTime;
 
       const [endH, endM] = effectiveEndTime.split(':').map(Number);
       const slotEndTotalMins = endH * 60 + endM;
@@ -169,14 +165,6 @@ export class AttendanceCronService {
     }
   }
 
-  private shiftTimeString(timeStr: string, minutesToAdd: number): string {
-    const [hours, minutes] = timeStr.split(':').map(Number);
-    const totalMinutes = hours * 60 + minutes + minutesToAdd;
-    const newHours = Math.floor(totalMinutes / 60) % 24;
-    const newMins = totalMinutes % 60;
-    return `${String(newHours).padStart(2, '0')}:${String(newMins).padStart(2, '0')}`;
-  }
-
   /**
    * Obtiene la fecha exacta a las 00:00:00Z en zona horaria America/La_Paz (UTC-4)
    */
@@ -224,6 +212,13 @@ export class AttendanceCronService {
       this.logger.log(
         `[CRON ${shift}] Cancelado. Hoy es feriado o asueto escolar: ${holiday.name}.`,
       );
+      return;
+    }
+
+    // 🔥 3. SALVAVIDAS: descanso pedagógico o suspensión de clases (no se marcan faltas)
+    const closure = (await this.seasons.forDay(dateOnly)).closure(shift);
+    if (closure) {
+      this.logger.log(`[CRON ${shift}] Cancelado. ${closure.name}.`);
       return;
     }
 

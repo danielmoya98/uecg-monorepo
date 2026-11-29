@@ -57,6 +57,24 @@ export class ClassPeriodsService {
   }
 
   // ======================================================
+  // VALIDATE AUTHORIZED SHIFT AGAINST INSTITUTION
+  // ======================================================
+
+  private async validateShiftAuthorized(shift: Shift) {
+    if (!this.prisma.institution) return;
+    const institution = await this.prisma.institution.findFirst({
+      select: { shifts: true, name: true },
+    });
+    if (institution && institution.shifts && institution.shifts.length > 0) {
+      if (!institution.shifts.includes(shift)) {
+        throw new BadRequestException(
+          `El turno ${shift} no está autorizado en la institución "${institution.name}". Turnos autorizados: ${institution.shifts.join(', ')}.`,
+        );
+      }
+    }
+  }
+
+  // ======================================================
   // VALIDATE TIME LOGIC
   // ======================================================
 
@@ -135,6 +153,8 @@ export class ClassPeriodsService {
   // ======================================================
 
   async create(data: CreateClassPeriodDto) {
+    await this.validateShiftAuthorized(data.shift);
+
     this.validateTimeLogic(data.startTime, data.endTime);
 
     await this.validateOrder(data.shift, data.order);
@@ -245,6 +265,10 @@ export class ClassPeriodsService {
 
     if (!period) {
       throw new NotFoundException('Periodo no encontrado');
+    }
+
+    if (data.shift !== undefined) {
+      await this.validateShiftAuthorized(data.shift);
     }
 
     const checkStartTime = data.startTime || period.startTime;

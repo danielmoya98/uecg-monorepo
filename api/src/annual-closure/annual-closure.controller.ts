@@ -137,9 +137,11 @@ export class AnnualClosureController {
   })
   getStudentAnnualReport(
     @Param('studentId') studentId: string,
+    @CurrentUser() user: AuthenticatedUser,
     @Query('academicYearId') academicYearId?: string,
   ) {
-    return this.annualClosureService.getStudentAnnualReport(
+    return this.annualClosureService.getStudentAnnualReportFor(
+      user,
       studentId,
       academicYearId,
     );

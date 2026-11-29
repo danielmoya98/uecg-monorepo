@@ -181,6 +181,37 @@ describe("AcademicYearsService - Pruebas Unitarias", () => {
       );
     });
 
+    it("debe permitir actualizar el nombre oficial sin fallar por fronteras aunque existan trimestres con fechas", async () => {
+      const mockYear = {
+        id: "year-uuid",
+        year: 2026,
+        name: "Gestión 2026 Original",
+        startDate: new Date("2026-02-01T04:00:00.000Z"),
+        endDate: new Date("2026-11-30T04:00:00.000Z"),
+        status: AcademicStatus.ACTIVE,
+        trimesters: [
+          {
+            name: "PRIMER_TRIMESTRE",
+            startDate: new Date("2026-02-01T00:00:00.000Z"),
+            endDate: new Date("2026-05-15T00:00:00.000Z"),
+          },
+        ],
+      };
+
+      mockPrisma.academicYear.findUnique.mockResolvedValueOnce(mockYear);
+      mockPrisma.academicYear.update.mockResolvedValue({
+        ...mockYear,
+        name: "Gestión 2026 Nombre Oficial Actualizado",
+      });
+
+      const result = await service.update("year-uuid", {
+        name: "Gestión 2026 Nombre Oficial Actualizado",
+      });
+
+      expect(result.name).toBe("Gestión 2026 Nombre Oficial Actualizado");
+      expect(mockPrisma.academicYear.update).toHaveBeenCalled();
+    });
+
     it("debe validar fechas efectivas cuando solo se actualiza startDate", async () => {
       const mockYear = {
         id: "year-uuid",

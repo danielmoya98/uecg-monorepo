@@ -314,3 +314,32 @@ export const SystemNotificationType = {
 } as const
 
 export type SystemNotificationType = (typeof SystemNotificationType)[keyof typeof SystemNotificationType]
+
+
+export const ExtensionRequestStatus = {
+  PENDING: 'PENDING',
+  APPROVED: 'APPROVED',
+  REJECTED: 'REJECTED',
+  CANCELLED: 'CANCELLED'
+} as const
+
+export type ExtensionRequestStatus = (typeof ExtensionRequestStatus)[keyof typeof ExtensionRequestStatus]
+
+
+export const CalendarSeasonType = {
+  PEDAGOGICAL_BREAK: 'PEDAGOGICAL_BREAK',
+  WINTER_SCHEDULE: 'WINTER_SCHEDULE',
+  CLASS_SUSPENSION: 'CLASS_SUSPENSION'
+} as const
+
+export type CalendarSeasonType = (typeof CalendarSeasonType)[keyof typeof CalendarSeasonType]
+
+
+export const CalendarSeasonAction = {
+  CREATED: 'CREATED',
+  UPDATED: 'UPDATED',
+  DELETED: 'DELETED',
+  NOTIFIED: 'NOTIFIED'
+} as const
+
+export type CalendarSeasonAction = (typeof CalendarSeasonAction)[keyof typeof CalendarSeasonAction]

@@ -57,6 +57,19 @@ export enum SystemPermissions {
   READ_ALL_CITATION = 'read:all:Citation',
   READ_OWN_CITATION = 'read:own:Citation',
 
+  // DEPARTURES (Portería y salidas escolares)
+  READ_ALL_DEPARTURE = 'read:all:Departure', // Historial de salidas
+  CREATE_ANY_DEPARTURE = 'create:any:Departure', // Verificar QR y registrar salidas
+  MANAGE_ALL_DEPARTURE = 'manage:all:Departure', // Configurar retiro autónomo y pases de cualquier estudiante
+
+  // PRÓRROGAS Y CAMBIOS DE NOTA (Dirección)
+  MANAGE_ALL_GRADE_EXTENSION = 'manage:all:GradeExtension',
+  MANAGE_ALL_GRADE_CHANGE = 'manage:all:GradeChangeRequest',
+  MANAGE_ALL_NOTICE = 'manage:all:Notice',
+  MANAGE_ALL_SESSION = 'manage:all:Session', // Redactar y enviar avisos (push + bandeja)
+  MANAGE_ALL_GUARDIAN_LINK = 'manage:all:GuardianLink', // Gestionar vínculos tutor-estudiante
+  MANAGE_ALL_CALENDAR_SEASON = 'manage:all:CalendarSeason', // Descanso pedagógico, horario de invierno y suspensiones
+
   // GUARDIANS (App Móvil)
   READ_OWN_GUARDIAN = 'read:own:Guardian', // 🔥 Permiso exclusivo para Padres
 

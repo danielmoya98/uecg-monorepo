@@ -1,4 +1,5 @@
 import {
+  NotImplementedException,
   Controller,
   Get,
   Post,
@@ -8,7 +9,6 @@ import {
   Delete,
   Query,
   UseGuards,
-  Res,
 } from '@nestjs/common';
 import { EnrollmentsService } from './enrollments.service';
 import { CreateEnrollmentDto } from './dto/create-enrollment.dto';
@@ -49,6 +49,22 @@ export class EnrollmentsController {
     @CurrentUser() user: AuthenticatedUser,
   ) {
     return this.enrollmentsService.findAll(query, user);
+  }
+
+  @Get(':id/teaching-summary')
+  @RequirePermissions(
+    SystemPermissions.READ_ALL_ENROLLMENT,
+    SystemPermissions.READ_OWN_ENROLLMENT,
+  )
+  @ApiOperation({
+    summary:
+      'Ficha pedagógica del estudiante: asistencia, notas, conducta y alertas (docente: solo sus clases y materias)',
+  })
+  getTeachingSummary(
+    @Param('id') id: string,
+    @CurrentUser() user: AuthenticatedUser,
+  ) {
+    return this.enrollmentsService.getTeachingSummary(id, user);
   }
 
   @Get(':id/kardex')
@@ -100,11 +116,10 @@ export class EnrollmentsController {
     SystemPermissions.READ_OWN_ENROLLMENT,
   )
   @ApiOperation({ summary: 'Genera el PDF oficial del RUDE para el SIE' })
-  async generateRudePdf(@Param('id') _id: string, @Res() _res: any) {
-    return {
-      status: 'READY_FOR_INTEGRATION',
-      message:
-        'Requiere inyectar el motor de plantillas PDF para el formato SIE.',
-    };
+  generateRudePdf(@Param('id') _id: string): never {
+    // Antes inyectaba @Res() sin responder y la petición quedaba colgada.
+    throw new NotImplementedException(
+      'El PDF oficial del RUDE aún no está disponible: falta la plantilla del formato SIE.',
+    );
   }
 }

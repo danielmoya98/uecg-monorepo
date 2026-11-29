@@ -7,12 +7,21 @@ import { DataUpdatesBroadcastService } from './data-updates-broadcast.service';
 import { DataUpdatesTransactionService } from './data-updates-transaction.service';
 import { UnauthorizedException, BadRequestException } from '@nestjs/common';
 import { InstitutionConfigService } from '../institutions/institution-config.service';
+import { EncryptionService } from '../common/services/encryption.service';
 
 describe('DataUpdatesService - Pruebas Unitarias', () => {
   let service: DataUpdatesService;
   let eventEmitter: EventEmitter2;
 
+  const mockEncryption = {
+    decrypt: jest.fn((v: string | null) => v),
+    generateBlindIndex: jest.fn((v: string | null) => (v ? `hash-${v}` : null)),
+  };
+
   const mockPrisma = {
+    student: {
+      findFirst: jest.fn(),
+    },
     institution: {
       findFirst: jest.fn(),
     },
@@ -59,6 +68,7 @@ describe('DataUpdatesService - Pruebas Unitarias', () => {
       providers: [
         DataUpdatesService,
         { provide: PrismaService, useValue: mockPrisma },
+        { provide: EncryptionService, useValue: mockEncryption },
         { provide: JwtService, useValue: mockJwtService },
         {
           provide: DataUpdatesBroadcastService,
@@ -77,6 +87,7 @@ describe('DataUpdatesService - Pruebas Unitarias', () => {
     eventEmitter = module.get<EventEmitter2>(EventEmitter2);
 
     jest.clearAllMocks();
+    mockPrisma.student.findFirst.mockResolvedValue(null);
   });
 
   describe('verifyTokenAndGetData (Verificación de Token Público)', () => {
@@ -217,6 +228,55 @@ describe('DataUpdatesService - Pruebas Unitarias', () => {
     });
   });
 
+  describe('submitUpdate - casos borde', () => {
+    const ctx = (student: Record<string, unknown>) => {
+      mockJwtService.verifyAsync.mockResolvedValue({
+        enrollmentId: 'enroll-1',
+        purpose: 'RUDE_UPDATE',
+      });
+      mockPrisma.institution.findFirst.mockResolvedValue({
+        enableDigitalRudeUpdates: true,
+        maxRudeUpdatesPerYear: 5,
+      });
+      mockPrisma.enrollment.findUnique.mockResolvedValue({
+        id: 'enroll-1',
+        studentId: 'student-1',
+        status: 'INSCRITO',
+        rudeUpdateCount: 0,
+        academicYear: { status: 'ACTIVE' },
+        student: { guardians: [], ...student },
+        rudeRecord: null,
+      });
+      mockPrisma.dataUpdateRequest.findFirst.mockResolvedValue(null);
+    };
+
+    it('debe rechazar el envío si el tutor no modificó ningún dato', async () => {
+      ctx({ names: 'DANIEL', lastNamePaterno: 'MAMANI' });
+      await expect(
+        service.submitUpdate('t', { names: 'daniel', lastNamePaterno: ' MAMANI ', birthDate: '', guardians: [] } as any),
+      ).rejects.toThrow(BadRequestException);
+      expect(mockPrisma.dataUpdateRequest.create).not.toHaveBeenCalled();
+    });
+
+    it('debe guardar solo los campos modificados', async () => {
+      ctx({ names: 'DANIEL', lastNamePaterno: 'MAMANI' });
+      mockPrisma.dataUpdateRequest.create.mockResolvedValue({ id: 'r1' });
+
+      await service.submitUpdate('t', { names: 'DANIEL', lastNamePaterno: 'MAMANI', birthDate: '', zone: 'VILLA NUEVA', guardians: [] } as any);
+
+      const stored = mockPrisma.dataUpdateRequest.create.mock.calls[0][0].data.proposedData;
+      expect(stored).toEqual({ zone: 'VILLA NUEVA', guardians: [] });
+    });
+
+    it('debe rechazar un C.I. que ya pertenece a otro estudiante', async () => {
+      ctx({ names: 'DANIEL', lastNamePaterno: 'MAMANI' });
+      mockPrisma.student.findFirst.mockResolvedValue({ names: 'OTRO', lastNamePaterno: 'X' });
+      await expect(
+        service.submitUpdate('t', { names: 'DANIEL', lastNamePaterno: 'MAMANI', birthDate: '', ci: '1234567', guardians: [] } as any),
+      ).rejects.toThrow(BadRequestException);
+    });
+  });
+
   describe('approveUpdate (Aprobar Fusión RUDE)', () => {
     it('debe lanzar BadRequestException si la solicitud no existe o no está PENDING', async () => {
       mockPrisma.dataUpdateRequest.findUnique.mockResolvedValue(null);
@@ -226,16 +286,22 @@ describe('DataUpdatesService - Pruebas Unitarias', () => {
       );
     });
 
-    it('debe ejecutar la transacción de aprobación y emitir el evento en caso de éxito', async () => {
+    const baseEnrollment = (overrides: Record<string, unknown> = {}) => ({
+      studentId: 'student-1',
+      status: 'INSCRITO',
+      academicYear: { status: 'ACTIVE' },
+      student: { id: 'student-1', names: 'DANIEL', guardians: [] },
+      rudeRecord: null,
+      ...overrides,
+    });
+
+    it('debe ejecutar la transacción con SOLO lo que cambió y emitir el evento', async () => {
       const pendingRequest = {
         id: 'req-1',
         status: 'PENDING',
         enrollmentId: 'enroll-1',
-        proposedData: { names: 'DANIEL M' },
-        enrollment: {
-          studentId: 'student-1',
-          student: { names: 'DANIEL' },
-        },
+        proposedData: { names: 'DANIEL M', lastNamePaterno: '' },
+        enrollment: baseEnrollment(),
       };
       mockPrisma.dataUpdateRequest.findUnique.mockResolvedValue(pendingRequest);
       mockTransactionService.executeApprovalTransaction.mockResolvedValue({});
@@ -249,7 +315,7 @@ describe('DataUpdatesService - Pruebas Unitarias', () => {
         'req-1',
         'student-1',
         'enroll-1',
-        pendingRequest.proposedData,
+        expect.objectContaining({ patch: { names: 'DANIEL M' } }),
         'admin-user-id',
       );
       expect(eventEmitter.emit).toHaveBeenCalledWith('data.update.approved', {
@@ -257,6 +323,62 @@ describe('DataUpdatesService - Pruebas Unitarias', () => {
         studentId: 'student-1',
         studentName: 'DANIEL',
       });
+    });
+
+    it('debe rechazar si ya no hay diferencias con el expediente actual', async () => {
+      mockPrisma.dataUpdateRequest.findUnique.mockResolvedValue({
+        id: 'req-1',
+        status: 'PENDING',
+        enrollmentId: 'enroll-1',
+        proposedData: { names: 'daniel' }, // igual tras normalizar
+        enrollment: baseEnrollment(),
+      });
+
+      await expect(service.approveUpdate('req-1')).rejects.toThrow(
+        BadRequestException,
+      );
+      expect(
+        mockTransactionService.executeApprovalTransaction,
+      ).not.toHaveBeenCalled();
+    });
+
+    it('debe bloquear si el estudiante fue retirado o la gestión ya no está activa', async () => {
+      mockPrisma.dataUpdateRequest.findUnique.mockResolvedValue({
+        id: 'req-1',
+        status: 'PENDING',
+        enrollmentId: 'enroll-1',
+        proposedData: { names: 'OTRO' },
+        enrollment: baseEnrollment({ status: 'RETIRADO' }),
+      });
+      await expect(service.approveUpdate('req-1')).rejects.toThrow(
+        BadRequestException,
+      );
+
+      mockPrisma.dataUpdateRequest.findUnique.mockResolvedValue({
+        id: 'req-1',
+        status: 'PENDING',
+        enrollmentId: 'enroll-1',
+        proposedData: { names: 'OTRO' },
+        enrollment: baseEnrollment({ academicYear: { status: 'CLOSED' } }),
+      });
+      await expect(service.approveUpdate('req-1')).rejects.toThrow(
+        BadRequestException,
+      );
+    });
+
+    it('debe bloquear si el C.I. propuesto ya pertenece a otro estudiante', async () => {
+      mockPrisma.dataUpdateRequest.findUnique.mockResolvedValue({
+        id: 'req-1',
+        status: 'PENDING',
+        enrollmentId: 'enroll-1',
+        proposedData: { ci: '7777777' },
+        enrollment: baseEnrollment(),
+      });
+      mockPrisma.student.findFirst.mockResolvedValue({ names: 'OTRA', lastNamePaterno: 'PERSONA' });
+
+      await expect(service.approveUpdate('req-1')).rejects.toThrow(
+        BadRequestException,
+      );
     });
   });
 

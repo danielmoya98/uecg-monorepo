@@ -9,6 +9,8 @@ import { JwtStrategy } from './strategies/jwt.strategy';
 import { JwtAuthGuard } from './jwt-auth.guard';
 import { PermissionsGuard } from './guards/permissions.guard';
 import { RolesController } from './controllers/roles.controller';
+import { AdminSessionsController } from './controllers/admin-sessions.controller';
+import { AdminSessionsService } from './services/admin-sessions.service';
 import { RolesService } from './services/roles.service';
 import { PermissionsSyncService } from './services/permissions-sync.service';
 import { AuthListener } from './auth.listener';
@@ -38,9 +40,10 @@ import { IdentityModule } from '../identity/identity.module';
       }),
     }),
   ],
-  controllers: [AuthController, RolesController],
+  controllers: [AuthController, RolesController, AdminSessionsController],
   providers: [
     AuthService,
+    AdminSessionsService,
     JwtStrategy,
     JwtAuthGuard,
     PermissionsGuard,

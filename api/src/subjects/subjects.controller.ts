@@ -1,3 +1,4 @@
+import { ToggleSubjectStatusDto } from './dto/toggle-subject-status.dto';
 import {
   Controller,
   Get,
@@ -126,9 +127,9 @@ export class SubjectsController {
   })
   toggleStatus(
     @Param('id', ParseUUIDPipe) id: string,
-    @Body('isActive') isActive?: boolean,
+    @Body() body: ToggleSubjectStatusDto,
   ) {
-    return this.subjectsService.toggleStatus(id, isActive);
+    return this.subjectsService.toggleStatus(id, body?.isActive);
   }
 
   @Delete(':id')

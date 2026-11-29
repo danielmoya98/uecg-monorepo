@@ -157,14 +157,17 @@ export class AuthTokenService {
   // MULTI-DEVICE SESSION MANAGEMENT
   // ======================================================
 
-  async getUserSessions(userId: string, currentRefreshToken?: string) {
+  async getUserSessions(userId: string, currentRefreshToken?: string, tokenSessionId?: string | null) {
     const sessions = await this.prisma.userSession.findMany({
       where: { userId },
       orderBy: { lastActiveAt: 'desc' },
     });
 
-    let currentSessionId: string | null = null;
-    if (currentRefreshToken) {
+    // El access token ya trae su sesión: evita comparar bcrypt contra cada sesión
+    // y funciona también para clientes que solo envían Bearer.
+    let currentSessionId: string | null =
+      tokenSessionId && sessions.some((s) => s.id === tokenSessionId) ? tokenSessionId : null;
+    if (!currentSessionId && currentRefreshToken) {
       for (const session of sessions) {
         const isMatch = await this.verifyPassword(currentRefreshToken, session.hashedRefreshToken);
         if (isMatch) {

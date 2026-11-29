@@ -389,7 +389,10 @@ export class AcademicYearsService {
         await this.validateCanCloseAcademicYear(tx, id);
       }
 
-      // Validación robusta de fechas (incluso si solo se pasa startDate o endDate)
+      // Normalización de fechas a día calendario (Date-only YYYY-MM-DD)
+      const toDateOnlyStr = (d: Date | string) =>
+        new Date(d).toISOString().slice(0, 10);
+
       const effectiveStart = data.startDate
         ? new Date(data.startDate)
         : currentYear.startDate;
@@ -397,18 +400,29 @@ export class AcademicYearsService {
         ? new Date(data.endDate)
         : currentYear.endDate;
 
-      if (effectiveStart >= effectiveEnd) {
+      const effectiveStartStr = toDateOnlyStr(effectiveStart);
+      const effectiveEndStr = toDateOnlyStr(effectiveEnd);
+
+      if (effectiveStartStr >= effectiveEndStr) {
         throw new BadRequestException(
           "La fecha de inicio debe ser menor a la fecha de fin.",
         );
       }
 
-      // Validación de fronteras con los trimestres existentes
-      if (currentYear.trimesters && currentYear.trimesters.length > 0) {
+      // Solo validar fronteras con los trimestres si las fechas de la gestión cambiaron efectivamente
+      const currentStartStr = toDateOnlyStr(currentYear.startDate);
+      const currentEndStr = toDateOnlyStr(currentYear.endDate);
+      const datesChanged =
+        effectiveStartStr !== currentStartStr ||
+        effectiveEndStr !== currentEndStr;
+
+      if (datesChanged && currentYear.trimesters && currentYear.trimesters.length > 0) {
         for (const trim of currentYear.trimesters) {
-          if (trim.startDate < effectiveStart || trim.endDate > effectiveEnd) {
+          const trimStartStr = toDateOnlyStr(trim.startDate);
+          const trimEndStr = toDateOnlyStr(trim.endDate);
+          if (trimStartStr < effectiveStartStr || trimEndStr > effectiveEndStr) {
             throw new BadRequestException(
-              `No se puede actualizar el rango: el trimestre ${trim.name} quedaría fuera de los límites de la gestión.`,
+              `No se puede actualizar el rango: el trimestre ${trim.name} (${trimStartStr} - ${trimEndStr}) quedaría fuera de los límites de la gestión (${effectiveStartStr} - ${effectiveEndStr}).`,
             );
           }
         }

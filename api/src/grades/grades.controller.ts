@@ -91,6 +91,13 @@ export class GradesController {
     return this.gradesService.createChangeRequest(dto, req.user);
   }
 
+  @Get('change-requests/mine')
+  @RequirePermissions(SystemPermissions.UPDATE_OWN_GRADE)
+  @ApiOperation({ summary: 'Docente consulta sus solicitudes de cambio de nota y su resolución' })
+  getMyChangeRequests(@Req() req: any) {
+    return this.gradesService.getMyChangeRequests(req.user.userId);
+  }
+
   @Get('change-requests/pending')
   @RequirePermissions(SystemPermissions.READ_ALL_GRADE) // 🔥 ABAC: Para el Director
   @ApiOperation({
@@ -101,7 +108,10 @@ export class GradesController {
   }
 
   @Patch('change-requests/:id/resolve')
-  @RequirePermissions(SystemPermissions.MANAGE_ALL) // 🔥 ABAC: Para el Director
+  @RequirePermissions(
+    SystemPermissions.MANAGE_ALL_GRADE_CHANGE,
+    SystemPermissions.MANAGE_ALL,
+  ) // ABAC: Director
   @ApiOperation({
     summary: 'Director aprueba o rechaza solicitud de corrección',
   })

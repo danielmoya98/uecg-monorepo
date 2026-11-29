@@ -19,6 +19,10 @@ describe('AuthRecoveryService', () => {
       findFirst: jest.fn(),
       update: jest.fn(),
     },
+    userSession: {
+      deleteMany: jest.fn(),
+    },
+    $transaction: jest.fn((ops: any[]) => Promise.all(ops)),
   };
 
   const mockEventEmitter = {
@@ -27,6 +31,7 @@ describe('AuthRecoveryService', () => {
 
   const mockEncryptionService = {
     generateBlindIndex: jest.fn((text) => `blind-${text}`),
+    ciSearchHashes: jest.fn((text) => [`blind-${text}`]),
   };
 
   const mockAuthTokenService = {
@@ -94,7 +99,7 @@ describe('AuthRecoveryService', () => {
       const result = await service.requestPasswordReset('12345678');
 
       expect(result.status).toBe('SUCCESS');
-      expect(mockEncryptionService.generateBlindIndex).toHaveBeenCalledWith('12345678');
+      expect(mockEncryptionService.ciSearchHashes).toHaveBeenCalledWith('12345678');
       expect(mockEventEmitter.emit).toHaveBeenCalledWith(
         'auth.password_reset.requested',
         expect.objectContaining({
@@ -136,6 +141,9 @@ describe('AuthRecoveryService', () => {
       );
 
       expect(result.status).toBe('SUCCESS');
+      expect(mockPrismaService.userSession.deleteMany).toHaveBeenCalledWith({
+        where: { userId: 'user-1' },
+      });
       expect(mockPrismaService.user.update).toHaveBeenCalledWith({
         where: { id: 'user-1' },
         data: expect.objectContaining({
@@ -176,6 +184,42 @@ describe('AuthRecoveryService', () => {
       await expect(
         service.resetPasswordWithCode('profesor@uecg.edu.bo', '000000', 'newPass'),
       ).rejects.toThrow(UnauthorizedException);
+    });
+
+    it('cuenta el intento fallido y invalida el código al llegar al máximo', async () => {
+      const validCode = await bcrypt.hash('654321', 10);
+      const futureDate = new Date(Date.now() + 10 * 60000);
+      mockPrismaService.user.update.mockClear();
+
+      mockPrismaService.user.findFirst.mockResolvedValue({
+        id: 'user-1',
+        email: 'profesor@uecg.edu.bo',
+        resetCode: validCode,
+        resetCodeExpiresAt: futureDate,
+        resetCodeAttempts: 1,
+      });
+      await expect(
+        service.resetPasswordWithCode('profesor@uecg.edu.bo', '000000', 'newPass'),
+      ).rejects.toThrow('Código expirado o inválido');
+      expect(mockPrismaService.user.update).toHaveBeenCalledWith({
+        where: { id: 'user-1' },
+        data: { resetCodeAttempts: 2 },
+      });
+
+      mockPrismaService.user.findFirst.mockResolvedValue({
+        id: 'user-1',
+        email: 'profesor@uecg.edu.bo',
+        resetCode: validCode,
+        resetCodeExpiresAt: futureDate,
+        resetCodeAttempts: 4,
+      });
+      await expect(
+        service.resetPasswordWithCode('profesor@uecg.edu.bo', '000000', 'newPass'),
+      ).rejects.toThrow('Demasiados intentos');
+      expect(mockPrismaService.user.update).toHaveBeenLastCalledWith({
+        where: { id: 'user-1' },
+        data: { resetCode: null, resetCodeExpiresAt: null, resetCodeAttempts: 0 },
+      });
     });
   });
 });

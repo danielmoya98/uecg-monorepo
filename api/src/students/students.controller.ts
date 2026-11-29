@@ -1,4 +1,5 @@
 import {
+  BadRequestException,
   Controller,
   Post,
   Body,
@@ -11,6 +12,7 @@ import {
   UseGuards,
 } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
+import { Throttle } from '@nestjs/throttler';
 import { StudentsService } from './students.service';
 import { CreateFullRudeDto } from './dto/create-student.dto';
 import {
@@ -55,7 +57,16 @@ export class StudentsController {
 
   @Post('import-excel/:academicYearId')
   @RequirePermissions(SystemPermissions.WRITE_ANY_ENROLLMENT) // 🔥 ABAC: Solo personal con permisos de matriculación
-  @UseInterceptors(FileInterceptor('file'))
+  @Throttle({ default: { limit: 5, ttl: 60000 } })
+  @UseInterceptors(
+    FileInterceptor('file', {
+      limits: { fileSize: 5 * 1024 * 1024, files: 1 },
+      fileFilter: (_req, file, cb) => {
+        const ok = /\.(xlsx|xls)$/i.test(file.originalname);
+        cb(ok ? null : new BadRequestException('Solo se permiten archivos Excel (.xlsx, .xls)'), ok);
+      },
+    }),
+  )
   @HttpCode(HttpStatus.OK)
   @ApiOperation({
     summary: 'Importa estudiantes masivamente a un curso específico',

@@ -1,3 +1,4 @@
+import { RejectUpdateDto } from './dto/reject-update.dto';
 import {
   Controller,
   Get,
@@ -75,7 +76,7 @@ export class DataUpdatesController {
     @Body() proposedData: SubmitDataUpdateDto,
     @Req() req: Request,
   ) {
-    const ipAddress = (req.headers['x-forwarded-for'] as string) || req.socket?.remoteAddress;
+    const ipAddress = (req.ip || req.socket?.remoteAddress || '').replace(/^::ffff:/, '');
     const userAgent = req.headers['user-agent'];
 
     return this.dataUpdatesService.submitUpdate(token, proposedData, {
@@ -96,6 +97,31 @@ export class DataUpdatesController {
   })
   getPendingRequests() {
     return this.dataUpdatesService.getPendingRequests();
+  }
+
+  @Get('stats')
+  @ApiCookieAuth('uecg_access_token')
+  @UseGuards(AuthGuard('jwt'), PermissionsGuard)
+  @RequirePermissions(SystemPermissions.READ_ALL_STUDENT)
+  @ApiOperation({
+    summary: 'Contadores del tablero RUDE (aprobados hoy, requieren físico)',
+  })
+  getStats() {
+    return this.dataUpdatesService.getStats();
+  }
+
+  // ======================================================
+  // DIFF (solo lo que cambia respecto al expediente actual)
+  // ======================================================
+  @Get(':id/diff')
+  @ApiCookieAuth('uecg_access_token')
+  @UseGuards(AuthGuard('jwt'), PermissionsGuard)
+  @RequirePermissions(SystemPermissions.READ_ALL_STUDENT)
+  @ApiOperation({
+    summary: 'Detalle de cambios propuestos vs. expediente actual (solo diferencias)',
+  })
+  getDiff(@Param('id') id: string) {
+    return this.dataUpdatesService.getDiff(id);
   }
 
   // ======================================================
@@ -127,12 +153,12 @@ export class DataUpdatesController {
   })
   rejectUpdate(
     @Param('id') id: string,
-    @Body('reason') reason: string,
+    @Body() body: RejectUpdateDto,
     @CurrentUser() user: AuthenticatedUser,
   ) {
     return this.dataUpdatesService.rejectUpdate(
       id,
-      reason || 'Datos inconsistentes u observados por Secretaría',
+      body?.reason?.trim() || 'Datos inconsistentes u observados por Secretaría',
       user?.userId,
     );
   }

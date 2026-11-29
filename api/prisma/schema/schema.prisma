@@ -69,6 +69,13 @@ model Role {
   name        String  @unique // Ej. "SUPER_ADMIN", "DIRECTOR", "DOCENTE"
   description String?
 
+  // Rol fundacional del sistema (no se elimina; sus permisos se pueden restablecer).
+  isSystem Boolean @default(false) @map("is_system")
+  // Plantilla para crear roles futuros (ej. SECRETARIA, REGENTE); no está activa en la institución.
+  isTemplate Boolean @default(false) @map("is_template")
+  // Versión de permisos por defecto aplicada por última vez (sincronización no destructiva).
+  seedVersion Int @default(0) @map("seed_version")
+
   permissions RolePermission[]
   users       User[]
 
@@ -162,6 +169,7 @@ model User {
   recoveryEmail      String?   @map("recovery_email") // Ej: papa@gmail.com
   resetCode          String?   @map("reset_code")
   resetCodeExpiresAt DateTime? @map("reset_code_expires_at")
+  resetCodeAttempts  Int       @default(0) @map("reset_code_attempts")
 
   // 🔥 CORRECCIÓN: Relación exacta para saber qué profesor tomó la lista
   attendancesMarked AttendanceRecord[] @relation("AttendanceMarker")
@@ -186,7 +194,13 @@ model User {
   sessions            UserSession[]
   reviewedDataUpdates DataUpdateRequest[] @relation("ReviewedDataUpdates")
   notifications       Notification[]
+  noticeBroadcasts    NoticeBroadcast[]
+  calendarSeasonsCreated CalendarSeason[]       @relation("CalendarSeasonCreatedBy")
+  calendarSeasonsUpdated CalendarSeason[]       @relation("CalendarSeasonUpdatedBy")
+  calendarSeasonChanges  CalendarSeasonChange[]
 
+  gradeExtensionRequests GradeExtensionRequest[] @relation("TeacherExtensionRequests")
+  resolvedExtensionRequests GradeExtensionRequest[] @relation("ResolvedExtensionRequests")
   @@index([status, roleId])
   @@index([institutionId, status])
   @@index([createdAt(sort: Desc)])
@@ -231,8 +245,6 @@ model Institution {
 
   // Identidad y Acreditación Oficial UECG
   motto   String? @map("motto")
-  logoUrl String? @map("logo_url")
-  sealUrl String? @map("seal_url")
 
   // Capacidades Operativas autorizadas
   shifts Shift[] // Ej. [MANANA, TARDE]
@@ -268,6 +280,8 @@ model Institution {
   notificationFrequency     NotificationFrequency @default(ALERTS_ONLY) @map("notification_frequency")
 
   // 🔥 Horario de Invierno Dinámico (Desplazamiento en minutos sin alterar BD de periodos)
+  // OBSOLETOS: el horario de invierno ahora es una temporada (CalendarSeason) con horas por periodo.
+  // Se conservan las columnas para no romper datos históricos; ya no se leen.
   winterScheduleEnabled      Boolean               @default(false) @map("winter_schedule_enabled")
   winterScheduleDelayMinutes Int                   @default(30)    @map("winter_schedule_delay_minutes")
 
@@ -301,6 +315,8 @@ model AcademicYear {
   trimesters  Trimester[]
   holidays    Holiday[]
   disciplinaryRecords DisciplinaryRecord[]
+  calendarSeasons       CalendarSeason[]
+  calendarSeasonChanges CalendarSeasonChange[]
 
   @@map("academic_years")
 }
@@ -387,6 +403,7 @@ model TeacherAssignment {
   gradeSubmissionExtensions GradeSubmissionExtension[]
   annualSubjectSummaries    AnnualSubjectSummary[]
 
+  gradeExtensionRequests GradeExtensionRequest[]
   @@unique([classroomId, subjectId])
   @@index([teacherId])
   @@map("teacher_assignments")
@@ -405,6 +422,7 @@ model ClassPeriod {
 
   attendanceRecords AttendanceRecord[]
   schedules         ScheduleSlot[]
+  seasonOverrides   CalendarSeasonPeriod[]
 
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")
@@ -953,6 +971,7 @@ model Trimester {
   continuousAssessmentItems ContinuousAssessmentItem[]
   gradeSubmissionExtensions GradeSubmissionExtension[]
 
+  gradeExtensionRequests GradeExtensionRequest[]
   @@unique([academicYearId, name])
   @@unique([academicYearId, order])
   @@index([academicYearId, isOpen])
@@ -1085,6 +1104,7 @@ model ContinuousAssessmentScore {
   itemId       String   @map("item_id")
   enrollmentId String   @map("enrollment_id")
   score        Float    // Calificación obtenida (0 a maxScore)
+  isExempt     Boolean  @default(false) @map("is_exempt") // Exento: no entra en el promedio
   notes        String?  @db.VarChar(255)
   createdAt    DateTime @default(now()) @map("created_at")
   updatedAt    DateTime @updatedAt @map("updated_at")
@@ -1139,9 +1159,20 @@ model AuditLog {
   ipAddress String? @map("ip_address")
   userAgent String? @map("user_agent")
 
+  // Clasificación de negocio resuelta al registrar (ver audit-classifier.ts)
+  category    String? // ACCESO, SECRETARÍA, CALIFICACIONES...
+  action      String? // AUTH_LOGIN, GRADE_SAVE, ENROLL_CREATE...
+  description String? // "Matriculó a un estudiante"
+
+  // Instantánea del actor (sobrevive si el usuario se desactiva o elimina)
+  actorRole  String? @map("actor_role")
+  actorLabel String? @map("actor_label") // nombre o correo con el que se identificó
+
   createdAt DateTime @default(now()) @map("created_at")
 
   @@index([createdAt])
+  @@index([category, createdAt])
+  @@index([userId, createdAt])
   @@map("audit_logs")
 }
 
@@ -1383,4 +1414,135 @@ model Notification {
   @@index([userId, read])
   @@index([userId, createdAt(sort: Desc)])
   @@map("notifications")
+}
+
+// AVISOS MASIVOS (historial de lo enviado por Dirección: push + bandeja de notificaciones)
+model NoticeBroadcast {
+  id              String                 @id @default(uuid())
+  senderId        String                 @map("sender_id")
+  sender          User                   @relation(fields: [senderId], references: [id])
+  title           String
+  message         String                 @db.Text
+  type            SystemNotificationType @default(INFO)
+  link            String?
+  audience        Json // { roles: string[], classroomIds: string[], classroomTargets: string[] }
+  recipientsCount Int                    @default(0) @map("recipients_count")
+  pushSent        Int                    @default(0) @map("push_sent")
+  pushFailed      Int                    @default(0) @map("push_failed")
+  createdAt       DateTime               @default(now()) @map("created_at")
+
+  @@index([createdAt(sort: Desc)])
+  @@map("notice_broadcasts")
+}
+
+// Solicitudes de prórroga que el docente envía a Dirección
+enum ExtensionRequestStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  CANCELLED
+}
+
+model GradeExtensionRequest {
+  id                  String                 @id @default(uuid())
+  teacherId           String                 @map("teacher_id")
+  teacherAssignmentId String?                @map("teacher_assignment_id")
+  trimesterId         String                 @map("trimester_id")
+  reason              String                 @db.Text
+  requestedUntil      DateTime?              @map("requested_until")
+  status              ExtensionRequestStatus @default(PENDING)
+  resolvedById        String?                @map("resolved_by_id")
+  resolvedAt          DateTime?              @map("resolved_at")
+  resolutionNote      String?                @map("resolution_note") @db.Text
+  extensionId         String?                @map("extension_id")
+  createdAt           DateTime               @default(now()) @map("created_at")
+  updatedAt           DateTime               @updatedAt @map("updated_at")
+
+  teacher           User               @relation("TeacherExtensionRequests", fields: [teacherId], references: [id], onDelete: Cascade)
+  resolvedBy        User?              @relation("ResolvedExtensionRequests", fields: [resolvedById], references: [id], onDelete: SetNull)
+  teacherAssignment TeacherAssignment? @relation(fields: [teacherAssignmentId], references: [id], onDelete: SetNull)
+  trimester         Trimester          @relation(fields: [trimesterId], references: [id], onDelete: Cascade)
+
+  @@index([status, createdAt(sort: Desc)])
+  @@index([teacherId, trimesterId, status])
+  @@map("grade_extension_requests")
+}
+
+// =====================================================================
+// TEMPORADAS DEL CALENDARIO (descanso pedagógico, horario de invierno,
+// suspensiones). Las fechas las define Dirección porque el Ministerio y
+// la Distrital suelen ampliarlas sobre la marcha.
+// =====================================================================
+enum CalendarSeasonType {
+  PEDAGOGICAL_BREAK // Descanso pedagógico: no hay clases ni asistencia
+  WINTER_SCHEDULE // Horario de invierno: hay clases con otro horario
+  CLASS_SUSPENSION // Suspensión de clases (emergencia, disposición distrital)
+}
+
+enum CalendarSeasonAction {
+  CREATED
+  UPDATED
+  DELETED
+  NOTIFIED
+}
+
+model CalendarSeason {
+  id             String             @id @default(uuid())
+  academicYearId String             @map("academic_year_id")
+  academicYear   AcademicYear       @relation(fields: [academicYearId], references: [id], onDelete: Cascade)
+  type           CalendarSeasonType
+  name           String
+  startDate      DateTime           @map("start_date") @db.Date
+  endDate        DateTime?          @map("end_date") @db.Date // null = "hasta nuevo aviso"
+  shift          Shift? // Solo horario de invierno: turno al que aplica
+  notes          String?            @db.Text
+  createdById    String             @map("created_by_id")
+  createdBy      User               @relation("CalendarSeasonCreatedBy", fields: [createdById], references: [id])
+  updatedById    String?            @map("updated_by_id")
+  updatedBy      User?              @relation("CalendarSeasonUpdatedBy", fields: [updatedById], references: [id])
+  lastNotifiedAt DateTime?          @map("last_notified_at")
+
+  periods CalendarSeasonPeriod[]
+  changes CalendarSeasonChange[]
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@index([academicYearId, type])
+  @@index([startDate, endDate])
+  @@map("calendar_seasons")
+}
+
+/// Hora de inicio/fin de cada periodo mientras dura la temporada (horario de invierno).
+model CalendarSeasonPeriod {
+  id            String         @id @default(uuid())
+  seasonId      String         @map("season_id")
+  season        CalendarSeason @relation(fields: [seasonId], references: [id], onDelete: Cascade)
+  classPeriodId String         @map("class_period_id")
+  classPeriod   ClassPeriod    @relation(fields: [classPeriodId], references: [id], onDelete: Cascade)
+  startTime     String         @map("start_time") // "HH:MM"
+  endTime       String         @map("end_time")
+
+  @@unique([seasonId, classPeriodId])
+  @@map("calendar_season_periods")
+}
+
+/// Historial inmutable de cambios: queda aunque la temporada se borre.
+model CalendarSeasonChange {
+  id             String               @id @default(uuid())
+  seasonId       String?              @map("season_id")
+  season         CalendarSeason?      @relation(fields: [seasonId], references: [id], onDelete: SetNull)
+  academicYearId String               @map("academic_year_id")
+  academicYear   AcademicYear         @relation(fields: [academicYearId], references: [id], onDelete: Cascade)
+  action         CalendarSeasonAction
+  userId         String               @map("user_id")
+  user           User                 @relation(fields: [userId], references: [id])
+  before         Json?
+  after          Json?
+  reason         String?              @db.Text
+  createdAt      DateTime             @default(now()) @map("created_at")
+
+  @@index([academicYearId, createdAt(sort: Desc)])
+  @@index([seasonId])
+  @@map("calendar_season_changes")
 }

@@ -1,5 +1,9 @@
 import React from 'react';
 import { Page, Text, View, Document, StyleSheet } from '@react-pdf/renderer';
+import {
+  QUALITATIVE_SCALE,
+  qualitativeOf,
+} from '../../common/helpers/qualitative-scale';
 
 // ==========================================
 // 1. UTILIDAD: NÚMEROS A LETRAS (Aislada para portabilidad)
@@ -81,13 +85,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     marginBottom: 15,
   },
-  logoPlaceholder: {
-    width: 50,
-    height: 50,
-    border: '1pt solid #ccc',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
   headerTitles: { alignItems: 'center', flex: 1 },
   mainTitle: { fontSize: 14, fontWeight: 'bold', fontFamily: 'Helvetica-Bold' },
   subTitle: { fontSize: 10, marginTop: 3 },
@@ -162,23 +159,22 @@ const styles = StyleSheet.create({
   cellText: { fontSize: 6, textAlign: 'center' },
   cellTextLeft: { fontSize: 6, textAlign: 'left' },
 
-  // Firmas
-  signaturesContainer: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    marginTop: 60,
-    paddingHorizontal: 20,
+  disclaimer: {
+    marginTop: 16,
+    padding: 8,
+    border: '1pt dashed #9ca3af',
+    backgroundColor: '#fafafa',
   },
-  signatureBox: { width: '25%', alignItems: 'center' },
-  signatureLine: {
-    borderTop: '1pt solid #000',
-    width: '100%',
-    marginBottom: 5,
-  },
-  signatureText: {
-    fontSize: 6,
-    textAlign: 'center',
+  disclaimerTitle: {
+    fontSize: 7,
     fontFamily: 'Helvetica-Bold',
+    textAlign: 'center',
+  },
+  disclaimerText: {
+    fontSize: 6.5,
+    color: '#4b5563',
+    textAlign: 'center',
+    marginTop: 3,
   },
 
   // Footer Legal
@@ -188,6 +184,24 @@ const styles = StyleSheet.create({
 // ==========================================
 // 3. COMPONENTE REACT-PDF
 // ==========================================
+/**
+ * Situación estimada (no oficial) según el promedio anual de cada área:
+ * basta un área en ED (≤ 50) para que el estudiante quede retenido; si aún
+ * falta el 3er trimestre, el informe es parcial.
+ */
+function promotionText(data: any): string {
+  const subjects: any[] = (data.campos ?? []).flatMap((c: any) => c.asignaturas ?? []);
+  if (!subjects.length) return 'SIN CALIFICACIONES REGISTRADAS.';
+  const incomplete = subjects.some((a) => a.t3 === null || a.t3 === undefined || a.t3 === 0);
+  if (incomplete) {
+    return 'INFORME PARCIAL: LA GESTIÓN AÚN NO CONCLUYE (FALTA EL 3er TRIMESTRE).';
+  }
+  const retained = subjects.some((a) => qualitativeOf(a.promedioAnual)?.promoted === false);
+  return retained
+    ? 'CON ESTAS NOTAS LA O EL ESTUDIANTE QUEDARÍA RETENIDO(A) (ÁREA(S) EN DESARROLLO — ED).'
+    : 'CON ESTAS NOTAS LA O EL ESTUDIANTE SERÍA PROMOVIDO(A) AL AÑO DE ESCOLARIDAD SUPERIOR.';
+}
+
 interface BolivianLibretaProps {
   data: any; // Aquí entra el JSON que estructuramos en el ReportsService
 }
@@ -213,18 +227,12 @@ export const BolivianLibreta = ({ data }: BolivianLibretaProps) => {
       <Page size="A4" style={styles.page}>
         {/* --- 1. CABECERA --- */}
         <View style={styles.header}>
-          <View style={styles.logoPlaceholder}>
-            <Text style={{ fontSize: 6 }}>ESCUDO BOLIVIA</Text>
-          </View>
           <View style={styles.headerTitles}>
-            <Text style={styles.mainTitle}>Libreta Escolar Electrónica</Text>
+            <Text style={styles.mainTitle}>Boletín de Notas</Text>
             <Text style={styles.subTitle}>
-              Educación {data.classroom?.level || 'REGULAR'} Comunitaria
-              Vocacional
+              Documento informativo · Educación{' '}
+              {data.classroom?.level || 'REGULAR'} Comunitaria Vocacional
             </Text>
-          </View>
-          <View style={styles.logoPlaceholder}>
-            <Text style={{ fontSize: 6 }}>CÓDIGO QR</Text>
           </View>
         </View>
 
@@ -302,7 +310,7 @@ export const BolivianLibreta = ({ data }: BolivianLibretaProps) => {
                 }}
               >
                 <Text style={styles.headerCell}>
-                  Evaluación (Ser, Saber, Hacer, Decidir)
+                  Evaluación (Ser, Saber, Hacer, Autoevaluación)
                 </Text>
               </View>
               <View style={{ flexDirection: 'row', flex: 1 }}>
@@ -383,7 +391,7 @@ export const BolivianLibreta = ({ data }: BolivianLibretaProps) => {
                 <View style={styles.colLiteral}>
                   <Text style={styles.cellTextLeft}>
                     {asig.promedioAnual
-                      ? numeroALetras(asig.promedioAnual)
+                      ? `${numeroALetras(asig.promedioAnual)} · ${qualitativeOf(asig.promedioAnual)?.code} (${qualitativeOf(asig.promedioAnual)?.label})`
                       : '-'}
                   </Text>
                 </View>
@@ -392,26 +400,28 @@ export const BolivianLibreta = ({ data }: BolivianLibretaProps) => {
           })}
         </View>
 
-        {/* --- 4. ZONA DE FIRMAS --- */}
-        <View style={styles.signaturesContainer}>
-          <View style={styles.signatureBox}>
-            <View style={styles.signatureLine} />
-            <Text style={styles.signatureText}>Sello Unidad Educativa</Text>
-          </View>
-          <View style={styles.signatureBox}>
-            <View style={styles.signatureLine} />
-            <Text style={styles.signatureText}>Firma Director/a</Text>
-          </View>
-          <View style={styles.signatureBox}>
-            <View style={styles.signatureLine} />
-            <Text style={styles.signatureText}>Firma Maestra/o</Text>
-          </View>
-        </View>
-
         <Text style={styles.footerText}>
-          Informe de Promoción: LA O EL ESTUDIANTE HA SIDO PROMOVIDO(A) AL AÑO
-          DE ESCOLARIDAD INMEDIATO SUPERIOR. (Generado electrónicamente)
+          Valoración cualitativa (Reglamento de Evaluación, art. 50):{' '}
+          {QUALITATIVE_SCALE.map(
+            (l) => `${l.code} ${l.label} (${l.min === 0 ? 'hasta' : l.min + ' a'} ${l.max})`,
+          ).join(' · ')}
         </Text>
+
+        <Text style={{ ...styles.footerText, marginTop: 6 }}>
+          Situación según las notas registradas: {promotionText(data)}
+        </Text>
+
+        {/* Aviso: no es el documento oficial (la libreta oficial la emite el SIE). */}
+        <View style={styles.disclaimer}>
+          <Text style={styles.disclaimerTitle}>
+            DOCUMENTO INFORMATIVO — SIN VALOR OFICIAL
+          </Text>
+          <Text style={styles.disclaimerText}>
+            Resumen de las notas registradas en el sistema de la Unidad
+            Educativa a la fecha de emisión. No reemplaza a la Libreta Escolar
+            Electrónica oficial emitida por el SIE del Ministerio de Educación.
+          </Text>
+        </View>
       </Page>
     </Document>
   );

@@ -9,6 +9,12 @@ import {
 import { CACHE_MANAGER } from '@nestjs/cache-manager';
 import type { Cache } from 'cache-manager';
 import { PrismaService } from '../../prisma/prisma.service';
+import {
+  ROLE_DEFAULTS_BY_NAME,
+  ROLE_DEFAULTS_VERSION,
+  resolveDefaultPermissionIds,
+} from '../constants/role-defaults.constant';
+import type { CreateRoleDto } from '../dto/create-role.dto';
 
 @Injectable()
 export class RolesService {
@@ -113,6 +119,13 @@ export class RolesService {
     const role = await this.prisma.role.findUnique({ where: { id: roleId } });
     if (!role) throw new NotFoundException('Rol no encontrado');
 
+    // El rol raíz siempre conserva todo el catálogo: editarlo podría dejar el sistema sin administrador.
+    if (role.name === 'SUPER_ADMIN') {
+      throw new BadRequestException(
+        'Los permisos de SUPER_ADMIN no se pueden modificar.',
+      );
+    }
+
     const result = await this.prisma.$transaction(async (tx) => {
       await tx.rolePermission.deleteMany({ where: { roleId } });
 
@@ -132,27 +145,103 @@ export class RolesService {
     return result;
   }
 
-  async createRole(data: { name: string; description?: string }) {
-    const safeName = data.name.trim().toUpperCase().replace(/ /g, '_');
+  /**
+   * Crea un rol personalizado (futuros cargos de la institución). Puede partir
+   * de los permisos de una plantilla (`templateName`) y/o de una lista propia.
+   * La sincronización de arranque nunca modifica estos roles.
+   */
+  async createRole(data: CreateRoleDto) {
+    const name = data.name.trim().toUpperCase().replace(/\s+/g, '_');
+    if (!/^[A-Z][A-Z0-9_]{2,49}$/.test(name)) {
+      throw new BadRequestException(
+        'El nombre del rol debe tener entre 3 y 50 caracteres: letras, números y guion bajo.',
+      );
+    }
 
-    const existingRole = await this.prisma.role.findUnique({
-      where: { name: safeName },
-    });
+    const existing = await this.prisma.role.findUnique({ where: { name } });
+    if (existing) {
+      throw new ConflictException(`Ya existe un rol llamado ${name}.`);
+    }
 
-    if (existingRole) {
-      throw new ConflictException('Ya existe una política con este nombre');
+    let permissionIds = [...(data.permissionIds ?? [])];
+
+    if (data.templateName) {
+      const template = ROLE_DEFAULTS_BY_NAME.get(data.templateName.toUpperCase());
+      if (!template || !template.isTemplate) {
+        throw new BadRequestException('La plantilla indicada no existe.');
+      }
+      const all = await this.prisma.permission.findMany();
+      permissionIds = [
+        ...new Set([...resolveDefaultPermissionIds(template, all), ...permissionIds]),
+      ];
+    }
+
+    if (permissionIds.length > 0) {
+      const found = await this.prisma.permission.count({
+        where: { id: { in: permissionIds } },
+      });
+      if (found !== permissionIds.length) {
+        throw new BadRequestException('Alguno de los permisos indicados no existe.');
+      }
     }
 
     const role = await this.prisma.role.create({
       data: {
-        name: safeName,
-        description: data.description,
+        name,
+        description: data.description?.trim() || null,
+        isSystem: false,
+        isTemplate: false,
+        seedVersion: ROLE_DEFAULTS_VERSION,
+        permissions: {
+          create: permissionIds.map((permissionId) => ({ permissionId })),
+        },
       },
     });
 
-    await this.invalidateRoleCaches();
-
+    await this.invalidateRoleCaches(role.id);
     return role;
+  }
+
+  /** Restablece los permisos de un rol fundacional o plantilla a sus valores de fábrica. */
+  async resetRoleToDefaults(id: string) {
+    const role = await this.prisma.role.findUnique({ where: { id } });
+    if (!role) throw new NotFoundException('Rol no encontrado');
+
+    const def = ROLE_DEFAULTS_BY_NAME.get(role.name);
+    if (!def) {
+      throw new BadRequestException(
+        'Este rol es personalizado y no tiene valores de fábrica.',
+      );
+    }
+
+    const all = await this.prisma.permission.findMany();
+    const permissionIds = resolveDefaultPermissionIds(def, all);
+
+    await this.prisma.$transaction([
+      this.prisma.rolePermission.deleteMany({ where: { roleId: id } }),
+      this.prisma.rolePermission.createMany({
+        data: permissionIds.map((permissionId) => ({ roleId: id, permissionId })),
+      }),
+      this.prisma.role.update({
+        where: { id },
+        data: { seedVersion: ROLE_DEFAULTS_VERSION },
+      }),
+    ]);
+
+    await this.invalidateRoleCaches(id);
+    return { message: 'Permisos restablecidos a los valores de fábrica' };
+  }
+
+  /** Activa una plantilla (ej. SECRETARIA) para poder asignarla a usuarios. */
+  async activateTemplate(id: string) {
+    const role = await this.prisma.role.findUnique({ where: { id } });
+    if (!role) throw new NotFoundException('Rol no encontrado');
+    if (!role.isTemplate) {
+      throw new BadRequestException('Este rol ya está activo.');
+    }
+    await this.prisma.role.update({ where: { id }, data: { isTemplate: false } });
+    await this.invalidateRoleCaches(id);
+    return { message: 'Plantilla activada' };
   }
 
   async deleteRole(id: string) {
@@ -166,12 +255,15 @@ export class RolesService {
     const protectedRoles = [
       'SUPER_ADMIN',
       'DIRECTOR',
+      'SECRETARIA',
+      'REGENTE',
       'DOCENTE',
-      'ADMINISTRATIVO',
-      'PADRE',
       'ESTUDIANTE',
+      'PADRE',
+      'PORTERO',
+      'ADMINISTRATIVO',
     ];
-    if (protectedRoles.includes(role.name)) {
+    if (role.isSystem || protectedRoles.includes(role.name.toUpperCase())) {
       throw new BadRequestException(
         'No puedes eliminar un rol fundacional del sistema',
       );

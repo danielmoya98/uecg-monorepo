@@ -79,7 +79,7 @@ export class ReportsProcessor extends WorkerHost {
     if (classroomId) scopeName = 'Curso';
     else if (level) scopeName = `Nivel_${level}`;
 
-    const zipFileName = `Libretas_070_${scopeName}_${Date.now()}.zip`;
+    const zipFileName = `Boletines_Notas_${scopeName}_${Date.now()}.zip`;
     const zipFilePath = path.join(exportsDir, zipFileName);
 
     const output = fs.createWriteStream(zipFilePath);
@@ -117,7 +117,7 @@ export class ReportsProcessor extends WorkerHost {
             '_',
           );
         const folderName = `${enrollment.classroom.grade}_${enrollment.classroom.section}`;
-        const fileName = `Libreta_${safeName}.pdf`;
+        const fileName = `Boletin_${safeName}.pdf`;
 
         // Agrupamos por carpetas dentro del ZIP (Ej: Segundo_A / Libreta_Moya_Daniel.pdf)
         archive.append(pdfBuffer, { name: `${folderName}/${fileName}` });

@@ -9,7 +9,7 @@ import {
   ConflictException,
   BadRequestException,
 } from '@nestjs/common';
-import { AcademicStatus } from '../../prisma/generated/client';
+import { AcademicStatus, SchoolGrade } from '../../prisma/generated/client';
 
 describe('ClassroomsService - Pruebas Unitarias', () => {
   let service: ClassroomsService;
@@ -79,7 +79,7 @@ describe('ClassroomsService - Pruebas Unitarias', () => {
         academicYearId: 'non-existent-year',
         level: 'SECUNDARIA' as any,
         shift: 'MANANA' as any,
-        grade: 'Primero',
+        grade: SchoolGrade.PRIMERO,
         section: 'A',
         capacity: 30,
       };
@@ -97,7 +97,7 @@ describe('ClassroomsService - Pruebas Unitarias', () => {
         academicYearId: 'closed-year',
         level: 'SECUNDARIA' as any,
         shift: 'MANANA' as any,
-        grade: 'Primero',
+        grade: SchoolGrade.PRIMERO,
         section: 'A',
         capacity: 30,
       };
@@ -116,7 +116,7 @@ describe('ClassroomsService - Pruebas Unitarias', () => {
         academicYearId: 'active-year',
         level: 'SECUNDARIA',
         shift: 'MANANA',
-        grade: 'Primero',
+        grade: SchoolGrade.PRIMERO,
         section: 'A',
         capacity: 30,
       };
@@ -127,7 +127,7 @@ describe('ClassroomsService - Pruebas Unitarias', () => {
         academicYearId: 'active-year',
         level: 'SECUNDARIA' as any,
         shift: 'MANANA' as any,
-        grade: 'Primero',
+        grade: SchoolGrade.PRIMERO,
         section: 'A',
         capacity: 30,
       };
@@ -152,7 +152,7 @@ describe('ClassroomsService - Pruebas Unitarias', () => {
         academicYearId: 'active-year',
         level: 'SECUNDARIA',
         shift: 'MANANA',
-        grade: 'Primero',
+        grade: SchoolGrade.PRIMERO,
         section: 'A',
         capacity: 30,
         advisorId: 'teacher-1',
@@ -164,7 +164,7 @@ describe('ClassroomsService - Pruebas Unitarias', () => {
         academicYearId: 'active-year',
         level: 'SECUNDARIA' as any,
         shift: 'MANANA' as any,
-        grade: 'Primero',
+        grade: SchoolGrade.PRIMERO,
         section: 'A',
         capacity: 30,
         advisorId: 'teacher-1',
@@ -189,7 +189,7 @@ describe('ClassroomsService - Pruebas Unitarias', () => {
         academicYearId: 'active-year',
         level: 'SECUNDARIA' as any,
         shift: 'MANANA' as any,
-        grade: 'Primero',
+        grade: SchoolGrade.PRIMERO,
         section: 'A',
         capacity: 30,
       };
@@ -204,7 +204,7 @@ describe('ClassroomsService - Pruebas Unitarias', () => {
         id: 'classroom-1',
         academicYear: { id: 'year-1' },
         shift: 'MANANA',
-        grade: 'Primero',
+        grade: SchoolGrade.PRIMERO,
         section: 'A',
         capacity: 35,
       });
@@ -222,7 +222,7 @@ describe('ClassroomsService - Pruebas Unitarias', () => {
         id: 'classroom-1',
         academicYear: { id: 'year-1' },
         shift: 'MANANA',
-        grade: 'Primero',
+        grade: SchoolGrade.PRIMERO,
         section: 'A',
         capacity: 35,
       };

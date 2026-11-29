@@ -48,9 +48,7 @@ export class AuthService {
     const rawIdentifier = emailOrCi.trim();
     const isEmail = rawIdentifier.includes('@');
     const normalizedEmail = isEmail ? rawIdentifier.toLowerCase() : null;
-    const searchHash = !isEmail
-      ? (this.encryptionService.generateBlindIndex(rawIdentifier) as string)
-      : null;
+    const searchHashes = !isEmail ? this.encryptionService.ciSearchHashes(rawIdentifier) : [];
 
     let user;
     if (isEmail && normalizedEmail) {
@@ -68,13 +66,13 @@ export class AuthService {
           },
         },
       });
-    } else if (searchHash) {
+    } else if (searchHashes.length > 0) {
       user = await this.prisma.user.findFirst({
         where: {
           OR: [
-            { ciHash: searchHash },
-            { student: { ciHash: searchHash } },
-            { guardian: { ciHash: searchHash } },
+            { ciHash: { in: searchHashes } },
+            { student: { ciHash: { in: searchHashes } } },
+            { guardian: { ciHash: { in: searchHashes } } },
           ],
         },
         include: {
@@ -431,8 +429,8 @@ export class AuthService {
   // MULTI-DEVICE SESSION MANAGEMENT
   // ======================================================
 
-  async getUserSessions(userId: string, currentRefreshToken?: string) {
-    return this.authTokenService.getUserSessions(userId, currentRefreshToken);
+  async getUserSessions(userId: string, currentRefreshToken?: string, tokenSessionId?: string | null) {
+    return this.authTokenService.getUserSessions(userId, currentRefreshToken, tokenSessionId);
   }
 
   async revokeSession(userId: string, sessionId: string) {
@@ -775,9 +773,7 @@ export class AuthService {
           fullName: dto.fullName.trim(),
           password: hashedPassword,
           ci: dto.ci ? this.encryptionService.encrypt(dto.ci) : null,
-          ciHash: dto.ci
-            ? (this.encryptionService.generateBlindIndex(dto.ci) as string)
-            : null,
+          ciHash: dto.ci ? this.encryptionService.generateCiIndex(dto.ci) : null,
           phone: dto.phone ? this.encryptionService.encrypt(dto.phone) : null,
           roleId: role.id,
           status: 'ACTIVE',

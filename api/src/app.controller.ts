@@ -1,7 +1,9 @@
 import { Controller, Get } from '@nestjs/common';
+import { SkipThrottle } from '@nestjs/throttler';
 import { ApiTags, ApiOperation } from '@nestjs/swagger';
 
 @ApiTags('Health Check')
+@SkipThrottle()
 @Controller()
 export class AppController {
   @Get()
