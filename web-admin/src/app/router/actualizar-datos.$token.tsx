@@ -1,6 +1,9 @@
-import { createFileRoute } from '@tanstack/react-router';
-import { PublicRudeFormPage } from '@/features/data-updates';
+import { createFileRoute, lazyRouteComponent } from '@tanstack/react-router';
 
+// Formulario público (enlace enviado al tutor): se descarga solo al abrir el enlace.
 export const Route = createFileRoute('/actualizar-datos/$token')({
-  component: PublicRudeFormPage,
+  component: lazyRouteComponent(
+    () => import('@/features/data-updates/components/public-rude-form-page'),
+    'PublicRudeFormPage',
+  ),
 });

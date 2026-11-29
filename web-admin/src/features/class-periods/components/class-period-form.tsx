@@ -2,7 +2,8 @@ import { useEffect } from 'react'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { classPeriodSchema, type ClassPeriodFormValues } from '../schemas/class-periods.schema'
-import type { ClassPeriod, ClassPeriodPayload, ShiftType } from '../types/class-periods.types'
+import type { ClassPeriod, ClassPeriodPayload, ShiftType } from '../types/class-periods.types'
+import { Button } from '@/shared/ui'
 
 interface ClassPeriodFormProps {
   initialData?: ClassPeriod | null
@@ -80,7 +81,7 @@ export default function ClassPeriodForm({
         <div className="md:col-span-4 flex flex-col">
           <label
             htmlFor="period-name"
-            className="text-[9px] font-black uppercase tracking-widest text-uecg-gray mb-1.5 block"
+            className="text-micro font-black uppercase tracking-widest text-uecg-gray mb-1.5 block"
           >
             Nombre Oficial
           </label>
@@ -92,14 +93,12 @@ export default function ClassPeriodForm({
             aria-invalid={!!errors.name}
             aria-describedby={errors.name ? 'name-error' : undefined}
             {...register('name')}
-            className={`w-full p-2.5 text-xs font-bold uppercase border bg-white outline-none focus:ring-2 focus:ring-uecg-blue/50 focus:border-uecg-blue shadow-inner transition-all duration-150 ${
-              errors.name ? 'border-red-500' : 'border-gray-300'
-            }`}
+            className="uecg-field w-full font-bold uppercase"
           />
           {errors.name && (
             <span
               id="name-error"
-              className="text-[9px] font-bold text-red-600 uppercase tracking-widest mt-1 block"
+              className="text-micro font-bold text-red-600 uppercase tracking-widest mt-1 block"
             >
               {errors.name.message}
             </span>
@@ -109,7 +108,7 @@ export default function ClassPeriodForm({
         <div className="md:col-span-3 flex flex-col">
           <label
             htmlFor="period-startTime"
-            className="text-[9px] font-black uppercase tracking-widest text-uecg-gray mb-1.5 block"
+            className="text-micro font-black uppercase tracking-widest text-uecg-gray mb-1.5 block"
           >
             Inicio
           </label>
@@ -120,14 +119,12 @@ export default function ClassPeriodForm({
             aria-invalid={!!errors.startTime}
             aria-describedby={errors.startTime ? 'startTime-error' : undefined}
             {...register('startTime')}
-            className={`w-full p-2.5 text-xs font-black uppercase border bg-white outline-none focus:ring-2 focus:ring-uecg-blue/50 focus:border-uecg-blue text-center shadow-inner transition-all duration-150 ${
-              errors.startTime ? 'border-red-500' : 'border-gray-300'
-            }`}
+            className="uecg-field w-full font-black uppercase text-center"
           />
           {errors.startTime && (
             <span
               id="startTime-error"
-              className="text-[9px] font-bold text-red-600 uppercase tracking-widest mt-1 block"
+              className="text-micro font-bold text-red-600 uppercase tracking-widest mt-1 block"
             >
               {errors.startTime.message}
             </span>
@@ -137,7 +134,7 @@ export default function ClassPeriodForm({
         <div className="md:col-span-3 flex flex-col">
           <label
             htmlFor="period-endTime"
-            className="text-[9px] font-black uppercase tracking-widest text-uecg-gray mb-1.5 block"
+            className="text-micro font-black uppercase tracking-widest text-uecg-gray mb-1.5 block"
           >
             Fin
           </label>
@@ -148,14 +145,12 @@ export default function ClassPeriodForm({
             aria-invalid={!!errors.endTime}
             aria-describedby={errors.endTime ? 'endTime-error' : undefined}
             {...register('endTime')}
-            className={`w-full p-2.5 text-xs font-black uppercase border bg-white outline-none focus:ring-2 focus:ring-uecg-blue/50 focus:border-uecg-blue text-center shadow-inner transition-all duration-150 ${
-              errors.endTime ? 'border-red-500' : 'border-gray-300'
-            }`}
+            className="uecg-field w-full font-black uppercase text-center"
           />
           {errors.endTime && (
             <span
               id="endTime-error"
-              className="text-[9px] font-bold text-red-600 uppercase tracking-widest mt-1 block"
+              className="text-micro font-bold text-red-600 uppercase tracking-widest mt-1 block"
             >
               {errors.endTime.message}
             </span>
@@ -165,7 +160,7 @@ export default function ClassPeriodForm({
         <div className="md:col-span-2 flex flex-col">
           <label
             htmlFor="period-order"
-            className="text-[9px] font-black uppercase tracking-widest text-uecg-gray mb-1.5 block text-center"
+            className="text-micro font-black uppercase tracking-widest text-uecg-gray mb-1.5 block text-center"
           >
             Posición
           </label>
@@ -177,14 +172,12 @@ export default function ClassPeriodForm({
             aria-invalid={!!errors.order}
             aria-describedby={errors.order ? 'order-error' : undefined}
             {...register('order', { valueAsNumber: true })}
-            className={`w-full p-2.5 text-xs font-black border bg-white outline-none focus:ring-2 focus:ring-uecg-blue/50 focus:border-uecg-blue text-center shadow-inner transition-all duration-150 ${
-              errors.order ? 'border-red-500' : 'border-gray-300'
-            }`}
+            className="uecg-field w-full font-black text-center"
           />
           {errors.order && (
             <span
               id="order-error"
-              className="text-[9px] font-bold text-red-600 uppercase tracking-widest mt-1 block text-center"
+              className="text-micro font-bold text-red-600 uppercase tracking-widest mt-1 block text-center"
             >
               {errors.order.message}
             </span>
@@ -202,7 +195,7 @@ export default function ClassPeriodForm({
               {...register('isBreak')}
               className="w-5 h-5 accent-yellow-500 cursor-pointer focus:ring-2 focus:ring-yellow-400 focus:outline-none rounded transition-all duration-150 disabled:cursor-not-allowed"
             />
-            <span className="text-[10px] font-black uppercase tracking-widest text-uecg-dark group-hover:text-yellow-600 transition-colors">
+            <span className="text-micro font-black uppercase tracking-widest text-uecg-dark group-hover:text-yellow-600 transition-colors">
               Descanso / Recreo
             </span>
           </label>
@@ -216,7 +209,7 @@ export default function ClassPeriodForm({
                 {...register('isActive')}
                 className="w-5 h-5 accent-uecg-blue cursor-pointer focus:ring-2 focus:ring-uecg-blue/50 focus:outline-none rounded transition-all duration-150 disabled:cursor-not-allowed"
               />
-              <span className="text-[10px] font-black uppercase tracking-widest text-uecg-dark group-hover:text-uecg-blue transition-colors">
+              <span className="text-micro font-black uppercase tracking-widest text-uecg-dark group-hover:text-uecg-blue transition-colors">
                 Activo
               </span>
             </label>
@@ -225,26 +218,23 @@ export default function ClassPeriodForm({
 
         <div className="flex items-center gap-3">
           {onCancel && (
-            <button
-              type="button"
+            <Button variant="secondary" size="lg"
               disabled={isPending}
               onClick={onCancel}
-              className="px-5 py-3 border border-gray-300 text-uecg-gray text-[10px] font-black uppercase tracking-widest hover:bg-gray-100 transition-all duration-200 shadow-sm outline-none cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
             >
               Cancelar
-            </button>
+            </Button>
           )}
-          <button
+          <Button variant="dark" size="lg"
             disabled={isPending}
-            type="submit"
-            className="px-8 py-3 bg-uecg-dark text-white text-[10px] font-black uppercase tracking-widest hover:bg-black active:scale-[0.98] transition-all duration-200 shadow-sm outline-none w-full sm:w-auto text-center cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed focus:ring-2 focus:ring-uecg-dark/50"
+            type="submit" className="w-full sm:w-auto"
           >
             {isPending
               ? 'Guardando...'
               : isEditing
                 ? 'Guardar Cambios'
                 : 'Registrar Periodo'}
-          </button>
+          </Button>
         </div>
       </div>
     </form>

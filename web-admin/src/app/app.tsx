@@ -1,25 +1,58 @@
-import { HelmetProvider } from 'react-helmet-async'
+import { LazyMotion, MotionConfig } from 'framer-motion'
+import { ErrorBoundary } from 'react-error-boundary'
 import { Toaster } from 'sonner'
 import { QueryProvider } from './providers/query-provider'
-import { ThemeProvider } from './providers/theme-provider' // 🔥 CORRECCIÓN: Usamos tu proveedor nativo para Vite
+import { ThemeProvider, useTheme } from './providers/theme-provider'
 import { AppRouter } from './router/router'
+import { ConfirmDialogHost, TooltipProvider } from '@/shared/ui'
+import { SuccessCheck } from '@/shared/ui/success-check'
+import { ConnectionBanner } from '@/shared/ui/connection-banner'
+import { ErrorScreen } from '@/shared/ui/route-error'
+
+/** El motor de animación se descarga aparte (no infla el bundle inicial). */
+const loadMotionFeatures = () => import('./providers/motion-features').then((mod) => mod.default)
+
+/** Notificaciones con los tokens del tema (claro u oscuro). */
+function ThemedToaster() {
+  const { theme } = useTheme()
+  return (
+    <Toaster
+      theme={theme}
+      position="bottom-right"
+      icons={{ success: <SuccessCheck /> }}
+      toastOptions={{
+        className:
+          '!rounded-none !border !border-uecg-line !bg-uecg-elevated !text-uecg-text !font-sans !font-bold !uppercase !tracking-widest !shadow-uecg',
+      }}
+    />
+  )
+}
 
 export function App() {
   return (
-    <HelmetProvider>
-      <ThemeProvider> {/* Eliminamos las props de next-themes, tu proveedor lee el localStorage de forma nativa */}
-        <QueryProvider>
-          <AppRouter />
-
-          <Toaster
-            position="bottom-right"
-            toastOptions={{
-              className:
-                '!rounded-none !border !border-uecg-text !bg-[var(--color-background)] !text-[var(--color-foreground)] !font-sans !font-bold !uppercase !tracking-widest !shadow-none',
-            }}
-          />
-        </QueryProvider>
+      <ThemeProvider>
+        {/* Las animaciones de Framer Motion respetan «reducir movimiento» del sistema. */}
+        <MotionConfig reducedMotion="user">
+          {/* strict: un `motion.*` suelto fallaría en desarrollo en vez de volver a cargar todo el motor. */}
+          <LazyMotion features={loadMotionFeatures} strict>
+          <TooltipProvider>
+            <QueryProvider>
+              {/* Red de seguridad global: un fallo fuera de las rutas no deja la pantalla en blanco. */}
+              <ErrorBoundary
+                fallbackRender={({ error, resetErrorBoundary }) => (
+                  <ErrorScreen error={error} onRetry={resetErrorBoundary} fullscreen />
+                )}
+              >
+                <AppRouter />
+              </ErrorBoundary>
+              <ConnectionBanner />
+              <ThemedToaster />
+              {/* Diálogos de confirmación y motivo (confirm() / prompt() del kit). */}
+              <ConfirmDialogHost />
+            </QueryProvider>
+          </TooltipProvider>
+          </LazyMotion>
+        </MotionConfig>
       </ThemeProvider>
-    </HelmetProvider>
   )
 }

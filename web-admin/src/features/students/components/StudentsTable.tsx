@@ -1,7 +1,13 @@
-import { useState, useRef, useEffect } from "react";
-import { Loader2, MoreVertical, Eye, Trash2, Printer, QrCode, Bell, FolderCheck, CheckSquare, Square } from "lucide-react";
+import { useState } from "react";
+import { Eye, Trash2, Printer, QrCode, Users, Bell, FolderCheck, CheckSquare, Square, Award } from "lucide-react";
 import { SwissTableContainer, SwissEmptyState, SwissBatchActionBar, SwissCopyButton } from "@/shared/ui";
 import { useBatchSelection } from "@/shared/hooks";
+import { Spinner, Skeleton, IconButton, ActionMenu } from '@/shared/ui'
+import type { StudentRow } from '../types/student-row'
+import { FULL_CAPABILITIES, type StudentCapabilities } from "../constants/capabilities";
+
+/** Qué acciones del menú puede usar el rol actual (el API igual las valida) */
+
 
 interface StudentBadgeProps {
   name: string;
@@ -20,15 +26,18 @@ const StudentBadge = ({ name, gender }: StudentBadgeProps) => {
 };
 
 interface StudentsTableRowProps {
-  student: any;
+  student: StudentRow;
   index: number;
   isSelected?: boolean;
   onToggleSelect?: (id: string) => void;
   onOpenKardex: (id: string) => void;
-  onOpenWithdraw: (student: any) => void;
+  onOpenWithdraw: (student: StudentRow) => void;
   onActionRequest: (id: string, name: string, type: "MARK_PHYSICAL" | "NOTIFY") => void;
-  onOpenCarnet: (student: any) => void;
+  onOpenCarnet: (student: StudentRow) => void;
+  onOpenGuardians?: (student: StudentRow) => void;
+  onOpenAnnualReport?: (student: StudentRow) => void;
   onDownloadBulletin: (id: string, name: string) => void;
+  capabilities?: StudentCapabilities;
 }
 
 const StudentsTableRow = ({
@@ -40,19 +49,12 @@ const StudentsTableRow = ({
   onOpenWithdraw,
   onActionRequest,
   onOpenCarnet,
+  onOpenGuardians,
+  onOpenAnnualReport,
   onDownloadBulletin,
+  capabilities = FULL_CAPABILITIES,
 }: StudentsTableRowProps) => {
-  const [isOpen, setIsOpen] = useState(false);
   const [isGeneratingBulletin, setIsGeneratingBulletin] = useState(false);
-  const menuRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    function handleClickOutside(event: MouseEvent) {
-      if (menuRef.current && !menuRef.current.contains(event.target as Node)) setIsOpen(false);
-    }
-    document.addEventListener("mousedown", handleClickOutside);
-    return () => document.removeEventListener("mousedown", handleClickOutside);
-  }, []);
 
   const getStatusStyles = (status: string) => {
     switch (status) {
@@ -66,13 +68,7 @@ const StudentsTableRow = ({
     }
   };
 
-  const handleAction = (actionFn: Function, ...args: any[]) => {
-    setIsOpen(false);
-    actionFn(...args);
-  };
-
   const handleDownload = async () => {
-    setIsOpen(false);
     setIsGeneratingBulletin(true);
     try {
       await onDownloadBulletin(student.id, student.studentName);
@@ -83,41 +79,38 @@ const StudentsTableRow = ({
 
   return (
     <tr
-      className={`border-b border-uecg-line dark:border-zinc-800 hover:bg-blue-50/20 dark:hover:bg-zinc-800/40 transition-colors group animate-in fade-in slide-in-from-bottom-2 fill-mode-both ${
+      className={`border-b border-uecg-line dark:border-uecg-line hover:bg-blue-50/20 dark:hover:bg-uecg-surface/40 transition-colors group animate-in fade-in slide-in-from-bottom-2 fill-mode-both ${
         isSelected ? 'bg-blue-50/30 dark:bg-blue-950/20' : ''
       }`}
       style={{ animationDelay: `${index * 25}ms` }}
     >
       {/* Checkbox de Selección */}
-      <td className="px-3 py-3 border-r border-uecg-line dark:border-zinc-800 text-center w-10">
-        <button
-          type="button"
-          onClick={() => onToggleSelect?.(student.id)}
-          className="cursor-pointer text-uecg-gray hover:text-uecg-blue dark:text-zinc-500 dark:hover:text-zinc-300 transition-colors flex items-center justify-center mx-auto"
-          aria-label={`Seleccionar ${student.studentName}`}
+      <td className="px-3 py-3 border-r border-uecg-line text-center w-10">
+        <IconButton label={`Seleccionar ${student.studentName}`} size="sm"
+          onClick={() => onToggleSelect?.(student.id)} className="mx-auto"
         >
           {isSelected ? (
             <CheckSquare className="w-4 h-4 text-uecg-blue dark:text-blue-400" />
           ) : (
             <Square className="w-4 h-4 opacity-40 hover:opacity-100" />
           )}
-        </button>
+        </IconButton>
       </td>
 
       {/* Identidad del Estudiante */}
-      <td className="px-4 py-3 border-r border-uecg-line dark:border-zinc-800">
+      <td className="px-4 py-3 border-r border-uecg-line">
         <div className="flex items-center gap-3.5">
           <StudentBadge name={student.studentName} gender={student.gender} />
           <div className="flex flex-col">
-            <p className="font-black uppercase tracking-tight text-xs text-uecg-text dark:text-zinc-100">
+            <p className="font-black uppercase tracking-tight text-xs text-uecg-text">
               {student.studentName}
             </p>
             <div className="flex items-center gap-2 mt-0.5">
-              <span className="text-[9px] font-bold text-uecg-gray dark:text-zinc-400 uppercase tracking-widest">
-                CI: {student.ci || "S/CI"} • RUDE: {student.rudeCode || "S/R"}
+              <span className="text-micro font-bold text-uecg-gray uppercase tracking-widest">
+                {capabilities.manage || student.ci ? `CI: ${student.ci || "S/CI"} • ` : ""}RUDE: {student.rudeCode || "S/R"}
               </span>
               {student.ci && (
-                <SwissCopyButton text={student.ci} size={10} className="py-0 px-1 text-[8px]" />
+                <SwissCopyButton text={student.ci} size={10} className="py-0 px-1 text-micro" />
               )}
             </div>
           </div>
@@ -125,27 +118,27 @@ const StudentsTableRow = ({
       </td>
 
       {/* Curso */}
-      <td className="px-4 py-3 border-r border-uecg-line dark:border-zinc-800 text-xs font-bold text-uecg-text dark:text-zinc-200">
+      <td className="px-4 py-3 border-r border-uecg-line text-xs font-bold text-uecg-text">
         {student.classroom}
       </td>
 
       {/* Estado Académico */}
-      <td className="px-4 py-3 border-r border-uecg-line dark:border-zinc-800 text-center">
+      <td className="px-4 py-3 border-r border-uecg-line text-center">
         <span
-          className={`text-[9px] font-black uppercase tracking-widest px-2.5 py-1 shadow-sm border ${getStatusStyles(student.status)}`}
+          className={`text-micro font-black uppercase tracking-widest px-2.5 py-1 shadow-sm border ${getStatusStyles(student.status)}`}
         >
           {student.status.replace("_", " ")}
         </span>
       </td>
 
       {/* Folder Físico */}
-      <td className="px-4 py-3 border-r border-uecg-line dark:border-zinc-800 text-center">
+      <td className="px-4 py-3 border-r border-uecg-line text-center">
         {student.hasPhysicalFolder ? (
           <div className="flex items-center justify-center text-green-600 dark:text-green-400" title="Fólder físico entregado">
             <FolderCheck className="w-5 h-5" />
           </div>
         ) : (
-          <div className="flex items-center justify-center text-gray-300 dark:text-zinc-600" title="Pendiente de entrega">
+          <div className="flex items-center justify-center text-gray-300 dark:text-uecg-gray/70" title="Pendiente de entrega">
             <FolderCheck className="w-5 h-5 opacity-40 border-dashed" />
           </div>
         )}
@@ -153,93 +146,54 @@ const StudentsTableRow = ({
 
       {/* Acciones */}
       <td className="px-4 py-3 text-center">
-        <div ref={menuRef} className="relative inline-block">
-          <button
-            type="button"
-            onClick={() => setIsOpen(!isOpen)}
-            className="text-uecg-gray dark:text-zinc-400 hover:text-uecg-blue dark:hover:text-white transition-colors focus:outline-none p-1.5 bg-transparent hover:bg-white dark:hover:bg-zinc-800 border border-transparent hover:border-uecg-line dark:hover:border-zinc-700 cursor-pointer"
-            aria-label={`Acciones para ${student.studentName}`}
-          >
-            <MoreVertical className="w-4 h-4" />
-          </button>
-
-          {isOpen && (
-            <div className="absolute right-0 top-full mt-1 w-52 bg-white dark:bg-zinc-900 border border-uecg-line dark:border-zinc-700 shadow-xl z-50 flex flex-col py-1 animate-in fade-in zoom-in-95 duration-100">
-              <button
-                type="button"
-                onClick={() => handleAction(onOpenKardex, student.id)}
-                className="flex items-center gap-2 px-4 py-2.5 text-[10px] font-black uppercase tracking-widest text-uecg-text dark:text-zinc-200 hover:bg-blue-50/50 dark:hover:bg-zinc-800 hover:text-uecg-blue transition-colors text-left cursor-pointer"
-              >
-                <Eye className="w-3.5 h-3.5 text-uecg-blue" /> Ver Expediente RUDE
-              </button>
-
-              <button
-                type="button"
-                onClick={() => handleAction(onOpenCarnet, student)}
-                className="flex items-center gap-2 px-4 py-2.5 text-[10px] font-black uppercase tracking-widest text-uecg-text dark:text-zinc-200 hover:bg-blue-50/50 dark:hover:bg-zinc-800 hover:text-uecg-blue transition-colors text-left cursor-pointer"
-              >
-                <QrCode className="w-3.5 h-3.5 text-purple-600" /> Generar Credencial
-              </button>
-
-              <button
-                type="button"
-                onClick={handleDownload}
-                disabled={isGeneratingBulletin}
-                className="flex items-center gap-2 px-4 py-2.5 text-[10px] font-black uppercase tracking-widest text-uecg-text dark:text-zinc-200 hover:bg-blue-50/50 dark:hover:bg-zinc-800 hover:text-uecg-blue transition-colors text-left cursor-pointer disabled:opacity-50"
-              >
-                {isGeneratingBulletin ? (
-                  <Loader2 className="w-3.5 h-3.5 animate-spin text-uecg-blue" />
-                ) : (
-                  <Printer className="w-3.5 h-3.5 text-uecg-blue" />
-                )}
-                {isGeneratingBulletin ? "Generando..." : "Descargar Boletín"}
-              </button>
-
-              <div className="border-t border-uecg-line dark:border-zinc-800 my-1" />
-
-              <button
-                type="button"
-                onClick={() => handleAction(onActionRequest, student.id, student.studentName, "MARK_PHYSICAL")}
-                className="flex items-center gap-2 px-4 py-2.5 text-[10px] font-black uppercase tracking-widest text-uecg-text dark:text-zinc-200 hover:bg-gray-50 dark:hover:bg-zinc-800 transition-colors text-left cursor-pointer"
-              >
-                <FolderCheck className="w-3.5 h-3.5 text-green-600" />
-                {student.hasPhysicalFolder ? "Desmarcar Fólder" : "Marcar Fólder Físico"}
-              </button>
-
-              <button
-                type="button"
-                onClick={() => handleAction(onActionRequest, student.id, student.studentName, "NOTIFY")}
-                className="flex items-center gap-2 px-4 py-2.5 text-[10px] font-black uppercase tracking-widest text-uecg-text dark:text-zinc-200 hover:bg-gray-50 dark:hover:bg-zinc-800 transition-colors text-left cursor-pointer"
-              >
-                <Bell className="w-3.5 h-3.5 text-amber-500" /> Notificar a Padres
-              </button>
-
-              {student.status !== "RETIRADO" && (
-                <button
-                  type="button"
-                  onClick={() => handleAction(onOpenWithdraw, student)}
-                  className="flex items-center gap-2 px-4 py-2.5 text-[10px] font-black uppercase tracking-widest text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/30 transition-colors text-left border-t border-uecg-line dark:border-zinc-800 cursor-pointer"
-                >
-                  <Trash2 className="w-3.5 h-3.5" /> Dar de Baja
-                </button>
-              )}
-            </div>
-          )}
-        </div>
+        {isGeneratingBulletin ? (
+          <span className="inline-flex h-8 w-8 items-center justify-center text-uecg-blue" role="status" aria-label="Generando boletín">
+            <Spinner size="md" label="" />
+          </span>
+        ) : (
+          <ActionMenu
+            label={`Acciones para ${student.studentName}`}
+            title={student.studentName}
+            items={[
+              { label: 'Ver expediente RUDE', icon: <Eye />, onSelect: () => onOpenKardex(student.id) },
+              ...(capabilities.identity ? [{ label: 'Generar credencial', icon: <QrCode />, onSelect: () => onOpenCarnet(student) }] : []),
+              ...(onOpenGuardians ? [{ label: 'Tutores vinculados', icon: <Users />, onSelect: () => onOpenGuardians(student) }] : []),
+              ...(onOpenAnnualReport ? [{ label: 'Boletín anual', icon: <Award />, onSelect: () => onOpenAnnualReport(student) }] : []),
+              ...(capabilities.bulletin ? [{ label: 'Descargar boletín', icon: <Printer />, onSelect: () => void handleDownload() }] : []),
+              ...(capabilities.manage
+                ? [
+                    {
+                      label: student.hasPhysicalFolder ? 'Desmarcar fólder' : 'Marcar fólder físico',
+                      icon: <FolderCheck />,
+                      separatorBefore: true,
+                      onSelect: () => onActionRequest(student.id, student.studentName, 'MARK_PHYSICAL'),
+                    },
+                    { label: 'Notificar a padres', icon: <Bell />, onSelect: () => onActionRequest(student.id, student.studentName, 'NOTIFY') },
+                  ]
+                : []),
+              ...(capabilities.manage && student.status !== 'RETIRADO'
+                ? [{ label: 'Dar de baja', icon: <Trash2 />, tone: 'danger' as const, separatorBefore: true, onSelect: () => onOpenWithdraw(student) }]
+                : []),
+            ]}
+          />
+        )}
       </td>
     </tr>
   );
 };
 
 interface StudentsTableProps {
-  enrollments: any[];
+  enrollments: StudentRow[];
   isPending: boolean;
   isFetching: boolean;
   onOpenKardex: (id: string) => void;
-  onOpenWithdraw: (student: any) => void;
+  onOpenWithdraw: (student: StudentRow) => void;
   onActionRequest: (id: string, name: string, type: "MARK_PHYSICAL" | "NOTIFY") => void;
-  onOpenCarnet: (student: any) => void;
+  onOpenCarnet: (student: StudentRow) => void;
+  onOpenGuardians?: (student: StudentRow) => void;
+  onOpenAnnualReport?: (student: StudentRow) => void;
   onDownloadBulletin: (id: string, name: string) => void;
+  capabilities?: StudentCapabilities;
 }
 
 export default function StudentsTable({
@@ -250,7 +204,10 @@ export default function StudentsTable({
   onOpenWithdraw,
   onActionRequest,
   onOpenCarnet,
+  onOpenGuardians,
+  onOpenAnnualReport,
   onDownloadBulletin,
+  capabilities = FULL_CAPABILITIES,
 }: StudentsTableProps) {
   const batchSelection = useBatchSelection(enrollments);
 
@@ -259,35 +216,32 @@ export default function StudentsTable({
       <SwissTableContainer isFetching={isFetching} isPending={isPending}>
         <table className="w-full text-left border-collapse">
           {/* Cabecera Fija Sticky */}
-          <thead className="sticky top-0 z-20 bg-gray-50 dark:bg-zinc-900 border-b border-uecg-line dark:border-zinc-800 shadow-sm">
+          <thead className="sticky top-0 z-20 bg-gray-50 dark:bg-uecg-card border-b border-uecg-line shadow-sm">
             <tr>
-              <th className="px-3 py-3.5 border-r border-uecg-line dark:border-zinc-800 text-center w-10 bg-gray-50 dark:bg-zinc-900">
-                <button
-                  type="button"
-                  onClick={batchSelection.toggleSelectAll}
-                  className="cursor-pointer text-uecg-gray hover:text-uecg-blue dark:text-zinc-400 dark:hover:text-white transition-colors flex items-center justify-center mx-auto"
-                  aria-label="Seleccionar todos los estudiantes"
+              <th className="px-3 py-3.5 border-r border-uecg-line text-center w-10 bg-gray-50 dark:bg-uecg-card">
+                <IconButton label="Seleccionar todos los estudiantes" size="sm"
+                  onClick={batchSelection.toggleSelectAll} className="mx-auto"
                 >
                   {batchSelection.isAllSelected ? (
                     <CheckSquare className="w-4 h-4 text-uecg-blue dark:text-blue-400" />
                   ) : (
                     <Square className="w-4 h-4 opacity-40 hover:opacity-100" />
                   )}
-                </button>
+                </IconButton>
               </th>
-              <th className="px-4 py-3.5 text-[10px] font-black uppercase tracking-widest text-uecg-gray dark:text-zinc-400 border-r border-uecg-line dark:border-zinc-800 bg-gray-50 dark:bg-zinc-900">
+              <th className="px-4 py-3.5 text-micro font-black uppercase tracking-widest text-uecg-gray border-r border-uecg-line bg-gray-50 dark:bg-uecg-card">
                 Estudiante Registrado
               </th>
-              <th className="px-4 py-3.5 text-[10px] font-black uppercase tracking-widest text-uecg-gray dark:text-zinc-400 border-r border-uecg-line dark:border-zinc-800 bg-gray-50 dark:bg-zinc-900">
+              <th className="px-4 py-3.5 text-micro font-black uppercase tracking-widest text-uecg-gray border-r border-uecg-line bg-gray-50 dark:bg-uecg-card">
                 Curso Actual
               </th>
-              <th className="px-4 py-3.5 text-[10px] font-black uppercase tracking-widest text-uecg-gray dark:text-zinc-400 border-r border-uecg-line dark:border-zinc-800 text-center w-36 bg-gray-50 dark:bg-zinc-900">
+              <th className="px-4 py-3.5 text-micro font-black uppercase tracking-widest text-uecg-gray border-r border-uecg-line text-center w-36 bg-gray-50 dark:bg-uecg-card">
                 Estado Académico
               </th>
-              <th className="px-4 py-3.5 text-[10px] font-black uppercase tracking-widest text-uecg-gray dark:text-zinc-400 border-r border-uecg-line dark:border-zinc-800 text-center w-28 bg-gray-50 dark:bg-zinc-900">
+              <th className="px-4 py-3.5 text-micro font-black uppercase tracking-widest text-uecg-gray border-r border-uecg-line text-center w-28 bg-gray-50 dark:bg-uecg-card">
                 Folder Físico
               </th>
-              <th className="px-4 py-3.5 text-[10px] font-black uppercase tracking-widest text-uecg-gray dark:text-zinc-400 text-center w-20 bg-gray-50 dark:bg-zinc-900">
+              <th className="px-4 py-3.5 text-micro font-black uppercase tracking-widest text-uecg-gray text-center w-20 bg-gray-50 dark:bg-uecg-card">
                 Acción
               </th>
             </tr>
@@ -295,28 +249,28 @@ export default function StudentsTable({
           <tbody>
             {isPending ? (
               Array.from({ length: 5 }).map((_, i) => (
-                <tr key={`skeleton-${i}`} className="border-b border-uecg-line dark:border-zinc-800 animate-pulse">
-                  <td className="px-3 py-4 border-r border-uecg-line dark:border-zinc-800 text-center">
-                    <div className="w-4 h-4 bg-gray-200 dark:bg-zinc-800 mx-auto" />
+                <tr key={`skeleton-${i}`} className="border-b border-uecg-line">
+                  <td className="px-3 py-4 border-r border-uecg-line text-center">
+                    <Skeleton className="w-4 h-4 mx-auto" />
                   </td>
-                  <td className="px-4 py-4 border-r border-uecg-line dark:border-zinc-800 flex items-center gap-4">
-                    <div className="w-9 h-9 bg-gray-200 dark:bg-zinc-800 shrink-0" />
+                  <td className="px-4 py-4 border-r border-uecg-line flex items-center gap-4">
+                    <Skeleton className="w-9 h-9 shrink-0" />
                     <div className="flex flex-col gap-2">
-                      <div className="h-3 w-44 bg-gray-200 dark:bg-zinc-800" />
-                      <div className="h-2 w-28 bg-gray-100 dark:bg-zinc-800/60" />
+                      <Skeleton className="h-3 w-44" />
+                      <Skeleton className="h-2 w-28" />
                     </div>
                   </td>
-                  <td className="px-4 py-4 border-r border-uecg-line dark:border-zinc-800">
-                    <div className="h-4 w-32 bg-gray-200 dark:bg-zinc-800" />
+                  <td className="px-4 py-4 border-r border-uecg-line">
+                    <Skeleton className="h-4 w-32" />
                   </td>
-                  <td className="px-4 py-4 border-r border-uecg-line dark:border-zinc-800">
-                    <div className="h-5 w-20 bg-gray-200 dark:bg-zinc-800 mx-auto" />
+                  <td className="px-4 py-4 border-r border-uecg-line">
+                    <Skeleton className="h-5 w-20 mx-auto" />
                   </td>
-                  <td className="px-4 py-4 border-r border-uecg-line dark:border-zinc-800">
-                    <div className="h-5 w-5 bg-gray-200 dark:bg-zinc-800 mx-auto" />
+                  <td className="px-4 py-4 border-r border-uecg-line">
+                    <Skeleton className="h-5 w-5 mx-auto" />
                   </td>
                   <td className="px-4 py-4">
-                    <div className="h-4 w-4 bg-gray-200 dark:bg-zinc-800 mx-auto" />
+                    <Skeleton className="h-4 w-4 mx-auto" />
                   </td>
                 </tr>
               ))
@@ -330,7 +284,7 @@ export default function StudentsTable({
                 </td>
               </tr>
             ) : (
-              enrollments.map((student: any, index: number) => (
+              enrollments.map((student: StudentRow, index: number) => (
                 <StudentsTableRow
                   key={student.id}
                   student={student}
@@ -341,7 +295,10 @@ export default function StudentsTable({
                   onOpenWithdraw={onOpenWithdraw}
                   onActionRequest={onActionRequest}
                   onOpenCarnet={onOpenCarnet}
+                  onOpenGuardians={onOpenGuardians}
+                  onOpenAnnualReport={onOpenAnnualReport}
                   onDownloadBulletin={onDownloadBulletin}
+                  capabilities={capabilities}
                 />
               ))
             )}

@@ -1,5 +1,5 @@
 import { Edit3, Trash2, ShieldAlert, MapPin, UserCheck, Users } from 'lucide-react'
-import { SwissTableContainer, SwissEmptyState } from '@/shared/ui'
+import { SwissTableContainer, SwissEmptyState, Skeleton, IconButton } from '@/shared/ui'
 import { GRADE_DISPLAY_MAP, type Classroom } from '../types/classrooms.types'
 
 interface ClassroomsTableProps {
@@ -38,7 +38,7 @@ export const ClassroomsTable = ({
         <h3 className="text-sm font-black uppercase tracking-tight text-yellow-800">
           Sin Gestión Académica Activa
         </h3>
-        <p className="text-[10px] text-yellow-700/80 uppercase tracking-widest leading-relaxed max-w-sm mt-2">
+        <p className="text-micro text-yellow-700/80 uppercase tracking-widest leading-relaxed max-w-sm mt-2">
           Debe activar o crear una gestión escolar vigente en el panel de administradores para listar o registrar aulas.
         </p>
       </div>
@@ -48,43 +48,43 @@ export const ClassroomsTable = ({
   return (
     <SwissTableContainer isFetching={isFetching} isPending={isPending}>
       <table className="w-full text-left border-collapse whitespace-nowrap">
-        <thead className="sticky top-0 z-20 bg-gray-50 dark:bg-zinc-900 border-b border-uecg-line dark:border-zinc-800 shadow-sm">
-          <tr className="bg-gray-50 dark:bg-zinc-900 border-b border-uecg-line dark:border-zinc-800 text-uecg-gray dark:text-zinc-400 font-black text-[9px] uppercase tracking-widest select-none">
-            <th className="px-6 py-3.5 border-r border-uecg-line dark:border-zinc-800 bg-gray-50 dark:bg-zinc-900">Código / Aula</th>
-            <th className="px-6 py-3.5 border-r border-uecg-line dark:border-zinc-800 bg-gray-50 dark:bg-zinc-900">Nivel Educativo</th>
-            <th className="px-6 py-3.5 border-r border-uecg-line dark:border-zinc-800 bg-gray-50 dark:bg-zinc-900">Turno</th>
-            <th className="px-6 py-3.5 border-r border-uecg-line dark:border-zinc-800 text-center bg-gray-50 dark:bg-zinc-900">Capacidad</th>
-            <th className="px-6 py-3.5 border-r border-uecg-line dark:border-zinc-800 bg-gray-50 dark:bg-zinc-900">Aula Física (Base)</th>
-            <th className="px-6 py-3.5 border-r border-uecg-line dark:border-zinc-800 bg-gray-50 dark:bg-zinc-900">Asesor / Tutor</th>
-            {canManage && <th className="px-6 py-3.5 text-center bg-gray-50 dark:bg-zinc-900">Acciones</th>}
+        <thead className="sticky top-0 z-20 bg-gray-50 dark:bg-uecg-card border-b border-uecg-line shadow-sm">
+          <tr className="bg-gray-50 dark:bg-uecg-card border-b border-uecg-line text-uecg-gray font-black text-micro uppercase tracking-widest select-none">
+            <th className="px-6 py-3.5 border-r border-uecg-line bg-gray-50 dark:bg-uecg-card">Código / Aula</th>
+            <th className="px-6 py-3.5 border-r border-uecg-line bg-gray-50 dark:bg-uecg-card">Nivel Educativo</th>
+            <th className="px-6 py-3.5 border-r border-uecg-line bg-gray-50 dark:bg-uecg-card">Turno</th>
+            <th className="px-6 py-3.5 border-r border-uecg-line text-center bg-gray-50 dark:bg-uecg-card">Capacidad</th>
+            <th className="px-6 py-3.5 border-r border-uecg-line bg-gray-50 dark:bg-uecg-card">Aula Física (Base)</th>
+            <th className="px-6 py-3.5 border-r border-uecg-line bg-gray-50 dark:bg-uecg-card">Asesor / Tutor</th>
+            {canManage && <th className="px-6 py-3.5 text-center bg-gray-50 dark:bg-uecg-card">Acciones</th>}
           </tr>
         </thead>
 
         <tbody>
           {isPending ? (
             Array.from({ length: 5 }).map((_, i) => (
-              <tr key={`skeleton-classroom-${i}`} className="border-b border-uecg-line animate-pulse">
+              <tr key={`skeleton-classroom-${i}`} className="border-b border-uecg-line">
                 <td className="px-6 py-4 border-r border-uecg-line">
-                  <div className="h-4 w-28 bg-gray-200" />
+                  <Skeleton className="h-4 w-28" />
                 </td>
                 <td className="px-6 py-4 border-r border-uecg-line">
-                  <div className="h-5 w-20 bg-gray-200" />
+                  <Skeleton className="h-5 w-20" />
                 </td>
                 <td className="px-6 py-4 border-r border-uecg-line">
-                  <div className="h-4 w-16 bg-gray-200" />
+                  <Skeleton className="h-4 w-16" />
                 </td>
                 <td className="px-6 py-4 border-r border-uecg-line">
-                  <div className="h-5 w-12 bg-gray-200 mx-auto" />
+                  <Skeleton className="h-5 w-12 mx-auto" />
                 </td>
                 <td className="px-6 py-4 border-r border-uecg-line">
-                  <div className="h-4 w-24 bg-gray-200" />
+                  <Skeleton className="h-4 w-24" />
                 </td>
                 <td className="px-6 py-4 border-r border-uecg-line">
-                  <div className="h-4 w-32 bg-gray-200" />
+                  <Skeleton className="h-4 w-32" />
                 </td>
                 {canManage && (
                   <td className="px-6 py-4">
-                    <div className="h-4 w-12 bg-gray-200 mx-auto" />
+                    <Skeleton className="h-4 w-12 mx-auto" />
                   </td>
                 )}
               </tr>
@@ -112,7 +112,7 @@ export const ClassroomsTable = ({
 
                 {/* Nivel */}
                 <td className="px-6 py-4 border-r border-uecg-line">
-                  <span className={`px-2 py-1 text-[9px] font-bold uppercase tracking-widest border ${
+                  <span className={`px-2 py-1 text-micro font-bold uppercase tracking-widest border ${
                     LEVEL_COLORS[c.level] || 'border-uecg-line bg-gray-50 text-uecg-gray'
                   }`}>
                     {c.level}
@@ -120,7 +120,7 @@ export const ClassroomsTable = ({
                 </td>
 
                 {/* Turno */}
-                <td className="px-6 py-4 border-r border-uecg-line text-[10px] font-bold uppercase tracking-widest text-uecg-text">
+                <td className="px-6 py-4 border-r border-uecg-line text-micro font-bold uppercase tracking-widest text-uecg-text">
                   {SHIFT_LABELS[c.shift] || c.shift}
                 </td>
 
@@ -131,14 +131,14 @@ export const ClassroomsTable = ({
                       <Users className="w-3.5 h-3.5 text-uecg-blue" />
                       {c.capacity}
                     </span>
-                    <span className="text-[8px] font-bold text-uecg-gray uppercase tracking-widest mt-0.5">
+                    <span className="text-micro font-bold text-uecg-gray uppercase tracking-widest mt-0.5">
                       Cupos Máx.
                     </span>
                   </div>
                 </td>
 
                 {/* Aula Física */}
-                <td className="px-6 py-4 border-r border-uecg-line text-[10px] font-bold uppercase tracking-widest">
+                <td className="px-6 py-4 border-r border-uecg-line text-micro font-bold uppercase tracking-widest">
                   {c.baseRoom ? (
                     <span className="flex items-center gap-1.5 text-uecg-dark">
                       <MapPin className="w-3.5 h-3.5 text-uecg-gray shrink-0" />
@@ -150,7 +150,7 @@ export const ClassroomsTable = ({
                 </td>
 
                 {/* Tutor */}
-                <td className="px-6 py-4 border-r border-uecg-line text-[10px] font-bold uppercase tracking-widest">
+                <td className="px-6 py-4 border-r border-uecg-line text-micro font-bold uppercase tracking-widest">
                   {c.advisor ? (
                     <span className="flex items-center gap-1.5 text-uecg-dark">
                       <UserCheck className="w-3.5 h-3.5 text-uecg-blue shrink-0" />
@@ -165,22 +165,16 @@ export const ClassroomsTable = ({
                 {canManage && (
                   <td className="px-6 py-4 text-center">
                     <div className="flex items-center justify-center gap-2">
-                      <button
-                        type="button"
+                      <IconButton label="Editar Curso" variant="secondary" size="sm"
                         onClick={() => onAction('edit', c)}
-                        className="p-2 border border-uecg-line text-uecg-gray hover:text-uecg-blue hover:border-uecg-blue transition-all cursor-pointer outline-none hover:bg-blue-50/20"
-                        title="Editar Curso"
                       >
                         <Edit3 className="w-3.5 h-3.5" />
-                      </button>
-                      <button
-                        type="button"
+                      </IconButton>
+                      <IconButton label="Eliminar Curso" variant="danger" size="sm"
                         onClick={() => onAction('delete', c)}
-                        className="p-2 border border-uecg-line text-uecg-gray hover:text-red-600 hover:border-red-600 transition-all cursor-pointer outline-none hover:bg-red-50/20"
-                        title="Eliminar Curso"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
-                      </button>
+                      </IconButton>
                     </div>
                   </td>
                 )}

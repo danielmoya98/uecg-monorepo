@@ -1,10 +1,11 @@
 import { useEffect } from 'react'
-import { AlertTriangle, Info, Loader2 } from 'lucide-react'
-import { useForm } from 'react-hook-form'
+import { AlertTriangle, Info } from 'lucide-react'
+import { useForm, useWatch } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { DrawerShell } from '@/shared/ui/drawer-shell'
 import { academicYearFormSchema, type AcademicYearFormValues } from '../schemas/academic-years.schema'
 import type { AcademicYearData, AcademicYearPayload } from '../types/academic-years.types'
+import { Spinner, Button, DateField } from '@/shared/ui'
 
 export type DrawerMode = 'create' | 'edit' | 'delete'
 
@@ -33,14 +34,15 @@ export default function AcademicYearDrawer({
     register,
     handleSubmit,
     reset,
-    watch,
+    control,
     formState: { errors },
   } = useForm<AcademicYearFormValues>({
     resolver: zodResolver(academicYearFormSchema),
     defaultValues: { status: 'PLANNING' },
   })
+  const watchedStatus = useWatch({ control, name: 'status' })
 
-  const currentStatus = watch('status')
+  const currentStatus = watchedStatus
   const isCreating = mode === 'create'
 
   // Sincronizar formulario al cambiar datos o modo
@@ -88,7 +90,7 @@ export default function AcademicYearDrawer({
       maxWidth="max-w-[420px]"
     >
       {/* Contenido */}
-      <div className="p-5 overflow-y-auto flex-1 custom-scrollbar">
+      <div className="p-4 sm:p-6 overflow-y-auto flex-1 custom-scrollbar">
               {mode === 'delete' ? (
                 <div className="flex flex-col gap-4">
                   <div className="border border-red-200 bg-red-50 p-5 flex flex-col items-center text-center gap-3">
@@ -101,115 +103,101 @@ export default function AcademicYearDrawer({
                         {data?.name}
                       </p>
                     </div>
-                    <p className="text-[10px] text-red-700/80 uppercase tracking-widest mt-2">
+                    <p className="text-micro text-red-700/80 uppercase tracking-widest mt-2">
                       Esta acción es irreversible.
                     </p>
                   </div>
-                  <div className="grid grid-cols-2 gap-3 mt-2">
-                    <button
-                      type="button"
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-2">
+                    <Button variant="secondary"
                       onClick={onClose}
                       disabled={isSubmitting}
-                      className="px-4 py-2.5 font-bold uppercase tracking-widest text-[10px] border border-uecg-line hover:bg-gray-50 cursor-pointer outline-none"
                     >
                       Cancelar
-                    </button>
-                    <button
-                      type="button"
+                    </Button>
+                    <Button variant="danger"
                       onClick={() => data?.id && onDelete(data.id)}
                       disabled={isSubmitting}
-                      className="px-4 py-2.5 font-bold uppercase tracking-widest text-[10px] bg-red-600 text-white hover:bg-red-700 transition-colors flex items-center justify-center gap-2 cursor-pointer outline-none"
                     >
                       {isSubmitting ? (
-                        <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                        <Spinner size="sm" label="" />
                       ) : (
                         <>Eliminar</>
                       )}
-                    </button>
+                    </Button>
                   </div>
                 </div>
               ) : (
                 <form onSubmit={handleSubmit(handleFormSubmit)} className="flex flex-col gap-5">
-                  <div className="grid grid-cols-3 gap-4">
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                     <div className="col-span-1 flex flex-col gap-1.5">
-                      <label htmlFor="year-field" className="label-swiss !text-[10px]">
+                      <label htmlFor="year-field" className="label-swiss !text-micro">
                         Año
                       </label>
                       <input
                         id="year-field"
                         type="number"
                         {...register('year', { valueAsNumber: true })}
-                        className={`w-full border bg-transparent px-3 py-2.5 text-uecg-text focus:outline-none font-bold text-xs ${
-                          errors.year ? 'border-red-500' : 'border-uecg-line focus:border-uecg-blue'
-                        }`}
+                        className="uecg-field w-full font-bold"
                         disabled={isSubmitting}
                         aria-invalid={!!errors.year}
                       />
                       {errors.year && (
-                        <span className="text-[9px] font-bold text-red-500 uppercase tracking-widest">
+                        <span className="text-micro font-bold text-red-500 uppercase tracking-widest">
                           {errors.year.message}
                         </span>
                       )}
                     </div>
                     <div className="col-span-2 flex flex-col gap-1.5">
-                      <label htmlFor="name-field" className="label-swiss !text-[10px]">
+                      <label htmlFor="name-field" className="label-swiss !text-micro">
                         Nombre Oficial
                       </label>
                       <input
                         id="name-field"
                         type="text"
                         {...register('name')}
-                        className={`w-full border bg-transparent px-3 py-2.5 text-uecg-text focus:outline-none uppercase text-xs font-bold ${
-                          errors.name ? 'border-red-500' : 'border-uecg-line focus:border-uecg-blue'
-                        }`}
+                        className="uecg-field w-full uppercase font-bold"
                         disabled={isSubmitting}
                         aria-invalid={!!errors.name}
                       />
                       {errors.name && (
-                        <span className="text-[9px] font-bold text-red-500 uppercase tracking-widest">
+                        <span className="text-micro font-bold text-red-500 uppercase tracking-widest">
                           {errors.name.message}
                         </span>
                       )}
                     </div>
                   </div>
 
-                  <div className="grid grid-cols-2 gap-4">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div className="flex flex-col gap-1.5">
-                      <label htmlFor="startDate-field" className="label-swiss !text-[10px]">
+                      <label htmlFor="startDate-field" className="label-swiss !text-micro">
                         Fecha Inicio
                       </label>
-                      <input
+                      <DateField
                         id="startDate-field"
-                        type="date"
                         {...register('startDate')}
-                        className={`w-full border bg-transparent px-3 py-2.5 text-uecg-text focus:outline-none uppercase text-xs font-bold ${
-                          errors.startDate ? 'border-red-500' : 'border-uecg-line focus:border-uecg-blue'
-                        }`}
+                        className="uppercase font-bold" wrapperClassName="w-full"
                         disabled={isSubmitting}
                         aria-invalid={!!errors.startDate}
                       />
                       {errors.startDate && (
-                        <span className="text-[9px] font-bold text-red-500 uppercase tracking-widest">
+                        <span className="text-micro font-bold text-red-500 uppercase tracking-widest">
                           {errors.startDate.message}
                         </span>
                       )}
                     </div>
                     <div className="flex flex-col gap-1.5">
-                      <label htmlFor="endDate-field" className="label-swiss !text-[10px]">
+                      <label htmlFor="endDate-field" className="label-swiss !text-micro">
                         Fecha Fin
                       </label>
-                      <input
+                      <DateField
                         id="endDate-field"
-                        type="date"
                         {...register('endDate')}
-                        className={`w-full border bg-transparent px-3 py-2.5 text-uecg-text focus:outline-none uppercase text-xs font-bold ${
-                          errors.endDate ? 'border-red-500' : 'border-uecg-line focus:border-uecg-blue'
-                        }`}
+                        className="uppercase font-bold" wrapperClassName="w-full"
                         disabled={isSubmitting}
                         aria-invalid={!!errors.endDate}
                       />
                       {errors.endDate && (
-                        <span className="text-[9px] font-bold text-red-500 uppercase tracking-widest">
+                        <span className="text-micro font-bold text-red-500 uppercase tracking-widest">
                           {errors.endDate.message}
                         </span>
                       )}
@@ -217,13 +205,13 @@ export default function AcademicYearDrawer({
                   </div>
 
                   <div className="flex flex-col gap-1.5">
-                    <label htmlFor="status-field" className="label-swiss !text-[10px]">
+                    <label htmlFor="status-field" className="label-swiss !text-micro">
                       Estado de la Gestión
                     </label>
                     <select
                       id="status-field"
                       {...register('status')}
-                      className="w-full border border-uecg-line bg-transparent px-3 py-2.5 text-uecg-text focus:border-uecg-blue focus:outline-none uppercase text-[11px] font-bold cursor-pointer"
+                      className="uecg-field w-full uppercase font-bold cursor-pointer"
                       disabled={isSubmitting}
                     >
                       <option value="PLANNING">En Planificación (Futuro)</option>
@@ -235,24 +223,23 @@ export default function AcademicYearDrawer({
                   {currentStatus === 'ACTIVE' && (
                     <div className="bg-blue-50 border border-blue-200 p-3 flex gap-3 mt-2">
                       <Info className="w-4 h-4 text-uecg-blue shrink-0 mt-0.5" />
-                      <p className="text-[9px] font-bold text-uecg-blue uppercase tracking-widest leading-relaxed">
+                      <p className="text-micro font-bold text-uecg-blue uppercase tracking-widest leading-relaxed">
                         Al guardar como "ACTIVA", el sistema cerrará automáticamente cualquier otra gestión
                         que esté en curso.
                       </p>
                     </div>
                   )}
 
-                  <button
+                  <Button variant="primary" size="lg"
                     type="submit"
-                    disabled={isSubmitting}
-                    className="mt-4 w-full py-3 font-bold uppercase tracking-widest text-[11px] bg-uecg-blue text-white hover:bg-uecg-dark transition-colors flex items-center justify-center gap-2 cursor-pointer outline-none"
+                    disabled={isSubmitting} className="mt-4 w-full"
                   >
                     {isSubmitting ? (
-                      <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                      <Spinner size="sm" label="" />
                     ) : (
                       <>Guardar Cambios</>
                     )}
-                  </button>
+                  </Button>
                 </form>
               )}
             </div>

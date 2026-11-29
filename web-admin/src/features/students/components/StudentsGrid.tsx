@@ -1,16 +1,22 @@
+import { FULL_CAPABILITIES, type StudentCapabilities } from "../constants/capabilities";
 import { useState } from "react";
-import { Loader2, Eye, Printer, QrCode, Bell, FolderCheck, Trash2 } from "lucide-react";
+import { Eye, Printer, QrCode, Users, Bell, FolderCheck, Trash2, Award } from "lucide-react";
 import { SwissEmptyState } from "@/shared/ui";
+import { Spinner, Skeleton, IconButton } from '@/shared/ui'
+import type { StudentRow } from '../types/student-row'
 
 
 interface StudentCardProps {
-  student: any;
+  student: StudentRow;
   index: number;
   onOpenKardex: (id: string) => void;
-  onOpenWithdraw: (student: any) => void;
+  onOpenWithdraw: (student: StudentRow) => void;
   onActionRequest: (id: string, name: string, type: "MARK_PHYSICAL" | "NOTIFY") => void;
-  onOpenCarnet: (student: any) => void;
+  onOpenCarnet: (student: StudentRow) => void;
+  onOpenGuardians?: (student: StudentRow) => void;
+  onOpenAnnualReport?: (student: StudentRow) => void;
   onDownloadBulletin: (id: string, name: string) => void;
+  capabilities?: StudentCapabilities;
 }
 
 const StudentCard = ({
@@ -20,7 +26,10 @@ const StudentCard = ({
   onOpenWithdraw,
   onActionRequest,
   onOpenCarnet,
+  onOpenGuardians,
+  onOpenAnnualReport,
   onDownloadBulletin,
+  capabilities = FULL_CAPABILITIES,
 }: StudentCardProps) => {
   const [isGenerating, setIsGenerating] = useState(false);
   const initials = student.studentName.substring(0, 2).toUpperCase();
@@ -61,10 +70,10 @@ const StudentCard = ({
           <p className="font-black uppercase tracking-tight text-xs text-uecg-dark truncate group-hover:text-uecg-blue transition-colors">
             {student.studentName}
           </p>
-          <p className="text-[9px] font-bold text-uecg-gray uppercase tracking-widest mt-0.5 truncate">
+          <p className="text-micro font-bold text-uecg-gray uppercase tracking-widest mt-0.5 truncate">
             CI: {student.ci}
           </p>
-          <p className="text-[10px] font-black text-uecg-text uppercase tracking-widest mt-1.5">
+          <p className="text-micro font-black text-uecg-text uppercase tracking-widest mt-1.5">
             {student.classroom}
           </p>
         </div>
@@ -72,23 +81,27 @@ const StudentCard = ({
 
       {/* Stats y folder físico */}
       <div className="px-5 py-3 bg-gray-50/50 border-t border-b border-uecg-line flex items-center justify-between">
-        <span className={`text-[8px] font-black uppercase tracking-widest px-2 py-0.5 border ${getStatusStyles(student.status)}`}>
+        <span className={`text-micro font-black uppercase tracking-widest px-2 py-0.5 border ${getStatusStyles(student.status)}`}>
           {student.status.replace("_", " ")}
         </span>
 
         <div className="flex items-center gap-1.5">
-          <span className="text-[9px] font-bold uppercase tracking-widest text-uecg-gray">Folder:</span>
+          <span className="text-micro font-bold uppercase tracking-widest text-uecg-gray">Folder:</span>
           {student.hasPhysicalFolder ? (
-            <span className="text-[9px] font-black text-green-700 uppercase tracking-widest flex items-center gap-1">
+            <span className="text-micro font-black text-green-700 uppercase tracking-widest flex items-center gap-1">
               <FolderCheck className="w-3.5 h-3.5" /> Entregado
             </span>
           ) : (
+            !capabilities.manage ? (
+              <span className="text-micro font-black text-amber-700 uppercase tracking-widest">Pendiente</span>
+            ) : (
             <button
               onClick={() => onActionRequest(student.id, student.studentName, "MARK_PHYSICAL")}
-              className="text-[9px] font-black text-yellow-600 hover:text-green-700 uppercase tracking-widest cursor-pointer underline flex items-center gap-0.5"
+              className="text-micro font-black text-yellow-600 hover:text-green-700 uppercase tracking-widest cursor-pointer underline flex items-center gap-0.5"
             >
               Pendiente
             </button>
+            )
           )}
         </div>
       </div>
@@ -96,45 +109,55 @@ const StudentCard = ({
       {/* Botones de acción rápida */}
       <div className="p-3 bg-white flex items-center justify-between gap-1">
         <div className="flex items-center gap-1">
-          <button
+          <IconButton label="Ver Historial / RUDE" size="sm"
             onClick={() => onOpenKardex(student.id)}
-            className="p-2 hover:bg-gray-100 text-uecg-blue transition-colors cursor-pointer border border-transparent hover:border-uecg-line"
-            title="Ver Historial / RUDE"
           >
             <Eye className="w-4 h-4" />
-          </button>
-          <button
+          </IconButton>
+{capabilities.bulletin && (
+          <IconButton label="Boletín de notas" size="sm"
             onClick={handleDownload}
             disabled={isGenerating}
-            className="p-2 hover:bg-gray-100 text-uecg-gray transition-colors cursor-pointer border border-transparent hover:border-uecg-line disabled:opacity-50"
-            title="Imprimir Libreta"
           >
-            {isGenerating ? <Loader2 className="w-4 h-4 animate-spin" /> : <Printer className="w-4 h-4" />}
-          </button>
-          <button
+            {isGenerating ? <Spinner size="md" label="" /> : <Printer className="w-4 h-4" />}
+          </IconButton>
+)}
+{capabilities.identity && (
+          <IconButton label="Identidad Digital" size="sm"
             onClick={() => onOpenCarnet(student)}
-            className="p-2 hover:bg-gray-100 text-purple-600 transition-colors cursor-pointer border border-transparent hover:border-uecg-line"
-            title="Identidad Digital"
           >
             <QrCode className="w-4 h-4" />
-          </button>
-          <button
+          </IconButton>
+)}
+          {onOpenGuardians && (
+            <IconButton label="Tutores vinculados" size="sm"
+              onClick={() => onOpenGuardians(student)}
+            >
+              <Users className="w-4 h-4" />
+            </IconButton>
+          )}
+          {onOpenAnnualReport && (
+            <IconButton label="Boletín anual" size="sm"
+              onClick={() => onOpenAnnualReport(student)}
+            >
+              <Award className="w-4 h-4" />
+            </IconButton>
+          )}
+{capabilities.manage && (
+          <IconButton label="Notificar Apoderado" size="sm"
             onClick={() => onActionRequest(student.id, student.studentName, "NOTIFY")}
-            className="p-2 hover:bg-gray-100 text-yellow-600 transition-colors cursor-pointer border border-transparent hover:border-uecg-line"
-            title="Notificar Apoderado"
           >
             <Bell className="w-4 h-4" />
-          </button>
+          </IconButton>
+)}
         </div>
 
-        {student.status !== "RETIRADO" && (
-          <button
+        {capabilities.manage && student.status !== "RETIRADO" && (
+          <IconButton label="Dar de Baja" variant="danger" size="sm"
             onClick={() => onOpenWithdraw(student)}
-            className="p-2 hover:bg-red-50 text-uecg-dark hover:text-red-600 transition-colors cursor-pointer border border-transparent"
-            title="Dar de Baja"
           >
             <Trash2 className="w-4 h-4" />
-          </button>
+          </IconButton>
         )}
       </div>
     </div>
@@ -142,14 +165,17 @@ const StudentCard = ({
 };
 
 interface StudentsGridProps {
-  enrollments: any[];
+  enrollments: StudentRow[];
   isPending: boolean;
   isFetching: boolean;
   onOpenKardex: (id: string) => void;
-  onOpenWithdraw: (student: any) => void;
+  onOpenWithdraw: (student: StudentRow) => void;
   onActionRequest: (id: string, name: string, type: "MARK_PHYSICAL" | "NOTIFY") => void;
-  onOpenCarnet: (student: any) => void;
+  onOpenCarnet: (student: StudentRow) => void;
+  onOpenGuardians?: (student: StudentRow) => void;
+  onOpenAnnualReport?: (student: StudentRow) => void;
   onDownloadBulletin: (id: string, name: string) => void;
+  capabilities?: StudentCapabilities;
 }
 
 export default function StudentsGrid({
@@ -160,21 +186,22 @@ export default function StudentsGrid({
   onOpenWithdraw,
   onActionRequest,
   onOpenCarnet,
+  onOpenGuardians,
+  onOpenAnnualReport,
   onDownloadBulletin,
+  capabilities = FULL_CAPABILITIES,
 }: StudentsGridProps) {
   return (
     <div className={`transition-opacity duration-200 pb-16 ${isFetching && !isPending ? "opacity-50 pointer-events-none" : "opacity-100"}`}>
       {isPending ? (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
           {Array.from({ length: 8 }).map((_, i) => (
-            <div
-              key={`skeleton-grid-${i}`}
-              className="border border-uecg-line dark:border-zinc-800 bg-white dark:bg-[#121214] h-[180px] animate-pulse shadow-sm"
-            />
+            <Skeleton
+              key={`skeleton-grid-${i}`} className="border border-uecg-line h-[180px] shadow-sm" />
           ))}
         </div>
       ) : enrollments.length === 0 ? (
-        <div className="border border-uecg-line dark:border-zinc-800 bg-white dark:bg-[#121214] shadow-sm">
+        <div className="border border-uecg-line bg-white dark:bg-uecg-card shadow-sm">
           <SwissEmptyState
             title="Búsqueda sin resultados"
             description="No se encontraron estudiantes para los filtros actuales."
@@ -182,7 +209,7 @@ export default function StudentsGrid({
         </div>
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-          {enrollments.map((student: any, index: number) => (
+          {enrollments.map((student: StudentRow, index: number) => (
             <StudentCard
               key={student.id}
               student={student}
@@ -191,7 +218,10 @@ export default function StudentsGrid({
               onOpenWithdraw={onOpenWithdraw}
               onActionRequest={onActionRequest}
               onOpenCarnet={onOpenCarnet}
+              onOpenGuardians={onOpenGuardians}
+              onOpenAnnualReport={onOpenAnnualReport}
               onDownloadBulletin={onDownloadBulletin}
+              capabilities={capabilities}
             />
           ))}
         </div>

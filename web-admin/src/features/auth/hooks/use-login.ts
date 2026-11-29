@@ -2,9 +2,12 @@ import { toast } from 'sonner'
 import { useNavigate, useRouter } from '@tanstack/react-router'
 import { useMutation } from '@tanstack/react-query'
 import type { AxiosError } from 'axios'
-import { queryClient } from '@/app/providers/query-provider'
+import { queryClient } from '@/app/providers/query-client'
 import { AuthService } from '../api/auth.service'
 import type { AuthUser, LoginPayload, LoginResponse } from '../types/auth.types'
+
+// Roles cuyo acceso es exclusivamente la app móvil.
+const MOBILE_ONLY_ROLES = ['PADRE', 'ESTUDIANTE', 'PORTERO']
 
 interface ApiError {
   message?: string | string[]
@@ -22,6 +25,13 @@ export function useLogin() {
         toast.error(result.message ?? 'Cambio de clave requerido')
         localStorage.setItem('uecg_setup_token', result.setupToken!)
         navigate({ to: '/setup-password' })
+        return
+      }
+
+      if (result.status === 'SUCCESS' && MOBILE_ONLY_ROLES.includes(result.user?.role ?? '')) {
+        // Cerramos la sesión recién abierta: este rol opera solo desde la app móvil.
+        await AuthService.logout().catch(() => undefined)
+        toast.error('Tu perfil utiliza la aplicación móvil. El panel web es solo para el personal administrativo y docente.')
         return
       }
 

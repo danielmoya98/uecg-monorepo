@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useQuery, keepPreviousData } from "@tanstack/react-query";
 import { EnrollmentsService } from "../api/enrollments.service";
 import { useDebounce } from "@/shared/hooks/use-debounce";
+import type { EnrollmentRow } from "../types/enrollments.types";
 
 interface RawEnrollment {
   id: string;
@@ -26,7 +27,7 @@ export const useEnrollmentsData = (canReadEnrollments: boolean) => {
   const [page, setPage] = useState(1);
   const [searchTerm, setSearchTerm] = useState("");
   const debouncedSearch = useDebounce(searchTerm, 500);
-  const [filterType, setFilterType] = useState("Todos");
+  const [filterType, setFilterType] = useState("TODOS");
 
   const {
     data: result,
@@ -43,8 +44,8 @@ export const useEnrollmentsData = (canReadEnrollments: boolean) => {
 
   const rawEnrollments = (Array.isArray(result) ? result : result?.data || []) as RawEnrollment[];
 
-  const enrollments =
-    rawEnrollments.map((e: RawEnrollment) => ({
+  const enrollments: EnrollmentRow[] =
+    rawEnrollments.map((e: RawEnrollment): EnrollmentRow => ({
       id: e.id,
       studentName: `${e.student?.lastNamePaterno || ""} ${e.student?.lastNameMaterno || ""} ${e.student?.names || ""}`.trim(),
       ci: e.student?.ci || "Sin CI",

@@ -14,6 +14,8 @@ import StepIdentity from "./steps/StepIdentity";
 import StepAddressSocio from "./steps/StepAddressSocio";
 import StepGuardians from "./steps/StepGuardians";
 import StepAcademic from "./steps/StepAcademic";
+import { Button } from '@/shared/ui'
+import type { ApiError } from '@/shared/api/api-error'
 
 const STEPS = [
   {
@@ -56,7 +58,7 @@ export default function PublicEnrollmentForm({ academicYearId }: { academicYearI
   const mutation = useMutation({
     mutationFn: (data: RudeFormValues) => StudentsService.registerPublicRude(academicYearId, data),
     onSuccess: () => setIsSuccess(true),
-    onError: (error: any) => {
+    onError: (error: ApiError) => {
       const msg = error.response?.data?.message || "Ocurrió un error en la inscripción";
       toast.error(typeof msg === "string" ? msg : msg[0]);
     },
@@ -64,7 +66,7 @@ export default function PublicEnrollmentForm({ academicYearId }: { academicYearI
 
   const nextStep = async () => {
     const fieldsToValidate = STEPS.find((s) => s.id === currentStep)?.fields || [];
-    const isStepValid = await methods.trigger(fieldsToValidate as any);
+    const isStepValid = await methods.trigger(fieldsToValidate as Parameters<typeof methods.trigger>[0]);
     if (isStepValid) setCurrentStep((prev) => Math.min(prev + 1, STEPS.length));
   };
 
@@ -80,7 +82,7 @@ export default function PublicEnrollmentForm({ academicYearId }: { academicYearI
             <p className="text-xs font-bold text-uecg-dark uppercase tracking-widest mb-2">
               Siguientes Pasos Obligatorios:
             </p>
-            <ol className="text-[11px] text-uecg-gray font-bold uppercase tracking-wider list-decimal pl-4 space-y-2">
+            <ol className="text-caption text-uecg-gray font-bold uppercase tracking-wider list-decimal pl-4 space-y-2">
               <li>Acérquese a la ventanilla de Secretaría del colegio.</li>
               <li>
                 <strong>NO es necesario imprimir este formulario.</strong> Nosotros lo imprimiremos por
@@ -92,12 +94,11 @@ export default function PublicEnrollmentForm({ academicYearId }: { academicYearI
               </li>
             </ol>
           </div>
-          <button
-            onClick={() => window.location.reload()}
-            className="mt-8 px-6 py-3 bg-uecg-dark text-white font-bold uppercase tracking-widest text-[10px] hover:bg-black transition-colors"
+          <Button variant="dark" size="lg"
+            onClick={() => window.location.reload()} className="mt-8"
           >
             Finalizar
-          </button>
+          </Button>
         </div>
       </div>
     );
@@ -107,7 +108,7 @@ export default function PublicEnrollmentForm({ academicYearId }: { academicYearI
     <div className="min-h-screen bg-gray-50 py-10 px-4 flex justify-center w-full">
       <div className="w-full max-w-4xl bg-white border border-uecg-line shadow-sm flex flex-col">
         <header className="bg-uecg-dark text-white p-8 border-b-4 border-uecg-blue text-center">
-          <span className="text-[10px] font-bold text-uecg-line uppercase tracking-widest">
+          <span className="text-micro font-bold text-white/70 uppercase tracking-widest">
             Ministerio de Educación • Formulario RUDE 2026
           </span>
           <h1 className="text-4xl mt-2 font-black tracking-tighter uppercase">Pre-Inscripción Escolar</h1>
@@ -117,7 +118,7 @@ export default function PublicEnrollmentForm({ academicYearId }: { academicYearI
           {STEPS.map((step) => (
             <div
               key={step.id}
-              className={`flex-1 p-3 text-center text-[10px] font-black uppercase tracking-widest transition-colors ${currentStep === step.id ? "bg-uecg-blue text-white" : "text-uecg-gray"}`}
+              className={`flex-1 p-3 text-center text-micro font-black uppercase tracking-widest transition-colors ${currentStep === step.id ? "bg-uecg-blue text-white" : "text-uecg-gray"}`}
             >
               Paso {step.id}: {step.title}
             </div>
@@ -137,32 +138,27 @@ export default function PublicEnrollmentForm({ academicYearId }: { academicYearI
             </div>
 
             <div className="mt-10 pt-6 border-t border-uecg-line flex justify-between">
-              <button
-                type="button"
+              <Button variant="secondary" size="lg"
                 onClick={prevStep}
                 disabled={currentStep === 1}
-                className="px-6 py-3 border border-uecg-line font-bold uppercase tracking-widest text-xs text-uecg-gray hover:bg-gray-50 disabled:opacity-0 transition-colors flex items-center gap-2 outline-none cursor-pointer"
               >
                 <ChevronLeft className="w-4 h-4" /> Atrás
-              </button>
+              </Button>
 
               {currentStep < STEPS.length ? (
-                <button
-                  type="button"
+                <Button variant="dark" size="lg"
                   onClick={nextStep}
-                  className="px-6 py-3 bg-uecg-dark text-white font-bold uppercase tracking-widest text-xs hover:bg-black transition-colors flex items-center gap-2 outline-none cursor-pointer"
                 >
                   Siguiente <ChevronRight className="w-4 h-4" />
-                </button>
+                </Button>
               ) : (
-                <button
+                <Button variant="primary" size="lg"
                   type="submit"
                   disabled={mutation.isPending}
-                  className="px-8 py-3 bg-uecg-blue text-white font-black uppercase tracking-widest text-xs hover:bg-blue-700 transition-colors flex items-center gap-2 disabled:opacity-50 outline-none cursor-pointer"
                 >
                   {mutation.isPending ? "Procesando..." : "Enviar Formulario"}{" "}
                   <Send className="w-4 h-4" />
-                </button>
+                </Button>
               )}
             </div>
           </form>

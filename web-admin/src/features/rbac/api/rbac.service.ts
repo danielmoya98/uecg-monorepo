@@ -15,6 +15,8 @@ export interface Role {
   id: string
   name: string
   description: string | null
+  isSystem?: boolean
+  isTemplate?: boolean
   permissions: RolePermissionRelation[]
   _count?: {
     users: number
@@ -24,6 +26,9 @@ export interface Role {
 export interface CreateRolePayload {
   name: string
   description: string
+  /** Plantilla de la que se copian los permisos iniciales (ej. SECRETARIA). */
+  templateName?: string
+  permissionIds?: string[]
 }
 
 export const RbacService = {
@@ -46,7 +51,7 @@ export const RbacService = {
   /**
    * Actualiza el listado de permisos vinculados a un perfil específico.
    */
-  updateRolePermissions: async (roleId: string, permissionIds: string[]): Promise<any> => {
+  updateRolePermissions: async (roleId: string, permissionIds: string[]): Promise<unknown> => {
     const response = await api.patch(`/roles/${roleId}/permissions`, { permissionIds })
     return response.data
   },
@@ -60,9 +65,25 @@ export const RbacService = {
   },
 
   /**
+   * Restablece los permisos de un rol fundacional o plantilla a sus valores de fábrica.
+   */
+  resetRoleToDefaults: async (roleId: string): Promise<unknown> => {
+    const response = await api.post(`/roles/${roleId}/reset-defaults`)
+    return response.data
+  },
+
+  /**
+   * Activa una plantilla de rol para poder asignarla a usuarios.
+   */
+  activateTemplate: async (roleId: string): Promise<unknown> => {
+    const response = await api.post(`/roles/${roleId}/activate`)
+    return response.data
+  },
+
+  /**
    * Elimina de forma definitiva un perfil de acceso del sistema.
    */
-  deleteRole: async (roleId: string): Promise<any> => {
+  deleteRole: async (roleId: string): Promise<unknown> => {
     const response = await api.delete(`/roles/${roleId}`)
     return response.data
   },

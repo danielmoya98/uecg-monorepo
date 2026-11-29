@@ -1,7 +1,8 @@
 import { CalendarDays } from 'lucide-react'
 
-import { motion } from 'framer-motion'
+import { m } from 'framer-motion'
 import type { DailyBlock } from '../types/attendance.types'
+import { Skeleton } from '@/shared/ui'
 
 interface BlockSelectorProps {
   dailyBlocks: DailyBlock[]
@@ -9,6 +10,7 @@ interface BlockSelectorProps {
   selectedBlock: DailyBlock | null
   setSelectedBlock: (block: DailyBlock) => void
   isPowerUser: boolean
+  currentBlockId?: string
 }
 
 export const BlockSelector = ({
@@ -17,6 +19,7 @@ export const BlockSelector = ({
   selectedBlock,
   setSelectedBlock,
   isPowerUser,
+  currentBlockId,
 }: BlockSelectorProps) => {
   const todayStr = new Date().toLocaleDateString('es-BO', {
     day: '2-digit',
@@ -27,28 +30,28 @@ export const BlockSelector = ({
   return (
     <div className="bg-white border border-uecg-line p-5 shadow-sm relative">
       <div className="flex items-center justify-between mb-4 flex-wrap gap-2">
-        <label className="text-[10px] font-black uppercase tracking-widest text-uecg-gray flex items-center gap-2">
-          <span className="w-4 h-4 bg-uecg-blue text-white flex items-center justify-center font-mono text-[8px]">
+        <label className="text-micro font-black uppercase tracking-widest text-uecg-gray flex items-center gap-2">
+          <span className="w-4 h-4 bg-uecg-blue text-white flex items-center justify-center font-mono text-micro">
             1
           </span>
           Seleccione un Bloque de Clases
         </label>
-        <div className="border border-uecg-line bg-gray-50 px-3 py-1 flex items-center gap-2 text-[10px] font-bold text-uecg-gray uppercase tracking-widest">
+        <div className="border border-uecg-line bg-gray-50 px-3 py-1 flex items-center gap-2 text-micro font-bold text-uecg-gray uppercase tracking-widest">
           <CalendarDays className="w-3 h-3 text-uecg-blue" />
           HOY ({todayStr})
         </div>
       </div>
 
       {isLoadingBlocks ? (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 animate-pulse">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
           {Array.from({ length: 3 }).map((_, i) => (
             <div key={`block-sk-${i}`} className="p-4 border border-uecg-line bg-gray-50 flex flex-col gap-2">
               <div className="flex justify-between items-center">
-                <div className="h-4 w-24 bg-gray-200" />
-                <div className="h-3 w-16 bg-gray-200" />
+                <Skeleton className="h-4 w-24" />
+                <Skeleton className="h-3 w-16" />
               </div>
-              <div className="h-5 w-40 bg-gray-200 mt-1" />
-              <div className="h-3 w-28 bg-gray-100 mt-1" />
+              <Skeleton className="h-5 w-40 mt-1" />
+              <Skeleton className="h-3 w-28 mt-1" />
             </div>
           ))}
         </div>
@@ -65,7 +68,7 @@ export const BlockSelector = ({
             const isSelected = selectedBlock?.id === block.id
 
             return (
-              <motion.button
+              <m.button
                 key={block.id}
                 type="button"
                 onClick={() => setSelectedBlock(block)}
@@ -79,7 +82,7 @@ export const BlockSelector = ({
                 aria-pressed={isSelected}
               >
                 {isSelected && (
-                  <motion.div
+                  <m.div
                     layoutId="activeBlockBorder"
                     className="absolute right-0 top-0 bottom-0 w-1 bg-yellow-400"
                     transition={{ type: 'spring', stiffness: 300, damping: 20 }}
@@ -88,7 +91,7 @@ export const BlockSelector = ({
                 <div className="flex items-center justify-between mb-2 select-none flex-wrap gap-1">
                   <div className="flex items-center gap-1.5">
                     <span
-                      className={`text-[9px] font-black uppercase tracking-widest px-2 py-0.5 border ${
+                      className={`text-micro font-black uppercase tracking-widest px-2 py-0.5 border ${
                         isSelected
                           ? 'bg-white/20 border-white/30 text-white'
                           : 'bg-gray-100 border-gray-200 text-uecg-gray'
@@ -96,21 +99,32 @@ export const BlockSelector = ({
                     >
                       {block.startTime} - {block.endTime}
                     </span>
+                    {block.id === currentBlockId && (
+                      <span
+                        className={`text-micro font-black uppercase tracking-wider px-1.5 py-0.5 border ${
+                          isSelected
+                            ? 'bg-emerald-500 text-white border-emerald-300'
+                            : 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                        }`}
+                      >
+                        ● En curso
+                      </span>
+                    )}
                     {block.isWinterSchedule && (
                       <span
-                        className={`text-[8px] font-black uppercase tracking-wider px-1.5 py-0.5 border ${
+                        className={`text-micro font-black uppercase tracking-wider px-1.5 py-0.5 border ${
                           isSelected
                             ? 'bg-blue-800 text-white border-blue-400'
                             : 'bg-sky-50 text-sky-700 border-sky-200'
                         }`}
-                        title={`Horario de invierno: +${block.winterScheduleDelayMinutes} min (Oficial: ${block.originalStartTime} - ${block.originalEndTime})`}
+                        title={`${block.season?.name ?? 'Horario de invierno'} (horario regular: ${block.originalStartTime} - ${block.originalEndTime})`}
                       >
-                        ❄️ +{block.winterScheduleDelayMinutes}m
+                        ❄️ Invierno
                       </span>
                     )}
                     {block.isSubstitution && (
                       <span
-                        className={`text-[8px] font-black uppercase tracking-wider px-1.5 py-0.5 border ${
+                        className={`text-micro font-black uppercase tracking-wider px-1.5 py-0.5 border ${
                           isSelected
                             ? 'bg-amber-600 text-white border-amber-400'
                             : 'bg-amber-50 text-amber-800 border-amber-200'
@@ -122,7 +136,7 @@ export const BlockSelector = ({
                     )}
                   </div>
                   <span
-                    className={`text-[8px] font-bold uppercase tracking-widest ${
+                    className={`text-micro font-bold uppercase tracking-widest ${
                       isSelected ? 'text-blue-200' : 'text-uecg-gray'
                     }`}
                   >
@@ -139,7 +153,7 @@ export const BlockSelector = ({
 
                 {isPowerUser && block.teacherName && (
                   <p
-                    className={`text-[9px] font-black uppercase truncate mt-0.5 ${
+                    className={`text-micro font-black uppercase truncate mt-0.5 ${
                       isSelected ? 'text-blue-200' : 'text-uecg-blue'
                     }`}
                   >
@@ -148,13 +162,13 @@ export const BlockSelector = ({
                 )}
 
                 <p
-                  className={`text-[10px] font-bold uppercase tracking-widest mt-1.5 ${
+                  className={`text-micro font-bold uppercase tracking-widest mt-1.5 ${
                     isSelected ? 'text-blue-100' : 'text-uecg-gray'
                   }`}
                 >
                   {block.classroom.grade} "{block.classroom.section}" - {block.classroom.level}
                 </p>
-              </motion.button>
+              </m.button>
             )
           })}
         </div>

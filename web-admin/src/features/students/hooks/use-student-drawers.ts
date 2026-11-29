@@ -1,4 +1,5 @@
 import { useState } from "react";
+import type { StudentRow } from '../types/student-row'
 
 export interface ActionDrawerData {
   id: string;
@@ -23,9 +24,9 @@ export const useStudentDrawers = () => {
 
   // 2. Estado del Withdraw (Baja) Drawer
   const [isWithdrawDrawerOpen, setIsWithdrawDrawerOpen] = useState(false);
-  const [withdrawData, setWithdrawData] = useState<any | null>(null);
+  const [withdrawData, setWithdrawData] = useState<StudentRow | null>(null);
 
-  const openWithdraw = (enrollment: any) => {
+  const openWithdraw = (enrollment: StudentRow) => {
     setWithdrawData(enrollment);
     setIsWithdrawDrawerOpen(true);
   };
@@ -47,9 +48,9 @@ export const useStudentDrawers = () => {
   };
 
   // 4. Estado de Carnet Drawer (QR)
-  const [carnetData, setCarnetData] = useState<any | null>(null);
+  const [carnetData, setCarnetData] = useState<StudentRow | null>(null);
 
-  const openCarnet = (enrollment: any) => {
+  const openCarnet = (enrollment: StudentRow) => {
     setCarnetData(enrollment);
   };
 

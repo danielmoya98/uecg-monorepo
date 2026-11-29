@@ -5,6 +5,13 @@ export type SystemNotificationType =
   | 'CRITICAL'
   | 'ACTION_REQUIRED'
 
+/** Datos extra de la notificación (p. ej. archivo listo para descargar). */
+export interface NotificationMetadata {
+  downloadEndpoint?: string
+  fileName?: string
+  [key: string]: unknown
+}
+
 export interface SystemNotification {
   id: string
   userId: string
@@ -13,7 +20,7 @@ export interface SystemNotification {
   message: string
   link?: string | null
   read: boolean
-  metadata?: any
+  metadata?: NotificationMetadata | null
   createdAt: string
 }
 

@@ -7,6 +7,8 @@ import type {
   AttendanceSettings,
   AttendanceRecord,
   MonitorResponse,
+  PendingJustification,
+  TodaySummary,
 } from '../types/attendance.types'
 
 export const AttendanceService = {
@@ -27,10 +29,27 @@ export const AttendanceService = {
 
   getMonitor: async (query: MonitorQuery): Promise<MonitorResponse> => {
     const response = await api.get('/attendance/monitor', { params: query })
-    if (response.data && response.data.data && response.data.data.summary) {
-      return response.data.data
+    const body = response.data
+    // El interceptor del API puede entregar solo el arreglo de estudiantes
+    // (perdiendo `summary`), así que se reconstruye aquí.
+    const students: MonitorResponse['data'] = Array.isArray(body)
+      ? body
+      : Array.isArray(body?.data)
+        ? body.data
+        : []
+    if (body && !Array.isArray(body) && body.summary) {
+      return { data: students, summary: body.summary }
     }
-    return response.data
+    return {
+      data: students,
+      summary: {
+        total: students.length,
+        present: students.filter((s) => s.status === 'PRESENT').length,
+        late: students.filter((s) => s.status === 'LATE').length,
+        absent: students.filter((s) => s.status === 'ABSENT').length,
+        pending: students.filter((s) => !s.status || s.status === 'PENDING').length,
+      },
+    }
   },
 
   markManual: async (payload: ManualAttendancePayload) => {
@@ -48,11 +67,41 @@ export const AttendanceService = {
     return response.data.data !== undefined ? response.data.data : response.data
   },
 
-  justify: async (recordId: string, justification: string) => {
+  getTodaySummary: async (): Promise<TodaySummary> => {
+    const response = await api.get('/attendance/today-summary')
+    return response.data.data !== undefined ? response.data.data : response.data
+  },
+
+  getPendingJustifications: async (): Promise<PendingJustification[]> => {
+    const response = await api.get('/attendance/justifications/pending')
+    return response.data.data !== undefined ? response.data.data : response.data
+  },
+
+  reviewJustification: async (id: string, approve: boolean) => {
+    const response = await api.patch(`/attendance/justifications/${id}/review`, {
+      approve,
+    })
+    return response.data
+  },
+
+  justify: async (
+    recordId: string,
+    justification: string,
+  ): Promise<{ outOfTime?: boolean }> => {
     const response = await api.patch(`/attendance/justify/${recordId}`, {
       justification,
     })
-    return response.data
+    return response.data.data !== undefined ? response.data.data : response.data
+  },
+
+  /** Falta más antigua aún dentro del plazo de 5 días hábiles (art. 26.III). */
+  getJustificationWindow: async (): Promise<{
+    today: string
+    earliestDate: string
+    workingDays: number
+  }> => {
+    const response = await api.get('/attendance/justifications/window')
+    return response.data.data !== undefined ? response.data.data : response.data
   },
 
   getDailySchedule: async (date: string): Promise<DailyBlock[]> => {

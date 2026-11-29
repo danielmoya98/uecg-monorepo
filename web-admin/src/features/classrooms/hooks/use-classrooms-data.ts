@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState } from 'react'
 import { useQuery, useMutation, useQueryClient, keepPreviousData } from '@tanstack/react-query'
 import { toast } from 'sonner'
 import { useDebounce } from '@/shared/hooks/use-debounce'
@@ -10,6 +10,8 @@ import type {
   ClassroomPayload,
   BulkClassroomPayload,
 } from '../types/classrooms.types'
+import type { ApiError } from '@/shared/api/api-error'
+import { useResetOnChange } from '@/shared/hooks/use-reset-on-change'
 
 export type ClassroomDrawerMode = 'create' | 'edit' | 'delete'
 
@@ -48,9 +50,7 @@ export const useClassroomsData = () => {
   })
 
   // Reiniciar paginación al cambiar filtros
-  useEffect(() => {
-    setPage(1)
-  }, [debouncedSearch, selectedLevel, selectedShift, activeYearId])
+  useResetOnChange([debouncedSearch, selectedLevel, selectedShift, activeYearId], () => setPage(1))
 
   // C. Obtener lista paginada de aulas
   const {
@@ -100,7 +100,7 @@ export const useClassroomsData = () => {
       queryClient.invalidateQueries({ queryKey: ['classrooms'] })
       closeDrawer()
     },
-    onError: (error: any) => {
+    onError: (error: ApiError) => {
       const msg = error.response?.data?.message || 'Error al registrar el curso'
       toast.error(typeof msg === 'string' ? msg : msg[0])
     },
@@ -114,7 +114,7 @@ export const useClassroomsData = () => {
       queryClient.invalidateQueries({ queryKey: ['classrooms'] })
       closeDrawer()
     },
-    onError: (error: any) => {
+    onError: (error: ApiError) => {
       const msg = error.response?.data?.message || 'Error al actualizar el curso'
       toast.error(typeof msg === 'string' ? msg : msg[0])
     },
@@ -127,7 +127,7 @@ export const useClassroomsData = () => {
       queryClient.invalidateQueries({ queryKey: ['classrooms'] })
       closeDrawer()
     },
-    onError: (error: any) => {
+    onError: (error: ApiError) => {
       const msg = error.response?.data?.message || 'Error al eliminar el curso'
       toast.error(typeof msg === 'string' ? msg : msg[0])
     },
@@ -144,7 +144,7 @@ export const useClassroomsData = () => {
       queryClient.invalidateQueries({ queryKey: ['classrooms'] })
       closeBulkDrawer()
     },
-    onError: (error: any) => {
+    onError: (error: ApiError) => {
       const msg = error.response?.data?.message || 'Error al realizar la creación masiva'
       toast.error(typeof msg === 'string' ? msg : msg[0])
     },

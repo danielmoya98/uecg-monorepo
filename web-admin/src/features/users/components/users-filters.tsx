@@ -21,9 +21,12 @@ export default function UsersFilters({
     { id: 'Todos', label: 'Todos los Roles' },
     { id: 'SUPER_ADMIN', label: 'Administradores' },
     { id: 'DIRECTOR', label: 'Directores' },
+    { id: 'SECRETARIA', label: 'Secretaría' },
+    { id: 'REGENTE', label: 'Regencia' },
     { id: 'DOCENTE', label: 'Docentes' },
-    { id: 'ADMINISTRATIVO', label: 'Administrativos / Secretaría' },
+    { id: 'PORTERO', label: 'Porteros' },
     { id: 'PADRE', label: 'Padres' },
+    { id: 'ESTUDIANTE', label: 'Estudiantes' },
   ]
 
   const handleSearchChange = (val: string) => {

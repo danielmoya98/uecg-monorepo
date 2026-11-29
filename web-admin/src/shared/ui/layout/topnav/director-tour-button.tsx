@@ -1,6 +1,7 @@
 import { Compass } from 'lucide-react'
 import { useQuery } from '@tanstack/react-query'
-import { AcademicYearsService, useTourStore } from '@/features/academic-years'
+import { AcademicYearsService } from '@/features/academic-years/api/academic-years.service'
+import { useTourStore } from '@/features/academic-years/store/use-tour-store'
 import { useAppStore } from '@/shared/store/use-app-store'
 import { useRouteContext } from '@tanstack/react-router'
 
@@ -47,11 +48,11 @@ export default function DirectorTourButton() {
     >
       <Compass className="w-3.5 h-3.5 shrink-0 text-uecg-blue" />
       <div className="flex items-center gap-1.5">
-        <span className="text-[9px] font-black uppercase tracking-widest leading-none">
+        <span className="text-micro font-black uppercase tracking-widest leading-none">
           Guía de Gestión
         </span>
         <span
-          className={`text-[8px] font-black uppercase px-1.5 py-0.5 leading-none ${
+          className={`text-micro font-black uppercase px-1.5 py-0.5 leading-none ${
             isCompleted
               ? 'bg-green-600 text-white'
               : 'bg-uecg-blue text-white'

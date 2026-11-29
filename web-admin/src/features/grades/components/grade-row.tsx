@@ -58,7 +58,7 @@ export const GradeRow = ({
 
   return (
     <tr className="border-b border-uecg-line hover:bg-gray-50/50 transition-colors group">
-      <td className="p-3 text-[11px] font-black uppercase tracking-tight text-uecg-dark">
+      <td className="p-3 text-caption font-black uppercase tracking-tight text-uecg-dark">
         {studentName}
       </td>
       <td className="p-0 border-l border-uecg-line w-16 relative">

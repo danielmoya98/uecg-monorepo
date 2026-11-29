@@ -31,8 +31,6 @@ export const institutionSchema = z.object({
   schedulingMode: z.enum(['FIXED_BASE', 'DYNAMIC']),
   directorId: z.string().uuid().nullable().optional().or(z.literal('')),
   motto: z.string().optional().nullable().or(z.literal('')),
-  logoUrl: z.string().optional().nullable().or(z.literal('')),
-  sealUrl: z.string().optional().nullable().or(z.literal('')),
 });
 
 export type InstitutionFormValues = z.infer<typeof institutionSchema>;
@@ -61,12 +59,6 @@ export const attendanceSettingsSchema = z.object({
     .int()
     .min(0, 'Debe ser mayor o igual a 0'),
   notificationFrequency: z.string().min(1, 'Seleccione la frecuencia de notificación'),
-  winterScheduleEnabled: z.boolean(),
-  winterScheduleDelayMinutes: z.coerce
-    .number()
-    .int()
-    .min(0, 'Debe ser mayor o igual a 0')
-    .max(120, 'Máximo 120 minutos'),
 });
 
 export type AttendanceSettingsFormValues = z.infer<typeof attendanceSettingsSchema>;

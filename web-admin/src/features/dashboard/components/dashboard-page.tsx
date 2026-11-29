@@ -13,7 +13,10 @@ export default function DashboardPage() {
 
   const isSuperAdmin = user?.role === 'SUPER_ADMIN'
   const isDirector = user?.role === 'DIRECTOR'
-  const isAdministrativo = user?.role === 'ADMINISTRATIVO'
+  const isStaffAdmin =
+    user?.role === 'ADMINISTRATIVO' ||
+    user?.role === 'SECRETARIA' ||
+    user?.role === 'REGENTE'
   const isDocente = user?.role === 'DOCENTE'
 
   const [superAdminTab, setSuperAdminTab] = useState<'system' | 'school'>('system')
@@ -22,7 +25,7 @@ export default function DashboardPage() {
   const showRootLayer = isSuperAdmin || can('manage:all', 'all')
 
   const showAdminLayer =
-    (!isSuperAdmin && (isDirector || isAdministrativo)) ||
+    (!isSuperAdmin && (isDirector || isStaffAdmin)) ||
     canAny([
       { action: 'read:all', subject: 'Student' },
       { action: 'manage:all', subject: 'Institution' },
@@ -34,7 +37,7 @@ export default function DashboardPage() {
     isDocente ||
     (!isSuperAdmin &&
       !isDirector &&
-      !isAdministrativo &&
+      !isStaffAdmin &&
       canAny([
         { action: 'read:own', subject: 'Student' },
         { action: 'update:own', subject: 'Grade' },
@@ -58,7 +61,7 @@ export default function DashboardPage() {
           <h1 className="text-3xl font-black uppercase tracking-tighter text-uecg-text">
             Hola, <span className="text-uecg-blue">{user?.fullName?.split(' ')[0] || 'Usuario'}</span>
           </h1>
-          <p className="text-[10px] font-bold text-uecg-gray uppercase tracking-widest mt-1">
+          <p className="text-micro font-bold text-uecg-gray uppercase tracking-widest mt-1">
             {new Date().toLocaleDateString('es-BO', {
               weekday: 'long',
               year: 'numeric',
@@ -74,7 +77,7 @@ export default function DashboardPage() {
             <button
               type="button"
               onClick={() => setSuperAdminTab('system')}
-              className={`flex items-center gap-2 px-3 py-1.5 text-[10px] font-black uppercase tracking-widest transition-all cursor-pointer ${
+              className={`flex items-center gap-2 px-3 py-1.5 text-micro font-black uppercase tracking-widest transition-all cursor-pointer ${
                 superAdminTab === 'system'
                   ? 'bg-uecg-dark text-white shadow-sm'
                   : 'text-uecg-gray hover:text-uecg-text'
@@ -85,7 +88,7 @@ export default function DashboardPage() {
             <button
               type="button"
               onClick={() => setSuperAdminTab('school')}
-              className={`flex items-center gap-2 px-3 py-1.5 text-[10px] font-black uppercase tracking-widest transition-all cursor-pointer ${
+              className={`flex items-center gap-2 px-3 py-1.5 text-micro font-black uppercase tracking-widest transition-all cursor-pointer ${
                 superAdminTab === 'school'
                   ? 'bg-uecg-dark text-white shadow-sm'
                   : 'text-uecg-gray hover:text-uecg-text'
@@ -105,7 +108,7 @@ export default function DashboardPage() {
               <RootMetricsWidget stats={rootStats} isLoading={isLoadingRoot} />
             )}
             {superAdminTab === 'school' && (
-              <GlobalMetricsWidget stats={globalStats} isLoading={isLoadingGlobal} />
+              <DirectorMetricsWidget stats={globalStats} isLoading={isLoadingGlobal} />
             )}
           </>
         )}
@@ -115,13 +118,13 @@ export default function DashboardPage() {
           <DirectorMetricsWidget stats={globalStats} isLoading={isLoadingGlobal} />
         )}
 
-        {/* 3. Vista ADMINISTRATIVO: Estado del Colegio enfocado a secretaría, matrículas y RUDE */}
-        {!isSuperAdmin && !isDirector && isAdministrativo && (
+        {/* 3. Vista Personal Administrativo (Secretaría / Regencia): Estado del Colegio enfocado a secretaría, matrículas y RUDE */}
+        {!isSuperAdmin && !isDirector && isStaffAdmin && (
           <AdministrativeMetricsWidget stats={globalStats} isLoading={isLoadingGlobal} />
         )}
 
         {/* 4. Vista para otros perfiles con permisos administrativos globales */}
-        {!isSuperAdmin && !isDirector && !isAdministrativo && showAdminLayer && !showTeacherLayer && (
+        {!isSuperAdmin && !isDirector && !isStaffAdmin && showAdminLayer && !showTeacherLayer && (
           <GlobalMetricsWidget stats={globalStats} isLoading={isLoadingGlobal} />
         )}
 
@@ -133,7 +136,7 @@ export default function DashboardPage() {
 
       {!showRootLayer && !showAdminLayer && !showTeacherLayer && (
         <div className="border-2 border-dashed border-uecg-line p-20 text-center bg-gray-50/50" role="alert">
-          <p className="text-[10px] font-black uppercase tracking-widest text-uecg-gray">
+          <p className="text-micro font-black uppercase tracking-widest text-uecg-gray">
             No se detectaron paneles activos para los permisos de su credencial.
           </p>
         </div>

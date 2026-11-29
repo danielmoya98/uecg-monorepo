@@ -13,7 +13,7 @@ export function SubjectBank({ assignments }: SubjectBankProps) {
         <h3 className="text-xs font-black uppercase tracking-widest text-uecg-dark flex items-center gap-2">
           <BookOpen className="w-3.5 h-3.5 text-uecg-blue" /> Banco de Materias
         </h3>
-        <p className="text-[9px] font-bold text-uecg-gray uppercase tracking-widest mt-1.5 leading-relaxed">
+        <p className="text-micro font-bold text-uecg-gray uppercase tracking-widest mt-1.5 leading-relaxed">
           Arrastra y suelta las materias asignadas sobre la grilla horaria.
         </p>
       </div>
@@ -29,7 +29,7 @@ export function SubjectBank({ assignments }: SubjectBankProps) {
           >
             {assignments.length === 0 ? (
               <div className="border border-dashed border-uecg-line p-8 text-center bg-gray-50/50">
-                <p className="text-[10px] uppercase font-black tracking-widest text-uecg-gray">
+                <p className="text-micro uppercase font-black tracking-widest text-uecg-gray">
                   Sin materias vinculadas
                 </p>
               </div>
@@ -62,10 +62,10 @@ export function SubjectBank({ assignments }: SubjectBankProps) {
                           <GripVertical className="w-4 h-4" />
                         </div>
                         <div className="flex-1 min-w-0">
-                          <p className="text-[10px] font-black uppercase tracking-tight text-uecg-dark leading-tight truncate">
+                          <p className="text-micro font-black uppercase tracking-tight text-uecg-dark leading-tight truncate">
                             {assignment.subject.name}
                           </p>
-                          <p className="text-[8px] font-bold text-uecg-gray uppercase tracking-widest mt-1 flex items-center gap-1 leading-none truncate">
+                          <p className="text-micro font-bold text-uecg-gray uppercase tracking-widest mt-1 flex items-center gap-1 leading-none truncate">
                             <User className="w-2.5 h-2.5 shrink-0" aria-hidden="true" />
                             {assignment.teacher.fullName}
                           </p>

@@ -1,3 +1,4 @@
+import { newUuid } from '@/shared/utils/uuid'
 import { api } from '@/shared/api/client'
 import type { User, CreateUserPayload, UpdateUserPayload, UsersResponse } from '../types/users.types'
 
@@ -25,10 +26,15 @@ export const UsersService = {
     return response.data.data !== undefined ? response.data.data : response.data
   },
 
+  getAssignableRoles: async (): Promise<{ value: string; label: string }[]> => {
+    const response = await api.get('/users/assignable-roles')
+    return Array.isArray(response.data) ? response.data : []
+  },
+
   create: async (data: CreateUserPayload): Promise<User> => {
     const response = await api.post('/users', data, {
       headers: {
-        'x-idempotency-key': crypto.randomUUID(),
+        'x-idempotency-key': newUuid(),
       },
     })
     return response.data.data !== undefined ? response.data.data : response.data
@@ -57,7 +63,7 @@ export const UsersService = {
       {},
       {
         headers: {
-          'x-idempotency-key': crypto.randomUUID(),
+          'x-idempotency-key': newUuid(),
         },
       }
     )

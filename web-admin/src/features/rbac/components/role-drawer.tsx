@@ -11,6 +11,10 @@ import { DrawerShell } from '@/shared/ui/drawer-shell'
 import { RbacService } from '../api/rbac.service'
 import type { Role, Permission } from '../api/rbac.service'
 import { PERMISSIONS_DICT } from '../utils/permissions-dictionary'
+import { PROTECTED_ROLES } from '../constants/protected-roles'
+import { confirm, Button } from '@/shared/ui'
+import type { ApiError } from '@/shared/api/api-error'
+import { useResetOnChange } from '@/shared/hooks/use-reset-on-change'
 
 export type RoleDrawerMode = 'create' | 'edit_permissions' | 'delete'
 
@@ -40,6 +44,7 @@ const roleSchema = z.object({
     .string()
     .min(5, 'La descripción debe detallar el alcance (mínimo 5 caracteres).')
     .max(150, 'La descripción no puede exceder 150 caracteres.'),
+  templateName: z.string().optional(),
 })
 
 type RoleFormValues = z.infer<typeof roleSchema>
@@ -65,6 +70,7 @@ export default function RoleDrawer({
     defaultValues: {
       name: '',
       description: '',
+      templateName: '',
     },
   })
 
@@ -76,30 +82,16 @@ export default function RoleDrawer({
   })
 
   // 4. Resetear estados al abrir/cerrar o cambiar de rol
+  const activePermIds = roleData?.permissions?.map((p) => p.permission.id) ?? []
+  useResetOnChange([isOpen, mode, roleData?.id, activePermIds], () => {
+    if (isOpen && mode === 'edit_permissions' && roleData) setLocalPermissions(new Set(activePermIds))
+  }, { immediate: true })
+  // reset() es de react-hook-form (estado externo): se queda en un efecto.
   useEffect(() => {
-    if (isOpen) {
-      if (mode === 'edit_permissions' && roleData) {
-        const activePermIds = roleData.permissions?.map((p) => p.permission.id) || []
-        setLocalPermissions(new Set(activePermIds))
-      } else if (mode === 'create') {
-        reset({
-          name: '',
-          description: '',
-        })
-      }
-    }
-  }, [isOpen, roleData, mode, reset])
+    if (isOpen && mode === 'create') reset({ name: '', description: '', templateName: '' })
+  }, [isOpen, mode, reset])
 
-  // Cerrar Drawer mediante tecla ESC (Accesibilidad de portales)
-  useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && isOpen) {
-        onClose()
-      }
-    }
-    document.addEventListener('keydown', handleKeyDown)
-    return () => document.removeEventListener('keydown', handleKeyDown)
-  }, [isOpen, onClose])
+  // Escape lo maneja DrawerShell (respeta isSubmitting): un segundo listener cerraba dos veces y saltaba esa protección.
 
   // 5. Agrupación y traducción visual coherente de los permisos del catálogo
   const groupedPermissions = useMemo(() => {
@@ -163,6 +155,7 @@ export default function RoleDrawer({
         await RbacService.createRole({
           name: normalizedName,
           description: formData.description.trim(),
+          templateName: formData.templateName || undefined,
         })
         return 'Política de acceso creada de forma exitosa.'
       } else if (mode === 'edit_permissions' && roleData) {
@@ -186,7 +179,7 @@ export default function RoleDrawer({
       onSuccess()
       onClose()
     },
-    onError: (error: any) => {
+    onError: (error: ApiError) => {
       const msg = error.response?.data?.message || 'Error al procesar la operación'
       toast.error(typeof msg === 'string' ? msg : msg[0])
     },
@@ -194,6 +187,40 @@ export default function RoleDrawer({
 
   const isSubmitting = actionMutation.isPending
   const userCount = roleData?._count?.users || 0
+
+  const canReset =
+    mode === 'edit_permissions' &&
+    !!roleData &&
+    roleData.name !== 'SUPER_ADMIN' &&
+    PROTECTED_ROLES.includes(roleData.name)
+
+  const resetMutation = useMutation({
+    mutationFn: async () => {
+      if (!roleData) throw new Error('Sin rol seleccionado')
+      return RbacService.resetRoleToDefaults(roleData.id)
+    },
+    onSuccess: () => {
+      toast.success('Permisos restablecidos a los valores de fábrica.')
+      queryClient.invalidateQueries({ queryKey: ['roles'] })
+      window.dispatchEvent(new Event('storage-update'))
+      onSuccess()
+      onClose()
+    },
+    onError: (error: ApiError) => {
+      const msg = error.response?.data?.message || 'No se pudo restablecer el rol'
+      toast.error(typeof msg === 'string' ? msg : msg[0])
+    },
+  })
+
+  const handleReset = async () => {
+    const ok = await confirm({
+      title: '¿Restablecer permisos de fábrica?',
+      description: 'El rol vuelve a sus permisos por defecto y se pierden los cambios hechos en RBAC.',
+      tone: 'danger',
+      confirmLabel: 'Restablecer',
+    })
+    if (ok) resetMutation.mutate()
+  }
 
   const handleFormSubmit = (data: RoleFormValues) => {
     actionMutation.mutate(data)
@@ -210,7 +237,7 @@ export default function RoleDrawer({
           <div>
             <label
               htmlFor="role-name-input"
-              className="text-[10px] font-black uppercase tracking-widest text-uecg-dark mb-1.5 block"
+              className="text-micro font-black uppercase tracking-widest text-uecg-dark mb-1.5 block"
             >
               Nombre del Perfil
             </label>
@@ -219,9 +246,7 @@ export default function RoleDrawer({
               type="text"
               placeholder="EJ. PSICOLOGO"
               {...register('name')}
-              className={`w-full border bg-white px-3.5 py-3 text-uecg-dark font-bold uppercase text-[11px] focus:outline-none focus:ring-1 focus:ring-uecg-blue transition-colors shadow-sm ${
-                errors.name ? 'border-red-500 focus:border-red-500' : 'border-uecg-line focus:border-uecg-blue'
-              }`}
+              className="uecg-field w-full font-bold uppercase"
               disabled={isSubmitting}
               aria-invalid={!!errors.name}
               aria-describedby={errors.name ? 'role-name-error' : undefined}
@@ -229,7 +254,7 @@ export default function RoleDrawer({
             {errors.name && (
               <span
                 id="role-name-error"
-                className="text-[9px] text-red-600 font-bold uppercase tracking-wider mt-1.5 block"
+                className="text-micro text-red-600 font-bold uppercase tracking-wider mt-1.5 block"
               >
                 {errors.name.message}
               </span>
@@ -238,8 +263,27 @@ export default function RoleDrawer({
 
           <div>
             <label
+              htmlFor="role-template-select"
+              className="text-micro font-black uppercase tracking-widest text-uecg-dark mb-1.5 block"
+            >
+              Copiar permisos de una plantilla (opcional)
+            </label>
+            <select
+              id="role-template-select"
+              {...register('templateName')}
+              disabled={isSubmitting}
+              className="uecg-field w-full font-bold"
+            >
+              <option value="">Sin plantilla (rol vacío)</option>
+              <option value="SECRETARIA">Secretaría</option>
+              <option value="REGENTE">Regencia</option>
+            </select>
+          </div>
+
+          <div>
+            <label
               htmlFor="role-desc-input"
-              className="text-[10px] font-black uppercase tracking-widest text-uecg-dark mb-1.5 block"
+              className="text-micro font-black uppercase tracking-widest text-uecg-dark mb-1.5 block"
             >
               Descripción Alcance
             </label>
@@ -248,9 +292,7 @@ export default function RoleDrawer({
               rows={4}
               placeholder="Describe el alcance de las responsabilidades de este rol..."
               {...register('description')}
-              className={`w-full border bg-white px-3.5 py-3 text-uecg-text text-[11px] focus:outline-none focus:ring-1 focus:ring-uecg-blue transition-colors shadow-sm resize-none ${
-                errors.description ? 'border-red-500 focus:border-red-500' : 'border-uecg-line focus:border-uecg-blue'
-              }`}
+              className="uecg-field w-full resize-none"
               disabled={isSubmitting}
               aria-invalid={!!errors.description}
               aria-describedby={errors.description ? 'role-desc-error' : undefined}
@@ -258,7 +300,7 @@ export default function RoleDrawer({
             {errors.description && (
               <span
                 id="role-desc-error"
-                className="text-[9px] text-red-600 font-bold uppercase tracking-wider mt-1.5 block"
+                className="text-micro text-red-600 font-bold uppercase tracking-wider mt-1.5 block"
               >
                 {errors.description.message}
               </span>
@@ -283,10 +325,10 @@ export default function RoleDrawer({
               className="mt-4 border-2 border-yellow-300 bg-yellow-50/50 p-5 text-left w-full shadow-sm animate-in fade-in slide-in-from-bottom-2 duration-300"
               role="alert"
             >
-              <h4 className="text-[10px] font-black uppercase tracking-widest text-yellow-800 flex items-center gap-2 mb-2.5">
+              <h4 className="text-micro font-black uppercase tracking-widest text-yellow-800 flex items-center gap-2 mb-2.5">
                 <Users className="w-4 h-4" /> Operación Bloqueada
               </h4>
-              <p className="text-[11px] text-yellow-900 font-medium leading-relaxed uppercase tracking-wide">
+              <p className="text-caption text-yellow-900 font-medium leading-relaxed uppercase tracking-wide">
                 Este perfil de acceso está asignado actualmente a{' '}
                 <span className="font-black bg-yellow-200 px-1.5 py-0.5 rounded-sm">
                   {userCount} usuarios
@@ -309,7 +351,7 @@ export default function RoleDrawer({
         <div className="p-6 flex flex-col gap-6">
           <div className="bg-gray-50 border border-uecg-line p-4.5 shadow-sm flex justify-between items-center">
             <div>
-              <span className="text-[9px] font-black uppercase tracking-widest text-uecg-gray">
+              <span className="text-micro font-black uppercase tracking-widest text-uecg-gray">
                 Perfil Auditado
               </span>
               <h3 className="text-lg font-black uppercase tracking-tighter text-uecg-dark mt-0.5">
@@ -326,7 +368,7 @@ export default function RoleDrawer({
                 className="border border-uecg-line bg-white shadow-sm overflow-hidden"
               >
                 <legend className="sr-only">{moduleName}</legend>
-                <h4 className="text-[10px] font-black uppercase tracking-widest bg-gray-50 border-b border-uecg-line p-3.5 text-uecg-dark">
+                <h4 className="text-micro font-black uppercase tracking-widest bg-gray-50 border-b border-uecg-line p-3.5 text-uecg-dark">
                   {moduleName}
                 </h4>
                 <div className="flex flex-col">
@@ -363,13 +405,13 @@ export default function RoleDrawer({
                         </div>
                         <div className="flex flex-col select-none">
                           <span
-                            className={`text-[11px] font-black uppercase tracking-tight leading-none mb-1 ${
+                            className={`text-caption font-black uppercase tracking-tight leading-none mb-1 ${
                               isChecked ? 'text-uecg-blue' : 'text-uecg-dark'
                             }`}
                           >
                             {p.name}
                           </span>
-                          <span className="text-[9px] font-bold text-uecg-gray uppercase tracking-wider leading-relaxed">
+                          <span className="text-micro font-bold text-uecg-gray uppercase tracking-wider leading-relaxed">
                             {p.desc}
                           </span>
                         </div>
@@ -409,12 +451,20 @@ export default function RoleDrawer({
         </div>
 
         {/* Pie de Página / Acciones */}
-        <div className="p-5 border-t border-uecg-line bg-gray-50 flex justify-end gap-3 shrink-0">
+        <div className="p-4 sm:p-5 border-t border-uecg-line bg-gray-50 flex flex-wrap justify-end gap-3 shrink-0">
+          {canReset && (
+            <Button variant="secondary" size="lg"
+              onClick={handleReset}
+              disabled={isSubmitting || resetMutation.isPending} className="mr-auto"
+            >
+              Restablecer valores de fábrica
+            </Button>
+          )}
           <button
             type="button"
             onClick={onClose}
             disabled={isSubmitting}
-            className="px-5 py-3 text-[10px] font-black uppercase tracking-widest text-uecg-gray hover:text-uecg-dark hover:bg-gray-200 transition-colors disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer outline-none focus:ring-2 focus:ring-uecg-gray"
+            className="px-5 py-3 text-micro font-black uppercase tracking-widest text-uecg-gray hover:text-uecg-dark hover:bg-gray-200 transition-colors disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer outline-none focus:ring-2 focus:ring-uecg-gray"
           >
             Cancelar
           </button>
@@ -425,7 +475,7 @@ export default function RoleDrawer({
               form={mode === 'create' ? 'create-role-form' : undefined}
               onClick={mode !== 'create' ? () => actionMutation.mutate(undefined) : undefined}
               disabled={isSubmitting}
-              className={`px-5 py-3 text-[10px] font-black uppercase tracking-widest flex items-center gap-2 text-white transition-all shadow-[4px_4px_0px_rgba(0,0,0,0.15)] hover:shadow-[4px_4px_0px_rgba(0,0,0,0.35)] disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer outline-none focus:ring-2
+              className={`px-5 py-3 text-micro font-black uppercase tracking-widest flex items-center gap-2 text-white transition-all shadow-[4px_4px_0px_rgba(0,0,0,0.15)] hover:shadow-[4px_4px_0px_rgba(0,0,0,0.35)] disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer outline-none focus:ring-2
                 ${
                   mode === 'delete'
                     ? 'bg-red-600 hover:bg-red-700 focus:ring-red-600'

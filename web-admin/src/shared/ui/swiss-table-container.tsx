@@ -21,7 +21,7 @@ export function SwissTableContainer({
 }: SwissTableContainerProps) {
   return (
     <div
-      className={`border border-uecg-line dark:border-zinc-800 bg-white dark:bg-[#121214] pb-12 shadow-sm overflow-auto custom-scrollbar relative transition-opacity duration-200 ${
+      className={`swiss-cards border border-uecg-line bg-white dark:bg-uecg-card pb-12 shadow-sm overflow-auto custom-scrollbar relative transition-opacity duration-200 ${
         maxHeight ? maxHeight : ''
       } ${
         isFetching && !isPending ? 'opacity-50 pointer-events-none' : 'opacity-100'

@@ -72,10 +72,10 @@ export function PasswordStrengthMeter({ password }: PasswordStrengthMeterProps) 
   return (
     <div className="flex flex-col gap-2 p-3 bg-gray-50 border border-uecg-line text-xs">
       <div className="flex items-center justify-between">
-        <span className="font-bold text-[10px] uppercase tracking-wider text-uecg-text/70">
+        <span className="font-bold text-micro uppercase tracking-wider text-uecg-text/70">
           Seguridad: <span className="text-uecg-dark font-black">{label}</span>
         </span>
-        <span className="font-mono text-[10px] text-uecg-text/50">
+        <span className="font-mono text-micro text-uecg-text/50">
           {score}/4
         </span>
       </div>
@@ -95,7 +95,7 @@ export function PasswordStrengthMeter({ password }: PasswordStrengthMeterProps) 
         {requirements.map((req, idx) => (
           <div
             key={idx}
-            className={`flex items-center gap-1.5 text-[10px] ${
+            className={`flex items-center gap-1.5 text-micro ${
               req.valid ? 'text-emerald-700 font-semibold' : 'text-gray-400'
             }`}
           >

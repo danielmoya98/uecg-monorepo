@@ -45,6 +45,8 @@ export default function UsersPage() {
     updateMutation,
     deleteMutation,
     reactivateMutation,
+    deactivateUser,
+    reactivateUser,
     resetPasswordMutation,
   } = useUsersData()
 
@@ -126,6 +128,8 @@ export default function UsersPage() {
         updateMutation={updateMutation}
         deleteMutation={deleteMutation}
         reactivateMutation={reactivateMutation}
+        onDeactivate={deactivateUser}
+        onReactivate={reactivateUser}
         resetPasswordMutation={resetPasswordMutation}
       />
     </div>

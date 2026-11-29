@@ -39,14 +39,14 @@ export function SwissCopyButton({
     <button
       type="button"
       onClick={handleCopy}
-      className={`inline-flex items-center gap-1.5 px-2 py-1 border border-uecg-line bg-gray-50 dark:bg-zinc-800 dark:border-zinc-700 hover:bg-gray-100 dark:hover:bg-zinc-700 text-uecg-gray dark:text-zinc-300 hover:text-uecg-dark dark:hover:text-white transition-colors cursor-pointer text-[10px] font-bold uppercase tracking-wider select-none ${className}`}
+      className={`inline-flex items-center gap-1.5 px-2 py-1 border border-uecg-line bg-gray-50 dark:bg-uecg-surface dark:border-uecg-line-strong hover:bg-gray-100 dark:hover:bg-uecg-line-strong text-uecg-gray dark:text-uecg-text hover:text-uecg-dark dark:hover:text-white transition-colors cursor-pointer text-micro font-bold uppercase tracking-wider select-none ${className}`}
       title={`Copiar: ${text}`}
     >
       <MorphIcon
         icon={copied ? Check : Copy}
         size={size}
         strokeWidth={2}
-        className={copied ? 'text-emerald-600 dark:text-emerald-400' : 'text-uecg-gray dark:text-zinc-400'}
+        className={copied ? 'text-emerald-600 dark:text-emerald-400' : 'text-uecg-gray'}
       />
       {label && <span>{copied ? '¡Copiado!' : label}</span>}
     </button>

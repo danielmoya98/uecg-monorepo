@@ -27,7 +27,7 @@ export const GradesFilters = ({
 }: GradesFiltersProps) => (
   <div className="bg-white border border-uecg-line shadow-sm p-5 grid grid-cols-1 md:grid-cols-3 gap-4 relative z-50">
     <div className="flex flex-col gap-2">
-      <label className="text-[10px] font-black uppercase tracking-widest text-uecg-gray">
+      <label className="text-micro font-black uppercase tracking-widest text-uecg-gray">
         1. Trimestre
       </label>
       <CustomSelect
@@ -38,7 +38,7 @@ export const GradesFilters = ({
       />
     </div>
     <div className="flex flex-col gap-2">
-      <label className="text-[10px] font-black uppercase tracking-widest text-uecg-gray">
+      <label className="text-micro font-black uppercase tracking-widest text-uecg-gray">
         2. Curso
       </label>
       <CustomSelect
@@ -50,7 +50,7 @@ export const GradesFilters = ({
       />
     </div>
     <div className="flex flex-col gap-2">
-      <label className="text-[10px] font-black uppercase tracking-widest text-uecg-gray">
+      <label className="text-micro font-black uppercase tracking-widest text-uecg-gray">
         3. Materia
       </label>
       <CustomSelect

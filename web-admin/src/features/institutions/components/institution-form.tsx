@@ -1,18 +1,7 @@
 import { useEffect } from 'react';
-import { useForm, type Resolver } from 'react-hook-form';
+import { useForm, type Resolver, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import {
-  Building2,
-  Save,
-  MapPin,
-  Phone,
-  GraduationCap,
-  Loader2,
-  BookOpen,
-  Clock,
-  Award,
-  UserCheck,
-} from 'lucide-react';
+import { Building2, Save, MapPin, Phone, GraduationCap, BookOpen, Clock, Award, UserCheck } from 'lucide-react';
 import { useRouteContext } from '@tanstack/react-router';
 import { useQuery } from '@tanstack/react-query';
 import { UsersService } from '@/features/users/api/users.service';
@@ -24,6 +13,8 @@ import {
 } from '../schemas/setup-wizard.schema';
 import type { Institution, InstitutionPayload } from '../types/institutions.types';
 import SwissSelect from './swiss-select';
+import { Spinner, Button } from '@/shared/ui'
+import logoSvg from '@/assets/logo.svg'
 
 interface InstitutionFormProps {
   initialData: Institution | null;
@@ -67,7 +58,8 @@ export default function InstitutionForm({
     register,
     handleSubmit,
     reset,
-    watch,
+    control,
+    getValues,
     setValue,
     formState: { errors },
   } = useForm<InstitutionFormValues>({
@@ -88,10 +80,15 @@ export default function InstitutionForm({
       foundedYear: '',
       directorId: '',
       motto: 'Por una educación transformadora y de excelencia',
-      logoUrl: '/assets/logo.svg',
-      sealUrl: '',
     },
   });
+  const watchedDepartment = useWatch({ control, name: 'department' })
+  const watchedDependencyType = useWatch({ control, name: 'dependencyType' })
+  const watchedDistrict = useWatch({ control, name: 'district' })
+  const watchedLevels = useWatch({ control, name: 'levels' })
+  const watchedMunicipality = useWatch({ control, name: 'municipality' })
+  const watchedSchedulingMode = useWatch({ control, name: 'schedulingMode' })
+  const watchedShifts = useWatch({ control, name: 'shifts' })
 
   useEffect(() => {
     if (initialData) {
@@ -111,16 +108,14 @@ export default function InstitutionForm({
         schedulingMode: initialData.schedulingMode,
         directorId: initialData.directorId || initialData.director?.id || '',
         motto: initialData.motto || 'Por una educación transformadora y de excelencia',
-        logoUrl: initialData.logoUrl || '/assets/logo.svg',
-        sealUrl: initialData.sealUrl || '',
       });
     }
   }, [initialData, reset]);
 
-  const currentShifts = watch('shifts') || [];
-  const currentLevels = watch('levels') || [];
-  const currentDept = watch('department') || 'CHUQUISACA';
-  const currentDepType = watch('dependencyType');
+  const currentShifts = watchedShifts || [];
+  const currentLevels = watchedLevels || [];
+  const currentDept = watchedDepartment || 'CHUQUISACA';
+  const currentDepType = watchedDependencyType;
 
   // Listas dependientes del departamento seleccionado
   const availableMunicipalities = (
@@ -132,7 +127,7 @@ export default function InstitutionForm({
   ).map((d) => ({ value: d, label: d.toUpperCase() }));
 
   const toggleArrayItem = (field: 'shifts' | 'levels', val: string) => {
-    const currentArray = watch(field) || [];
+    const currentArray = getValues(field) || [];
     const newArray = currentArray.includes(val)
       ? currentArray.filter((i) => i !== val)
       : [...currentArray, val];
@@ -140,15 +135,26 @@ export default function InstitutionForm({
   };
 
   const handleFormSubmit = (data: InstitutionFormValues) => {
+    // Filtrar estrictamente solo turnos y niveles habilitados en la configuración RUE
+    const filteredShifts = data.shifts.filter((s) => {
+      const cfg = SHIFTS_CONFIG.find((c) => c.value === s);
+      return cfg ? cfg.enabled : true;
+    });
+
+    const filteredLevels = data.levels.filter((l) => {
+      const cfg = LEVELS_CONFIG.find((c) => c.value === l);
+      return cfg ? cfg.enabled : true;
+    });
+
     const payload: InstitutionPayload = {
       ...data,
+      shifts: filteredShifts.length > 0 ? (filteredShifts as InstitutionFormValues['shifts']) : ['MANANA'],
+      levels: filteredLevels.length > 0 ? (filteredLevels as InstitutionFormValues['levels']) : ['SECUNDARIA'],
       foundedYear: data.foundedYear ? Number(data.foundedYear) : null,
       email: data.email === '' ? undefined : data.email,
       phone: data.phone === '' ? undefined : data.phone,
       directorId: data.directorId ? data.directorId : null,
       motto: data.motto || null,
-      logoUrl: data.logoUrl || null,
-      sealUrl: data.sealUrl || null,
     };
     onSubmit(payload);
   };
@@ -170,7 +176,7 @@ export default function InstitutionForm({
       {showIdentity && (
         <>
           <section className="bg-white border border-uecg-line p-6 shadow-sm">
-            <h2 className="text-[11px] font-black uppercase tracking-widest text-uecg-blue border-b border-uecg-line pb-2 mb-4 flex items-center gap-2">
+            <h2 className="text-caption font-black uppercase tracking-widest text-uecg-blue border-b border-uecg-line pb-2 mb-4 flex items-center gap-2">
               <Building2 className="w-4 h-4" /> Identidad Oficial
             </h2>
             <div className="grid grid-cols-1 md:grid-cols-12 gap-5">
@@ -185,13 +191,11 @@ export default function InstitutionForm({
                   placeholder="Ej. 80730145"
                   aria-invalid={!!errors.rueCode}
                   aria-describedby={errors.rueCode ? 'rueCode-error' : undefined}
-                  className={`w-full border bg-gray-50 px-3 py-2.5 text-uecg-text focus:outline-none text-xs font-black tracking-widest uppercase shadow-inner focus:bg-white ${
-                    errors.rueCode ? 'border-red-500' : 'border-uecg-line focus:border-uecg-blue'
-                  }`}
+                  className="uecg-field w-full font-black tracking-widest uppercase"
                   disabled={isSubmitting}
                 />
                 {errors.rueCode && (
-                  <p id="rueCode-error" className="mt-1 text-[9px] text-red-500 font-bold uppercase">
+                  <p id="rueCode-error" className="mt-1 text-micro text-red-500 font-bold uppercase">
                     {errors.rueCode.message}
                   </p>
                 )}
@@ -208,13 +212,11 @@ export default function InstitutionForm({
                   placeholder="Unidad Educativa..."
                   aria-invalid={!!errors.name}
                   aria-describedby={errors.name ? 'name-error' : undefined}
-                  className={`w-full border bg-gray-50 px-3 py-2.5 text-uecg-text focus:outline-none text-xs font-black uppercase shadow-inner focus:bg-white ${
-                    errors.name ? 'border-red-500' : 'border-uecg-line focus:border-uecg-blue'
-                  }`}
+                  className="uecg-field w-full font-black uppercase"
                   disabled={isSubmitting}
                 />
                 {errors.name && (
-                  <p id="name-error" className="mt-1 text-[9px] text-red-500 font-bold uppercase">
+                  <p id="name-error" className="mt-1 text-micro text-red-500 font-bold uppercase">
                     {errors.name.message}
                   </p>
                 )}
@@ -239,7 +241,7 @@ export default function InstitutionForm({
                   disabled={isSubmitting}
                   hasError={!!errors.dependencyType}
                 />
-                <p className="mt-1 text-[8px] text-uecg-gray font-bold uppercase tracking-wider">
+                <p className="mt-1 text-micro text-uecg-gray font-bold uppercase tracking-wider">
                   Régimen de acreditación oficial fiscal del Estado Plurinacional de Bolivia.
                 </p>
               </div>
@@ -255,13 +257,11 @@ export default function InstitutionForm({
                   placeholder="Ej. 2005"
                   aria-invalid={!!errors.foundedYear}
                   aria-describedby={errors.foundedYear ? 'foundedYear-error' : undefined}
-                  className={`w-full border bg-gray-50 px-3 py-2.5 text-uecg-text focus:outline-none text-xs font-black tracking-widest text-center shadow-inner focus:bg-white ${
-                    errors.foundedYear ? 'border-red-500' : 'border-uecg-line focus:border-uecg-blue'
-                  }`}
+                  className="uecg-field w-full font-black tracking-widest text-center"
                   disabled={isSubmitting}
                 />
                 {errors.foundedYear && (
-                  <p id="foundedYear-error" className="mt-1 text-[9px] text-red-500 font-bold uppercase">
+                  <p id="foundedYear-error" className="mt-1 text-micro text-red-500 font-bold uppercase">
                     {errors.foundedYear.message}
                   </p>
                 )}
@@ -272,10 +272,10 @@ export default function InstitutionForm({
           {/* Parámetros Oficiales e Identidad Gráfica */}
           <section className="bg-white border border-uecg-line p-6 shadow-sm">
             <div className="flex items-center justify-between border-b border-uecg-line pb-2 mb-4">
-              <h2 className="text-[11px] font-black uppercase tracking-widest text-uecg-blue flex items-center gap-2">
+              <h2 className="text-caption font-black uppercase tracking-widest text-uecg-blue flex items-center gap-2">
                 <BookOpen className="w-4 h-4" /> Parámetros Oficiales e Identidad Gráfica
               </h2>
-              <span className="text-[9px] font-black uppercase tracking-widest bg-blue-50 text-uecg-blue border border-blue-200 px-2 py-0.5">
+              <span className="text-micro font-black uppercase tracking-widest bg-blue-50 text-uecg-blue border border-blue-200 px-2 py-0.5">
                 Libretas • RUDE • Carnets
               </span>
             </div>
@@ -291,70 +291,29 @@ export default function InstitutionForm({
                     type="text"
                     {...register('motto')}
                     placeholder="Ej. Por una educación transformadora y de excelencia"
-                    className="w-full border border-uecg-line bg-gray-50 px-3 py-2.5 text-uecg-text focus:outline-none text-xs font-bold uppercase shadow-inner focus:bg-white focus:border-uecg-blue"
+                    className="uecg-field w-full font-bold uppercase"
                     disabled={isSubmitting}
                   />
-                  <p className="mt-1 text-[9px] text-uecg-gray font-bold uppercase tracking-wider">
-                    Se imprime en encabezados de reportes, credenciales y libretas electrónicas.
+                  <p className="mt-1 text-micro text-uecg-gray font-bold uppercase tracking-wider">
+                    Se imprime en encabezados de reportes, credenciales y boletines de notas.
                   </p>
                 </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <div>
-                    <label htmlFor="logoUrl" className="label-swiss !mb-1.5 block">
-                      Ruta del Logotipo Oficial (Vector/PNG)
-                    </label>
-                    <input
-                      id="logoUrl"
-                      type="text"
-                      {...register('logoUrl')}
-                      placeholder="/assets/logo.svg"
-                      className="w-full border border-uecg-line bg-gray-50 px-3 py-2.5 text-uecg-text focus:outline-none text-xs font-mono shadow-inner focus:bg-white focus:border-uecg-blue"
-                      disabled={isSubmitting}
-                    />
-                    <p className="mt-1 text-[9px] text-uecg-gray font-bold uppercase tracking-wider">
-                      Logotipo oficial de la UECG (usado en documentos oficiales).
-                    </p>
-                  </div>
-                  <div>
-                    <label htmlFor="sealUrl" className="label-swiss !mb-1.5 block">
-                      Ruta Sello Digital (Opcional)
-                    </label>
-                    <input
-                      id="sealUrl"
-                      type="text"
-                      {...register('sealUrl')}
-                      placeholder="Dejar vacío para rúbrica manual"
-                      className="w-full border border-uecg-line bg-gray-50 px-3 py-2.5 text-uecg-text focus:outline-none text-xs font-mono shadow-inner focus:bg-white focus:border-uecg-blue"
-                      disabled={isSubmitting}
-                    />
-                    <p className="mt-1 text-[9px] text-uecg-gray font-bold uppercase tracking-wider">
-                      Espacio normalizado para sello y firma física al imprimir.
-                    </p>
-                  </div>
-                </div>
               </div>
 
               {/* Previsualización del Logo Oficial */}
               <div className="md:col-span-4 bg-gray-50 border border-uecg-line p-4 flex flex-col items-center justify-center text-center">
-                <span className="text-[8px] font-black uppercase tracking-widest text-uecg-gray mb-3">
+                <span className="text-micro font-black uppercase tracking-widest text-uecg-gray mb-3">
                   Logotipo Institucional Activo
                 </span>
                 <div className="w-24 h-24 bg-white border border-uecg-line shadow-sm flex items-center justify-center p-2 mb-2">
-                  <img
-                    src={watch('logoUrl') || '/assets/logo.svg'}
-                    alt="Logo UECG"
-                    className="max-h-full max-w-full object-contain"
-                    onError={(e) => {
-                      (e.target as HTMLImageElement).src = '/assets/logo.svg';
-                    }}
-                  />
+                  <img src={logoSvg} alt="Logo UECG" className="max-h-full max-w-full object-contain" />
                 </div>
-                <span className="text-[9px] font-bold text-uecg-dark uppercase tracking-widest">
+                <span className="text-micro font-bold text-uecg-dark uppercase tracking-widest">
                   UECG Oficial
                 </span>
-                <span className="text-[8px] text-green-700 font-bold bg-green-50 border border-green-200 px-2 py-0.5 mt-1 uppercase">
-                  ✓ Configuración Activa
+                <span className="text-micro text-uecg-gray font-bold mt-1 normal-case tracking-normal">
+                  Fijo en el sistema (web-admin/src/assets/logo.svg)
                 </span>
               </div>
             </div>
@@ -363,11 +322,11 @@ export default function InstitutionForm({
           {/* Dirección Titular del Establecimiento (Directora General) */}
           <section className="bg-white border border-uecg-line p-6 shadow-sm">
             <div className="flex items-center justify-between border-b border-uecg-line pb-2 mb-4">
-              <h2 className="text-[11px] font-black uppercase tracking-widest text-uecg-blue flex items-center gap-2">
+              <h2 className="text-caption font-black uppercase tracking-widest text-uecg-blue flex items-center gap-2">
                 <Award className="w-4 h-4" /> Dirección Titular del Establecimiento
               </h2>
               {isSuperAdmin && (
-                <span className="text-[9px] font-black uppercase tracking-widest bg-uecg-dark text-blue-300 border border-white/10 px-2.5 py-1">
+                <span className="text-micro font-black uppercase tracking-widest bg-uecg-dark text-blue-300 border border-white/10 px-2.5 py-1">
                   Control Root / SIE
                 </span>
               )}
@@ -377,13 +336,13 @@ export default function InstitutionForm({
               {/* Ficha Informativa de la Dirección Actual */}
               <div className="md:col-span-7 bg-gray-50 border border-uecg-line p-5 flex flex-col justify-between">
                 <div>
-                  <span className="text-[8px] font-black uppercase tracking-widest text-uecg-gray block">
+                  <span className="text-micro font-black uppercase tracking-widest text-uecg-gray block">
                     Directora Titular en Ejercicio
                   </span>
                   <p className="text-sm font-black uppercase text-uecg-text mt-1">
                     {initialData?.director?.fullName || 'No asignada / Vacante'}
                   </p>
-                  <div className="flex flex-wrap gap-4 mt-3 text-[10px] text-uecg-gray font-mono">
+                  <div className="flex flex-wrap gap-4 mt-3 text-micro text-uecg-gray font-mono">
                     <span>
                       <strong className="text-uecg-text">CI:</strong> {initialData?.director?.ci || 'Sin CI registrado'}
                     </span>
@@ -393,11 +352,11 @@ export default function InstitutionForm({
                   </div>
                 </div>
                 <div className="mt-4 pt-3 border-t border-uecg-line flex items-center justify-between">
-                  <span className="text-[9px] font-bold text-uecg-gray uppercase tracking-wider">
+                  <span className="text-micro font-bold text-uecg-gray uppercase tracking-wider">
                     Estado de Titularidad
                   </span>
                   <span
-                    className={`text-[9px] font-black uppercase tracking-widest px-2.5 py-0.5 border ${
+                    className={`text-micro font-black uppercase tracking-widest px-2.5 py-0.5 border ${
                       initialData?.director
                         ? 'bg-green-50 text-green-700 border-green-200'
                         : 'bg-amber-50 text-amber-700 border-amber-200'
@@ -420,7 +379,7 @@ export default function InstitutionForm({
                         id="directorId"
                         {...register('directorId')}
                         disabled={isSubmitting || isLoadingDirectors}
-                        className="w-full border border-uecg-line bg-gray-50 px-3 py-2.5 text-uecg-text focus:outline-none text-xs font-bold uppercase shadow-inner focus:bg-white focus:border-uecg-blue cursor-pointer"
+                        className="uecg-field w-full font-bold uppercase cursor-pointer"
                       >
                         <option value="">-- Sin Director Designado (Vacante) --</option>
                         {directorsList.map((dir) => (
@@ -429,23 +388,23 @@ export default function InstitutionForm({
                           </option>
                         ))}
                       </select>
-                      <p className="mt-2 text-[8px] text-uecg-gray font-bold uppercase tracking-wider leading-relaxed">
+                      <p className="mt-2 text-micro text-uecg-gray font-bold uppercase tracking-wider leading-relaxed">
                         Al reasignar la Dirección, la nueva titular asumirá inmediatamente la jefatura del establecimiento sin alterar el histórico ni las actas previas.
                       </p>
                     </div>
                     <div className="flex items-center gap-2 pt-2 border-t border-uecg-line">
                       <UserCheck className="w-3.5 h-3.5 text-uecg-blue shrink-0" />
-                      <span className="text-[9px] font-bold text-uecg-gray uppercase tracking-widest">
+                      <span className="text-micro font-bold text-uecg-gray uppercase tracking-widest">
                         {directorsList.length} cuentas con rol DIRECTOR disponibles
                       </span>
                     </div>
                   </div>
                 ) : (
                   <div className="flex flex-col items-center justify-center h-full text-center p-4">
-                    <span className="text-[10px] font-black uppercase tracking-widest text-uecg-gray block mb-1">
+                    <span className="text-micro font-black uppercase tracking-widest text-uecg-gray block mb-1">
                       Designación Centralizada
                     </span>
-                    <p className="text-[9px] font-bold text-uecg-gray/80 uppercase tracking-wider">
+                    <p className="text-micro font-bold text-uecg-gray/80 uppercase tracking-wider">
                       El relevo o nombramiento de la Dirección General es potestad exclusiva del Administrador Raíz del SIE.
                     </p>
                   </div>
@@ -461,7 +420,7 @@ export default function InstitutionForm({
       {/* ========================================================= */}
       {showLocation && (
         <section className="bg-white border border-uecg-line p-6 shadow-sm">
-          <h2 className="text-[11px] font-black uppercase tracking-widest text-uecg-blue border-b border-uecg-line pb-2 mb-4 flex items-center gap-2">
+          <h2 className="text-caption font-black uppercase tracking-widest text-uecg-blue border-b border-uecg-line pb-2 mb-4 flex items-center gap-2">
             <MapPin className="w-4 h-4" /> Ubicación Geográfica y Contacto
           </h2>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
@@ -496,7 +455,7 @@ export default function InstitutionForm({
                 hasError={!!errors.department}
               />
               {errors.department && (
-                <p className="mt-1 text-[9px] text-red-500 font-bold uppercase">
+                <p className="mt-1 text-micro text-red-500 font-bold uppercase">
                   {errors.department.message}
                 </p>
               )}
@@ -508,7 +467,7 @@ export default function InstitutionForm({
               </label>
               <SwissSelect
                 id="municipality"
-                value={watch('municipality') || ''}
+                value={watchedMunicipality || ''}
                 onChange={(val) => setValue('municipality', val, { shouldValidate: true })}
                 options={availableMunicipalities}
                 placeholder="-- MUNICIPIO --"
@@ -516,7 +475,7 @@ export default function InstitutionForm({
                 hasError={!!errors.municipality}
               />
               {errors.municipality && (
-                <p id="municipality-error" className="mt-1 text-[9px] text-red-500 font-bold uppercase">
+                <p id="municipality-error" className="mt-1 text-micro text-red-500 font-bold uppercase">
                   {errors.municipality.message}
                 </p>
               )}
@@ -528,7 +487,7 @@ export default function InstitutionForm({
               </label>
               <SwissSelect
                 id="district"
-                value={watch('district') || ''}
+                value={watchedDistrict || ''}
                 onChange={(val) => setValue('district', val, { shouldValidate: true })}
                 options={availableDistricts}
                 placeholder="-- DISTRITO --"
@@ -536,7 +495,7 @@ export default function InstitutionForm({
                 hasError={!!errors.district}
               />
               {errors.district && (
-                <p id="district-error" className="mt-1 text-[9px] text-red-500 font-bold uppercase">
+                <p id="district-error" className="mt-1 text-micro text-red-500 font-bold uppercase">
                   {errors.district.message}
                 </p>
               )}
@@ -552,13 +511,11 @@ export default function InstitutionForm({
                 {...register('address')}
                 aria-invalid={!!errors.address}
                 aria-describedby={errors.address ? 'address-error' : undefined}
-                className={`w-full border bg-gray-50 px-3 py-2.5 text-uecg-text focus:outline-none text-xs font-bold uppercase shadow-inner focus:bg-white ${
-                  errors.address ? 'border-red-500' : 'border-uecg-line focus:border-uecg-blue'
-                }`}
+                className="uecg-field w-full font-bold uppercase"
                 disabled={isSubmitting}
               />
               {errors.address && (
-                <p id="address-error" className="mt-1 text-[9px] text-red-500 font-bold uppercase">
+                <p id="address-error" className="mt-1 text-micro text-red-500 font-bold uppercase">
                   {errors.address.message}
                 </p>
               )}
@@ -573,7 +530,7 @@ export default function InstitutionForm({
                 type="text"
                 {...register('phone')}
                 placeholder="Ej. 46452311"
-                className="w-full border bg-gray-50 px-3 py-2.5 text-uecg-text focus:border-uecg-blue focus:outline-none text-xs font-bold tracking-widest shadow-inner focus:bg-white"
+                className="uecg-field w-full font-bold tracking-widest"
                 disabled={isSubmitting}
               />
             </div>
@@ -589,13 +546,11 @@ export default function InstitutionForm({
                 placeholder="contacto@uecg.edu.bo"
                 aria-invalid={!!errors.email}
                 aria-describedby={errors.email ? 'email-error' : undefined}
-                className={`w-full border bg-gray-50 px-3 py-2.5 text-uecg-text focus:outline-none text-xs font-bold lowercase shadow-inner focus:bg-white ${
-                  errors.email ? 'border-red-500' : 'border-uecg-line focus:border-uecg-blue'
-                }`}
+                className="uecg-field w-full font-bold lowercase"
                 disabled={isSubmitting}
               />
               {errors.email && (
-                <p id="email-error" className="mt-1 text-[9px] text-red-500 font-bold uppercase">
+                <p id="email-error" className="mt-1 text-micro text-red-500 font-bold uppercase">
                   {errors.email.message}
                 </p>
               )}
@@ -611,12 +566,12 @@ export default function InstitutionForm({
         <>
           {/* Autorizaciones de Operación RUE */}
           <section className="bg-white border border-uecg-line p-6 shadow-sm">
-            <h2 className="text-[11px] font-black uppercase tracking-widest text-uecg-blue border-b border-uecg-line pb-2 mb-4 flex items-center gap-2">
+            <h2 className="text-caption font-black uppercase tracking-widest text-uecg-blue border-b border-uecg-line pb-2 mb-4 flex items-center gap-2">
               <GraduationCap className="w-4 h-4" /> Autorizaciones de Operación RUE
             </h2>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-8 md:gap-12">
               <div>
-                <span className="label-swiss !text-[10px] mb-3 flex items-center gap-1.5 block">
+                <span className="label-swiss !text-micro mb-3 flex items-center gap-1.5 block">
                   <Clock className="w-3.5 h-3.5" /> Turnos Operativos Autorizados
                 </span>
                 <div className="flex flex-col gap-2">
@@ -649,7 +604,7 @@ export default function InstitutionForm({
                             {isChecked && <div className="w-2 h-2 bg-white" />}
                           </div>
                           <span
-                            className={`text-[11px] font-black uppercase tracking-widest ${
+                            className={`text-caption font-black uppercase tracking-widest ${
                               !enabled ? 'text-gray-400' : isChecked ? 'text-uecg-blue' : 'text-uecg-text'
                             }`}
                           >
@@ -657,7 +612,7 @@ export default function InstitutionForm({
                           </span>
                         </div>
                         {!enabled && (
-                          <span className="text-[8px] font-black uppercase tracking-widest px-2 py-0.5 bg-gray-200 text-gray-500 border border-gray-300">
+                          <span className="text-micro font-black uppercase tracking-widest px-2 py-0.5 bg-gray-200 text-gray-500 border border-gray-300">
                             {note}
                           </span>
                         )}
@@ -666,14 +621,14 @@ export default function InstitutionForm({
                   })}
                 </div>
                 {errors.shifts && (
-                  <p className="mt-1.5 text-[9px] text-red-500 font-bold uppercase">
+                  <p className="mt-1.5 text-micro text-red-500 font-bold uppercase">
                     {errors.shifts.message}
                   </p>
                 )}
               </div>
 
               <div>
-                <span className="label-swiss !text-[10px] mb-3 flex items-center gap-1.5 block">
+                <span className="label-swiss !text-micro mb-3 flex items-center gap-1.5 block">
                   <GraduationCap className="w-3.5 h-3.5" /> Niveles Educativos Impartidos
                 </span>
                 <div className="flex flex-col gap-2">
@@ -706,7 +661,7 @@ export default function InstitutionForm({
                             {isChecked && <div className="w-2 h-2 bg-white" />}
                           </div>
                           <span
-                            className={`text-[11px] font-black uppercase tracking-widest ${
+                            className={`text-caption font-black uppercase tracking-widest ${
                               !enabled ? 'text-gray-400' : isChecked ? 'text-uecg-blue' : 'text-uecg-text'
                             }`}
                           >
@@ -714,7 +669,7 @@ export default function InstitutionForm({
                           </span>
                         </div>
                         {!enabled && (
-                          <span className="text-[8px] font-black uppercase tracking-widest px-2 py-0.5 bg-gray-200 text-gray-500 border border-gray-300">
+                          <span className="text-micro font-black uppercase tracking-widest px-2 py-0.5 bg-gray-200 text-gray-500 border border-gray-300">
                             {note}
                           </span>
                         )}
@@ -723,7 +678,7 @@ export default function InstitutionForm({
                   })}
                 </div>
                 {errors.levels && (
-                  <p className="mt-1.5 text-[9px] text-red-500 font-bold uppercase">
+                  <p className="mt-1.5 text-micro text-red-500 font-bold uppercase">
                     {errors.levels.message}
                   </p>
                 )}
@@ -733,7 +688,7 @@ export default function InstitutionForm({
 
           {/* Motor de Horarios y Aulas */}
           <section className="bg-white border border-uecg-line p-6 shadow-sm">
-            <h2 className="text-[11px] font-black uppercase tracking-widest text-uecg-blue border-b border-uecg-line pb-2 mb-4 flex items-center gap-2">
+            <h2 className="text-caption font-black uppercase tracking-widest text-uecg-blue border-b border-uecg-line pb-2 mb-4 flex items-center gap-2">
               <BookOpen className="w-4 h-4" /> Motor de Horarios y Aulas
             </h2>
             <div className="grid grid-cols-1 gap-4">
@@ -741,7 +696,7 @@ export default function InstitutionForm({
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <label
                   className={`border p-5 cursor-pointer transition-colors flex gap-3 shadow-sm ${
-                    watch('schedulingMode') === 'FIXED_BASE'
+                    watchedSchedulingMode === 'FIXED_BASE'
                       ? 'border-uecg-blue bg-blue-50/30'
                       : 'border-uecg-line bg-gray-50 hover:border-uecg-blue'
                   }`}
@@ -756,12 +711,12 @@ export default function InstitutionForm({
                   <div>
                     <h4
                       className={`text-xs font-black uppercase tracking-widest ${
-                        watch('schedulingMode') === 'FIXED_BASE' ? 'text-uecg-blue' : 'text-uecg-dark'
+                        watchedSchedulingMode === 'FIXED_BASE' ? 'text-uecg-blue' : 'text-uecg-dark'
                       }`}
                     >
                       Aula Base Fija (Tradicional)
                     </h4>
-                    <p className="text-[10px] text-uecg-gray mt-1 leading-relaxed font-bold">
+                    <p className="text-micro text-uecg-gray mt-1 leading-relaxed font-bold">
                       Cada curso tiene un salón asignado para todo el año lectivo.
                     </p>
                   </div>
@@ -769,7 +724,7 @@ export default function InstitutionForm({
 
                 <label
                   className={`border p-5 cursor-pointer transition-colors flex gap-3 shadow-sm ${
-                    watch('schedulingMode') === 'DYNAMIC'
+                    watchedSchedulingMode === 'DYNAMIC'
                       ? 'border-uecg-blue bg-blue-50/30'
                       : 'border-uecg-line bg-gray-50 hover:border-uecg-blue'
                   }`}
@@ -784,19 +739,19 @@ export default function InstitutionForm({
                   <div>
                     <h4
                       className={`text-xs font-black uppercase tracking-widest ${
-                        watch('schedulingMode') === 'DYNAMIC' ? 'text-uecg-blue' : 'text-uecg-dark'
+                        watchedSchedulingMode === 'DYNAMIC' ? 'text-uecg-blue' : 'text-uecg-dark'
                       }`}
                     >
                       Aulas Dinámicas (Rotativo)
                     </h4>
-                    <p className="text-[10px] text-uecg-gray mt-1 leading-relaxed font-bold">
+                    <p className="text-micro text-uecg-gray mt-1 leading-relaxed font-bold">
                       Los estudiantes rotan de salón según la materia y laboratorio.
                     </p>
                   </div>
                 </label>
               </div>
               {errors.schedulingMode && (
-                <p className="text-[9px] text-red-500 font-bold uppercase">
+                <p className="text-micro text-red-500 font-bold uppercase">
                   {errors.schedulingMode.message}
                 </p>
               )}
@@ -807,14 +762,13 @@ export default function InstitutionForm({
 
       {/* Botón de Guardado */}
       <div className="flex justify-end pt-2">
-        <button
+        <Button variant="primary" size="lg"
           type="submit"
           disabled={isSubmitting}
-          className="px-10 py-4 font-black uppercase tracking-widest text-[11px] bg-uecg-blue text-white hover:bg-uecg-dark transition-colors flex items-center gap-2 shadow-sm disabled:opacity-50 outline-none cursor-pointer"
         >
           {isSubmitting ? (
             <>
-              <Loader2 className="w-4 h-4 animate-spin" /> Guardando Cambios...
+              <Spinner size="md" label="" /> Guardando Cambios...
             </>
           ) : (
             <>
@@ -822,7 +776,7 @@ export default function InstitutionForm({
               {initialData ? 'Actualizar Ficha Institucional' : 'Registrar Colegio'}
             </>
           )}
-        </button>
+        </Button>
       </div>
     </form>
   );

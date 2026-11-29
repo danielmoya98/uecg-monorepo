@@ -1,4 +1,6 @@
 import { Document, Page, Text, View, StyleSheet } from "@react-pdf/renderer";
+import type { EnrollmentDetails, EnrollmentGuardian, EnrollmentStudentDetail, RudeRecordDetail } from "../types/enrollments.types";
+import type { Style } from "@react-pdf/types";
 
 // ============================================================================
 // ESTILOS NATIVOS PARA REACT-PDF (A4, Alta Densidad)
@@ -94,14 +96,14 @@ const SectionHeader = ({ num, title }: { num: string; title: string }) => (
     </View>
 );
 
-const BoxInput = ({ label, value, style }: { label: string; value?: string | null; style?: any }) => (
-    <View style={[styles.boxInput, style]}>
+const BoxInput = ({ label, value, style }: { label: string; value?: string | null; style?: Style | Style[] }) => (
+    <View style={[styles.boxInput, ...(Array.isArray(style) ? style : style ? [style] : [])]}>
         <Text style={styles.boxLabel}>{label}</Text>
         <Text style={styles.boxValue}>{value || " "}</Text>
     </View>
 );
 
-const CheckBox = ({ label, checked }: { label: string; checked?: boolean }) => (
+const CheckBox = ({ label, checked }: { label: string; checked?: boolean | null }) => (
     <View style={styles.checkboxRow}>
         <View style={styles.checkboxBox}>{checked && <Text style={styles.checkboxMark}>X</Text>}</View>
         <Text style={styles.checkboxLabel}>{label}</Text>
@@ -112,7 +114,7 @@ const CheckBox = ({ label, checked }: { label: string; checked?: boolean }) => (
 // PLANTILLA PRINCIPAL
 // ============================================================================
 interface Props {
-    data: any;
+    data: EnrollmentDetails | null;
 }
 
 export default function RudePdfTemplate({ data }: Props) {
@@ -125,10 +127,10 @@ export default function RudePdfTemplate({ data }: Props) {
             </Document>
         );
 
-    const s = data.student || {};
-    const r = data.rudeRecord || {};
+    const s: Partial<EnrollmentStudentDetail> = data.student ?? {};
+    const r: RudeRecordDetail = data.rudeRecord ?? {};
 
-    const getGuardian = (rel: string) => s.guardians?.find((g: any) => g.relationship === rel) || {};
+    const getGuardian = (rel: string): Partial<EnrollmentGuardian> => s.guardians?.find((g) => g.relationship === rel) ?? {};
     const padre = getGuardian("PADRE");
     const madre = getGuardian("MADRE");
     const tutor = getGuardian("TUTOR");

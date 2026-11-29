@@ -2,6 +2,7 @@ import { useMemo } from 'react'
 import { Droppable } from '@hello-pangea/dnd'
 import { Trash2, Pencil } from 'lucide-react'
 import type { ClassPeriod, TimetableSlot } from '../types/timetables.types'
+import { IconButton } from '@/shared/ui'
 
 const BASE_DAYS = [
   { id: 1, name: 'LUNES' },
@@ -55,7 +56,7 @@ export function GridTable({
           <tr className="bg-uecg-dark text-white border-b border-uecg-dark">
             <th
               scope="col"
-              className="p-3.5 text-[9px] font-black uppercase tracking-widest border-r border-white/20 w-24 text-center shrink-0"
+              className="p-3.5 text-micro font-black uppercase tracking-widest border-r border-white/20 w-24 text-center shrink-0"
             >
               Bloque
             </th>
@@ -63,7 +64,7 @@ export function GridTable({
               <th
                 key={day.id}
                 scope="col"
-                className="p-3.5 text-[9px] font-black uppercase tracking-widest border-r border-white/20 text-center"
+                className="p-3.5 text-micro font-black uppercase tracking-widest border-r border-white/20 text-center"
               >
                 {day.name}
               </th>
@@ -79,10 +80,10 @@ export function GridTable({
                   period.isBreak ? 'bg-gray-100' : 'bg-gray-50'
                 }`}
               >
-                <p className="text-[9px] font-black uppercase tracking-tight text-uecg-dark leading-none">
+                <p className="text-micro font-black uppercase tracking-tight text-uecg-dark leading-none">
                   {period.name}
                 </p>
-                <p className="text-[8px] font-bold text-uecg-gray tracking-widest mt-1.5 leading-tight">
+                <p className="text-micro font-bold text-uecg-gray tracking-widest mt-1.5 leading-tight">
                   {period.startTime} <br /> {period.endTime}
                 </p>
               </td>
@@ -106,7 +107,7 @@ export function GridTable({
                         aria-hidden="true"
                       />
                       {day.id === 3 && (
-                        <span className="relative z-10 text-[9px] font-black uppercase tracking-widest text-uecg-gray/50 bg-gray-50 px-2.5">
+                        <span className="relative z-10 text-micro font-black uppercase tracking-widest text-uecg-gray/50 bg-gray-50 px-2.5">
                           R E C R E O
                         </span>
                       )}
@@ -122,8 +123,8 @@ export function GridTable({
                   const subject = existingSlot.teacherAssignment.subject
                   const subjectName = subject.name.toLowerCase()
                   const isSpecialSubject =
-                    (subject as any).requiresSpecialSpace ||
-                    (subject as any).allowedSpaceType ||
+                    (subject as { requiresSpecialSpace?: boolean }).requiresSpecialSpace ||
+                    !!(subject as { allowedSpaceType?: string | null }).allowedSpaceType ||
                     subjectName.includes('educación física') ||
                     subjectName.includes('educacion fisica')
                   canEditSpace = institutionMode === 'DYNAMIC' || isSpecialSubject
@@ -138,9 +139,9 @@ export function GridTable({
                 let slotWrapperClasses =
                   'h-full w-full p-2 flex flex-col justify-center items-center text-center relative transition-all duration-200 '
                 let textClasses =
-                  'text-[9px] font-black uppercase tracking-tight leading-tight line-clamp-2 w-full px-2 '
+                  'text-micro font-black uppercase tracking-tight leading-tight line-clamp-2 w-full px-2 '
                 let tagClasses =
-                  'mt-1 text-[7px] font-bold uppercase tracking-widest px-1 py-0.5 border truncate max-w-full '
+                  'mt-1 text-micro font-bold uppercase tracking-widest px-1 py-0.5 border truncate max-w-full '
 
                 if (canManage) {
                   // Vista ADMIN: Todo se ve normal y editable
@@ -178,29 +179,21 @@ export function GridTable({
 
                         {/* Botón de Eliminación (Solo Admin) */}
                         {canManage && onDeleteSlot && (
-                          <button
-                            type="button"
+                          <IconButton label={`Eliminar ${existingSlot.teacherAssignment.subject.name} del horario`} variant="danger" size="xs"
                             onClick={() => onDeleteSlot(existingSlot.id)}
-                            disabled={isDeleting}
-                            className="absolute top-1 right-1 opacity-0 group-hover:opacity-100 text-red-500 hover:text-white hover:bg-red-600 transition-all p-1 bg-white border border-red-100 rounded-none shadow-sm cursor-pointer outline-none focus:opacity-100"
-                            title="Eliminar del horario"
-                            aria-label={`Eliminar ${existingSlot.teacherAssignment.subject.name} del horario`}
+                            disabled={isDeleting} className="absolute top-1 right-1 opacity-0 group-hover:opacity-100"
                           >
                             <Trash2 className="w-3 h-3" />
-                          </button>
+                          </IconButton>
                         )}
 
                         {/* Botón de Edición de Aula (Solo Admin y si cumple condiciones) */}
                         {canEditSpace && onEditSpace && (
-                          <button
-                            type="button"
-                            onClick={() => onEditSpace(existingSlot)}
-                            className="absolute bottom-1 right-1 opacity-0 group-hover:opacity-100 text-uecg-blue hover:text-white hover:bg-uecg-blue transition-all p-1 bg-white border border-blue-100 rounded-none shadow-sm cursor-pointer outline-none focus:opacity-100"
-                            title="Cambiar Aula"
-                            aria-label={`Cambiar aula para ${existingSlot.teacherAssignment.subject.name}`}
+                          <IconButton label={`Cambiar aula para ${existingSlot.teacherAssignment.subject.name}`} variant="secondary" size="xs"
+                            onClick={() => onEditSpace(existingSlot)} className="absolute bottom-1 right-1 opacity-0 group-hover:opacity-100"
                           >
                             <Pencil className="w-3 h-3" />
-                          </button>
+                          </IconButton>
                         )}
                       </div>
                     ) : canManage ? (

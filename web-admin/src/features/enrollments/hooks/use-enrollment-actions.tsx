@@ -1,13 +1,17 @@
 import { useState } from "react";
 import { toast } from "sonner";
 import { EnrollmentsService } from "../api/enrollments.service";
+import { confirm } from '@/shared/ui'
+import { logger } from '@/shared/utils/logger'
+import { asApiError } from '@/shared/api/api-error'
+import type { EnrollmentRow } from "../types/enrollments.types";
 
 export const useEnrollmentActions = (canManageEnrollments: boolean, refetch: () => void) => {
   const [isApproveDrawerOpen, setIsApproveDrawerOpen] = useState(false);
-  const [selectedEnrollmentForApprove, setSelectedEnrollmentForApprove] = useState<any | null>(null);
+  const [selectedEnrollmentForApprove, setSelectedEnrollmentForApprove] = useState<EnrollmentRow | null>(null);
   const [generatingPdfId, setGeneratingPdfId] = useState<string | null>(null);
 
-  const handleOpenApproveDrawer = (req: any) => {
+  const handleOpenApproveDrawer = (req: EnrollmentRow) => {
     if (!canManageEnrollments) return toast.error("No tienes permisos para aprobar inscripciones.");
     setSelectedEnrollmentForApprove(req);
     setIsApproveDrawerOpen(true);
@@ -17,13 +21,20 @@ export const useEnrollmentActions = (canManageEnrollments: boolean, refetch: () 
 
   const handleReject = async (id: string) => {
     if (!canManageEnrollments) return toast.error("No tienes permisos para rechazar inscripciones.");
-    if (!window.confirm("¿Está seguro de rechazar y bloquear esta solicitud?")) return;
+    const ok = await confirm({
+      title: '¿Rechazar esta inscripción?',
+      description: 'La solicitud quedará rechazada y bloqueada. El tutor deberá iniciar una nueva.',
+      tone: 'danger',
+      confirmLabel: 'Rechazar',
+    });
+    if (!ok) return;
 
     try {
       await EnrollmentsService.reject(id);
       toast.success("Solicitud de inscripción rechazada");
       refetch();
-    } catch (error: any) {
+    } catch (caught) {
+      const error = asApiError(caught);
       const msg = error.response?.data?.message || "Error al rechazar la inscripción";
       toast.error(typeof msg === "string" ? msg : msg[0]);
     }
@@ -55,8 +66,9 @@ export const useEnrollmentActions = (canManageEnrollments: boolean, refetch: () 
       URL.revokeObjectURL(url);
 
       toast.success("Proceso de impresión finalizado.", { id: "pdf-toast" });
-    } catch (error: any) {
-      console.error(error);
+    } catch (caught) {
+      const error = asApiError(caught);
+      logger.error(error);
       const msg = error.response?.data?.message || "Error al generar el documento RUDE";
       toast.error(typeof msg === "string" ? msg : msg[0], { id: "pdf-toast" });
     } finally {

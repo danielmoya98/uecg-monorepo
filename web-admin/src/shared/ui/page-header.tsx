@@ -1,6 +1,6 @@
 import React from 'react'
 import { Link } from '@tanstack/react-router'
-import { Loader2, ChevronRight, type LucideIcon } from 'lucide-react'
+import { ChevronRight, type LucideIcon } from 'lucide-react'
 import { SwissKbd } from './swiss-kbd'
 
 export interface BreadcrumbItem {
@@ -55,22 +55,22 @@ export function PageHeader({
                 <React.Fragment key={`bc-${index}`}>
                   {index > 0 && (
                     <ChevronRight
-                      className="w-3 h-3 text-gray-400 dark:text-zinc-600 shrink-0 select-none"
+                      className="w-3 h-3 text-gray-400 dark:text-uecg-gray/70 shrink-0 select-none"
                       aria-hidden="true"
                     />
                   )}
                   {item.href && !isLast ? (
                     <Link
                       to={item.href}
-                      className="text-[10px] font-black uppercase tracking-widest text-uecg-gray hover:text-uecg-blue dark:text-zinc-400 dark:hover:text-blue-400 transition-colors flex items-center gap-1.5 cursor-pointer"
+                      className="text-micro font-black uppercase tracking-widest text-uecg-gray hover:text-uecg-blue dark:hover:text-blue-400 transition-colors flex items-center gap-1.5 cursor-pointer"
                     >
                       {ItemIcon && <ItemIcon className="w-3 h-3 text-uecg-blue" />}
                       {item.label}
                     </Link>
                   ) : (
                     <span
-                      className={`text-[10px] font-black uppercase tracking-widest flex items-center gap-1.5 ${
-                        isLast ? 'text-uecg-blue dark:text-blue-400' : 'text-uecg-gray dark:text-zinc-400'
+                      className={`text-micro font-black uppercase tracking-widest flex items-center gap-1.5 ${
+                        isLast ? 'text-uecg-blue dark:text-blue-400' : 'text-uecg-gray'
                       }`}
                     >
                       {ItemIcon && <ItemIcon className="w-3 h-3 text-uecg-blue" />}
@@ -82,25 +82,25 @@ export function PageHeader({
             })}
           </nav>
         ) : kicker ? (
-          <span className="text-[10px] font-black uppercase tracking-widest text-uecg-blue dark:text-blue-400 flex items-center gap-2">
+          <span className="text-micro font-black uppercase tracking-widest text-uecg-blue dark:text-blue-400 flex items-center gap-2">
             {KickerIcon && <KickerIcon className="w-3.5 h-3.5" aria-hidden="true" />}
             {kicker}
           </span>
         ) : null}
 
-        <h1 className="text-4xl mt-0.5 font-black tracking-tighter uppercase text-uecg-dark dark:text-zinc-100 leading-none">
+        <h1 className="text-2xl sm:text-4xl mt-0.5 font-black tracking-tighter uppercase text-uecg-dark dark:text-uecg-text leading-none">
           {title}
         </h1>
 
         {description && (
-          <p className="text-[10px] font-bold text-uecg-gray dark:text-zinc-400 uppercase tracking-widest mt-1.5">
+          <p className="text-micro font-bold text-uecg-gray uppercase tracking-widest mt-1.5">
             {description}
           </p>
         )}
       </div>
 
       {children && (
-        <div className="relative z-10 flex flex-wrap items-center gap-3">
+        <div className="relative z-10 flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-3 [&>*]:w-full sm:[&>*]:w-auto">
           {children}
         </div>
       )}
@@ -117,7 +117,9 @@ export interface PageHeaderButtonProps extends React.ButtonHTMLAttributes<HTMLBu
   children: React.ReactNode
 }
 
-import { motion } from 'framer-motion'
+import { m, type HTMLMotionProps } from 'framer-motion'
+import { buttonClasses } from './button-styles'
+import { Spinner } from './spinner'
 
 export function PageHeaderButton({
   variant = 'dark',
@@ -130,46 +132,44 @@ export function PageHeaderButton({
   className = '',
   ...props
 }: PageHeaderButtonProps) {
-  const getVariantStyles = () => {
-    if (isLoading) {
-      return 'bg-gray-100 text-uecg-gray border border-uecg-line cursor-wait'
-    }
-
-    switch (variant) {
-      case 'primary':
-        return 'bg-uecg-blue text-white hover:bg-uecg-dark border-none'
-      case 'secondary':
-        return 'bg-white border border-uecg-line text-uecg-dark hover:bg-gray-50 dark:bg-zinc-800 dark:border-zinc-700 dark:text-zinc-100'
-      case 'danger':
-        return 'bg-red-600 text-white hover:bg-red-700 border-none'
-      case 'dark':
-      default:
-        return 'bg-uecg-dark text-white hover:bg-uecg-blue border-none'
-    }
-  }
+  // Mismos colores y estados que <Button> (tokens: claro y oscuro).
+  const kitVariant = variant === 'secondary' ? 'secondary' : variant === 'danger' ? 'danger' : variant === 'primary' ? 'primary' : 'dark'
 
   return (
-    <motion.button
+    <m.button
       type="button"
       whileHover={!disabled && !isLoading ? { y: -1 } : undefined}
       whileTap={!disabled && !isLoading ? { scale: 0.98 } : undefined}
       transition={{ type: 'spring', stiffness: 450, damping: 25 }}
       disabled={disabled || isLoading}
-      className={`px-6 py-4 font-black uppercase tracking-widest text-[11px] flex items-center gap-3 shadow-sm transition-colors cursor-pointer outline-none select-none disabled:opacity-50 disabled:cursor-not-allowed ${getVariantStyles()} ${className}`}
-      {...(props as any)}
+      aria-busy={isLoading || undefined}
+      className={buttonClasses(
+        kitVariant,
+        'md',
+        `h-auto px-4 py-3 sm:px-6 sm:py-4 text-micro sm:text-caption gap-3 shadow-sm ${isLoading ? 'cursor-wait' : ''} ${className}`,
+      )}
+      // Los atributos HTML del botón son compatibles con motion.button salvo los
+      // manejadores de animación/arrastre, que aquí no se usan.
+      {...(props as unknown as HTMLMotionProps<'button'>)}
     >
       {isLoading ? (
-        <Loader2 className="w-4 h-4 animate-spin shrink-0" />
+        <Spinner size="md" label="" />
       ) : Icon ? (
         <Icon className="w-4 h-4 shrink-0" aria-hidden="true" />
       ) : null}
       <span>{isLoading && loadingText ? loadingText : children}</span>
       {hotkey && !isLoading && (
-        <SwissKbd className="ml-1 opacity-80 border-white/20 bg-white/20 text-white">
+        <SwissKbd
+          className={
+            kitVariant === 'secondary'
+              ? 'ml-1 opacity-80'
+              : 'ml-1 opacity-80 border-white/20 bg-white/20 text-white'
+          }
+        >
           {hotkey}
         </SwissKbd>
       )}
-    </motion.button>
+    </m.button>
   )
 }
 export default PageHeader

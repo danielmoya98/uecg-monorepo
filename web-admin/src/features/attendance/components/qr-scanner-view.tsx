@@ -1,6 +1,7 @@
-import { Loader2, AlertTriangle } from 'lucide-react'
+import { AlertTriangle } from 'lucide-react'
 import { QRScanner } from './qr-scanner'
 import type { DailyBlock, AttendanceSettings } from '../types/attendance.types'
+import { Spinner } from '@/shared/ui'
 
 interface QRScannerViewProps {
   loadingSettings: boolean
@@ -16,8 +17,8 @@ export const QRScannerView = ({
   if (loadingSettings) {
     return (
       <div className="flex flex-col items-center justify-center p-16 border border-uecg-line bg-white shadow-sm">
-        <Loader2 className="w-8 h-8 animate-spin text-uecg-blue mb-4" />
-        <span className="text-[10px] font-black uppercase tracking-widest text-uecg-gray">
+        <Spinner size="xl" className="text-uecg-blue mb-4" />
+        <span className="text-micro font-black uppercase tracking-widest text-uecg-gray">
           Cargando configuración de la institución...
         </span>
       </div>

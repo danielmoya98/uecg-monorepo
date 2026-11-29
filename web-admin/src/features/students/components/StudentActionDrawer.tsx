@@ -1,5 +1,6 @@
-import { Loader2, FolderCheck, Bell, AlertCircle } from "lucide-react";
+import { FolderCheck, Bell, AlertCircle } from "lucide-react";
 import { DrawerShell } from "@/shared/ui/drawer-shell";
+import { Spinner } from '@/shared/ui'
 
 interface StudentActionDrawerProps {
   isOpen: boolean;
@@ -57,12 +58,12 @@ export default function StudentActionDrawer({
     >
       <div className="flex flex-col h-full">
         {/* Cuerpo */}
-        <div className="flex-1 p-6 overflow-y-auto bg-gray-50 dark:bg-zinc-900/50 flex flex-col gap-6">
-          <div className="bg-white dark:bg-zinc-900 p-5 border border-uecg-line shadow-sm flex flex-col gap-4">
-            <p className="text-[10px] font-bold text-uecg-gray uppercase tracking-widest leading-relaxed">
+        <div className="flex-1 p-4 sm:p-6 overflow-y-auto bg-gray-50 dark:bg-uecg-card/50 flex flex-col gap-6">
+          <div className="bg-white dark:bg-uecg-card p-5 border border-uecg-line shadow-sm flex flex-col gap-4">
+            <p className="text-micro font-bold text-uecg-gray uppercase tracking-widest leading-relaxed">
               {details.message}
             </p>
-            <p className="text-xs font-black text-uecg-dark dark:text-zinc-100 uppercase tracking-tight">
+            <p className="text-xs font-black text-uecg-dark dark:text-uecg-text uppercase tracking-tight">
               {studentName}
             </p>
           </div>
@@ -70,8 +71,8 @@ export default function StudentActionDrawer({
           <div className="border border-yellow-200 dark:border-yellow-900/40 bg-yellow-50 dark:bg-yellow-950/20 p-4 flex gap-2.5">
             <AlertCircle className="w-5 h-5 text-yellow-600 dark:text-yellow-400 shrink-0 mt-0.5" />
             <div>
-              <span className="text-[9px] font-black uppercase tracking-tight text-yellow-700 dark:text-yellow-400 block mb-0.5">Nota Importante</span>
-              <p className="text-[9px] font-bold text-uecg-gray uppercase tracking-widest leading-relaxed">
+              <span className="text-micro font-black uppercase tracking-tight text-yellow-700 dark:text-yellow-400 block mb-0.5">Nota Importante</span>
+              <p className="text-micro font-bold text-uecg-gray uppercase tracking-widest leading-relaxed">
                 {details.warning}
               </p>
             </div>
@@ -79,21 +80,21 @@ export default function StudentActionDrawer({
         </div>
 
         {/* Footer */}
-        <footer className="p-5 border-t border-uecg-line bg-gray-50 dark:bg-zinc-900 flex gap-3 shrink-0">
+        <footer className="p-5 border-t border-uecg-line bg-gray-50 dark:bg-uecg-card flex gap-3 shrink-0">
           <button
             onClick={onClose}
             disabled={isPending}
-            className="flex-1 py-3 text-[10px] font-bold uppercase tracking-widest border border-uecg-line bg-white dark:bg-zinc-800 hover:bg-gray-100 dark:hover:bg-zinc-700 text-uecg-gray dark:text-zinc-200 transition-colors shadow-sm outline-none cursor-pointer disabled:opacity-50"
+            className="flex-1 py-3 text-micro font-bold uppercase tracking-widest border border-uecg-line bg-white dark:bg-uecg-surface hover:bg-gray-100 dark:hover:bg-uecg-line-strong text-uecg-gray dark:text-uecg-text transition-colors shadow-sm outline-none cursor-pointer disabled:opacity-50"
           >
             Cancelar
           </button>
           <button
             onClick={onConfirm}
             disabled={isPending}
-            className={`flex-[2] py-3 text-[10px] font-black uppercase tracking-widest text-white bg-uecg-dark hover:bg-black transition-colors flex justify-center items-center gap-2 disabled:opacity-50 shadow-sm outline-none cursor-pointer border border-transparent`}
+            className={`flex-[2] py-3 text-micro font-black uppercase tracking-widest text-white bg-uecg-dark hover:bg-black transition-colors flex justify-center items-center gap-2 disabled:opacity-50 shadow-sm outline-none cursor-pointer border border-transparent`}
           >
             {isPending ? (
-              <Loader2 className="w-4 h-4 animate-spin" />
+              <Spinner size="md" label="" />
             ) : (
               details.confirmBtn
             )}

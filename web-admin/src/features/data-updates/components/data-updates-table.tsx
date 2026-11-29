@@ -1,5 +1,5 @@
 import { ShieldAlert, Inbox } from 'lucide-react'
-import { SwissTableContainer, SwissEmptyState } from '@/shared/ui'
+import { SwissTableContainer, SwissEmptyState, Skeleton, Button } from '@/shared/ui'
 import type { DataUpdateRequest } from '../types/data-updates.types'
 
 interface DataUpdatesTableProps {
@@ -22,17 +22,17 @@ export const DataUpdatesTable = ({
       <table className="w-full text-left whitespace-nowrap border-collapse min-w-[600px]">
         <thead>
           <tr className="bg-gray-50 border-b border-uecg-line">
-            <th scope="col" className="px-4 py-3 text-[10px] font-black uppercase tracking-widest text-uecg-gray border-r border-uecg-line">
+            <th scope="col" className="px-4 py-3 text-micro font-black uppercase tracking-widest text-uecg-gray border-r border-uecg-line">
               Fecha Recepción
             </th>
-            <th scope="col" className="px-4 py-3 text-[10px] font-black uppercase tracking-widest text-uecg-gray border-r border-uecg-line">
+            <th scope="col" className="px-4 py-3 text-micro font-black uppercase tracking-widest text-uecg-gray border-r border-uecg-line">
               Estudiante Solicitante
             </th>
-            <th scope="col" className="px-4 py-3 text-[10px] font-black uppercase tracking-widest text-uecg-gray border-r border-uecg-line">
+            <th scope="col" className="px-4 py-3 text-micro font-black uppercase tracking-widest text-uecg-gray border-r border-uecg-line">
               Ubicación Académica
             </th>
             {canManage && (
-              <th scope="col" className="px-4 py-3 text-[10px] font-black uppercase tracking-widest text-uecg-gray text-center w-32">
+              <th scope="col" className="px-4 py-3 text-micro font-black uppercase tracking-widest text-uecg-gray text-center w-32">
                 Acción
               </th>
             )}
@@ -41,20 +41,20 @@ export const DataUpdatesTable = ({
         <tbody>
           {isLoading ? (
             Array.from({ length: 4 }).map((_, i) => (
-              <tr key={`skeleton-update-${i}`} className="border-b border-uecg-line animate-pulse">
+              <tr key={`skeleton-update-${i}`} className="border-b border-uecg-line">
                 <td className="px-4 py-4 border-r border-uecg-line">
-                  <div className="h-3 w-24 bg-gray-200" />
+                  <Skeleton className="h-3 w-24" />
                 </td>
                 <td className="px-4 py-4 border-r border-uecg-line">
-                  <div className="h-3 w-40 bg-gray-200 mb-2" />
-                  <div className="h-2 w-24 bg-gray-100" />
+                  <Skeleton className="h-3 w-40 mb-2" />
+                  <Skeleton className="h-2 w-24" />
                 </td>
                 <td className="px-4 py-4 border-r border-uecg-line">
-                  <div className="h-4 w-24 bg-gray-200" />
+                  <Skeleton className="h-4 w-24" />
                 </td>
                 {canManage && (
                   <td className="px-4 py-4">
-                    <div className="h-8 w-20 bg-gray-200 mx-auto" />
+                    <Skeleton className="h-8 w-20 mx-auto" />
                   </td>
                 )}
               </tr>
@@ -79,7 +79,7 @@ export const DataUpdatesTable = ({
                   className="border-b border-uecg-line hover:bg-blue-50/30 transition-colors group animate-in fade-in slide-in-from-bottom-2 fill-mode-both"
                   style={{ animationDelay: `${index * 50}ms` }}
                 >
-                  <td className="px-4 py-4 border-r border-uecg-line text-[11px] font-bold text-uecg-gray tracking-widest uppercase">
+                  <td className="px-4 py-4 border-r border-uecg-line text-caption font-bold text-uecg-gray tracking-widest uppercase">
                     {new Date(req.createdAt).toLocaleString('es-BO', {
                       dateStyle: 'short',
                       timeStyle: 'short',
@@ -89,24 +89,35 @@ export const DataUpdatesTable = ({
                     <p className="font-black uppercase tracking-tight text-sm text-uecg-dark">
                       {student?.names || ''} {student?.lastNamePaterno || ''}
                     </p>
-                    <p className="text-[10px] font-bold text-uecg-blue uppercase tracking-widest mt-0.5 bg-blue-50 px-2 py-0.5 inline-block border border-blue-100">
+                    <p className="text-micro font-bold text-uecg-blue uppercase tracking-widest mt-0.5 bg-blue-50 px-2 py-0.5 inline-block border border-blue-100">
                       CI: {student?.ci || 'S/N'}
                     </p>
+                    {req.changesCount !== undefined && (
+                      <span
+                        className={`ml-2 text-micro font-black uppercase tracking-widest px-2 py-0.5 inline-block border ${
+                          req.changesCount === 0
+                            ? 'bg-gray-50 text-gray-500 border-gray-200'
+                            : 'bg-amber-50 text-amber-700 border-amber-200'
+                        }`}
+                      >
+                        {req.changesCount === 0
+                          ? 'Sin diferencias'
+                          : `${req.changesCount} ${req.changesCount === 1 ? 'cambio' : 'cambios'}`}
+                      </span>
+                    )}
                   </td>
                   <td className="px-4 py-4 border-r border-uecg-line">
-                    <span className="text-[10px] font-black uppercase tracking-widest px-2 py-1.5 bg-gray-50 text-uecg-dark border border-uecg-line shadow-sm">
+                    <span className="text-micro font-black uppercase tracking-widest px-2 py-1.5 bg-gray-50 text-uecg-dark border border-uecg-line shadow-sm">
                       {classroom?.grade || 'S/N'} "{classroom?.section || ''}" — {classroom?.level || 'S/N'}
                     </span>
                   </td>
                   {canManage && (
                     <td className="px-4 py-4 text-center">
-                      <button
-                        type="button"
-                        onClick={() => onAudit(req)}
-                        className="px-6 py-3 font-black uppercase tracking-widest text-[10px] border border-uecg-blue bg-white text-uecg-blue hover:bg-uecg-blue hover:text-white transition-colors shadow-sm w-full flex items-center justify-center gap-2 cursor-pointer outline-none"
+                      <Button variant="secondary" size="lg"
+                        onClick={() => onAudit(req)} className="w-full"
                       >
                         <ShieldAlert className="w-3.5 h-3.5" /> Auditar
-                      </button>
+                      </Button>
                     </td>
                   )}
                 </tr>

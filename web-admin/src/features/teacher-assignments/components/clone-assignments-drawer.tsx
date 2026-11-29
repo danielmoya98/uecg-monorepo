@@ -1,8 +1,11 @@
 import { useState, useEffect, useRef } from 'react'
-import { Copy, Loader2, BookOpen, CheckSquare, UserCircle, ChevronDown } from 'lucide-react'
+import { Copy, BookOpen, CheckSquare, UserCircle, ChevronDown } from 'lucide-react'
 import { DrawerShell } from '@/shared/ui/drawer-shell'
 import type { Classroom } from '@/features/classrooms/types/classrooms.types'
 import type { TeacherAssignment } from '../types/teacher-assignments.types'
+import { Spinner, Button } from '@/shared/ui'
+import type { User } from '@/features/users/types/users.types'
+import { useResetOnChange } from '@/shared/hooks/use-reset-on-change'
 
 
 // ==========================================
@@ -49,15 +52,13 @@ const ListSelect = ({ value, onChange, options, disabled, labelId }: ListSelectP
 
   return (
     <div className="relative w-full" ref={ref}>
-      <button
-        type="button"
+      <Button variant="secondary"
         disabled={disabled}
         onClick={() => setIsOpen(!isOpen)}
         onKeyDown={handleKeyDown}
         aria-haspopup="listbox"
         aria-expanded={isOpen}
-        aria-labelledby={labelId}
-        className="w-full flex items-center justify-between border border-uecg-line bg-white px-2 py-2 text-[9px] font-bold uppercase tracking-widest transition-colors focus:outline-none hover:border-uecg-blue focus:border-uecg-blue cursor-pointer disabled:opacity-50"
+        aria-labelledby={labelId} className="w-full justify-between"
       >
         <span className="truncate">{selectedLabel}</span>
         <ChevronDown
@@ -65,7 +66,7 @@ const ListSelect = ({ value, onChange, options, disabled, labelId }: ListSelectP
             isOpen ? 'rotate-180 text-uecg-blue' : 'text-uecg-gray'
           }`}
         />
-      </button>
+      </Button>
       {isOpen && !disabled && (
         <div
           role="listbox"
@@ -81,7 +82,7 @@ const ListSelect = ({ value, onChange, options, disabled, labelId }: ListSelectP
                 onChange(opt.value)
                 setIsOpen(false)
               }}
-              className={`block w-full text-left px-2 py-2 text-[9px] font-bold uppercase tracking-widest transition-colors cursor-pointer ${
+              className={`block w-full text-left px-2 py-2 text-micro font-bold uppercase tracking-widest transition-colors cursor-pointer ${
                 value === opt.value ? 'bg-uecg-blue text-white' : 'text-uecg-gray hover:bg-gray-50'
               }`}
             >
@@ -102,7 +103,7 @@ interface CloneAssignmentsDrawerProps {
   onClose: () => void
   sourceClassroom: Classroom | null
   currentAssignments: TeacherAssignment[]
-  teachers: any[]
+  teachers: User[]
   classrooms: Classroom[]
   onClone: (payload: {
     targetClassroomIds: string[]
@@ -132,7 +133,7 @@ export const CloneAssignmentsDrawer = ({
     (c) => c.level === sourceClassroom?.level && c.id !== sourceClassroom?.id
   )
 
-  useEffect(() => {
+  useResetOnChange([isOpen, currentAssignments.map((a) => [a.id, a.teacher.id])], () => {
     if (isOpen) {
       setSelectedAssignments(currentAssignments.map((a) => a.id))
       const initialOverrides: Record<string, string> = {}
@@ -142,16 +143,14 @@ export const CloneAssignmentsDrawer = ({
       setTeacherOverrides(initialOverrides)
       setSelectedTargets([])
     }
-  }, [isOpen, currentAssignments])
+  }, { immediate: true })
 
   // Accesibilidad: Focus Trapping y Escape Key
   useEffect(() => {
     if (!isOpen) return
 
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        if (!isSubmitting) onClose()
-      }
+      // Escape: lo maneja DrawerShell (respeta isSubmitting).
       if (e.key === 'Tab') {
         if (!drawerRef.current) return
         const focusableElements = drawerRef.current.querySelectorAll(
@@ -231,12 +230,12 @@ export const CloneAssignmentsDrawer = ({
     >
       <div className="flex flex-col h-full relative">
 
-            <div className="p-5 overflow-y-auto flex-1 custom-scrollbar flex flex-col gap-6 pb-20">
+            <div className="p-4 sm:p-6 overflow-y-auto flex-1 custom-scrollbar flex flex-col gap-6 pb-20">
               {/* Materias a clonar */}
               <section aria-labelledby="section-subjects">
                 <h3
                   id="section-subjects"
-                  className="text-[10px] font-black uppercase tracking-widest text-uecg-gray border-b border-uecg-line pb-2 mb-3 flex items-center gap-2"
+                  className="text-micro font-black uppercase tracking-widest text-uecg-gray border-b border-uecg-line pb-2 mb-3 flex items-center gap-2"
                 >
                   <CheckSquare className="w-3.5 h-3.5 text-uecg-blue" /> 1. Configure las Materias a Clonar
                 </h3>
@@ -276,7 +275,7 @@ export const CloneAssignmentsDrawer = ({
                           <div className="mt-3 pt-3 border-t border-uecg-line flex flex-col gap-1.5 animate-in fade-in duration-200">
                             <span
                               id={`label-teacher-${a.id}`}
-                              className="text-[8px] font-bold text-uecg-gray uppercase tracking-widest flex items-center gap-1"
+                              className="text-micro font-bold text-uecg-gray uppercase tracking-widest flex items-center gap-1"
                             >
                               <UserCircle className="w-3 h-3" /> ¿Quién dictará la materia?
                             </span>
@@ -299,13 +298,13 @@ export const CloneAssignmentsDrawer = ({
               <section aria-labelledby="section-targets">
                 <h3
                   id="section-targets"
-                  className="text-[10px] font-black uppercase tracking-widest text-uecg-gray border-b border-uecg-line pb-2 mb-3 flex items-center gap-2"
+                  className="text-micro font-black uppercase tracking-widest text-uecg-gray border-b border-uecg-line pb-2 mb-3 flex items-center gap-2"
                 >
                   <BookOpen className="w-3.5 h-3.5 text-uecg-blue" /> 2. Cursos Destino ({targetClassrooms.length})
                 </h3>
                 <div className="flex flex-col gap-2 max-h-48 overflow-y-auto custom-scrollbar border border-uecg-line p-2 bg-gray-50">
                   {targetClassrooms.length === 0 ? (
-                    <p className="text-[9px] uppercase font-bold text-uecg-gray p-4 text-center">
+                    <p className="text-micro uppercase font-bold text-uecg-gray p-4 text-center">
                       No hay otros paralelos para clonar en este nivel.
                     </p>
                   ) : (
@@ -334,7 +333,7 @@ export const CloneAssignmentsDrawer = ({
                             <span className="text-xs font-black uppercase tracking-tight text-uecg-text">
                               {c.grade} "{c.section}"
                             </span>
-                            <span className="text-[8px] font-bold text-uecg-gray uppercase tracking-widest">
+                            <span className="text-micro font-bold text-uecg-gray uppercase tracking-widest">
                               Turno {c.shift}
                             </span>
                           </div>
@@ -352,25 +351,23 @@ export const CloneAssignmentsDrawer = ({
                 type="button"
                 onClick={onClose}
                 disabled={isSubmitting}
-                className="flex-1 py-3 text-[11px] font-bold uppercase tracking-widest border border-uecg-line text-uecg-gray hover:bg-white shadow-sm disabled:opacity-50 outline-none cursor-pointer"
+                className="flex-1 py-3 text-caption font-bold uppercase tracking-widest border border-uecg-line text-uecg-gray hover:bg-white shadow-sm disabled:opacity-50 outline-none cursor-pointer"
               >
                 Cancelar
               </button>
-              <button
-                type="button"
+              <Button variant="dark" size="lg"
                 onClick={handleClone}
                 disabled={
                   isSubmitting || selectedTargets.length === 0 || selectedAssignments.length === 0
-                }
-                className="flex-1 py-3 font-black uppercase tracking-widest text-[11px] bg-uecg-dark text-white hover:bg-uecg-blue transition-colors flex items-center justify-center gap-2 disabled:opacity-50 shadow-sm outline-none cursor-pointer"
+                } className="flex-1"
               >
                 {isSubmitting ? (
-                  <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                  <Spinner size="sm" label="" />
                 ) : (
                   <Copy className="w-3.5 h-3.5" />
                 )}
                 Clonar Carga
-              </button>
+              </Button>
             </div>
           </div>
     </DrawerShell>

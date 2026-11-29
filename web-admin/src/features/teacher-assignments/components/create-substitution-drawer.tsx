@@ -1,16 +1,12 @@
 import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import {
-  CalendarClock,
-  X,
-  Loader2,
-  UserCheck2,
-  Trash2,
-  PlusCircle,
-} from 'lucide-react';
+import { CalendarClock, UserCheck2, Trash2, PlusCircle } from 'lucide-react';
 import { toast } from 'sonner';
+import { DrawerShell } from '@/shared/ui/drawer-shell';
 import { TeacherSubstitutionsService } from '../api/substitutions.service';
 import type { TeacherAssignment } from '../types/teacher-assignments.types';
+import { Spinner, Button, DateField, IconButton } from '@/shared/ui'
+import type { ApiError } from '@/shared/api/api-error'
 
 export interface TeacherUserItem {
   id: string;
@@ -63,7 +59,7 @@ export const CreateSubstitutionDrawer = ({
       setReason('');
       onSuccess?.();
     },
-    onError: (err: any) => {
+    onError: (err: ApiError) => {
       const msg = err?.response?.data?.message || 'Error al registrar suplencia';
       toast.error(msg);
     },
@@ -76,7 +72,7 @@ export const CreateSubstitutionDrawer = ({
       queryClient.invalidateQueries({ queryKey: ['teacherSubstitutions'] });
       onSuccess?.();
     },
-    onError: (err: any) => {
+    onError: (err: ApiError) => {
       const msg = err?.response?.data?.message || 'Error al cancelar suplencia';
       toast.error(msg);
     },
@@ -113,32 +109,16 @@ export const CreateSubstitutionDrawer = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex justify-end bg-black/60 backdrop-blur-xs animate-in fade-in duration-200">
-      <div className="w-full max-w-xl bg-white h-full shadow-2xl flex flex-col justify-between border-l border-uecg-line">
-        {/* ENCABEZADO */}
-        <div className="bg-uecg-dark text-white p-5 border-b-4 border-amber-500 flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded bg-amber-500 text-uecg-dark flex items-center justify-center font-black shadow-sm">
-              <CalendarClock className="w-5 h-5" />
-            </div>
-            <div>
-              <h2 className="text-xs font-black uppercase tracking-widest text-white">
-                Relevo Temporal y Suplencias
-              </h2>
-              <p className="text-[10px] font-bold text-gray-300 uppercase mt-0.5 tracking-wider truncate">
-                {assignment.subject.name} • Titular: {assignment.teacher.fullName}
-              </p>
-            </div>
-          </div>
-          <button
-            type="button"
-            onClick={onClose}
-            className="p-1.5 text-gray-400 hover:text-white transition-colors cursor-pointer"
-          >
-            <X className="w-5 h-5" />
-          </button>
-        </div>
-
+    <DrawerShell
+      isOpen={isOpen}
+      onClose={onClose}
+      title="Relevo Temporal y Suplencias"
+      kicker={`${assignment.subject.name} • Titular: ${assignment.teacher.fullName}`}
+      icon={<CalendarClock className="w-5 h-5 text-white" />}
+      headerVariant="warning"
+      maxWidth="max-w-xl"
+      isSubmitting={createMutation.isPending}
+    >
         {/* CONTENIDO SCROLLEABLE */}
         <div className="flex-1 overflow-y-auto p-6 flex flex-col gap-6">
           {/* FORMULARIO DE NUEVA SUPLENCIA */}
@@ -150,7 +130,7 @@ export const CreateSubstitutionDrawer = ({
 
             {/* Docente Suplente */}
             <div className="flex flex-col gap-1.5">
-              <label htmlFor="substituteTeacherSelect" className="text-[10px] font-black uppercase tracking-widest text-uecg-gray">
+              <label htmlFor="substituteTeacherSelect" className="text-micro font-black uppercase tracking-widest text-uecg-gray">
                 Docente Suplente:
               </label>
               <select
@@ -158,7 +138,7 @@ export const CreateSubstitutionDrawer = ({
                 value={substituteTeacherId}
                 onChange={(e) => setSubstituteTeacherId(e.target.value)}
                 disabled={createMutation.isPending}
-                className="w-full text-xs font-bold uppercase p-2.5 border border-gray-300 bg-white outline-none focus:border-uecg-blue"
+                className="uecg-field w-full font-bold uppercase"
               >
                 <option value="">-- SELECCIONE PROFESOR SUPLENTE --</option>
                 {availableSubstitutes.map((teacher) => (
@@ -172,37 +152,35 @@ export const CreateSubstitutionDrawer = ({
             {/* Fechas de Inicio y Fin */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div className="flex flex-col gap-1.5">
-                <label htmlFor="startDateInput" className="text-[10px] font-black uppercase tracking-widest text-uecg-gray">
+                <label htmlFor="startDateInput" className="text-micro font-black uppercase tracking-widest text-uecg-gray">
                   Fecha Inicio:
                 </label>
-                <input
+                <DateField
                   id="startDateInput"
-                  type="date"
                   value={startDate}
                   onChange={(e) => setStartDate(e.target.value)}
                   disabled={createMutation.isPending}
-                  className="w-full text-xs font-bold p-2 border border-gray-300 bg-white outline-none focus:border-uecg-blue uppercase font-mono"
+                  className="font-bold uppercase font-mono" wrapperClassName="w-full"
                 />
               </div>
 
               <div className="flex flex-col gap-1.5">
-                <label htmlFor="endDateInput" className="text-[10px] font-black uppercase tracking-widest text-uecg-gray">
+                <label htmlFor="endDateInput" className="text-micro font-black uppercase tracking-widest text-uecg-gray">
                   Fecha Fin:
                 </label>
-                <input
+                <DateField
                   id="endDateInput"
-                  type="date"
                   value={endDate}
                   onChange={(e) => setEndDate(e.target.value)}
                   disabled={createMutation.isPending}
-                  className="w-full text-xs font-bold p-2 border border-gray-300 bg-white outline-none focus:border-uecg-blue uppercase font-mono"
+                  className="font-bold uppercase font-mono" wrapperClassName="w-full"
                 />
               </div>
             </div>
 
             {/* Motivo */}
             <div className="flex flex-col gap-1.5">
-              <label htmlFor="reasonInput" className="text-[10px] font-black uppercase tracking-widest text-uecg-gray">
+              <label htmlFor="reasonInput" className="text-micro font-black uppercase tracking-widest text-uecg-gray">
                 Motivo / Justificación:
               </label>
               <input
@@ -212,18 +190,17 @@ export const CreateSubstitutionDrawer = ({
                 value={reason}
                 onChange={(e) => setReason(e.target.value)}
                 disabled={createMutation.isPending}
-                className="w-full text-xs font-medium p-2.5 border border-gray-300 bg-white outline-none focus:border-uecg-blue"
+                className="uecg-field w-full font-medium"
               />
             </div>
 
-            <button
+            <Button variant="dark" size="lg"
               type="submit"
-              disabled={createMutation.isPending}
-              className="mt-2 w-full py-3 bg-uecg-dark hover:bg-black text-white text-xs font-black uppercase tracking-widest rounded-sm transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50 shadow-sm"
+              disabled={createMutation.isPending} className="mt-2 w-full"
             >
               {createMutation.isPending ? (
                 <>
-                  <Loader2 className="w-4 h-4 animate-spin" />
+                  <Spinner size="md" label="" />
                   Guardando Suplencia...
                 </>
               ) : (
@@ -232,7 +209,7 @@ export const CreateSubstitutionDrawer = ({
                   Registrar Relevo Temporal
                 </>
               )}
-            </button>
+            </Button>
           </form>
 
           {/* HISTORIAL / LISTADO DE SUPLENCIAS PARA ESTA MATERIA */}
@@ -243,7 +220,7 @@ export const CreateSubstitutionDrawer = ({
 
             {isLoadingSubs ? (
               <div className="p-8 text-center text-xs font-bold uppercase text-gray-400">
-                <Loader2 className="w-5 h-5 animate-spin mx-auto mb-2 text-uecg-blue" />
+                <Spinner size="md" label="" className="w-5 h-5 mx-auto mb-2 text-uecg-blue" />
                 Cargando historial...
               </div>
             ) : assignmentSubstitutions.length === 0 ? (
@@ -265,7 +242,7 @@ export const CreateSubstitutionDrawer = ({
                       <div className="flex flex-col gap-1 min-w-0">
                         <div className="flex items-center gap-2">
                           <span
-                            className={`px-2 py-0.5 text-[9px] font-black uppercase rounded ${
+                            className={`px-2 py-0.5 text-micro font-black uppercase rounded ${
                               isActive
                                 ? 'bg-amber-100 text-amber-800 border border-amber-300'
                                 : 'bg-gray-100 text-gray-600 border border-gray-300'
@@ -278,27 +255,24 @@ export const CreateSubstitutionDrawer = ({
                           </span>
                         </div>
 
-                        <p className="text-[10px] font-mono text-gray-500">
+                        <p className="text-micro font-mono text-gray-500">
                           Vigencia: {sub.startDate} al {sub.endDate}
                         </p>
 
                         {sub.reason && (
-                          <p className="text-[10px] text-gray-600 font-medium italic mt-0.5">
+                          <p className="text-micro text-gray-600 font-medium italic mt-0.5">
                             "{sub.reason}"
                           </p>
                         )}
                       </div>
 
                       {isActive && (
-                        <button
-                          type="button"
+                        <IconButton label="Cancelar Suplencia" variant="danger" size="xs"
                           onClick={() => cancelMutation.mutate(sub.id)}
                           disabled={cancelMutation.isPending}
-                          className="p-1.5 text-red-500 hover:text-red-700 hover:bg-red-50 rounded transition-colors cursor-pointer"
-                          title="Cancelar Suplencia"
                         >
                           <Trash2 className="w-4 h-4" />
-                        </button>
+                        </IconButton>
                       )}
                     </div>
                   );
@@ -318,7 +292,6 @@ export const CreateSubstitutionDrawer = ({
             Cerrar
           </button>
         </div>
-      </div>
-    </div>
+    </DrawerShell>
   );
 };

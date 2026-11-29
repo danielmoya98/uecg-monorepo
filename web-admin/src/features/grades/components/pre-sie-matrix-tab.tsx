@@ -1,18 +1,11 @@
 import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
-import {
-  Download,
-  AlertTriangle,
-  CheckCircle2,
-  XCircle,
-  FileSpreadsheet,
-  Loader2,
-  Eye,
-} from 'lucide-react'
+import { Download, AlertTriangle, CheckCircle2, XCircle, FileSpreadsheet, Eye } from 'lucide-react'
 import { toast } from 'sonner'
 import { GradesService } from '../api/grades.service'
-import { DrawerShell } from '@/shared/ui/drawer-shell'
+import { DrawerShell, DrawerBody } from '@/shared/ui/drawer-shell'
 import type { PreSieMatrixResponse } from '../types/grades.types'
+import { Spinner, Button } from '@/shared/ui'
 
 interface PreSieMatrixTabProps {
   classroomId: string
@@ -37,7 +30,7 @@ export const PreSieMatrixTab = ({ classroomId, trimesterId }: PreSieMatrixTabPro
         <h4 className="text-xs font-black uppercase tracking-widest text-uecg-gray">
           Seleccione Curso y Trimestre en los filtros superiores
         </h4>
-        <p className="text-[11px] text-gray-400 mt-1">
+        <p className="text-caption text-gray-400 mt-1">
           La matriz ministerial Pre-SIE requiere seleccionar el aula y el trimestre a auditar.
         </p>
       </div>
@@ -47,7 +40,7 @@ export const PreSieMatrixTab = ({ classroomId, trimesterId }: PreSieMatrixTabPro
   if (isLoading) {
     return (
       <div className="flex flex-col items-center justify-center p-20 bg-white border border-uecg-line">
-        <Loader2 className="w-8 h-8 animate-spin text-uecg-dark mb-2" />
+        <Spinner size="xl" className="text-uecg-dark mb-2" />
         <span className="text-xs font-bold uppercase tracking-widest text-gray-500">
           Generando y Auditando Matriz Espejo Pre-SIE...
         </span>
@@ -132,7 +125,7 @@ export const PreSieMatrixTab = ({ classroomId, trimesterId }: PreSieMatrixTabPro
       document.body.removeChild(link)
 
       toast.success('Matriz Pre-SIE exportada a CSV exitosamente')
-    } catch (e) {
+    } catch {
       toast.error('Error al exportar archivo CSV')
     }
   }
@@ -153,6 +146,7 @@ export const PreSieMatrixTab = ({ classroomId, trimesterId }: PreSieMatrixTabPro
         title="Auditoría Ministerial Pre-SIE"
         kicker="AUDITORÍA MINISTERIAL"
       >
+        <DrawerBody>
         <div className="flex flex-col gap-4">
           <div className="flex gap-2 border-b border-uecg-line pb-2">
             <button
@@ -212,7 +206,7 @@ export const PreSieMatrixTab = ({ classroomId, trimesterId }: PreSieMatrixTabPro
                 >
                   <div className="flex items-center justify-between">
                     <span
-                      className={`text-[9px] font-black uppercase px-2 py-0.5 border ${
+                      className={`text-micro font-black uppercase px-2 py-0.5 border ${
                         iss.severity === 'CRITICO'
                           ? 'bg-red-600 text-white border-red-600'
                           : 'bg-amber-500 text-white border-amber-500'
@@ -220,7 +214,7 @@ export const PreSieMatrixTab = ({ classroomId, trimesterId }: PreSieMatrixTabPro
                     >
                       {iss.severity}
                     </span>
-                    <span className="text-[10px] font-bold text-gray-500">
+                    <span className="text-micro font-bold text-gray-500">
                       Materia: <strong>{iss.subjectName}</strong>
                     </span>
                   </div>
@@ -233,6 +227,7 @@ export const PreSieMatrixTab = ({ classroomId, trimesterId }: PreSieMatrixTabPro
             </div>
           )}
         </div>
+        </DrawerBody>
       </DrawerShell>
 
       {/* SEMÁFORO DE CONSISTENCIA MINISTERIAL */}
@@ -262,7 +257,7 @@ export const PreSieMatrixTab = ({ classroomId, trimesterId }: PreSieMatrixTabPro
                 Semáforo de Consistencia Pre-SIE
               </span>
               <span
-                className={`text-[10px] font-black uppercase px-2 py-0.5 border ${
+                className={`text-micro font-black uppercase px-2 py-0.5 border ${
                   consistencySummary.overallStatus === 'CONFORME'
                     ? 'bg-emerald-600 text-white border-emerald-600'
                     : consistencySummary.overallStatus === 'ADVERTENCIA'
@@ -288,43 +283,39 @@ export const PreSieMatrixTab = ({ classroomId, trimesterId }: PreSieMatrixTabPro
         <div className="flex flex-wrap items-center gap-4">
           <div className="flex items-center gap-3 bg-gray-50 border border-uecg-line px-4 py-2">
             <div className="text-center">
-              <span className="text-[9px] font-black uppercase text-emerald-700 block">Conforme</span>
+              <span className="text-micro font-black uppercase text-emerald-700 block">Conforme</span>
               <span className="text-sm font-black text-emerald-800">
                 {consistencySummary.compliantGrades} / {consistencySummary.totalGradesExpected} ({compliancePercent}%)
               </span>
             </div>
             <div className="w-px h-8 bg-gray-200" />
             <div className="text-center">
-              <span className="text-[9px] font-black uppercase text-amber-700 block">Advertencias</span>
+              <span className="text-micro font-black uppercase text-amber-700 block">Advertencias</span>
               <span className="text-sm font-black text-amber-800">{consistencySummary.warningCount}</span>
             </div>
             <div className="w-px h-8 bg-gray-200" />
             <div className="text-center">
-              <span className="text-[9px] font-black uppercase text-red-700 block">Críticos</span>
+              <span className="text-micro font-black uppercase text-red-700 block">Críticos</span>
               <span className="text-sm font-black text-red-800">{consistencySummary.criticalCount}</span>
             </div>
           </div>
 
           <div className="flex items-center gap-2">
             {issues.length > 0 && (
-              <button
-                type="button"
+              <Button variant="secondary"
                 onClick={() => setIsIssuesDrawerOpen(true)}
-                className="flex items-center gap-1.5 px-3.5 py-2 border border-uecg-line bg-white hover:bg-gray-100 text-uecg-dark text-xs font-black uppercase tracking-wider transition-all"
               >
                 <Eye className="w-4 h-4 text-uecg-blue" />
                 Auditoría ({issues.length})
-              </button>
+              </Button>
             )}
 
-            <button
-              type="button"
+            <Button variant="dark"
               onClick={handleExportCSV}
-              className="flex items-center gap-2 px-4 py-2 bg-uecg-dark text-white text-xs font-black uppercase tracking-wider hover:bg-uecg-blue transition-all shadow-[2px_2px_0px_0px_rgba(0,0,0,0.2)]"
             >
               <Download className="w-4 h-4" />
               Exportar Pre-SIE (CSV)
-            </button>
+            </Button>
           </div>
         </div>
       </div>
@@ -332,17 +323,17 @@ export const PreSieMatrixTab = ({ classroomId, trimesterId }: PreSieMatrixTabPro
       {/* MATRIZ TABLA ESPEJO MINISTERIAL */}
       <div className="bg-white border border-uecg-line shadow-sm overflow-hidden flex flex-col">
         <div className="p-3 bg-gray-50 border-b border-uecg-line flex items-center justify-between">
-          <span className="text-[11px] font-black uppercase tracking-widest text-uecg-dark">
+          <span className="text-caption font-black uppercase tracking-widest text-uecg-dark">
             Sábana Ministerial Espejo: {matrix.classroomName} • {matrix.trimesterName}
           </span>
-          <span className="text-[10px] text-gray-500 font-bold">
+          <span className="text-micro text-gray-500 font-bold">
             Total Alumnos: {students.length} • Total Materias: {subjects.length}
           </span>
         </div>
 
         <div className="overflow-x-auto max-h-[calc(100vh-340px)] custom-scrollbar">
           <table className="w-full text-left border-collapse text-xs">
-            <thead className="sticky top-0 bg-uecg-dark text-white text-[10px] font-black uppercase tracking-widest z-20">
+            <thead className="sticky top-0 bg-uecg-dark text-white text-micro font-black uppercase tracking-widest z-20">
               <tr>
                 <th className="p-2.5 border-r border-white/20 w-10 text-center sticky left-0 bg-uecg-dark z-30">
                   N°
@@ -362,7 +353,7 @@ export const PreSieMatrixTab = ({ classroomId, trimesterId }: PreSieMatrixTabPro
                     className="p-2 text-center border-r border-white/20 bg-blue-950"
                   >
                     <div className="font-black truncate max-w-[200px] mx-auto">{sub.name}</div>
-                    <div className="text-[8px] text-gray-300 font-normal">
+                    <div className="text-micro text-gray-300 font-normal">
                       Prof. {sub.teacherName.split(' ')[0]}
                     </div>
                   </th>
@@ -370,7 +361,7 @@ export const PreSieMatrixTab = ({ classroomId, trimesterId }: PreSieMatrixTabPro
                 <th className="p-2.5 text-center w-20 bg-uecg-dark">Estado</th>
               </tr>
 
-              <tr className="bg-black/30 text-[9px] text-gray-300">
+              <tr className="bg-black/30 text-micro text-gray-300">
                 <th className="p-1 border-r border-white/10 sticky left-0 bg-uecg-dark z-30" />
                 <th className="p-1 border-r border-white/10 sticky left-10 bg-uecg-dark z-30" />
                 <th className="p-1 border-r border-white/10 sticky left-38 bg-uecg-dark z-30" />
@@ -400,13 +391,13 @@ export const PreSieMatrixTab = ({ classroomId, trimesterId }: PreSieMatrixTabPro
                     idx % 2 === 0 ? 'bg-white' : 'bg-gray-50/40'
                   }`}
                 >
-                  <td className="p-2 text-center border-r border-uecg-line text-gray-400 sticky left-0 bg-inherit z-10 text-[11px]">
+                  <td className="p-2 text-center border-r border-uecg-line text-gray-400 sticky left-0 bg-inherit z-10 text-caption">
                     {idx + 1}
                   </td>
-                  <td className="p-2 border-r border-uecg-line text-gray-600 font-mono text-[10px] sticky left-10 bg-inherit z-10 truncate max-w-[110px]">
+                  <td className="p-2 border-r border-uecg-line text-gray-600 font-mono text-micro sticky left-10 bg-inherit z-10 truncate max-w-[110px]">
                     {st.rudeCode || '-'}
                   </td>
-                  <td className="p-2 border-r border-uecg-line text-uecg-dark uppercase text-[11px] sticky left-38 bg-inherit z-10 truncate max-w-[200px]">
+                  <td className="p-2 border-r border-uecg-line text-uecg-dark uppercase text-caption sticky left-38 bg-inherit z-10 truncate max-w-[200px]">
                     {st.fullName}
                   </td>
 
@@ -417,7 +408,7 @@ export const PreSieMatrixTab = ({ classroomId, trimesterId }: PreSieMatrixTabPro
                         <td
                           key={sub.assignmentId}
                           colSpan={7}
-                          className="p-1 text-center border-r border-uecg-line text-red-500 bg-red-50/30 text-[10px]"
+                          className="p-1 text-center border-r border-uecg-line text-red-500 bg-red-50/30 text-micro"
                         >
                           Sin registro
                         </td>
@@ -428,26 +419,26 @@ export const PreSieMatrixTab = ({ classroomId, trimesterId }: PreSieMatrixTabPro
 
                     return (
                       <tr key={`scores-${sub.assignmentId}`} className="contents">
-                        <td className="p-1 text-center border-r border-uecg-line text-gray-700 text-[11px]">
+                        <td className="p-1 text-center border-r border-uecg-line text-gray-700 text-caption">
                           {sc.scoreSer ?? '-'}
                         </td>
-                        <td className="p-1 text-center border-r border-uecg-line text-gray-700 text-[11px]">
+                        <td className="p-1 text-center border-r border-uecg-line text-gray-700 text-caption">
                           {sc.scoreSaber ?? '-'}
                         </td>
-                        <td className="p-1 text-center border-r border-uecg-line text-gray-700 text-[11px]">
+                        <td className="p-1 text-center border-r border-uecg-line text-gray-700 text-caption">
                           {sc.scoreHacer ?? '-'}
                         </td>
-                        <td className="p-1 text-center border-r border-uecg-line text-gray-700 text-[11px]">
+                        <td className="p-1 text-center border-r border-uecg-line text-gray-700 text-caption">
                           {sc.scoreAuto ?? '-'}
                         </td>
-                        <td className="p-1 text-center border-r border-uecg-line text-gray-400 text-[11px] bg-gray-50">
+                        <td className="p-1 text-center border-r border-uecg-line text-gray-400 text-caption bg-gray-50">
                           {sc.totalScore ?? '-'}
                         </td>
-                        <td className="p-1 text-center border-r border-uecg-line text-red-700 text-[11px] bg-red-50/30">
+                        <td className="p-1 text-center border-r border-uecg-line text-red-700 text-caption bg-red-50/30">
                           {sc.recoveryScore ?? '-'}
                         </td>
                         <td
-                          className={`p-1 text-center border-r border-uecg-line font-black text-[11px] ${
+                          className={`p-1 text-center border-r border-uecg-line font-black text-caption ${
                             isFailing ? 'bg-red-100 text-red-700' : 'bg-uecg-dark text-white'
                           }`}
                         >

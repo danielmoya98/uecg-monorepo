@@ -116,9 +116,9 @@ describe('Módulo Students - Pruebas Unitarias y de Humo', () => {
       )
 
       expect(screen.getByText('Población Escolar')).toBeInTheDocument()
-      expect(screen.getByText('Gestión 2026')).toBeInTheDocument()
+      expect(screen.getByText('GESTIÓN 2026')).toBeInTheDocument()
       
-      const massiveBtn = screen.getByRole('button', { name: /Libreta por Curso/i })
+      const massiveBtn = screen.getByRole('button', { name: /Boletines por Curso/i })
       expect(massiveBtn).toBeInTheDocument()
       
       fireEvent.click(massiveBtn)

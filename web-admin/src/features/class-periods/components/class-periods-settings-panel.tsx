@@ -1,6 +1,6 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { Clock, BellRing } from 'lucide-react'
-import { motion, AnimatePresence } from 'framer-motion'
+import { m, AnimatePresence } from 'framer-motion'
 import { useClassPeriodsData } from '../hooks/use-class-periods-data'
 import ShiftTabs from './shift-tabs'
 import ClassPeriodForm from './class-period-form'
@@ -22,6 +22,15 @@ export default function ClassPeriodsSettingsPanel({ authorizedShifts }: ClassPer
     updateMutation,
     removeMutation,
   } = useClassPeriodsData()
+
+  // Sincronizar el turno seleccionado si no pertenece a los turnos autorizados
+  useEffect(() => {
+    if (authorizedShifts && authorizedShifts.length > 0) {
+      if (!authorizedShifts.includes(selectedShift)) {
+        setSelectedShift(authorizedShifts[0] as typeof selectedShift)
+      }
+    }
+  }, [authorizedShifts, selectedShift, setSelectedShift])
 
   const [isFormOpen, setIsFormOpen] = useState(false)
   const [editingPeriod, setEditingPeriod] = useState<ClassPeriod | null>(null)
@@ -81,7 +90,7 @@ export default function ClassPeriodsSettingsPanel({ authorizedShifts }: ClassPer
           <h2 className="text-2xl font-black uppercase tracking-tighter mb-2 leading-none">
             El Campanario
           </h2>
-          <p className="text-[10px] font-bold tracking-widest uppercase text-blue-200/80 leading-relaxed mt-3">
+          <p className="text-micro font-bold tracking-widest uppercase text-blue-200/80 leading-relaxed mt-3">
             Configure los bloques de tiempo.
           </p>
         </div>
@@ -102,7 +111,7 @@ export default function ClassPeriodsSettingsPanel({ authorizedShifts }: ClassPer
 
         {/* Encabezado de Estructura de Turno */}
         <div className="flex flex-col sm:flex-row sm:justify-between sm:items-end gap-4 mb-4">
-          <h3 className="text-[11px] font-black uppercase tracking-widest text-uecg-gray flex items-center gap-2">
+          <h3 className="text-caption font-black uppercase tracking-widest text-uecg-gray flex items-center gap-2">
             <Clock className="w-3.5 h-3.5" /> Estructura del Turno
           </h3>
           <button
@@ -115,7 +124,7 @@ export default function ClassPeriodsSettingsPanel({ authorizedShifts }: ClassPer
                 setIsFormOpen(true)
               }
             }}
-            className={`px-5 py-2.5 text-[10px] font-black uppercase tracking-widest transition-colors flex items-center gap-2 outline-none shadow-sm cursor-pointer ${
+            className={`px-5 py-2.5 text-micro font-black uppercase tracking-widest transition-colors flex items-center gap-2 outline-none shadow-sm cursor-pointer ${
               isFormOpen
                 ? 'bg-uecg-gray text-white hover:bg-uecg-text'
                 : 'bg-uecg-blue text-white hover:bg-uecg-dark'
@@ -128,7 +137,7 @@ export default function ClassPeriodsSettingsPanel({ authorizedShifts }: ClassPer
         {/* Formulario Animado */}
         <AnimatePresence>
           {isFormOpen && (
-            <motion.div
+            <m.div
               initial={{ opacity: 0, y: -10 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -10 }}
@@ -142,7 +151,7 @@ export default function ClassPeriodsSettingsPanel({ authorizedShifts }: ClassPer
                 defaultOrder={(periods?.length || 0) + 1}
                 selectedShift={selectedShift}
               />
-            </motion.div>
+            </m.div>
           )}
         </AnimatePresence>
 

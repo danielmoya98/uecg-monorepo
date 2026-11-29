@@ -1,5 +1,6 @@
 import { useEffect, useState, useRef } from 'react'
-import { Html5Qrcode } from 'html5-qrcode'
+import type { Html5Qrcode } from 'html5-qrcode'
+import { loadHtml5Qrcode } from '../lib/load-qr-scanner'
 import {
   ShieldCheck,
   UserCheck,
@@ -17,12 +18,14 @@ import {
   Search,
 } from 'lucide-react'
 import { toast } from 'sonner'
-import { DeparturesService } from '../api/departures.service'
+import { DeparturesService } from '../api/departures.service'
+import { Button } from '@/shared/ui'
 import type {
   VerifyScanResponse,
   DepartureType,
   VerifiedGuardian,
-} from '../types/departures.types'
+} from '../types/departures.types'
+import { logger } from '@/shared/utils/logger'
 
 export const GatekeeperTerminal = () => {
   const [isScanning, setIsScanning] = useState(false)
@@ -163,7 +166,7 @@ export const GatekeeperTerminal = () => {
     isStartingRef.current = true
 
     try {
-      const html5QrCode = new Html5Qrcode('gatekeeper-qr-reader')
+      const html5QrCode = new (await loadHtml5Qrcode())('gatekeeper-qr-reader')
       scannerRef.current = html5QrCode
 
       await html5QrCode.start(
@@ -195,7 +198,7 @@ export const GatekeeperTerminal = () => {
         scannerRef.current = null
         setIsScanning(false)
       } catch (err) {
-        console.error('Error al detener escáner:', err)
+        logger.error('Error al detener escáner:', err)
       }
     }
   }
@@ -223,7 +226,7 @@ export const GatekeeperTerminal = () => {
             <h2 className="text-sm font-black uppercase tracking-wider text-uecg-dark">
               Terminal de Salida y Portería
             </h2>
-            <p className="text-[11px] font-bold text-uecg-gray tracking-wide">
+            <p className="text-caption font-bold text-uecg-gray tracking-wide">
               Validación criptográfica de carnets QR, control de tutores y pases efímeros.
             </p>
           </div>
@@ -270,16 +273,15 @@ export const GatekeeperTerminal = () => {
             value={manualCode}
             onChange={(e) => setManualCode(e.target.value)}
             placeholder="Escanear con lector USB o pegar código QR / Token aquí..."
-            className="w-full pl-10 pr-4 py-2 text-xs font-mono border border-uecg-line bg-gray-50 focus:bg-white focus:outline-none focus:border-uecg-blue"
+            className="uecg-field w-full font-mono"
           />
         </div>
-        <button
+        <Button variant="dark"
           type="submit"
           disabled={loading || !manualCode.trim()}
-          className="px-5 py-2 bg-uecg-dark text-white text-xs font-black uppercase tracking-wider hover:bg-black transition-colors disabled:opacity-50 flex items-center gap-2"
         >
           <Search className="w-3.5 h-3.5" /> Verificar
-        </button>
+        </Button>
       </form>
 
       {/* ÁREA PRINCIPAL: VISOR CÁMARA + PANEL DE INSPECCIÓN */}
@@ -287,12 +289,12 @@ export const GatekeeperTerminal = () => {
         {/* LECTOR QR CÁMARA */}
         <div className="lg:col-span-5 bg-white border border-uecg-line p-5 shadow-sm flex flex-col items-center">
           <div className="w-full flex items-center justify-between pb-3 mb-3 border-b border-uecg-line">
-            <span className="text-[11px] font-black uppercase tracking-widest text-uecg-dark flex items-center gap-2">
+            <span className="text-caption font-black uppercase tracking-widest text-uecg-dark flex items-center gap-2">
               <Camera className="w-4 h-4 text-uecg-blue" />
               Lector en Directo
             </span>
             <span
-              className={`text-[9px] font-black uppercase px-2 py-0.5 tracking-widest ${
+              className={`text-micro font-black uppercase px-2 py-0.5 tracking-widest ${
                 isScanning
                   ? 'bg-emerald-100 text-emerald-800'
                   : 'bg-gray-100 text-gray-600'
@@ -312,7 +314,7 @@ export const GatekeeperTerminal = () => {
                 <p className="text-xs font-bold uppercase tracking-wider">
                   Cámara inactiva
                 </p>
-                <p className="text-[10px] text-slate-400 mt-1">
+                <p className="text-micro text-slate-400 mt-1">
                   Haga clic en &quot;Iniciar Escáner Cámara&quot; o use un lector de código de barras USB.
                 </p>
               </div>
@@ -345,7 +347,7 @@ export const GatekeeperTerminal = () => {
               <div className="p-4 bg-amber-50 border-2 border-amber-400 flex items-start gap-3">
                 <FileBadge className="w-6 h-6 text-amber-700 flex-shrink-0 mt-0.5" />
                 <div>
-                  <span className="text-[10px] font-black uppercase tracking-widest text-amber-800 bg-amber-200 px-2 py-0.5">
+                  <span className="text-micro font-black uppercase tracking-widest text-amber-800 bg-amber-200 px-2 py-0.5">
                     PASE TEMPORAL PARA TERCERO
                   </span>
                   <h3 className="text-base font-black text-amber-950 mt-1">
@@ -360,12 +362,12 @@ export const GatekeeperTerminal = () => {
 
               {/* DATOS DEL TERCERO AUTORIZADO (EXIGIR CI) */}
               <div className="bg-gray-50 border border-uecg-line p-4 space-y-3">
-                <span className="text-[10px] font-black uppercase tracking-widest text-uecg-gray block">
+                <span className="text-micro font-black uppercase tracking-widest text-uecg-gray block">
                   Identidad del Tercero (Verificar Documento Físico en Portería)
                 </span>
                 <div className="grid grid-cols-2 gap-4 text-xs">
                   <div>
-                    <span className="text-[10px] font-bold text-uecg-gray block uppercase">
+                    <span className="text-micro font-bold text-uecg-gray block uppercase">
                       Nombre Completo
                     </span>
                     <strong className="text-sm text-uecg-dark">
@@ -375,7 +377,7 @@ export const GatekeeperTerminal = () => {
                     </strong>
                   </div>
                   <div>
-                    <span className="text-[10px] font-bold text-uecg-gray block uppercase">
+                    <span className="text-micro font-bold text-uecg-gray block uppercase">
                       Cédula de Identidad (CI)
                     </span>
                     <span className="text-base font-black text-rose-700 font-mono">
@@ -383,7 +385,7 @@ export const GatekeeperTerminal = () => {
                     </span>
                   </div>
                   <div>
-                    <span className="text-[10px] font-bold text-uecg-gray block uppercase">
+                    <span className="text-micro font-bold text-uecg-gray block uppercase">
                       Parentesco / Relación
                     </span>
                     <span className="font-bold text-uecg-dark">
@@ -391,7 +393,7 @@ export const GatekeeperTerminal = () => {
                     </span>
                   </div>
                   <div>
-                    <span className="text-[10px] font-bold text-uecg-gray block uppercase">
+                    <span className="text-micro font-bold text-uecg-gray block uppercase">
                       Teléfono
                     </span>
                     <span className="font-mono text-uecg-dark">
@@ -402,7 +404,7 @@ export const GatekeeperTerminal = () => {
 
                 {scanResult.pass.reason && (
                   <div className="pt-2 border-t border-uecg-line text-xs">
-                    <span className="text-[10px] font-bold text-uecg-gray block uppercase">
+                    <span className="text-micro font-bold text-uecg-gray block uppercase">
                       Motivo declarado
                     </span>
                     <p className="text-gray-700 italic">
@@ -426,7 +428,7 @@ export const GatekeeperTerminal = () => {
                   )}
                 </div>
                 <div>
-                  <span className="text-[10px] font-black uppercase text-uecg-gray tracking-wider">
+                  <span className="text-micro font-black uppercase text-uecg-gray tracking-wider">
                     Estudiante a Entregar
                   </span>
                   <h4 className="text-base font-black text-uecg-dark">
@@ -477,7 +479,7 @@ export const GatekeeperTerminal = () => {
                   <div>
                     <div className="flex items-center gap-2">
                       <span
-                        className={`text-[9px] font-black uppercase px-2 py-0.5 tracking-wider ${
+                        className={`text-micro font-black uppercase px-2 py-0.5 tracking-wider ${
                           scanResult.student?.currentLevel === 'PRIMARIA'
                             ? 'bg-blue-100 text-blue-800'
                             : 'bg-purple-100 text-purple-800'
@@ -485,7 +487,7 @@ export const GatekeeperTerminal = () => {
                       >
                         NIVEL {scanResult.student?.currentLevel || 'REGULAR'}
                       </span>
-                      <span className="text-[10px] font-mono text-uecg-gray">
+                      <span className="text-micro font-mono text-uecg-gray">
                         RUDE: {scanResult.student?.rude}
                       </span>
                     </div>
@@ -501,17 +503,17 @@ export const GatekeeperTerminal = () => {
                 {/* AUTONOMÍA STATUS */}
                 <div className="text-right">
                   {scanResult.student?.currentLevel === 'PRIMARIA' ? (
-                    <div className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-rose-50 border border-rose-300 text-rose-800 text-[10px] font-black uppercase">
+                    <div className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-rose-50 border border-rose-300 text-rose-800 text-micro font-black uppercase">
                       <AlertTriangle className="w-3.5 h-3.5 text-rose-600" />
                       Retiro Autónomo Prohibido
                     </div>
                   ) : scanResult.student?.allowsAutonomousDeparture ? (
-                    <div className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-emerald-50 border border-emerald-300 text-emerald-800 text-[10px] font-black uppercase">
+                    <div className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-emerald-50 border border-emerald-300 text-emerald-800 text-micro font-black uppercase">
                       <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
                       Retiro Autónomo Habilitado
                     </div>
                   ) : (
-                    <div className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-amber-50 border border-amber-300 text-amber-800 text-[10px] font-black uppercase">
+                    <div className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-amber-50 border border-amber-300 text-amber-800 text-micro font-black uppercase">
                       <XCircle className="w-3.5 h-3.5 text-amber-600" />
                       Requiere Acompañante
                     </div>
@@ -531,7 +533,7 @@ export const GatekeeperTerminal = () => {
                       {scanResult.currentScheduleSlot.teacher}.
                     </span>
                   </div>
-                  <span className="text-[10px] font-black uppercase px-2 py-0.5 bg-amber-200 text-amber-900">
+                  <span className="text-micro font-black uppercase px-2 py-0.5 bg-amber-200 text-amber-900">
                     Salida Anticipada
                   </span>
                 </div>
@@ -563,23 +565,23 @@ export const GatekeeperTerminal = () => {
                         >
                           <div className="flex items-start justify-between">
                             <div>
-                              <span className="text-[10px] font-black uppercase text-uecg-blue">
+                              <span className="text-micro font-black uppercase text-uecg-blue">
                                 {guardian.relationship}
                               </span>
                               <h5 className="text-xs font-black text-uecg-dark">
                                 {guardian.fullName}
                               </h5>
-                              <p className="text-[10px] text-uecg-gray font-mono">
+                              <p className="text-micro text-uecg-gray font-mono">
                                 CI: {guardian.ci} {guardian.phone && `• Tel: ${guardian.phone}`}
                               </p>
                             </div>
                             <div>
                               {guardian.canPickUp ? (
-                                <span className="text-[9px] font-black uppercase bg-emerald-100 text-emerald-800 px-2 py-0.5">
+                                <span className="text-micro font-black uppercase bg-emerald-100 text-emerald-800 px-2 py-0.5">
                                   AUTORIZADO
                                 </span>
                               ) : (
-                                <span className="text-[9px] font-black uppercase bg-rose-100 text-rose-800 px-2 py-0.5 flex items-center gap-1">
+                                <span className="text-micro font-black uppercase bg-rose-100 text-rose-800 px-2 py-0.5 flex items-center gap-1">
                                   <UserX className="w-3 h-3" /> NO PUEDE RETIRAR
                                 </span>
                               )}
@@ -587,27 +589,25 @@ export const GatekeeperTerminal = () => {
                           </div>
 
                           {guardian.pickupNotes && (
-                            <p className="text-[10px] text-rose-700 italic mt-1.5 bg-rose-50 p-1 border border-rose-100">
+                            <p className="text-micro text-rose-700 italic mt-1.5 bg-rose-50 p-1 border border-rose-100">
                               Nota: {guardian.pickupNotes}
                             </p>
                           )}
 
                           {guardian.canPickUp && (
                             <div className="mt-3 pt-2 border-t border-gray-100">
-                              <button
-                                type="button"
+                              <Button variant="success"
                                 disabled={processingDeparture}
                                 onClick={() =>
                                   handleConfirmDeparture(
                                     'TUTOR_PICKUP',
                                     guardian.id,
                                   )
-                                }
-                                className="w-full py-2 bg-emerald-700 hover:bg-emerald-800 text-white text-[11px] font-black uppercase tracking-wider transition-colors disabled:opacity-50 flex items-center justify-center gap-1.5"
+                                } className="w-full"
                               >
                                 <LogOut className="w-3.5 h-3.5" />
                                 Entregar a {guardian.relationship}
-                              </button>
+                              </Button>
                             </div>
                           )}
                         </div>
@@ -640,7 +640,7 @@ export const GatekeeperTerminal = () => {
                   value={departureNotes}
                   onChange={(e) => setDepartureNotes(e.target.value)}
                   placeholder="Observaciones de salida (ej. retirado por emergencia médica, permiso de dirección)..."
-                  className="w-full px-3 py-2 text-xs border border-uecg-line bg-gray-50 focus:bg-white focus:outline-none focus:border-uecg-blue"
+                  className="uecg-field w-full"
                 />
               </div>
             </div>

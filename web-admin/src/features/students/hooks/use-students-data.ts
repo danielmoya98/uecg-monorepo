@@ -1,9 +1,11 @@
-import { useState, useEffect, useMemo } from "react";
+import { useState, useMemo } from "react";
 import { useQuery, keepPreviousData } from "@tanstack/react-query";
 import { EnrollmentsService } from "@/features/enrollments/api/enrollments.service";
 import { AcademicYearsService } from "@/features/academic-years/api/academic-years.service";
 import { ClassroomsService } from "@/features/classrooms/api/classrooms.service";
 import { useDebounce } from "@/shared/hooks/use-debounce";
+import type { RawEnrollment, StudentRow } from "../types/student-row";
+import { useResetOnChange } from '@/shared/hooks/use-reset-on-change'
 
 export const useStudentsData = () => {
   const [page, setPage] = useState(1);
@@ -31,7 +33,7 @@ export const useStudentsData = () => {
     staleTime: 5 * 60 * 1000,
   });
 
-  const classrooms = classroomsResponse?.data || [];
+  const classrooms = useMemo(() => classroomsResponse?.data ?? [], [classroomsResponse]);
 
   // Niveles únicos (ej: SECUNDARIA, PRIMARIA, INICIAL)
   const allowedLevels = useMemo(() => {
@@ -46,19 +48,15 @@ export const useStudentsData = () => {
   }, [classrooms, levelFilter]);
 
   // Reset del filtro de aula si cambia el nivel y el aula actual ya no pertenece a ese nivel
-  useEffect(() => {
+  useResetOnChange([levelFilter, classroomFilter, classrooms.map((c) => c.id)], () => {
     if (levelFilter && classroomFilter) {
       const exists = classrooms.some((c) => c.id === classroomFilter && c.level === levelFilter);
-      if (!exists) {
-        setClassroomFilter("");
-      }
+      if (!exists) setClassroomFilter("");
     }
-  }, [levelFilter, classrooms, classroomFilter]);
+  });
 
   // Reset de página ante cambios de filtros
-  useEffect(() => {
-    setPage(1);
-  }, [debouncedSearch, statusFilter, levelFilter, classroomFilter]);
+  useResetOnChange([debouncedSearch, statusFilter, levelFilter, classroomFilter], () => setPage(1));
 
   // 3. Obtener lista de estudiantes inscritos (Población Escolar)
   const {
@@ -91,20 +89,25 @@ export const useStudentsData = () => {
     staleTime: 30 * 1000,
   });
 
-  const rawEnrollments = enrollmentsResult?.data || enrollmentsResult || [];
+  const rawEnrollments = useMemo(() => enrollmentsResult?.data || enrollmentsResult || [], [enrollmentsResult]);
 
   const enrollments = useMemo(() => {
     if (!Array.isArray(rawEnrollments)) return [];
-    return rawEnrollments.map((e: any) => ({
+    return rawEnrollments.map((e: RawEnrollment): StudentRow => ({
       id: e.id,
+      studentId: e.studentId || e.student?.id,
+      student: e.student,
       studentName: `${e.student?.lastNamePaterno || ""} ${e.student?.lastNameMaterno || ""} ${e.student?.names || ""}`.trim(),
       names: e.student?.names || "",
+      lastNamePaterno: e.student?.lastNamePaterno || "",
+      lastNameMaterno: e.student?.lastNameMaterno || "",
       ci: e.student?.ci || "Sin CI",
       rudeCode: e.student?.rudeCode || "Sin RUDE",
       gender: e.student?.gender || "MASCULINO",
       classroom: e.classroom
         ? `${e.classroom.level} - ${e.classroom.grade} "${e.classroom.section}"`
         : "Sin Asignar",
+      classroomInfo: e.classroom,
       status: e.status || "REVISION_SIE",
       hasPhysicalFolder: e.receivedDocuments?.physicalFolder || false,
     }));
@@ -115,6 +118,7 @@ export const useStudentsData = () => {
   return {
     searchTerm,
     setSearchTerm,
+    debouncedSearch,
     page,
     setPage,
     statusFilter,

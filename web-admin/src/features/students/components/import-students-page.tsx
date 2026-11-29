@@ -34,7 +34,6 @@ export default function ImportStudentsPage() {
   // 2. Inyección del Motor de Carga Excel
   const {
     file,
-    previewData,
     isPreviewDrawerOpen,
     setIsPreviewDrawerOpen,
     isUploading,
@@ -77,7 +76,6 @@ export default function ImportStudentsPage() {
         // Reporte de importación a pantalla completa
         <ImportDropzone
           file={file}
-          previewData={previewData}
           uploadResult={uploadResult}
           onFileUpload={handleFileUpload}
           onOpenPreview={() => setIsPreviewDrawerOpen(true)}
@@ -101,7 +99,6 @@ export default function ImportStudentsPage() {
           {/* Carga Dropzone */}
           <ImportDropzone
             file={file}
-            previewData={previewData}
             uploadResult={uploadResult}
             onFileUpload={handleFileUpload}
             onOpenPreview={() => setIsPreviewDrawerOpen(true)}
@@ -116,7 +113,8 @@ export default function ImportStudentsPage() {
       <PreviewExcelDrawer
         isOpen={isPreviewDrawerOpen}
         onClose={() => setIsPreviewDrawerOpen(false)}
-        previewData={previewData}
+        file={file}
+        classroomLabel={selectedClassroomData ? `${selectedClassroomData.grade} "${selectedClassroomData.section}" · ${selectedClassroomData.level}` : undefined}
         isUploading={isUploading}
         onConfirm={executeImport}
         selectedClassroomId={selectedClassroomId}

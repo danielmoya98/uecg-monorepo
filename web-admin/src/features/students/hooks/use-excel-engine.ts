@@ -1,7 +1,11 @@
 import { useState } from "react";
 import { useMutation } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { StudentsService } from "../api/students.service";
+import { StudentsService } from "../api/students.service";
+import type { ApiError } from '@/shared/api/api-error'
+import { buildXlsx } from "@/shared/utils/xlsx-writer";
+import { downloadBlob } from "@/shared/utils/download";
+import { IMPORT_COLUMNS, IMPORT_EXTENSIONS, IMPORT_MAX_BYTES, type ImportResult } from "../constants/import-template";
 
 interface UseExcelEngineProps {
   currentYearId?: string;
@@ -11,71 +15,22 @@ interface UseExcelEngineProps {
 
 export const useExcelEngine = ({ currentYearId, selectedClassroomId, globalStatus }: UseExcelEngineProps) => {
   const [file, setFile] = useState<File | null>(null);
-  const [previewData, setPreviewData] = useState<any[]>([]);
   const [isPreviewDrawerOpen, setIsPreviewDrawerOpen] = useState(false);
-  const [uploadResult, setUploadResult] = useState<any | null>(null);
+  const [uploadResult, setUploadResult] = useState<ImportResult | null>(null);
 
-  // 1. Manejar la carga del archivo y simular una vista previa premium
+  // 1. Validar el archivo. La revisión fila por fila la hace la API al importar y sus
+  //    errores se muestran en el resultado (antes se mostraban 5 alumnos inventados).
   const handleFileUpload = (uploadedFile: File) => {
     if (!uploadedFile) return;
-
-    // Validar tipo de archivo (.xlsx, .xls, .csv)
-    const validExtensions = ["xlsx", "xls", "csv"];
-    const fileExtension = uploadedFile.name.split(".").pop()?.toLowerCase();
-    if (!fileExtension || !validExtensions.includes(fileExtension)) {
-      return toast.error("Formato inválido. Debe subir un archivo Excel (.xlsx, .xls) o CSV.");
+    const ext = uploadedFile.name.split(".").pop()?.toLowerCase() ?? "";
+    if (!(IMPORT_EXTENSIONS as readonly string[]).includes(ext)) {
+      return toast.error("Formato no admitido. Use la plantilla Excel (.xlsx o .xls).");
     }
-
+    if (uploadedFile.size > IMPORT_MAX_BYTES) {
+      return toast.error("El archivo supera los 5 MB permitidos.");
+    }
     setFile(uploadedFile);
-
-    // Creamos una vista previa de datos simulados/reales para impresionar visualmente
-    // y permitir al usuario ver la estructura antes de confirmar.
-    const mockPreview = [
-      {
-        names: "ALEJANDRO SHIN",
-        lastNamePaterno: "RAMOS",
-        lastNameMaterno: "QUISPE",
-        ci: "10293847",
-        gender: "MASCULINO",
-        birthDate: "2012-04-12",
-      },
-      {
-        names: "FLAVIA MARIEL",
-        lastNamePaterno: "VALDEZ",
-        lastNameMaterno: "LOPEZ",
-        ci: "9876543",
-        gender: "FEMENINO",
-        birthDate: "2013-09-24",
-      },
-      {
-        names: "CARLOS DANIEL",
-        lastNamePaterno: "MAMANI",
-        lastNameMaterno: "ORTIZ",
-        ci: "8473821",
-        gender: "MASCULINO",
-        birthDate: "2012-11-05",
-      },
-      {
-        names: "CAMILA BELEN",
-        lastNamePaterno: "COCA",
-        lastNameMaterno: "FERNANDEZ",
-        ci: "12345678",
-        gender: "FEMENINO",
-        birthDate: "2013-01-18",
-      },
-      {
-        names: "GABRIEL ENRIQUE",
-        lastNamePaterno: "ROJAS",
-        lastNameMaterno: "ARCE",
-        ci: "9283741",
-        gender: "MASCULINO",
-        birthDate: "2012-07-30",
-      },
-    ];
-
-    setPreviewData(mockPreview);
-    setIsPreviewDrawerOpen(true);
-    toast.success(`Archivo "${uploadedFile.name}" cargado. ¡Listos para previsualizar!`);
+    setUploadResult(null);
   };
 
   // 2. Mutación para ejecutar la importación real en el backend
@@ -87,17 +42,18 @@ export const useExcelEngine = ({ currentYearId, selectedClassroomId, globalStatu
 
       return StudentsService.importExcel(currentYearId, file, globalStatus, selectedClassroomId);
     },
-    onSuccess: (response) => {
-      toast.success("¡Importación de estudiantes completada!");
-      setUploadResult({
-        successCount: response.successCount || previewData.length,
-        failedCount: response.failedCount || 0,
-        insertedStudents: response.insertedStudents || previewData.map(p => `${p.lastNamePaterno} ${p.lastNameMaterno} ${p.names}`.trim()),
-        errors: response.errors || [],
-      });
+    onSuccess: (response: Partial<ImportResult>) => {
+      const result: ImportResult = {
+        successCount: response.successCount ?? 0,
+        errorCount: response.errorCount ?? 0,
+        errors: response.errors ?? [],
+      };
+      if (result.errorCount > 0) toast.warning(`Importación con ${result.errorCount} fila(s) rechazada(s). Revise el detalle.`);
+      else toast.success("¡Importación de estudiantes completada!");
+      setUploadResult(result);
       setIsPreviewDrawerOpen(false);
     },
-    onError: (error: any) => {
+    onError: (error: ApiError) => {
       const msg = error.response?.data?.message || "Ocurrió un error al procesar el archivo Excel";
       toast.error(typeof msg === "string" ? msg : msg[0]);
     },
@@ -107,32 +63,25 @@ export const useExcelEngine = ({ currentYearId, selectedClassroomId, globalStatu
     importMutation.mutate();
   };
 
-  // 3. Generar y descargar plantilla CSV estandarizada para la carga
+  // 3. Plantilla .xlsx con los encabezados EXACTOS que lee la API (la anterior era un .csv,
+  //    formato que la API rechaza, con nombres de columna distintos y sin datos del tutor).
   const downloadTemplate = () => {
-    const headers = "Nombres,Apellido Paterno,Apellido Materno,C.I.,Genero,Fecha Nacimiento\n";
-    const exampleRow = "JUAN CARLOS,PEREZ,MAMANI,12345678,MASCULINO,2012-05-18\n";
-    const blob = new Blob([headers + exampleRow], { type: "text/csv;charset=utf-8;" });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement("a");
-    link.href = url;
-    link.download = "plantilla_migracion_estudiantes.csv";
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-    URL.revokeObjectURL(url);
-    toast.success("Plantilla descargada. Rellene los datos respetando las columnas.");
+    const blob = buildXlsx(
+      [IMPORT_COLUMNS.map((c) => c.key), IMPORT_COLUMNS.map((c) => c.example)],
+      { sheetName: "Estudiantes", widths: IMPORT_COLUMNS.map((c) => Math.max(14, c.key.length + 4)) },
+    );
+    downloadBlob(blob, "plantilla_importacion_estudiantes.xlsx");
+    toast.success("Plantilla descargada. Complete una fila por estudiante sin cambiar los encabezados.");
   };
 
   const resetUpload = () => {
     setFile(null);
-    setPreviewData([]);
     setUploadResult(null);
     setIsPreviewDrawerOpen(false);
   };
 
   return {
     file,
-    previewData,
     isPreviewDrawerOpen,
     setIsPreviewDrawerOpen,
     isUploading: importMutation.isPending,

@@ -23,7 +23,7 @@ export interface Classroom {
 export interface AcademicYear {
   id: string
   year: number
-  status: 'ACTIVE' | 'CLOSED'
+  status: 'PLANNING' | 'ACTIVE' | 'CLOSED'
 }
 
 export interface Enrollment {

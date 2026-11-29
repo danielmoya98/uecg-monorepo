@@ -1,20 +1,13 @@
 import { useState, useEffect } from 'react'
-import {
-  FileText,
+import { FileText, Calendar, AlertTriangle, CheckCircle, UserCheck } from 'lucide-react'
 
-  Calendar,
-  AlertTriangle,
-  CheckCircle,
-  Loader2,
-  UserCheck,
-} from 'lucide-react'
-
-import { SwissSearchInput, SwissEmptyState } from '@/shared/ui'
+import { SwissSearchInput, SwissEmptyState, Spinner, Skeleton, Button } from '@/shared/ui'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner'
 import { useDebounce } from '@/shared/hooks/use-debounce'
 import { DrawerShell } from '@/shared/ui/drawer-shell'
 import { AttendanceService } from '../api/attendance.service'
+import { GuardianJustificationRequests } from './guardian-justification-requests'
 import { EnrollmentsService } from '@/features/enrollments/api/enrollments.service'
 import type { AttendanceRecord } from '../types/attendance.types'
 
@@ -74,12 +67,27 @@ export const JustificationsPanel = () => {
     enabled: !!selectedEnrollment?.id,
   })
 
+  // Plazo de 5 días hábiles: el personal puede justificar después, pero queda marcado.
+  const { data: justificationWindow } = useQuery({
+    queryKey: ['attendance_justification_window'],
+    queryFn: AttendanceService.getJustificationWindow,
+    staleTime: 5 * 60_000,
+  })
+  const isOutOfTime = (date: string) =>
+    !!justificationWindow && date.slice(0, 10) < justificationWindow.earliestDate
+
   // 3. Mutación para Justificar
   const justifyMutation = useMutation({
     mutationFn: ({ id, text }: { id: string; text: string }) =>
       AttendanceService.justify(id, text),
-    onSuccess: () => {
-      toast.success('Licencia registrada con éxito')
+    onSuccess: (res) => {
+      if (res?.outOfTime) {
+        toast.warning('Licencia registrada fuera del plazo de 5 días hábiles', {
+          description: 'Quedó marcada como "[Fuera de plazo]" en el registro.',
+        })
+      } else {
+        toast.success('Licencia registrada con éxito')
+      }
       queryClient.invalidateQueries({ queryKey: ['attendance_debts'] })
       setRecordToJustify(null)
       setJustificationText('')
@@ -101,15 +109,17 @@ export const JustificationsPanel = () => {
   }, [recordToJustify, justifyMutation.isPending])
 
   return (
+    <>
+    <GuardianJustificationRequests />
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
       {/* COLUMNA IZQUIERDA: BUSCADOR */}
       <div className="lg:col-span-4 flex flex-col gap-4">
-        <div className="bg-white dark:bg-[#121214] border border-uecg-line dark:border-zinc-800 p-6 shadow-sm">
+        <div className="bg-white dark:bg-uecg-card border border-uecg-line p-6 shadow-sm">
           <label
             htmlFor="student-search"
-            className="text-[10px] font-black uppercase tracking-widest text-uecg-gray dark:text-zinc-400 mb-3 flex items-center gap-2 select-none"
+            className="text-micro font-black uppercase tracking-widest text-uecg-gray mb-3 flex items-center gap-2 select-none"
           >
-            <span className="w-4 h-4 bg-uecg-dark text-white flex items-center justify-center font-mono text-[8px]">
+            <span className="w-4 h-4 bg-uecg-dark text-white flex items-center justify-center font-mono text-micro">
               1
             </span>
             Buscar Estudiante
@@ -122,15 +132,15 @@ export const JustificationsPanel = () => {
 
           <div className="mt-4 flex flex-col gap-2 max-h-[400px] overflow-y-auto custom-scrollbar">
             {isSearching && (
-              <div className="flex flex-col gap-2 p-2 animate-pulse">
-                <div className="h-10 bg-gray-100 border border-uecg-line" />
-                <div className="h-10 bg-gray-100 border border-uecg-line" />
-                <div className="h-10 bg-gray-100 border border-uecg-line" />
+              <div className="flex flex-col gap-2 p-2">
+                <Skeleton className="h-10 border border-uecg-line" />
+                <Skeleton className="h-10 border border-uecg-line" />
+                <Skeleton className="h-10 border border-uecg-line" />
               </div>
             )}
 
             {!isSearching && debouncedSearch.length > 2 && foundStudents.length === 0 && (
-              <p className="text-[10px] text-center font-bold uppercase tracking-widest text-uecg-gray dark:text-zinc-400 p-4 border border-dashed border-uecg-line dark:border-zinc-800 select-none">
+              <p className="text-micro text-center font-bold uppercase tracking-widest text-uecg-gray p-4 border border-dashed border-uecg-line select-none">
                 No se encontraron resultados.
               </p>
             )}
@@ -144,20 +154,20 @@ export const JustificationsPanel = () => {
                   className={`p-4 border text-left transition-all shadow-sm outline-none cursor-pointer ${
                     isSelected
                       ? 'border-uecg-blue bg-uecg-blue text-white'
-                      : 'border-uecg-line dark:border-zinc-800 bg-white dark:bg-[#121214] hover:border-uecg-blue hover:bg-blue-50/50 dark:hover:bg-blue-950/20'
+                      : 'border-uecg-line bg-white dark:bg-uecg-card hover:border-uecg-blue hover:bg-blue-50/50 dark:hover:bg-blue-950/20'
                   }`}
                   aria-pressed={isSelected}
                 >
                   <p
-                    className={`text-[11px] font-black uppercase tracking-tight leading-none ${
-                      isSelected ? 'text-white' : 'text-uecg-dark dark:text-zinc-100'
+                    className={`text-caption font-black uppercase tracking-tight leading-none ${
+                      isSelected ? 'text-white' : 'text-uecg-dark dark:text-uecg-text'
                     }`}
                   >
                     {enrollment.student.lastNamePaterno} {enrollment.student.names}
                   </p>
                   <p
-                    className={`text-[9px] font-bold uppercase tracking-widest mt-1.5 ${
-                      isSelected ? 'text-blue-200' : 'text-uecg-gray dark:text-zinc-400'
+                    className={`text-micro font-bold uppercase tracking-widest mt-1.5 ${
+                      isSelected ? 'text-blue-200' : 'text-uecg-gray'
                     }`}
                   >
                     {enrollment.classroom.grade} "{enrollment.classroom.section}" •{' '}
@@ -173,7 +183,7 @@ export const JustificationsPanel = () => {
       {/* COLUMNA DERECHA: HISTORIAL DE INFRACCIONES */}
       <div className="lg:col-span-8">
         {!selectedEnrollment ? (
-          <div className="h-full border border-dashed border-uecg-line dark:border-zinc-800 bg-white dark:bg-[#121214] flex flex-col items-center justify-center text-uecg-gray min-h-[400px] shadow-sm select-none">
+          <div className="h-full border border-dashed border-uecg-line bg-white dark:bg-uecg-card flex flex-col items-center justify-center text-uecg-gray min-h-[400px] shadow-sm select-none">
             <SwissEmptyState
               icon={FileText}
               title="Auditoría de Infracciones"
@@ -183,28 +193,28 @@ export const JustificationsPanel = () => {
         ) : (
           <div className="flex flex-col h-full bg-white border border-uecg-line shadow-sm">
             <div className="bg-uecg-dark p-6 border-b border-uecg-line text-white shrink-0">
-              <span className="text-[9px] font-black text-uecg-gray uppercase tracking-widest block leading-none">
+              <span className="text-micro font-black text-uecg-gray uppercase tracking-widest block leading-none">
                 Expediente Disciplinario
               </span>
               <h3 className="text-2xl font-black uppercase tracking-tighter mt-1 flex items-center gap-3">
                 <Calendar className="w-6 h-6 text-uecg-blue" />
                 {selectedEnrollment.student.names} {selectedEnrollment.student.lastNamePaterno}
               </h3>
-              <p className="text-[10px] font-bold uppercase tracking-widest text-uecg-gray mt-2 bg-white/10 px-3 py-1 inline-block border border-white/20">
+              <p className="text-micro font-bold uppercase tracking-widest text-uecg-gray mt-2 bg-white/10 px-3 py-1 inline-block border border-white/20">
                 CI: {selectedEnrollment.student.ci || 'S/N'}
               </p>
             </div>
 
-            <div className="flex-1 p-6 bg-gray-50 overflow-y-auto custom-scrollbar min-h-[300px]">
+            <div className="flex-1 p-4 sm:p-6 bg-gray-50 overflow-y-auto custom-scrollbar min-h-[300px]">
               {isLoadingDebts ? (
-                <div className="grid grid-cols-1 gap-4 animate-pulse">
+                <div className="grid grid-cols-1 gap-4">
                   {Array.from({ length: 3 }).map((_, i) => (
                     <div key={`debt-sk-${i}`} className="bg-white border border-uecg-line p-5 flex flex-col gap-2">
                       <div className="flex justify-between">
-                        <div className="h-4 w-32 bg-gray-200" />
-                        <div className="h-4 w-20 bg-gray-200" />
+                        <Skeleton className="h-4 w-32" />
+                        <Skeleton className="h-4 w-20" />
                       </div>
-                      <div className="h-3 w-48 bg-gray-100" />
+                      <Skeleton className="h-3 w-48" />
                     </div>
                   ))}
                 </div>
@@ -215,7 +225,7 @@ export const JustificationsPanel = () => {
                   <h3 className="text-sm font-black uppercase tracking-widest text-green-800">
                     Expediente Limpio
                   </h3>
-                  <p className="text-[10px] font-bold uppercase tracking-widest text-green-700/70 mt-2">
+                  <p className="text-micro font-bold uppercase tracking-widest text-green-700/70 mt-2">
                     El estudiante no tiene faltas ni atrasos pendientes de justificación en esta
                     gestión.
                   </p>
@@ -255,11 +265,11 @@ export const JustificationsPanel = () => {
                               })}
                             </p>
                             <div className="flex items-center gap-2 mt-2 select-none">
-                              <span className="text-[9px] font-bold text-white bg-uecg-dark px-2 py-0.5 uppercase tracking-widest">
+                              <span className="text-micro font-bold text-white bg-uecg-dark px-2 py-0.5 uppercase tracking-widest">
                                 {record.classPeriod.name} ({record.classPeriod.startTime})
                               </span>
                               <span
-                                className={`text-[9px] font-black uppercase tracking-widest px-2 py-0.5 border ${
+                                className={`text-micro font-black uppercase tracking-widest px-2 py-0.5 border ${
                                   isAbsent
                                     ? 'text-red-700 bg-red-50 border-red-200'
                                     : 'text-yellow-700 bg-yellow-50 border-yellow-200'
@@ -267,16 +277,22 @@ export const JustificationsPanel = () => {
                               >
                                 {isAbsent ? 'FALTA INJUSTIFICADA' : 'ATRASO SEVERO'}
                               </span>
+                              {isOutOfTime(record.date) && (
+                                <span
+                                  className="text-micro font-black uppercase tracking-widest px-2 py-0.5 border text-uecg-gray bg-gray-50 border-uecg-line"
+                                  title={`Plazo de ${justificationWindow?.workingDays ?? 5} días hábiles vencido`}
+                                >
+                                  Fuera de plazo
+                                </span>
+                              )}
                             </div>
                           </div>
                         </div>
-                        <button
-                          type="button"
-                          onClick={() => setRecordToJustify(record)}
-                          className="w-full md:w-auto px-6 py-3 border border-uecg-line bg-gray-50 text-[10px] font-black uppercase tracking-widest text-uecg-dark hover:bg-uecg-dark hover:text-white transition-colors shadow-sm outline-none cursor-pointer"
+                        <Button variant="secondary" size="lg"
+                          onClick={() => setRecordToJustify(record)} className="w-full md:w-auto"
                         >
                           Aplicar Licencia
-                        </button>
+                        </Button>
                       </div>
                     )
                   })}
@@ -300,12 +316,12 @@ export const JustificationsPanel = () => {
       >
         {recordToJustify && (
           <div className="flex flex-col h-full">
-            <div className="p-6 md:p-8 flex-1 overflow-y-auto custom-scrollbar bg-gray-50 dark:bg-zinc-900/50 flex flex-col gap-6">
-              <div className="bg-white dark:bg-zinc-900 border border-uecg-line p-5 shadow-sm">
-                <span className="text-[9px] font-black text-uecg-gray uppercase tracking-widest block mb-2 border-b border-uecg-line pb-2 select-none">
+            <div className="p-4 sm:p-4 sm:p-6 flex-1 overflow-y-auto custom-scrollbar bg-gray-50 dark:bg-uecg-card/50 flex flex-col gap-6">
+              <div className="bg-white dark:bg-uecg-card border border-uecg-line p-5 shadow-sm">
+                <span className="text-micro font-black text-uecg-gray uppercase tracking-widest block mb-2 border-b border-uecg-line pb-2 select-none">
                   Información de la Infracción
                 </span>
-                <p className="text-sm font-black uppercase tracking-tight text-uecg-dark dark:text-zinc-100 mb-1">
+                <p className="text-sm font-black uppercase tracking-tight text-uecg-dark dark:text-uecg-text mb-1">
                   {new Date(recordToJustify.date).toLocaleDateString('es-BO', {
                     weekday: 'long',
                     day: '2-digit',
@@ -313,11 +329,11 @@ export const JustificationsPanel = () => {
                     timeZone: 'UTC',
                   })}
                 </p>
-                <p className="text-[10px] font-bold text-uecg-gray uppercase tracking-widest">
+                <p className="text-micro font-bold text-uecg-gray uppercase tracking-widest">
                   {recordToJustify.classPeriod.name} ({recordToJustify.classPeriod.startTime})
                 </p>
                 <span
-                  className={`inline-block mt-3 px-2 py-1 text-[9px] font-black uppercase tracking-widest border select-none ${
+                  className={`inline-block mt-3 px-2 py-1 text-micro font-black uppercase tracking-widest border select-none ${
                     recordToJustify.status === 'ABSENT'
                       ? 'text-red-700 dark:text-red-400 bg-red-50 dark:bg-red-950/20 border-red-200 dark:border-red-900/40'
                       : 'text-yellow-700 dark:text-yellow-400 bg-yellow-50 dark:bg-yellow-950/20 border-yellow-200 dark:border-yellow-900/40'
@@ -325,12 +341,19 @@ export const JustificationsPanel = () => {
                 >
                   {recordToJustify.status === 'ABSENT' ? 'Falta Reportada' : 'Atraso Reportado'}
                 </span>
+                {isOutOfTime(recordToJustify.date) && (
+                  <p className="mt-3 text-xs text-amber-700 dark:text-amber-400 border-l-2 border-amber-500 pl-2">
+                    Esta falta superó el plazo de {justificationWindow?.workingDays ?? 5} días hábiles
+                    (Reglamento de Evaluación, art. 26.III). Puedes registrarla igual; quedará marcada como
+                    extemporánea.
+                  </p>
+                )}
               </div>
 
               <div className="flex flex-col gap-2">
                 <label
                   htmlFor="justification-textarea"
-                  className="text-[10px] font-black uppercase tracking-widest text-uecg-gray flex items-center gap-1.5 select-none"
+                  className="text-micro font-black uppercase tracking-widest text-uecg-gray flex items-center gap-1.5 select-none"
                 >
                   <FileText className="w-4 h-4 text-uecg-blue" /> Respaldo / Motivo (Obligatorio)
                 </label>
@@ -341,40 +364,39 @@ export const JustificationsPanel = () => {
                   value={justificationText}
                   onChange={(e) => setJustificationText(e.target.value)}
                   disabled={justifyMutation.isPending}
-                  className="w-full border-2 border-uecg-line bg-white dark:bg-zinc-800 p-4 text-[11px] font-black uppercase tracking-widest text-uecg-dark dark:text-zinc-100 outline-none focus:border-uecg-blue transition-colors shadow-inner resize-none disabled:opacity-50"
+                  className="uecg-field w-full font-black uppercase tracking-widest resize-none disabled:opacity-50"
                   placeholder="EJ. CERTIFICADO MÉDICO CAJA NACIONAL #12345..."
                 />
               </div>
             </div>
 
-            <div className="p-6 border-t border-uecg-line bg-white dark:bg-zinc-900 flex gap-4 shrink-0 shadow-[0_-4px_6px_-1px_rgba(0,0,0,0.05)] z-20">
+            <div className="p-6 border-t border-uecg-line bg-white dark:bg-uecg-card flex gap-4 shrink-0 shadow-[0_-4px_6px_-1px_rgba(0,0,0,0.05)] z-20">
               <button
                 type="button"
                 onClick={() => setRecordToJustify(null)}
                 disabled={justifyMutation.isPending}
-                className="flex-1 py-4 font-bold uppercase tracking-widest text-[11px] border border-uecg-line bg-gray-50 dark:bg-zinc-800 text-uecg-gray dark:text-zinc-200 hover:bg-gray-100 dark:hover:bg-zinc-700 transition-colors outline-none shadow-sm disabled:opacity-50 cursor-pointer"
+                className="flex-1 py-4 font-bold uppercase tracking-widest text-caption border border-uecg-line bg-gray-50 dark:bg-uecg-surface text-uecg-gray dark:text-uecg-text hover:bg-gray-100 dark:hover:bg-uecg-line-strong transition-colors outline-none shadow-sm disabled:opacity-50 cursor-pointer"
               >
                 Cancelar
               </button>
-              <button
-                type="button"
+              <Button variant="dark" size="lg"
                 onClick={() =>
                   justifyMutation.mutate({ id: recordToJustify.id, text: justificationText })
                 }
-                disabled={!justificationText.trim() || justifyMutation.isPending}
-                className="flex-[2] py-4 font-black uppercase tracking-widest text-[11px] bg-uecg-dark text-white hover:bg-black transition-colors disabled:opacity-50 disabled:cursor-not-allowed shadow-sm flex items-center justify-center gap-2 outline-none cursor-pointer"
+                disabled={!justificationText.trim() || justifyMutation.isPending} className="flex-[2]"
               >
                 {justifyMutation.isPending ? (
-                  <Loader2 className="w-4 h-4 animate-spin" />
+                  <Spinner size="md" label="" />
                 ) : (
                   <CheckCircle className="w-4 h-4" />
                 )}
                 {justifyMutation.isPending ? 'Procesando...' : 'Confirmar Licencia'}
-              </button>
+              </Button>
             </div>
           </div>
         )}
       </DrawerShell>
     </div>
+    </>
   )
 }

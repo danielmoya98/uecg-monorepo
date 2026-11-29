@@ -1,5 +1,6 @@
 import { useState, useRef, useEffect } from 'react'
-import { Html5Qrcode } from 'html5-qrcode'
+import type { Html5Qrcode } from 'html5-qrcode'
+import { loadHtml5Qrcode } from '../lib/load-qr-scanner'
 import {
   Compass,
   Camera,
@@ -14,7 +15,8 @@ import {
 } from 'lucide-react'
 import { toast } from 'sonner'
 import { DeparturesService } from '../api/departures.service'
-import type { HallwayCheckResponse } from '../types/departures.types'
+import type { HallwayCheckResponse } from '../types/departures.types'
+import { logger } from '@/shared/utils/logger'
 
 export const HallwayInspector = () => {
   const [isScanning, setIsScanning] = useState(false)
@@ -70,7 +72,7 @@ export const HallwayInspector = () => {
     isStartingRef.current = true
 
     try {
-      const html5QrCode = new Html5Qrcode('hallway-qr-reader')
+      const html5QrCode = new (await loadHtml5Qrcode())('hallway-qr-reader')
       scannerRef.current = html5QrCode
 
       await html5QrCode.start(
@@ -102,7 +104,7 @@ export const HallwayInspector = () => {
         scannerRef.current = null
         setIsScanning(false)
       } catch (err) {
-        console.error('Error al detener escáner:', err)
+        logger.error('Error al detener escáner:', err)
       }
     }
   }
@@ -130,7 +132,7 @@ export const HallwayInspector = () => {
             <h2 className="text-sm font-black uppercase tracking-wider text-uecg-dark">
               Inspector de Pasillos y Recreo
             </h2>
-            <p className="text-[11px] font-bold text-uecg-gray tracking-wide">
+            <p className="text-caption font-bold text-uecg-gray tracking-wide">
               Comprobación en tiempo real del horario escolar, materias activas y pases de aula.
             </p>
           </div>
@@ -177,7 +179,7 @@ export const HallwayInspector = () => {
             value={manualCode}
             onChange={(e) => setManualCode(e.target.value)}
             placeholder="Escanear carnet QR con dispositivo USB o ingresar token de alumno..."
-            className="w-full pl-10 pr-4 py-2 text-xs font-mono border border-uecg-line bg-gray-50 focus:bg-white focus:outline-none focus:border-indigo-600"
+            className="uecg-field w-full font-mono"
           />
         </div>
         <button
@@ -194,12 +196,12 @@ export const HallwayInspector = () => {
         {/* CÁMARA */}
         <div className="lg:col-span-5 bg-white border border-uecg-line p-5 shadow-sm flex flex-col items-center">
           <div className="w-full flex items-center justify-between pb-3 mb-3 border-b border-uecg-line">
-            <span className="text-[11px] font-black uppercase tracking-widest text-uecg-dark flex items-center gap-2">
+            <span className="text-caption font-black uppercase tracking-widest text-uecg-dark flex items-center gap-2">
               <Camera className="w-4 h-4 text-indigo-600" />
               Lector de Pasillo
             </span>
             <span
-              className={`text-[9px] font-black uppercase px-2 py-0.5 tracking-widest ${
+              className={`text-micro font-black uppercase px-2 py-0.5 tracking-widest ${
                 isScanning
                   ? 'bg-emerald-100 text-emerald-800'
                   : 'bg-gray-100 text-gray-600'
@@ -219,7 +221,7 @@ export const HallwayInspector = () => {
                 <p className="text-xs font-bold uppercase tracking-wider">
                   Cámara en pausa
                 </p>
-                <p className="text-[10px] text-slate-400 mt-1">
+                <p className="text-micro text-slate-400 mt-1">
                   Active la cámara o use la entrada superior para validar el carnet del estudiante.
                 </p>
               </div>
@@ -253,7 +255,7 @@ export const HallwayInspector = () => {
                 <div className="p-4 bg-rose-50 border-2 border-rose-400 flex items-start gap-3">
                   <AlertTriangle className="w-6 h-6 text-rose-700 flex-shrink-0 mt-0.5" />
                   <div>
-                    <span className="text-[10px] font-black uppercase tracking-widest text-rose-800 bg-rose-200 px-2 py-0.5">
+                    <span className="text-micro font-black uppercase tracking-widest text-rose-800 bg-rose-200 px-2 py-0.5">
                       FUERA DE AULA EN HORA DE CLASE
                     </span>
                     <h3 className="text-base font-black text-rose-950 mt-1">
@@ -268,7 +270,7 @@ export const HallwayInspector = () => {
                 <div className="p-4 bg-emerald-50 border-2 border-emerald-400 flex items-start gap-3">
                   <CheckCircle2 className="w-6 h-6 text-emerald-700 flex-shrink-0 mt-0.5" />
                   <div>
-                    <span className="text-[10px] font-black uppercase tracking-widest text-emerald-800 bg-emerald-200 px-2 py-0.5">
+                    <span className="text-micro font-black uppercase tracking-widest text-emerald-800 bg-emerald-200 px-2 py-0.5">
                       HORA LIBRE / RECREO
                     </span>
                     <h3 className="text-base font-black text-emerald-950 mt-1">
@@ -310,14 +312,14 @@ export const HallwayInspector = () => {
               {/* DETALLE DEL PERIODO EN CURSO (SI APLICA) */}
               {scanResult.currentSlot && (
                 <div className="p-4 border border-uecg-line bg-white space-y-3">
-                  <span className="text-[10px] font-black uppercase tracking-widest text-uecg-gray block">
+                  <span className="text-micro font-black uppercase tracking-widest text-uecg-gray block">
                     Clase en Desarrollo
                   </span>
                   <div className="grid grid-cols-2 gap-4 text-xs">
                     <div className="flex items-start gap-2">
                       <BookOpen className="w-4 h-4 text-indigo-600 mt-0.5 flex-shrink-0" />
                       <div>
-                        <span className="text-[10px] font-bold text-uecg-gray uppercase block">
+                        <span className="text-micro font-bold text-uecg-gray uppercase block">
                           Materia
                         </span>
                         <strong className="text-sm text-uecg-dark">
@@ -328,7 +330,7 @@ export const HallwayInspector = () => {
                     <div className="flex items-start gap-2">
                       <Clock className="w-4 h-4 text-indigo-600 mt-0.5 flex-shrink-0" />
                       <div>
-                        <span className="text-[10px] font-bold text-uecg-gray uppercase block">
+                        <span className="text-micro font-bold text-uecg-gray uppercase block">
                           Horario y Periodo
                         </span>
                         <strong className="text-uecg-dark">
@@ -338,7 +340,7 @@ export const HallwayInspector = () => {
                       </div>
                     </div>
                     <div>
-                      <span className="text-[10px] font-bold text-uecg-gray uppercase block">
+                      <span className="text-micro font-bold text-uecg-gray uppercase block">
                         Docente Responsable
                       </span>
                       <span className="font-bold text-uecg-dark">
@@ -348,7 +350,7 @@ export const HallwayInspector = () => {
                     <div className="flex items-start gap-2">
                       <MapPin className="w-4 h-4 text-indigo-600 mt-0.5 flex-shrink-0" />
                       <div>
-                        <span className="text-[10px] font-bold text-uecg-gray uppercase block">
+                        <span className="text-micro font-bold text-uecg-gray uppercase block">
                           Aula
                         </span>
                         <span className="font-bold text-uecg-dark">
@@ -362,7 +364,7 @@ export const HallwayInspector = () => {
 
               {/* REGISTRO DE INCIDENCIA / PASE */}
               <div className="p-4 border border-uecg-line bg-gray-50/50 space-y-3">
-                <span className="text-[10px] font-black uppercase tracking-widest text-uecg-dark block">
+                <span className="text-micro font-black uppercase tracking-widest text-uecg-dark block">
                   Constatación de Pase de Pasillo
                 </span>
                 <label className="flex items-center gap-2 cursor-pointer text-xs font-bold text-uecg-dark">
@@ -381,7 +383,7 @@ export const HallwayInspector = () => {
                   value={reason}
                   onChange={(e) => setReason(e.target.value)}
                   placeholder="Motivo o anotación del inspector (ej. 'Comisión de material al aula 103')..."
-                  className="w-full px-3 py-2 text-xs border border-uecg-line bg-white focus:outline-none focus:border-indigo-600"
+                  className="uecg-field w-full"
                 />
               </div>
             </div>

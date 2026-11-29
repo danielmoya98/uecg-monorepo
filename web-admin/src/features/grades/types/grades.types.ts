@@ -280,3 +280,32 @@ export interface PreSieMatrixResponse {
   }
 }
 
+export type ExtensionRequestStatus = 'PENDING' | 'APPROVED' | 'REJECTED' | 'CANCELLED'
+
+export interface GradeExtensionRequest {
+  id: string
+  teacherId: string
+  teacherAssignmentId?: string | null
+  trimesterId: string
+  reason: string
+  requestedUntil?: string | null
+  status: ExtensionRequestStatus
+  resolutionNote?: string | null
+  resolvedAt?: string | null
+  createdAt: string
+  teacher?: { id: string; fullName: string }
+  resolvedBy?: { id: string; fullName: string } | null
+  trimester?: { id: string; name: string }
+  teacherAssignment?: {
+    id: string
+    subject?: { name: string }
+    classroom?: { grade: string; section: string; level: string }
+  } | null
+}
+
+export interface CreateExtensionRequestPayload {
+  trimesterId: string
+  teacherAssignmentId?: string
+  reason: string
+  requestedUntil?: string
+}

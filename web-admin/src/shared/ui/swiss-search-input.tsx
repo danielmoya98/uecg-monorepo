@@ -15,6 +15,8 @@ export interface SwissSearchInputProps {
   className?: string
   inputRef?: React.RefObject<HTMLInputElement | null>
   onlyLetters?: boolean
+  /** Nombre accesible del campo; por defecto se deriva del placeholder. */
+  ariaLabel?: string
 }
 
 export function SwissSearchInput({
@@ -28,6 +30,7 @@ export function SwissSearchInput({
   className = '',
   inputRef: externalRef,
   onlyLetters = false,
+  ariaLabel,
 }: SwissSearchInputProps) {
   const localRef = useRef<HTMLInputElement>(null)
   const inputRef = externalRef || localRef
@@ -110,11 +113,12 @@ export function SwissSearchInput({
           ref={inputRef}
           type="text"
           placeholder={placeholder}
+          aria-label={ariaLabel ?? placeholder.replace(/\s*\([^)]*\)\s*$/, '').replace(/\.+$/, '').trim()}
           value={value}
           onKeyDown={handleInputKeyDown}
           onChange={handleInputChange}
           onPaste={handleInputPaste}
-          className="w-full h-full border border-uecg-line bg-white dark:bg-zinc-900 dark:border-zinc-700 pl-11 pr-16 py-3 text-uecg-text dark:text-zinc-100 focus:border-uecg-blue focus:outline-none uppercase text-[11px] font-bold tracking-widest placeholder:text-gray-400 dark:placeholder:text-zinc-500 transition-colors shadow-sm"
+          className="w-full h-full border border-uecg-line bg-white dark:bg-uecg-card dark:border-uecg-line-strong pl-11 pr-16 py-3 text-uecg-text focus:border-uecg-blue focus:outline-none uppercase text-caption font-bold tracking-widest placeholder:text-gray-400 dark:placeholder:text-uecg-gray transition-colors shadow-sm"
         />
 
         {value ? (
@@ -135,14 +139,14 @@ export function SwissSearchInput({
 
       {/* Toggle opcional de modo de visualización */}
       {showViewToggle && onViewModeChange && viewMode && (
-        <div className="flex border border-uecg-line dark:border-zinc-700 bg-white dark:bg-zinc-900 shadow-sm shrink-0">
+        <div className="flex border border-uecg-line dark:border-uecg-line-strong bg-white dark:bg-uecg-card shadow-sm shrink-0">
           <button
             type="button"
             onClick={() => onViewModeChange('table')}
             className={`px-4 py-3 flex items-center justify-center transition-colors cursor-pointer ${
               viewMode === 'table'
-                ? 'bg-uecg-dark text-white shadow-inner dark:bg-zinc-800'
-                : 'text-uecg-gray hover:text-uecg-dark hover:bg-gray-50 dark:hover:bg-zinc-800 dark:hover:text-zinc-100'
+                ? 'bg-uecg-dark text-white shadow-inner dark:bg-uecg-surface'
+                : 'text-uecg-gray hover:text-uecg-dark hover:bg-gray-50 dark:hover:bg-uecg-surface dark:hover:text-uecg-text'
             }`}
             title="Vista de Lista"
             aria-label="Vista de Lista"
@@ -152,10 +156,10 @@ export function SwissSearchInput({
           <button
             type="button"
             onClick={() => onViewModeChange('grid')}
-            className={`px-4 py-3 flex items-center justify-center transition-colors cursor-pointer border-l border-uecg-line dark:border-zinc-700 ${
+            className={`px-4 py-3 flex items-center justify-center transition-colors cursor-pointer border-l border-uecg-line dark:border-uecg-line-strong ${
               viewMode === 'grid'
-                ? 'bg-uecg-dark text-white shadow-inner border-transparent dark:bg-zinc-800'
-                : 'text-uecg-gray hover:text-uecg-dark hover:bg-gray-50 dark:hover:bg-zinc-800 dark:hover:text-zinc-100'
+                ? 'bg-uecg-dark text-white shadow-inner border-transparent dark:bg-uecg-surface'
+                : 'text-uecg-gray hover:text-uecg-dark hover:bg-gray-50 dark:hover:bg-uecg-surface dark:hover:text-uecg-text'
             }`}
             title="Vista de Cuadrícula"
             aria-label="Vista de Cuadrícula"

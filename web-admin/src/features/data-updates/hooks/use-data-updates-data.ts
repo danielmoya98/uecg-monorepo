@@ -27,6 +27,14 @@ export const useDataUpdatesData = (canReadRude: boolean) => {
     staleTime: 15000, // 15 segundos stale para coincidir con la sincronización automática
   });
 
+  const { data: stats, isLoading: isStatsLoading } = useQuery({
+    // Prefijo compartido: se refresca al invalidar ["data_updates_pending"].
+    queryKey: ["data_updates_pending", "stats"],
+    queryFn: DataUpdatesService.getStats,
+    enabled: canReadRude,
+    staleTime: 15000,
+  });
+
   const pendingRequests = useMemo(() => {
     return Array.isArray(rawResponse) ? rawResponse : [];
   }, [rawResponse]);
@@ -50,6 +58,8 @@ export const useDataUpdatesData = (canReadRude: boolean) => {
     searchTerm,
     setSearchTerm,
     pendingRequests,
+    stats,
+    isStatsLoading,
     filteredRequests,
     isLoading,
     refetch,

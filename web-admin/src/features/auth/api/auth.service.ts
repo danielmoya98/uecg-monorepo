@@ -1,9 +1,9 @@
 import { api } from '@/shared/api/client'
-import { queryClient } from '@/app/providers/query-provider'
+import { queryClient } from '@/app/providers/query-client'
 import { router } from '@/app/router/router'
 import { useAuthStore } from '../store/auth.store'
 
-import type { AuthUser, LoginResponse } from '../types/auth.types'
+import type { AuthUser, LoginResponse, SetupInitialDirectorPayload } from '../types/auth.types'
 
 export const AuthService = {
   login: async (email: string, password: string): Promise<LoginResponse> => {
@@ -25,7 +25,7 @@ export const AuthService = {
     return response.data.data ?? response.data
   },
 
-  setupInitialDirector: async (payload: any): Promise<LoginResponse> => {
+  setupInitialDirector: async (payload: SetupInitialDirectorPayload): Promise<LoginResponse> => {
     const response = await api.post('/auth/setup-initial-director', payload)
     return response.data.data ?? response.data
   },

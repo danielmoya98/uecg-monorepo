@@ -1,18 +1,20 @@
 import { useState } from 'react'
 import { BookOpen, Loader2, Save, FileSpreadsheet, NotebookPen, ShieldCheck } from 'lucide-react'
-import { MorphIcon, SwissKbd } from '@/shared/ui'
+import { MorphIcon, SwissKbd, Skeleton, Button, Tabs } from '@/shared/ui'
 
 // Hooks SRP
 import { useGradesWorkspace } from '../hooks/use-grades-workspace'
 
 // Componentes
 import { GradesHeader } from './grades-header'
+import { useGradeSheetExport } from '../hooks/use-grade-sheet-export'
 import { GradesFilters } from './grades-filters'
 import { ClosedTrimesterWarning } from './closed-trimester-warning'
 import { ActiveExtensionBanner } from './active-extension-banner'
 import { GradeRow } from './grade-row'
 import ChangeRequestsDrawer from './change-requests-drawer'
 import { GradeExtensionsDrawer } from './grade-extensions-drawer'
+import { GradeExtensionRequestDrawer } from './grade-extension-request-drawer'
 import { ContinuousAssessmentTab } from './continuous-assessment-tab'
 import { PreSieMatrixTab } from './pre-sie-matrix-tab'
 
@@ -20,7 +22,7 @@ const GradesTableSkeleton = () => (
   <div className="overflow-x-auto custom-scrollbar flex-1">
     <table className="w-full text-left border-collapse min-w-[800px]">
       <thead>
-        <tr className="bg-uecg-dark text-white text-[10px] font-black uppercase tracking-widest leading-none">
+        <tr className="bg-uecg-dark text-white text-micro font-black uppercase tracking-widest leading-none">
           <th className="p-3 border-r border-white/20">Estudiante</th>
           <th className="p-3 text-center border-r border-white/20 w-16">SER</th>
           <th className="p-3 text-center border-r border-white/20 w-16">SAB</th>
@@ -33,27 +35,27 @@ const GradesTableSkeleton = () => (
       </thead>
       <tbody>
         {Array.from({ length: 6 }).map((_, i) => (
-          <tr key={`grades-sk-${i}`} className="border-b border-uecg-line animate-pulse">
+          <tr key={`grades-sk-${i}`} className="border-b border-uecg-line">
             <td className="p-3 border-r border-uecg-line">
-              <div className="h-3.5 w-44 bg-gray-200" />
+              <Skeleton className="h-3.5 w-44" />
             </td>
             <td className="p-2 border-r border-uecg-line">
-              <div className="h-8 w-12 bg-gray-100 mx-auto" />
+              <Skeleton className="h-8 w-12 mx-auto" />
             </td>
             <td className="p-2 border-r border-uecg-line">
-              <div className="h-8 w-12 bg-gray-100 mx-auto" />
+              <Skeleton className="h-8 w-12 mx-auto" />
             </td>
             <td className="p-2 border-r border-uecg-line">
-              <div className="h-8 w-12 bg-gray-100 mx-auto" />
+              <Skeleton className="h-8 w-12 mx-auto" />
             </td>
             <td className="p-2 border-r border-uecg-line">
-              <div className="h-8 w-12 bg-gray-100 mx-auto" />
+              <Skeleton className="h-8 w-12 mx-auto" />
             </td>
             <td className="p-2 border-r border-uecg-line">
-              <div className="h-4 w-8 bg-gray-200 mx-auto" />
+              <Skeleton className="h-4 w-8 mx-auto" />
             </td>
             <td className="p-2 border-r border-uecg-line">
-              <div className="h-8 w-14 bg-gray-100 mx-auto" />
+              <Skeleton className="h-8 w-14 mx-auto" />
             </td>
             <td className="p-3 text-center bg-blue-50/30">
               <div className="h-5 w-10 bg-blue-200 mx-auto" />
@@ -71,24 +73,26 @@ export default function GradesPage() {
   const [activeView, setActiveView] = useState<GradeViewMode>('CONSOLIDATED')
   const [isRequestsDrawerOpen, setIsRequestsDrawerOpen] = useState(false)
   const [isExtensionsDrawerOpen, setIsExtensionsDrawerOpen] = useState(false)
+  const [isRequestExtensionOpen, setIsRequestExtensionOpen] = useState(false)
 
   // Inyectamos todo el cerebro de operaciones
   const workspace = useGradesWorkspace()
+  const gradeSheetExport = useGradeSheetExport()
 
   // Si no tiene acceso, el useEffect del hook lo redirecciona mientras muestra skeleton
   if (!workspace.hasAccess) {
     return (
       <div className="flex flex-col gap-6 w-full pb-20 relative animate-in fade-in duration-300">
-        <div className="flex justify-between items-center border-b border-uecg-line pb-4 animate-pulse">
+        <div className="flex justify-between items-center border-b border-uecg-line pb-4">
           <div className="flex flex-col gap-2">
-            <div className="h-3 w-32 bg-gray-100" />
-            <div className="h-6 w-56 bg-gray-200" />
+            <Skeleton className="h-3 w-32" />
+            <Skeleton className="h-6 w-56" />
           </div>
         </div>
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 border border-uecg-line bg-white p-4 animate-pulse">
-          <div className="h-10 bg-gray-100" />
-          <div className="h-10 bg-gray-100" />
-          <div className="h-10 bg-gray-100" />
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 border border-uecg-line bg-white p-4">
+          <Skeleton className="h-10" />
+          <Skeleton className="h-10" />
+          <Skeleton className="h-10" />
         </div>
         <div className="border border-uecg-line bg-white shadow-sm min-h-[400px]">
           <GradesTableSkeleton />
@@ -119,54 +123,54 @@ export default function GradesPage() {
         </>
       )}
 
+      {!workspace.canManageGrades && (
+        <GradeExtensionRequestDrawer
+          isOpen={isRequestExtensionOpen}
+          onClose={() => setIsRequestExtensionOpen(false)}
+          trimestersOptions={workspace.trimestersOptions}
+          defaultTrimesterId={workspace.selectedTrimester}
+          currentAssignment={
+            workspace.selectedAssignment
+              ? {
+                  id: workspace.selectedAssignment,
+                  label:
+                    workspace.assignmentsOptions.find((a) => a.value === workspace.selectedAssignment)?.label ?? '',
+                }
+              : null
+          }
+        />
+      )}
+
       <GradesHeader
         canManageGrades={workspace.canManageGrades}
         pendingRequestsCount={workspace.pendingRequests.length}
         onOpenRequests={() => setIsRequestsDrawerOpen(true)}
         onOpenExtensions={() => setIsExtensionsDrawerOpen(true)}
+        onRequestExtension={() => setIsRequestExtensionOpen(true)}
+        canExport
+        isExporting={gradeSheetExport.isExporting}
+        canExportTrimester={!!workspace.selectedClassroom && !!workspace.selectedTrimester}
+        canExportAnnual={!!workspace.selectedClassroom}
+        onExport={(type) =>
+          gradeSheetExport.exportSheet({
+            type,
+            classroomId: workspace.selectedClassroom,
+            trimesterId: workspace.selectedTrimester || undefined,
+          })
+        }
       />
 
       {/* TABS DE MÓDULOS DE CALIFICACIÓN */}
-      <div className="flex border-b border-uecg-line bg-white">
-        <button
-          type="button"
-          onClick={() => setActiveView('CONSOLIDATED')}
-          className={`flex items-center gap-2 px-5 py-3 text-xs font-black uppercase tracking-wider border-b-2 transition-all ${
-            activeView === 'CONSOLIDATED'
-              ? 'border-uecg-dark text-uecg-dark bg-gray-50'
-              : 'border-transparent text-gray-500 hover:text-gray-900'
-          }`}
-        >
-          <FileSpreadsheet className="w-4 h-4" />
-          Planilla Trimestral (Ley 070)
-        </button>
-
-        <button
-          type="button"
-          onClick={() => setActiveView('CONTINUOUS')}
-          className={`flex items-center gap-2 px-5 py-3 text-xs font-black uppercase tracking-wider border-b-2 transition-all ${
-            activeView === 'CONTINUOUS'
-              ? 'border-uecg-dark text-uecg-dark bg-gray-50'
-              : 'border-transparent text-gray-500 hover:text-gray-900'
-          }`}
-        >
-          <NotebookPen className="w-4 h-4" />
-          Cuaderno Pedagógico (Evaluación Continua)
-        </button>
-
-        <button
-          type="button"
-          onClick={() => setActiveView('PRE_SIE')}
-          className={`flex items-center gap-2 px-5 py-3 text-xs font-black uppercase tracking-wider border-b-2 transition-all ${
-            activeView === 'PRE_SIE'
-              ? 'border-uecg-dark text-uecg-dark bg-gray-50'
-              : 'border-transparent text-gray-500 hover:text-gray-900'
-          }`}
-        >
-          <ShieldCheck className="w-4 h-4" />
-          Matriz Espejo Pre-SIE (Auditoría Ministerial)
-        </button>
-      </div>
+      <Tabs
+        aria-label="Módulos de calificación"
+        value={activeView}
+        onValueChange={(v) => setActiveView(v as typeof activeView)}
+        items={[
+          { value: 'CONSOLIDATED', label: 'Planilla Trimestral (Ley 070)', icon: <FileSpreadsheet className="w-4 h-4" /> },
+          { value: 'CONTINUOUS', label: 'Cuaderno Pedagógico (Evaluación Continua)', icon: <NotebookPen className="w-4 h-4" /> },
+          { value: 'PRE_SIE', label: 'Matriz Espejo Pre-SIE (Auditoría Ministerial)', icon: <ShieldCheck className="w-4 h-4" /> },
+        ]}
+      />
 
       <GradesFilters
         selectedTrimester={workspace.selectedTrimester}
@@ -199,11 +203,9 @@ export default function GradesPage() {
         <div className="flex flex-col gap-4">
           {showBulkSaveButton && (
             <div className="flex justify-end">
-              <button
-                type="button"
+              <Button variant="dark" size="lg"
                 onClick={workspace.handleBulkSave}
                 disabled={workspace.isSaving || !workspace.canEdit}
-                className="flex items-center gap-3 bg-uecg-dark dark:bg-zinc-900 text-white px-6 py-4 font-black uppercase tracking-widest text-xs hover:bg-uecg-blue transition-all disabled:opacity-50 disabled:cursor-not-allowed shadow-[4px_4px_0px_0px_rgba(0,0,0,0.2)] outline-none focus-visible:ring-2 focus-visible:ring-uecg-blue cursor-pointer select-none"
               >
                 <MorphIcon
                   icon={workspace.isSaving ? Loader2 : Save}
@@ -215,7 +217,7 @@ export default function GradesPage() {
                 {!workspace.isSaving && (
                   <SwissKbd className="ml-1 opacity-80 border-white/20 bg-white/20 text-white">⌘S</SwissKbd>
                 )}
-              </button>
+              </Button>
             </div>
           )}
 
@@ -223,7 +225,7 @@ export default function GradesPage() {
             {!workspace.selectedAssignment || !workspace.selectedTrimester ? (
               <div className="flex-1 flex flex-col items-center justify-center p-20 bg-gray-50/50">
                 <BookOpen className="w-12 h-12 text-gray-300 mb-4" />
-                <h3 className="text-[11px] font-black uppercase tracking-widest text-uecg-gray">
+                <h3 className="text-caption font-black uppercase tracking-widest text-uecg-gray">
                   Seleccione parámetros para cargar
                 </h3>
               </div>
@@ -236,7 +238,7 @@ export default function GradesPage() {
                     Planilla de notas académicas del curso seleccionado
                   </caption>
                   <thead className="sticky top-0 z-20 bg-uecg-dark dark:bg-black shadow-sm">
-                    <tr className="bg-uecg-dark dark:bg-black text-white text-[10px] font-black uppercase tracking-widest leading-none">
+                    <tr className="bg-uecg-dark dark:bg-black text-white text-micro font-black uppercase tracking-widest leading-none">
                       <th className="p-3 border-r border-white/20 bg-uecg-dark dark:bg-black" scope="col">
                         Estudiante
                       </th>
@@ -306,7 +308,7 @@ export default function GradesPage() {
               <h4 className="text-xs font-black uppercase tracking-widest text-uecg-gray">
                 Seleccione Curso, Asignatura y Trimestre
               </h4>
-              <p className="text-[11px] text-gray-400 mt-1">
+              <p className="text-caption text-gray-400 mt-1">
                 El Cuaderno Pedagógico registra actividades específicas para la materia seleccionada.
               </p>
             </div>

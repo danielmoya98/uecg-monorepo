@@ -1,3 +1,4 @@
+import { newUuid } from '@/shared/utils/uuid'
 import { api } from "@/shared/api/client";
 import type { RudeFormValues } from "./student.schema";
 
@@ -110,7 +111,7 @@ export const StudentsService = {
         };
 
         const response = await api.post(`/students/register-rude`, payload, {
-            headers: { "x-idempotency-key": crypto.randomUUID() },
+            headers: { "x-idempotency-key": newUuid() },
         });
         return response.data;
     },

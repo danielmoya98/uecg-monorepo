@@ -1,5 +1,5 @@
-import axios from 'axios'
-import { toast } from 'sonner'
+import axios, { type InternalAxiosRequestConfig } from 'axios'
+import { SLOW_MS, isNetworkFailure, useConnection } from './connection.store'
 
 export const api = axios.create({
   baseURL:
@@ -14,22 +14,26 @@ export const api = axios.create({
   timeout: 45000,
 })
 
-let coldStartToastId: string | number | null = null;
+// Seguimiento de conexión (ejecución 100 % local): las peticiones que tardan más de SLOW_MS
+// encienden el aviso «el servidor tarda», y las que no obtienen respuesta, el de «sin conexión».
+type TrackedConfig = InternalAxiosRequestConfig & { _slowTimer?: ReturnType<typeof setTimeout>; _slow?: boolean }
 
-api.interceptors.request.use((config) => {
-  // Detector de cold-start: si la petición tarda más de 3 segundos, alertar al usuario amistosamente
-  const timer = setTimeout(() => {
-    if (!coldStartToastId) {
-      coldStartToastId = toast.loading(
-        'El servidor escolar se está iniciando (arranque en frío Render). Un momento por favor...',
-        { duration: 15000 },
-      );
-    }
-  }, 3500);
+const endTracking = (config?: TrackedConfig) => {
+  if (!config) return
+  if (config._slowTimer) clearTimeout(config._slowTimer)
+  if (config._slow) {
+    config._slow = false
+    useConnection.getState().slowEnd()
+  }
+}
 
-  (config as any)._coldStartTimer = timer;
-  return config;
-});
+api.interceptors.request.use((config: TrackedConfig) => {
+  config._slowTimer = setTimeout(() => {
+    config._slow = true
+    useConnection.getState().slowStart()
+  }, SLOW_MS)
+  return config
+})
 
 let isRefreshing = false
 
@@ -69,13 +73,8 @@ const kickUserOut = () => {
 
 api.interceptors.response.use(
   (response) => {
-    if ((response.config as any)?._coldStartTimer) {
-      clearTimeout((response.config as any)._coldStartTimer);
-    }
-    if (coldStartToastId) {
-      toast.dismiss(coldStartToastId);
-      coldStartToastId = null;
-    }
+    endTracking(response.config as TrackedConfig)
+    useConnection.getState().markOnline()
 
     // Si la respuesta NestJS tiene un wrapper .data.data, lo desempaquetamos centralizadamente
     if (response.data && response.data.data !== undefined) {
@@ -98,13 +97,9 @@ api.interceptors.response.use(
 
 
   async (error) => {
-    if ((error.config as any)?._coldStartTimer) {
-      clearTimeout((error.config as any)._coldStartTimer);
-    }
-    if (coldStartToastId) {
-      toast.dismiss(coldStartToastId);
-      coldStartToastId = null;
-    }
+    endTracking(error.config as TrackedConfig)
+    if (isNetworkFailure(error)) useConnection.getState().markOffline()
+    else useConnection.getState().markOnline()
     const originalRequest = error.config
 
     if (

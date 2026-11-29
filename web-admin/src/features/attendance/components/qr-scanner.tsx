@@ -1,20 +1,38 @@
 import { useEffect, useState, useRef } from 'react'
-import { Html5Qrcode } from 'html5-qrcode'
+import type { Html5Qrcode } from 'html5-qrcode'
+import { loadHtml5Qrcode } from '../lib/load-qr-scanner'
 import { ScanLine, UserCheck, Play, Square } from 'lucide-react'
 import { toast } from 'sonner'
-import { AttendanceService } from '../api/attendance.service'
+import { AttendanceService } from '../api/attendance.service'
+import { Button } from '@/shared/ui'
+import { logger } from '@/shared/utils/logger'
 
 interface QRScannerProps {
   classPeriodIds: string[]
+  /** Si se indica, el API rechaza estudiantes que no pertenezcan a este curso */
+  classroomId?: string
+  teacherAssignmentId?: string
+  /** Se llama tras un registro exitoso para refrescar listas */
+  onResult?: () => void
 }
+
+type ScanKind = 'ok' | 'duplicate' | 'error'
 
 interface LastScanState {
   name: string
   status: string
   time: string
+  kind: ScanKind
+  detail?: string
 }
 
-export const QRScanner = ({ classPeriodIds }: QRScannerProps) => {
+export const QRScanner = ({
+  classPeriodIds,
+  classroomId,
+  teacherAssignmentId,
+  onResult,
+}: QRScannerProps) => {
+  const [history, setHistory] = useState<LastScanState[]>([])
   const [isScanning, setIsScanning] = useState(false)
   const [lastScan, setLastScan] = useState<LastScanState | null>(null)
 
@@ -53,7 +71,7 @@ export const QRScanner = ({ classPeriodIds }: QRScannerProps) => {
         osc.stop(ctx.currentTime + 0.4)
       }
     } catch (e) {
-      console.error('Audio API no soportada', e)
+      logger.error('Audio API no soportada', e)
     }
   }
 
@@ -62,36 +80,51 @@ export const QRScanner = ({ classPeriodIds }: QRScannerProps) => {
     cooldownRef.current.add(decodedText)
     setTimeout(() => cooldownRef.current.delete(decodedText), 3000)
 
+    const push = (entry: LastScanState) => {
+      setLastScan(entry)
+      setHistory((prev) => [entry, ...prev].slice(0, 8))
+    }
+    const time = new Date().toLocaleTimeString('es-BO')
+
     try {
-      const result = await AttendanceService.scanQR({
+      const raw = await AttendanceService.scanQR({
         qrToken: decodedText,
         classPeriodIds: classPeriodIds,
+        classroomId,
+        teacherAssignmentId,
       })
+      // El interceptor puede dejar la respuesta en `raw` o en `raw.data`
+      const result = (raw?.data ?? raw) as {
+        studentName?: string
+        status?: string
+        alreadyRegistered?: boolean
+      }
+      const name = result?.studentName ?? 'Estudiante'
 
-      if (result.message === 'Ya Registrado en este Bloque') {
+      if (result?.alreadyRegistered) {
         playBeep('warning')
-        toast.info(`${result.data.studentName} ya registró su asistencia.`)
-        setLastScan({
-          name: result.data.studentName,
-          status: 'YA REGISTRADO',
-          time: new Date().toLocaleTimeString('es-BO'),
-        })
+        toast.info(`${name} ya registró su asistencia en esta clase.`)
+        push({ name, status: 'YA REGISTRADO', time, kind: 'duplicate' })
         return
       }
 
-      const status = result.data.status
+      const status = result?.status ?? 'PRESENT'
       playBeep('success')
-      toast.success(`${result.data.studentName} - Asistencia registrada: ${status}`)
-      setLastScan({
-        name: result.data.studentName,
+      toast.success(`${name} - Asistencia registrada`)
+      push({
+        name,
         status: status === 'PRESENT' ? 'PRESENTE' : status === 'LATE' ? 'ATRASO' : 'LICENCIA',
-        time: new Date().toLocaleTimeString('es-BO'),
+        time,
+        kind: 'ok',
       })
+      onResult?.()
     } catch (error: unknown) {
       playBeep('error')
       const axiosError = error as { response?: { data?: { message?: string | string[] } } }
-      const msg = axiosError.response?.data?.message || 'Error al procesar el código QR'
-      toast.error(typeof msg === 'string' ? msg : 'Error de validación')
+      const raw = axiosError.response?.data?.message
+      const msg = Array.isArray(raw) ? raw.join(', ') : raw || 'No se pudo leer esta credencial QR'
+      toast.error(msg)
+      push({ name: 'Lectura rechazada', status: 'EXCEPCIÓN', time, kind: 'error', detail: msg })
     }
   }
 
@@ -102,7 +135,7 @@ export const QRScanner = ({ classPeriodIds }: QRScannerProps) => {
 
     try {
       // Aseguramos tener el elemento DOM cargado
-      scannerRef.current = new Html5Qrcode('qr-reader')
+      scannerRef.current = new (await loadHtml5Qrcode())('qr-reader')
       await scannerRef.current.start(
         { facingMode: 'environment' },
         {
@@ -115,7 +148,7 @@ export const QRScanner = ({ classPeriodIds }: QRScannerProps) => {
         () => {}, // Callback de fallas silencioso para no inundar la consola
       )
     } catch (err) {
-      console.error('Error starting scanner', err)
+      logger.error('Error starting scanner', err)
       toast.error('No se pudo acceder a la cámara del dispositivo.')
       setIsScanning(false)
     } finally {
@@ -128,7 +161,7 @@ export const QRScanner = ({ classPeriodIds }: QRScannerProps) => {
       try {
         await scannerRef.current.stop()
       } catch (err) {
-        console.error('Error stopping scanner', err)
+        logger.error('Error stopping scanner', err)
       }
     }
     setIsScanning(false)
@@ -138,7 +171,7 @@ export const QRScanner = ({ classPeriodIds }: QRScannerProps) => {
     return () => {
       // Destructor de seguridad completo al desmontar
       if (scannerRef.current?.isScanning) {
-        scannerRef.current.stop().catch((e) => console.error('Cleanup stop failure', e))
+        scannerRef.current.stop().catch((e) => logger.error('Cleanup stop failure', e))
       }
     }
   }, [])
@@ -149,14 +182,14 @@ export const QRScanner = ({ classPeriodIds }: QRScannerProps) => {
       <div className="lg:col-span-7 flex flex-col gap-4">
         <div className="bg-white border border-uecg-line p-6 shadow-sm flex flex-col gap-4 relative">
           <div className="flex items-center justify-between">
-            <span className="text-[10px] font-black uppercase tracking-widest text-uecg-gray flex items-center gap-2">
-              <span className="w-4 h-4 bg-uecg-dark text-white flex items-center justify-center font-mono text-[8px]">
+            <span className="text-micro font-black uppercase tracking-widest text-uecg-gray flex items-center gap-2">
+              <span className="w-4 h-4 bg-uecg-dark text-white flex items-center justify-center font-mono text-micro">
                 2
               </span>
               Estación Biométrica QR
             </span>
             {isScanning && (
-              <span className="flex items-center gap-1 text-[9px] font-bold text-green-600 uppercase tracking-widest animate-pulse">
+              <span className="flex items-center gap-1 text-micro font-bold text-green-600 uppercase tracking-widest animate-pulse">
                 <span className="w-2 h-2 rounded-full bg-green-600" /> Cámara Activa
               </span>
             )}
@@ -168,10 +201,10 @@ export const QRScanner = ({ classPeriodIds }: QRScannerProps) => {
             {!isScanning && (
               <div className="relative z-10 flex flex-col items-center justify-center text-center p-6 text-gray-500">
                 <ScanLine className="w-16 h-16 text-uecg-gray opacity-45 mb-4 animate-pulse" />
-                <p className="text-[10px] font-black uppercase tracking-widest text-uecg-gray">
+                <p className="text-micro font-black uppercase tracking-widest text-uecg-gray">
                   Cámara Detenida
                 </p>
-                <p className="text-[9px] font-medium text-gray-400 max-w-xs mt-2">
+                <p className="text-micro font-medium text-gray-400 max-w-xs mt-2">
                   Presione el botón inferior para activar el lector QR y registrar alumnos en tiempo real.
                 </p>
               </div>
@@ -180,21 +213,17 @@ export const QRScanner = ({ classPeriodIds }: QRScannerProps) => {
 
           <div className="flex gap-4">
             {!isScanning ? (
-              <button
-                type="button"
-                onClick={startScanner}
-                className="w-full py-4 font-black uppercase tracking-widest text-[11px] bg-uecg-dark text-white hover:bg-black transition-colors shadow-sm flex items-center justify-center gap-2 outline-none cursor-pointer"
+              <Button variant="dark" size="lg"
+                onClick={startScanner} className="w-full"
               >
                 <Play className="w-4 h-4" /> Iniciar Escáner
-              </button>
+              </Button>
             ) : (
-              <button
-                type="button"
-                onClick={stopScanner}
-                className="w-full py-4 font-black uppercase tracking-widest text-[11px] bg-red-600 text-white hover:bg-red-700 transition-colors shadow-sm flex items-center justify-center gap-2 outline-none cursor-pointer"
+              <Button variant="danger" size="lg"
+                onClick={stopScanner} className="w-full"
               >
                 <Square className="w-4 h-4" /> Detener Escáner
-              </button>
+              </Button>
             )}
           </div>
         </div>
@@ -204,7 +233,7 @@ export const QRScanner = ({ classPeriodIds }: QRScannerProps) => {
       <div className="lg:col-span-5">
         <div className="bg-white border border-uecg-line shadow-sm h-full flex flex-col min-h-[300px]">
           <div className="bg-uecg-dark p-6 border-b border-uecg-line text-white shrink-0 select-none">
-            <span className="text-[9px] font-black text-uecg-gray uppercase tracking-widest block leading-none">
+            <span className="text-micro font-black text-uecg-gray uppercase tracking-widest block leading-none">
               Control de Accesos
             </span>
             <h3 className="text-xl font-black uppercase tracking-tighter mt-1 flex items-center gap-2">
@@ -217,7 +246,7 @@ export const QRScanner = ({ classPeriodIds }: QRScannerProps) => {
             {!lastScan ? (
               <div className="text-center text-uecg-gray select-none">
                 <ScanLine className="w-12 h-12 text-uecg-gray mx-auto mb-3 opacity-30" />
-                <p className="text-[10px] font-bold uppercase tracking-widest">
+                <p className="text-micro font-bold uppercase tracking-widest">
                   Esperando Credenciales...
                 </p>
               </div>
@@ -225,33 +254,44 @@ export const QRScanner = ({ classPeriodIds }: QRScannerProps) => {
               <div className="w-full bg-white border border-uecg-line p-6 shadow-md relative overflow-hidden animate-in zoom-in-95">
                 <div
                   className={`absolute left-0 top-0 bottom-0 w-2 ${
-                    lastScan.status === 'PRESENTE'
-                      ? 'bg-green-500'
-                      : lastScan.status === 'ATRASO'
-                        ? 'bg-yellow-500'
-                        : 'bg-blue-500'
+                    lastScan.kind === 'error'
+                      ? 'bg-red-500'
+                      : lastScan.kind === 'duplicate'
+                        ? 'bg-gray-400'
+                        : lastScan.status === 'PRESENTE'
+                          ? 'bg-green-500'
+                          : lastScan.status === 'ATRASO'
+                            ? 'bg-yellow-500'
+                            : 'bg-blue-500'
                   }`}
                 />
                 <div className="pl-2">
-                  <span className="text-[8px] font-black text-uecg-gray uppercase tracking-widest block mb-1">
-                    Estudiante Registrado
+                  <span className="text-micro font-black text-uecg-gray uppercase tracking-widest block mb-1">
+                    {lastScan.kind === 'error' ? 'Excepción' : 'Estudiante'}
                   </span>
                   <h4 className="text-lg font-black uppercase tracking-tight text-uecg-dark leading-tight">
                     {lastScan.name}
                   </h4>
+                  {lastScan.detail && (
+                    <p className="text-caption font-bold text-red-700 mt-2 leading-snug">{lastScan.detail}</p>
+                  )}
                   <div className="flex items-center gap-3 mt-3 select-none">
                     <span
-                      className={`text-[9px] font-black uppercase tracking-widest px-2 py-0.5 border ${
-                        lastScan.status === 'PRESENTE'
-                          ? 'text-green-700 bg-green-50 border-green-200'
-                          : lastScan.status === 'ATRASO'
-                            ? 'text-yellow-700 bg-yellow-50 border-yellow-200'
-                            : 'text-blue-700 bg-blue-50 border-blue-200'
+                      className={`text-micro font-black uppercase tracking-widest px-2 py-0.5 border ${
+                        lastScan.kind === 'error'
+                          ? 'text-red-700 bg-red-50 border-red-200'
+                          : lastScan.kind === 'duplicate'
+                            ? 'text-gray-600 bg-gray-100 border-gray-300'
+                            : lastScan.status === 'PRESENTE'
+                              ? 'text-green-700 bg-green-50 border-green-200'
+                              : lastScan.status === 'ATRASO'
+                                ? 'text-yellow-700 bg-yellow-50 border-yellow-200'
+                                : 'text-blue-700 bg-blue-50 border-blue-200'
                       }`}
                     >
                       {lastScan.status}
                     </span>
-                    <span className="text-[9px] font-bold text-uecg-gray tracking-widest font-mono">
+                    <span className="text-micro font-bold text-uecg-gray tracking-widest font-mono">
                       {lastScan.time}
                     </span>
                   </div>
@@ -259,6 +299,22 @@ export const QRScanner = ({ classPeriodIds }: QRScannerProps) => {
               </div>
             )}
           </div>
+          {history.length > 1 && (
+            <ul className="border-t border-uecg-line divide-y divide-uecg-line max-h-44 overflow-y-auto">
+              {history.slice(1).map((h, i) => (
+                <li key={i} className="flex items-center justify-between px-4 py-2 text-micro">
+                  <span className="font-bold uppercase text-uecg-text truncate mr-2">{h.name}</span>
+                  <span
+                    className={`font-black uppercase tracking-widest whitespace-nowrap ${
+                      h.kind === 'error' ? 'text-red-600' : h.kind === 'duplicate' ? 'text-gray-500' : 'text-green-700'
+                    }`}
+                  >
+                    {h.status} · {h.time}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          )}
         </div>
       </div>
     </div>

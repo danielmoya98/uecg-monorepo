@@ -2,17 +2,7 @@ import { useState, useEffect } from 'react'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useNavigate } from '@tanstack/react-router'
-import {
-  Eye,
-  EyeOff,
-  Loader2,
-  LockKeyhole,
-  Mail,
-  QrCode,
-  ShieldCheck,
-  Sparkles,
-  ArrowRight,
-} from 'lucide-react'
+import { Eye, EyeOff, LockKeyhole, Mail, QrCode, ShieldCheck, Sparkles, ArrowRight } from 'lucide-react'
 
 import { SwissInput } from '@/shared/ui/swiss-input'
 import {
@@ -23,6 +13,7 @@ import { useLogin } from '../hooks/use-login'
 import { AuthService } from '../api/auth.service'
 import { QrLoginPanel } from './qr-login-panel'
 import { ForgotPasswordModal } from './forgot-password-modal'
+import { Spinner, Button, IconButton } from '@/shared/ui'
 
 export function LoginForm() {
   const loginMutation = useLogin()
@@ -50,7 +41,7 @@ export function LoginForm() {
       .then((status) => {
         if (mounted && !status.isInitialized) {
           setIsUninitialized(true)
-          navigate({ to: '/setup-wizard' as any })
+          navigate({ to: '/setup-wizard' })
         }
       })
       .catch(() => {})
@@ -71,19 +62,16 @@ export function LoginForm() {
   }
 
   const passwordRightElement = (
-    <button
-      type="button"
+    <IconButton label={showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'} size="xs"
       onClick={togglePasswordVisibility}
       disabled={loginMutation.isPending}
-      className="p-1 text-uecg-text/50 hover:text-uecg-blue transition-colors focus:outline-none disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer flex items-center justify-center"
-      aria-label={showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'}
     >
       {showPassword ? (
         <EyeOff className="w-4 h-4" strokeWidth={2} />
       ) : (
         <Eye className="w-4 h-4" strokeWidth={2} />
       )}
-    </button>
+    </IconButton>
   )
 
   return (
@@ -92,17 +80,15 @@ export function LoginForm() {
         <div className="p-3 bg-blue-50 border border-uecg-blue text-uecg-blue flex items-center justify-between gap-3 animate-in fade-in duration-300">
           <div className="flex items-center gap-2">
             <Sparkles className="w-4 h-4 shrink-0" />
-            <span className="text-[10px] font-black uppercase tracking-wider">
+            <span className="text-micro font-black uppercase tracking-wider">
               Sistema sin inicializar
             </span>
           </div>
-          <button
-            type="button"
-            onClick={() => navigate({ to: '/setup-wizard' as any })}
-            className="text-[10px] font-black uppercase tracking-wider bg-uecg-blue text-white px-2 py-1 flex items-center gap-1 hover:bg-blue-700 transition-colors cursor-pointer"
+          <Button variant="primary" size="sm"
+            onClick={() => navigate({ to: '/setup-wizard' })}
           >
             Setup Wizard <ArrowRight className="w-3 h-3" />
-          </button>
+          </Button>
         </div>
       )}
 
@@ -113,7 +99,7 @@ export function LoginForm() {
             strokeWidth={2.5}
           />
 
-          <span className="text-[9px] font-black uppercase tracking-widest">
+          <span className="text-micro font-black uppercase tracking-widest">
             Portal de Acceso
           </span>
         </div>
@@ -127,7 +113,7 @@ export function LoginForm() {
           <button
             type="button"
             onClick={() => setActiveTab('CREDENTIALS')}
-            className={`py-2 px-3 text-[10px] font-black uppercase tracking-wider flex items-center justify-center gap-2 transition-all cursor-pointer ${
+            className={`py-2 px-3 text-micro font-black uppercase tracking-wider flex items-center justify-center gap-2 transition-all cursor-pointer ${
               activeTab === 'CREDENTIALS'
                 ? 'bg-white text-uecg-dark shadow-sm border border-uecg-line'
                 : 'text-uecg-gray hover:text-uecg-dark'
@@ -138,7 +124,7 @@ export function LoginForm() {
           <button
             type="button"
             onClick={() => setActiveTab('QR')}
-            className={`py-2 px-3 text-[10px] font-black uppercase tracking-wider flex items-center justify-center gap-2 transition-all cursor-pointer ${
+            className={`py-2 px-3 text-micro font-black uppercase tracking-wider flex items-center justify-center gap-2 transition-all cursor-pointer ${
               activeTab === 'QR'
                 ? 'bg-white text-uecg-dark shadow-sm border border-uecg-line'
                 : 'text-uecg-gray hover:text-uecg-dark'
@@ -188,26 +174,25 @@ export function LoginForm() {
               <button
                 type="button"
                 onClick={() => setIsForgotPasswordOpen(true)}
-                className="text-[10px] font-bold text-uecg-gray hover:text-uecg-blue transition-colors uppercase tracking-wider cursor-pointer"
+                className="text-micro font-bold text-uecg-gray hover:text-uecg-blue transition-colors uppercase tracking-wider cursor-pointer"
               >
                 ¿Olvidaste tu contraseña?
               </button>
             </div>
           </div>
 
-          <button
+          <Button variant="dark" size="lg"
             type="submit"
-            disabled={loginMutation.isPending}
-            className="w-full mt-4 py-4 px-6 bg-uecg-dark text-white font-black text-[11px] uppercase tracking-widest hover:bg-uecg-blue transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-3 cursor-pointer"
+            disabled={loginMutation.isPending} className="w-full mt-4"
           >
             {loginMutation.isPending ? (
-              <Loader2 className="w-4 h-4 animate-spin" />
+              <Spinner size="md" label="" />
             ) : (
               <LockKeyhole className="w-4 h-4" />
             )}
 
             {loginMutation.isPending ? 'Validando...' : 'Autorizar Ingreso'}
-          </button>
+          </Button>
         </form>
       ) : (
         <QrLoginPanel />

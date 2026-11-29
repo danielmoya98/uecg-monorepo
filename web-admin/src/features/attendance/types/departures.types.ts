@@ -139,3 +139,76 @@ export interface DeparturesHistoryResponse {
   limit: number;
   pages: number;
 }
+
+// ── Contrato real de la API de portería (GET /departures/*) ─────────────────
+
+export interface DepartureRow {
+  id: string
+  studentId: string
+  studentName: string
+  rudeCode: string | null
+  classroom: string
+  departureType: DepartureType
+  pickedUpByName: string
+  pickedUpByCi: string | null
+  relationship: string
+  verifiedBy: string
+  timestamp: string
+  crossNotifiedCount: number
+  notes: string | null
+}
+
+export interface PagedResult<T> {
+  items: T[]
+  total: number
+  page: number
+  totalPages: number
+}
+
+export interface PorteriaSummary {
+  date: string
+  total: number
+  byType: Record<'TUTOR_PICKUP' | 'TEMPORARY_PASS' | 'AUTONOMOUS', number>
+  byHour: { hour: number; count: number }[]
+  hallwayChecks: number
+  hallwayWithoutPass: number
+  activeTemporaryPasses: number
+}
+
+export type PassStatus = 'ACTIVE' | 'USED' | 'EXPIRED' | 'CANCELLED'
+
+export interface DayPass {
+  id: string
+  studentId: string
+  studentName: string
+  classroom: string
+  authorizedPersonName: string
+  authorizedPersonCi: string
+  relationship: string
+  validUntil: string
+  status: PassStatus
+  requestedBy: string
+  usedAt: string | null
+  verifiedBy: string | null
+  notes: string | null
+}
+
+export interface DayPasses {
+  date: string
+  counts: Record<PassStatus, number>
+  items: DayPass[]
+}
+
+export interface HallwayCheckRow {
+  id: string
+  studentId: string
+  studentName: string
+  rudeCode: string | null
+  classroom: string
+  expectedSubject: string | null
+  expectedTeacher: string | null
+  hasHallwayPass: boolean
+  reason: string | null
+  inspector: string
+  timestamp: string
+}

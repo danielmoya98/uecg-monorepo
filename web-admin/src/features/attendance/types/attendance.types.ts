@@ -2,6 +2,8 @@ export interface ScanPayload {
   qrToken: string;
   classPeriodIds?: string[];
   classPeriodId?: string;
+  classroomId?: string;
+  teacherAssignmentId?: string;
 }
 
 export interface MonitorQuery {
@@ -32,7 +34,8 @@ export interface DailyBlock {
     level: string;
   };
   isWinterSchedule?: boolean;
-  winterScheduleDelayMinutes?: number;
+  /** Temporada de invierno vigente que fija las horas del bloque. */
+  season?: { id: string; name: string; startDate: string; endDate: string | null } | null;
   originalStartTime?: string;
   originalEndTime?: string;
   isSubstitution?: boolean;
@@ -91,4 +94,59 @@ export interface MonitorSummary {
 export interface MonitorResponse {
   data: StudentAttendanceStatus[];
   summary: MonitorSummary;
+}
+
+/** Solicitud de justificación enviada por un tutor (pendiente de revisión). */
+export interface PendingJustification {
+  id: string
+  startDate: string
+  endDate: string
+  reason: string
+  status: 'PENDING' | 'APPROVED' | 'REJECTED'
+  createdAt: string
+  enrollment: {
+    id: string
+    student: {
+      id: string
+      names: string
+      lastNamePaterno: string
+      lastNameMaterno?: string | null
+    }
+    classroom?: { grade: string; section: string; level: string } | null
+  }
+}
+
+/** Resumen del día para Dirección (GET /attendance/today-summary). */
+export interface TodaySummary {
+  date: string
+  noActiveYear?: boolean
+  nonSchoolDay?: boolean
+  reason?: string
+  periods?: {
+    total: number
+    ended: number
+    inProgress: number
+    registered: number
+    unregisteredCount: number
+  }
+  students?: {
+    students: number
+    withRecords: number
+    fullyPresent: number
+    absentDay: number
+    partialAbsence: number
+    escapes: number
+    late: number
+    justified: number
+  }
+  unregistered?: {
+    classroomId: string
+    classroom: string
+    period: string
+    subject: string
+    teacher: string
+    endTime: string
+  }[]
+  escapes?: { studentId: string; name: string; classroom: string; detail: string }[]
+  classrooms?: { classroomId: string; label: string; students: number; absent: number; late: number }[]
 }

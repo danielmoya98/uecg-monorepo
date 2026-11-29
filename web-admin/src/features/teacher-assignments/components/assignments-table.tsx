@@ -1,5 +1,5 @@
 import { Trash2, UserCheck, BookOpen, CalendarClock } from 'lucide-react'
-import { SwissTableContainer, SwissEmptyState } from '@/shared/ui'
+import { SwissTableContainer, SwissEmptyState, Skeleton, IconButton } from '@/shared/ui'
 import type { TeacherAssignment } from '../types/teacher-assignments.types'
 
 interface AssignmentsTableProps {
@@ -29,14 +29,14 @@ export const AssignmentsTable = ({
       <table className="w-full text-left border-collapse">
         <thead>
           <tr className="bg-gray-50 border-b border-uecg-line">
-            <th className="px-4 py-3 text-[10px] font-black uppercase tracking-widest text-uecg-gray border-r border-uecg-line">
+            <th className="px-4 py-3 text-micro font-black uppercase tracking-widest text-uecg-gray border-r border-uecg-line">
               Materia
             </th>
-            <th className="px-4 py-3 text-[10px] font-black uppercase tracking-widest text-uecg-gray border-r border-uecg-line">
+            <th className="px-4 py-3 text-micro font-black uppercase tracking-widest text-uecg-gray border-r border-uecg-line">
               Docente Asignado
             </th>
             {canManage && (
-              <th className="px-4 py-3 text-[10px] font-black uppercase tracking-widest text-uecg-gray text-center w-28">
+              <th className="px-4 py-3 text-micro font-black uppercase tracking-widest text-uecg-gray text-center w-28">
                 Acciones
               </th>
             )}
@@ -45,16 +45,16 @@ export const AssignmentsTable = ({
         <tbody>
           {showSkeleton ? (
             Array.from({ length: 4 }).map((_, i) => (
-              <tr key={`assign-sk-${i}`} className="border-b border-uecg-line animate-pulse">
+              <tr key={`assign-sk-${i}`} className="border-b border-uecg-line">
                 <td className="px-4 py-4 border-r border-uecg-line">
-                  <div className="h-4 w-40 bg-gray-200" />
+                  <Skeleton className="h-4 w-40" />
                 </td>
                 <td className="px-4 py-4 border-r border-uecg-line">
-                  <div className="h-3 w-48 bg-gray-100" />
+                  <Skeleton className="h-3 w-48" />
                 </td>
                 {canManage && (
                   <td className="px-4 py-4 text-center">
-                    <div className="h-4 w-12 bg-gray-200 mx-auto" />
+                    <Skeleton className="h-4 w-12 mx-auto" />
                   </td>
                 )}
               </tr>
@@ -82,7 +82,7 @@ export const AssignmentsTable = ({
                   </p>
                 </td>
                 <td className="px-4 py-3 border-r border-uecg-line">
-                  <p className="text-[11px] font-bold text-uecg-gray uppercase tracking-widest">
+                  <p className="text-caption font-bold text-uecg-gray uppercase tracking-widest">
                     {a.teacher.fullName}
                   </p>
                 </td>
@@ -90,33 +90,24 @@ export const AssignmentsTable = ({
                   <td className="px-4 py-3 text-center">
                     <div className="flex items-center justify-center gap-2">
                       {onSubstitutionRequest && (
-                        <button
-                          type="button"
+                        <IconButton label="Gestionar Suplencias y Relevos" size="xs"
                           onClick={() => onSubstitutionRequest(a)}
-                          className="text-uecg-gray hover:text-amber-600 transition-colors focus:outline-none outline-none cursor-pointer p-1"
-                          title="Gestionar Suplencias y Relevos"
                         >
                           <CalendarClock className="w-4 h-4" />
-                        </button>
+                        </IconButton>
                       )}
                       {onReassignRequest && (
-                        <button
-                          type="button"
+                        <IconButton label="Reasignar Docente Titular" size="xs"
                           onClick={() => onReassignRequest(a)}
-                          className="text-uecg-gray hover:text-uecg-blue transition-colors focus:outline-none outline-none cursor-pointer p-1"
-                          title="Reasignar Docente Titular"
                         >
                           <UserCheck className="w-4 h-4" />
-                        </button>
+                        </IconButton>
                       )}
-                      <button
-                        type="button"
+                      <IconButton label="Eliminar asignación" variant="danger" size="xs"
                         onClick={() => onDeleteRequest(a)}
-                        className="text-uecg-gray hover:text-red-600 transition-colors focus:outline-none outline-none cursor-pointer p-1"
-                        title="Eliminar asignación"
                       >
                         <Trash2 className="w-4 h-4" />
-                      </button>
+                      </IconButton>
                     </div>
                   </td>
                 )}

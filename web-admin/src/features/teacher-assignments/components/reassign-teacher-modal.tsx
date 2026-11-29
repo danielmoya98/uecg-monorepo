@@ -1,7 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
-import { UserCheck, Loader2, ChevronDown } from 'lucide-react'
+import { UserCheck, ChevronDown } from 'lucide-react'
 import { DrawerShell } from '@/shared/ui/drawer-shell'
 import type { TeacherAssignment } from '../types/teacher-assignments.types'
+import { Spinner, Button } from '@/shared/ui'
+import type { User } from '@/features/users/types/users.types'
+import { useResetOnChange } from '@/shared/hooks/use-reset-on-change'
 
 interface Option {
   value: string
@@ -12,7 +15,7 @@ interface ReassignTeacherDrawerProps {
   isOpen: boolean
   onClose: () => void
   assignment: TeacherAssignment | null
-  teachers: any[]
+  teachers: User[]
   onConfirm: (payload: { id: string; teacherId: string }) => void
   isSubmitting: boolean
 }
@@ -29,11 +32,9 @@ export const ReassignTeacherDrawer = ({
   const [isSelectOpen, setIsSelectOpen] = useState(false)
   const selectRef = useRef<HTMLDivElement>(null)
 
-  useEffect(() => {
-    if (assignment) {
-      setSelectedTeacherId(assignment.teacher.id)
-    }
-  }, [assignment])
+  useResetOnChange([assignment?.id, assignment?.teacher.id], () => {
+    if (assignment) setSelectedTeacherId(assignment.teacher.id)
+  }, { immediate: true })
 
   useEffect(() => {
     function handleClickOutside(event: MouseEvent) {
@@ -47,7 +48,7 @@ export const ReassignTeacherDrawer = ({
 
   if (!isOpen || !assignment) return null
 
-  const teacherOptions: Option[] = teachers.map((t: any) => ({
+  const teacherOptions: Option[] = teachers.map((t: User) => ({
     value: t.id,
     label: t.fullName,
   }))
@@ -78,43 +79,41 @@ export const ReassignTeacherDrawer = ({
       maxWidth="max-w-lg"
       isSubmitting={isSubmitting}
     >
-      <div className="flex flex-col h-full justify-between bg-white dark:bg-[#121214]">
+      <div className="flex flex-col h-full justify-between bg-white dark:bg-uecg-card">
         {/* CUERPO DEL DRAWER */}
-        <div className="p-6 overflow-y-auto flex-1 custom-scrollbar flex flex-col gap-6">
+        <div className="p-4 sm:p-6 overflow-y-auto flex-1 custom-scrollbar flex flex-col gap-6">
           {/* Ficha de Asignatura */}
-          <div className="border border-uecg-line bg-gray-50 dark:bg-zinc-900/50 p-5 shadow-sm">
-            <span className="text-[9px] font-bold text-uecg-gray dark:text-zinc-400 uppercase tracking-widest block">
+          <div className="border border-uecg-line bg-gray-50 dark:bg-uecg-card/50 p-5 shadow-sm">
+            <span className="text-micro font-bold text-uecg-gray uppercase tracking-widest block">
               Materia y Paralelo
             </span>
-            <p className="text-base font-black uppercase tracking-tight text-uecg-dark dark:text-zinc-100 mt-1">
+            <p className="text-base font-black uppercase tracking-tight text-uecg-dark dark:text-uecg-text mt-1">
               {assignment.subject.name}
             </p>
-            <p className="text-[10px] font-bold text-uecg-gray dark:text-zinc-400 uppercase tracking-wider mt-1">
+            <p className="text-micro font-bold text-uecg-gray uppercase tracking-wider mt-1">
               {assignment.classroom.grade} "{assignment.classroom.section}" • {assignment.classroom.level}
             </p>
           </div>
 
           {/* Docente Actual */}
           <div>
-            <span className="label-swiss !text-[9px] !mb-1.5 block">
+            <span className="label-swiss !text-micro !mb-1.5 block">
               Docente Titular Actual:
             </span>
-            <p className="text-xs font-black uppercase text-uecg-gray dark:text-zinc-300 tracking-wider bg-gray-100 dark:bg-zinc-800 p-3 border border-uecg-line dark:border-zinc-700">
+            <p className="text-xs font-black uppercase text-uecg-gray dark:text-uecg-text tracking-wider bg-gray-100 dark:bg-uecg-surface p-3 border border-uecg-line dark:border-uecg-line-strong">
               {assignment.teacher.fullName}
             </p>
           </div>
 
           {/* Selector de Nuevo Docente */}
           <div>
-            <label className="label-swiss !text-[9px] !mb-1.5 block">
+            <label className="label-swiss !text-micro !mb-1.5 block">
               Nuevo Docente a Asignar:
             </label>
             <div className="relative w-full" ref={selectRef}>
-              <button
-                type="button"
+              <Button variant="secondary" size="lg"
                 disabled={isSubmitting}
-                onClick={() => setIsSelectOpen(!isSelectOpen)}
-                className="w-full flex items-center justify-between border border-uecg-line bg-white dark:bg-zinc-900 dark:border-zinc-700 px-3.5 py-3 text-[10px] font-bold uppercase tracking-widest hover:border-uecg-blue transition-colors shadow-sm focus:outline-none cursor-pointer"
+                onClick={() => setIsSelectOpen(!isSelectOpen)} className="w-full justify-between"
               >
                 <span className="truncate">{selectedTeacherLabel}</span>
                 <ChevronDown
@@ -122,10 +121,10 @@ export const ReassignTeacherDrawer = ({
                     isSelectOpen ? 'rotate-180 text-uecg-blue' : 'text-uecg-gray'
                   }`}
                 />
-              </button>
+              </Button>
 
               {isSelectOpen && (
-                <div className="absolute top-full mt-1 left-0 w-full bg-white dark:bg-zinc-900 border border-uecg-line dark:border-zinc-700 shadow-2xl z-[70] max-h-56 overflow-y-auto custom-scrollbar">
+                <div className="absolute top-full mt-1 left-0 w-full bg-white dark:bg-uecg-card border border-uecg-line dark:border-uecg-line-strong shadow-2xl z-[70] max-h-56 overflow-y-auto custom-scrollbar">
                   {teacherOptions.map((opt) => (
                     <button
                       key={opt.value}
@@ -134,10 +133,10 @@ export const ReassignTeacherDrawer = ({
                         setSelectedTeacherId(opt.value)
                         setIsSelectOpen(false)
                       }}
-                      className={`block w-full text-left px-4 py-3 text-[9px] font-bold uppercase tracking-widest transition-colors cursor-pointer ${
+                      className={`block w-full text-left px-4 py-3 text-micro font-bold uppercase tracking-widest transition-colors cursor-pointer ${
                         selectedTeacherId === opt.value
                           ? 'bg-uecg-blue text-white'
-                          : 'text-uecg-gray dark:text-zinc-300 hover:bg-gray-50 dark:hover:bg-zinc-800 hover:text-uecg-dark dark:hover:text-white'
+                          : 'text-uecg-gray dark:text-uecg-text hover:bg-gray-50 dark:hover:bg-uecg-surface hover:text-uecg-dark dark:hover:text-white'
                       }`}
                     >
                       {opt.label}
@@ -149,34 +148,32 @@ export const ReassignTeacherDrawer = ({
           </div>
 
           {/* Nota Institucional */}
-          <p className="text-[10px] text-blue-900 dark:text-blue-200 font-medium leading-relaxed bg-blue-50 dark:bg-blue-950/40 border border-blue-100 dark:border-blue-900/60 p-4 shadow-sm">
+          <p className="text-micro text-blue-900 dark:text-blue-200 font-medium leading-relaxed bg-blue-50 dark:bg-blue-950/40 border border-blue-100 dark:border-blue-900/60 p-4 shadow-sm">
             💡 <strong>Nota del Sistema:</strong> Al reasignar el docente, las calificaciones existentes se preservan y los casilleros de horarios asociados se actualizarán automáticamente.
           </p>
         </div>
 
         {/* FOOTER BUTTONS GEOMÉTRICOS */}
-        <div className="p-5 border-t border-uecg-line dark:border-zinc-800 bg-gray-50 dark:bg-zinc-900 flex gap-3 shrink-0">
+        <div className="p-5 border-t border-uecg-line bg-gray-50 dark:bg-uecg-card flex gap-3 shrink-0">
           <button
             type="button"
             onClick={onClose}
             disabled={isSubmitting}
-            className="flex-1 py-3 text-[11px] font-bold uppercase tracking-widest border border-uecg-line bg-white dark:bg-zinc-800 hover:bg-gray-100 dark:hover:bg-zinc-700 text-uecg-gray dark:text-zinc-200 shadow-sm disabled:opacity-50 outline-none cursor-pointer"
+            className="flex-1 py-3 text-caption font-bold uppercase tracking-widest border border-uecg-line bg-white dark:bg-uecg-surface hover:bg-gray-100 dark:hover:bg-uecg-line-strong text-uecg-gray dark:text-uecg-text shadow-sm disabled:opacity-50 outline-none cursor-pointer"
           >
             Cancelar
           </button>
-          <button
-            type="button"
+          <Button variant="primary" size="lg"
             onClick={handleSave}
-            disabled={isSaveDisabled}
-            className="flex-1 py-3 font-black uppercase tracking-widest text-[11px] bg-uecg-blue text-white hover:bg-blue-700 transition-colors flex items-center justify-center gap-2 disabled:opacity-50 shadow-sm outline-none cursor-pointer"
+            disabled={isSaveDisabled} className="flex-1"
           >
             {isSubmitting ? (
-              <Loader2 className="w-3.5 h-3.5 animate-spin" />
+              <Spinner size="sm" label="" />
             ) : (
               <UserCheck className="w-3.5 h-3.5" />
             )}
             Confirmar
-          </button>
+          </Button>
         </div>
       </div>
     </DrawerShell>

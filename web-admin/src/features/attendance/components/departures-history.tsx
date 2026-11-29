@@ -1,228 +1,424 @@
-import { useEffect, useState, useCallback } from 'react'
+import { useState } from 'react'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useRouteContext } from '@tanstack/react-router'
+import { toast } from 'sonner'
 import {
-  History,
-  RefreshCw,
-  LogOut,
   Calendar,
   CheckCircle2,
+  Compass,
   FileBadge,
+  History,
+  LogOut,
+  RefreshCw,
+  ShieldAlert,
   Sparkles,
+  Ticket,
+  XCircle,
 } from 'lucide-react'
+import { Badge, Button, Spinner, SwissEmptyState, SwissPagination, Tabs, prompt, type BadgeTone, DateField } from '@/shared/ui'
+import { boliviaToday } from '@/shared/utils/bolivia-date'
 import { DeparturesService } from '../api/departures.service'
-import type { StudentDepartureRecord } from '../types/departures.types'
+import type { DayPass, DepartureType, PassStatus } from '../types/departures.types'
+import { AnimatedNumber } from '@/shared/ui/animated-number'
 
+const timeOf = (iso?: string | null) =>
+  iso ? new Date(iso).toLocaleTimeString('es-BO', { hour: '2-digit', minute: '2-digit', timeZone: 'America/La_Paz' }) : '—'
+
+type Section = 'departures' | 'passes' | 'hallway'
+
+/**
+ * Centro de Portería para Dirección: salidas del día, pases temporales vigentes
+ * (con anulación) y controles de pasillo. Los datos los registra el portero en la app.
+ */
 export const DeparturesHistory = () => {
-  const [history, setHistory] = useState<StudentDepartureRecord[]>([])
-  const [loading, setLoading] = useState(false)
-  const [dateFilter, setDateFilter] = useState(
-    new Date().toISOString().split('T')[0],
-  )
-  const [total, setTotal] = useState(0)
-  const [page, setPage] = useState(1)
+  const { can } = useRouteContext({ from: '/_authenticated' })
+  const canManagePasses = can('manage:all', 'Departure')
+  const [date, setDate] = useState(boliviaToday())
+  const [section, setSection] = useState<Section>('departures')
+  const qc = useQueryClient()
 
-  const loadHistory = useCallback(async () => {
-    setLoading(true)
-    try {
-      const res = await DeparturesService.getHistory({
-        date: dateFilter,
-        page,
-        limit: 30,
-      })
-      setHistory(res.items || [])
-      setTotal(res.total || 0)
-    } catch (err) {
-      console.error('Error al cargar historial de salidas:', err)
-    } finally {
-      setLoading(false)
-    }
-  }, [dateFilter, page])
+  const summary = useQuery({
+    queryKey: ['porteria', 'summary', date],
+    queryFn: () => DeparturesService.getSummary(date),
+  })
 
-  useEffect(() => {
-    loadHistory()
-  }, [loadHistory])
+  const refreshAll = () => qc.invalidateQueries({ queryKey: ['porteria'] })
 
-  const getDepartureBadge = (type: string) => {
-    switch (type) {
-      case 'TUTOR_PICKUP':
-        return (
-          <span className="inline-flex items-center gap-1 text-[10px] font-black uppercase px-2 py-0.5 bg-emerald-100 text-emerald-800">
-            <CheckCircle2 className="w-3 h-3" /> Tutor Legal
-          </span>
-        )
-      case 'TEMPORARY_PASS':
-        return (
-          <span className="inline-flex items-center gap-1 text-[10px] font-black uppercase px-2 py-0.5 bg-amber-100 text-amber-800">
-            <FileBadge className="w-3 h-3" /> Pase Tercero
-          </span>
-        )
-      case 'AUTONOMOUS':
-        return (
-          <span className="inline-flex items-center gap-1 text-[10px] font-black uppercase px-2 py-0.5 bg-purple-100 text-purple-800">
-            <Sparkles className="w-3 h-3" /> Autónomo
-          </span>
-        )
-      default:
-        return (
-          <span className="inline-flex items-center gap-1 text-[10px] font-black uppercase px-2 py-0.5 bg-blue-100 text-blue-800">
-            <LogOut className="w-3 h-3" /> Autorizado
-          </span>
-        )
-    }
-  }
+  const sections: { id: Section; label: string; icon: typeof History; badge?: number; hidden?: boolean }[] = [
+    { id: 'departures', label: 'Salidas', icon: LogOut, badge: summary.data?.total },
+    { id: 'passes', label: 'Pases del día', icon: Ticket, badge: summary.data?.activeTemporaryPasses, hidden: !canManagePasses },
+    { id: 'hallway', label: 'Controles de pasillo', icon: Compass, badge: summary.data?.hallwayChecks },
+  ]
 
   return (
     <div className="flex flex-col gap-6 w-full animate-in fade-in duration-300">
-      {/* BARRA DE FILTROS */}
+      {/* Encabezado y filtro de día */}
       <div className="flex flex-wrap items-center justify-between gap-4 p-5 bg-white border border-uecg-line shadow-sm">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 bg-uecg-blue/10 flex items-center justify-center text-uecg-blue font-black border border-uecg-blue/20">
+          <div className="w-10 h-10 bg-uecg-blue/10 flex items-center justify-center text-uecg-blue border border-uecg-blue/20">
             <History className="w-6 h-6" />
           </div>
           <div>
-            <h2 className="text-sm font-black uppercase tracking-wider text-uecg-dark">
-              Auditoría y Bitácora de Salidas
-            </h2>
-            <p className="text-[11px] font-bold text-uecg-gray tracking-wide">
-              Registro trazable de retiros escolares, entregas a tutores y salidas de portería.
+            <h2 className="text-sm font-black uppercase tracking-wider text-uecg-dark">Portería</h2>
+            <p className="text-caption font-bold text-uecg-gray tracking-wide">
+              Salidas, pases temporales y controles de pasillo registrados desde la app del portero.
             </p>
           </div>
         </div>
-
         <div className="flex items-center gap-3">
-          <div className="flex items-center gap-2 border border-uecg-line px-3 py-1.5 bg-gray-50 text-xs">
+          <label className="flex items-center gap-2 border border-uecg-line px-3 py-1.5 bg-gray-50 text-xs">
             <Calendar className="w-4 h-4 text-uecg-gray" />
-            <input
-              type="date"
-              value={dateFilter}
-              onChange={(e) => {
-                setDateFilter(e.target.value)
-                setPage(1)
-              }}
+            <span className="sr-only">Día a consultar</span>
+            <DateField
+              value={date}
+              max={boliviaToday()}
+              onChange={(e) => e.target.value && setDate(e.target.value)}
               className="bg-transparent font-bold text-uecg-dark focus:outline-none"
             />
-          </div>
-          <button
-            type="button"
-            onClick={() => loadHistory()}
-            disabled={loading}
-            className="flex items-center gap-1.5 px-3 py-2 bg-gray-100 hover:bg-gray-200 text-xs font-black uppercase tracking-wider transition-colors disabled:opacity-50"
+          </label>
+          <Button
+            variant="secondary"
+            size="sm"
+            onClick={refreshAll}
+            leftIcon={<RefreshCw className={`w-3.5 h-3.5 ${summary.isFetching ? 'animate-spin' : ''}`} />}
           >
-            <RefreshCw
-              className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`}
-            />{' '}
             Actualizar
-          </button>
+          </Button>
         </div>
       </div>
 
-      {/* TABLA DE SALIDAS */}
-      <div className="bg-white border border-uecg-line shadow-sm overflow-hidden">
-        <div className="overflow-x-auto">
+      {/* Resumen del día */}
+      <div className="grid grid-cols-2 lg:grid-cols-5 gap-3">
+        <Stat label="Salidas" value={summary.data?.total} />
+        <Stat label="Con tutor" value={summary.data?.byType.TUTOR_PICKUP} />
+        <Stat label="Con pase" value={summary.data?.byType.TEMPORARY_PASS} />
+        <Stat label="Autónomas" value={summary.data?.byType.AUTONOMOUS} />
+        <Stat
+          label="Pasillo sin pase"
+          value={summary.data?.hallwayWithoutPass}
+          tone={summary.data?.hallwayWithoutPass ? 'danger' : 'default'}
+        />
+      </div>
+
+      {/* Secciones */}
+      <div className="bg-white border border-uecg-line shadow-sm">
+        <Tabs
+          aria-label="Secciones de portería"
+          value={section}
+          onValueChange={(v) => setSection(v as Section)}
+          items={sections
+            .filter((s) => !s.hidden)
+            .map((s) => ({ value: s.id, label: s.label, icon: <s.icon className="w-4 h-4" />, badge: s.badge }))}
+        />
+        <div className="p-0">
+          {section === 'departures' && <DeparturesTable date={date} />}
+          {section === 'passes' && canManagePasses && <PassesTable date={date} />}
+          {section === 'hallway' && <HallwayTable date={date} />}
+        </div>
+      </div>
+    </div>
+  )
+}
+
+function Stat({ label, value, tone = 'default' }: { label: string; value?: number; tone?: 'default' | 'danger' }) {
+  return (
+    <div className="bg-uecg-card border border-uecg-line p-4 shadow-uecg">
+      <span className="block text-micro font-black uppercase tracking-widest text-uecg-gray">{label}</span>
+      <span className={`block text-2xl font-black mt-1 tabular-nums ${tone === 'danger' ? 'text-uecg-danger' : 'text-uecg-text'}`}>
+        {value === undefined ? '—' : <AnimatedNumber value={value} />}
+      </span>
+    </div>
+  )
+}
+
+const DEPARTURE_BADGE: Record<DepartureType, { label: string; tone: BadgeTone; icon: typeof History }> = {
+  TUTOR_PICKUP: { label: 'Tutor', tone: 'success', icon: CheckCircle2 },
+  TEMPORARY_PASS: { label: 'Pase temporal', tone: 'warning', icon: FileBadge },
+  AUTONOMOUS: { label: 'Autónomo', tone: 'brand', icon: Sparkles },
+  AUTHORIZED_EARLY_LEAVE: { label: 'Salida anticipada', tone: 'info', icon: LogOut },
+}
+
+function Loading({ cols, text }: { cols: number; text: string }) {
+  return (
+    <tr>
+      <td colSpan={cols} className="py-12 text-center text-uecg-gray text-xs" role="status">
+        <Spinner size="lg" label="" className="mx-auto mb-2 text-uecg-blue" />
+        {text}
+      </td>
+    </tr>
+  )
+}
+
+function DeparturesTable({ date }: { date: string }) {
+  const [page, setPage] = useState(1)
+  const limit = 30
+  const q = useQuery({
+    queryKey: ['porteria', 'departures', date, page],
+    queryFn: () => DeparturesService.getHistory({ date, page, limit }),
+  })
+  const rows = q.data?.items ?? []
+
+  if (!q.isLoading && rows.length === 0) {
+    return <SwissEmptyState icon={LogOut} title="Sin salidas" description="No se registraron salidas en el día seleccionado." className="m-6" />
+  }
+
+  return (
+    <>
+      <div className="swiss-cards overflow-x-auto">
+        <table className="w-full text-left text-xs">
+          <thead className="bg-gray-50 border-b border-uecg-line text-micro font-black uppercase tracking-wider text-uecg-gray">
+            <tr>
+              <th className="py-3 px-4">Hora</th>
+              <th className="py-3 px-4">Estudiante</th>
+              <th className="py-3 px-4">Curso</th>
+              <th className="py-3 px-4">Modalidad</th>
+              <th className="py-3 px-4">Retirado por</th>
+              <th className="py-3 px-4">Verificó</th>
+              <th className="py-3 px-4">Aviso</th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-uecg-line font-medium text-uecg-dark">
+            {q.isLoading ? (
+              <Loading cols={7} text="Cargando salidas..." />
+            ) : (
+              rows.map((r) => {
+                const badge = DEPARTURE_BADGE[r.departureType] ?? DEPARTURE_BADGE.TUTOR_PICKUP
+                return (
+                  <tr key={r.id} className="hover:bg-gray-50/80">
+                    <td className="py-3 px-4 font-mono font-bold whitespace-nowrap">{timeOf(r.timestamp)}</td>
+                    <td className="py-3 px-4">
+                      <div className="font-black">{r.studentName}</div>
+                      {r.rudeCode && <div className="text-micro text-uecg-gray font-mono">RUDE {r.rudeCode}</div>}
+                    </td>
+                    <td className="py-3 px-4 whitespace-nowrap text-caption font-bold text-uecg-blue">{r.classroom}</td>
+                    <td className="py-3 px-4 whitespace-nowrap">
+                      <Badge tone={badge.tone} icon={<badge.icon className="w-3 h-3" />}>{badge.label}</Badge>
+                    </td>
+                    <td className="py-3 px-4">
+                      <div className="font-bold">{r.pickedUpByName}</div>
+                      <div className="text-micro text-uecg-gray">
+                        {r.relationship}
+                        {r.pickedUpByCi ? ` · C.I. ${r.pickedUpByCi}` : ''}
+                      </div>
+                      {r.notes && <div className="text-micro text-uecg-gray italic mt-0.5">{r.notes}</div>}
+                    </td>
+                    <td className="py-3 px-4 text-caption">{r.verifiedBy}</td>
+                    <td className="py-3 px-4 text-caption text-uecg-gray">
+                      {r.crossNotifiedCount > 0 ? `Push a ${r.crossNotifiedCount}` : 'Bandeja de la app'}
+                    </td>
+                  </tr>
+                )
+              })
+            )}
+          </tbody>
+        </table>
+      </div>
+      {(q.data?.totalPages ?? 1) > 1 && (
+        <div className="p-4 border-t border-uecg-line">
+          <SwissPagination page={page} totalPages={q.data?.totalPages ?? 1} totalItems={q.data?.total} itemLabel="salidas" onPageChange={setPage} />
+        </div>
+      )}
+    </>
+  )
+}
+
+const PASS_STATUS: Record<PassStatus, { label: string; tone: BadgeTone }> = {
+  ACTIVE: { label: 'Vigente', tone: 'success' },
+  USED: { label: 'Usado', tone: 'info' },
+  EXPIRED: { label: 'Vencido', tone: 'neutral' },
+  CANCELLED: { label: 'Anulado', tone: 'danger' },
+}
+
+function PassesTable({ date }: { date: string }) {
+  const qc = useQueryClient()
+  const [filter, setFilter] = useState<PassStatus | 'ALL'>('ALL')
+  const q = useQuery({
+    queryKey: ['porteria', 'passes', date],
+    queryFn: () => DeparturesService.getDayPasses(date),
+  })
+  const cancel = useMutation({
+    mutationFn: ({ id, reason }: { id: string; reason?: string }) => DeparturesService.cancelPass(id, reason),
+    onSuccess: () => {
+      toast.success('Pase anulado. Se avisó al tutor.')
+      qc.invalidateQueries({ queryKey: ['porteria'] })
+    },
+    onError: (e: unknown) => {
+      const msg = (e as { response?: { data?: { error?: { message?: string } } } })?.response?.data?.error?.message
+      toast.error(msg || 'No se pudo anular el pase')
+    },
+  })
+
+  const askCancel = async (p: DayPass) => {
+    const reason = await prompt({
+      title: 'Anular pase temporal',
+      description: `${p.authorizedPersonName} ya no podrá retirar a ${p.studentName} con este QR. Se avisará al tutor.`,
+      label: 'Motivo (opcional, lo verá el tutor)',
+      placeholder: 'Ej. el tutor llamó para cancelar',
+      maxLength: 150,
+      tone: 'danger',
+      confirmLabel: 'Anular pase',
+    })
+    if (reason === null) return
+    cancel.mutate({ id: p.id, reason: reason || undefined })
+  }
+
+  const items = (q.data?.items ?? []).filter((p) => filter === 'ALL' || p.status === filter)
+  const counts = q.data?.counts
+
+  return (
+    <div>
+      <div className="flex flex-wrap gap-2 p-4 border-b border-uecg-line">
+        {(['ALL', 'ACTIVE', 'USED', 'EXPIRED', 'CANCELLED'] as const).map((f) => (
+          <button
+            key={f}
+            type="button"
+            aria-pressed={filter === f}
+            onClick={() => setFilter(f)}
+            className={`px-3 py-1.5 text-micro font-black uppercase tracking-wider border ${
+              filter === f ? 'bg-uecg-blue text-white border-uecg-blue' : 'border-uecg-line text-uecg-gray hover:text-uecg-dark'
+            }`}
+          >
+            {f === 'ALL' ? 'Todos' : PASS_STATUS[f].label}
+            {counts && f !== 'ALL' ? ` · ${counts[f] ?? 0}` : ''}
+          </button>
+        ))}
+      </div>
+      {!q.isLoading && items.length === 0 ? (
+        <SwissEmptyState icon={Ticket} title="Sin pases" description="No hay pases temporales para el día y filtro seleccionados." className="m-6" />
+      ) : (
+        <div className="swiss-cards overflow-x-auto">
           <table className="w-full text-left text-xs">
-            <thead className="bg-gray-50 border-b border-uecg-line text-[10px] font-black uppercase tracking-wider text-uecg-gray">
+            <thead className="bg-gray-50 border-b border-uecg-line text-micro font-black uppercase tracking-wider text-uecg-gray">
               <tr>
-                <th className="py-3 px-4">Hora</th>
+                <th className="py-3 px-4">Vence</th>
                 <th className="py-3 px-4">Estudiante</th>
-                <th className="py-3 px-4">Curso / Nivel</th>
-                <th className="py-3 px-4">Modalidad</th>
-                <th className="py-3 px-4">Entregado a / CI</th>
-                <th className="py-3 px-4">Registrado Por</th>
-                <th className="py-3 px-4">Notas</th>
+                <th className="py-3 px-4">Autorizado</th>
+                <th className="py-3 px-4">Solicitó</th>
+                <th className="py-3 px-4">Estado</th>
+                <th className="py-3 px-4 text-right">Acción</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-uecg-line font-medium text-uecg-dark">
-              {loading ? (
-                <tr>
-                  <td colSpan={7} className="py-12 text-center text-uecg-gray">
-                    <div className="w-6 h-6 border-2 border-uecg-blue border-t-transparent animate-spin mx-auto mb-2" />
-                    Cargando bitácora de salidas...
-                  </td>
-                </tr>
-              ) : history.length === 0 ? (
-                <tr>
-                  <td
-                    colSpan={7}
-                    className="py-12 text-center text-xs font-bold text-uecg-gray"
-                  >
-                    No se han registrado salidas en la fecha seleccionada.
-                  </td>
-                </tr>
+              {q.isLoading ? (
+                <Loading cols={6} text="Cargando pases..." />
               ) : (
-                history.map((record) => {
-                  const classroom = record.student?.enrollments?.[0]?.classroom
-                  const time = new Date(record.departureTime).toLocaleTimeString(
-                    'es-BO',
-                    { hour: '2-digit', minute: '2-digit', second: '2-digit' },
-                  )
+                items.map((p) => (
+                  <tr key={p.id} className="hover:bg-gray-50/80">
+                    <td className="py-3 px-4 font-mono font-bold whitespace-nowrap">{timeOf(p.validUntil)}</td>
+                    <td className="py-3 px-4">
+                      <div className="font-black">{p.studentName}</div>
+                      <div className="text-micro text-uecg-blue font-bold">{p.classroom}</div>
+                    </td>
+                    <td className="py-3 px-4">
+                      <div className="font-bold">{p.authorizedPersonName}</div>
+                      <div className="text-micro text-uecg-gray">
+                        {p.relationship} · C.I. {p.authorizedPersonCi}
+                      </div>
+                    </td>
+                    <td className="py-3 px-4 text-caption">{p.requestedBy}</td>
+                    <td className="py-3 px-4">
+                      <Badge tone={PASS_STATUS[p.status].tone}>{PASS_STATUS[p.status].label}</Badge>
+                      {p.status === 'USED' && (
+                        <div className="text-micro text-uecg-gray mt-1">
+                          {timeOf(p.usedAt)}
+                          {p.verifiedBy ? ` · ${p.verifiedBy}` : ''}
+                        </div>
+                      )}
+                    </td>
+                    <td className="py-3 px-4 text-right">
+                      {p.status === 'ACTIVE' ? (
+                        <Button
+                          variant="danger-outline"
+                          size="sm"
+                          onClick={() => askCancel(p)}
+                          disabled={cancel.isPending}
+                          aria-label={`Anular pase de ${p.authorizedPersonName}`}
+                          leftIcon={<XCircle className="w-3.5 h-3.5" />}
+                        >
+                          Anular
+                        </Button>
+                      ) : (
+                        <span className="text-micro text-gray-400">—</span>
+                      )}
+                    </td>
+                  </tr>
+                ))
+              )}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </div>
+  )
+}
 
+function HallwayTable({ date }: { date: string }) {
+  const [page, setPage] = useState(1)
+  const [onlyWithoutPass, setOnlyWithoutPass] = useState(false)
+  const q = useQuery({
+    queryKey: ['porteria', 'hallway', date, page, onlyWithoutPass],
+    queryFn: () => DeparturesService.getHallwayChecks({ date, page, limit: 30, withoutPass: onlyWithoutPass }),
+  })
+  const rows = q.data?.items ?? []
+
+  return (
+    <div>
+      <div className="flex items-center justify-between gap-3 p-4 border-b border-uecg-line">
+        <label className="flex items-center gap-2 text-caption font-bold text-uecg-dark cursor-pointer">
+          <input
+            type="checkbox"
+            checked={onlyWithoutPass}
+            onChange={(e) => {
+              setOnlyWithoutPass(e.target.checked)
+              setPage(1)
+            }}
+          />
+          Solo estudiantes sin pase de pasillo
+        </label>
+        <span className="text-micro font-black uppercase tracking-wider text-uecg-gray">{q.data?.total ?? 0} controles</span>
+      </div>
+      {!q.isLoading && rows.length === 0 ? (
+        <SwissEmptyState icon={Compass} title="Sin controles" description="No se registraron controles de pasillo en el día seleccionado." className="m-6" />
+      ) : (
+        <div className="swiss-cards overflow-x-auto">
+          <table className="w-full text-left text-xs">
+            <thead className="bg-gray-50 border-b border-uecg-line text-micro font-black uppercase tracking-wider text-uecg-gray">
+              <tr>
+                <th className="py-3 px-4">Hora</th>
+                <th className="py-3 px-4">Estudiante</th>
+                <th className="py-3 px-4">Debía estar en</th>
+                <th className="py-3 px-4">Resultado</th>
+                <th className="py-3 px-4">Inspector</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-uecg-line font-medium text-uecg-dark">
+              {q.isLoading ? (
+                <Loading cols={5} text="Cargando controles..." />
+              ) : (
+                rows.map((r) => {
+                  const noClass = !r.expectedSubject || r.expectedSubject.toLowerCase().startsWith('sin asignatura')
                   return (
-                    <tr
-                      key={record.id}
-                      className="hover:bg-gray-50/80 transition-colors"
-                    >
-                      <td className="py-3 px-4 font-mono font-bold text-uecg-dark whitespace-nowrap">
-                        {time}
+                    <tr key={r.id} className="hover:bg-gray-50/80">
+                      <td className="py-3 px-4 font-mono font-bold whitespace-nowrap">{timeOf(r.timestamp)}</td>
+                      <td className="py-3 px-4">
+                        <div className="font-black">{r.studentName}</div>
+                        <div className="text-micro text-uecg-blue font-bold">{r.classroom}</div>
                       </td>
                       <td className="py-3 px-4">
-                        <div className="font-black text-uecg-dark">
-                          {record.student?.fullName}
-                        </div>
-                        <div className="text-[10px] text-uecg-gray font-mono">
-                          RUDE: {record.student?.rude}
-                        </div>
-                      </td>
-                      <td className="py-3 px-4 whitespace-nowrap">
-                        {classroom ? (
-                          <span className="text-[11px] font-bold text-uecg-blue">
-                            {classroom.grade} &quot;{classroom.section}&quot; ({classroom.level})
-                          </span>
-                        ) : (
-                          <span className="text-gray-400">Sin curso activo</span>
-                        )}
-                      </td>
-                      <td className="py-3 px-4 whitespace-nowrap">
-                        {getDepartureBadge(record.departureType)}
+                        <div className="font-bold">{r.expectedSubject ?? '—'}</div>
+                        <div className="text-micro text-uecg-gray">{r.expectedTeacher ?? ''}</div>
                       </td>
                       <td className="py-3 px-4">
-                        {record.departureType === 'TUTOR_PICKUP' &&
-                        record.guardian ? (
-                          <div>
-                            <div className="font-bold">
-                              {record.guardian.fullName} (
-                              {record.guardian.relationship})
-                            </div>
-                            {record.guardian.phone && (
-                              <div className="text-[10px] text-uecg-gray font-mono">
-                                Tel: {record.guardian.phone}
-                              </div>
-                            )}
-                          </div>
-                        ) : record.departureType === 'TEMPORARY_PASS' &&
-                          record.temporaryPass ? (
-                          <div>
-                            <div className="font-bold text-amber-900">
-                              {record.temporaryPass.guestNames}{' '}
-                              {record.temporaryPass.guestLastNamePaterno} (
-                              {record.temporaryPass.relationship})
-                            </div>
-                            <div className="text-[10px] font-mono text-rose-700 font-bold">
-                              CI: {record.temporaryPass.guestCi}
-                            </div>
-                          </div>
-                        ) : record.departureType === 'AUTONOMOUS' ? (
-                          <span className="text-[11px] italic text-purple-900 font-bold">
-                            Retiro autónomo (Sin acompañante)
-                          </span>
+                        {r.hasHallwayPass ? (
+                          <Badge tone="success">Con pase</Badge>
+                        ) : noClass ? (
+                          <Badge tone="neutral">Sin clase</Badge>
                         ) : (
-                          <span className="text-gray-500">—</span>
+                          <Badge tone="danger" icon={<ShieldAlert className="w-3 h-3" />}>Fuera de clase</Badge>
                         )}
+                        {r.reason && <div className="text-micro text-uecg-gray mt-1">{r.reason}</div>}
                       </td>
-                      <td className="py-3 px-4 whitespace-nowrap text-[11px] text-uecg-gray">
-                        {record.registeredBy?.fullName || 'Portería'}
-                      </td>
-                      <td className="py-3 px-4 text-[11px] text-gray-600 max-w-xs truncate">
-                        {record.notes || '—'}
-                      </td>
+                      <td className="py-3 px-4 text-caption">{r.inspector}</td>
                     </tr>
                   )
                 })
@@ -230,33 +426,12 @@ export const DeparturesHistory = () => {
             </tbody>
           </table>
         </div>
-
-        {/* PAGINACIÓN */}
-        <div className="p-4 border-t border-uecg-line flex items-center justify-between text-xs text-uecg-gray">
-          <span>Total de salidas: <strong>{total}</strong></span>
-          {total > 30 && (
-            <div className="flex items-center gap-2">
-              <button
-                type="button"
-                disabled={page <= 1}
-                onClick={() => setPage((p) => p - 1)}
-                className="px-2.5 py-1 border border-uecg-line bg-gray-50 disabled:opacity-40"
-              >
-                Anterior
-              </button>
-              <span>Página {page}</span>
-              <button
-                type="button"
-                disabled={page * 30 >= total}
-                onClick={() => setPage((p) => p + 1)}
-                className="px-2.5 py-1 border border-uecg-line bg-gray-50 disabled:opacity-40"
-              >
-                Siguiente
-              </button>
-            </div>
-          )}
+      )}
+      {(q.data?.totalPages ?? 1) > 1 && (
+        <div className="p-4 border-t border-uecg-line">
+          <SwissPagination page={page} totalPages={q.data?.totalPages ?? 1} totalItems={q.data?.total} itemLabel="controles" onPageChange={setPage} />
         </div>
-      </div>
+      )}
     </div>
   )
 }

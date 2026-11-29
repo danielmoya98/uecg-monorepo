@@ -1,9 +1,11 @@
 import { useState, useEffect, useRef } from 'react'
-import { Save, Loader2, CalendarRange, Lock, Unlock, AlertCircle } from 'lucide-react'
+import { Save, CalendarRange, Lock, Unlock, AlertCircle } from 'lucide-react'
 import { toast } from 'sonner'
 import { DrawerShell } from '@/shared/ui/drawer-shell'
 import { useTrimestersData } from '../hooks/use-trimesters-data'
 import type { AcademicYearData, Trimester } from '../types/academic-years.types'
+import { Spinner, Button, DateField } from '@/shared/ui'
+import { useResetOnChange } from '@/shared/hooks/use-reset-on-change'
 
 
 interface TrimesterCardProps {
@@ -21,11 +23,11 @@ const TrimesterCard = ({ trimester, onUpdate, isUpdating }: TrimesterCardProps) 
   const [isOpen, setIsOpen] = useState(trimester.isOpen)
 
   // Sincronizar estado local cuando se actualice la lista de trimestres
-  useEffect(() => {
+  useResetOnChange([trimester.startDate, trimester.endDate, trimester.isOpen], () => {
     setStartDate(trimester.startDate.substring(0, 10))
     setEndDate(trimester.endDate.substring(0, 10))
     setIsOpen(trimester.isOpen)
-  }, [trimester.startDate, trimester.endDate, trimester.isOpen])
+  })
 
   const formatName = (name: string) =>
     name
@@ -40,11 +42,20 @@ const TrimesterCard = ({ trimester, onUpdate, isUpdating }: TrimesterCardProps) 
       return
     }
 
-    onUpdate(trimester.id, {
-      startDate: `${startDate}T00:00:00.000Z`,
-      endDate: `${endDate}T00:00:00.000Z`,
+    const origStart = trimester.startDate.substring(0, 10)
+    const origEnd = trimester.endDate.substring(0, 10)
+    const datesChanged = startDate !== origStart || endDate !== origEnd
+
+    const payload: { startDate?: string; endDate?: string; isOpen?: boolean } = {
       isOpen,
-    })
+    }
+
+    if (datesChanged) {
+      payload.startDate = `${startDate}T00:00:00.000Z`
+      payload.endDate = `${endDate}T00:00:00.000Z`
+    }
+
+    onUpdate(trimester.id, payload)
   }
 
   return (
@@ -63,36 +74,34 @@ const TrimesterCard = ({ trimester, onUpdate, isUpdating }: TrimesterCardProps) 
           {formatName(trimester.name)}
         </h4>
       </div>
-      <div className="grid grid-cols-2 gap-3 mb-3">
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3">
         <div className="flex flex-col gap-1">
           <label
             htmlFor={`start-date-${trimester.id}`}
-            className="text-[9px] font-black uppercase tracking-widest text-uecg-gray"
+            className="text-micro font-black uppercase tracking-widest text-uecg-gray"
           >
             Inicio
           </label>
-          <input
+          <DateField
             id={`start-date-${trimester.id}`}
-            type="date"
             value={startDate}
             onChange={(e) => setStartDate(e.target.value)}
-            className="w-full border border-uecg-line bg-white px-2 py-1.5 text-xs font-bold focus:outline-none focus:border-uecg-blue"
+            className="font-bold" wrapperClassName="w-full"
             disabled={isUpdating}
           />
         </div>
         <div className="flex flex-col gap-1">
           <label
             htmlFor={`end-date-${trimester.id}`}
-            className="text-[9px] font-black uppercase tracking-widest text-uecg-gray"
+            className="text-micro font-black uppercase tracking-widest text-uecg-gray"
           >
             Fin
           </label>
-          <input
+          <DateField
             id={`end-date-${trimester.id}`}
-            type="date"
             value={endDate}
             onChange={(e) => setEndDate(e.target.value)}
-            className="w-full border border-uecg-line bg-white px-2 py-1.5 text-xs font-bold focus:outline-none focus:border-uecg-blue"
+            className="font-bold" wrapperClassName="w-full"
             disabled={isUpdating}
           />
         </div>
@@ -111,22 +120,20 @@ const TrimesterCard = ({ trimester, onUpdate, isUpdating }: TrimesterCardProps) 
             disabled={isUpdating}
           />
           <span
-            className={`text-[10px] font-black uppercase tracking-widest ${
+            className={`text-micro font-black uppercase tracking-widest ${
               isOpen ? 'text-green-600 font-bold' : 'text-uecg-gray'
             }`}
           >
             {isOpen ? 'SISTEMA ABIERTO' : 'SISTEMA CERRADO'}
           </span>
         </label>
-        <button
-          type="button"
+        <Button variant="dark" size="sm"
           onClick={handleSave}
           disabled={isUpdating}
-          className="px-3 py-1.5 bg-uecg-dark text-white text-[9px] font-black uppercase tracking-widest hover:bg-uecg-blue transition-colors flex items-center gap-1.5 disabled:opacity-50 cursor-pointer outline-none"
         >
-          {isUpdating ? <Loader2 className="w-3 h-3 animate-spin" /> : <Save className="w-3 h-3" />}
+          {isUpdating ? <Spinner size="xs" label="" /> : <Save className="w-3 h-3" />}
           Guardar
-        </button>
+        </Button>
       </div>
     </div>
   )
@@ -152,9 +159,7 @@ export default function TrimestersDrawer({ isOpen, onClose, academicYear }: Trim
     if (!isOpen) return
 
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        if (!isUpdating) onClose()
-      }
+      // Escape: lo maneja DrawerShell (respeta isSubmitting).
       if (e.key === 'Tab') {
         if (!drawerRef.current) return
         const focusableElements = drawerRef.current.querySelectorAll(
@@ -204,8 +209,8 @@ export default function TrimestersDrawer({ isOpen, onClose, academicYear }: Trim
       maxWidth="max-w-[440px]"
     >
       {/* Contenido */}
-      <div className="p-5 flex-1 overflow-y-auto custom-scrollbar flex flex-col gap-4">
-        <div className="text-[10px] font-bold text-uecg-gray uppercase tracking-widest leading-relaxed bg-blue-50/50 border border-blue-200 p-3 flex flex-col gap-1 dark:bg-blue-950/20 dark:border-blue-900/40">
+      <div className="p-4 sm:p-6 flex-1 overflow-y-auto custom-scrollbar flex flex-col gap-4">
+        <div className="text-micro font-bold text-uecg-gray uppercase tracking-widest leading-relaxed bg-blue-50/50 border border-blue-200 p-3 flex flex-col gap-1 dark:bg-blue-950/20 dark:border-blue-900/40">
           <span className="text-uecg-blue dark:text-blue-400 font-black flex items-center gap-1.5">
             <AlertCircle className="w-3.5 h-3.5 shrink-0" />
             Regla de Exclusividad de Periodos
@@ -216,12 +221,12 @@ export default function TrimestersDrawer({ isOpen, onClose, academicYear }: Trim
         </div>
         {isLoading ? (
           <div className="flex justify-center p-10">
-            <Loader2 className="w-8 h-8 animate-spin text-uecg-blue" />
+            <Spinner size="xl" className="text-uecg-blue" />
           </div>
         ) : trimestersList.length === 0 ? (
           <div className="flex flex-col items-center justify-center p-12 text-center border border-dashed border-uecg-line bg-gray-50 mt-4">
             <div className="w-12 h-12 border-4 border-gray-200 rotate-45 mb-6 flex items-center justify-center"></div>
-            <p className="text-[11px] font-black uppercase tracking-widest text-uecg-gray">
+            <p className="text-caption font-black uppercase tracking-widest text-uecg-gray">
               Sin Trimestres Registrados
             </p>
           </div>

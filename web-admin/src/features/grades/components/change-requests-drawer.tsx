@@ -1,8 +1,10 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
-import { Loader2, CheckCircle2, XCircle, User, BookOpenText } from 'lucide-react'
+import { CheckCircle2, XCircle, User, BookOpenText } from 'lucide-react'
 import { toast } from 'sonner'
 import { DrawerShell } from '@/shared/ui/drawer-shell'
 import { GradesService } from '../api/grades.service'
+import { prompt, Spinner, Button } from '@/shared/ui'
+import type { ApiError } from '@/shared/api/api-error'
 
 interface ChangeRequestsDrawerProps {
   isOpen: boolean
@@ -21,16 +23,16 @@ const ScoreBadge = ({ label, oldScore, newScore }: ScoreBadgeProps) => {
   return (
     <div
       className={`border p-2 flex flex-col items-center ${
-        changed ? 'border-yellow-400 bg-yellow-50 dark:bg-yellow-950/20' : 'border-uecg-line bg-gray-50 dark:bg-zinc-900'
+        changed ? 'border-yellow-400 bg-yellow-50 dark:bg-yellow-950/20' : 'border-uecg-line bg-gray-50 dark:bg-uecg-card'
       }`}
     >
-      <span className="text-[8px] font-black uppercase tracking-widest text-uecg-gray leading-none mb-1">
+      <span className="text-micro font-black uppercase tracking-widest text-uecg-gray leading-none mb-1">
         {label}
       </span>
       <div className="flex items-center gap-1.5 font-mono text-xs tabular-nums">
         <span className="text-uecg-gray line-through opacity-60">{oldScore ?? '-'}</span>
         {changed && <span className="font-bold text-uecg-blue">→</span>}
-        <span className={`font-bold ${changed ? 'text-uecg-blue dark:text-blue-400' : 'text-uecg-dark dark:text-zinc-100'}`}>
+        <span className={`font-bold ${changed ? 'text-uecg-blue dark:text-blue-400' : 'text-uecg-dark dark:text-uecg-text'}`}>
           {newScore ?? oldScore ?? '-'}
         </span>
       </div>
@@ -59,7 +61,7 @@ export default function ChangeRequestsDrawer({ isOpen, onClose }: ChangeRequests
       status: 'APPROVED' | 'REJECTED'
       rejectionReason?: string
     }) => GradesService.resolveChangeRequest(requestId, status, rejectionReason),
-    onSuccess: (_data: any, variables) => {
+    onSuccess: (_data, variables) => {
       toast.success(
         variables.status === 'APPROVED'
           ? 'SOLICITUD APROBADA CORRECTAMENTE'
@@ -71,20 +73,29 @@ export default function ChangeRequestsDrawer({ isOpen, onClose }: ChangeRequests
       queryClient.invalidateQueries({ queryKey: ['pending-grade-change-requests'] })
       queryClient.invalidateQueries({ queryKey: ['gradebook'] })
     },
-    onError: (err: any) => {
+    onError: (err: ApiError) => {
       toast.error('ERROR AL PROCESAR LA SOLICITUD', {
         description: err.response?.data?.message || err.message,
       })
     },
   })
 
-  const handleReject = (requestId: string) => {
-    const reason = window.prompt('Indique el motivo del rechazo (opcional):')
+  const handleReject = async (requestId: string) => {
+    const reason = await prompt({
+      title: 'Rechazar cambio de nota',
+      description: 'El docente recibirá el aviso con el motivo que indiques.',
+      label: 'Motivo (opcional)',
+      placeholder: 'Ej. falta la evidencia del examen',
+      maxLength: 300,
+      multiline: true,
+      tone: 'danger',
+      confirmLabel: 'Rechazar',
+    })
     if (reason === null) return // Cancelado
     resolveMutation.mutate({
       requestId,
       status: 'REJECTED',
-      rejectionReason: reason.trim() || undefined,
+      rejectionReason: reason || undefined,
     })
   }
 
@@ -100,10 +111,10 @@ export default function ChangeRequestsDrawer({ isOpen, onClose }: ChangeRequests
       maxWidth="max-w-2xl"
     >
       {/* Contenido con scrollable */}
-      <div className="flex-1 overflow-y-auto p-6 custom-scrollbar flex flex-col gap-6" tabIndex={0}>
+      <div className="flex-1 overflow-y-auto p-4 sm:p-6 custom-scrollbar flex flex-col gap-6" tabIndex={0}>
         {isLoading ? (
           <div className="flex-1 flex flex-col items-center justify-center gap-3 text-uecg-gray p-12 bg-white border border-uecg-line">
-            <Loader2 className="w-8 h-8 animate-spin text-uecg-blue" />
+            <Spinner size="xl" className="text-uecg-blue" />
             <span className="text-xs font-bold uppercase tracking-widest">
               Sincronizando con el servidor...
             </span>
@@ -153,12 +164,12 @@ export default function ChangeRequestsDrawer({ isOpen, onClose }: ChangeRequests
             return (
               <div
                 key={req.id}
-                className="bg-white border-2 border-uecg-dark dark:border-zinc-700 p-5 shadow-[6px_6px_0px_0px_rgba(0,0,0,1)] relative flex flex-col gap-4"
+                className="bg-white border-2 border-uecg-dark dark:border-uecg-line-strong p-5 shadow-[6px_6px_0px_0px_rgba(0,0,0,1)] relative flex flex-col gap-4"
               >
                 {/* Sub-Header Tarjeta */}
                 <div className="flex justify-between items-start border-b border-uecg-line pb-3 gap-4">
                   <div className="flex flex-col">
-                    <span className="text-[10px] font-mono text-uecg-gray uppercase">
+                    <span className="text-micro font-mono text-uecg-gray uppercase">
                       {new Date(req.createdAt)
                         .toLocaleString('es-ES', {
                           day: '2-digit',
@@ -175,7 +186,7 @@ export default function ChangeRequestsDrawer({ isOpen, onClose }: ChangeRequests
                       {grade.enrollment.student.lastNameMaterno}{' '}
                       {grade.enrollment.student.names}
                     </h4>
-                    <p className="text-[10px] font-bold uppercase tracking-widest text-uecg-blue mt-1 bg-blue-50 px-2 py-0.5 border border-blue-100 inline-block w-max">
+                    <p className="text-micro font-bold uppercase tracking-widest text-uecg-blue mt-1 bg-blue-50 px-2 py-0.5 border border-blue-100 inline-block w-max">
                       Materia: {grade.teacherAssignment.subject.name} |{' '}
                       {grade.trimester.name.replace('_', ' ')}
                     </p>
@@ -183,7 +194,7 @@ export default function ChangeRequestsDrawer({ isOpen, onClose }: ChangeRequests
                   <div className="flex flex-col items-end shrink-0 text-right">
                     <div className="flex items-center gap-1.5 text-uecg-gray">
                       <User className="w-3.5 h-3.5" />
-                      <span className="text-[10px] font-bold uppercase tracking-widest">
+                      <span className="text-micro font-bold uppercase tracking-widest">
                         Solicitante:
                       </span>
                     </div>
@@ -194,7 +205,7 @@ export default function ChangeRequestsDrawer({ isOpen, onClose }: ChangeRequests
                 </div>
 
                 {/* Comparación de Notas */}
-                <div className={`grid ${req.proposedRecovery !== undefined && req.proposedRecovery !== null ? 'grid-cols-6' : 'grid-cols-5'} gap-2`}>
+                <div className={`grid ${req.proposedRecovery !== undefined && req.proposedRecovery !== null ? 'grid-cols-3 sm:grid-cols-6' : 'grid-cols-3 sm:grid-cols-5'} gap-2`}>
                   <ScoreBadge
                     label="SER /10"
                     oldScore={grade.scoreSer}
@@ -224,7 +235,7 @@ export default function ChangeRequestsDrawer({ isOpen, onClose }: ChangeRequests
                   )}
 
                   <div className="border-2 border-uecg-dark bg-uecg-dark text-white p-2 flex flex-col items-center justify-center">
-                    <span className="text-[8px] font-black uppercase tracking-widest opacity-60 leading-none mb-1">
+                    <span className="text-micro font-black uppercase tracking-widest opacity-60 leading-none mb-1">
                       FINAL /100
                     </span>
                     <div className="flex items-center gap-1 font-mono tabular-nums">
@@ -243,13 +254,13 @@ export default function ChangeRequestsDrawer({ isOpen, onClose }: ChangeRequests
                   </div>
                 </div>
 
-                <div className="text-[9px] font-bold text-uecg-gray uppercase tracking-wider">
+                <div className="text-micro font-bold text-uecg-gray uppercase tracking-wider">
                   Estado proyectado: <span className="text-uecg-dark">{recoveryTag}</span>
                 </div>
 
                 {/* Justificación del Profesor */}
                 <div className="bg-gray-50 border border-uecg-line p-4 text-xs leading-relaxed">
-                  <span className="text-[9px] font-black uppercase tracking-widest text-uecg-gray block mb-1">
+                  <span className="text-micro font-black uppercase tracking-widest text-uecg-gray block mb-1">
                     Justificación Registrada por el Docente
                   </span>
                   <p className="text-uecg-text italic font-medium">
@@ -258,22 +269,21 @@ export default function ChangeRequestsDrawer({ isOpen, onClose }: ChangeRequests
                 </div>
 
                 {/* Botones de Acción */}
-                <div className="border-t border-uecg-line pt-4 mt-1 grid grid-cols-2 gap-3">
+                <div className="border-t border-uecg-line pt-4 mt-1 grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <button
                     type="button"
                     onClick={() => handleReject(req.id)}
                     disabled={isMutating}
-                    className="flex items-center justify-center gap-2.5 py-3 border-2 border-uecg-dark text-[10px] font-black uppercase tracking-widest text-uecg-dark bg-white hover:bg-gray-100 transition-colors disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-uecg-blue cursor-pointer"
+                    className="flex items-center justify-center gap-2.5 py-3 border-2 border-uecg-dark text-micro font-black uppercase tracking-widest text-uecg-dark bg-white hover:bg-gray-100 transition-colors disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-uecg-blue cursor-pointer"
                   >
                     {isMutating ? (
-                      <Loader2 className="w-4 h-4 animate-spin" />
+                      <Spinner size="md" label="" />
                     ) : (
                       <XCircle className="w-4 h-4 text-red-500" />
                     )}
                     Rechazar Solicitud
                   </button>
-                  <button
-                    type="button"
+                  <Button variant="success" size="lg"
                     onClick={() =>
                       resolveMutation.mutate({
                         requestId: req.id,
@@ -281,15 +291,14 @@ export default function ChangeRequestsDrawer({ isOpen, onClose }: ChangeRequests
                       })
                     }
                     disabled={isMutating}
-                    className="flex items-center justify-center gap-2.5 py-3 border-2 border-uecg-dark text-[10px] font-black uppercase tracking-widest text-white bg-green-600 hover:bg-green-700 transition-colors shadow-[4px_4px_0px_0px_#166534] disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-uecg-blue cursor-pointer"
                   >
                     {isMutating ? (
-                      <Loader2 className="w-4 h-4 animate-spin" />
+                      <Spinner size="md" label="" />
                     ) : (
                       <CheckCircle2 className="w-4 h-4" />
                     )}
                     Aprobar Cambios
-                  </button>
+                  </Button>
                 </div>
               </div>
             )

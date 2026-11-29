@@ -6,6 +6,31 @@ export interface AuthUser {
   permissions: string[]
 }
 
+/** POST /auth/setup-initial-director: primer director + datos de la institución. */
+export interface SetupInitialDirectorPayload {
+  fullName: string
+  email: string
+  password: string
+  ci?: string
+  phone?: string
+  rueCode: string
+  institutionName: string
+  dependencyType: string
+  department: string
+  municipality: string
+  district: string
+  address: string
+  institutionPhone?: string
+  institutionEmail?: string
+  foundedYear?: number
+  shifts: string[]
+  levels: string[]
+  schedulingMode: string
+  enableQrAttendance: boolean
+  lateToleranceMinutes: number
+  absentToleranceMinutes: number
+}
+
 export interface LoginResponse {
   status: 'SUCCESS' | 'SETUP_REQUIRED'
 

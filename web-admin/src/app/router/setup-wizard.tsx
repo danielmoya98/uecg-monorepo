@@ -1,6 +1,6 @@
-import { createFileRoute } from '@tanstack/react-router'
-import { SetupWizardPage } from '@/features/institutions'
+import { createFileRoute, lazyRouteComponent } from '@tanstack/react-router'
 
+// Ruta pública de uso único: su código se descarga solo al visitarla.
 export const Route = createFileRoute('/setup-wizard')({
-  component: SetupWizardPage,
+  component: lazyRouteComponent(() => import('@/features/institutions/components/setup-wizard/setup-wizard-page')),
 })

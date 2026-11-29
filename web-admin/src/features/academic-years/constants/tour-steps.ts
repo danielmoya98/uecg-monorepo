@@ -1,7 +1,8 @@
+import type { AppPath } from "@/shared/constants/app-paths"
 export interface TourStepConfig {
   id: string
   stepNumber: number
-  route: string
+  route: AppPath
   selector: string
   fallbackSelector: string
   title: string

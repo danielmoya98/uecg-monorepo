@@ -1,40 +1,195 @@
-import { useTheme } from "@/app/providers/theme-provider";
-import { Moon, Sun } from "lucide-react";
-import { MorphIcon } from "@/shared/ui";
+import { useEffect, useRef, useState } from 'react'
+import { flushSync } from 'react-dom'
+import { Check, Monitor, Moon, Sun } from 'lucide-react'
+import { AnimatePresence, m } from 'framer-motion'
+import { useTheme, type ThemeMode } from '@/app/providers/theme-provider'
+import { THEME_PALETTES, paletteById, type ThemePalette } from '@/shared/constants/theme-palettes'
+import { MorphIcon } from '@/shared/ui'
+import { cn } from '@/shared/utils/cn'
 
+const OPTIONS: { mode: ThemeMode; label: string; icon: typeof Sun }[] = [
+  { mode: 'light', label: 'Claro', icon: Sun },
+  { mode: 'dark', label: 'Oscuro', icon: Moon },
+  { mode: 'system', label: 'Sistema', icon: Monitor },
+]
 
+const prefersReducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
+
+/** Cambia el tema revelándolo con un círculo desde el clic (View Transitions API). */
+function withThemeTransition(event: React.MouseEvent, apply: () => void) {
+  const root = document.documentElement
+  const doc = document as Document & { startViewTransition?: (cb: () => void) => { finished: Promise<void> } }
+  if (!doc.startViewTransition || prefersReducedMotion()) {
+    apply()
+    return
+  }
+  // Origen y radio del círculo: desde el clic hasta la esquina más lejana.
+  const x = event.clientX || window.innerWidth - 40
+  const y = event.clientY || 32
+  const r = Math.hypot(Math.max(x, window.innerWidth - x), Math.max(y, window.innerHeight - y))
+  root.style.setProperty('--theme-x', `${x}px`)
+  root.style.setProperty('--theme-y', `${y}px`)
+  root.style.setProperty('--theme-r', `${r}px`)
+  root.classList.add('theme-switching')
+  const transition = doc.startViewTransition(() => {
+    flushSync(apply)
+  })
+  transition.finished.finally(() => root.classList.remove('theme-switching'))
+}
+
+/**
+ * Selector de apariencia: modo (Claro / Oscuro / Sistema) y galería de temas con una
+ * vista previa en miniatura de cada uno. En «Sistema» se alterna entre el tema claro
+ * y el oscuro preferidos.
+ */
 export default function ThemeSwitcher() {
-  const { theme, setTheme } = useTheme();
+  const { mode, theme, palette, lightPalette, darkPalette, setMode, setPalette } = useTheme()
+  const [open, setOpen] = useState(false)
+  const rootRef = useRef<HTMLDivElement>(null)
 
-  const handleThemeChange = () => {
-    const nextTheme = theme === "light" ? "dark" : "light";
-
-    if (!document.startViewTransition) {
-      setTheme(nextTheme);
-      return;
+  useEffect(() => {
+    if (!open) return
+    const onDown = (e: MouseEvent) => {
+      if (!rootRef.current?.contains(e.target as Node)) setOpen(false)
     }
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false)
+    document.addEventListener('mousedown', onDown)
+    document.addEventListener('keydown', onKey)
+    return () => {
+      document.removeEventListener('mousedown', onDown)
+      document.removeEventListener('keydown', onKey)
+    }
+  }, [open])
 
-    document.startViewTransition(() => {
-      setTheme(nextTheme);
-    });
-  };
+  const chooseMode = (next: ThemeMode, event: React.MouseEvent) => {
+    if (next === mode) return
+    withThemeTransition(event, () => setMode(next))
+  }
 
-  const isDark = theme === "dark";
+  const choosePalette = (p: ThemePalette, event: React.MouseEvent) => {
+    if (p.id === palette && (mode === 'system' || mode === p.scheme)) return
+    withThemeTransition(event, () => setPalette(p.id))
+  }
+
+  const current = OPTIONS.find((o) => o.mode === mode) ?? OPTIONS[2]
+  const currentPalette = paletteById(palette)
+  const ButtonIcon = mode === 'system' ? Monitor : theme === 'dark' ? Moon : Sun
 
   return (
-    <button
-      onClick={handleThemeChange}
-      type="button"
-      className="w-9 h-9 flex items-center justify-center border transition-all outline-none focus:outline-none shadow-sm bg-white dark:bg-zinc-900 border-uecg-line dark:border-zinc-700 text-uecg-gray dark:text-zinc-300 hover:border-uecg-blue hover:text-uecg-blue cursor-pointer"
-      title={isDark ? "Cambiar a modo claro" : "Cambiar a modo oscuro"}
-      aria-label={isDark ? "Cambiar a modo claro" : "Cambiar a modo oscuro"}
+    <div ref={rootRef} className="relative">
+      <button
+        type="button"
+        onClick={() => setOpen((v) => !v)}
+        aria-haspopup="menu"
+        aria-expanded={open}
+        aria-label={`Tema: ${current.label}${currentPalette ? ` (${currentPalette.name})` : ''}. Cambiar tema`}
+        title={`Tema: ${currentPalette?.name ?? current.label}`}
+        className="w-9 h-9 flex items-center justify-center border shadow-sm bg-uecg-card border-uecg-line text-uecg-gray hover:border-uecg-blue hover:text-uecg-blue transition-colors cursor-pointer"
+      >
+        <MorphIcon icon={ButtonIcon} size={16} strokeWidth={2} className={theme === 'dark' ? 'text-amber-400' : 'text-uecg-dark'} />
+      </button>
+
+      <AnimatePresence>
+        {open && (
+          <m.div
+            role="menu"
+            aria-label="Apariencia"
+            initial={{ opacity: 0, y: -4, scale: 0.98 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: -4, scale: 0.98 }}
+            transition={{ duration: 0.14, ease: [0.25, 1, 0.5, 1] }}
+            className="absolute right-0 mt-2 w-[min(340px,calc(100vw-2rem))] z-50 border border-uecg-line bg-uecg-elevated shadow-uecg p-3 origin-top-right flex flex-col gap-3"
+          >
+            <div role="group" aria-label="Modo" className="grid grid-cols-3 border border-uecg-line">
+              {OPTIONS.map((o) => {
+                const active = o.mode === mode
+                return (
+                  <button
+                    key={o.mode}
+                    type="button"
+                    role="menuitemradio"
+                    aria-checked={active}
+                    onClick={(e) => chooseMode(o.mode, e)}
+                    className={cn(
+                      'flex items-center justify-center gap-1.5 h-9 text-micro font-black uppercase tracking-widest transition-colors cursor-pointer border-r border-uecg-line last:border-r-0',
+                      active ? 'bg-uecg-blue text-uecg-on-blue' : 'text-uecg-text hover:bg-uecg-surface',
+                    )}
+                  >
+                    <o.icon className="w-3.5 h-3.5" aria-hidden="true" />
+                    {o.label}
+                  </button>
+                )
+              })}
+            </div>
+
+            {(['light', 'dark'] as const).map((scheme) => {
+              const preferred = scheme === 'light' ? lightPalette : darkPalette
+              return (
+                <div key={scheme} role="group" aria-label={scheme === 'light' ? 'Temas claros' : 'Temas oscuros'}>
+                  <p className="text-micro font-black uppercase tracking-widest text-uecg-gray mb-1.5">
+                    {scheme === 'light' ? 'Temas claros' : 'Temas oscuros'}
+                  </p>
+                  <div className="grid grid-cols-3 gap-2">
+                    {THEME_PALETTES.filter((p) => p.scheme === scheme).map((p) => {
+                      const applied = p.id === palette
+                      const chosen = p.id === preferred
+                      return (
+                        <button
+                          key={p.id}
+                          type="button"
+                          role="menuitemradio"
+                          aria-checked={applied}
+                          aria-label={p.name}
+                          title={p.description}
+                          onClick={(e) => choosePalette(p, e)}
+                          className={cn(
+                            'group flex flex-col gap-1.5 p-1.5 border text-left transition-colors cursor-pointer',
+                            applied ? 'border-uecg-blue bg-uecg-surface-tint' : 'border-uecg-line hover:border-uecg-line-strong',
+                          )}
+                        >
+                          <Swatch palette={p} />
+                          <span className="flex items-center gap-1 min-w-0">
+                            <span className="truncate text-micro font-black uppercase tracking-wider text-uecg-text">{p.name}</span>
+                            {chosen && <Check className={cn('w-3 h-3 shrink-0', applied ? 'text-uecg-blue' : 'text-uecg-gray')} aria-hidden="true" />}
+                          </span>
+                        </button>
+                      )
+                    })}
+                  </div>
+                </div>
+              )
+            })}
+
+            {mode === 'system' && (
+              <p className="text-micro font-bold uppercase tracking-widest text-uecg-gray leading-relaxed border-t border-uecg-line pt-2">
+                En «Sistema» se usa el tema claro u oscuro marcado según la configuración de Windows.
+              </p>
+            )}
+          </m.div>
+        )}
+      </AnimatePresence>
+    </div>
+  )
+}
+
+/** Miniatura del panel con los colores del tema: barra lateral, fondo, tarjeta y acento. */
+function Swatch({ palette }: { palette: ThemePalette }) {
+  const { bg, card, accent, bar } = palette.swatch
+  return (
+    <span
+      aria-hidden="true"
+      className="relative flex h-12 w-full overflow-hidden border border-black/10 transition-transform duration-200 group-hover:scale-[1.03]"
+      style={{ background: bg }}
     >
-      <MorphIcon
-        icon={isDark ? Sun : Moon}
-        size={16}
-        strokeWidth={2}
-        className="transition-colors text-uecg-dark dark:text-amber-400"
-      />
-    </button>
-  );
+      <span className="w-3 h-full shrink-0" style={{ background: bar }} />
+      <span className="flex-1 p-1.5 flex flex-col gap-1">
+        <span className="h-1.5 w-2/3" style={{ background: accent }} />
+        <span className="flex-1 flex flex-col gap-0.5 p-1" style={{ background: card }}>
+          <span className="h-1 w-full opacity-25" style={{ background: accent }} />
+          <span className="h-1 w-3/4 opacity-15" style={{ background: accent }} />
+        </span>
+      </span>
+      <span className="absolute right-1.5 bottom-1.5 w-2.5 h-2.5 rounded-full" style={{ background: accent }} />
+    </span>
+  )
 }

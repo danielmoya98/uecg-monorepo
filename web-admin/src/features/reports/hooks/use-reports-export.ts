@@ -4,6 +4,8 @@ import { useSocket } from "@/features/identity";
 import { api } from "@/shared/api/client";
 import { useRouteContext } from "@tanstack/react-router";
 
+import { logger } from '@/shared/utils/logger'
+
 interface ExportReadyPayload {
   message: string;
   fileName: string;
@@ -25,7 +27,7 @@ export function useReportsExport() {
     const handleExportReady = (data: ExportReadyPayload) => {
       setIsExporting(false);
 
-      toast.success("¡Lote de Libretas Ley 070 Generado!", {
+      toast.success("¡Lote de boletines de notas generado!", {
         duration: Infinity,
         description: "El archivo ZIP de libretas académicas está listo para su descarga.",
         action: {
@@ -51,7 +53,7 @@ export function useReportsExport() {
 
               toast.success("Descarga completada con éxito", { id: downloadToast });
             } catch (error) {
-              console.error("Error al descargar ZIP de libretas:", error);
+              logger.error("Error al descargar ZIP de libretas:", error);
               toast.error("Error de autorización o red al descargar el archivo", {
                 id: downloadToast,
               });

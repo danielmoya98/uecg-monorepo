@@ -62,4 +62,4 @@ npm run build
 
 ## 🌐 Despliegue
 
-La aplicación se despliega como una Single Page Application (SPA) en **Netlify** con configuración de rutas y cabeceras seguras en `netlify.toml`.
+La aplicación corre en local (sin Netlify): `npm run dev -- --host` o `npm run build && npm run preview -- --host`. `VITE_API_URL` apunta a la API del PC (`http://<IP-del-PC>:4000/api/v1`).

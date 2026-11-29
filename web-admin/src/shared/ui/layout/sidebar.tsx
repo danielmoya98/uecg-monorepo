@@ -1,13 +1,40 @@
 import { useState, useEffect } from "react";
 import { Link, useLocation, useRouteContext } from "@tanstack/react-router";
 import { ChevronLeft, ChevronRight, ChevronDown, ShieldCheck } from "lucide-react";
-import { motion, AnimatePresence } from "framer-motion";
+import { m, AnimatePresence } from 'framer-motion'
 import { MASTER_SIDEBAR_CATEGORIES, type NavItem } from "@/shared/constants/navigation";
+import { useMobileNav } from "./mobile-nav.store";
+import { useResetOnChange } from '@/shared/hooks/use-reset-on-change'
 
 export function Sidebar() {
   const location = useLocation();
   const pathname = location.pathname;
-  const [isExpanded, setIsExpanded] = useState(true);
+  const [desktopExpanded, setIsExpanded] = useState(true);
+  const mobileOpen = useMobileNav((s) => s.isOpen);
+  const closeMobile = useMobileNav((s) => s.close);
+  // En el cajón móvil el menú siempre se muestra completo.
+  const isExpanded = desktopExpanded || mobileOpen;
+
+  // Cierra el cajón al navegar y al pasar a pantalla de escritorio.
+  useEffect(() => {
+    closeMobile();
+  }, [pathname, closeMobile]);
+
+  useEffect(() => {
+    const mq = window.matchMedia("(min-width: 1024px)");
+    const onChange = (e: MediaQueryListEvent) => {
+      if (e.matches) closeMobile();
+    };
+    mq.addEventListener("change", onChange);
+    return () => mq.removeEventListener("change", onChange);
+  }, [closeMobile]);
+
+  useEffect(() => {
+    if (!mobileOpen) return;
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && closeMobile();
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [mobileOpen, closeMobile]);
 
   // 🟢 Cargamos la sesión e instrumentación ABAC directo de la memoria del Layout Padre
   const { user, can, canAny } = useRouteContext({ from: '/_authenticated' });
@@ -74,16 +101,16 @@ export function Sidebar() {
   });
 
   // Auto-abrir la categoría de la ruta activa al navegar
-  useEffect(() => {
-    allowedCategories.forEach((category) => {
-      const hasActiveChild = category.items.some(
-        (item) => pathname === item.href || (item.href !== "/dashboard" && pathname.startsWith(item.href))
-      );
-      if (hasActiveChild && !openCategories[category.id]) {
-        setOpenCategories((prev) => ({ ...prev, [category.id]: true }));
-      }
-    });
-  }, [pathname, allowedCategories]);
+  useResetOnChange([pathname, allowedCategories.map((c) => c.id)], () => {
+    const toOpen = allowedCategories.filter(
+      (category) =>
+        !openCategories[category.id] &&
+        category.items.some(
+          (item) => pathname === item.href || (item.href !== "/dashboard" && pathname.startsWith(item.href))
+        )
+    );
+    if (toOpen.length) setOpenCategories((prev) => ({ ...prev, ...Object.fromEntries(toOpen.map((c) => [c.id, true])) }));
+  }, { immediate: true });
 
   const toggleCategory = (categoryId: string) => {
     setOpenCategories((prev) => ({
@@ -95,17 +122,27 @@ export function Sidebar() {
   const accessLevel = isAdmin ? "ROOT / ADMIN" : user?.role || "GUEST";
 
   return (
+    <>
+    {/* Fondo oscuro del cajón (solo móvil/tablet) */}
+    {mobileOpen && (
+      <div
+        className="fixed inset-0 z-[90] bg-uecg-dark/60 lg:hidden"
+        onClick={closeMobile}
+        aria-hidden="true"
+      />
+    )}
     <aside
-      className={`flex flex-col bg-uecg-dark h-full text-white transition-all duration-300 ease-in-out relative z-[100] border-r border-white/5 shadow-2xl ${
-        isExpanded ? "w-[270px]" : "w-20"
-      }`}
+      className={`flex flex-col bg-uecg-dark h-full text-white transition-all duration-300 ease-in-out z-[100] border-r border-white/5 shadow-2xl
+        fixed inset-y-0 left-0 w-[270px] max-w-[85vw] ${mobileOpen ? "translate-x-0" : "-translate-x-full"}
+        lg:relative lg:translate-x-0 lg:max-w-none ${desktopExpanded ? "lg:w-[270px]" : "lg:w-20"}`}
+      aria-label="Navegación principal"
     >
       <div className="absolute top-0 left-0 w-full h-64 bg-gradient-to-b from-white/5 to-transparent pointer-events-none" />
       
       {/* Botón flotante para colapsar/expandir */}
       <button
         onClick={() => setIsExpanded(!isExpanded)}
-        className="absolute -right-4 top-10 flex h-8 w-8 items-center justify-center bg-uecg-blue text-white shadow-[2px_2px_0px_rgba(0,0,0,0.3)] transition-all hover:bg-blue-500 hover:translate-x-0.5 focus:outline-none z-50 border border-white/20 cursor-pointer"
+        className="absolute -right-4 top-10 hidden lg:flex h-8 w-8 items-center justify-center bg-uecg-blue text-white shadow-[2px_2px_0px_rgba(0,0,0,0.3)] transition-all hover:bg-blue-500 hover:translate-x-0.5 focus:outline-none z-50 border border-white/20 cursor-pointer"
         aria-label={isExpanded ? "Colapsar menú" : "Expandir menú"}
       >
         {isExpanded ? <ChevronLeft className="h-4 w-4" strokeWidth={3} /> : <ChevronRight className="h-4 w-4" strokeWidth={3} />}
@@ -118,9 +155,9 @@ export function Sidebar() {
         }`}
       >
         <span
-          className={`text-[8px] font-black uppercase tracking-[0.3em] mb-1 flex items-center gap-1 transition-opacity ${
+          className={`text-micro font-black uppercase tracking-[0.3em] mb-1 flex items-center gap-1 transition-opacity ${
             isExpanded ? "opacity-100" : "opacity-0 hidden"
-          } ${isAdmin ? "text-blue-300 font-bold" : "text-blue-300/70"}`}
+          } ${isAdmin ? "text-white font-bold" : "text-white/60"}`}
         >
           {isAdmin && <ShieldCheck className="w-3 h-3 text-blue-400" />}
           {isAdmin ? "Sistema Raíz" : "Panel Operativo"}
@@ -138,7 +175,7 @@ export function Sidebar() {
             <button
               type="button"
               onClick={() => handleScopeChange('system')}
-              className={`flex-1 py-1 text-[8px] font-black uppercase tracking-wider text-center transition-all cursor-pointer ${
+              className={`flex-1 py-1 text-micro font-black uppercase tracking-wider text-center transition-all cursor-pointer ${
                 sidebarScope === 'system'
                   ? 'bg-uecg-blue text-white shadow-sm'
                   : 'text-white/40 hover:text-white'
@@ -149,7 +186,7 @@ export function Sidebar() {
             <button
               type="button"
               onClick={() => handleScopeChange('all')}
-              className={`flex-1 py-1 text-[8px] font-black uppercase tracking-wider text-center transition-all cursor-pointer ${
+              className={`flex-1 py-1 text-micro font-black uppercase tracking-wider text-center transition-all cursor-pointer ${
                 sidebarScope === 'all'
                   ? 'bg-uecg-blue text-white shadow-sm'
                   : 'text-white/40 hover:text-white'
@@ -174,7 +211,7 @@ export function Sidebar() {
                 <button
                   type="button"
                   onClick={() => toggleCategory(category.id)}
-                  className="flex items-center justify-between px-3 py-1.5 text-[9px] font-black uppercase tracking-[0.2em] text-white/40 hover:text-white/90 transition-colors group cursor-pointer focus:outline-none"
+                  className="flex items-center justify-between px-3 py-1.5 text-micro font-black uppercase tracking-[0.2em] text-white/40 hover:text-white/90 transition-colors group cursor-pointer focus:outline-none"
                 >
                   <span className="truncate">{category.title}</span>
                   <ChevronDown
@@ -194,7 +231,7 @@ export function Sidebar() {
               {isExpanded && !isSingleItem ? (
                 <AnimatePresence initial={false}>
                   {isCategoryOpen && (
-                    <motion.div
+                    <m.div
                       initial={{ height: 0, opacity: 0 }}
                       animate={{ height: "auto", opacity: 1 }}
                       exit={{ height: 0, opacity: 0 }}
@@ -211,7 +248,7 @@ export function Sidebar() {
                         return (
                           <Link
                             key={link.name}
-                            to={link.href as any}
+                            to={link.href}
                             id={tourId}
                             data-tour={tourId}
                             className={`flex items-center gap-3 py-2.5 px-3.5 transition-all duration-200 ease-out overflow-hidden relative group cursor-pointer ${
@@ -225,12 +262,12 @@ export function Sidebar() {
                             />
                             <Icon
                               className={`w-4 h-4 shrink-0 transition-transform duration-200 ${
-                                isActive ? "text-white scale-110" : "text-white/60 group-hover:text-white group-hover:scale-110"
+                                isActive ? "text-white scale-110" : "text-white/60 group-hover:text-white group-hover:scale-110 group-hover:animate-[uecg-icon-nudge_0.45s_var(--ease-uecg)]"
                               }`}
                               strokeWidth={isActive ? 2.5 : 2}
                             />
                             <span
-                              className={`uppercase tracking-widest text-[10px] transition-colors truncate ${
+                              className={`uppercase tracking-widest text-micro transition-colors truncate ${
                                 isActive ? "font-black text-white" : "font-bold text-white/70 group-hover:text-white"
                               }`}
                             >
@@ -239,7 +276,7 @@ export function Sidebar() {
                           </Link>
                         );
                       })}
-                    </motion.div>
+                    </m.div>
                   )}
                 </AnimatePresence>
               ) : (
@@ -254,7 +291,7 @@ export function Sidebar() {
                     return (
                       <Link
                         key={link.name}
-                        to={link.href as any}
+                        to={link.href}
                         id={tourId}
                         data-tour={tourId}
                         title={!isExpanded ? link.name : ""}
@@ -269,13 +306,13 @@ export function Sidebar() {
                         />
                         <Icon
                           className={`shrink-0 transition-transform duration-200 ${
-                            isActive ? "text-white scale-110" : "text-white/60 group-hover:text-white group-hover:scale-110"
+                            isActive ? "text-white scale-110" : "text-white/60 group-hover:text-white group-hover:scale-110 group-hover:animate-[uecg-icon-nudge_0.45s_var(--ease-uecg)]"
                           } ${isExpanded ? "w-4 h-4" : "w-5 h-5"}`}
                           strokeWidth={isActive ? 2.5 : 2}
                         />
                         {isExpanded && (
                           <span
-                            className={`font-bold uppercase tracking-widest text-[10px] transition-colors truncate ${
+                            className={`font-bold uppercase tracking-widest text-micro transition-colors truncate ${
                               isActive ? "text-white font-black" : "text-white/70 group-hover:text-white"
                             }`}
                           >
@@ -303,11 +340,11 @@ export function Sidebar() {
             <div
               className="w-8 h-8 bg-white/5 border border-white/10 flex items-center justify-center shrink-0 text-white"
             >
-              <span className="text-[10px] font-black">{isAdmin ? "SA" : "BO"}</span>
+              <span className="text-micro font-black">{isAdmin ? "SA" : "BO"}</span>
             </div>
             <div className="flex flex-col overflow-hidden">
-              <span className="text-[8px] font-black uppercase tracking-[0.2em] text-white/50 block">Nivel de Acceso</span>
-              <span className="text-[10px] font-black mt-0.5 text-white/90 block tracking-widest uppercase truncate max-w-[170px]">
+              <span className="text-micro font-black uppercase tracking-[0.2em] text-white/50 block">Nivel de Acceso</span>
+              <span className="text-micro font-black mt-0.5 text-white/90 block tracking-widest uppercase truncate max-w-[170px]">
                 {accessLevel}
               </span>
             </div>
@@ -317,10 +354,11 @@ export function Sidebar() {
             className="w-8 h-8 mx-auto bg-white/5 border border-white/10 flex items-center justify-center hover:bg-white/10 cursor-help"
             title={`Nivel de Acceso: ${accessLevel}`}
           >
-            <span className="text-[9px] font-black text-white">{isAdmin ? "SA" : "BO"}</span>
+            <span className="text-micro font-black text-white">{isAdmin ? "SA" : "BO"}</span>
           </div>
         )}
       </div>
     </aside>
+    </>
   );
 }

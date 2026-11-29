@@ -1,4 +1,4 @@
-import { motion } from 'framer-motion'
+import { m } from 'framer-motion'
 import type { ShiftType } from '../types/class-periods.types'
 
 interface ShiftTabsProps {
@@ -14,9 +14,9 @@ export default function ShiftTabs({ selectedShift, onShiftChange, authorizedShif
     { value: 'NOCHE', label: 'NOCHE' },
   ]
 
-  const shifts = allShifts.filter(
-    (s) => !authorizedShifts || authorizedShifts.length === 0 || authorizedShifts.includes(s.value)
-  )
+  const shifts = (authorizedShifts && authorizedShifts.length > 0)
+    ? allShifts.filter((s) => authorizedShifts.includes(s.value))
+    : allShifts
 
   return (
     <div className="flex flex-wrap gap-2 border-b border-uecg-line mb-6 pb-4">
@@ -25,7 +25,7 @@ export default function ShiftTabs({ selectedShift, onShiftChange, authorizedShif
           key={value}
           type="button"
           onClick={() => onShiftChange(value)}
-          className="relative px-5 py-2.5 text-[10px] font-black uppercase tracking-widest outline-none cursor-pointer group"
+          className="relative px-5 py-2.5 text-micro font-black uppercase tracking-widest outline-none cursor-pointer group"
         >
           <span
             className={`relative z-10 transition-colors duration-300 ${
@@ -37,7 +37,7 @@ export default function ShiftTabs({ selectedShift, onShiftChange, authorizedShif
             Turno {label}
           </span>
           {selectedShift === value && (
-            <motion.div
+            <m.div
               layoutId="activeCampanarioTab"
               className="absolute inset-0 bg-uecg-dark border border-uecg-dark"
               transition={{ type: 'spring', stiffness: 380, damping: 30 }}

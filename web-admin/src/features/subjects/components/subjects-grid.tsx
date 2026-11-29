@@ -1,5 +1,5 @@
 import { ArrowRight, BookOpen, Trash2 } from 'lucide-react'
-import { SwissEmptyState } from '@/shared/ui'
+import { SwissEmptyState, Skeleton, IconButton } from '@/shared/ui'
 import type { Subject } from '../types/subjects.types'
 import type { DrawerMode } from '../hooks/use-subjects-data'
 
@@ -28,10 +28,8 @@ export default function SubjectsGrid({
       {isPending ? (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
           {Array.from({ length: 8 }).map((_, i) => (
-            <div
-              key={`skeleton-subject-grid-${i}`}
-              className="border border-uecg-line bg-white h-[220px] animate-pulse"
-            />
+            <Skeleton
+              key={`skeleton-subject-grid-${i}`} className="border border-uecg-line h-[220px]" />
           ))}
         </div>
       ) : subjects.length === 0 ? (
@@ -75,11 +73,11 @@ export default function SubjectsGrid({
                       {(s.code || s.name).substring(0, 2).toUpperCase()}
                     </div>
                     <div className="flex flex-col items-end gap-1">
-                      <span className="font-mono text-[10px] font-bold text-uecg-blue bg-blue-50 px-2 py-0.5 border border-blue-200">
+                      <span className="font-mono text-micro font-bold text-uecg-blue bg-blue-50 px-2 py-0.5 border border-blue-200">
                         {s.code || 'S/C'}
                       </span>
                       <span
-                        className={`text-[8px] font-black uppercase tracking-widest px-1.5 py-0.5 border border-uecg-line bg-gray-100 text-uecg-dark transition-colors ${
+                        className={`text-micro font-black uppercase tracking-widest px-1.5 py-0.5 border border-uecg-line bg-gray-100 text-uecg-dark transition-colors ${
                           canManage ? 'group-hover:border-blue-200 group-hover:text-uecg-blue' : ''
                         }`}
                       >
@@ -99,11 +97,11 @@ export default function SubjectsGrid({
 
                   <div className="mt-auto w-full">
                     {s.area ? (
-                      <span className="text-[9px] font-black text-uecg-blue uppercase tracking-widest bg-blue-50 border border-blue-100 px-2 py-0.5 truncate block w-fit max-w-full">
+                      <span className="text-micro font-black text-uecg-blue uppercase tracking-widest bg-blue-50 border border-blue-100 px-2 py-0.5 truncate block w-fit max-w-full">
                         {s.area}
                       </span>
                     ) : (
-                      <span className="text-[9px] font-black text-uecg-gray uppercase tracking-widest bg-gray-50 border border-uecg-line px-2 py-0.5 truncate block w-fit max-w-full">
+                      <span className="text-micro font-black text-uecg-gray uppercase tracking-widest bg-gray-50 border border-uecg-line px-2 py-0.5 truncate block w-fit max-w-full">
                         General
                       </span>
                     )}
@@ -123,7 +121,7 @@ export default function SubjectsGrid({
                     }`}
                   >
                     <span
-                      className={`text-[9px] font-black uppercase tracking-widest transition-colors ${
+                      className={`text-micro font-black uppercase tracking-widest transition-colors ${
                         canManage
                           ? 'text-uecg-gray group-hover/edit:text-white'
                           : 'text-gray-400'
@@ -141,14 +139,11 @@ export default function SubjectsGrid({
                   </button>
 
                   {canManage && (
-                    <button
-                      type="button"
+                    <IconButton label="Eliminar Asignatura" variant="danger" size="lg"
                       onClick={() => onAction('delete', s)}
-                      className="w-11 h-full flex items-center justify-center border-l border-uecg-line bg-gray-50 text-uecg-gray hover:bg-red-600 hover:text-white hover:border-red-600 transition-colors outline-none cursor-pointer"
-                      title="Eliminar Asignatura"
                     >
                       <Trash2 className="w-4 h-4" />
-                    </button>
+                    </IconButton>
                   )}
                 </div>
               </div>

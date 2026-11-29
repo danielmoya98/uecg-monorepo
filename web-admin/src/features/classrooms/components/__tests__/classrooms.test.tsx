@@ -16,11 +16,7 @@ describe('Módulo Classrooms - Pruebas Unitarias y de Humo', () => {
         />
       )
 
-      expect(screen.getByText(/Mostrando/i)).toBeInTheDocument()
-      expect(screen.getByText(/1-10/i)).toBeInTheDocument()
-      expect(screen.getAllByText(/de/i).length).toBeGreaterThan(0)
-      expect(screen.getByText(/45/i)).toBeInTheDocument()
-      expect(screen.getByText(/aulas registradas/i)).toBeInTheDocument()
+      expect(screen.getByText(/Mostrando página 1 de 5 • Total: 45 aulas/i)).toBeInTheDocument()
       
       expect(screen.getByRole('button', { name: /Ir a la página anterior/i })).toBeDisabled()
       expect(screen.getByRole('button', { name: /Ir a la página siguiente/i })).toBeEnabled()

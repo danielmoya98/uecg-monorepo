@@ -1,6 +1,7 @@
 import { Fragment } from "react";
 import { Page, Text, View, Document, StyleSheet } from "@react-pdf/renderer";
 import { numeroALetras } from "@/shared/utils/number-to-letters";
+import { QUALITATIVE_LEGEND, qualitativeOf } from "@/shared/utils/qualitative-scale";
 import { GRADE_DISPLAY_MAP } from "@/features/classrooms/types/classrooms.types";
 
 // Interfaces estrictas para erradicar el tipo 'any'
@@ -58,16 +59,6 @@ export interface BolivianLibretaProps {
 const styles = StyleSheet.create({
   page: { padding: 30, fontSize: 8, fontFamily: "Helvetica" },
   header: { flexDirection: "row", justifyContent: "space-between", marginBottom: 20 },
-  headerLogo: { 
-    width: 60, 
-    height: 60, 
-    borderWidth: 1, 
-    borderColor: "#e5e7eb", 
-    justifyContent: "center", 
-    alignItems: "center", 
-    backgroundColor: "#f9fafb" 
-  },
-  logoText: { fontSize: 7, fontWeight: "bold", color: "#9ca3af" },
   headerCenter: { textAlign: "center", flex: 1, paddingHorizontal: 10 },
   titleMain: { fontSize: 13, fontWeight: "bold", marginBottom: 5, letterSpacing: 0.5 },
   titleSub: { fontSize: 9, fontWeight: "bold", color: "#374151" },
@@ -138,45 +129,6 @@ const styles = StyleSheet.create({
     fontSize: 6.5,
   },
   tableCell: { margin: "auto", marginTop: 2, fontSize: 7 },
-  signatures: { flexDirection: "row", justifyContent: "space-between", marginTop: 35, paddingHorizontal: 10 },
-  signBox: { width: "30%", alignItems: "center" },
-  sealFrame: {
-    width: 90,
-    height: 55,
-    borderWidth: 1,
-    borderColor: "#9ca3af",
-    borderStyle: "dashed",
-    justifyContent: "center",
-    alignItems: "center",
-    marginBottom: 6,
-    backgroundColor: "#fafafa",
-  },
-  sealFrameText: {
-    fontSize: 5.5,
-    color: "#9ca3af",
-    textAlign: "center",
-    textTransform: "uppercase",
-  },
-  signLine: {
-    borderTopWidth: 1,
-    borderTopColor: "#000000",
-    width: "100%",
-    marginBottom: 3,
-  },
-  signTitle: {
-    fontSize: 7.5,
-    fontWeight: "bold",
-    color: "#111827",
-    textTransform: "uppercase",
-    textAlign: "center",
-  },
-  signSubtitle: {
-    fontSize: 6,
-    color: "#4b5563",
-    marginTop: 1.5,
-    textTransform: "uppercase",
-    textAlign: "center",
-  },
 });
 
 export const BolivianLibreta = ({ data }: BolivianLibretaProps) => {
@@ -191,17 +143,11 @@ export const BolivianLibreta = ({ data }: BolivianLibretaProps) => {
       <Page size="A4" style={styles.page}>
         {/* CABECERA (Como en la foto) */}
         <View style={styles.header}>
-          <View style={styles.headerLogo}>
-            <Text style={styles.logoText}>ESCUDO</Text>
-          </View>
           <View style={styles.headerCenter}>
-            <Text style={styles.titleMain}>Libreta Escolar Electrónica</Text>
+            <Text style={styles.titleMain}>Boletín de Notas</Text>
             <Text style={styles.titleSub}>
-              Educación {classroom.level || "Primaria"} Comunitaria Vocacional
+              Documento informativo · Educación {classroom.level || "Primaria"} Comunitaria Vocacional
             </Text>
-          </View>
-          <View style={styles.headerLogo}>
-            <Text style={styles.logoText}>QR RUDE</Text>
           </View>
         </View>
 
@@ -327,7 +273,7 @@ export const BolivianLibreta = ({ data }: BolivianLibretaProps) => {
                   <View style={styles.tableColLiteral}>
                     <Text style={styles.tableCell}>
                       {asig.promedioAnual !== null && asig.promedioAnual !== undefined 
-                        ? numeroALetras(asig.promedioAnual) 
+                        ? `${numeroALetras(asig.promedioAnual)} · ${qualitativeOf(asig.promedioAnual)?.code} (${qualitativeOf(asig.promedioAnual)?.label})`
                         : "-"}
                     </Text>
                   </View>
@@ -337,32 +283,28 @@ export const BolivianLibreta = ({ data }: BolivianLibretaProps) => {
           ))}
         </View>
 
-        {/* ZONA DE FIRMAS Y SELLOS OFICIALES PARA RÚBRICA FÍSICA AL IMPRIMIR */}
-        <View style={styles.signatures}>
-          <View style={styles.signBox}>
-            <View style={styles.sealFrame}>
-              <Text style={styles.sealFrameText}>Espacio para Sello{"\n"}Oficial Redondo</Text>
-            </View>
-            <View style={styles.signLine} />
-            <Text style={styles.signTitle}>Sello Establecimiento</Text>
-            <Text style={styles.signSubtitle}>U.E. Colegio Che Guevara</Text>
-          </View>
-          <View style={styles.signBox}>
-            <View style={styles.sealFrame}>
-              <Text style={styles.sealFrameText}>Espacio para Firma{"\n"}y Sello Pie</Text>
-            </View>
-            <View style={styles.signLine} />
-            <Text style={styles.signTitle}>Directora Titular</Text>
-            <Text style={styles.signSubtitle}>Firma y Sello Oficial</Text>
-          </View>
-          <View style={styles.signBox}>
-            <View style={styles.sealFrame}>
-              <Text style={styles.sealFrameText}>Espacio para Rúbrica{"\n"}Docente Asesor</Text>
-            </View>
-            <View style={styles.signLine} />
-            <Text style={styles.signTitle}>Docente Asesor(a)</Text>
-            <Text style={styles.signSubtitle}>Firma y Aclaración</Text>
-          </View>
+        <Text style={{ fontSize: 6, marginTop: 6, color: "#555555" }}>
+          Valoración cualitativa (Reglamento de Evaluación, art. 50): {QUALITATIVE_LEGEND}
+        </Text>
+
+        {/* Aviso: no es el documento oficial (la libreta oficial la emite el SIE). */}
+        <View
+          style={{
+            marginTop: 18,
+            padding: 8,
+            borderWidth: 1,
+            borderColor: "#9ca3af",
+            borderStyle: "dashed",
+            backgroundColor: "#fafafa",
+          }}
+        >
+          <Text style={{ fontSize: 7, fontWeight: "bold", color: "#111827", textAlign: "center" }}>
+            DOCUMENTO INFORMATIVO — SIN VALOR OFICIAL
+          </Text>
+          <Text style={{ fontSize: 6.5, color: "#4b5563", textAlign: "center", marginTop: 3 }}>
+            Resumen de las notas registradas en el sistema de la Unidad Educativa a la fecha de emisión.
+            No reemplaza a la Libreta Escolar Electrónica oficial emitida por el SIE del Ministerio de Educación.
+          </Text>
         </View>
       </Page>
     </Document>

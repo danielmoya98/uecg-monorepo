@@ -18,7 +18,7 @@ describe('Módulo Physical Spaces - Pruebas Unitarias y de Humo', () => {
         />
       )
 
-      const input = screen.getByPlaceholderText(/Buscar por nombre... \(Ctrl\+K\)/i)
+      const input = screen.getByPlaceholderText(/BUSCAR ESPACIO POR NOMBRE/i)
       expect(input).toBeInTheDocument()
       expect(input).toHaveValue('Aula Magna')
     })
@@ -36,7 +36,7 @@ describe('Módulo Physical Spaces - Pruebas Unitarias y de Humo', () => {
         />
       )
 
-      const input = screen.getByPlaceholderText(/Buscar por nombre... \(Ctrl\+K\)/i)
+      const input = screen.getByPlaceholderText(/BUSCAR ESPACIO POR NOMBRE/i)
       fireEvent.change(input, { target: { value: 'Laboratorio' } })
 
       expect(handleSearchChange).toHaveBeenCalledWith('Laboratorio')
@@ -82,7 +82,7 @@ describe('Módulo Physical Spaces - Pruebas Unitarias y de Humo', () => {
       fireEvent.click(selectButton)
 
       // Seleccionamos la categoría de laboratorios
-      const labButton = screen.getByRole('button', { name: /LABORATORIOS/i })
+      const labButton = screen.getByRole('option', { name: /LABORATORIOS/i })
       expect(labButton).toBeInTheDocument()
       fireEvent.click(labButton)
 
@@ -100,7 +100,7 @@ describe('Módulo Physical Spaces - Pruebas Unitarias y de Humo', () => {
       )
 
       expect(screen.getByText('Espacios Físicos')).toBeInTheDocument()
-      expect(screen.getByText('Infraestructura')).toBeInTheDocument()
+      expect(screen.getByText('INFRAESTRUCTURA')).toBeInTheDocument()
     })
 
     it('debe renderizar el botón de registro si tiene permisos y llamar al callback', () => {

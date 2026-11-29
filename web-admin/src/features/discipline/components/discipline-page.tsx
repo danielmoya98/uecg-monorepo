@@ -1,37 +1,85 @@
-import React, { useState, useEffect, useMemo } from 'react';
-import {
-  ShieldAlert,
-  FileText,
-  UserCheck,
-  AlertTriangle,
-  Clock,
-  Search,
-  Plus,
-  CheckCircle2,
-  XCircle,
-  MessageSquare,
-  Filter,
-} from 'lucide-react';
+import React, { useState, useMemo } from 'react';
+import { ShieldAlert, FileText, UserCheck, AlertTriangle, Clock, Search, Plus, CheckCircle2, XCircle, MessageSquare, Filter, Send } from 'lucide-react';
+import { toast } from 'sonner';
+import { useQuery } from '@tanstack/react-query';
+import { useResetOnChange } from '@/shared/hooks/use-reset-on-change';
 import { DisciplineService } from '../api/discipline.service';
 import { EnrollmentsService } from '@/features/enrollments/api/enrollments.service';
+import { AcademicYearsService } from '@/features/academic-years/api/academic-years.service';
+import {
+  CITATION_REASON_LABELS,
+  CITATION_STATUS_LABELS,
+  studentFullName,
+} from '../types/discipline.types';
 import type {
   DisciplinaryRecord,
   ParentCitation,
   DisciplinaryFaultType,
   DisciplinarySanctionStatus,
   CitationReason,
-  CitationStatus,
+  CitationOutcome,
 } from '../types/discipline.types';
 import { DrawerShell, DrawerHeader } from '@/shared/ui/drawer-shell';
 import { SwissTableContainer } from '@/shared/ui/swiss-table-container';
+import { PageHeader, PageHeaderButton } from '@/shared/ui/page-header';
+import { SwissEmptyState } from '@/shared/ui/swiss-empty-state';
+import { StudentPicker, type PickedStudent } from './student-picker'
+import { classroomLabel } from '../lib/classroom-label';
+import { Spinner, Button, DateField, Tabs } from '@/shared/ui'
+import { logger } from '@/shared/utils/logger'
+import { asApiError } from '@/shared/api/api-error'
+
+interface GuardianOption {
+  id: string;
+  label: string;
+}
+
+const formatDate = (iso?: string | null) => {
+  if (!iso) return '—';
+  const d = new Date(iso);
+  return Number.isNaN(d.getTime())
+    ? '—'
+    : d.toLocaleDateString('es-BO', { day: '2-digit', month: 'short', year: 'numeric' });
+};
+
+const formatTime = (iso?: string | null) => {
+  if (!iso) return '';
+  const d = new Date(iso);
+  return Number.isNaN(d.getTime())
+    ? ''
+    : d.toLocaleTimeString('es-BO', { hour: '2-digit', minute: '2-digit' });
+};
+
+const pickedFromRecord = (r: DisciplinaryRecord): PickedStudent => {
+  const en = r.student?.enrollments?.[0];
+  return {
+    studentId: r.studentId,
+    enrollmentId: en?.id ?? '',
+    fullName: studentFullName(r.student),
+    rudeCode: r.student?.rudeCode,
+    classroomLabel: classroomLabel(en?.classroom),
+  };
+};
 
 export default function DisciplinePage() {
   const [activeTab, setActiveTab] = useState<'kardex' | 'citations'>('kardex');
 
   // Estados de datos
-  const [records, setRecords] = useState<DisciplinaryRecord[]>([]);
-  const [citations, setCitations] = useState<ParentCitation[]>([]);
-  const [loading, setLoading] = useState(true);
+  const boardQuery = useQuery({
+    queryKey: ['discipline-board'],
+    queryFn: async () => {
+      const [recs, cits] = await Promise.all([
+        DisciplineService.getRecords({ limit: 200 }),
+        DisciplineService.getCitations({ limit: 200 }),
+      ]);
+      return { recs, cits };
+    },
+  });
+  const records: DisciplinaryRecord[] = useMemo(() => boardQuery.data?.recs ?? [], [boardQuery.data]);
+  const citations: ParentCitation[] = useMemo(() => boardQuery.data?.cits ?? [], [boardQuery.data]);
+  const loading = boardQuery.isPending;
+  const { data: currentYear } = useQuery({ queryKey: ['currentAcademicYear'], queryFn: AcademicYearsService.getCurrent });
+  const academicYearId = currentYear?.id;
 
   // Filtros
   const [search, setSearch] = useState('');
@@ -44,157 +92,173 @@ export default function DisciplinePage() {
   const [selectedCitationForResolve, setSelectedCitationForResolve] =
     useState<ParentCitation | null>(null);
 
-  // Datos para selectors de estudiantes
-  const [enrolledStudents, setEnrolledStudents] = useState<any[]>([]);
-
   // Formulario de Falta
-  const [selectedStudentId, setSelectedStudentId] = useState('');
+  const [recordStudent, setRecordStudent] = useState<PickedStudent | null>(null);
   const [faultType, setFaultType] = useState<DisciplinaryFaultType>('LEVE');
   const [incidentDate, setIncidentDate] = useState(
     new Date().toISOString().split('T')[0]
   );
+  const [faultTitle, setFaultTitle] = useState('');
   const [faultDescription, setFaultDescription] = useState('');
+  const [faultLocation, setFaultLocation] = useState('');
   const [reparatoryAction, setReparatoryAction] = useState('');
+  const [witnesses, setWitnesses] = useState('');
   const [submittingRecord, setSubmittingRecord] = useState(false);
 
   // Formulario de Citación
-  const [citationStudentId, setCitationStudentId] = useState('');
+  const [citationStudent, setCitationStudent] = useState<PickedStudent | null>(null);
+  const [citationRecordId, setCitationRecordId] = useState<string | undefined>();
   const [citationGuardianId, setCitationGuardianId] = useState('');
-  const [citationReason, setCitationReason] =
-    useState<CitationReason>('DISCIPLINARY_FAULT');
+  const [citationReason, setCitationReason] = useState<CitationReason>('DISCIPLINARY');
+  const [citationTitle, setCitationTitle] = useState('');
   const [citationDetail, setCitationDetail] = useState('');
   const [citationDate, setCitationDate] = useState('');
   const [citationLocation, setCitationLocation] = useState(
-    'Oficina de Regencia y Convivencia Escolar'
+    'Regencia / Inspectoría General'
   );
   const [submittingCitation, setSubmittingCitation] = useState(false);
 
   // Formulario de Acta de Compromiso
   const [meetingMinutes, setMeetingMinutes] = useState('');
-  const [resolveStatus, setResolveStatus] = useState<CitationStatus>('RESOLVED');
+  const [resolveStatus, setResolveStatus] = useState<CitationOutcome>('ATTENDED');
   const [submittingResolution, setSubmittingResolution] = useState(false);
 
+  /** Recarga el tablero tras registrar, citar o resolver. */
   const loadData = async () => {
-    setLoading(true);
-    try {
-      const [recs, cits] = await Promise.all([
-        DisciplineService.getRecords(),
-        DisciplineService.getCitations(),
-      ]);
-      setRecords(recs);
-      setCitations(cits);
-    } catch (err) {
-      console.error('Error cargando datos de regencia:', err);
-    } finally {
-      setLoading(false);
-    }
+    await boardQuery.refetch();
   };
 
-  const loadStudents = async () => {
-    if (enrolledStudents.length > 0) return;
-    try {
-      const res = await EnrollmentsService.getAll({
-        page: 1,
-        limit: 150,
-        status: 'INSCRITO',
-      });
-      const items = res?.data || res?.items || (Array.isArray(res) ? res : []);
-      setEnrolledStudents(items);
-    } catch (err) {
-      console.error('Error cargando lista de estudiantes:', err);
-    }
-  };
-
-  useEffect(() => {
-    loadData();
-    loadStudents();
-  }, []);
+  // Tutores del estudiante elegido para la citación
+  const guardiansQuery = useQuery({
+    queryKey: ['enrollment-details', citationStudent?.enrollmentId],
+    queryFn: () => EnrollmentsService.getDetails(citationStudent!.enrollmentId),
+    enabled: !!citationStudent?.enrollmentId,
+  });
+  const guardians: GuardianOption[] = useMemo(
+    () =>
+      citationStudent?.enrollmentId
+        ? (guardiansQuery.data?.student?.guardians ?? []).map((g) => ({
+            id: g.id ?? '',
+            label: `${[g.names, g.lastNamePaterno].filter(Boolean).join(' ')}${g.relationship ? ` (${g.relationship})` : ''}`,
+          }))
+        : [],
+    [guardiansQuery.data, citationStudent?.enrollmentId],
+  );
+  const loadingGuardians = guardiansQuery.isFetching;
+  // Al cambiar de estudiante se reinicia el tutor; si hay uno solo, se preselecciona.
+  useResetOnChange([citationStudent?.enrollmentId, guardians.map((g) => g.id)], () => {
+    setCitationGuardianId(guardians.length === 1 ? guardians[0].id : '');
+  });
 
   // Filtrado de Kárdex
   const filteredRecords = useMemo(() => {
+    const q = search.toLowerCase();
     return records.filter((r) => {
-      const sName =
-        `${r.student?.firstName || ''} ${r.student?.lastName || ''} ${r.student?.rudeCode || ''}`.toLowerCase();
-      const matchSearch = !search || sName.includes(search.toLowerCase());
-      const matchFault = faultFilter === 'ALL' || r.faultType === faultFilter;
-      return matchSearch && matchFault;
+      const hay =
+        `${studentFullName(r.student)} ${r.student?.rudeCode || ''} ${r.title} ${r.description}`.toLowerCase();
+      return (!q || hay.includes(q)) && (faultFilter === 'ALL' || r.faultType === faultFilter);
     });
   }, [records, search, faultFilter]);
 
   // Filtrado de Citaciones
   const filteredCitations = useMemo(() => {
+    const q = search.toLowerCase();
     return citations.filter((c) => {
-      const sName =
-        `${c.serialNumber} ${c.student?.firstName || ''} ${c.student?.lastName || ''} ${c.guardian?.user?.firstName || ''}`.toLowerCase();
-      const matchSearch = !search || sName.includes(search.toLowerCase());
-      const matchStatus =
-        citationStatusFilter === 'ALL' || c.status === citationStatusFilter;
-      return matchSearch && matchStatus;
+      const hay =
+        `${c.citationNumber} ${studentFullName(c.student)} ${c.guardian?.names || ''} ${c.guardian?.lastNamePaterno || ''} ${c.title}`.toLowerCase();
+      return (
+        (!q || hay.includes(q)) &&
+        (citationStatusFilter === 'ALL' || c.status === citationStatusFilter)
+      );
     });
   }, [citations, search, citationStatusFilter]);
 
   // Handlers
+  const resetRecordForm = () => {
+    setRecordStudent(null);
+    setFaultTitle('');
+    setFaultDescription('');
+    setFaultLocation('');
+    setReparatoryAction('');
+    setWitnesses('');
+  };
+
   const handleCreateRecord = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!selectedStudentId || !faultDescription.trim()) return;
-
+    if (!recordStudent) {
+      toast.warning('Selecciona primero al estudiante.');
+      return;
+    }
+    if (!academicYearId) {
+      toast.warning('No hay una gestión académica vigente.');
+      return;
+    }
     setSubmittingRecord(true);
     try {
       await DisciplineService.createRecord({
-        studentId: selectedStudentId,
-        incidentDate,
+        studentId: recordStudent.studentId,
+        academicYearId,
         faultType,
+        title: faultTitle.trim(),
         description: faultDescription.trim(),
-        reparatoryAction: reparatoryAction.trim() || undefined,
+        incidentDate: incidentDate ? new Date(`${incidentDate}T12:00:00`).toISOString() : undefined,
+        location: faultLocation.trim() || undefined,
+        sanction: reparatoryAction.trim() || undefined,
+        witnesses: witnesses.trim() || undefined,
       });
       setIsRecordDrawerOpen(false);
-      setSelectedStudentId('');
-      setFaultDescription('');
-      setReparatoryAction('');
+      resetRecordForm();
       await loadData();
-    } catch (err: any) {
-      alert(
-        err?.response?.data?.message ||
-          'Error al registrar falta disciplinaria.'
-      );
+    } catch (caught) {
+      const err = asApiError(caught);
+      toast.error(err?.response?.data?.message || 'Error al registrar falta disciplinaria.');
     } finally {
       setSubmittingRecord(false);
     }
   };
 
+  const openCitationDrawer = (record?: DisciplinaryRecord) => {
+    if (record) {
+      setCitationStudent(pickedFromRecord(record));
+      setCitationRecordId(record.id);
+      setCitationReason('DISCIPLINARY');
+      setCitationTitle(`Citación por: ${record.title}`);
+    } else {
+      setCitationStudent(null);
+      setCitationRecordId(undefined);
+    }
+    setIsCitationDrawerOpen(true);
+  };
+
   const handleCreateCitation = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (
-      !citationStudentId ||
-      !citationGuardianId ||
-      !citationDetail.trim() ||
-      !citationDate
-    ) {
-      alert('Por favor complete todos los campos obligatorios de la citación.');
+    if (!citationStudent) {
+      toast.warning('Selecciona primero al estudiante.');
       return;
     }
-
     setSubmittingCitation(true);
     try {
       await DisciplineService.createCitation({
-        studentId: citationStudentId,
-        guardianId: citationGuardianId,
+        studentId: citationStudent.studentId,
+        guardianId: citationGuardianId || undefined,
+        disciplinaryRecordId: citationRecordId,
         reason: citationReason,
-        detailedReason: citationDetail.trim(),
-        scheduledAt: citationDate,
+        title: citationTitle.trim(),
+        description: citationDetail.trim(),
+        scheduledDate: new Date(citationDate).toISOString(),
         location: citationLocation.trim() || undefined,
       });
       setIsCitationDrawerOpen(false);
-      setCitationStudentId('');
-      setCitationGuardianId('');
+      setCitationStudent(null);
+      setCitationRecordId(undefined);
+      setCitationTitle('');
       setCitationDetail('');
       setCitationDate('');
+      setActiveTab('citations');
       await loadData();
-    } catch (err: any) {
-      alert(
-        err?.response?.data?.message ||
-          'Error al emitir citación digital.'
-      );
+    } catch (caught) {
+      const err = asApiError(caught);
+      toast.error(err?.response?.data?.message || 'Error al emitir citación digital.');
     } finally {
       setSubmittingCitation(false);
     }
@@ -203,21 +267,19 @@ export default function DisciplinePage() {
   const handleResolveCitation = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!selectedCitationForResolve || !meetingMinutes.trim()) return;
-
     setSubmittingResolution(true);
     try {
       await DisciplineService.resolveCitation(selectedCitationForResolve.id, {
+        attendanceMinutes: meetingMinutes.trim(),
         status: resolveStatus,
-        meetingMinutes: meetingMinutes.trim(),
       });
       setSelectedCitationForResolve(null);
       setMeetingMinutes('');
+      setResolveStatus('ATTENDED');
       await loadData();
-    } catch (err: any) {
-      alert(
-        err?.response?.data?.message ||
-          'Error al redactar el acta de la citación.'
-      );
+    } catch (caught) {
+      const err = asApiError(caught);
+      toast.error(err?.response?.data?.message || 'Error al redactar el acta de la citación.');
     } finally {
       setSubmittingResolution(false);
     }
@@ -231,89 +293,43 @@ export default function DisciplinePage() {
       await DisciplineService.updateSanctionStatus(recordId, newStatus);
       await loadData();
     } catch (err) {
-      console.error('Error al actualizar estado de sanción:', err);
+      logger.error('Error al actualizar estado de sanción:', err);
     }
   };
 
-  // Tutores del estudiante seleccionado en el modal de citación
-  const selectedStudentForCitation = useMemo(() => {
-    return enrolledStudents.find(
-      (en) => (en.student?.id || en.studentId) === citationStudentId
-    );
-  }, [enrolledStudents, citationStudentId]);
+  const isClosed = (s: ParentCitation['status']) =>
+    s === 'ATTENDED' || s === 'UNATTENDED' || s === 'CANCELLED';
 
   return (
     <div className="flex flex-col gap-6 w-full pb-16 animate-in fade-in duration-300">
       {/* HEADER PRINCIPAL */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-uecg-line pb-4">
-        <div>
-          <div className="flex items-center gap-2 text-uecg-primary font-bold text-xs uppercase tracking-wider">
-            <ShieldAlert className="w-4 h-4 text-uecg-red" />
-            <span>Módulo de Regencia & Convivencia Escolar</span>
-          </div>
-          <h1 className="text-2xl font-black text-uecg-black tracking-tight mt-1">
-            Kárdex Disciplinario & Citaciones
-          </h1>
-          <p className="text-xs text-uecg-secondary mt-1 max-w-2xl">
-            Gestión integral de faltas normadas, seguimiento de acciones
-            reparatorias, citaciones con acuse digital y actas de compromiso.
-          </p>
-        </div>
-
-        {/* BOTONES DE ACCIÓN */}
-        <div className="flex items-center gap-2">
-          {activeTab === 'kardex' ? (
-            <button
-              onClick={() => setIsRecordDrawerOpen(true)}
-              className="px-4 py-2 bg-uecg-primary hover:bg-uecg-primary/95 text-white text-xs font-bold uppercase tracking-wider flex items-center gap-2 transition-all shadow-sm active:translate-y-px"
-            >
-              <Plus className="w-4 h-4" />
-              <span>Registrar Falta</span>
-            </button>
-          ) : (
-            <button
-              onClick={() => setIsCitationDrawerOpen(true)}
-              className="px-4 py-2 bg-uecg-red hover:bg-uecg-red/95 text-white text-xs font-bold uppercase tracking-wider flex items-center gap-2 transition-all shadow-sm active:translate-y-px"
-            >
-              <Plus className="w-4 h-4" />
-              <span>Emitir Citación</span>
-            </button>
-          )}
-        </div>
-      </div>
+      <PageHeader
+        kickerIcon={ShieldAlert}
+        kicker="Módulo de Regencia & Convivencia Escolar"
+        title="Kárdex Disciplinario & Citaciones"
+        description="Gestión integral de faltas normadas, seguimiento de acciones reparatorias, citaciones con acuse digital y actas de compromiso."
+      >
+        {activeTab === 'kardex' ? (
+          <PageHeaderButton variant="primary" icon={Plus} onClick={() => setIsRecordDrawerOpen(true)}>
+            Registrar Falta
+          </PageHeaderButton>
+        ) : (
+          <PageHeaderButton variant="danger" icon={Plus} onClick={() => openCitationDrawer()}>
+            Emitir Citación
+          </PageHeaderButton>
+        )}
+      </PageHeader>
 
       {/* TABS DE NAVEGACIÓN */}
-      <div className="flex items-center border-b border-uecg-line gap-2">
-        <button
-          onClick={() => setActiveTab('kardex')}
-          className={`px-5 py-2.5 text-xs font-bold tracking-wider uppercase border-b-2 transition-all flex items-center gap-2 ${
-            activeTab === 'kardex'
-              ? 'border-uecg-primary text-uecg-primary bg-uecg-primary/5'
-              : 'border-transparent text-uecg-secondary hover:text-uecg-black'
-          }`}
-        >
-          <FileText className="w-4 h-4" />
-          <span>Kárdex Disciplinario</span>
-          <span className="ml-1.5 px-2 py-0.5 text-[10px] bg-uecg-surface text-uecg-primary font-mono border border-uecg-line">
-            {records.length}
-          </span>
-        </button>
-
-        <button
-          onClick={() => setActiveTab('citations')}
-          className={`px-5 py-2.5 text-xs font-bold tracking-wider uppercase border-b-2 transition-all flex items-center gap-2 ${
-            activeTab === 'citations'
-              ? 'border-uecg-red text-uecg-red bg-uecg-red/5'
-              : 'border-transparent text-uecg-secondary hover:text-uecg-black'
-          }`}
-        >
-          <UserCheck className="w-4 h-4" />
-          <span>Citaciones a Padres</span>
-          <span className="ml-1.5 px-2 py-0.5 text-[10px] bg-uecg-surface text-uecg-red font-mono border border-uecg-line">
-            {citations.length}
-          </span>
-        </button>
-      </div>
+      <Tabs
+        aria-label="Secciones de regencia"
+        value={activeTab}
+        onValueChange={(v) => setActiveTab(v as typeof activeTab)}
+        items={[
+          { value: 'kardex', label: 'Kárdex Disciplinario', icon: <FileText className="w-4 h-4" />, badge: records.length },
+          { value: 'citations', label: 'Citaciones a Padres', icon: <UserCheck className="w-4 h-4" />, badge: citations.length },
+        ]}
+      />
 
       {/* BARRA DE BÚSQUEDA Y FILTROS */}
       <div className="flex flex-col sm:flex-row items-center gap-3 bg-white p-3 border border-uecg-line">
@@ -328,7 +344,7 @@ export default function DisciplinePage() {
             }
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="w-full pl-9 pr-3 py-1.5 text-xs border border-uecg-line focus:outline-none focus:border-uecg-primary font-mono"
+            className="uecg-field w-full font-mono"
           />
         </div>
 
@@ -338,7 +354,7 @@ export default function DisciplinePage() {
             <select
               value={faultFilter}
               onChange={(e) => setFaultFilter(e.target.value)}
-              className="text-xs border border-uecg-line px-2 py-1.5 bg-white font-mono focus:outline-none"
+              className="uecg-field font-mono"
             >
               <option value="ALL">Todas las Faltas</option>
               <option value="LEVE">Faltas Leves</option>
@@ -352,13 +368,15 @@ export default function DisciplinePage() {
             <select
               value={citationStatusFilter}
               onChange={(e) => setCitationStatusFilter(e.target.value)}
-              className="text-xs border border-uecg-line px-2 py-1.5 bg-white font-mono focus:outline-none"
+              className="uecg-field font-mono"
             >
               <option value="ALL">Todos los Estados</option>
-              <option value="PENDING">🟡 Pendientes de Acuse</option>
-              <option value="CONFIRMED">🟢 Confirmadas por Tutor</option>
-              <option value="RESOLVED">🔵 Resueltas (Con Acta)</option>
-              <option value="NO_SHOW">🔴 No Asistió</option>
+              <option value="PENDING">Pendientes de envío</option>
+              <option value="NOTIFIED">Notificadas</option>
+              <option value="CONFIRMED_BY_PARENT">Confirmadas por tutor</option>
+              <option value="ATTENDED">Atendidas (con acta)</option>
+              <option value="UNATTENDED">No asistió</option>
+              <option value="CANCELLED">Canceladas</option>
             </select>
           </div>
         )}
@@ -368,17 +386,19 @@ export default function DisciplinePage() {
       {activeTab === 'kardex' && (
         <SwissTableContainer isFetching={loading}>
           {loading ? (
-            <div className="p-12 text-center text-xs text-uecg-secondary">
-              Cargando kárdex disciplinario...
+            <div className="flex items-center justify-center gap-2 p-16 text-micro font-black uppercase tracking-widest text-uecg-gray">
+              <Spinner size="md" label="" className="text-uecg-blue" /> Cargando kárdex disciplinario...
             </div>
           ) : filteredRecords.length === 0 ? (
-            <div className="p-12 text-center text-xs text-uecg-secondary">
-              No se encontraron registros de faltas disciplinarias.
-            </div>
+            <SwissEmptyState
+              icon={FileText}
+              title="Sin faltas registradas"
+              description="No se encontraron registros de faltas disciplinarias."
+            />
           ) : (
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="border-b border-uecg-line bg-uecg-surface/50 text-[11px] font-bold uppercase tracking-wider text-uecg-secondary">
+                <tr className="border-b border-uecg-line bg-uecg-surface/50 text-caption font-bold uppercase tracking-wider text-uecg-secondary">
                   <th className="py-2.5 px-3">Fecha</th>
                   <th className="py-2.5 px-3">Estudiante / Curso</th>
                   <th className="py-2.5 px-3">Tipificación</th>
@@ -390,24 +410,25 @@ export default function DisciplinePage() {
               </thead>
               <tbody className="divide-y divide-uecg-line text-xs font-mono">
                 {filteredRecords.map((r) => {
-                  const classroom =
-                    r.student?.enrollments?.[0]?.classroom?.name || 'S/C';
+                  const classroom = classroomLabel(r.student?.enrollments?.[0]?.classroom);
+                  const hasCitation = (r.citations?.length ?? 0) > 0;
                   return (
                     <tr key={r.id} className="hover:bg-uecg-surface/25 transition-colors">
                       <td className="py-3 px-3 text-uecg-secondary whitespace-nowrap">
-                        {r.incidentDate}
+                        {formatDate(r.incidentDate)}
                       </td>
                       <td className="py-3 px-3 font-sans">
                         <div className="font-bold text-uecg-black">
-                          {r.student?.firstName} {r.student?.lastName}
+                          {studentFullName(r.student)}
                         </div>
-                        <div className="text-[10px] text-uecg-secondary font-mono">
-                          RUDE: {r.student?.rudeCode} • {classroom}
+                        <div className="text-micro text-uecg-secondary font-mono">
+                          {classroom}
+                          {r.student?.rudeCode ? ` • RUDE ${r.student.rudeCode}` : ''}
                         </div>
                       </td>
                       <td className="py-3 px-3">
                         <span
-                          className={`inline-block px-2 py-0.5 text-[10px] font-bold tracking-wider ${
+                          className={`inline-block px-2 py-0.5 text-micro font-bold tracking-wider ${
                             r.faultType === 'LEVE'
                               ? 'bg-amber-100 text-amber-800 border border-amber-300'
                               : r.faultType === 'GRAVE'
@@ -415,14 +436,18 @@ export default function DisciplinePage() {
                               : 'bg-red-100 text-red-800 border border-red-300'
                           }`}
                         >
-                          {r.faultType}
+                          {r.faultType.replace('_', ' ')}
                         </span>
                       </td>
                       <td className="py-3 px-3 font-sans max-w-xs text-xs text-uecg-black">
-                        {r.description}
+                        <div className="font-bold">{r.title}</div>
+                        <div className="text-uecg-secondary line-clamp-2">{r.description}</div>
+                        {r.location && (
+                          <div className="text-micro text-uecg-secondary">Lugar: {r.location}</div>
+                        )}
                       </td>
                       <td className="py-3 px-3 font-sans text-xs text-uecg-secondary">
-                        {r.reparatoryAction || 'Ninguna especificada'}
+                        {r.sanction || 'Ninguna especificada'}
                       </td>
                       <td className="py-3 px-3">
                         <select
@@ -433,23 +458,29 @@ export default function DisciplinePage() {
                               e.target.value as DisciplinarySanctionStatus
                             )
                           }
-                          className={`text-[10px] font-bold px-2 py-1 border rounded-none cursor-pointer ${
+                          className={`text-micro font-bold px-2 py-1 border rounded-none cursor-pointer ${
                             r.sanctionStatus === 'FULFILLED'
                               ? 'bg-emerald-50 text-emerald-800 border-emerald-300'
-                              : r.sanctionStatus === 'UNFULFILLED'
-                              ? 'bg-red-50 text-red-800 border-red-300'
+                              : r.sanctionStatus === 'CANCELLED'
+                              ? 'bg-gray-100 text-gray-700 border-gray-300'
                               : 'bg-amber-50 text-amber-800 border-amber-300'
                           }`}
                         >
-                          <option value="PENDING">PENDIENTE</option>
+                          <option value="ACTIVE">VIGENTE</option>
                           <option value="FULFILLED">CUMPLIDA</option>
-                          <option value="UNFULFILLED">INCUMPLIDA</option>
+                          <option value="CANCELLED">ANULADA</option>
                         </select>
                       </td>
-                      <td className="py-3 px-3 text-[11px] font-sans text-uecg-secondary">
-                        {r.registeredBy
-                          ? `${r.registeredBy.firstName} ${r.registeredBy.lastName}`
-                          : 'Regencia'}
+                      <td className="py-3 px-3 text-caption font-sans text-uecg-secondary">
+                        <div>{r.reportedBy?.fullName ?? 'Regencia'}</div>
+                        <button
+                          type="button"
+                          onClick={() => openCitationDrawer(r)}
+                          className="mt-1.5 flex items-center gap-1 text-micro font-black uppercase tracking-wider text-uecg-red hover:underline"
+                        >
+                          <Send className="w-3 h-3" />
+                          {hasCitation ? 'Citar de nuevo' : 'Citar al tutor'}
+                        </button>
                       </td>
                     </tr>
                   );
@@ -464,17 +495,19 @@ export default function DisciplinePage() {
       {activeTab === 'citations' && (
         <SwissTableContainer isFetching={loading}>
           {loading ? (
-            <div className="p-12 text-center text-xs text-uecg-secondary">
-              Cargando citaciones a padres...
+            <div className="flex items-center justify-center gap-2 p-16 text-micro font-black uppercase tracking-widest text-uecg-gray">
+              <Spinner size="md" label="" className="text-uecg-blue" /> Cargando citaciones a padres...
             </div>
           ) : filteredCitations.length === 0 ? (
-            <div className="p-12 text-center text-xs text-uecg-secondary">
-              No se encontraron citaciones emitidas.
-            </div>
+            <SwissEmptyState
+              icon={FileText}
+              title="Sin citaciones"
+              description="No se encontraron citaciones emitidas."
+            />
           ) : (
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="border-b border-uecg-line bg-uecg-surface/50 text-[11px] font-bold uppercase tracking-wider text-uecg-secondary">
+                <tr className="border-b border-uecg-line bg-uecg-surface/50 text-caption font-bold uppercase tracking-wider text-uecg-secondary">
                   <th className="py-2.5 px-3">Correlativo</th>
                   <th className="py-2.5 px-3">Estudiante & Tutor</th>
                   <th className="py-2.5 px-3">Motivo</th>
@@ -485,116 +518,106 @@ export default function DisciplinePage() {
               </thead>
               <tbody className="divide-y divide-uecg-line text-xs font-mono">
                 {filteredCitations.map((c) => {
-                  const isPending = c.status === 'PENDING';
-                  const isConfirmed = c.status === 'CONFIRMED';
-                  const isResolved = c.status === 'RESOLVED';
+                  const closed = isClosed(c.status);
+                  const guardianName = c.guardian
+                    ? `${c.guardian.names} ${c.guardian.lastNamePaterno}`
+                    : 'Todos los tutores';
+                  const badge: Record<string, string> = {
+                    PENDING: 'text-amber-700 bg-amber-50 border-amber-200',
+                    NOTIFIED: 'text-sky-700 bg-sky-50 border-sky-200',
+                    CONFIRMED_BY_PARENT: 'text-emerald-700 bg-emerald-50 border-emerald-200',
+                    ATTENDED: 'text-blue-700 bg-blue-50 border-blue-200',
+                    UNATTENDED: 'text-red-700 bg-red-50 border-red-200',
+                    CANCELLED: 'text-gray-700 bg-gray-100 border-gray-300',
+                  };
+                  const StatusIcon =
+                    c.status === 'UNATTENDED' || c.status === 'CANCELLED'
+                      ? XCircle
+                      : c.status === 'PENDING' || c.status === 'NOTIFIED'
+                      ? Clock
+                      : CheckCircle2;
 
                   return (
                     <tr key={c.id} className="hover:bg-uecg-surface/25 transition-colors">
                       <td className="py-3 px-3 font-bold text-uecg-primary whitespace-nowrap">
-                        {c.serialNumber}
+                        {c.citationNumber}
                       </td>
                       <td className="py-3 px-3 font-sans">
                         <div className="font-bold text-uecg-black">
-                          {c.student?.firstName} {c.student?.lastName}
+                          {studentFullName(c.student)}
                         </div>
-                        <div className="text-[11px] text-uecg-secondary">
-                          Tutor: {c.guardian?.user?.firstName}{' '}
-                          {c.guardian?.user?.lastName}
+                        <div className="text-micro text-uecg-secondary font-mono">
+                          {classroomLabel(c.student?.enrollments?.[0]?.classroom)}
                         </div>
-                        {c.guardian?.user?.phone && (
-                          <div className="text-[10px] text-uecg-secondary font-mono">
-                            Tel: {c.guardian?.user?.phone}
+                        <div className="text-caption text-uecg-secondary">Tutor: {guardianName}</div>
+                        {c.guardian?.phone && (
+                          <div className="text-micro text-uecg-secondary font-mono">
+                            Tel: {c.guardian.phone}
                           </div>
                         )}
                       </td>
                       <td className="py-3 px-3 font-sans">
-                        <span className="inline-block text-[10px] font-bold px-1.5 py-0.5 bg-uecg-surface border border-uecg-line mb-1">
-                          {c.reason}
+                        <span className="inline-block text-micro font-bold px-1.5 py-0.5 bg-uecg-surface border border-uecg-line mb-1">
+                          {CITATION_REASON_LABELS[c.reason] ?? c.reason}
                         </span>
-                        <div className="text-xs text-uecg-black line-clamp-2">
-                          {c.detailedReason}
+                        <div className="text-xs font-bold text-uecg-black">{c.title}</div>
+                        <div className="text-xs text-uecg-secondary line-clamp-2">
+                          {c.description}
                         </div>
                       </td>
                       <td className="py-3 px-3 font-sans whitespace-nowrap">
                         <div className="font-bold text-uecg-black">
-                          {new Date(c.scheduledAt).toLocaleDateString()}
+                          {formatDate(c.scheduledDate)}
                         </div>
-                        <div className="text-[11px] text-uecg-secondary font-mono">
-                          {new Date(c.scheduledAt).toLocaleTimeString([], {
-                            hour: '2-digit',
-                            minute: '2-digit',
-                          })}
+                        <div className="text-caption text-uecg-secondary font-mono">
+                          {formatTime(c.scheduledDate)}
                         </div>
-                        <div className="text-[10px] text-uecg-secondary">
-                          {c.location}
-                        </div>
+                        <div className="text-micro text-uecg-secondary">{c.location}</div>
                       </td>
                       <td className="py-3 px-3 font-sans">
-                        {isPending && (
-                          <div className="flex items-center gap-1.5 text-amber-700 bg-amber-50 px-2 py-1 border border-amber-200 w-fit">
-                            <Clock className="w-3.5 h-3.5 animate-spin" />
-                            <span className="text-[10px] font-bold uppercase">
-                              Esperando Acuse
-                            </span>
+                        <div
+                          className={`flex items-center gap-1.5 px-2 py-1 border w-fit ${badge[c.status]}`}
+                        >
+                          <StatusIcon className="w-3.5 h-3.5" />
+                          <span className="text-micro font-bold uppercase">
+                            {CITATION_STATUS_LABELS[c.status]}
+                          </span>
+                        </div>
+                        {c.parentConfirmedAt && (
+                          <div className="text-micro text-uecg-secondary mt-1">
+                            Acuse: {formatDate(c.parentConfirmedAt)} {formatTime(c.parentConfirmedAt)}
                           </div>
                         )}
-                        {isConfirmed && (
-                          <div>
-                            <div className="flex items-center gap-1.5 text-emerald-700 bg-emerald-50 px-2 py-1 border border-emerald-200 w-fit">
-                              <CheckCircle2 className="w-3.5 h-3.5" />
-                              <span className="text-[10px] font-bold uppercase">
-                                Asistencia Confirmada
-                              </span>
-                            </div>
-                            {c.parentNotes && (
-                              <p className="text-[10px] text-emerald-800 italic mt-1 font-sans">
-                                "{c.parentNotes}"
-                              </p>
-                            )}
-                          </div>
-                        )}
-                        {isResolved && (
-                          <div className="flex items-center gap-1.5 text-blue-700 bg-blue-50 px-2 py-1 border border-blue-200 w-fit">
-                            <CheckCircle2 className="w-3.5 h-3.5" />
-                            <span className="text-[10px] font-bold uppercase">
-                              Acta Firmada
-                            </span>
-                          </div>
-                        )}
-                        {c.status === 'NO_SHOW' && (
-                          <div className="flex items-center gap-1.5 text-red-700 bg-red-50 px-2 py-1 border border-red-200 w-fit">
-                            <XCircle className="w-3.5 h-3.5" />
-                            <span className="text-[10px] font-bold uppercase">
-                              No Asistió
-                            </span>
-                          </div>
+                        {c.parentResponseNotes && (
+                          <p className="text-micro text-emerald-800 italic mt-1 font-sans">
+                            "{c.parentResponseNotes}"
+                          </p>
                         )}
                       </td>
                       <td className="py-3 px-3">
-                        {!isResolved ? (
-                          <button
-                            onClick={() => {
-                              setSelectedCitationForResolve(c);
-                              setMeetingMinutes(c.meetingMinutes || '');
-                            }}
-                            className="px-2.5 py-1.5 bg-uecg-primary hover:bg-uecg-primary/95 text-white text-[10px] font-bold uppercase tracking-wider flex items-center gap-1.5 shadow-sm"
-                          >
-                            <MessageSquare className="w-3 h-3" />
-                            <span>Redactar Acta</span>
-                          </button>
-                        ) : (
-                          <button
-                            onClick={() => {
-                              setSelectedCitationForResolve(c);
-                              setMeetingMinutes(c.meetingMinutes || '');
-                            }}
-                            className="px-2.5 py-1.5 border border-uecg-line hover:bg-uecg-surface text-uecg-black text-[10px] font-bold uppercase tracking-wider flex items-center gap-1.5"
-                          >
+                        <button
+                          onClick={() => {
+                            setSelectedCitationForResolve(c);
+                            setMeetingMinutes(c.attendanceMinutes || '');
+                            setResolveStatus(
+                              c.status === 'UNATTENDED' || c.status === 'CANCELLED'
+                                ? c.status
+                                : 'ATTENDED'
+                            );
+                          }}
+                          className={
+                            closed
+                              ? 'px-2.5 py-1.5 border border-uecg-line hover:bg-uecg-surface text-uecg-black text-micro font-bold uppercase tracking-wider flex items-center gap-1.5'
+                              : 'px-2.5 py-1.5 bg-uecg-primary hover:bg-uecg-primary/95 text-white text-micro font-bold uppercase tracking-wider flex items-center gap-1.5 shadow-sm'
+                          }
+                        >
+                          {closed ? (
                             <FileText className="w-3 h-3" />
-                            <span>Ver Acta</span>
-                          </button>
-                        )}
+                          ) : (
+                            <MessageSquare className="w-3 h-3" />
+                          )}
+                          <span>{closed ? 'Ver Acta' : 'Registrar Resultado'}</span>
+                        </button>
                       </td>
                     </tr>
                   );
@@ -621,39 +644,25 @@ export default function DisciplinePage() {
       >
         <form onSubmit={handleCreateRecord} className="p-6 flex flex-col gap-4 text-xs font-sans">
           <div>
-            <label className="block font-bold text-uecg-black uppercase text-[11px] mb-1">
+            <label className="block font-bold text-uecg-black uppercase text-caption mb-1">
               Estudiante *
             </label>
-            <select
-              value={selectedStudentId}
-              onChange={(e) => setSelectedStudentId(e.target.value)}
-              className="w-full border border-uecg-line p-2 text-xs bg-white focus:outline-none focus:border-uecg-primary"
-              required
-            >
-              <option value="">Seleccione estudiante...</option>
-              {enrolledStudents.map((en) => {
-                const s = en.student || en;
-                const cName = en.classroom?.name || '';
-                return (
-                  <option key={s.id} value={s.id}>
-                    {s.firstName} {s.lastName} (RUDE: {s.rudeCode || 'S/R'}) {cName ? `— ${cName}` : ''}
-                  </option>
-                );
-              })}
-            </select>
+            <StudentPicker
+              academicYearId={academicYearId}
+              value={recordStudent}
+              onChange={setRecordStudent}
+            />
           </div>
 
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label className="block font-bold text-uecg-black uppercase text-[11px] mb-1">
+              <label className="block font-bold text-uecg-black uppercase text-caption mb-1">
                 Tipo de Falta *
               </label>
               <select
                 value={faultType}
-                onChange={(e) =>
-                  setFaultType(e.target.value as DisciplinaryFaultType)
-                }
-                className="w-full border border-uecg-line p-2 text-xs bg-white focus:outline-none focus:border-uecg-primary"
+                onChange={(e) => setFaultType(e.target.value as DisciplinaryFaultType)}
+                className="uecg-field w-full"
               >
                 <option value="LEVE">LEVE</option>
                 <option value="GRAVE">GRAVE</option>
@@ -661,35 +670,75 @@ export default function DisciplinePage() {
               </select>
             </div>
             <div>
-              <label className="block font-bold text-uecg-black uppercase text-[11px] mb-1">
+              <label className="block font-bold text-uecg-black uppercase text-caption mb-1">
                 Fecha del Hecho *
               </label>
-              <input
-                type="date"
+              <DateField
                 value={incidentDate}
                 onChange={(e) => setIncidentDate(e.target.value)}
-                className="w-full border border-uecg-line p-2 text-xs bg-white focus:outline-none focus:border-uecg-primary font-mono"
+                className="font-mono" wrapperClassName="w-full"
                 required
               />
             </div>
           </div>
 
           <div>
-            <label className="block font-bold text-uecg-black uppercase text-[11px] mb-1">
-              Descripción de la Falta *
+            <label className="block font-bold text-uecg-black uppercase text-caption mb-1">
+              Título / Resumen *
+            </label>
+            <input
+              type="text"
+              value={faultTitle}
+              onChange={(e) => setFaultTitle(e.target.value)}
+              placeholder="Ej. Agresión verbal a un compañero"
+              className="uecg-field w-full"
+              required
+            />
+          </div>
+
+          <div>
+            <label className="block font-bold text-uecg-black uppercase text-caption mb-1">
+              Descripción de los Hechos *
             </label>
             <textarea
               rows={4}
               value={faultDescription}
               onChange={(e) => setFaultDescription(e.target.value)}
               placeholder="Describa objetivamente los hechos acontecidos..."
-              className="w-full border border-uecg-line p-2 text-xs bg-white focus:outline-none focus:border-uecg-primary"
+              className="uecg-field w-full"
               required
             />
           </div>
 
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label className="block font-bold text-uecg-black uppercase text-caption mb-1">
+                Lugar
+              </label>
+              <input
+                type="text"
+                value={faultLocation}
+                onChange={(e) => setFaultLocation(e.target.value)}
+                placeholder="Ej. Patio, aula 3"
+                className="uecg-field w-full"
+              />
+            </div>
+            <div>
+              <label className="block font-bold text-uecg-black uppercase text-caption mb-1">
+                Testigos
+              </label>
+              <input
+                type="text"
+                value={witnesses}
+                onChange={(e) => setWitnesses(e.target.value)}
+                placeholder="Docentes o compañeros presentes"
+                className="uecg-field w-full"
+              />
+            </div>
+          </div>
+
           <div>
-            <label className="block font-bold text-uecg-black uppercase text-[11px] mb-1">
+            <label className="block font-bold text-uecg-black uppercase text-caption mb-1">
               Acción Reparatoria / Sanción Pedagógica
             </label>
             <textarea
@@ -697,26 +746,23 @@ export default function DisciplinePage() {
               value={reparatoryAction}
               onChange={(e) => setReparatoryAction(e.target.value)}
               placeholder="Ej. Limpieza comunitaria de biblioteca, trabajo de investigación, etc."
-              className="w-full border border-uecg-line p-2 text-xs bg-white focus:outline-none focus:border-uecg-primary"
+              className="uecg-field w-full"
             />
           </div>
 
           <div className="pt-4 border-t border-uecg-line flex justify-end gap-2">
-            <button
-              type="button"
+            <Button variant="secondary"
               onClick={() => setIsRecordDrawerOpen(false)}
-              className="px-4 py-2 border border-uecg-line text-xs font-bold uppercase tracking-wider text-uecg-black hover:bg-uecg-surface"
             >
               Cancelar
-            </button>
-            <button
+            </Button>
+            <Button variant="primary"
               type="submit"
-              disabled={submittingRecord}
-              className="px-4 py-2 bg-uecg-primary hover:bg-uecg-primary/95 text-white text-xs font-bold uppercase tracking-wider flex items-center gap-2 disabled:opacity-50"
+              disabled={submittingRecord || !recordStudent}
             >
               <Plus className="w-4 h-4" />
               <span>{submittingRecord ? 'Guardando...' : 'Asentar Falta'}</span>
-            </button>
+            </Button>
           </div>
         </form>
       </DrawerShell>
@@ -737,144 +783,133 @@ export default function DisciplinePage() {
       >
         <form onSubmit={handleCreateCitation} className="p-6 flex flex-col gap-4 text-xs font-sans">
           <div>
-            <label className="block font-bold text-uecg-black uppercase text-[11px] mb-1">
+            <label className="block font-bold text-uecg-black uppercase text-caption mb-1">
               Estudiante *
             </label>
-            <select
-              value={citationStudentId}
-              onChange={(e) => {
-                const sId = e.target.value;
-                setCitationStudentId(sId);
-                // Preseleccionar tutor si existe
-                const match = enrolledStudents.find(
-                  (en) => (en.student?.id || en.studentId) === sId
-                );
-                const gId = match?.student?.guardians?.[0]?.guardianId || '';
-                setCitationGuardianId(gId);
+            <StudentPicker
+              academicYearId={academicYearId}
+              value={citationStudent}
+              onChange={(s) => {
+                setCitationStudent(s);
+                setCitationRecordId(undefined);
               }}
-              className="w-full border border-uecg-line p-2 text-xs bg-white focus:outline-none focus:border-uecg-red"
-              required
-            >
-              <option value="">Seleccione estudiante...</option>
-              {enrolledStudents.map((en) => {
-                const s = en.student || en;
-                const cName = en.classroom?.name || '';
-                return (
-                  <option key={s.id} value={s.id}>
-                    {s.firstName} {s.lastName} (RUDE: {s.rudeCode || 'S/R'}) {cName ? `— ${cName}` : ''}
-                  </option>
-                );
-              })}
-            </select>
+              accent="red"
+            />
           </div>
 
           <div>
-            <label className="block font-bold text-uecg-black uppercase text-[11px] mb-1">
-              Apoderado / Tutor Destinatario *
+            <label className="block font-bold text-uecg-black uppercase text-caption mb-1">
+              Tutor Destinatario
             </label>
             <select
               value={citationGuardianId}
               onChange={(e) => setCitationGuardianId(e.target.value)}
-              className="w-full border border-uecg-line p-2 text-xs bg-white focus:outline-none focus:border-uecg-red"
-              required
+              disabled={!citationStudent || loadingGuardians}
+              className="uecg-field w-full"
             >
-              <option value="">Seleccione apoderado...</option>
-              {selectedStudentForCitation?.student?.guardians?.map((gPivot: any) => {
-                const g = gPivot.guardian || gPivot;
-                const u = g.user || {};
-                return (
-                  <option key={g.id || gPivot.guardianId} value={g.id || gPivot.guardianId}>
-                    {u.firstName || g.names} {u.lastName || g.lastNamePaterno} ({gPivot.relationship || 'Tutor'})
-                  </option>
-                );
-              })}
+              <option value="">
+                {loadingGuardians ? 'Cargando tutores...' : 'Todos los tutores vinculados'}
+              </option>
+              {guardians.map((g) => (
+                <option key={g.id} value={g.id}>
+                  {g.label}
+                </option>
+              ))}
             </select>
           </div>
 
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label className="block font-bold text-uecg-black uppercase text-[11px] mb-1">
+              <label className="block font-bold text-uecg-black uppercase text-caption mb-1">
                 Motivo *
               </label>
               <select
                 value={citationReason}
-                onChange={(e) =>
-                  setCitationReason(e.target.value as CitationReason)
-                }
-                className="w-full border border-uecg-line p-2 text-xs bg-white focus:outline-none focus:border-uecg-red"
+                onChange={(e) => setCitationReason(e.target.value as CitationReason)}
+                className="uecg-field w-full"
               >
-                <option value="DISCIPLINARY_FAULT">Falta Disciplinaria</option>
-                <option value="ACADEMIC_PERFORMANCE">Rendimiento Académico</option>
-                <option value="UNJUSTIFIED_ABSENCES">Inasistencias Reiteradas</option>
-                <option value="URGENT_ADMINISTRATIVE">Trámite Administrativo</option>
-                <option value="OTHER">Otro Motivo</option>
+                {(Object.keys(CITATION_REASON_LABELS) as CitationReason[]).map((k) => (
+                  <option key={k} value={k}>
+                    {CITATION_REASON_LABELS[k]}
+                  </option>
+                ))}
               </select>
             </div>
             <div>
-              <label className="block font-bold text-uecg-black uppercase text-[11px] mb-1">
+              <label className="block font-bold text-uecg-black uppercase text-caption mb-1">
                 Fecha y Hora de la Cita *
               </label>
               <input
                 type="datetime-local"
                 value={citationDate}
                 onChange={(e) => setCitationDate(e.target.value)}
-                className="w-full border border-uecg-line p-2 text-xs bg-white focus:outline-none focus:border-uecg-red font-mono"
+                className="uecg-field w-full font-mono"
                 required
               />
             </div>
           </div>
 
           <div>
-            <label className="block font-bold text-uecg-black uppercase text-[11px] mb-1">
+            <label className="block font-bold text-uecg-black uppercase text-caption mb-1">
+              Asunto *
+            </label>
+            <input
+              type="text"
+              value={citationTitle}
+              onChange={(e) => setCitationTitle(e.target.value)}
+              placeholder="Ej. Reunión por inasistencias reiteradas"
+              className="uecg-field w-full"
+              required
+            />
+          </div>
+
+          <div>
+            <label className="block font-bold text-uecg-black uppercase text-caption mb-1">
               Lugar de la Cita
             </label>
             <input
               type="text"
               value={citationLocation}
               onChange={(e) => setCitationLocation(e.target.value)}
-              className="w-full border border-uecg-line p-2 text-xs bg-white focus:outline-none focus:border-uecg-red"
+              className="uecg-field w-full"
             />
           </div>
 
           <div>
-            <label className="block font-bold text-uecg-black uppercase text-[11px] mb-1">
-              Detalle y Justificación de la Citación *
+            <label className="block font-bold text-uecg-black uppercase text-caption mb-1">
+              Detalle y Justificación *
             </label>
             <textarea
               rows={4}
               value={citationDetail}
               onChange={(e) => setCitationDetail(e.target.value)}
               placeholder="Explique el motivo puntual para conocimiento del padre..."
-              className="w-full border border-uecg-line p-2 text-xs bg-white focus:outline-none focus:border-uecg-red"
+              className="uecg-field w-full"
               required
             />
           </div>
 
-          <div className="p-3 bg-red-50 border border-red-200 text-[11px] text-red-800 flex items-start gap-2">
+          <div className="p-3 bg-red-50 border border-red-200 text-caption text-red-800 flex items-start gap-2">
             <AlertTriangle className="w-4 h-4 text-red-600 shrink-0 mt-0.5" />
             <p>
-              Al emitir la citación, se generará un código correlativo oficial y
-              se enviará una notificación Push inmediata al teléfono del tutor
-              con opción de acuse digital.
+              Al emitir la citación se genera un correlativo oficial y se envía una
+              notificación Push al tutor (si tiene la app) con opción de acuse digital.
             </p>
           </div>
 
           <div className="pt-4 border-t border-uecg-line flex justify-end gap-2">
-            <button
-              type="button"
+            <Button variant="secondary"
               onClick={() => setIsCitationDrawerOpen(false)}
-              className="px-4 py-2 border border-uecg-line text-xs font-bold uppercase tracking-wider text-uecg-black hover:bg-uecg-surface"
             >
               Cancelar
-            </button>
-            <button
+            </Button>
+            <Button variant="danger"
               type="submit"
-              disabled={submittingCitation}
-              className="px-4 py-2 bg-uecg-red hover:bg-uecg-red/95 text-white text-xs font-bold uppercase tracking-wider flex items-center gap-2 disabled:opacity-50"
+              disabled={submittingCitation || !citationStudent}
             >
               <Plus className="w-4 h-4" />
               <span>{submittingCitation ? 'Emitiendo...' : 'Emitir Citación'}</span>
-            </button>
+            </Button>
           </div>
         </form>
       </DrawerShell>
@@ -886,7 +921,7 @@ export default function DisciplinePage() {
         maxWidth="max-w-[540px]"
         header={
           <DrawerHeader
-            title={`Acta de Compromiso: ${selectedCitationForResolve?.serialNumber}`}
+            title={`Acta de Compromiso: ${selectedCitationForResolve?.citationNumber ?? ''}`}
             kicker="CONCLUSIÓN DE AUDIENCIA"
             onClose={() => setSelectedCitationForResolve(null)}
             variant="blue"
@@ -896,68 +931,65 @@ export default function DisciplinePage() {
         <form onSubmit={handleResolveCitation} className="p-6 flex flex-col gap-4 text-xs font-sans">
           <div className="p-3 bg-uecg-surface border border-uecg-line flex flex-col gap-1">
             <div className="font-bold text-uecg-black">
-              Estudiante: {selectedCitationForResolve?.student?.firstName}{' '}
-              {selectedCitationForResolve?.student?.lastName}
+              Estudiante: {studentFullName(selectedCitationForResolve?.student)}
             </div>
             <div className="text-uecg-secondary">
               Tutor:{' '}
-              {selectedCitationForResolve?.guardian?.user?.firstName}{' '}
-              {selectedCitationForResolve?.guardian?.user?.lastName}
+              {selectedCitationForResolve?.guardian
+                ? `${selectedCitationForResolve.guardian.names} ${selectedCitationForResolve.guardian.lastNamePaterno}`
+                : 'Todos los tutores'}
             </div>
             <div className="text-uecg-secondary">
-              Motivo: {selectedCitationForResolve?.reason}
+              Motivo:{' '}
+              {selectedCitationForResolve
+                ? CITATION_REASON_LABELS[selectedCitationForResolve.reason]
+                : ''}{' '}
+              — {selectedCitationForResolve?.title}
             </div>
           </div>
 
           <div>
-            <label className="block font-bold text-uecg-black uppercase text-[11px] mb-1">
+            <label className="block font-bold text-uecg-black uppercase text-caption mb-1">
               Resultado de la Reunión *
             </label>
             <select
               value={resolveStatus}
-              onChange={(e) => setResolveStatus(e.target.value as CitationStatus)}
-              className="w-full border border-uecg-line p-2 text-xs bg-white focus:outline-none focus:border-uecg-primary"
+              onChange={(e) => setResolveStatus(e.target.value as CitationOutcome)}
+              className="uecg-field w-full"
             >
-              <option value="RESOLVED">
-                🔵 REUNIÓN CONCRETADA Y ACTA SUSCRITA
-              </option>
-              <option value="NO_SHOW">🔴 APODERADO NO SE PRESENTÓ</option>
-              <option value="CANCELLED">⚪ CITACIÓN CANCELADA</option>
+              <option value="ATTENDED">REUNIÓN CONCRETADA Y ACTA SUSCRITA</option>
+              <option value="UNATTENDED">APODERADO NO SE PRESENTÓ</option>
+              <option value="CANCELLED">CITACIÓN CANCELADA</option>
             </select>
           </div>
 
           <div>
-            <label className="block font-bold text-uecg-black uppercase text-[11px] mb-1">
-              Acta de Conclusiones y Compromisos Asumidos *
+            <label className="block font-bold text-uecg-black uppercase text-caption mb-1">
+              Acta de Conclusiones y Compromisos *
             </label>
             <textarea
               rows={8}
               value={meetingMinutes}
               onChange={(e) => setMeetingMinutes(e.target.value)}
-              placeholder="Redacte los acuerdos suscritos entre regencia/dirección y el tutor. Especifique compromisos del alumno y del hogar..."
-              className="w-full border border-uecg-line p-2 text-xs bg-white focus:outline-none focus:border-uecg-primary font-sans leading-relaxed"
+              placeholder="Redacte los acuerdos suscritos entre regencia/dirección y el tutor, o el motivo de la ausencia/cancelación..."
+              className="uecg-field w-full font-sans leading-relaxed"
               required
             />
           </div>
 
           <div className="pt-4 border-t border-uecg-line flex justify-end gap-2">
-            <button
-              type="button"
+            <Button variant="secondary"
               onClick={() => setSelectedCitationForResolve(null)}
-              className="px-4 py-2 border border-uecg-line text-xs font-bold uppercase tracking-wider text-uecg-black hover:bg-uecg-surface"
             >
               Cerrar
-            </button>
-            <button
+            </Button>
+            <Button variant="primary"
               type="submit"
               disabled={submittingResolution}
-              className="px-4 py-2 bg-uecg-primary hover:bg-uecg-primary/95 text-white text-xs font-bold uppercase tracking-wider flex items-center gap-2 disabled:opacity-50"
             >
               <CheckCircle2 className="w-4 h-4" />
-              <span>
-                {submittingResolution ? 'Guardando...' : 'Guardar y Archivar Acta'}
-              </span>
-            </button>
+              <span>{submittingResolution ? 'Guardando...' : 'Guardar y Archivar Acta'}</span>
+            </Button>
           </div>
         </form>
       </DrawerShell>

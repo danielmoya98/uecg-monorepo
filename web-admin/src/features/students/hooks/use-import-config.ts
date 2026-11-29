@@ -25,7 +25,7 @@ export const useImportConfig = () => {
     staleTime: 5 * 60 * 1000,
   });
 
-  const classrooms = classroomsResponse?.data || [];
+  const classrooms = useMemo(() => classroomsResponse?.data ?? [], [classroomsResponse]);
 
   // 3. Filtrar los cursos basados en la búsqueda del usuario
   const filteredClassrooms = useMemo(() => {

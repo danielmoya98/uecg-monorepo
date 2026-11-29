@@ -3,7 +3,8 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner'
 import { RbacService } from '../api/rbac.service'
 import type { Role } from '../api/rbac.service'
-import type { RoleDrawerMode } from '../components/role-drawer'
+import type { RoleDrawerMode } from '../components/role-drawer'
+import type { ApiError } from '@/shared/api/api-error'
 
 export const useRbacData = () => {
   const queryClient = useQueryClient()
@@ -33,7 +34,7 @@ export const useRbacData = () => {
       toast.success('POLÍTICA DE ACCESO ELIMINADA EXITOSAMENTE')
       queryClient.invalidateQueries({ queryKey: ['roles'] })
     },
-    onError: (error: any) => {
+    onError: (error: ApiError) => {
       const msg = error.response?.data?.message || 'Error al eliminar el rol'
       toast.error(typeof msg === 'string' ? msg : msg[0])
     },

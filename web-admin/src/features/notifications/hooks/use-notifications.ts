@@ -2,7 +2,7 @@ import { useEffect } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { NotificationsService } from '../api/notifications.service'
 import type { NotificationsResponse, SystemNotification } from '../types/notifications.types'
-import { useSocket } from '@/features/identity/providers/socket-provider'
+import { SSE_RECONNECTED, useSocket } from '@/features/identity/providers/socket-provider'
 import { playNotificationSound } from '@/shared/utils/sound'
 
 export const NOTIFICATIONS_QUERY_KEY = ['notifications']
@@ -45,10 +45,17 @@ export function useNotifications() {
       )
     }
 
+    // Tras un corte de la conexión en vivo, traer lo que llegó mientras tanto.
+    const handleReconnected = () => {
+      void queryClient.invalidateQueries({ queryKey: NOTIFICATIONS_QUERY_KEY })
+    }
+
     socket.on('notification-received', handleNewNotification)
+    socket.on(SSE_RECONNECTED, handleReconnected)
 
     return () => {
       socket.off('notification-received', handleNewNotification)
+      socket.off(SSE_RECONNECTED, handleReconnected)
     }
   }, [socket, queryClient])
 

@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from 'react'
-import { motion, AnimatePresence } from 'framer-motion'
+import { m, AnimatePresence } from 'framer-motion'
 import logoSvg from '@/assets/logo.svg'
 
 export interface AuthSlide {
@@ -53,12 +53,12 @@ export function AuthVisualPanel({
     <section
       onMouseEnter={() => setIsPaused(true)}
       onMouseLeave={() => setIsPaused(false)}
-      className="relative flex flex-col justify-between overflow-hidden bg-[#000060] text-white p-10 lg:w-[55%] lg:p-20 border-r border-uecg-line select-none"
+      className="relative flex flex-col justify-between overflow-hidden bg-uecg-dark text-white p-10 lg:w-[55%] lg:p-20 border-r border-uecg-line select-none"
     >
       {/* 1. SLIDER DE IMÁGENES DE FONDO (Con animación suave) */}
       <div className="absolute inset-0 z-0 overflow-hidden pointer-events-none">
         <AnimatePresence mode="sync">
-          <motion.div
+          <m.div
             key={currentSlide}
             initial={{ opacity: 0, scale: 1.08 }}
             animate={{ opacity: 0.28, scale: 1 }}
@@ -70,22 +70,22 @@ export function AuthVisualPanel({
         </AnimatePresence>
 
         {/* Degradado institucional azul superpuesto (garantiza alto contraste y tinte azul profundo) */}
-        <div className="absolute inset-0 bg-gradient-to-br from-[#000045]/90 via-[#000060]/75 to-[#000089]/60 mix-blend-multiply" />
-        <div className="absolute inset-0 bg-gradient-to-t from-[#000045]/90 via-transparent to-[#000050]/60" />
+        <div className="absolute inset-0 bg-gradient-to-br from-uecg-dark/90 via-uecg-dark/75 to-uecg-blue/60 mix-blend-multiply" />
+        <div className="absolute inset-0 bg-gradient-to-t from-uecg-dark/90 via-transparent to-uecg-dark/60" />
       </div>
 
       {/* 2. REJILLA ESTILO SUIZO */}
       <div className="absolute inset-0 bg-[linear-gradient(rgba(255,255,255,0.035)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.035)_1px,transparent_1px)] bg-[size:40px_40px] pointer-events-none z-[1]" />
 
       {/* 3. ELEMENTOS GEOMÉTRICOS VECTORIALES DE MARCA */}
-      <motion.div
+      <m.div
         initial={{ opacity: 0, scale: 0.8, rotate: 30 }}
         animate={{ opacity: 0.05, scale: 1, rotate: 45 }}
         transition={{ duration: 1.2, ease: [0.16, 1, 0.3, 1] }}
         className="pointer-events-none absolute -left-24 top-32 w-96 h-96 border-[16px] border-white rotate-45 z-[1]"
       />
 
-      <motion.div
+      <m.div
         initial={{ opacity: 0, scale: 0.8 }}
         animate={{ opacity: 0.12, scale: 1 }}
         transition={{ duration: 1.5, delay: 0.2, ease: [0.16, 1, 0.3, 1] }}
@@ -94,7 +94,7 @@ export function AuthVisualPanel({
 
       {/* 4. CABECERA Y LOGO OFICIAL (Z-10) */}
       <div className="relative z-10">
-        <motion.div
+        <m.div
           initial={{ opacity: 0, y: -20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
@@ -109,39 +109,39 @@ export function AuthVisualPanel({
             />
           </div>
           <div>
-            <span className="text-[10px] font-mono tracking-[0.25em] uppercase text-blue-200 block font-semibold">
+            <span className="text-micro font-mono tracking-[0.25em] uppercase text-blue-200 block font-semibold">
               SUCRE &bull; BOLIVIA
             </span>
             <span className="text-xs font-black tracking-wider uppercase text-white/90">
               {badgeText}
             </span>
           </div>
-        </motion.div>
+        </m.div>
 
-        <motion.span
+        <m.span
           initial={{ opacity: 0, x: -15 }}
           animate={{ opacity: 1, x: 0 }}
           transition={{ duration: 0.6, delay: 0.15, ease: [0.16, 1, 0.3, 1] }}
-          className="text-[10px] font-black uppercase tracking-[0.3em] text-blue-300 block"
+          className="text-micro font-black uppercase tracking-[0.3em] text-blue-300 block"
         >
           {subtitle}
-        </motion.span>
+        </m.span>
 
-        <motion.h1
+        <m.h1
           initial={{ opacity: 0, y: 15 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.7, delay: 0.3, ease: [0.16, 1, 0.3, 1] }}
           className="mt-4 text-7xl lg:text-9xl font-black tracking-tighter leading-none relative text-white"
         >
           {title}
-        </motion.h1>
+        </m.h1>
       </div>
 
       {/* 5. TEXTO DINÁMICO SINCRONIZADO AL SLIDER Y CONTROLES (Z-10) */}
       <div className="relative z-10 space-y-5">
         <div className="min-h-[85px] flex flex-col justify-end">
           <AnimatePresence mode="wait">
-            <motion.div
+            <m.div
               key={currentSlide}
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
@@ -149,13 +149,13 @@ export function AuthVisualPanel({
               transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
               className="border-l-2 border-blue-400 pl-4"
             >
-              <span className="block text-[10px] font-mono uppercase tracking-[0.2em] text-blue-300 font-bold mb-1.5">
+              <span className="block text-micro font-mono uppercase tracking-[0.2em] text-blue-300 font-bold mb-1.5">
                 {slides[currentSlide].tag}
               </span>
               <p className="max-w-xl text-sm sm:text-base text-white/85 leading-relaxed font-normal">
                 {slides[currentSlide].text}
               </p>
-            </motion.div>
+            </m.div>
           </AnimatePresence>
         </div>
 
@@ -177,7 +177,7 @@ export function AuthVisualPanel({
               />
             ))}
           </div>
-          <span className="text-[11px] font-mono font-medium text-white/50 tracking-wider">
+          <span className="text-caption font-mono font-medium text-white/50 tracking-wider">
             0{currentSlide + 1} / 0{slides.length}
           </span>
         </div>

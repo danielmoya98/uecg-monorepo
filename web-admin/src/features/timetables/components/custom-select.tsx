@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef } from 'react'
-import { ChevronDown } from 'lucide-react'
+import { ChevronDown } from 'lucide-react'
+import { Button } from '@/shared/ui'
 
 interface Option {
   value: string
@@ -31,10 +32,8 @@ export function CustomSelect({ value, onChange, options, placeholder }: CustomSe
 
   return (
     <div className="relative w-full" ref={containerRef}>
-      <button
-        type="button"
-        onClick={() => setIsOpen(!isOpen)}
-        className="w-full flex items-center justify-between border bg-white px-4 py-3.5 text-[11px] font-bold uppercase tracking-widest transition-colors shadow-sm cursor-pointer focus:outline-none border-uecg-line hover:border-uecg-blue focus:ring-2 focus:ring-uecg-blue"
+      <Button variant="secondary" size="lg"
+        onClick={() => setIsOpen(!isOpen)} className="w-full justify-between"
         aria-haspopup="listbox"
         aria-expanded={isOpen}
       >
@@ -45,7 +44,7 @@ export function CustomSelect({ value, onChange, options, placeholder }: CustomSe
           }`}
           aria-hidden="true"
         />
-      </button>
+      </Button>
       {isOpen && (
         <ul
           className="absolute top-full left-0 mt-1 w-full bg-white border border-uecg-line shadow-2xl z-[150] max-h-48 overflow-y-auto custom-scrollbar animate-in fade-in slide-in-from-top-1 p-0 list-none"
@@ -59,7 +58,7 @@ export function CustomSelect({ value, onChange, options, placeholder }: CustomSe
                   onChange(opt.value)
                   setIsOpen(false)
                 }}
-                className={`block w-full text-left px-4 py-3.5 text-[10px] font-bold uppercase tracking-widest transition-colors cursor-pointer border-none outline-none
+                className={`block w-full text-left px-4 py-3.5 text-micro font-bold uppercase tracking-widest transition-colors cursor-pointer border-none outline-none
                   ${
                     value === opt.value
                       ? 'bg-uecg-blue text-white'

@@ -1,8 +1,11 @@
 import type { DrawerMode } from '../hooks/use-subjects-data'
-import type { Subject } from '../types/subjects.types'
+import type { Subject, SubjectPayload } from '../types/subjects.types'
 import { DrawerShell } from '@/shared/ui/drawer-shell'
 import SubjectActionConfirm from './subject-action-confirm'
 import SubjectForm from './subject-form'
+import type { useSubjectsData } from '../hooks/use-subjects-data'
+
+type SubjectsData = ReturnType<typeof useSubjectsData>
 
 interface SubjectDrawerProps {
   isOpen: boolean
@@ -10,9 +13,9 @@ interface SubjectDrawerProps {
   mode: DrawerMode
   subjectData?: Subject | null
   allowedLevels: string[]
-  createMutation: any
-  updateMutation: any
-  deleteMutation: any
+  createMutation: SubjectsData['createMutation']
+  updateMutation: SubjectsData['updateMutation']
+  deleteMutation: SubjectsData['deleteMutation']
 }
 
 export default function SubjectDrawer({
@@ -25,7 +28,7 @@ export default function SubjectDrawer({
   updateMutation,
   deleteMutation,
 }: SubjectDrawerProps) {
-  const handleFormSubmit = (formData: any) => {
+  const handleFormSubmit = (formData: SubjectPayload) => {
     if (mode === 'create') {
       createMutation.mutate(formData)
     } else if (mode === 'edit' && subjectData?.id) {
@@ -60,7 +63,7 @@ export default function SubjectDrawer({
       maxWidth="max-w-[420px]"
     >
       {/* Contenedor del Formulario / Contenido */}
-      <div className="p-5 overflow-y-auto flex-1 custom-scrollbar" tabIndex={0}>
+      <div className="p-4 sm:p-6 overflow-y-auto flex-1 custom-scrollbar" tabIndex={0}>
         {mode === 'delete' ? (
           <SubjectActionConfirm
             subjectName={subjectData?.name}

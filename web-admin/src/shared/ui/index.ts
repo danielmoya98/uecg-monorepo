@@ -13,6 +13,17 @@ export * from './swiss-copy-button'
 export * from './morph-icon'
 export * from './swiss-batch-action-bar'
 
-
-
-
+// Kit del sistema de diseño (fase 2)
+export * from './button'
+export * from './button-styles'
+export * from './spinner'
+export * from './badge'
+export * from './skeleton'
+export * from './dialog'
+export * from './confirm-dialog'
+export * from './tooltip'
+export * from './tabs'
+export * from './animated-number'
+export * from './date-field'
+export * from './icon-button'
+export * from './action-menu'

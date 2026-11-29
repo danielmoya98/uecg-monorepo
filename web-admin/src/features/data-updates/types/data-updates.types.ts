@@ -8,14 +8,6 @@ export interface Student {
   rudeCode?: string;
 }
 
-export interface RudeRecord {
-  id: string;
-  zone?: string;
-  street?: string;
-  houseNumber?: string;
-  cellphone?: string;
-}
-
 export interface Enrollment {
   id: string;
   student: Student;
@@ -27,23 +19,58 @@ export interface Enrollment {
   };
 }
 
-export interface ProposedData {
-  names: string;
-  lastNamePaterno: string;
-  ci: string;
-  birthDate: string;
-  zone: string;
-  street: string;
-  houseNumber: string;
-  cellphone: string;
-}
-
+/** Solicitud pendiente de la lista (el detalle de cambios se pide aparte). */
 export interface DataUpdateRequest {
   id: string;
   createdAt: string;
   enrollmentId: string;
-  proposedData: ProposedData;
+  status?: "PENDING" | "APPROVED" | "REJECTED";
+  /** Nº de campos que realmente difieren del expediente actual. */
+  changesCount?: number;
   enrollment?: Enrollment;
+}
+
+export interface DiffFieldChange {
+  key: string;
+  label: string;
+  /** null = sin dato */
+  from: string | null;
+  to: string | null;
+}
+
+export interface DiffSection {
+  key: string;
+  title: string;
+  changes: DiffFieldChange[];
+}
+
+export interface DiffGuardian {
+  kind: "added" | "changed";
+  name: string;
+  relationship: string;
+  ci: string;
+  changes: DiffFieldChange[];
+}
+
+/** Respuesta de GET /data-updates/:id/diff */
+export interface DataUpdateDiff {
+  id: string;
+  status: "PENDING" | "APPROVED" | "REJECTED";
+  createdAt: string;
+  rejectionReason?: string | null;
+  student: {
+    names: string;
+    lastNamePaterno?: string | null;
+    lastNameMaterno?: string | null;
+    ci?: string | null;
+    rudeCode?: string | null;
+  };
+  classroom: { grade: string; section: string; level: string } | null;
+  totalChanges: number;
+  sections: DiffSection[];
+  guardians: DiffGuardian[];
+  canApprove: boolean;
+  blockedReason: string | null;
 }
 
 export interface BroadcastProjection {
@@ -80,4 +107,59 @@ export interface Classroom {
   grade: string;
   section: string;
   level: string;
+}
+
+// ── Formulario público de actualización RUDE (enlace enviado al tutor) ─────────
+
+export interface RudeGuardianForm {
+  relationship: string
+  names?: string
+  lastNamePaterno?: string
+  lastNameMaterno?: string
+  ci?: string
+  phone?: string
+  occupation?: string
+}
+
+/** Campos editables del expediente (todos texto; los selects envían su valor tal cual). */
+export interface PublicRudeForm {
+  names?: string
+  lastNamePaterno?: string
+  lastNameMaterno?: string
+  ci?: string
+  complement?: string
+  birthDate?: string
+  birthDepartment?: string
+  gender?: string
+  department?: string
+  province?: string
+  municipality?: string
+  zone?: string
+  street?: string
+  houseNumber?: string
+  phone?: string
+  cellphone?: string
+  nativeLanguage?: string
+  culturalIdentity?: string
+  water?: string
+  electricity?: string
+  sewage?: string
+  guardians: RudeGuardianForm[]
+}
+
+export type PublicRudeField = Exclude<keyof PublicRudeForm, 'guardians'>
+
+/** GET /data-updates/public/verify/:token */
+export interface PublicRudeVerifyResponse {
+  enrollmentId?: string
+  rudeCode?: string
+  student?: { names?: string; lastNamePaterno?: string; lastNameMaterno?: string }
+  formData?: Partial<PublicRudeForm>
+  /** Formato anidado antiguo (se tolera). */
+  data?: PublicRudeVerifyResponse
+}
+
+/** POST /data-updates/public/submit/:token */
+export interface PublicRudeSubmitResponse {
+  changesCount?: number
 }

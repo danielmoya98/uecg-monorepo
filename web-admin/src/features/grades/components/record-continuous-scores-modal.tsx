@@ -1,10 +1,13 @@
-import { useState, useEffect } from 'react'
+import { useState } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
-import { Loader2, Save } from 'lucide-react'
+import { Save } from 'lucide-react'
 import { toast } from 'sonner'
-import { DrawerShell } from '@/shared/ui/drawer-shell'
+import { DrawerShell, DrawerBody } from '@/shared/ui/drawer-shell'
 import { GradesService } from '../api/grades.service'
 import type { ContinuousAssessmentItem, ContinuousAssessmentScore } from '../types/grades.types'
+import { Spinner, Button } from '@/shared/ui'
+import type { ApiError } from '@/shared/api/api-error'
+import { useResetOnChange } from '@/shared/hooks/use-reset-on-change'
 
 interface RecordContinuousScoresModalProps {
   isOpen: boolean
@@ -35,12 +38,12 @@ export const RecordContinuousScoresModal = ({
   // 1. Query: Get scores for this item
   const { data: scoresData = [], isLoading } = useQuery<ContinuousAssessmentScore[]>({
     queryKey: ['continuous-scores', item?.id],
-    queryFn: () => (item ? GradesService.getItemScores(item.id) : Promise.resolve([])),
+    queryFn: () => (item ? GradesService.getItemScores(item) : Promise.resolve([])),
     enabled: isOpen && !!item?.id,
   })
 
   // Initialize drafts when scores load
-  useEffect(() => {
+  useResetOnChange([scoresData], () => {
     if (scoresData.length > 0) {
       const initialDrafts: Record<string, ScoreDraft> = {}
       scoresData.forEach((s) => {
@@ -52,7 +55,7 @@ export const RecordContinuousScoresModal = ({
       })
       setDrafts(initialDrafts)
     }
-  }, [scoresData])
+  }, { immediate: true })
 
   // 2. Mutation: Save scores
   const saveMutation = useMutation({
@@ -67,7 +70,7 @@ export const RecordContinuousScoresModal = ({
       queryClient.invalidateQueries({ queryKey: ['continuous-summary', teacherAssignmentId, trimesterId] })
       onClose()
     },
-    onError: (err: any) => {
+    onError: (err: ApiError) => {
       toast.error(err.response?.data?.message || 'Error al registrar calificaciones')
     },
   })
@@ -140,11 +143,12 @@ export const RecordContinuousScoresModal = ({
       title={`Calificar: ${item.title}`}
       kicker="EVALUACIÓN CONTINUA"
     >
+      <DrawerBody>
       <div className="flex flex-col gap-5">
         {/* Statistics Bar */}
-        <div className="grid grid-cols-3 gap-3 bg-gray-50 border border-uecg-line p-3">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 bg-gray-50 border border-uecg-line p-3">
           <div>
-            <span className="text-[9px] font-black uppercase tracking-widest text-uecg-gray block">
+            <span className="text-micro font-black uppercase tracking-widest text-uecg-gray block">
               Alumnos con Nota
             </span>
             <span className="text-sm font-black text-uecg-dark">
@@ -152,15 +156,15 @@ export const RecordContinuousScoresModal = ({
             </span>
           </div>
           <div>
-            <span className="text-[9px] font-black uppercase tracking-widest text-uecg-gray block">
+            <span className="text-micro font-black uppercase tracking-widest text-uecg-gray block">
               Promedio de Aula
             </span>
             <span className="text-sm font-black text-uecg-blue">
-              {average} <span className="text-[10px] text-gray-400">/ {item.maxScore}</span>
+              {average} <span className="text-micro text-gray-400">/ {item.maxScore}</span>
             </span>
           </div>
           <div>
-            <span className="text-[9px] font-black uppercase tracking-widest text-uecg-gray block">
+            <span className="text-micro font-black uppercase tracking-widest text-uecg-gray block">
               Nota Máxima
             </span>
             <span className="text-sm font-black text-emerald-600">
@@ -173,7 +177,7 @@ export const RecordContinuousScoresModal = ({
         <div className="border border-uecg-line overflow-hidden">
           {isLoading ? (
             <div className="flex items-center justify-center p-12 text-gray-400">
-              <Loader2 className="w-6 h-6 animate-spin mr-2" />
+              <Spinner size="lg" className="mr-2" />
               <span className="text-xs uppercase font-bold tracking-wider">Cargando lista de estudiantes...</span>
             </div>
           ) : scoresData.length === 0 ? (
@@ -183,7 +187,7 @@ export const RecordContinuousScoresModal = ({
           ) : (
             <div className="overflow-x-auto max-h-[calc(100vh-340px)] custom-scrollbar">
               <table className="w-full text-left border-collapse">
-                <thead className="sticky top-0 bg-uecg-dark text-white text-[10px] font-black uppercase tracking-widest z-10">
+                <thead className="sticky top-0 bg-uecg-dark text-white text-micro font-black uppercase tracking-widest z-10">
                   <tr>
                     <th className="p-2.5 border-r border-white/20">Estudiante</th>
                     <th className="p-2.5 text-center border-r border-white/20 w-24">
@@ -255,30 +259,27 @@ export const RecordContinuousScoresModal = ({
 
         {/* Footer Actions */}
         <div className="flex justify-between items-center pt-3 border-t border-uecg-line">
-          <button
-            type="button"
+          <Button variant="secondary"
             onClick={onClose}
-            className="px-4 py-2 border border-uecg-line text-xs font-black uppercase tracking-wider text-gray-600 hover:bg-gray-100"
           >
             Cerrar
-          </button>
+          </Button>
           {isEditable && (
-            <button
-              type="button"
+            <Button variant="dark"
               onClick={handleSave}
               disabled={saveMutation.isPending}
-              className="px-6 py-2.5 bg-uecg-dark text-white text-xs font-black uppercase tracking-widest hover:bg-uecg-blue transition-all disabled:opacity-50 flex items-center gap-2 shadow-sm"
             >
               {saveMutation.isPending ? (
-                <Loader2 className="w-4 h-4 animate-spin" />
+                <Spinner size="md" label="" />
               ) : (
                 <Save className="w-4 h-4" />
               )}
               Guardar Calificaciones
-            </button>
+            </Button>
           )}
         </div>
       </div>
+      </DrawerBody>
     </DrawerShell>
   )
 }

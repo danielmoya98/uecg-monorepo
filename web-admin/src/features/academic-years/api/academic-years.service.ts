@@ -1,5 +1,5 @@
 import { api } from '@/shared/api/client'
-import type { AcademicYearData, AcademicYearPayload } from '../types/academic-years.types'
+import type { AcademicYearData, AcademicYearPayload, CurrentAcademicYear } from '../types/academic-years.types'
 
 export interface AcademicYearsResponse {
   data: AcademicYearData[]
@@ -27,8 +27,8 @@ export const AcademicYearsService = {
   /**
    * Obtiene los datos detallados de la gestión académica que se encuentra activa actualmente.
    */
-   // eslint-disable-next-line @typescript-eslint/no-explicit-any
-   getCurrent: async (): Promise<any> => {
+   /** Gestión vigente, con sus trimestres. */
+   getCurrent: async (): Promise<CurrentAcademicYear> => {
      const response = await api.get('/academic-years/current')
      return response.data
    },

@@ -8,15 +8,26 @@ import type {
   DisciplinarySanctionStatus,
 } from '../types/discipline.types';
 
+// El API puede devolver un arreglo, { items }, { data } o { data: { items } }
+function extractList<T>(payload: unknown): T[] {
+  if (Array.isArray(payload)) return payload as T[]
+  const p = payload as { items?: unknown; data?: unknown } | null | undefined
+  if (Array.isArray(p?.items)) return p.items as T[]
+  if (Array.isArray(p?.data)) return p.data as T[]
+  const inner = p?.data as { items?: unknown } | undefined
+  return Array.isArray(inner?.items) ? (inner.items as T[]) : []
+}
+
 export const DisciplineService = {
   // --- KÁRDEX DISCIPLINARIO ---
   getRecords: async (params?: {
     studentId?: string;
     faultType?: string;
+    limit?: number;
   }): Promise<DisciplinaryRecord[]> => {
     const response = await api.get('/discipline/records', { params });
     const data = response.data;
-    return Array.isArray(data) ? data : data?.data || [];
+    return extractList(data);
   },
 
   createRecord: async (
@@ -42,10 +53,11 @@ export const DisciplineService = {
   getCitations: async (params?: {
     studentId?: string;
     status?: string;
+    limit?: number;
   }): Promise<ParentCitation[]> => {
     const response = await api.get('/discipline/citations', { params });
     const data = response.data;
-    return Array.isArray(data) ? data : data?.data || [];
+    return extractList(data);
   },
 
   createCitation: async (

@@ -3,6 +3,7 @@ import { useRouteContext } from '@tanstack/react-router'
 import type { DailyBlock } from '../types/attendance.types'
 
 export type AttendanceTab =
+  | 'today'
   | 'monitor'
   | 'scanner'
   | 'departures'
@@ -13,7 +14,7 @@ export type AttendanceTab =
 export const useAttendanceWorkspace = () => {
   const { can } = useRouteContext({ from: '/_authenticated' })
 
-  const [activeTab, setActiveTab] = useState<AttendanceTab>('monitor')
+  const [activeTab, setActiveTab] = useState<AttendanceTab>('today')
   const [selectedBlock, setSelectedBlock] = useState<DailyBlock | null>(null)
 
   const canJustify = can('manage:all', 'Attendance')

@@ -18,7 +18,8 @@ import {
   BOLIVIA_EXPEDITIONS,
   COUNTRY_CODES,
 } from "../schemas/profile.schema";
-import type { UserProfile, UpdateProfilePayload } from "../api/profile.service";
+import type { UserProfile, UpdateProfilePayload } from "../api/profile.service";
+import { Button } from '@/shared/ui'
 
 interface ProfileFormProps {
   profileData: UserProfile;
@@ -27,7 +28,7 @@ interface ProfileFormProps {
 }
 
 // Helpers para parsear valores compuestos
-function parseCi(rawCi?: string | null): { ciNumber: string; ciExpedition: any } {
+function parseCi(rawCi?: string | null): { ciNumber: string; ciExpedition: ProfileFormValues['ciExpedition'] } {
   if (!rawCi) return { ciNumber: "", ciExpedition: "CH" };
   const trimmed = rawCi.trim();
   const match = trimmed.match(/^(\d+)(?:\s+([A-Za-z]{2}))?$/);
@@ -36,7 +37,7 @@ function parseCi(rawCi?: string | null): { ciNumber: string; ciExpedition: any }
     const validExpeditions = ["CH", "LP", "CB", "OR", "PT", "TJ", "SC", "BE", "PD"];
     return {
       ciNumber: match[1] || "",
-      ciExpedition: validExpeditions.includes(expedition) ? expedition : "CH",
+      ciExpedition: (validExpeditions.includes(expedition) ? expedition : "CH") as ProfileFormValues['ciExpedition'],
     };
   }
   // Si solo son dígitos
@@ -120,7 +121,7 @@ export default function ProfileForm({
 
   return (
     <section className="bg-white border border-uecg-line p-6 shadow-sm">
-      <h2 className="text-[11px] font-black uppercase tracking-widest text-uecg-blue border-b border-uecg-line pb-3 mb-5 flex items-center gap-2">
+      <h2 className="text-caption font-black uppercase tracking-widest text-uecg-blue border-b border-uecg-line pb-3 mb-5 flex items-center gap-2">
         <User className="w-3.5 h-3.5" aria-hidden="true" /> Ficha Personal
       </h2>
 
@@ -161,7 +162,7 @@ export default function ProfileForm({
               <label htmlFor="fullName" className="label-swiss !mb-0">
                 Nombre Completo
               </label>
-              <span className="text-[9px] font-mono text-uecg-gray">Solo letras y espacios</span>
+              <span className="text-micro font-mono text-uecg-gray">Solo letras y espacios</span>
             </div>
             <input
               id="fullName"
@@ -186,7 +187,7 @@ export default function ProfileForm({
             {errors.fullName && (
               <p
                 id="fullName-error"
-                className="mt-1.5 text-[10px] font-bold uppercase tracking-widest text-red-500"
+                className="mt-1.5 text-micro font-bold uppercase tracking-widest text-red-500"
               >
                 {errors.fullName.message}
               </p>
@@ -202,7 +203,7 @@ export default function ProfileForm({
               >
                 <FileText className="w-3 h-3" aria-hidden="true" /> C.I. / Documento
               </label>
-              <span className="text-[9px] font-mono text-uecg-gray">Solo números</span>
+              <span className="text-micro font-mono text-uecg-gray">Solo números</span>
             </div>
             <div className="flex gap-2">
               <input
@@ -232,7 +233,7 @@ export default function ProfileForm({
               <select
                 id="ciExpedition"
                 {...register("ciExpedition")}
-                className="w-28 border border-uecg-line bg-white px-2 py-2.5 text-uecg-text focus:outline-none text-xs font-bold uppercase cursor-pointer"
+                className="uecg-field w-28 font-bold uppercase cursor-pointer"
                 disabled={isSubmitting}
                 aria-label="Departamento de Expedición del CI"
               >
@@ -246,7 +247,7 @@ export default function ProfileForm({
             {errors.ciNumber && (
               <p
                 id="ci-error"
-                className="mt-1.5 text-[10px] font-bold uppercase tracking-widest text-red-500"
+                className="mt-1.5 text-micro font-bold uppercase tracking-widest text-red-500"
               >
                 {errors.ciNumber.message}
               </p>
@@ -262,13 +263,13 @@ export default function ProfileForm({
               >
                 <Phone className="w-3 h-3" aria-hidden="true" /> Teléfono Celular
               </label>
-              <span className="text-[9px] font-mono text-uecg-gray">Solo números</span>
+              <span className="text-micro font-mono text-uecg-gray">Solo números</span>
             </div>
             <div className="flex gap-2">
               <select
                 id="phoneCountry"
                 {...register("phoneCountry")}
-                className="w-36 border border-uecg-line bg-white px-2 py-2.5 text-uecg-text focus:outline-none text-xs font-bold cursor-pointer"
+                className="uecg-field w-36 font-bold cursor-pointer"
                 disabled={isSubmitting}
                 aria-label="Código de País"
               >
@@ -306,7 +307,7 @@ export default function ProfileForm({
             {errors.phoneNumber && (
               <p
                 id="phone-error"
-                className="mt-1.5 text-[10px] font-bold uppercase tracking-widest text-red-500"
+                className="mt-1.5 text-micro font-bold uppercase tracking-widest text-red-500"
               >
                 {errors.phoneNumber.message}
               </p>
@@ -326,11 +327,7 @@ export default function ProfileForm({
               type="text"
               {...register("address")}
               placeholder="Calle, Número, Zona..."
-              className={`w-full border bg-transparent px-3 py-2.5 text-uecg-text focus:outline-none text-xs font-bold uppercase transition-colors ${
-                errors.address
-                  ? "border-red-500"
-                  : "border-uecg-line focus:border-uecg-blue"
-              }`}
+              className="uecg-field w-full font-bold uppercase"
               disabled={isSubmitting}
               aria-invalid={!!errors.address}
               aria-describedby={errors.address ? "address-error" : undefined}
@@ -338,7 +335,7 @@ export default function ProfileForm({
             {errors.address && (
               <p
                 id="address-error"
-                className="mt-1.5 text-[10px] font-bold uppercase tracking-widest text-red-500"
+                className="mt-1.5 text-micro font-bold uppercase tracking-widest text-red-500"
               >
                 {errors.address.message}
               </p>
@@ -358,11 +355,7 @@ export default function ProfileForm({
                 type="text"
                 {...register("specialty")}
                 placeholder="Ej. Ciencias Exactas, Lenguaje..."
-                className={`w-full border bg-transparent px-3 py-2.5 text-uecg-text focus:outline-none text-xs font-bold uppercase transition-colors ${
-                  errors.specialty
-                    ? "border-red-500"
-                    : "border-uecg-line focus:border-uecg-blue"
-                }`}
+                className="uecg-field w-full font-bold uppercase"
                 disabled={isSubmitting}
                 aria-invalid={!!errors.specialty}
                 aria-describedby={
@@ -372,7 +365,7 @@ export default function ProfileForm({
               {errors.specialty && (
                 <p
                   id="specialty-error"
-                  className="mt-1.5 text-[10px] font-bold uppercase tracking-widest text-red-500"
+                  className="mt-1.5 text-micro font-bold uppercase tracking-widest text-red-500"
                 >
                   {errors.specialty.message}
                 </p>
@@ -382,10 +375,9 @@ export default function ProfileForm({
         </div>
 
         <div className="flex justify-end pt-2 border-t border-uecg-line mt-2">
-          <button
+          <Button variant="primary" size="lg"
             type="submit"
             disabled={isSubmitting}
-            className="px-8 py-3 font-black uppercase tracking-widest text-[11px] bg-uecg-blue text-white hover:bg-uecg-dark transition-colors flex items-center gap-2 disabled:opacity-50 cursor-pointer focus:outline-none"
           >
             {isSubmitting ? (
               <>
@@ -396,7 +388,7 @@ export default function ProfileForm({
                 <Save className="w-3.5 h-3.5" aria-hidden="true" /> Actualizar Ficha
               </>
             )}
-          </button>
+          </Button>
         </div>
       </form>
     </section>

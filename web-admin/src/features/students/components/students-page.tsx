@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { useRouteContext } from "@tanstack/react-router";
+import { useEffect, useState } from "react";
+import { useNavigate, useRouteContext, useSearch } from "@tanstack/react-router";
 import { toast } from "sonner";
 
 // Hooks SRP co-localizados
@@ -19,18 +19,30 @@ import StudentKardexDrawer from "./StudentKardexDrawer";
 import WithdrawStudentDrawer from "./WithdrawStudentDrawer";
 import StudentActionDrawer from "./StudentActionDrawer";
 import StudentCarnetDrawer from "./StudentCarnetDrawer";
+import GuardianLinksDrawer from "./GuardianLinksDrawer";
+import AnnualReportDrawer from "./AnnualReportDrawer";
 import { MassiveBulletinsDrawer, useReportsExport } from "@/features/reports";
+import { logger } from '@/shared/utils/logger'
+import type { StudentRow } from '../types/student-row'
 
 export default function StudentsPage() {
   // 1. Permisos ABAC síncronos desde TanStack Router Context
   const { can } = useRouteContext({ from: "/_authenticated" });
   const canCreateStudent = can("create:any", "Student") || can("manage:all", "all");
   const canDownloadReports = can("read:any", "Grade") || can("manage:all", "all");
+  // El docente consulta a sus estudiantes; no emite credenciales, no gestiona
+  // fólder/notificaciones ni da de baja (eso es de Secretaría y Dirección).
+  const capabilities = {
+    identity: can("create:any", "Identity") || can("manage:all", "all"),
+    manage: can("write:any", "Enrollment") || can("manage:all", "all"),
+    bulletin: canDownloadReports,
+  };
 
   // 2. Inyección de Estado y Consultas (TanStack Query)
   const {
     searchTerm,
     setSearchTerm,
+    debouncedSearch,
     page,
     setPage,
     statusFilter,
@@ -52,6 +64,11 @@ export default function StudentsPage() {
   // Estados visuales locales
   const [viewMode, setViewMode] = useState<"table" | "grid">("table");
   const [isMassiveExportOpen, setIsMassiveExportOpen] = useState(false);
+  const [guardiansTarget, setGuardiansTarget] = useState<StudentRow | null>(null);
+  const [annualTarget, setAnnualTarget] = useState<StudentRow | null>(null);
+  const canManageGuardianLinks = can("manage:all", "GuardianLink") || can("manage:all", "all");
+  const canReadAnnualReport =
+    can("read:all", "AnnualClosure") || can("manage:all", "AnnualClosure") || can("manage:all", "all");
   const { isExporting, setIsExporting } = useReportsExport();
 
   // 3. Orquestador de drawers
@@ -72,6 +89,40 @@ export default function StudentsPage() {
     closeCarnet,
   } = useStudentDrawers();
 
+  // 3b. Enlaces profundos desde el buscador Ctrl+K (?q, ?classroom, ?enrollment&open).
+  //     Se aplican una vez por URL (ajuste de estado durante el render, sin efecto) y luego
+  //     se limpian de la barra de direcciones para que recargar no vuelva a abrir el cajón.
+  const deepLink = useSearch({ from: "/_authenticated/students/" });
+  const navigate = useNavigate();
+  const deepKey = deepLink.q || deepLink.classroom || deepLink.enrollment ? JSON.stringify(deepLink) : "";
+  const [appliedKey, setAppliedKey] = useState("");
+  const [pendingOpen, setPendingOpen] = useState<{ id: string; open: "kardex" | "carnet" | "annual"; q: string } | null>(null);
+  if (deepKey && deepKey !== appliedKey) {
+    setAppliedKey(deepKey);
+    if (deepLink.classroom) {
+      setLevelFilter("");
+      setClassroomFilter(deepLink.classroom);
+      setSearchTerm(deepLink.q ?? "");
+    } else if (deepLink.q !== undefined) {
+      setClassroomFilter("");
+      setSearchTerm(deepLink.q);
+    }
+    setPendingOpen(deepLink.enrollment ? { id: deepLink.enrollment, open: deepLink.open ?? "kardex", q: deepLink.q ?? "" } : null);
+  }
+  useEffect(() => {
+    if (deepKey) void navigate({ to: "/students", search: {}, replace: true });
+  }, [deepKey, navigate]);
+
+  // Abrir el cajón pedido cuando el estudiante ya está en la lista filtrada.
+  if (pendingOpen && debouncedSearch === pendingOpen.q && !isFetching && !isPending) {
+    const row = enrollments.find((e: { id: string }) => e.id === pendingOpen.id);
+    setPendingOpen(null);
+    if (!row) toast.error("No se encontró al estudiante en la gestión activa.");
+    else if (pendingOpen.open === "carnet") openCarnet(row);
+    else if (pendingOpen.open === "annual") setAnnualTarget(row);
+    else openKardex(row.id);
+  }
+
   // 4. Inyección de Mutaciones (Server State Actions)
   const { notifyMutation, markPhysicalMutation } = useStudentMutations({
     onSuccessAction: closeActionDrawer,
@@ -87,7 +138,7 @@ export default function StudentsPage() {
       const { ReportsService } = await import("@/features/reports/api/reports.service");
       const bulletinData = await ReportsService.getIndividualBulletinData(enrollmentId);
       
-      toast.loading(`Compilando libreta Ley 070 para ${studentName}...`, { id: toastId });
+      toast.loading(`Compilando boletín de notas de ${studentName}...`, { id: toastId });
 
       // Importamos de manera asíncrona la librería de PDF y la plantilla
       const { pdf } = await import("@react-pdf/renderer");
@@ -99,16 +150,16 @@ export default function StudentsPage() {
       const link = document.createElement("a");
       link.href = url;
       const safeName = studentName.replace(/[^a-zA-Z0-9]/g, "_");
-      link.download = `Libreta_070_${safeName}.pdf`;
+      link.download = `Boletin_Notas_${safeName}.pdf`;
 
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);
       URL.revokeObjectURL(url);
 
-      toast.success("¡Libreta generada y descargada!", { id: toastId });
+      toast.success("¡Boletín de notas descargado!", { id: toastId });
     } catch (error) {
-      console.error("Error descargando libreta:", error);
+      logger.error("Error descargando libreta:", error);
       toast.error("Ocurrió un error al compilar el PDF de calificaciones.", { id: toastId });
     }
   };
@@ -154,7 +205,10 @@ export default function StudentsPage() {
           onOpenWithdraw={openWithdraw}
           onActionRequest={openActionDrawer}
           onOpenCarnet={openCarnet}
+          onOpenGuardians={canManageGuardianLinks ? setGuardiansTarget : undefined}
+          onOpenAnnualReport={canReadAnnualReport ? setAnnualTarget : undefined}
           onDownloadBulletin={handleDownloadBulletin}
+          capabilities={capabilities}
         />
       ) : (
         <StudentsGrid
@@ -165,7 +219,10 @@ export default function StudentsPage() {
           onOpenWithdraw={openWithdraw}
           onActionRequest={openActionDrawer}
           onOpenCarnet={openCarnet}
+          onOpenGuardians={canManageGuardianLinks ? setGuardiansTarget : undefined}
+          onOpenAnnualReport={canReadAnnualReport ? setAnnualTarget : undefined}
           onDownloadBulletin={handleDownloadBulletin}
+          capabilities={capabilities}
         />
       )}
 
@@ -205,9 +262,21 @@ export default function StudentsPage() {
       />
 
       <StudentCarnetDrawer
+        academicYear={currentYear ? { id: currentYear.id, year: currentYear.year, status: 'ACTIVE' } : undefined}
         isOpen={!!carnetData}
         onClose={closeCarnet}
         enrollment={carnetData}
+      />
+
+      <AnnualReportDrawer
+        isOpen={!!annualTarget}
+        onClose={() => setAnnualTarget(null)}
+        enrollment={annualTarget}
+      />
+      <GuardianLinksDrawer
+        isOpen={!!guardiansTarget}
+        onClose={() => setGuardiansTarget(null)}
+        enrollment={guardiansTarget}
       />
 
       <MassiveBulletinsDrawer

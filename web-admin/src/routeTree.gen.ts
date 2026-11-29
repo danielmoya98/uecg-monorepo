@@ -20,9 +20,11 @@ import { Route as AuthenticatedTeacherAssignmentsRouteImport } from './app/route
 import { Route as AuthenticatedSubjectsRouteImport } from './app/router/_authenticated/subjects'
 import { Route as AuthenticatedStudentsRouteImport } from './app/router/_authenticated/students'
 import { Route as AuthenticatedSettingsRouteImport } from './app/router/_authenticated/settings'
+import { Route as AuthenticatedSessionsRouteImport } from './app/router/_authenticated/sessions'
 import { Route as AuthenticatedRbacRouteImport } from './app/router/_authenticated/rbac'
 import { Route as AuthenticatedProfileRouteImport } from './app/router/_authenticated/profile'
 import { Route as AuthenticatedPhysicalSpacesRouteImport } from './app/router/_authenticated/physical-spaces'
+import { Route as AuthenticatedNoticesRouteImport } from './app/router/_authenticated/notices'
 import { Route as AuthenticatedIdentityRouteImport } from './app/router/_authenticated/identity'
 import { Route as AuthenticatedGradesRouteImport } from './app/router/_authenticated/grades'
 import { Route as AuthenticatedEnrollmentsRouteImport } from './app/router/_authenticated/enrollments'
@@ -106,6 +108,13 @@ const AuthenticatedSettingsRoute = AuthenticatedSettingsRouteImport.update({
 } as any).lazy(() =>
   import('./app/router/_authenticated/settings.lazy').then((d) => d.Route),
 )
+const AuthenticatedSessionsRoute = AuthenticatedSessionsRouteImport.update({
+  id: '/sessions',
+  path: '/sessions',
+  getParentRoute: () => AuthenticatedRoute,
+} as any).lazy(() =>
+  import('./app/router/_authenticated/sessions.lazy').then((d) => d.Route),
+)
 const AuthenticatedRbacRoute = AuthenticatedRbacRouteImport.update({
   id: '/rbac',
   path: '/rbac',
@@ -130,6 +139,13 @@ const AuthenticatedPhysicalSpacesRoute =
       (d) => d.Route,
     ),
   )
+const AuthenticatedNoticesRoute = AuthenticatedNoticesRouteImport.update({
+  id: '/notices',
+  path: '/notices',
+  getParentRoute: () => AuthenticatedRoute,
+} as any).lazy(() =>
+  import('./app/router/_authenticated/notices.lazy').then((d) => d.Route),
+)
 const AuthenticatedIdentityRoute = AuthenticatedIdentityRouteImport.update({
   id: '/identity',
   path: '/identity',
@@ -271,9 +287,11 @@ export interface FileRoutesByFullPath {
   '/enrollments': typeof AuthenticatedEnrollmentsRouteWithChildren
   '/grades': typeof AuthenticatedGradesRoute
   '/identity': typeof AuthenticatedIdentityRoute
+  '/notices': typeof AuthenticatedNoticesRoute
   '/physical-spaces': typeof AuthenticatedPhysicalSpacesRoute
   '/profile': typeof AuthenticatedProfileRoute
   '/rbac': typeof AuthenticatedRbacRoute
+  '/sessions': typeof AuthenticatedSessionsRoute
   '/settings': typeof AuthenticatedSettingsRoute
   '/students': typeof AuthenticatedStudentsRouteWithChildren
   '/subjects': typeof AuthenticatedSubjectsRoute
@@ -300,9 +318,11 @@ export interface FileRoutesByTo {
   '/discipline': typeof AuthenticatedDisciplineRoute
   '/grades': typeof AuthenticatedGradesRoute
   '/identity': typeof AuthenticatedIdentityRoute
+  '/notices': typeof AuthenticatedNoticesRoute
   '/physical-spaces': typeof AuthenticatedPhysicalSpacesRoute
   '/profile': typeof AuthenticatedProfileRoute
   '/rbac': typeof AuthenticatedRbacRoute
+  '/sessions': typeof AuthenticatedSessionsRoute
   '/settings': typeof AuthenticatedSettingsRoute
   '/subjects': typeof AuthenticatedSubjectsRoute
   '/teacher-assignments': typeof AuthenticatedTeacherAssignmentsRoute
@@ -331,9 +351,11 @@ export interface FileRoutesById {
   '/_authenticated/enrollments': typeof AuthenticatedEnrollmentsRouteWithChildren
   '/_authenticated/grades': typeof AuthenticatedGradesRoute
   '/_authenticated/identity': typeof AuthenticatedIdentityRoute
+  '/_authenticated/notices': typeof AuthenticatedNoticesRoute
   '/_authenticated/physical-spaces': typeof AuthenticatedPhysicalSpacesRoute
   '/_authenticated/profile': typeof AuthenticatedProfileRoute
   '/_authenticated/rbac': typeof AuthenticatedRbacRoute
+  '/_authenticated/sessions': typeof AuthenticatedSessionsRoute
   '/_authenticated/settings': typeof AuthenticatedSettingsRoute
   '/_authenticated/students': typeof AuthenticatedStudentsRouteWithChildren
   '/_authenticated/subjects': typeof AuthenticatedSubjectsRoute
@@ -363,9 +385,11 @@ export interface FileRouteTypes {
     | '/enrollments'
     | '/grades'
     | '/identity'
+    | '/notices'
     | '/physical-spaces'
     | '/profile'
     | '/rbac'
+    | '/sessions'
     | '/settings'
     | '/students'
     | '/subjects'
@@ -392,9 +416,11 @@ export interface FileRouteTypes {
     | '/discipline'
     | '/grades'
     | '/identity'
+    | '/notices'
     | '/physical-spaces'
     | '/profile'
     | '/rbac'
+    | '/sessions'
     | '/settings'
     | '/subjects'
     | '/teacher-assignments'
@@ -422,9 +448,11 @@ export interface FileRouteTypes {
     | '/_authenticated/enrollments'
     | '/_authenticated/grades'
     | '/_authenticated/identity'
+    | '/_authenticated/notices'
     | '/_authenticated/physical-spaces'
     | '/_authenticated/profile'
     | '/_authenticated/rbac'
+    | '/_authenticated/sessions'
     | '/_authenticated/settings'
     | '/_authenticated/students'
     | '/_authenticated/subjects'
@@ -525,6 +553,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedSettingsRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
+    '/_authenticated/sessions': {
+      id: '/_authenticated/sessions'
+      path: '/sessions'
+      fullPath: '/sessions'
+      preLoaderRoute: typeof AuthenticatedSessionsRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
     '/_authenticated/rbac': {
       id: '/_authenticated/rbac'
       path: '/rbac'
@@ -544,6 +579,13 @@ declare module '@tanstack/react-router' {
       path: '/physical-spaces'
       fullPath: '/physical-spaces'
       preLoaderRoute: typeof AuthenticatedPhysicalSpacesRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/notices': {
+      id: '/_authenticated/notices'
+      path: '/notices'
+      fullPath: '/notices'
+      preLoaderRoute: typeof AuthenticatedNoticesRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
     '/_authenticated/identity': {
@@ -697,9 +739,11 @@ interface AuthenticatedRouteChildren {
   AuthenticatedEnrollmentsRoute: typeof AuthenticatedEnrollmentsRouteWithChildren
   AuthenticatedGradesRoute: typeof AuthenticatedGradesRoute
   AuthenticatedIdentityRoute: typeof AuthenticatedIdentityRoute
+  AuthenticatedNoticesRoute: typeof AuthenticatedNoticesRoute
   AuthenticatedPhysicalSpacesRoute: typeof AuthenticatedPhysicalSpacesRoute
   AuthenticatedProfileRoute: typeof AuthenticatedProfileRoute
   AuthenticatedRbacRoute: typeof AuthenticatedRbacRoute
+  AuthenticatedSessionsRoute: typeof AuthenticatedSessionsRoute
   AuthenticatedSettingsRoute: typeof AuthenticatedSettingsRoute
   AuthenticatedStudentsRoute: typeof AuthenticatedStudentsRouteWithChildren
   AuthenticatedSubjectsRoute: typeof AuthenticatedSubjectsRoute
@@ -720,9 +764,11 @@ const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
   AuthenticatedEnrollmentsRoute: AuthenticatedEnrollmentsRouteWithChildren,
   AuthenticatedGradesRoute: AuthenticatedGradesRoute,
   AuthenticatedIdentityRoute: AuthenticatedIdentityRoute,
+  AuthenticatedNoticesRoute: AuthenticatedNoticesRoute,
   AuthenticatedPhysicalSpacesRoute: AuthenticatedPhysicalSpacesRoute,
   AuthenticatedProfileRoute: AuthenticatedProfileRoute,
   AuthenticatedRbacRoute: AuthenticatedRbacRoute,
+  AuthenticatedSessionsRoute: AuthenticatedSessionsRoute,
   AuthenticatedSettingsRoute: AuthenticatedSettingsRoute,
   AuthenticatedStudentsRoute: AuthenticatedStudentsRouteWithChildren,
   AuthenticatedSubjectsRoute: AuthenticatedSubjectsRoute,

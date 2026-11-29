@@ -1,3 +1,4 @@
+import { newUuid } from '@/shared/utils/uuid'
 import { api } from '@/shared/api/client'
 import type {
   Classroom,
@@ -39,7 +40,7 @@ export const ClassroomsService = {
   create: async (data: ClassroomPayload): Promise<Classroom> => {
     const response = await api.post('/classrooms', data, {
       headers: {
-        'x-idempotency-key': crypto.randomUUID(),
+        'x-idempotency-key': newUuid(),
       },
     })
     return response.data.data !== undefined ? response.data.data : response.data
@@ -58,7 +59,7 @@ export const ClassroomsService = {
   createBulk: async (data: BulkClassroomPayload): Promise<BulkClassroomResponse> => {
     const response = await api.post('/classrooms/bulk', data, {
       headers: {
-        'x-idempotency-key': crypto.randomUUID(),
+        'x-idempotency-key': newUuid(),
       },
     })
     return response.data.data !== undefined ? response.data.data : response.data

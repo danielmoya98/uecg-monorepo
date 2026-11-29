@@ -32,8 +32,6 @@ export interface InstitutionPayload {
   schedulingMode: 'FIXED_BASE' | 'DYNAMIC';
   directorId?: string | null;
   motto?: string | null;
-  logoUrl?: string | null;
-  sealUrl?: string | null;
 }
 
 export interface Institution extends InstitutionPayload {
@@ -55,6 +53,4 @@ export interface AttendanceSettingsPayload {
   lateToleranceMinutes: number;
   absentToleranceMinutes: number;
   notificationFrequency: string;
-  winterScheduleEnabled?: boolean;
-  winterScheduleDelayMinutes?: number;
 }

@@ -10,7 +10,8 @@ interface StudentsFiltersProps {
   statusFilter: string;
   onStatusChange: (value: string) => void;
   allowedLevels: string[];
-  availableClassrooms: any[];
+  /** Solo lo que muestra el selector de curso. */
+  availableClassrooms: Array<{ id: string; level: string; grade: string; section: string }>;
   viewMode: "table" | "grid";
   onViewModeChange: (mode: "table" | "grid") => void;
 }

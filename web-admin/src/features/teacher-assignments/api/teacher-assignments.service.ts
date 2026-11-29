@@ -1,3 +1,4 @@
+import { newUuid } from '@/shared/utils/uuid'
 import { api } from '@/shared/api/client'
 import type {
   TeacherAssignmentsResponse,
@@ -29,7 +30,7 @@ export const TeacherAssignmentsService = {
   clone: async (data: CloneTeacherAssignmentsPayload): Promise<CloneResponse> => {
     const response = await api.post('/teacher-assignments/clone', data, {
       headers: {
-        'x-idempotency-key': crypto.randomUUID(),
+        'x-idempotency-key': newUuid(),
       },
     })
     return response.data.data !== undefined ? response.data.data : response.data
@@ -38,7 +39,7 @@ export const TeacherAssignmentsService = {
   create: async (data: CreateTeacherAssignmentPayload): Promise<TeacherAssignment> => {
     const response = await api.post('/teacher-assignments', data, {
       headers: {
-        'x-idempotency-key': crypto.randomUUID(),
+        'x-idempotency-key': newUuid(),
       },
     })
     return response.data.data !== undefined ? response.data.data : response.data
@@ -50,7 +51,7 @@ export const TeacherAssignmentsService = {
   ): Promise<TeacherAssignment> => {
     const response = await api.patch(`/teacher-assignments/${id}`, data, {
       headers: {
-        'x-idempotency-key': crypto.randomUUID(),
+        'x-idempotency-key': newUuid(),
       },
     })
     return response.data.data !== undefined ? response.data.data : response.data
