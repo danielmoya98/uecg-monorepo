@@ -12,8 +12,9 @@ import 'package:uecg_app/features/dashboard/presentation/providers/continuous_pr
 import 'package:uecg_app/features/dashboard/presentation/providers/teacher_grades_provider.dart';
 import 'package:uecg_app/features/dashboard/presentation/widgets/attendance_widgets.dart';
 
-/// Evaluación continua del curso en un trimestre: actividades por dimensión
-/// (Ley 070), notas por actividad, promedios y consolidación en la libreta.
+/// Cuaderno pedagógico del curso en un trimestre: actividades por dimensión
+/// (Ley 070), registro de entregas y promedios. La planilla trimestral se
+/// recalcula sola en la API cada vez que se guarda un registro.
 class ContinuousAssessmentScreen extends ConsumerStatefulWidget {
   const ContinuousAssessmentScreen({super.key, required this.course, required this.trimester});
 
@@ -38,6 +39,7 @@ class _ContinuousAssessmentScreenState extends ConsumerState<ContinuousAssessmen
   void _refresh() {
     ref.invalidate(continuousBoardProvider(_args));
     ref.invalidate(continuousSummaryProvider(_args));
+    ref.invalidate(gradeSheetProvider((assignmentId: widget.course.id, trimesterId: widget.trimester.id)));
   }
 
   Future<void> _newItem() async {
@@ -60,7 +62,7 @@ class _ContinuousAssessmentScreenState extends ConsumerState<ContinuousAssessmen
       builder: (c) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppTheme.radiusMd)),
         title: const Text('¿Eliminar actividad?'),
-        content: Text('Se borrarán «${item.title}» y sus ${item.gradedCount} nota(s). Los promedios se recalculan.'),
+        content: Text('Se borrarán «${item.title}» y su registro (${item.gradedCount}). La planilla se recalcula.'),
         actions: [
           TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('CANCELAR')),
           TextButton(
@@ -87,33 +89,7 @@ class _ContinuousAssessmentScreenState extends ConsumerState<ContinuousAssessmen
     );
     if (saved == true) {
       _refresh();
-      _snack('Notas de la actividad guardadas.');
-    }
-  }
-
-  Future<void> _consolidate() async {
-    final ok = await showDialog<bool>(
-      context: context,
-      builder: (c) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppTheme.radiusMd)),
-        title: const Text('¿Consolidar en la libreta?'),
-        content: const Text(
-          'Los promedios de las actividades reemplazan las notas SER, SABER, HACER y AUTO del trimestre en la planilla oficial.',
-        ),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('CANCELAR')),
-          TextButton(onPressed: () => Navigator.pop(c, true), child: const Text('CONSOLIDAR')),
-        ],
-      ),
-    );
-    if (ok != true) return;
-    try {
-      await ref.read(continuousRepositoryProvider).syncToTrimester(widget.course.id, widget.trimester.id);
-      ref.invalidate(continuousSummaryProvider(_args));
-      ref.invalidate(gradeSheetProvider((assignmentId: widget.course.id, trimesterId: widget.trimester.id)));
-      _snack('Promedios consolidados en la libreta del trimestre.');
-    } catch (e) {
-      _snack(apiErrorMessage(e, 'No se pudo consolidar'), error: true);
+      _snack('Registro guardado. La planilla se recalculó.');
     }
   }
 
@@ -131,7 +107,7 @@ class _ContinuousAssessmentScreenState extends ConsumerState<ContinuousAssessmen
           title: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('EVALUACIÓN CONTINUA', style: textTheme.labelSmall),
+              Text('CUADERNO PEDAGÓGICO', style: textTheme.labelSmall),
               Text('${widget.course.displayName} · ${widget.trimester.label}',
                   style: textTheme.bodyLarge?.copyWith(fontSize: 11.5), maxLines: 1, overflow: TextOverflow.ellipsis),
             ],
@@ -156,7 +132,7 @@ class _ContinuousAssessmentScreenState extends ConsumerState<ContinuousAssessmen
         body: TabBarView(
           children: [
             _ActivitiesTab(args: _args, editable: _editable, onOpen: _openItem, onDelete: _delete),
-            _AveragesTab(args: _args, editable: _editable, onConsolidate: _consolidate),
+            _AveragesTab(args: _args),
           ],
         ),
       ),
@@ -200,7 +176,7 @@ class _ActivitiesTab extends ConsumerWidget {
               const AppEmptyState(
                 icon: Icons.assignment_outlined,
                 title: 'Sin actividades',
-                message: 'Crea exámenes, tareas o prácticas por dimensión. Sus promedios alimentan la libreta del trimestre.',
+                message: 'Crea tareas o valoraciones por dimensión. La planilla del trimestre se calcula sola con el registro.',
               ),
             for (final d in AssessmentDimension.values)
               if (board.itemsOf(d).isNotEmpty) ...[
@@ -221,10 +197,15 @@ class _ActivitiesTab extends ConsumerWidget {
                       onTap: () => onOpen(board, item),
                       title: Text(item.title, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14)),
                       subtitle: Text(
-                        '${item.activityDate == null ? '' : '${item.activityDate!.day}/${item.activityDate!.month} · '}'
-                        'sobre ${item.maxScore} · ${item.gradedCount}/${board.students.length} calificados',
+                        '${item.kind == ContinuousItemKind.activity ? 'Con entrega' : 'Valoración'}'
+                        '${item.dueDate != null ? ' · entrega ${_dm(item.dueDate!)}' : item.activityDate != null ? ' · ${_dm(item.activityDate!)}' : ''}'
+                        ' · sobre ${item.maxScore}\n'
+                        '${item.countOf(ContinuousScoreStatus.delivered)} ${ContinuousScoreStatus.delivered.label(item.kind).toLowerCase()}'
+                        '${item.countOf(ContinuousScoreStatus.notDelivered) > 0 ? ' · ${item.countOf(ContinuousScoreStatus.notDelivered)} ${ContinuousScoreStatus.notDelivered.label(item.kind).toLowerCase()}' : ''}'
+                        '${board.students.length - item.gradedCount > 0 ? ' · ${board.students.length - item.gradedCount} pendiente' : ''}',
                         style: const TextStyle(fontSize: 12),
                       ),
+                      isThreeLine: true,
                       trailing: editable
                           ? IconButton(
                               tooltip: 'Eliminar actividad',
@@ -243,11 +224,9 @@ class _ActivitiesTab extends ConsumerWidget {
 }
 
 class _AveragesTab extends ConsumerWidget {
-  const _AveragesTab({required this.args, required this.editable, required this.onConsolidate});
+  const _AveragesTab({required this.args});
 
   final CourseTrimester args;
-  final bool editable;
-  final VoidCallback onConsolidate;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -264,31 +243,16 @@ class _AveragesTab extends ConsumerWidget {
         ]),
         data: (avgs) {
           final students = board.value?.students ?? const <ContinuousStudent>[];
-          final pending = avgs.values.where((a) => a.total != null && !a.isConsolidated).length;
           return ListView(
             key: const Key('continuous-averages'),
             physics: const AlwaysScrollableScrollPhysics(),
             padding: const EdgeInsets.fromLTRB(24, 16, 24, 32),
             children: [
-              if (editable && avgs.values.any((a) => a.total != null))
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 16),
-                  child: SizedBox(
-                    width: double.infinity,
-                    child: ElevatedButton.icon(
-                      key: const Key('continuous-consolidate'),
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: AppTheme.swissBlue,
-                        foregroundColor: AppTheme.pureWhite,
-                        padding: const EdgeInsets.symmetric(vertical: 14),
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppTheme.radiusSm)),
-                      ),
-                      onPressed: onConsolidate,
-                      icon: const Icon(Icons.move_down_rounded),
-                      label: Text(pending > 0 ? 'CONSOLIDAR EN LIBRETA ($pending sin pasar)' : 'CONSOLIDAR EN LIBRETA'),
-                    ),
-                  ),
-                ),
+              Text(
+                'No entregó cuenta 0 · exentos y pendientes no cuentan.',
+                style: textTheme.bodyLarge?.copyWith(fontSize: 12),
+              ),
+              const SizedBox(height: 4),
               Text('SER 10 · SABER 45 · HACER 40 · AUTO 5', style: textTheme.labelSmall?.copyWith(fontSize: 9.5, color: AppTheme.slateGray)),
               const SizedBox(height: 8),
               if (students.isEmpty) const AppEmptyState(icon: Icons.groups_outlined, title: 'Sin estudiantes'),
@@ -335,8 +299,8 @@ class _AverageRow extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.only(right: 8),
               child: avg.isConsolidated
-                  ? const StatusPill(text: 'EN LIBRETA', color: AppTheme.success, soft: AppTheme.successSoft)
-                  : const StatusPill(text: 'SIN PASAR', color: AppTheme.warning, soft: AppTheme.warningSoft),
+                  ? const StatusPill(text: 'EN PLANILLA', color: AppTheme.success, soft: AppTheme.successSoft)
+                  : const StatusPill(text: 'SIN APLICAR', color: AppTheme.warning, soft: AppTheme.warningSoft),
             ),
           Text(n(avg.total), style: textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w900, color: AppTheme.swissBlue)),
         ],
@@ -359,7 +323,9 @@ class _NewItemSheetState extends ConsumerState<_NewItemSheet> {
   final _title = TextEditingController();
   final _max = TextEditingController(text: '100');
   AssessmentDimension _dimension = AssessmentDimension.saber;
+  ContinuousItemKind _kind = ContinuousItemKind.activity;
   DateTime _date = DateTime.now();
+  DateTime? _due;
   bool _saving = false;
   String? _error;
 
@@ -375,6 +341,10 @@ class _NewItemSheetState extends ConsumerState<_NewItemSheet> {
     final max = int.tryParse(_max.text.trim());
     if (title.length < 3) return setState(() => _error = 'Escribe un título (mínimo 3 letras).');
     if (max == null || max < 1 || max > 100) return setState(() => _error = 'El puntaje máximo va de 1 a 100.');
+    final due = _kind == ContinuousItemKind.activity ? _due : null;
+    if (due != null && DateTime(due.year, due.month, due.day).isBefore(DateTime(_date.year, _date.month, _date.day))) {
+      return setState(() => _error = 'La entrega no puede ser antes de la fecha de la actividad.');
+    }
     setState(() {
       _saving = true;
       _error = null;
@@ -386,6 +356,8 @@ class _NewItemSheetState extends ConsumerState<_NewItemSheet> {
             dimension: _dimension,
             title: title,
             activityDate: _date,
+            kind: _kind,
+            dueDate: due,
             maxScore: max,
           );
       if (mounted) Navigator.of(context).pop(true);
@@ -412,6 +384,24 @@ class _NewItemSheetState extends ConsumerState<_NewItemSheet> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text('NUEVA ACTIVIDAD', style: textTheme.labelSmall?.copyWith(color: AppTheme.swissBlue)),
+              const SizedBox(height: 12),
+              SegmentedButton<ContinuousItemKind>(
+                key: const Key('continuous-item-kind'),
+                showSelectedIcon: false,
+                segments: const [
+                  ButtonSegment(value: ContinuousItemKind.activity, label: Text('Con entrega'), icon: Icon(Icons.campaign_outlined, size: 18)),
+                  ButtonSegment(value: ContinuousItemKind.assessment, label: Text('Valoración'), icon: Icon(Icons.fact_check_outlined, size: 18)),
+                ],
+                selected: {_kind},
+                onSelectionChanged: (v) => setState(() => _kind = v.first),
+              ),
+              const SizedBox(height: 6),
+              Text(
+                _kind == ContinuousItemKind.activity
+                    ? 'Se avisa a los estudiantes. La entrega se registra en clase (sin archivos).'
+                    : 'Examen, exposición u observación en clase. Sin aviso a los estudiantes.',
+                style: textTheme.bodyLarge?.copyWith(fontSize: 11.5),
+              ),
               const SizedBox(height: 12),
               SegmentedButton<AssessmentDimension>(
                 showSelectedIcon: false,
@@ -452,6 +442,23 @@ class _NewItemSheetState extends ConsumerState<_NewItemSheet> {
                   ),
                 ],
               ),
+              if (_kind == ContinuousItemKind.activity) ...[
+                const SizedBox(height: 8),
+                OutlinedButton.icon(
+                  key: const Key('continuous-item-due'),
+                  icon: const Icon(Icons.event_available_outlined, size: 18),
+                  label: Text(_due == null ? 'Fecha de entrega (opcional)' : 'Entrega: ${_due!.day}/${_due!.month}/${_due!.year}'),
+                  onPressed: () async {
+                    final d = await showDatePicker(
+                      context: context,
+                      initialDate: _due ?? _date,
+                      firstDate: _date,
+                      lastDate: DateTime(_date.year, 12, 31),
+                    );
+                    if (d != null) setState(() => _due = d);
+                  },
+                ),
+              ],
               if (_error != null) ...[
                 const SizedBox(height: 10),
                 Text(_error!, style: const TextStyle(color: AppTheme.danger, fontSize: 12.5)),
@@ -493,13 +500,21 @@ class _ItemScoresScreen extends ConsumerStatefulWidget {
 class _ItemScoresScreenState extends ConsumerState<_ItemScoresScreen> {
   late final Map<String, TextEditingController> _ctrl = {
     for (final s in widget.board.students)
-      s.enrollmentId: TextEditingController(text: _fmt(widget.item.scoreFor(s.enrollmentId)?.score)),
+      s.enrollmentId: TextEditingController(
+        text: _initialStatus(s.enrollmentId) == ContinuousScoreStatus.delivered
+            ? _fmt(widget.item.scoreFor(s.enrollmentId)?.score)
+            : '',
+      ),
   };
-  late final Map<String, bool> _exempt = {
-    for (final s in widget.board.students) s.enrollmentId: widget.item.scoreFor(s.enrollmentId)?.isExempt ?? false,
+  late final Map<String, ContinuousScoreStatus> _initial = {
+    for (final s in widget.board.students) s.enrollmentId: _initialStatus(s.enrollmentId),
   };
+  late final Map<String, ContinuousScoreStatus> _status = {..._initial};
   bool _saving = false;
   String? _error;
+
+  ContinuousScoreStatus _initialStatus(String enrollmentId) =>
+      widget.item.scoreFor(enrollmentId)?.status ?? ContinuousScoreStatus.pending;
 
   static String _fmt(double? v) => v == null ? '' : (v == v.roundToDouble() ? v.toInt().toString() : v.toString());
 
@@ -511,26 +526,38 @@ class _ItemScoresScreenState extends ConsumerState<_ItemScoresScreen> {
     super.dispose();
   }
 
+  void _setStatus(String enrollmentId, ContinuousScoreStatus status) => setState(() {
+        _status[enrollmentId] = status;
+        if (status != ContinuousScoreStatus.delivered) _ctrl[enrollmentId]!.clear();
+      });
+
+  int get _newNotDelivered => widget.board.students
+      .where((s) =>
+          _status[s.enrollmentId] == ContinuousScoreStatus.notDelivered &&
+          _initial[s.enrollmentId] != ContinuousScoreStatus.notDelivered)
+      .length;
+
   Future<void> _save() async {
     final max = widget.item.maxScore;
     final scores = <ContinuousScore>[];
     for (final s in widget.board.students) {
-      final exempt = _exempt[s.enrollmentId] == true;
+      final status = _status[s.enrollmentId]!;
       final text = _ctrl[s.enrollmentId]!.text.trim().replaceAll(',', '.');
-      if (exempt) {
-        scores.add(ContinuousScore(enrollmentId: s.enrollmentId, isExempt: true));
-        continue;
+      final original = widget.item.scoreFor(s.enrollmentId);
+      if (status == ContinuousScoreStatus.delivered) {
+        final v = double.tryParse(text);
+        if (v == null || v < 0 || v > max) {
+          setState(() => _error = 'Falta la nota de ${s.fullName} (0 a $max).');
+          return;
+        }
+        if (original?.status == status && original?.score == v) continue;
+        scores.add(ContinuousScore(enrollmentId: s.enrollmentId, status: status, score: v));
+      } else if (status != _initial[s.enrollmentId]) {
+        scores.add(ContinuousScore(enrollmentId: s.enrollmentId, status: status));
       }
-      if (text.isEmpty) continue;
-      final v = double.tryParse(text);
-      if (v == null || v < 0 || v > max) {
-        setState(() => _error = 'La nota de ${s.fullName} debe estar entre 0 y $max.');
-        return;
-      }
-      scores.add(ContinuousScore(enrollmentId: s.enrollmentId, score: v));
     }
     if (scores.isEmpty) {
-      setState(() => _error = 'Ingresa al menos una nota.');
+      Navigator.of(context).pop(false);
       return;
     }
     setState(() {
@@ -543,7 +570,7 @@ class _ItemScoresScreenState extends ConsumerState<_ItemScoresScreen> {
     } catch (e) {
       setState(() {
         _saving = false;
-        _error = apiErrorMessage(e, 'No se pudieron guardar las notas');
+        _error = apiErrorMessage(e, 'No se pudo guardar el registro');
       });
     }
   }
@@ -552,6 +579,7 @@ class _ItemScoresScreenState extends ConsumerState<_ItemScoresScreen> {
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
     final item = widget.item;
+    final pending = widget.board.students.where((s) => _status[s.enrollmentId] == ContinuousScoreStatus.pending).length;
     return Scaffold(
       appBar: AppBar(
         backgroundColor: AppTheme.pureWhite,
@@ -565,41 +593,87 @@ class _ItemScoresScreenState extends ConsumerState<_ItemScoresScreen> {
             Text('${item.dimension.label} · sobre ${item.maxScore}', style: textTheme.bodyLarge?.copyWith(fontSize: 11.5)),
           ],
         ),
+        actions: [
+          if (widget.editable && pending > 0)
+            TextButton(
+              key: const Key('continuous-mark-pending'),
+              onPressed: () => setState(() {
+                for (final s in widget.board.students) {
+                  if (_status[s.enrollmentId] == ContinuousScoreStatus.pending) {
+                    _status[s.enrollmentId] = ContinuousScoreStatus.delivered;
+                  }
+                }
+              }),
+              child: Text('TODOS ${ContinuousScoreStatus.delivered.label(item.kind).toUpperCase()}'),
+            ),
+        ],
       ),
       body: ListView(
         key: const Key('continuous-scores'),
-        padding: const EdgeInsets.fromLTRB(24, 16, 24, 32),
+        padding: const EdgeInsets.fromLTRB(16, 12, 16, 32),
         children: [
+          Text(
+            '${ContinuousScoreStatus.notDelivered.label(item.kind)} cuenta 0 · Exento no entra al promedio · Pendiente aún no cuenta.',
+            style: textTheme.bodyLarge?.copyWith(fontSize: 12),
+          ),
+          const SizedBox(height: 12),
           if (_error != null)
             Padding(
               padding: const EdgeInsets.only(bottom: 12),
               child: Text(_error!, style: const TextStyle(color: AppTheme.danger, fontSize: 12.5)),
             ),
           for (final s in widget.board.students)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 10),
-              child: Row(
+            Container(
+              margin: const EdgeInsets.only(bottom: 10),
+              padding: const EdgeInsets.all(10),
+              decoration: BoxDecoration(
+                border: Border.all(color: AppTheme.lineGray),
+                borderRadius: BorderRadius.circular(AppTheme.radiusSm),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Expanded(child: Text(s.fullName, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13.5))),
-                  SizedBox(
-                    width: 72,
-                    child: TextField(
-                      key: Key('score-${s.enrollmentId}'),
-                      controller: _ctrl[s.enrollmentId],
-                      enabled: widget.editable && _exempt[s.enrollmentId] != true,
-                      textAlign: TextAlign.center,
-                      keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                      inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]'))],
-                      decoration: const InputDecoration(isDense: true, hintText: '—'),
-                    ),
+                  Row(
+                    children: [
+                      Expanded(child: Text(s.fullName, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13.5))),
+                      if (_status[s.enrollmentId] == ContinuousScoreStatus.delivered)
+                        SizedBox(
+                          width: 72,
+                          child: TextField(
+                            key: Key('score-${s.enrollmentId}'),
+                            controller: _ctrl[s.enrollmentId],
+                            enabled: widget.editable,
+                            textAlign: TextAlign.center,
+                            keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                            inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]'))],
+                            decoration: InputDecoration(isDense: true, hintText: '/${item.maxScore}'),
+                          ),
+                        )
+                      else if (_status[s.enrollmentId] == ContinuousScoreStatus.notDelivered)
+                        const Text('0', style: TextStyle(fontWeight: FontWeight.w900, color: AppTheme.danger)),
+                    ],
                   ),
-                  const SizedBox(width: 4),
-                  Tooltip(
-                    message: 'Exento (no cuenta en el promedio)',
-                    child: Checkbox(
-                      value: _exempt[s.enrollmentId] == true,
-                      onChanged: widget.editable ? (v) => setState(() => _exempt[s.enrollmentId] = v == true) : null,
-                    ),
+                  const SizedBox(height: 8),
+                  Wrap(
+                    spacing: 6,
+                    runSpacing: 6,
+                    children: [
+                      for (final st in ContinuousScoreStatus.values)
+                        ChoiceChip(
+                          key: Key('status-${s.enrollmentId}-${st.apiValue}'),
+                          label: Text(st.label(item.kind)),
+                          selected: _status[s.enrollmentId] == st,
+                          showCheckmark: false,
+                          visualDensity: VisualDensity.compact,
+                          selectedColor: _statusColor(st),
+                          labelStyle: TextStyle(
+                            fontSize: 11.5,
+                            fontWeight: FontWeight.w700,
+                            color: _status[s.enrollmentId] == st ? AppTheme.pureWhite : AppTheme.slateGray,
+                          ),
+                          onSelected: widget.editable ? (_) => _setStatus(s.enrollmentId, st) : null,
+                        ),
+                    ],
                   ),
                 ],
               ),
@@ -610,15 +684,32 @@ class _ItemScoresScreenState extends ConsumerState<_ItemScoresScreen> {
           ? SafeArea(
               child: Padding(
                 padding: const EdgeInsets.fromLTRB(24, 8, 24, 16),
-                child: ElevatedButton(
-                  key: const Key('continuous-scores-save'),
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: AppTheme.swissBlue,
-                    foregroundColor: AppTheme.pureWhite,
-                    padding: const EdgeInsets.symmetric(vertical: 14),
-                  ),
-                  onPressed: _saving ? null : _save,
-                  child: Text(_saving ? 'GUARDANDO…' : 'GUARDAR NOTAS'),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    if (item.kind == ContinuousItemKind.activity && _newNotDelivered > 0)
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 8),
+                        child: Text(
+                          'Se avisará a los tutores de $_newNotDelivered estudiante(s) que no entregaron.',
+                          style: const TextStyle(color: AppTheme.warning, fontSize: 12, fontWeight: FontWeight.w600),
+                          textAlign: TextAlign.center,
+                        ),
+                      ),
+                    SizedBox(
+                      width: double.infinity,
+                      child: ElevatedButton(
+                        key: const Key('continuous-scores-save'),
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: AppTheme.swissBlue,
+                          foregroundColor: AppTheme.pureWhite,
+                          padding: const EdgeInsets.symmetric(vertical: 14),
+                        ),
+                        onPressed: _saving ? null : _save,
+                        child: Text(_saving ? 'GUARDANDO…' : 'GUARDAR REGISTRO'),
+                      ),
+                    ),
+                  ],
                 ),
               ),
             )
@@ -626,3 +717,12 @@ class _ItemScoresScreenState extends ConsumerState<_ItemScoresScreen> {
     );
   }
 }
+
+Color _statusColor(ContinuousScoreStatus s) => switch (s) {
+      ContinuousScoreStatus.delivered => AppTheme.success,
+      ContinuousScoreStatus.notDelivered => AppTheme.danger,
+      ContinuousScoreStatus.exempt => AppTheme.slateGray,
+      ContinuousScoreStatus.pending => AppTheme.warning,
+    };
+
+String _dm(DateTime d) => '${d.toUtc().day}/${d.toUtc().month}';

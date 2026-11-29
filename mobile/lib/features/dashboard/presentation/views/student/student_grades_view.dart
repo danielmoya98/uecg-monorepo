@@ -11,6 +11,7 @@ import 'package:uecg_app/core/widgets/score_ring.dart';
 import 'package:uecg_app/core/widgets/skeleton.dart';
 import 'package:uecg_app/features/dashboard/data/models/grade_model.dart';
 import 'package:uecg_app/features/dashboard/presentation/widgets/annual_report_sheet.dart';
+import 'package:uecg_app/features/dashboard/presentation/screens/student_activities_screen.dart';
 import 'package:uecg_app/features/dashboard/presentation/providers/grades_provider.dart';
 import 'package:uecg_app/features/dashboard/presentation/utils/grade_insights.dart';
 
@@ -114,6 +115,7 @@ class _StudentGradesViewState extends ConsumerState<StudentGradesView> {
           padding: EdgeInsets.only(bottom: 16),
           child: AnnualReportEntry(),
         ),
+        const StudentActivitiesEntry(),
         Reveal(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
