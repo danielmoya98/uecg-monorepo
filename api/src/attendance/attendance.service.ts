@@ -126,6 +126,40 @@ export class AttendanceService {
     return activeTrimester;
   }
 
+  /**
+   * Mientras una suplencia está vigente, la asistencia de esa materia la toma
+   * el suplente: así no hay dos docentes registrando la misma clase.
+   */
+  private async assertNotCoveredBySubstitute(
+    user: AuthenticatedUser,
+    teacherAssignmentId: string | undefined,
+    dateOnly: Date,
+  ) {
+    if (!teacherAssignmentId) return;
+    const permissions = user.permissions || [];
+    if (
+      permissions.includes(SystemPermissions.MANAGE_ALL) ||
+      permissions.includes(SystemPermissions.MANAGE_ALL_ATTENDANCE)
+    ) {
+      return;
+    }
+    const covering = await this.prisma.teacherSubstitution.findFirst({
+      where: {
+        teacherAssignmentId,
+        originalTeacherId: user.userId,
+        status: SubstitutionStatus.ACTIVE,
+        startDate: { lte: dateOnly },
+        endDate: { gte: dateOnly },
+      },
+      select: { substituteTeacher: { select: { fullName: true } } },
+    });
+    if (covering) {
+      throw new ForbiddenException(
+        `Esta clase está a cargo de ${covering.substituteTeacher.fullName} por suplencia: la asistencia la registra el suplente.`,
+      );
+    }
+  }
+
   // ==========================================
   // 🔥 HELPER: ABAC - VERIFICAR PROPIEDAD DEL CURSO (TITULAR O SUPLENTE ACTIVO)
   // ==========================================
@@ -192,6 +226,18 @@ export class AttendanceService {
 
     // 🔄 Obtener asignaciones donde el usuario es titular o suplente activo hoy
     let substituteAssignmentIds: string[] = [];
+    // Suplencias de las materias propias: el titular ve quién lo cubre.
+    const coveringMine = isPowerUser
+      ? []
+      : await this.prisma.teacherSubstitution.findMany({
+          where: {
+            originalTeacherId: user.userId,
+            status: SubstitutionStatus.ACTIVE,
+            startDate: { lte: dateOnly },
+            endDate: { gte: dateOnly },
+          },
+          select: { teacherAssignmentId: true, substituteTeacher: { select: { fullName: true } } },
+        });
     if (!isPowerUser) {
       const activeSubs = await this.prisma.teacherSubstitution.findMany({
         where: {
@@ -291,6 +337,9 @@ export class AttendanceService {
             isWinterSchedule: !!winter,
             season: winter,
             isSubstitution: isSubstitutedSlot,
+            coveredBy:
+              coveringMine.find((c) => c.teacherAssignmentId === slot.teacherAssignmentId)
+                ?.substituteTeacher.fullName ?? null,
             classPeriodIds: [slot.classPeriodId],
             periodNames: [slot.classPeriod.name],
           };
@@ -389,6 +438,7 @@ export class AttendanceService {
     );
 
     const dateOnly = this.getSafeLocalDate(bulkData.date);
+    await this.assertNotCoveredBySubstitute(user, bulkData.teacherAssignmentId, dateOnly);
     const now = new Date();
     const classroomShift = await this.prisma.classroom.findUnique({
       where: { id: bulkData.classroomId },
@@ -522,6 +572,11 @@ export class AttendanceService {
       );
 
     await this.verifyTeacherClassroomAccess(user, enrollment.classroomId);
+    await this.assertNotCoveredBySubstitute(
+      user,
+      dto.teacherAssignmentId,
+      this.getSafeLocalDate(new Date()),
+    );
 
     // Excepción: el estudiante escaneado no pertenece al curso del bloque activo
     if (dto.classroomId && dto.classroomId !== enrollment.classroomId) {
@@ -717,6 +772,7 @@ export class AttendanceService {
 
     const now = new Date();
     const dateOnly = this.getSafeLocalDate(now);
+    await this.assertNotCoveredBySubstitute(user, dto.teacherAssignmentId, dateOnly);
     const manualClassroom = await this.prisma.classroom.findUnique({
       where: { id: enrollment.classroomId },
       select: { shift: true },
