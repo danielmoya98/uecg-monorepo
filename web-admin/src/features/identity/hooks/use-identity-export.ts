@@ -1,6 +1,7 @@
 import { toast } from 'sonner'
 import { IdentityService } from '../api/identity.service'
-import { useExportsStore } from '@/shared/store/use-exports-store'
+import { useExportsStore } from '@/shared/store/use-exports-store'
+import { logger } from '@/shared/utils/logger'
 
 export const useIdentityExport = (currentYearId?: string) => {
   const isExporting = useExportsStore((state) => state.isCarnetsExporting)
@@ -22,7 +23,7 @@ export const useIdentityExport = (currentYearId?: string) => {
         classroomId: classroomFilter || undefined,
       })
     } catch (error) {
-      console.error('Error al solicitar exportación masiva:', error)
+      logger.error('Error al solicitar exportación masiva:', error)
       toast.error('Error al iniciar la exportación masiva', {
         id: 'carnets-mass-export',
       })

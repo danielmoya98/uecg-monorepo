@@ -1,103 +1,277 @@
 @import "tailwindcss";
 @import "./shared/styles/driver-theme.css";
+@import "./shared/styles/dark-palette.css";
+@import "./shared/styles/theme-palettes.css";
 
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
-
-/* =========================================
-   1. VARIABLES DE TEMA
-   ========================================= */
+/* =========================================================================
+   1. TOKENS SEMÁNTICOS
+   Una sola fuente de verdad para ambos temas. Los componentes nuevos usan
+   estos nombres (bg-uecg-card, text-uecg-muted, bg-uecg-danger-soft…) y no
+   necesitan variantes `dark:` propias.
+   ========================================================================= */
 :root {
-    /* Fondos */
-    --uecg-bg: #f3f4f6;
-    /* Fondo general de la app */
-    --uecg-card: #ffffff;
-    /* Fondo de tablas, topnav, modales */
-    --uecg-surface: #f9fafb;
-    /* Fondo de filtros (gray-50) */
+    color-scheme: light;
 
-    /* Branding */
+    /* Superficies (de atrás hacia adelante) */
+    --uecg-bg: #f3f4f6;          /* fondo de la app */
+    --uecg-card: #ffffff;        /* tarjetas, tablas, topnav */
+    --uecg-surface: #f9fafb;     /* filtros, hovers, filas alternas */
+    --uecg-elevated: #ffffff;    /* menús, popovers, drawers */
+    --uecg-overlay: rgb(17 24 39 / 0.45); /* fondo detrás de modales */
+
+    /* Marca */
     --uecg-blue: #000089;
-    --uecg-dark: #000060;
+    --uecg-dark: #000060;        /* sidebar y títulos */
+    --uecg-on-blue: #ffffff;     /* texto sobre el azul de marca */
 
-    /* Textos y Líneas */
+    /* Texto y líneas */
     --uecg-text: #111827;
-    --uecg-gray: #6b7280;
+    --uecg-gray: #6b7280;        /* texto secundario */
     --uecg-line: #e5e7eb;
+    --uecg-line-strong: #d1d5db;
+
+    /* Estados (mismos valores que AppTheme en la app móvil) */
+    --uecg-surface-tint: #f4f5fb;
+    --uecg-success: #15803d;
+    --uecg-success-soft: #e8f5ec;
+    --uecg-warning: #b45309;
+    --uecg-warning-soft: #fef3e2;
+    --uecg-danger: #b91c1c;
+    --uecg-danger-soft: #fdecec;
+    --uecg-info: #1d4ed8;
+    --uecg-info-soft: #eef2ff;
+
+    /* Interacción */
+    --uecg-focus: #000089;
+    --uecg-shadow: 0 1px 2px rgb(17 24 39 / 0.06), 0 4px 12px rgb(17 24 39 / 0.04);
+
+    /* Radios (la web conserva la geometría recta Swiss; para componentes nuevos) */
+    --uecg-radius-sm: 10px;
+    --uecg-radius-md: 16px;
+    --uecg-radius-lg: 24px;
+
+    /* Movimiento */
+    --uecg-ease: cubic-bezier(0.25, 1, 0.5, 1);
+    --uecg-duration: 200ms;
 }
 
+/* 🌑 MODO OSCURO «Índigo nocturno»: capas con profundidad en lugar de negro
+   puro, azul institucional aclarado para contraste AA y estados tintados. */
 [data-theme="dark"] {
-    /* 🌑 MODO OSCURO: Obsidian Slate (Ultra-Moderno, Neutro) */
+    color-scheme: dark;
 
-    /* Fondos (Escala de grises puros y profundos) */
-    --uecg-bg: #09090b;
-    /* Zinc 950 - El abismo */
-    --uecg-card: #121214;
-    /* Tarjetas sutilmente despegadas del fondo */
-    --uecg-surface: #1f1f22;
-    /* Hovers y elementos activos */
+    --uecg-bg: #0b0d12;
+    --uecg-card: #11141b;
+    --uecg-surface: #171b24;
+    --uecg-elevated: #1c2130;
+    --uecg-overlay: rgb(3 5 10 / 0.7);
 
-    /* Branding (Azul Neón Suave) */
-    --uecg-blue: #3b82f6;
-    /* Blue 500 - Destaca perfectamente sobre el gris */
-    --uecg-dark: #000000;
-    /* Sidebar negro puro para enmarcar la app */
+    --uecg-blue: #6170f5;        /* índigo de marca: 4,5:1 como texto sobre la tarjeta y 4,1:1 con texto blanco encima */
+    --uecg-dark: #0d1020;        /* sidebar: un escalón bajo el fondo, no negro puro */
+    --uecg-on-blue: #ffffff;
 
-    /* Textos y Líneas */
-    --uecg-text: #fafafa;
-    /* Zinc 50 - Blanco perla */
-    --uecg-gray: #a1a1aa;
-    /* Zinc 400 - Gris texto secundario */
-    --uecg-line: #27272a;
-    /* Zinc 800 - Bordes elegantes y definidos */
+    --uecg-text: #e8eaf0;
+    --uecg-gray: #9aa1b2;
+    --uecg-line: #262b38;
+    --uecg-line-strong: #343a4a;
+
+    --uecg-surface-tint: color-mix(in oklab, #6170f5 12%, #11141b);
+    --uecg-success: #4ade80;
+    --uecg-success-soft: color-mix(in oklab, #22c55e 16%, #11141b);
+    --uecg-warning: #fbbf24;
+    --uecg-warning-soft: color-mix(in oklab, #f59e0b 16%, #11141b);
+    --uecg-danger: #f87171;
+    --uecg-danger-soft: color-mix(in oklab, #ef4444 16%, #11141b);
+    --uecg-info: #93c5fd;
+    --uecg-info-soft: color-mix(in oklab, #3b82f6 16%, #11141b);
+
+    --uecg-focus: #9aa6ff;
+    --uecg-shadow: 0 0 0 1px rgb(255 255 255 / 0.04), 0 8px 24px rgb(0 0 0 / 0.45);
 }
 
-/* =========================================
+/* =========================================================================
    2. INYECCIÓN A TAILWIND V4
-   ========================================= */
+   ========================================================================= */
 @theme inline {
     --color-uecg-blue: var(--uecg-blue);
     --color-uecg-dark: var(--uecg-dark);
     --color-uecg-text: var(--uecg-text);
     --color-uecg-gray: var(--uecg-gray);
+    --color-uecg-muted: var(--uecg-gray);
     --color-uecg-line: var(--uecg-line);
+    --color-uecg-line-strong: var(--uecg-line-strong);
+    --color-uecg-on-blue: var(--uecg-on-blue);
+
+    --color-uecg-bg: var(--uecg-bg);
+    --color-uecg-card: var(--uecg-card);
+    --color-uecg-surface: var(--uecg-surface);
+    --color-uecg-elevated: var(--uecg-elevated);
+    --color-uecg-overlay: var(--uecg-overlay);
+    --color-uecg-focus: var(--uecg-focus);
+
+    /* Alias semánticos usados por módulos antiguos (Disciplina, Cierre de Gestión, Portería) */
+    --color-uecg-primary: var(--uecg-blue);
+    --color-uecg-blue-hover: var(--uecg-dark);
+    --color-uecg-secondary: var(--uecg-gray);
+    /* Texto "negro" = color de texto del tema (en oscuro, --uecg-dark es un fondo casi negro). */
+    --color-uecg-black: var(--uecg-text);
+    --color-uecg-red: var(--uecg-danger);
 
     --color-background: var(--uecg-bg);
     --color-foreground: var(--uecg-text);
+
+    --color-uecg-surface-tint: var(--uecg-surface-tint);
+    --color-uecg-success: var(--uecg-success);
+    --color-uecg-success-soft: var(--uecg-success-soft);
+    --color-uecg-warning: var(--uecg-warning);
+    --color-uecg-warning-soft: var(--uecg-warning-soft);
+    --color-uecg-danger: var(--uecg-danger);
+    --color-uecg-danger-soft: var(--uecg-danger-soft);
+    --color-uecg-info: var(--uecg-info);
+    --color-uecg-info-soft: var(--uecg-info-soft);
+
+    --shadow-uecg: var(--uecg-shadow);
+    --ease-uecg: var(--uecg-ease);
 }
 
-/* =========================================
+/* Paleta de estado unificada en modo claro: las clases Tailwind de uso
+   semántico (red/green/emerald/amber/yellow) adoptan los tonos de la app móvil.
+   Su versión oscura vive en shared/styles/dark-palette.css. */
+@theme {
+    --font-sans: "Jost Variable", "Jost", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+
+    --color-red-50: #fdecec;
+    --color-red-100: #fad7d7;
+    --color-red-600: #b91c1c;
+    --color-red-700: #991b1b;
+
+    --color-green-50: #e8f5ec;
+    --color-green-100: #d2ecda;
+    --color-green-600: #15803d;
+    --color-green-700: #166534;
+    --color-emerald-50: #e8f5ec;
+    --color-emerald-100: #d2ecda;
+    --color-emerald-600: #15803d;
+    --color-emerald-700: #166534;
+
+    --color-amber-50: #fef3e2;
+    --color-amber-100: #fce5bf;
+    --color-amber-600: #b45309;
+    --color-amber-700: #92400e;
+    --color-yellow-50: #fef3e2;
+    --color-yellow-100: #fce5bf;
+
+    --color-blue-50: #f4f5fb;
+
+    /* Escala tipográfica de etiquetas (en rem: respeta el tamaño de letra que el
+       usuario configure en su navegador). Sustituye los text-[7px]…text-[11px]
+       sueltos; 10 px es el mínimo legible para texto en mayúsculas con tracking. */
+    --text-micro: 0.625rem;
+    --text-micro--line-height: 1.4;
+    --text-caption: 0.6875rem;
+    --text-caption--line-height: 1.45;
+}
+
+/* =========================================================================
    3. ESTILOS BASE
-   ========================================= */
+   ========================================================================= */
+/* Foco de teclado en controles interactivos FUERA de capa: las ~400 clases
+   `outline-none` / `focus:outline-none` (capa utilities) lo anulaban y la
+   navegación con Tab no se veía. Los campos de texto mantienen el suyo (abajo). */
+:where(a[href], button, summary, [role="button"], [role="tab"], [role="menuitem"], [role="option"], [role="switch"], [role="checkbox"], [role="link"]):focus-visible {
+    outline: 2px solid var(--uecg-focus);
+    outline-offset: 2px;
+}
+
 @layer base {
     body {
         background-color: var(--color-background);
         color: var(--color-foreground);
-        transition:
-            background-color 0.3s ease,
-            color 0.3s ease;
+        font-family: var(--font-sans);
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+    }
+
+    /* Anillo de foco único y visible al navegar con teclado (no al hacer clic). */
+    :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+        outline: 2px solid var(--uecg-focus);
+        outline-offset: 2px;
+    }
+
+    ::selection {
+        background: color-mix(in oklab, var(--uecg-blue) 24%, transparent);
     }
 }
 
-/* =========================================
-   4. INTERCEPTOR DE UTILIDADES (LA MAGIA)
-   ========================================= */
-@layer utilities {
+/* Durante el cambio de tema se congelan las transiciones de color: sin esto
+   cada borde y fondo anima por separado y el cambio se ve «sucio». */
+.theme-switching,
+.theme-switching *,
+.theme-switching *::before,
+.theme-switching *::after {
+    transition: none !important;
+}
 
-    /* 1. Obligamos a bg-white y bg-gray a usar nuestros tokens dinámicos */
+@keyframes uecg-fade-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+@keyframes uecg-tooltip-in {
+    from { opacity: 0; transform: translateY(2px) scale(0.98); }
+    to { opacity: 1; transform: none; }
+}
+
+/* Micro-movimiento de iconos del menú al pasar el mouse (usa `rotate`, no
+   `transform`, para convivir con el `scale` de Tailwind v4). */
+@keyframes uecg-icon-nudge {
+    0% { rotate: 0deg; }
+    35% { rotate: -12deg; }
+    70% { rotate: 6deg; }
+    100% { rotate: 0deg; }
+}
+
+/* Check de éxito de las notificaciones: trazo que se dibuja. */
+@keyframes uecg-check-draw {
+    from { stroke-dashoffset: 24; }
+    to { stroke-dashoffset: 0; }
+}
+@keyframes uecg-check-pop {
+    0% { scale: 0.6; opacity: 0; }
+    60% { scale: 1.12; opacity: 1; }
+    100% { scale: 1; }
+}
+
+/* Preferencia del sistema: reducir movimiento. */
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
+}
+
+/* =========================================================================
+   4. PUENTE PARA MÓDULOS ANTIGUOS
+   Muchas pantallas usan bg-white / bg-gray-50 directamente; se redirigen a
+   los tokens para que respeten el tema. Los componentes nuevos deben usar
+   bg-uecg-card / bg-uecg-surface y no depender de este puente.
+   ========================================================================= */
+@layer utilities {
     .bg-white {
         background-color: var(--uecg-card) !important;
     }
 
-    .bg-gray-50 {
-        background-color: var(--uecg-surface) !important;
-    }
-
+    .bg-gray-50,
     .bg-gray-100 {
         background-color: var(--uecg-surface) !important;
     }
 
-    /* 2. Arreglamos los bordes genéricos que usaste en algunos lados */
     .border-gray-200 {
         border-color: var(--uecg-line) !important;
     }
@@ -106,30 +280,23 @@
         color: var(--uecg-gray) !important;
     }
 
-    /* 3. FIX CRÍTICO PARA EL TEXTO UECG-DARK */
-    /* El Sidebar usa bg-uecg-dark (se queda oscuro).
-       Pero los TÍTULOS usan text-uecg-dark.
-       En modo noche forzamos que el texto sea claro para que se lea. */
+    /* El sidebar usa bg-uecg-dark (se mantiene oscuro); los títulos usan
+       text-uecg-dark: en modo oscuro deben leerse claros. */
     [data-theme="dark"] .text-uecg-dark {
         color: var(--uecg-text) !important;
     }
 
-    /* 4. 🔥 FIX PARA HOVERS EN MODO OSCURO (Obsidian Edition) */
-    [data-theme="dark"] .hover\:bg-blue-50\/30:hover {
-        background-color: rgba(59, 130, 246, 0.08) !important;
+    /* Botones primarios: en claro usan bg-uecg-dark (marino) y en oscuro ese tono
+       se confunde con la tarjeta. Solo en botones y enlaces pasan al azul de marca;
+       sidebar y cabeceras (no interactivos) conservan su fondo. */
+    [data-theme="dark"] :is(button, a, [role="button"]).bg-uecg-dark {
+        background-color: var(--uecg-blue) !important;
+    }
+    [data-theme="dark"] :is(button, a, [role="button"]):is(.hover\:bg-uecg-dark, .hover\:bg-black):hover {
+        background-color: color-mix(in oklab, var(--uecg-blue) 82%, white) !important;
     }
 
-    [data-theme="dark"] .hover\:bg-blue-50\/20:hover {
-        background-color: rgba(59, 130, 246, 0.08) !important;
-    }
-
-    [data-theme="dark"] .bg-blue-50 {
-        background-color: rgba(59, 130, 246, 0.1) !important;
-        color: var(--uecg-blue) !important;
-        border-color: rgba(59, 130, 246, 0.2) !important;
-    }
-
-    /* 5. SCROLLBARS SUIZOS DE PRECISIÓN */
+    /* Scrollbars suizos */
     .custom-scrollbar::-webkit-scrollbar {
         width: 6px;
         height: 6px;
@@ -138,36 +305,22 @@
         background: var(--uecg-surface);
     }
     .custom-scrollbar::-webkit-scrollbar-thumb {
-        background: #cbd5e1;
+        background: var(--uecg-line-strong);
         border-radius: 0px;
     }
     .custom-scrollbar::-webkit-scrollbar-thumb:hover {
-        background: #94a3b8;
+        background: var(--uecg-gray);
     }
-
-    [data-theme="dark"] .custom-scrollbar::-webkit-scrollbar-track {
-        background: #121214;
-    }
-    [data-theme="dark"] .custom-scrollbar::-webkit-scrollbar-thumb {
-        background: #27272a;
-    }
-    [data-theme="dark"] .custom-scrollbar::-webkit-scrollbar-thumb:hover {
-        background: #3f3f46;
-    }
-
     .custom-scrollbar {
         scrollbar-width: thin;
-        scrollbar-color: #cbd5e1 var(--uecg-surface);
-    }
-    [data-theme="dark"] .custom-scrollbar {
-        scrollbar-color: #27272a #121214;
+        scrollbar-color: var(--uecg-line-strong) var(--uecg-surface);
     }
 }
 
-
-/* =========================================
-   5. ANIMACIONES VIEW TRANSITIONS API
-   ========================================= */
+/* =========================================================================
+   5. CAMBIO DE TEMA (View Transitions API)
+   El círculo nace donde se hizo clic (--theme-x / --theme-y, ver theme-switcher).
+   ========================================================================= */
 ::view-transition-old(root),
 ::view-transition-new(root) {
     animation: none;
@@ -180,17 +333,21 @@
 
 ::view-transition-new(root) {
     z-index: 9999;
-    clip-path: circle(0% at top right);
-    animation: theme-wipe 0.6s cubic-bezier(0.25, 1, 0.5, 1) forwards;
+    animation: theme-wipe 0.55s var(--uecg-ease) forwards;
 }
 
 @keyframes theme-wipe {
-    0% {
-        clip-path: circle(0% at top right);
+    from {
+        clip-path: circle(0px at var(--theme-x, 100%) var(--theme-y, 0%));
     }
+    to {
+        clip-path: circle(var(--theme-r, 150vmax) at var(--theme-x, 100%) var(--theme-y, 0%));
+    }
+}
 
-    100% {
-        clip-path: circle(150% at top right);
+@media (prefers-reduced-motion: reduce) {
+    ::view-transition-new(root) {
+        animation: none;
     }
 }
 
@@ -198,6 +355,79 @@
    6. UI KIT & COMPONENTES
    ========================================= */
 @layer components {
+    /* Campo de formulario del sistema (input, select, textarea). Estados por atributos
+       nativos: :focus-visible, [aria-invalid="true"], :disabled, [readonly]. */
+    .uecg-field {
+        width: 100%;
+        min-height: 2.5rem;
+        padding: 0.5rem 0.75rem;
+        background-color: var(--uecg-card);
+        color: var(--uecg-text);
+        border: 1px solid var(--uecg-line-strong);
+        border-radius: 0;
+        font-size: 0.75rem;
+        line-height: 1.4;
+        outline: none;
+        transition: border-color 150ms var(--ease-uecg), box-shadow 150ms var(--ease-uecg), background-color 150ms var(--ease-uecg);
+    }
+    .uecg-field::placeholder {
+        color: color-mix(in oklab, var(--uecg-gray) 75%, transparent);
+    }
+    .uecg-field:hover:not(:disabled):not(:focus) {
+        border-color: color-mix(in oklab, var(--uecg-gray) 55%, var(--uecg-line-strong));
+    }
+    .uecg-field:focus,
+    .uecg-field:focus-visible {
+        border-color: var(--uecg-blue);
+        box-shadow: 0 0 0 3px color-mix(in oklab, var(--uecg-blue) 22%, transparent);
+        outline: none;
+    }
+    .uecg-field[aria-invalid="true"] {
+        border-color: var(--uecg-danger);
+    }
+    .uecg-field[aria-invalid="true"]:focus {
+        box-shadow: 0 0 0 3px color-mix(in oklab, var(--uecg-danger) 22%, transparent);
+    }
+    .uecg-field:disabled,
+    .uecg-field[readonly] {
+        background-color: var(--uecg-surface);
+        color: var(--uecg-gray);
+    }
+    .uecg-field:disabled {
+        cursor: not-allowed;
+        opacity: 0.7;
+    }
+    textarea.uecg-field {
+        min-height: 5rem;
+        resize: vertical;
+    }
+    select.uecg-field {
+        cursor: pointer;
+    }
+    /* El calendario nativo se sustituye por el de DateField (en español y con el tema). */
+    .uecg-date::-webkit-calendar-picker-indicator {
+        display: none;
+    }
+
+    /* Esqueleto de carga: brillo diagonal que recorre el bloque, con los tokens del tema. */
+    .uecg-skeleton {
+        --sk-base: color-mix(in oklab, var(--uecg-line) 65%, transparent);
+        --sk-shine: color-mix(in oklab, var(--uecg-line) 25%, transparent);
+        background-color: var(--sk-base);
+        background-image: linear-gradient(100deg, transparent 20%, var(--sk-shine) 50%, transparent 80%);
+        background-size: 200% 100%;
+        background-repeat: no-repeat;
+        animation: uecg-shimmer 1.6s var(--ease-uecg) infinite;
+    }
+    .uecg-skeleton-inverse {
+        --sk-base: rgb(255 255 255 / 0.12);
+        --sk-shine: rgb(255 255 255 / 0.18);
+    }
+    @keyframes uecg-shimmer {
+        from { background-position: 150% 0; }
+        to { background-position: -50% 0; }
+    }
+
     .swiss-grid {
         display: grid;
         border-left: 1px solid var(--color-uecg-line);
@@ -274,4 +504,97 @@
         mix-blend-mode: screen;
         opacity: 0.6;
     }
+}
+
+/* ==========================================================================
+   TABLAS RESPONSIVAS (< 768px)
+   Toda tabla dentro de un `.swiss-cards` se muestra como lista de tarjetas:
+   cada fila es una tarjeta y cada celda lleva su etiqueta (data-label, que
+   asigna `useResponsiveTables`). Las grillas (horarios, matrices, planillas
+   de notas) no usan esta clase y mantienen el scroll horizontal.
+   ========================================================================== */
+@media (max-width: 767px) {
+    .swiss-cards table {
+        display: block;
+        width: 100%;
+        min-width: 0 !important;
+        white-space: normal !important;
+    }
+
+    .swiss-cards thead {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip: rect(0 0 0 0);
+    }
+
+    .swiss-cards tbody {
+        display: block;
+    }
+
+    .swiss-cards tr {
+        display: block;
+        padding: 0.875rem 1rem;
+        border-bottom: 1px solid var(--color-uecg-line, #e5e7eb);
+    }
+
+    .swiss-cards tr:last-child {
+        border-bottom: 0;
+    }
+
+    .swiss-cards td {
+        display: block;
+        width: 100% !important;
+        padding: 0.375rem 0 !important;
+        border: 0 !important;
+        text-align: left !important;
+        white-space: normal !important;
+    }
+
+    .swiss-cards td[data-label]::before {
+        content: attr(data-label);
+        display: block;
+        margin-bottom: 0.125rem;
+        font-size: 9px;
+        font-weight: 900;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: var(--color-uecg-gray, #6b7280);
+    }
+
+    /* Celdas vacías y fila de "sin resultados" (estado vacío centrado) */
+    .swiss-cards td:empty {
+        display: none;
+    }
+
+    .swiss-cards tr:has(td[colspan]) {
+        padding: 0;
+    }
+
+    .swiss-cards td[colspan] {
+        padding: 0 !important;
+    }
+
+    .swiss-cards td[colspan]::before {
+        content: none;
+    }
+}
+
+/* Barras de pestañas: una sola línea con desplazamiento horizontal sin barra visible */
+.swiss-tabs {
+    display: flex;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+}
+
+.swiss-tabs::-webkit-scrollbar {
+    display: none;
+}
+
+.swiss-tabs > * {
+    flex-shrink: 0;
+    white-space: nowrap;
 }

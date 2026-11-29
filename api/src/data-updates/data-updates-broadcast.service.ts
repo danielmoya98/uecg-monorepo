@@ -13,6 +13,7 @@ import { JwtService } from '@nestjs/jwt';
 import { MailQueueService } from '../queues/mail/mail.queue.service';
 import { InstitutionConfigService } from '../institutions/institution-config.service';
 import { ChannelResolverService } from './services/channel-resolver.service';
+import { EncryptionService } from '../common/services/encryption.service';
 import { NotificationChannel } from '../../prisma/generated/client';
 
 export interface OmnichannelDeliveryResult {
@@ -37,6 +38,7 @@ export class DataUpdatesBroadcastService {
     @Inject(CACHE_MANAGER)
     private readonly cacheManager: Cache,
     private readonly mailQueueService: MailQueueService,
+    private readonly encryption: EncryptionService,
   ) {}
 
   private getPreviewCacheKey(classroomId: string) {
@@ -143,7 +145,8 @@ export class DataUpdatesBroadcastService {
         guardianId: g.guardian.id,
         fcmTokens: guardianFcmTokens,
         email: g.guardian.user?.email || g.guardian.user?.recoveryEmail || null,
-        phone: g.guardian.phone || null,
+        // Cifrado en BD: el enlace de WhatsApp necesita el número real.
+        phone: this.encryption.decrypt(g.guardian.phone) || null,
       };
 
       const resolution = this.channelResolver.resolveChannels(
@@ -365,7 +368,8 @@ export class DataUpdatesBroadcastService {
           guardianId: g.guardian.id,
           fcmTokens: guardianFcmTokens,
           email: g.guardian.user?.email || g.guardian.user?.recoveryEmail || null,
-          phone: g.guardian.phone || null,
+          // Cifrado en BD: el enlace de WhatsApp necesita el número real.
+        phone: this.encryption.decrypt(g.guardian.phone) || null,
         };
 
         const resolution = this.channelResolver.resolveChannels(

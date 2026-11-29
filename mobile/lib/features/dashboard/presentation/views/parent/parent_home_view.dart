@@ -1,410 +1,434 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../../../../core/theme/app_theme.dart';
-import '../../../../../core/widgets/swiss_card.dart';
-import '../../../../../core/widgets/swiss_header.dart';
-import '../../../../auth/presentation/providers/auth_provider.dart';
-import '../../providers/discipline_provider.dart';
-import '../../widgets/temporary_pass_dialog.dart';
+import 'package:uecg_app/core/theme/app_theme.dart';
+import 'package:uecg_app/core/widgets/animated_counter.dart';
+import 'package:uecg_app/core/widgets/reveal.dart';
+import 'package:uecg_app/core/widgets/skeleton.dart';
+import 'package:uecg_app/core/widgets/swiss_card.dart';
+import 'package:uecg_app/core/widgets/swiss_header.dart';
+import 'package:uecg_app/features/auth/presentation/providers/auth_provider.dart';
+import 'package:uecg_app/features/dashboard/data/models/schedule_slot_model.dart';
+import 'package:uecg_app/features/dashboard/presentation/providers/discipline_provider.dart';
+import 'package:uecg_app/features/dashboard/presentation/providers/grades_provider.dart';
+import 'package:uecg_app/features/dashboard/presentation/providers/guardian_providers.dart';
+import 'package:uecg_app/features/dashboard/presentation/utils/grade_insights.dart';
+import 'package:uecg_app/features/dashboard/presentation/utils/time_utils.dart';
+import 'package:uecg_app/features/dashboard/presentation/widgets/attendance_widgets.dart';
+import 'package:uecg_app/features/dashboard/presentation/widgets/child_gate.dart';
+import 'package:uecg_app/features/notifications/presentation/providers/notifications_provider.dart';
+import 'package:uecg_app/features/calendar/presentation/widgets/season_banner.dart';
+import 'package:uecg_app/features/calendar/presentation/providers/calendar_provider.dart';
 
+/// Faltas sin justificar en el mes a partir de las cuales se muestra la alerta.
+const int _absenceAlertThreshold = 3;
+
+/// Inicio del tutor: resumen del hijo activo con datos de la API.
 class ParentHomeView extends ConsumerWidget {
-  const ParentHomeView({super.key});
+  const ParentHomeView({super.key, this.onNavigate});
+
+  /// Navega a otra pestaña del panel (0 inicio, 1 seguimiento, 2 salidas, 3 avisos, 4 perfil).
+  final ValueChanged<int>? onNavigate;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final textTheme = Theme.of(context).textTheme;
+    final firstName = (ref.watch(guardianProfileProvider).value?.firstName ??
+            (ref.watch(authProvider).user?['firstName'] ?? '').toString())
+        .trim();
 
-    // Leemos la memoria global de Riverpod
-    final user = ref.watch(authProvider).user;
+    return ChildGate(
+      builder: (context, ref, child) {
+        final textTheme = Theme.of(context).textTheme;
+        final month = DateTime.now();
+        final monthKey = '${month.year}-${month.month.toString().padLeft(2, '0')}';
 
-    // Extracción segura
-    final firstName = user?['firstName'] ?? 'TUTOR';
-    final students = user?['students'] as List<dynamic>? ?? [];
+        final grades = ref.watch(parentGradesProvider(child.id));
+        final attendance = ref.watch(childAttendanceProvider((childId: child.id, month: monthKey)));
+        final discipline = ref.watch(childDisciplineProvider(child.id));
+        final citations = ref.watch(parentCitationsProvider);
+        final schedule = ref.watch(childScheduleProvider(child.id));
 
-    // Primer hijo para el selector rápido
-    final firstStudentName = students.isNotEmpty ? students[0]['firstName'] : 'S/A';
+        final pendingCitations = citations.value
+                ?.where((c) => c.studentId == child.id && c.needsConfirmation)
+                .length ??
+            0;
 
-    return RefreshIndicator(
-      color: AppTheme.pureWhite,
-      backgroundColor: AppTheme.swissBlue,
-      onRefresh: () async {
-        // Dispara la recarga de datos al tirar hacia abajo
-        await ref.read(authProvider.notifier).refreshProfile();
-      },
-      child: ListView(
-        physics: const AlwaysScrollableScrollPhysics(), // Necesario para RefreshIndicator
-        padding: const EdgeInsets.all(24.0),
-        children: [
-          SwissHeader(
-            greeting: 'BUENOS DÍAS 👋',
-            title: firstName.toString().toUpperCase(),
-            trailing: Container(
-              padding: const EdgeInsets.all(8),
-              decoration: BoxDecoration(border: Border.all(color: AppTheme.swissBlue)),
-              child: Text('$firstStudentName ▼'.toUpperCase(), style: textTheme.labelSmall),
-            ),
-          ),
-          const SizedBox(height: 24),
+        double? average;
+        final report = grades.value;
+        if (report != null) {
+          average = GradeInsights.currentSnapshot(report)?.average;
+        }
 
-          // Sección de Citaciones de Regencia
-          _buildCitationsSection(context, ref, textTheme),
+        final absences = attendance.value?.absent ?? 0;
+        final nextClass = schedule.value == null ? null : _NextClass.find(schedule.value!);
 
-          // Tarjeta de Retiro Seguro y Pases Temporales
-          if (students.isNotEmpty)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 20.0),
-              child: Container(
-                padding: const EdgeInsets.all(18),
-                decoration: BoxDecoration(
-                  color: AppTheme.pureWhite,
-                  border: Border.all(color: AppTheme.swissBlue, width: 1.5),
+        return RefreshIndicator(
+          color: AppTheme.swissBlue,
+          onRefresh: () async {
+            ref.invalidate(guardianProfileProvider);
+            ref.invalidate(childAttendanceProvider((childId: child.id, month: monthKey)));
+            ref.invalidate(childDisciplineProvider(child.id));
+            ref.invalidate(childScheduleProvider(child.id));
+            ref.invalidate(parentCitationsProvider);
+            ref.invalidate(currentSeasonsProvider);
+            await Future.wait([
+              ref.read(parentGradesProvider(child.id).notifier).refresh(),
+              ref.read(notificationsProvider.notifier).refresh(),
+            ]);
+          },
+          child: ListView(
+            physics: const AlwaysScrollableScrollPhysics(),
+            padding: const EdgeInsets.fromLTRB(24, 8, 24, 32),
+            children: [
+              SwissHeader(
+                greeting: TimeUtils.greeting(),
+                title: firstName.isEmpty ? 'TUTOR' : firstName.toUpperCase(),
+              ),
+              const SizedBox(height: 16),
+              const SeasonBanner(),
+              if (pendingCitations > 0) ...[
+                Reveal(
+                  child: InkWell(
+                    borderRadius: BorderRadius.circular(AppTheme.radiusMd),
+                    onTap: () => onNavigate?.call(3),
+                    child: Container(
+                      padding: const EdgeInsets.all(16),
+                      decoration: BoxDecoration(
+                        color: AppTheme.warningSoft,
+                        borderRadius: BorderRadius.circular(AppTheme.radiusMd),
+                      ),
+                      child: Row(
+                        children: [
+                          const Icon(Icons.mark_email_unread_outlined, color: AppTheme.warning),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: Text(
+                              pendingCitations == 1
+                                  ? 'Tienes 1 citación pendiente de confirmar.'
+                                  : 'Tienes $pendingCitations citaciones pendientes de confirmar.',
+                              style: textTheme.bodyLarge?.copyWith(fontSize: 13, color: AppTheme.warning, fontWeight: FontWeight.w600),
+                            ),
+                          ),
+                          const Icon(Icons.chevron_right_rounded, color: AppTheme.warning),
+                        ],
+                      ),
+                    ),
+                  ),
                 ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+                const SizedBox(height: 16),
+              ],
+              if (absences >= _absenceAlertThreshold) ...[
+                Reveal(
+                  child: InkWell(
+                    borderRadius: BorderRadius.circular(AppTheme.radiusMd),
+                    onTap: () {
+                      ref.read(parentFollowUpTabProvider.notifier).state = 1;
+                      onNavigate?.call(1);
+                    },
+                    child: Container(
+                      padding: const EdgeInsets.all(16),
+                      decoration: BoxDecoration(
+                        color: AppTheme.dangerSoft,
+                        borderRadius: BorderRadius.circular(AppTheme.radiusMd),
+                      ),
+                      child: Row(
+                        children: [
+                          const Icon(Icons.event_busy_outlined, color: AppTheme.danger),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: Text(
+                              '${child.firstName} acumula $absences faltas sin justificar este mes. Toca para justificarlas.',
+                              style: textTheme.bodyLarge?.copyWith(fontSize: 13, color: AppTheme.danger, fontWeight: FontWeight.w600),
+                            ),
+                          ),
+                          const Icon(Icons.chevron_right_rounded, color: AppTheme.danger),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 16),
+              ],
+              if (nextClass != null) ...[
+                Reveal(index: 1, child: _NextClassCard(next: nextClass)),
+                const SizedBox(height: 12),
+              ],
+              Reveal(
+                index: 1,
+                child: Row(
                   children: [
-                    Row(
-                      children: [
-                        const Icon(Icons.shield_outlined,
-                            color: AppTheme.swissBlue, size: 20),
-                        const SizedBox(width: 8),
-                        Text(
-                          'RETIRO SEGURO DE MENORES',
-                          style: textTheme.labelSmall?.copyWith(
-                            color: AppTheme.swissBlue,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                      ],
+                    Expanded(
+                      child: _StatTile(
+                        label: 'PROMEDIO',
+                        loading: grades.isLoading,
+                        onTap: () => onNavigate?.call(1),
+                        value: average == null
+                            ? const Text('—')
+                            : AnimatedCounter(value: average, decimals: 0),
+                        color: average == null
+                            ? AppTheme.slateGray
+                            : (average >= GradeInsights.passingScore ? AppTheme.swissBlue : AppTheme.danger),
+                      ),
                     ),
-                    const SizedBox(height: 8),
-                    Text(
-                      '¿Necesita que un familiar o tercero recoja a su hijo hoy? Emita un pase digital de salida con validación de carnet y C.I. en portería.',
-                      style: textTheme.bodySmall
-                          ?.copyWith(color: AppTheme.slateGray),
-                    ),
-                    const SizedBox(height: 14),
-                    SizedBox(
-                      width: double.infinity,
-                      child: ElevatedButton.icon(
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: AppTheme.swissBlue,
-                          foregroundColor: AppTheme.pureWhite,
-                          shape: const RoundedRectangleBorder(
-                              borderRadius: BorderRadius.zero),
-                          padding: const EdgeInsets.symmetric(vertical: 14),
-                        ),
-                        icon: const Icon(Icons.qr_code, size: 18),
-                        label: const Text(
-                          'GENERAR PASE TEMPORAL QR',
-                          style: TextStyle(
-                            fontSize: 11,
-                            fontWeight: FontWeight.bold,
-                            letterSpacing: 1,
-                          ),
-                        ),
-                        onPressed: () {
-                          showDialog(
-                            context: context,
-                            builder: (ctx) =>
-                                TemporaryPassDialog(students: students),
-                          );
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: _StatTile(
+                        label: 'ASISTENCIA',
+                        loading: attendance.isLoading,
+                        onTap: () {
+                          ref.read(parentFollowUpTabProvider.notifier).state = 1;
+                          onNavigate?.call(1);
                         },
+                        value: attendance.value?.attendanceRate == null
+                            ? const Text('—')
+                            : AnimatedCounter(value: attendance.value!.attendanceRate!, decimals: 0, suffix: '%'),
+                        color: (attendance.value?.attendanceRate ?? 100) >= 80 ? AppTheme.success : AppTheme.warning,
                       ),
                     ),
                   ],
                 ),
               ),
-            ),
-
-          // Dibujo dinámico de los hijos
-          if (students.isEmpty)
-            Container(
-              padding: const EdgeInsets.all(24),
-              decoration: BoxDecoration(border: Border.all(color: AppTheme.lineGray)),
-              child: Text(
-                'Aún no tiene estudiantes vinculados a su perfil. Acérquese a secretaría.',
-                style: textTheme.bodyLarge?.copyWith(color: AppTheme.slateGray),
-              ),
-            )
-          else
-          // Pintamos una SwissCard por cada estudiante en el JSON
-            ...students.map((student) => _buildDynamicStudentCard(student, textTheme)),
-
-          const SizedBox(height: 24),
-
-          SwissCard(
-            label: 'ASISTENCIA RECIENTE',
-            content: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text('Sin novedades el día de hoy.', style: textTheme.bodyLarge?.copyWith(color: AppTheme.slateGray)),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildCitationsSection(
-      BuildContext context, WidgetRef ref, TextTheme textTheme) {
-    final citationsAsync = ref.watch(parentCitationsProvider);
-
-    return citationsAsync.when(
-      loading: () => const SizedBox.shrink(),
-      error: (_, __) => const SizedBox.shrink(),
-      data: (citations) {
-        if (citations.isEmpty) return const SizedBox.shrink();
-
-        return Padding(
-          padding: const EdgeInsets.only(bottom: 20.0),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                'CITACIONES DE REGENCIA Y DIRECCIÓN',
-                style: textTheme.labelSmall?.copyWith(
-                  color: const Color(0xFFDC2626),
-                  fontWeight: FontWeight.bold,
-                  letterSpacing: 1,
+              const SizedBox(height: 12),
+              Reveal(
+                index: 2,
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: _StatTile(
+                        label: 'SANCIONES ACTIVAS',
+                        loading: discipline.isLoading,
+                        onTap: () {
+                          ref.read(parentFollowUpTabProvider.notifier).state = 2;
+                          onNavigate?.call(1);
+                        },
+                        value: discipline.value == null
+                            ? const Text('—')
+                            : AnimatedCounter(value: discipline.value!.activeSanctions, decimals: 0),
+                        color: (discipline.value?.activeSanctions ?? 0) > 0 ? AppTheme.warning : AppTheme.success,
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: _StatTile(
+                        label: 'CITACIONES',
+                        loading: citations.isLoading,
+                        onTap: () => onNavigate?.call(3),
+                        value: AnimatedCounter(value: pendingCitations, decimals: 0),
+                        color: pendingCitations > 0 ? AppTheme.warning : AppTheme.success,
+                      ),
+                    ),
+                  ],
                 ),
               ),
-              const SizedBox(height: 10),
-              ...citations.map((c) {
-                final isPending = c.status == 'PENDING';
-                return Container(
-                  margin: const EdgeInsets.only(bottom: 12),
-                  padding: const EdgeInsets.all(16),
-                  decoration: BoxDecoration(
-                    color: isPending
-                        ? const Color(0xFFFEF2F2)
-                        : AppTheme.pureWhite,
-                    border: Border.all(
-                      color: isPending
-                          ? const Color(0xFFEF4444)
-                          : AppTheme.lineGray,
-                      width: isPending ? 1.5 : 1.0,
-                    ),
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                                horizontal: 8, vertical: 4),
-                            color: isPending
-                                ? const Color(0xFFEF4444)
-                                : const Color(0xFF10B981),
-                            child: Text(
-                              c.serialNumber,
-                              style: const TextStyle(
-                                color: Colors.white,
-                                fontWeight: FontWeight.bold,
-                                fontSize: 11,
-                              ),
-                            ),
-                          ),
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                                horizontal: 8, vertical: 4),
-                            color: isPending
-                                ? const Color(0xFFFEE2E2)
-                                : const Color(0xFFD1FAE5),
-                            child: Text(
-                              isPending
-                                  ? 'PENDIENTE DE ASISTENCIA'
-                                  : 'ASISTENCIA CONFIRMADA',
-                              style: TextStyle(
-                                color: isPending
-                                    ? const Color(0xFF991B1B)
-                                    : const Color(0xFF065F46),
-                                fontWeight: FontWeight.bold,
-                                fontSize: 10,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 10),
-                      Text(
-                        'ESTUDIANTE: ${c.studentName.toUpperCase()} (RUDE: ${c.studentRude})',
-                        style: textTheme.labelSmall?.copyWith(
-                          fontWeight: FontWeight.bold,
-                          color: AppTheme.inkBlack,
-                        ),
-                      ),
-                      const SizedBox(height: 4),
-                      Text(
-                        'MOTIVO: ${c.reason} — ${c.detailedReason}',
-                        style: textTheme.bodySmall?.copyWith(
-                          color: AppTheme.inkBlack,
-                        ),
-                      ),
-                      const SizedBox(height: 6),
-                      Row(
-                        children: [
-                          const Icon(Icons.schedule,
-                              size: 14, color: AppTheme.slateGray),
-                          const SizedBox(width: 4),
-                          Text(
-                            c.scheduledAt,
-                            style: textTheme.bodySmall?.copyWith(
-                              color: AppTheme.slateGray,
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
-                          const SizedBox(width: 12),
-                          const Icon(Icons.room,
-                              size: 14, color: AppTheme.slateGray),
-                          const SizedBox(width: 4),
-                          Text(
-                            c.location,
-                            style: textTheme.bodySmall?.copyWith(
-                              color: AppTheme.slateGray,
-                            ),
-                          ),
-                        ],
-                      ),
-                      if (isPending) ...[
-                        const SizedBox(height: 14),
-                        SizedBox(
-                          width: double.infinity,
-                          child: ElevatedButton.icon(
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor: const Color(0xFFDC2626),
-                              foregroundColor: Colors.white,
-                              elevation: 0,
-                              shape: const RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.zero),
-                              padding:
-                                  const EdgeInsets.symmetric(vertical: 12),
-                            ),
-                            icon: const Icon(Icons.check_circle_outline,
-                                size: 16),
-                            label: const Text(
-                              'CONFIRMAR ASISTENCIA DIGITAL',
-                              style: TextStyle(
-                                fontSize: 11,
-                                fontWeight: FontWeight.bold,
-                                letterSpacing: 1,
-                              ),
-                            ),
-                            onPressed: () =>
-                                _showConfirmationDialog(context, ref, c),
-                          ),
-                        ),
-                      ],
-                    ],
-                  ),
-                );
-              }),
+              const SizedBox(height: 20),
+              SwissCard(
+                index: 3,
+                label: 'CLASES DE HOY · ${child.firstName.toUpperCase()}',
+                actionText: 'VER HORARIO',
+                onAction: () {
+                  ref.read(parentFollowUpTabProvider.notifier).state = 3;
+                  onNavigate?.call(1);
+                },
+                content: schedule.when(
+                  loading: () => const SkeletonBox(height: 60),
+                  error: (_, __) => Text('No se pudo cargar el horario.', style: textTheme.bodyLarge),
+                  data: (slots) => _TodayList(slots: slots),
+                ),
+              ),
             ],
           ),
         );
       },
     );
   }
+}
 
-  void _showConfirmationDialog(
-    BuildContext context,
-    WidgetRef ref,
-    ParentCitationModel citation,
-  ) {
-    final notesController = TextEditingController();
+class _StatTile extends StatelessWidget {
+  const _StatTile({
+    required this.label,
+    required this.value,
+    required this.color,
+    required this.loading,
+    this.onTap,
+  });
 
-    showDialog(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: Text(
-          'ACUSE DE RECIBO Y CITACIÓN',
-          style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                fontWeight: FontWeight.bold,
-                letterSpacing: 1,
-              ),
+  final String label;
+  final Widget value;
+  final Color color;
+  final bool loading;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+    return InkWell(
+      borderRadius: BorderRadius.circular(AppTheme.radiusMd),
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          color: AppTheme.surfaceTint,
+          borderRadius: BorderRadius.circular(AppTheme.radiusMd),
         ),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
+        child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
-              'Al confirmar, el colegio registra formalmente que usted ha recibido la citación ${citation.serialNumber} y asistirá en la fecha programada.',
-              style: Theme.of(context).textTheme.bodySmall,
-            ),
-            const SizedBox(height: 16),
-            TextField(
-              controller: notesController,
-              decoration: const InputDecoration(
-                labelText: 'Nota o comentario al regente (Opcional)',
-                border: OutlineInputBorder(borderRadius: BorderRadius.zero),
-              ),
-              maxLines: 2,
-            ),
+            Text(label, style: textTheme.labelSmall?.copyWith(fontSize: 9.5, color: AppTheme.slateGray)),
+            const SizedBox(height: 10),
+            loading
+                ? const SkeletonBox(width: 56, height: 28)
+                : DefaultTextStyle(
+                    style: textTheme.displayLarge!.copyWith(fontSize: 28, color: color, letterSpacing: -0.5),
+                    child: value,
+                  ),
           ],
         ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx),
-            child: const Text('CANCELAR'),
-          ),
-          ElevatedButton(
-            style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFFDC2626),
-              foregroundColor: Colors.white,
-              shape:
-                  const RoundedRectangleBorder(borderRadius: BorderRadius.zero),
-            ),
-            onPressed: () async {
-              Navigator.pop(ctx);
-              try {
-                final repo = ref.read(disciplineMobileRepositoryProvider);
-                await repo.confirmCitation(citation.id,
-                    notes: notesController.text.trim());
-                ref.invalidate(parentCitationsProvider);
-                if (context.mounted) {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(
-                      content: Text('Asistencia confirmada exitosamente.'),
-                      backgroundColor: Color(0xFF10B981),
-                    ),
-                  );
-                }
-              } catch (e) {
-                if (context.mounted) {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(
-                      content: Text(e.toString().replaceAll('Exception: ', '')),
-                      backgroundColor: const Color(0xFFEF4444),
-                    ),
-                  );
-                }
-              }
-            },
-            child: const Text('CONFIRMAR ASISTENCIA'),
-          ),
-        ],
       ),
     );
   }
+}
 
-  Widget _buildDynamicStudentCard(dynamic student, TextTheme textTheme) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 16.0),
-      child: SwissCard(
-        label: 'RENDIMIENTO ACADÉMICO (${student['firstName'].toString().toUpperCase()})',
-        content: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text('CURSO: ${student['course'] ?? 'S/A'}', style: textTheme.labelSmall?.copyWith(color: AppTheme.slateGray)),
-            const SizedBox(height: 16),
-            Text('PROMEDIO ACTUAL', style: textTheme.labelSmall?.copyWith(color: AppTheme.slateGray)),
-            Text('S/N', style: textTheme.displayLarge?.copyWith(color: AppTheme.swissBlue)),
-          ],
-        ),
-        actionText: 'VER NOTAS COMPLETAS',
-        onAction: () {},
+class _TodayList extends StatelessWidget {
+  const _TodayList({required this.slots});
+
+  final List<ScheduleSlotModel> slots;
+
+  @override
+  Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+    final today = DateTime.now().weekday;
+    final items = slots.where((s) => s.dayOfWeek == today && !s.isBreak).toList()
+      ..sort((a, b) => (TimeUtils.toMinutes(a.startTime) ?? 0).compareTo(TimeUtils.toMinutes(b.startTime) ?? 0));
+
+    if (items.isEmpty) {
+      return const EmptyLine(
+        icon: Icons.event_available_outlined,
+        text: 'No hay clases programadas para hoy.',
+      );
+    }
+
+    return Column(
+      children: [
+        for (final s in items)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 12),
+            child: Row(
+              children: [
+                SizedBox(
+                  width: 52,
+                  child: Text(s.startTime, style: textTheme.labelSmall?.copyWith(fontSize: 11)),
+                ),
+                Expanded(
+                  child: Text(
+                    s.subjectName,
+                    style: textTheme.titleMedium?.copyWith(
+                      fontWeight: TimeUtils.isNow(s.startTime, s.endTime) ? FontWeight.w800 : FontWeight.w600,
+                      color: TimeUtils.isNow(s.startTime, s.endTime) ? AppTheme.swissBlue : AppTheme.inkBlack,
+                    ),
+                  ),
+                ),
+                if (TimeUtils.isNow(s.startTime, s.endTime))
+                  const StatusPill(text: 'AHORA', color: AppTheme.swissBlue, soft: AppTheme.surfaceTint),
+              ],
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+/// Próxima clase del horario del hijo (hoy si queda alguna, si no el siguiente día con clases).
+class _NextClass {
+  const _NextClass({required this.slot, required this.dayOffset, required this.inProgress});
+
+  final ScheduleSlotModel slot;
+  final int dayOffset; // 0 = hoy
+  final bool inProgress;
+
+  static const _days = ['', 'LUNES', 'MARTES', 'MIÉRCOLES', 'JUEVES', 'VIERNES', 'SÁBADO', 'DOMINGO'];
+
+  String get dayLabel {
+    if (dayOffset == 0) return 'HOY';
+    if (dayOffset == 1) return 'MAÑANA';
+    return _days[slot.dayOfWeek.clamp(1, 7).toInt()];
+  }
+
+  static _NextClass? find(List<ScheduleSlotModel> slots, [DateTime? now]) {
+    final current = now ?? DateTime.now();
+    final classes = slots.where((s) => !s.isBreak && s.startTime.isNotEmpty).toList();
+    if (classes.isEmpty) return null;
+    final nowMin = TimeUtils.nowMinutes(current);
+
+    for (var offset = 0; offset < 7; offset++) {
+      final day = ((current.weekday - 1 + offset) % 7) + 1;
+      final ofDay = classes.where((s) => s.dayOfWeek == day).toList()
+        ..sort((a, b) => (TimeUtils.toMinutes(a.startTime) ?? 0).compareTo(TimeUtils.toMinutes(b.startTime) ?? 0));
+      for (final s in ofDay) {
+        final start = TimeUtils.toMinutes(s.startTime) ?? 0;
+        final end = TimeUtils.toMinutes(s.endTime) ?? start;
+        if (offset == 0) {
+          if (nowMin < end) {
+            return _NextClass(slot: s, dayOffset: 0, inProgress: nowMin >= start);
+          }
+        } else {
+          return _NextClass(slot: s, dayOffset: offset, inProgress: false);
+        }
+      }
+    }
+    return null;
+  }
+}
+
+class _NextClassCard extends StatelessWidget {
+  const _NextClassCard({required this.next});
+
+  final _NextClass next;
+
+  @override
+  Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+    final slot = next.slot;
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: AppTheme.swissBlue,
+        borderRadius: BorderRadius.circular(AppTheme.radiusMd),
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  next.inProgress ? 'CLASE EN CURSO' : 'PRÓXIMA CLASE · ${next.dayLabel}',
+                  style: textTheme.labelSmall?.copyWith(fontSize: 9.5, color: AppTheme.pureWhite.withValues(alpha: 0.75)),
+                ),
+                const SizedBox(height: 6),
+                Text(
+                  slot.subjectName,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: textTheme.titleMedium?.copyWith(color: AppTheme.pureWhite, fontWeight: FontWeight.w800, fontSize: 17),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  [
+                    if ((slot.teacherName ?? '').isNotEmpty) 'Prof. ${slot.teacherName}',
+                    slot.locationName,
+                  ].join(' · '),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: textTheme.bodyLarge?.copyWith(fontSize: 12, color: AppTheme.pureWhite.withValues(alpha: 0.85)),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: 12),
+          Text(
+            slot.startTime,
+            style: textTheme.displayLarge?.copyWith(fontSize: 24, color: AppTheme.pureWhite, letterSpacing: -0.5),
+          ),
+        ],
       ),
     );
   }

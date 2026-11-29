@@ -104,8 +104,38 @@ class Auth extends _$Auth {
     }
   }
 
+  /// Token de configuración pendiente cuando el login exige cambiar la contraseña.
+  String? _pendingSetupToken;
+
+  String? takePendingSetupToken() {
+    final t = _pendingSetupToken;
+    _pendingSetupToken = null;
+    return t;
+  }
+
+  // DEFINIR CONTRASEÑA DEFINITIVA
+  Future<bool> setupPassword(String setupToken, String newPassword) async {
+    try {
+      final user = await _repository.setupPassword(setupToken, newPassword);
+      await SecureStorageService.setOnboardingSeen(true);
+      state = state.copyWith(
+        status: AuthStatus.authenticated,
+        user: user,
+        errorMessage: '',
+        isOffline: false,
+      );
+      await refreshProfile();
+      return true;
+    } catch (e) {
+      state = state.copyWith(
+          errorMessage: e.toString().replaceAll('Exception: ', ''));
+      return false;
+    }
+  }
+
   // LOGIN
   Future<bool> login(String identifier, String password) async {
+    _pendingSetupToken = null;
     try {
       final user = await _repository.login(identifier, password);
       await SecureStorageService.setOnboardingSeen(true);
@@ -118,6 +148,9 @@ class Auth extends _$Auth {
 
       await refreshProfile();
       return true;
+    } on PasswordSetupRequired catch (e) {
+      _pendingSetupToken = e.setupToken;
+      return false;
     } catch (e) {
       final errorMsg = e.toString().replaceAll('Exception: ', '');
       state = state.copyWith(errorMessage: errorMsg);
@@ -252,7 +285,9 @@ class Auth extends _$Auth {
   }
 
   // CERRAR SESIÓN
-  void logout() async {
+  Future<void> logout() async {
+    // Revoca la sesión en el servidor (best-effort) antes de borrar los tokens.
+    await _repository.logout();
     await SecureStorageService.deleteToken();
     state = state.copyWith(
       status: AuthStatus.unauthenticated,

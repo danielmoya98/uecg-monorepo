@@ -114,8 +114,9 @@ describe("Módulo Profile - Pruebas Unitarias y de Humo", () => {
         expect(onSubmitMock).toHaveBeenCalled();
         expect(onSubmitMock.mock.calls[0][0]).toEqual({
           fullName: "JUAN PEREZ MODIFICADO",
-          ci: "1234567",
-          phone: "70012345",
+          // El formulario completa la expedición (por defecto CH) y el código de país.
+          ci: "1234567 CH",
+          phone: "+591 70012345",
           address: "Av. Principal 123",
           specialty: "MATEMATICAS",
         });

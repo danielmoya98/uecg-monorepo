@@ -1,11 +1,8 @@
-import { IsBoolean, IsNotEmpty, IsUUID } from 'class-validator';
+import { IsBoolean, IsNotEmpty } from 'class-validator';
 
+/** El estudiante viene en la ruta (`/departures/students/:studentId/autonomous-departure`). */
 export class ToggleAutonomousDepartureDto {
-  @IsNotEmpty({ message: 'El ID del estudiante es obligatorio.' })
-  @IsUUID('4', { message: 'El ID del estudiante debe ser un UUID válido.' })
-  studentId: string;
-
   @IsNotEmpty({ message: 'El estado de retiro autónomo es obligatorio.' })
-  @IsBoolean()
+  @IsBoolean({ message: 'El estado de retiro autónomo debe ser verdadero o falso.' })
   allowsAutonomousDeparture: boolean;
 }

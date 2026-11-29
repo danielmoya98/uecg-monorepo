@@ -1,3 +1,7 @@
+// La plataforma corre en un PC de Bolivia, pero la hora no debe depender de la
+// configuración de Windows: reglas de asistencia, cron y horarios usan la hora local.
+process.env.TZ = process.env.TZ || 'America/La_Paz';
+
 import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module';
 import { ValidationPipe, VersioningType, Logger } from '@nestjs/common';
@@ -13,6 +17,14 @@ import { AppValidationException } from './common/exceptions/app-validation.excep
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
   const logger = new Logger('Bootstrap');
+
+  // Ejecución local: sin proxy delante. Confiar en X-Forwarded-For permitiría a
+  // cualquiera de la red inventar su IP (y saltarse el límite de intentos de login).
+  // Solo si se publica detrás de un proxy real: TRUST_PROXY=1.
+  const trustProxy = process.env.TRUST_PROXY;
+  if (trustProxy && trustProxy !== '0' && trustProxy !== 'false') {
+    app.getHttpAdapter().getInstance().set('trust proxy', Number(trustProxy) || trustProxy);
+  }
 
   // Middleware base
   app.use(cookieParser());

@@ -19,6 +19,17 @@ const styles = StyleSheet.create({
   },
   info: { fontSize: 10, color: '#666666' },
 
+  // Franja de temporada (horario de invierno)
+  seasonBanner: {
+    marginBottom: 10,
+    padding: 6,
+    backgroundColor: '#e0f2fe',
+    border: '1pt solid #0284c7',
+    textAlign: 'center',
+  },
+  seasonTitle: { fontSize: 11, fontWeight: 'bold', color: '#075985', letterSpacing: 1 },
+  seasonDates: { fontSize: 9, color: '#0369a1', marginTop: 2 },
+
   // Estilos de la tabla (Grid)
   table: {
     width: '100%',
@@ -91,7 +102,15 @@ const styles = StyleSheet.create({
   spaceName: { fontSize: 7, color: '#2563eb', marginTop: 2 },
 });
 
-export const TimetableTemplate = ({ classroom, periods, slots }: any) => {
+const fmtDate = (d: Date | string) =>
+  new Date(d).toLocaleDateString('es-BO', {
+    day: '2-digit',
+    month: '2-digit',
+    year: 'numeric',
+    timeZone: 'UTC',
+  });
+
+export const TimetableTemplate = ({ classroom, periods, slots, season }: any) => {
   return (
     <Document>
       <Page size="A4" orientation="landscape" style={styles.page}>
@@ -107,6 +126,18 @@ export const TimetableTemplate = ({ classroom, periods, slots }: any) => {
             Turno: {classroom.shift} | Gestión: {classroom.academicYear.year}
           </Text>
         </View>
+
+        {season && (
+          <View style={styles.seasonBanner}>
+            <Text style={styles.seasonTitle}>
+              {String(season.name || 'Horario de invierno').toUpperCase()}
+            </Text>
+            <Text style={styles.seasonDates}>
+              Vigente desde el {fmtDate(season.startDate)}{' '}
+              {season.endDate ? `hasta el ${fmtDate(season.endDate)}` : 'hasta nuevo aviso'}
+            </Text>
+          </View>
+        )}
 
         <View style={styles.table}>
           {/* Fila de Cabeceras */}

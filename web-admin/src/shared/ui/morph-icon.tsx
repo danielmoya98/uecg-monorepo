@@ -1,4 +1,4 @@
-import { motion, AnimatePresence } from 'framer-motion'
+import { m, AnimatePresence } from 'framer-motion'
 import type { LucideIcon } from 'lucide-react'
 
 export interface SwissMorphIconProps {
@@ -28,7 +28,7 @@ export function SwissMorphIcon({
       style={{ width: size, height: size }}
     >
       <AnimatePresence mode="wait" initial={false}>
-        <motion.span
+        <m.span
           key={iconKey}
           initial={{ opacity: 0, scale: 0.5, rotate: -30 }}
           animate={{ opacity: 1, scale: 1, rotate: 0 }}
@@ -49,7 +49,7 @@ export function SwissMorphIcon({
               className="w-full h-full"
             />
           )}
-        </motion.span>
+        </m.span>
       </AnimatePresence>
     </span>
   )

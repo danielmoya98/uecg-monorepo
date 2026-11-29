@@ -1,6 +1,7 @@
-import { AlertTriangle, Loader2, Trash2, MapPin } from 'lucide-react'
+import { AlertTriangle, Trash2, MapPin } from 'lucide-react'
 import { DrawerShell } from '@/shared/ui/drawer-shell'
 import type { PhysicalSpace } from '../types/physical-spaces.types'
+import { Spinner, Button } from '@/shared/ui'
 
 interface DeletePhysicalSpaceDrawerProps {
   isOpen: boolean
@@ -28,7 +29,7 @@ export default function DeletePhysicalSpaceDrawer({
       isSubmitting={isDeleting}
       maxWidth="max-w-[420px]"
     >
-      <div className="flex-1 p-6 overflow-y-auto flex flex-col gap-6 custom-scrollbar animate-in fade-in zoom-in-95 duration-200">
+      <div className="flex-1 p-4 sm:p-6 overflow-y-auto flex flex-col gap-6 custom-scrollbar animate-in fade-in zoom-in-95 duration-200">
         <div className="border border-red-200 bg-red-50 p-6 flex flex-col items-center text-center gap-3 shadow-sm">
           <AlertTriangle className="w-12 h-12 text-red-600" />
           <div>
@@ -39,14 +40,14 @@ export default function DeletePhysicalSpaceDrawer({
               <MapPin className="w-3.5 h-3.5" /> {space?.name}
             </p>
           </div>
-          <p className="text-[10px] text-red-700/80 uppercase tracking-widest leading-relaxed mt-2">
+          <p className="text-micro text-red-700/80 uppercase tracking-widest leading-relaxed mt-2">
             Si este espacio ya está asignado a horarios o cursos activos, podría causar conflictos en la
             planificación escolar. Esta acción no se puede deshacer.
           </p>
         </div>
 
         <div className="bg-gray-50 border border-uecg-line p-4 flex flex-col gap-2">
-          <span className="text-[9px] font-black text-uecg-gray uppercase tracking-widest">
+          <span className="text-micro font-black text-uecg-gray uppercase tracking-widest">
             Información Técnica:
           </span>
           <span className="text-xs font-bold text-uecg-dark uppercase tracking-widest">
@@ -63,19 +64,17 @@ export default function DeletePhysicalSpaceDrawer({
             type="button"
             onClick={onClose}
             disabled={isDeleting}
-            className="flex-1 py-3 text-[11px] font-bold uppercase tracking-widest border border-uecg-line text-uecg-gray hover:bg-gray-50 shadow-sm disabled:opacity-50 cursor-pointer bg-white"
+            className="flex-1 py-3 text-caption font-bold uppercase tracking-widest border border-uecg-line text-uecg-gray hover:bg-gray-50 shadow-sm disabled:opacity-50 cursor-pointer bg-white"
           >
             Cancelar
           </button>
-          <button
-            type="button"
+          <Button variant="danger" size="lg"
             onClick={() => space && onConfirm(space.id)}
-            disabled={isDeleting}
-            className="flex-1 py-3 text-[11px] font-black uppercase tracking-widest bg-red-600 text-white hover:bg-red-700 flex justify-center items-center gap-2 shadow-sm disabled:opacity-50 cursor-pointer"
+            disabled={isDeleting} className="flex-1"
           >
-            {isDeleting ? <Loader2 className="w-4 h-4 animate-spin" /> : <Trash2 className="w-4 h-4" />}
+            {isDeleting ? <Spinner size="md" label="" /> : <Trash2 className="w-4 h-4" />}
             Eliminar Definitivo
-          </button>
+          </Button>
         </div>
       </div>
     </DrawerShell>

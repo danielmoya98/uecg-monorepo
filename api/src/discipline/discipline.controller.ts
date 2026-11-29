@@ -1,3 +1,4 @@
+import { UpdateSanctionDto } from './dto/update-sanction.dto';
 import {
   Controller,
   Get,
@@ -13,6 +14,9 @@ import {
 } from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiCookieAuth } from '@nestjs/swagger';
 import { AuthGuard } from '@nestjs/passport';
+import { PermissionsGuard } from '../auth/guards/permissions.guard';
+import { RequirePermissions } from '../auth/decorators/permissions.decorator';
+import { SystemPermissions } from '../auth/constants/permissions.constant';
 import { DisciplineService } from './discipline.service';
 import { CreateDisciplinaryRecordDto } from './dto/create-disciplinary-record.dto';
 import { CreateParentCitationDto } from './dto/create-parent-citation.dto';
@@ -25,7 +29,7 @@ import {
 
 @ApiTags('Regencia: Kárdex Disciplinario y Citaciones Digitales')
 @ApiCookieAuth('uecg_access_token')
-@UseGuards(AuthGuard('jwt'))
+@UseGuards(AuthGuard('jwt'), PermissionsGuard)
 @Controller('discipline')
 export class DisciplineController {
   constructor(private readonly disciplineService: DisciplineService) {}
@@ -34,7 +38,13 @@ export class DisciplineController {
   // KÁRDEX DISCIPLINARIO
   // ==========================================
 
+  // Regencia/Dirección registran sin restricción; el docente solo puede
+  // reportar a estudiantes de sus propios cursos (se valida en el servicio).
   @Post('records')
+  @RequirePermissions(
+    SystemPermissions.MANAGE_ALL_DISCIPLINE,
+    SystemPermissions.CREATE_OWN_ATTENDANCE,
+  )
   @HttpCode(HttpStatus.CREATED)
   @ApiOperation({ summary: 'Asienta una falta en el kárdex disciplinario' })
   createDisciplinaryRecord(
@@ -44,25 +54,40 @@ export class DisciplineController {
     return this.disciplineService.createDisciplinaryRecord(
       dto,
       req.user.userId,
+      req.user,
     );
   }
 
   @Get('records')
   @ApiOperation({ summary: 'Consulta el kárdex disciplinario con filtros' })
   getDisciplinaryRecords(
+    @Req() req: any,
     @Query('studentId') studentId?: string,
     @Query('academicYearId') academicYearId?: string,
     @Query('faultType') faultType?: DisciplinaryFaultType,
     @Query('page') page?: string,
     @Query('limit') limit?: string,
   ) {
-    return this.disciplineService.getDisciplinaryRecords({
-      studentId,
-      academicYearId,
-      faultType,
-      page: page ? parseInt(page, 10) : 1,
-      limit: limit ? parseInt(limit, 10) : 50,
-    });
+    return this.disciplineService.getDisciplinaryRecords(
+      {
+        studentId,
+        academicYearId,
+        faultType,
+        page: page ? parseInt(page, 10) : 1,
+        limit: limit ? parseInt(limit, 10) : 50,
+      },
+      req.user,
+    );
+  }
+
+  @Patch('records/:id/sanction')
+  @ApiOperation({ summary: 'Actualiza el estado de cumplimiento de una sanción' })
+  updateSanctionStatus(
+    @Param('id') id: string,
+    @Body() body: UpdateSanctionDto,
+    @Req() req: any,
+  ) {
+    return this.disciplineService.updateSanctionStatus(id, body.sanctionStatus, req.user);
   }
 
   // ==========================================
@@ -70,6 +95,7 @@ export class DisciplineController {
   // ==========================================
 
   @Post('citations')
+  @RequirePermissions(SystemPermissions.MANAGE_ALL_DISCIPLINE)
   @HttpCode(HttpStatus.CREATED)
   @ApiOperation({ summary: 'Emite una citación digital formal para los padres' })
   createCitation(@Body() dto: CreateParentCitationDto, @Req() req: any) {
@@ -77,6 +103,10 @@ export class DisciplineController {
   }
 
   @Get('citations')
+  @RequirePermissions(
+    SystemPermissions.MANAGE_ALL_DISCIPLINE,
+    SystemPermissions.READ_ALL_DISCIPLINE,
+  )
   @ApiOperation({ summary: 'Lista las citaciones con estado y semáforo' })
   getCitations(
     @Query('studentId') studentId?: string,
@@ -100,6 +130,12 @@ export class DisciplineController {
     return this.disciplineService.getMyParentCitations(req.user.userId);
   }
 
+  @Get('my-records')
+  @ApiOperation({ summary: 'Kárdex disciplinario del estudiante autenticado (app móvil)' })
+  getMyRecords(@Req() req: any) {
+    return this.disciplineService.getMyDisciplinaryRecords(req.user.userId);
+  }
+
   @Patch('citations/:id/confirm')
   @ApiOperation({ summary: 'El tutor confirma digitalmente su asistencia desde el celular' })
   confirmCitation(
@@ -115,6 +151,7 @@ export class DisciplineController {
   }
 
   @Patch('citations/:id/resolve')
+  @RequirePermissions(SystemPermissions.MANAGE_ALL_DISCIPLINE)
   @ApiOperation({ summary: 'Regencia asienta el acta de compromisos y cierra la citación' })
   resolveCitation(
     @Param('id') citationId: string,

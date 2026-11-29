@@ -12,13 +12,20 @@ import { tap, catchError } from 'rxjs/operators';
 
 import { EventEmitter2 } from '@nestjs/event-emitter';
 
+import { JwtService } from '@nestjs/jwt';
+
 import { AuditEvent } from '../interfaces/audit-event.interface';
+
+import { classifyAudit } from '../audit-classifier';
 
 @Injectable()
 export class AuditInterceptor implements NestInterceptor {
   private readonly logger = new Logger('AuditVigilante');
 
-  constructor(private readonly eventEmitter: EventEmitter2) {}
+  constructor(
+    private readonly eventEmitter: EventEmitter2,
+    private readonly jwtService: JwtService,
+  ) {}
 
   intercept(context: ExecutionContext, next: CallHandler): Observable<any> {
     const ctx = context.switchToHttp();
@@ -56,9 +63,11 @@ export class AuditInterceptor implements NestInterceptor {
     const sanitizedBody = this.sanitizePayload(body);
 
     return next.handle().pipe(
-      tap(() => {
+      tap((result) => {
         this.dispatchLogEvent({
           req: request,
+
+          result,
 
           statusCode: response.statusCode,
 
@@ -113,8 +122,11 @@ export class AuditInterceptor implements NestInterceptor {
     userAgent,
     payload,
     errorMsg,
+    result,
   }: {
     req: any;
+
+    result?: any;
 
     statusCode: number;
 
@@ -130,11 +142,25 @@ export class AuditInterceptor implements NestInterceptor {
 
     errorMsg?: string;
   }) {
-    // 🔥 FIX CRÍTICO
-    const userId = req.user?.userId || null;
+    const classification = classifyAudit(method, route);
+
+    // Ruido (renovación de token, marcar leído...): no se registra salvo que falle.
+    if (classification.skip && statusCode < 400) return;
+
+    const actor = this.resolveActor(req, result, payload);
 
     const event: AuditEvent = {
-      userId,
+      userId: actor.userId,
+
+      category: classification.category,
+
+      action: classification.action,
+
+      description: classification.description,
+
+      actorRole: actor.role,
+
+      actorLabel: actor.label,
 
       method,
 
@@ -154,6 +180,66 @@ export class AuditInterceptor implements NestInterceptor {
     };
 
     this.eventEmitter.emit('system.audit.log', event);
+  }
+
+  // ======================================================
+  // ACTOR: quién ejecutó la acción
+  // ======================================================
+
+  private resolveActor(req: any, result: any, payload: any) {
+    // 1. Rutas protegidas: el guardián JWT ya identificó al usuario.
+    if (req.user?.userId) {
+      return {
+        userId: req.user.userId as string,
+        role: (req.user.role as string) || null,
+        label: (req.user.email as string) || null,
+      };
+    }
+
+    // 2. Login / login por QR: el actor es el usuario de la respuesta.
+    const loggedUser = result?.user ?? result?.data?.user;
+    if (loggedUser?.id) {
+      return {
+        userId: loggedUser.id as string,
+        role: (loggedUser.role as string) || null,
+        label: (loggedUser.fullName as string) || (loggedUser.email as string) || null,
+      };
+    }
+
+    // 3. Rutas con token propio (logout, refresh...): se lee el token de la cookie.
+    const token =
+      req.cookies?.['uecg_access_token'] ||
+      req.cookies?.['uecg_refresh_token'] ||
+      (typeof req.headers?.authorization === 'string'
+        ? req.headers.authorization.replace(/^Bearer\s+/i, '')
+        : null);
+
+    if (token) {
+      try {
+        const decoded: any = this.jwtService.verify(token, {
+          ignoreExpiration: true,
+        });
+        if (decoded?.sub) {
+          return {
+            userId: decoded.sub as string,
+            role: (decoded.roleName as string) || null,
+            label: (decoded.email as string) || null,
+          };
+        }
+      } catch {
+        // token inválido: se sigue como anónimo
+      }
+    }
+
+    // 4. Anónimo (ej. intento de login fallido): se conserva el identificador usado.
+    const attempted =
+      typeof payload?.email === 'string'
+        ? payload.email
+        : typeof payload?.ci === 'string'
+          ? 'CI ingresado'
+          : null;
+
+    return { userId: null, role: null, label: attempted };
   }
 
   // ======================================================

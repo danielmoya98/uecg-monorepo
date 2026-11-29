@@ -1,5 +1,6 @@
 import { useFormContext } from "react-hook-form";
-import type { RudeFormValues } from "@/features/students/api/student.schema";
+import type { RudeFormValues } from "@/features/students/api/student.schema";
+import { DateField } from '@/shared/ui'
 
 export default function StepIdentity() {
     const {
@@ -27,39 +28,41 @@ export default function StepIdentity() {
             {/* 2.1 APELLIDOS Y NOMBRES */}
             <div className="grid grid-cols-1 md:grid-cols-12 gap-5 mb-6">
                 <div className="flex flex-col gap-1.5 md:col-span-4">
-                    <label className="label-swiss !mb-0 !text-[10px]">
+                    <label className="label-swiss !mb-0 !text-micro">
                         Apellido Paterno <span className="text-red-500">*</span>
                     </label>
                     <input
                         {...register("lastNamePaterno")}
-                        className={`w-full border p-3 uppercase outline-none text-xs font-bold transition-colors ${errors.lastNamePaterno ? "border-red-500 bg-red-50" : "border-uecg-line bg-white focus:border-uecg-blue"}`}
+                        className="uecg-field w-full uppercase font-bold"
+          aria-invalid={!!errors.lastNamePaterno}
                         placeholder="EJ: PEREZ"
                     />
                     {errors.lastNamePaterno && (
-                        <p className="text-[9px] font-bold text-red-500 uppercase tracking-widest">
+                        <p className="text-micro font-bold text-red-500 uppercase tracking-widest">
                             {errors.lastNamePaterno.message}
                         </p>
                     )}
                 </div>
                 <div className="flex flex-col gap-1.5 md:col-span-4">
-                    <label className="label-swiss !mb-0 !text-[10px]">Apellido Materno</label>
+                    <label className="label-swiss !mb-0 !text-micro">Apellido Materno</label>
                     <input
                         {...register("lastNameMaterno")}
-                        className="w-full border border-uecg-line bg-white p-3 uppercase outline-none text-xs font-bold transition-colors focus:border-uecg-blue"
+                        className="uecg-field w-full uppercase font-bold"
                         placeholder="EJ: GOMEZ"
                     />
                 </div>
                 <div className="flex flex-col gap-1.5 md:col-span-4">
-                    <label className="label-swiss !mb-0 !text-[10px]">
+                    <label className="label-swiss !mb-0 !text-micro">
                         Nombre(s) <span className="text-red-500">*</span>
                     </label>
                     <input
                         {...register("names")}
-                        className={`w-full border p-3 uppercase outline-none text-xs font-bold transition-colors ${errors.names ? "border-red-500 bg-red-50" : "border-uecg-line bg-white focus:border-uecg-blue"}`}
+                        className="uecg-field w-full uppercase font-bold"
+          aria-invalid={!!errors.names}
                         placeholder="EJ: JUAN CARLOS"
                     />
                     {errors.names && (
-                        <p className="text-[9px] font-bold text-red-500 uppercase tracking-widest">
+                        <p className="text-micro font-bold text-red-500 uppercase tracking-widest">
                             {errors.names.message}
                         </p>
                     )}
@@ -69,10 +72,10 @@ export default function StepIdentity() {
             {/* 2.2 LUGAR DE NACIMIENTO Y 2.4 FECHA */}
             <div className="grid grid-cols-1 md:grid-cols-12 gap-5 mb-6">
                 <div className="flex flex-col gap-1.5 md:col-span-3">
-                    <label className="label-swiss !mb-0 !text-[10px]">País de Nacimiento</label>
+                    <label className="label-swiss !mb-0 !text-micro">País de Nacimiento</label>
                     <select
                         {...register("birthCountry")}
-                        className="w-full border border-uecg-line bg-white p-3 uppercase outline-none text-xs font-bold focus:border-uecg-blue cursor-pointer"
+                        className="uecg-field w-full uppercase font-bold cursor-pointer"
                     >
                         <option value="BOLIVIA">BOLIVIA</option>
                         <option value="ARGENTINA">ARGENTINA</option>
@@ -86,12 +89,13 @@ export default function StepIdentity() {
 
                 {birthCountry === "BOLIVIA" && (
                     <div className="flex flex-col gap-1.5 md:col-span-3 animate-in fade-in">
-                        <label className="label-swiss !mb-0 !text-[10px]">
+                        <label className="label-swiss !mb-0 !text-micro">
                             Departamento <span className="text-red-500">*</span>
                         </label>
                         <select
                             {...register("birthDepartment")}
-                            className={`w-full border p-3 uppercase outline-none text-xs font-bold cursor-pointer ${errors.birthDepartment ? "border-red-500 bg-red-50" : "border-uecg-line bg-white focus:border-uecg-blue"}`}
+                            className="uecg-field w-full uppercase font-bold cursor-pointer"
+          aria-invalid={!!errors.birthDepartment}
                         >
                             <option value="">Seleccione...</option>
                             <option value="CHUQUISACA">CHUQUISACA</option>
@@ -105,7 +109,7 @@ export default function StepIdentity() {
                             <option value="PANDO">PANDO</option>
                         </select>
                         {errors.birthDepartment && (
-                            <p className="text-[9px] font-bold text-red-500 uppercase tracking-widest">
+                            <p className="text-micro font-bold text-red-500 uppercase tracking-widest">
                                 {errors.birthDepartment.message}
                             </p>
                         )}
@@ -113,25 +117,25 @@ export default function StepIdentity() {
                 )}
 
                 <div className="flex flex-col gap-1.5 md:col-span-3">
-                    <label className="label-swiss !mb-0 !text-[10px]">Provincia / Localidad</label>
+                    <label className="label-swiss !mb-0 !text-micro">Provincia / Localidad</label>
                     <input
                         {...register("birthProvince")}
-                        className="w-full border border-uecg-line bg-white p-3 uppercase outline-none text-xs font-bold focus:border-uecg-blue"
+                        className="uecg-field w-full uppercase font-bold"
                         placeholder="EJ: OROPEZA, SUCRE"
                     />
                 </div>
 
                 <div className="flex flex-col gap-1.5 md:col-span-3">
-                    <label className="label-swiss !mb-0 !text-[10px]">
+                    <label className="label-swiss !mb-0 !text-micro">
                         Fecha Nacimiento <span className="text-red-500">*</span>
                     </label>
-                    <input
-                        type="date"
+                    <DateField
                         {...register("birthDate")}
-                        className={`w-full border p-3 uppercase outline-none text-xs font-bold transition-colors ${errors.birthDate ? "border-red-500 bg-red-50" : "border-uecg-line bg-white focus:border-uecg-blue"}`}
+                        className="uppercase font-bold" wrapperClassName="w-full"
+          aria-invalid={!!errors.birthDate}
                     />
                     {errors.birthDate && (
-                        <p className="text-[9px] font-bold text-red-500 uppercase tracking-widest">
+                        <p className="text-micro font-bold text-red-500 uppercase tracking-widest">
                             {errors.birthDate.message}
                         </p>
                     )}
@@ -140,44 +144,44 @@ export default function StepIdentity() {
 
             {/* 2.3 CERTIFICADO DE NACIMIENTO (Obligatorio para cotejo) */}
             <div className="border border-uecg-line p-4 bg-gray-50 mb-6">
-                <span className="label-swiss !mb-3 !text-[10px] border-b border-uecg-line pb-2 block">
+                <span className="label-swiss !mb-3 !text-micro border-b border-uecg-line pb-2 block">
                     2.3 Datos del Certificado de Nacimiento
                 </span>
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
                     <div className="flex flex-col gap-1.5">
-                        <label className="text-[9px] font-black uppercase text-uecg-gray tracking-widest">
+                        <label className="text-micro font-black uppercase text-uecg-gray tracking-widest">
                             Oficialía N°
                         </label>
                         <input
                             {...register("certOficialia")}
-                            className="border border-uecg-line p-2 text-xs font-bold focus:border-uecg-blue outline-none uppercase"
+                            className="uecg-field font-bold uppercase"
                         />
                     </div>
                     <div className="flex flex-col gap-1.5">
-                        <label className="text-[9px] font-black uppercase text-uecg-gray tracking-widest">
+                        <label className="text-micro font-black uppercase text-uecg-gray tracking-widest">
                             Libro N°
                         </label>
                         <input
                             {...register("certLibro")}
-                            className="border border-uecg-line p-2 text-xs font-bold focus:border-uecg-blue outline-none uppercase"
+                            className="uecg-field font-bold uppercase"
                         />
                     </div>
                     <div className="flex flex-col gap-1.5">
-                        <label className="text-[9px] font-black uppercase text-uecg-gray tracking-widest">
+                        <label className="text-micro font-black uppercase text-uecg-gray tracking-widest">
                             Partida N°
                         </label>
                         <input
                             {...register("certPartida")}
-                            className="border border-uecg-line p-2 text-xs font-bold focus:border-uecg-blue outline-none uppercase"
+                            className="uecg-field font-bold uppercase"
                         />
                     </div>
                     <div className="flex flex-col gap-1.5">
-                        <label className="text-[9px] font-black uppercase text-uecg-gray tracking-widest">
+                        <label className="text-micro font-black uppercase text-uecg-gray tracking-widest">
                             Folio N°
                         </label>
                         <input
                             {...register("certFolio")}
-                            className="border border-uecg-line p-2 text-xs font-bold focus:border-uecg-blue outline-none uppercase"
+                            className="uecg-field font-bold uppercase"
                         />
                     </div>
                 </div>
@@ -186,10 +190,10 @@ export default function StepIdentity() {
             {/* 2.5 IDENTIFICACIÓN Y 2.7 SEXO */}
             <div className="grid grid-cols-1 md:grid-cols-12 gap-5 mb-8">
                 <div className="flex flex-col gap-1.5 md:col-span-3">
-                    <label className="label-swiss !mb-0 !text-[10px]">Tipo Documento</label>
+                    <label className="label-swiss !mb-0 !text-micro">Tipo Documento</label>
                     <select
                         {...register("documentType")}
-                        className="w-full border border-uecg-line bg-white p-3 uppercase outline-none text-xs font-bold focus:border-uecg-blue cursor-pointer"
+                        className="uecg-field w-full uppercase font-bold cursor-pointer"
                     >
                         <option value="CI">CÉDULA IDENTIDAD (CI)</option>
                         <option value="PASAPORTE">PASAPORTE</option>
@@ -198,10 +202,10 @@ export default function StepIdentity() {
                 </div>
 
                 <div className="flex flex-col gap-1.5 md:col-span-3">
-                    <label className="label-swiss !mb-0 !text-[10px]">Nro. Documento</label>
+                    <label className="label-swiss !mb-0 !text-micro">Nro. Documento</label>
                     <input
                         {...register("ci")}
-                        className="w-full border border-uecg-line bg-white p-3 uppercase outline-none text-xs font-bold focus:border-uecg-blue"
+                        className="uecg-field w-full uppercase font-bold"
                         placeholder="EJ: 1234567"
                     />
                 </div>
@@ -209,18 +213,18 @@ export default function StepIdentity() {
                 {documentType === "CI" && (
                     <>
                         <div className="flex flex-col gap-1.5 md:col-span-2 animate-in fade-in">
-                            <label className="label-swiss !mb-0 !text-[10px]">Comp.</label>
+                            <label className="label-swiss !mb-0 !text-micro">Comp.</label>
                             <input
                                 {...register("complement")}
-                                className="w-full border border-uecg-line bg-white p-3 uppercase outline-none text-xs font-bold focus:border-uecg-blue"
+                                className="uecg-field w-full uppercase font-bold"
                                 placeholder="1E"
                             />
                         </div>
                         <div className="flex flex-col gap-1.5 md:col-span-2 animate-in fade-in">
-                            <label className="label-swiss !mb-0 !text-[10px]">Exp.</label>
+                            <label className="label-swiss !mb-0 !text-micro">Exp.</label>
                             <select
                                 {...register("expedition")}
-                                className="w-full border border-uecg-line bg-white p-3 uppercase outline-none text-xs font-bold focus:border-uecg-blue cursor-pointer"
+                                className="uecg-field w-full uppercase font-bold cursor-pointer"
                             >
                                 <option value="">--</option>
                                 <option value="CH">CH</option>
@@ -238,12 +242,12 @@ export default function StepIdentity() {
                 )}
 
                 <div className="flex flex-col gap-1.5 md:col-span-2">
-                    <label className="label-swiss !mb-0 !text-[10px]">
+                    <label className="label-swiss !mb-0 !text-micro">
                         Género <span className="text-red-500">*</span>
                     </label>
                     <select
                         {...register("gender")}
-                        className="w-full border border-uecg-line bg-white p-3 uppercase outline-none text-xs font-bold focus:border-uecg-blue cursor-pointer"
+                        className="uecg-field w-full uppercase font-bold cursor-pointer"
                     >
                         <option value="MASCULINO">MASCULINO</option>
                         <option value="FEMENINO">FEMENINO</option>
@@ -267,7 +271,7 @@ export default function StepIdentity() {
                         >
                             2.8 ¿El o la estudiante presenta alguna discapacidad?
                         </label>
-                        <p className="text-[10px] font-bold text-uecg-gray uppercase tracking-widest mt-1">
+                        <p className="text-micro font-bold text-uecg-gray uppercase tracking-widest mt-1">
                             Marque si posee carnet CODEPEDIS / IBC.
                         </p>
                     </div>
@@ -277,7 +281,7 @@ export default function StepIdentity() {
                     <div className="mt-6 pt-6 border-t border-uecg-line animate-in slide-in-from-top-4 duration-300">
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                             <div className="flex flex-col gap-3">
-                                <label className="label-swiss !mb-0 !text-[10px]">2.8.1 Carnet de Discapacidad</label>
+                                <label className="label-swiss !mb-0 !text-micro">2.8.1 Carnet de Discapacidad</label>
                                 <div className="flex items-center gap-4">
                                     <label className="flex items-center gap-2 text-xs font-bold uppercase">
                                         <input type="radio" value="CODEPEDIS" {...register("disabilityRegistry")} />{" "}
@@ -289,18 +293,19 @@ export default function StepIdentity() {
                                 </div>
                                 <input
                                     {...register("disabilityCode")}
-                                    className={`border p-2 text-xs font-bold uppercase outline-none ${errors.disabilityCode ? "border-red-500 bg-red-50" : "border-uecg-line focus:border-uecg-blue"}`}
+                                    className="uecg-field font-bold uppercase"
+          aria-invalid={!!errors.disabilityCode}
                                     placeholder="NRO DE CARNET"
                                 />
                                 {errors.disabilityCode && (
-                                    <p className="text-[9px] font-bold text-red-500 uppercase">
+                                    <p className="text-micro font-bold text-red-500 uppercase">
                                         {errors.disabilityCode.message}
                                     </p>
                                 )}
                             </div>
 
                             <div className="flex flex-col gap-3">
-                                <label className="label-swiss !mb-0 !text-[10px]">
+                                <label className="label-swiss !mb-0 !text-micro">
                                     2.8.3 Origen de la Discapacidad
                                 </label>
                                 <div className="flex items-center gap-4">
@@ -316,12 +321,13 @@ export default function StepIdentity() {
                             </div>
 
                             <div className="flex flex-col gap-3 md:col-span-2">
-                                <label className="label-swiss !mb-0 !text-[10px]">
+                                <label className="label-swiss !mb-0 !text-micro">
                                     2.8.2 Tipo de Discapacidad Principal
                                 </label>
                                 <select
                                     {...register("disabilityType")}
-                                    className={`w-full md:w-1/2 border p-3 text-xs font-bold uppercase outline-none cursor-pointer ${errors.disabilityType ? "border-red-500 bg-red-50" : "border-uecg-line focus:border-uecg-blue"}`}
+                                    className="uecg-field w-full md:w-1/2 font-bold uppercase cursor-pointer"
+          aria-invalid={!!errors.disabilityType}
                                 >
                                     <option value="">-- SELECCIONE TIPO --</option>
                                     <option value="AUDITIVA">AUDITIVA</option>
@@ -332,15 +338,15 @@ export default function StepIdentity() {
                                     <option value="MULTIPLE">MÚLTIPLE</option>
                                 </select>
                                 {errors.disabilityType && (
-                                    <p className="text-[9px] font-bold text-red-500 uppercase">
+                                    <p className="text-micro font-bold text-red-500 uppercase">
                                         {errors.disabilityType.message}
                                     </p>
                                 )}
 
-                                <label className="label-swiss !mb-0 !text-[10px] mt-2">Grado de Discapacidad</label>
+                                <label className="label-swiss !mb-0 !text-micro mt-2">Grado de Discapacidad</label>
                                 <select
                                     {...register("disabilityDegree")}
-                                    className="w-full md:w-1/2 border border-uecg-line bg-white p-3 text-xs font-bold uppercase outline-none focus:border-uecg-blue cursor-pointer"
+                                    className="uecg-field w-full md:w-1/2 font-bold uppercase cursor-pointer"
                                 >
                                     <option value="">-- SELECCIONE GRADO --</option>
                                     <option value="LEVE">LEVE</option>
@@ -374,7 +380,7 @@ export default function StepIdentity() {
                 </div>
                 {hasAutism && (
                     <div className="mt-4 pt-4 border-t border-uecg-line animate-in slide-in-from-top-2">
-                        <label className="label-swiss !mb-2 !text-[10px]">
+                        <label className="label-swiss !mb-2 !text-micro">
                             2.9.1 Tipo de Trastorno del Espectro Autista:
                         </label>
                         <div className="flex gap-6">
@@ -389,7 +395,7 @@ export default function StepIdentity() {
                             </label>
                         </div>
                         {errors.autismType && (
-                            <p className="text-[9px] font-bold text-red-500 uppercase mt-1">
+                            <p className="text-micro font-bold text-red-500 uppercase mt-1">
                                 {errors.autismType.message}
                             </p>
                         )}
@@ -403,19 +409,19 @@ export default function StepIdentity() {
                     2.10 ¿El o la estudiante presenta dificultades en el aprendizaje?
                 </label>
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-4">
-                    <label className="flex items-center gap-2 text-[10px] font-bold uppercase">
+                    <label className="flex items-center gap-2 text-micro font-bold uppercase">
                         <input type="radio" value="DIAGNOSTICO" {...register("learningDisabilityStatus")} /> Sí (Con
                         diagnóstico)
                     </label>
-                    <label className="flex items-center gap-2 text-[10px] font-bold uppercase">
+                    <label className="flex items-center gap-2 text-micro font-bold uppercase">
                         <input type="radio" value="INFORME" {...register("learningDisabilityStatus")} /> Sí (Con informe
                         pedag.)
                     </label>
-                    <label className="flex items-center gap-2 text-[10px] font-bold uppercase">
+                    <label className="flex items-center gap-2 text-micro font-bold uppercase">
                         <input type="radio" value="SIN_DIAGNOSTICO" {...register("learningDisabilityStatus")} /> Sí (Sin
                         diagnóstico)
                     </label>
-                    <label className="flex items-center gap-2 text-[10px] font-bold uppercase">
+                    <label className="flex items-center gap-2 text-micro font-bold uppercase">
                         <input type="radio" value="NO" {...register("learningDisabilityStatus")} /> No presenta
                     </label>
                 </div>
@@ -423,11 +429,11 @@ export default function StepIdentity() {
                 {learningStatus && learningStatus !== "NO" && (
                     <div className="mt-4 pt-4 border-t border-uecg-line animate-in slide-in-from-top-2 grid grid-cols-1 md:grid-cols-2 gap-6">
                         <div>
-                            <label className="label-swiss !mb-2 !text-[10px]">
+                            <label className="label-swiss !mb-2 !text-micro">
                                 2.10.1 Tipo de dificultades (Puede marcar más de una):
                             </label>
                             <div className="flex flex-col gap-2">
-                                <label className="flex items-center gap-2 text-[10px] font-bold uppercase">
+                                <label className="flex items-center gap-2 text-micro font-bold uppercase">
                                     <input
                                         type="checkbox"
                                         value="LECTURA_ESCRITURA"
@@ -435,7 +441,7 @@ export default function StepIdentity() {
                                     />{" "}
                                     Lectura y escritura
                                 </label>
-                                <label className="flex items-center gap-2 text-[10px] font-bold uppercase">
+                                <label className="flex items-center gap-2 text-micro font-bold uppercase">
                                     <input
                                         type="checkbox"
                                         value="RAZONAMIENTO"
@@ -443,21 +449,21 @@ export default function StepIdentity() {
                                     />{" "}
                                     Razonamiento verbal y lógico
                                 </label>
-                                <label className="flex items-center gap-2 text-[10px] font-bold uppercase">
+                                <label className="flex items-center gap-2 text-micro font-bold uppercase">
                                     <input type="checkbox" value="CALCULO" {...register("learningDisabilityTypes")} />{" "}
                                     Cálculo matemático
                                 </label>
                             </div>
                             {errors.learningDisabilityTypes && (
-                                <p className="text-[9px] font-bold text-red-500 uppercase mt-1">
+                                <p className="text-micro font-bold text-red-500 uppercase mt-1">
                                     {errors.learningDisabilityTypes.message}
                                 </p>
                             )}
                         </div>
                         <div>
-                            <label className="label-swiss !mb-2 !text-[10px]">2.10.2 Lugar donde recibe apoyo:</label>
+                            <label className="label-swiss !mb-2 !text-micro">2.10.2 Lugar donde recibe apoyo:</label>
                             <div className="flex flex-col gap-2">
-                                <label className="flex items-center gap-2 text-[10px] font-bold uppercase">
+                                <label className="flex items-center gap-2 text-micro font-bold uppercase">
                                     <input
                                         type="checkbox"
                                         value="UNIDAD_EDUCATIVA"
@@ -465,7 +471,7 @@ export default function StepIdentity() {
                                     />{" "}
                                     En la Unidad Educativa
                                 </label>
-                                <label className="flex items-center gap-2 text-[10px] font-bold uppercase">
+                                <label className="flex items-center gap-2 text-micro font-bold uppercase">
                                     <input
                                         type="checkbox"
                                         value="CENTRO_ESPECIAL"
@@ -473,11 +479,11 @@ export default function StepIdentity() {
                                     />{" "}
                                     Centro de Educación Especial
                                 </label>
-                                <label className="flex items-center gap-2 text-[10px] font-bold uppercase">
+                                <label className="flex items-center gap-2 text-micro font-bold uppercase">
                                     <input type="checkbox" value="OTRA" {...register("learningSupportLocation")} /> Otra
                                     Institución
                                 </label>
-                                <label className="flex items-center gap-2 text-[10px] font-bold uppercase">
+                                <label className="flex items-center gap-2 text-micro font-bold uppercase">
                                     <input type="checkbox" value="NINGUNO" {...register("learningSupportLocation")} />{" "}
                                     No recibe apoyo
                                 </label>
@@ -510,7 +516,7 @@ export default function StepIdentity() {
                     <div className="mt-4 pt-4 border-t border-uecg-line animate-in slide-in-from-top-2">
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                             <div className="flex flex-col gap-3">
-                                <label className="label-swiss !mb-0 !text-[10px]">
+                                <label className="label-swiss !mb-0 !text-micro">
                                     2.11.1 Tipo de Talento Extraordinario
                                 </label>
                                 <div className="flex flex-col gap-2">
@@ -526,18 +532,18 @@ export default function StepIdentity() {
                                     </label>
                                 </div>
                                 {errors.talentType && (
-                                    <p className="text-[9px] font-bold text-red-500 uppercase">
+                                    <p className="text-micro font-bold text-red-500 uppercase">
                                         {errors.talentType.message}
                                     </p>
                                 )}
 
                                 {talentType === "ESPECIFICO" && (
                                     <div className="ml-4 pl-4 border-l-2 border-uecg-blue flex flex-col gap-2 animate-in fade-in">
-                                        <label className="flex items-center gap-2 text-[10px] font-bold uppercase">
+                                        <label className="flex items-center gap-2 text-micro font-bold uppercase">
                                             <input type="checkbox" value="ARTISTICO" {...register("talentSpecifics")} />{" "}
                                             Artístico
                                         </label>
-                                        <label className="flex items-center gap-2 text-[10px] font-bold uppercase">
+                                        <label className="flex items-center gap-2 text-micro font-bold uppercase">
                                             <input
                                                 type="checkbox"
                                                 value="HUMANISTICO"
@@ -545,15 +551,15 @@ export default function StepIdentity() {
                                             />{" "}
                                             Humanístico
                                         </label>
-                                        <label className="flex items-center gap-2 text-[10px] font-bold uppercase">
+                                        <label className="flex items-center gap-2 text-micro font-bold uppercase">
                                             <input type="checkbox" value="MUSICAL" {...register("talentSpecifics")} />{" "}
                                             Musical
                                         </label>
-                                        <label className="flex items-center gap-2 text-[10px] font-bold uppercase">
+                                        <label className="flex items-center gap-2 text-micro font-bold uppercase">
                                             <input type="checkbox" value="DEPORTIVO" {...register("talentSpecifics")} />{" "}
                                             Deportivo
                                         </label>
-                                        <label className="flex items-center gap-2 text-[10px] font-bold uppercase">
+                                        <label className="flex items-center gap-2 text-micro font-bold uppercase">
                                             <input
                                                 type="checkbox"
                                                 value="CIENTIFICO"
@@ -567,30 +573,31 @@ export default function StepIdentity() {
 
                             <div className="flex flex-col gap-5">
                                 <div className="flex flex-col gap-1.5">
-                                    <label className="label-swiss !mb-0 !text-[10px]">
+                                    <label className="label-swiss !mb-0 !text-micro">
                                         Coeficiente Intelectual (CI) <span className="text-red-500">*</span>
                                     </label>
                                     <input
                                         {...register("talentIQ")}
-                                        className={`border p-3 text-xs font-bold uppercase outline-none ${errors.talentIQ ? "border-red-500 bg-red-50" : "border-uecg-line focus:border-uecg-blue"}`}
+                                        className="uecg-field font-bold uppercase"
+          aria-invalid={!!errors.talentIQ}
                                         placeholder="EJ: 130"
                                     />
                                     {errors.talentIQ && (
-                                        <p className="text-[9px] font-bold text-red-500 uppercase">
+                                        <p className="text-micro font-bold text-red-500 uppercase">
                                             {errors.talentIQ.message}
                                         </p>
                                     )}
                                 </div>
 
                                 <div className="flex flex-col gap-2">
-                                    <label className="label-swiss !mb-0 !text-[10px]">
+                                    <label className="label-swiss !mb-0 !text-micro">
                                         2.11.2 Modalidad de Atención (Especial)
                                     </label>
-                                    <label className="flex items-center gap-2 text-[10px] font-bold uppercase">
+                                    <label className="flex items-center gap-2 text-micro font-bold uppercase">
                                         <input type="checkbox" value="TUTORIA_EXTRA" {...register("talentModality")} />{" "}
                                         Tutorías extracurriculares
                                     </label>
-                                    <label className="flex items-center gap-2 text-[10px] font-bold uppercase">
+                                    <label className="flex items-center gap-2 text-micro font-bold uppercase">
                                         <input
                                             type="checkbox"
                                             value="ADAPTACION_CURRICULAR"
@@ -598,7 +605,7 @@ export default function StepIdentity() {
                                         />{" "}
                                         Adaptaciones curriculares
                                     </label>
-                                    <label className="flex items-center gap-2 text-[10px] font-bold uppercase">
+                                    <label className="flex items-center gap-2 text-micro font-bold uppercase">
                                         <input type="checkbox" value="ACELERACION" {...register("talentModality")} />{" "}
                                         Aceleración educativa
                                     </label>

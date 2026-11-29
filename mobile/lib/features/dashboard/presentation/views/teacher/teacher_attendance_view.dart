@@ -237,14 +237,14 @@ class TeacherAttendanceView extends ConsumerWidget {
                                       horizontal: 6, vertical: 2),
                                   decoration: BoxDecoration(
                                     color: const Color(0xFF0284C7)
-                                        .withOpacity(0.12),
+                                        .withValues(alpha: 0.12),
                                     borderRadius: BorderRadius.circular(2),
                                     border: Border.all(
                                         color: const Color(0xFF0284C7)
-                                            .withOpacity(0.35)),
+                                            .withValues(alpha: 0.35)),
                                   ),
                                   child: Text(
-                                    '❄️ Invierno (+${block.delayMinutes}m)',
+                                    '❄️ Horario de invierno',
                                     style: const TextStyle(
                                       fontSize: 10,
                                       fontWeight: FontWeight.bold,
@@ -258,11 +258,11 @@ class TeacherAttendanceView extends ConsumerWidget {
                                       horizontal: 6, vertical: 2),
                                   decoration: BoxDecoration(
                                     color: const Color(0xFFD97706)
-                                        .withOpacity(0.12),
+                                        .withValues(alpha: 0.12),
                                     borderRadius: BorderRadius.circular(2),
                                     border: Border.all(
                                         color: const Color(0xFFD97706)
-                                            .withOpacity(0.35)),
+                                            .withValues(alpha: 0.35)),
                                   ),
                                   child: Text(
                                     '🔁 Relevo: ${block.titularTeacherName ?? "Titular"}',
@@ -289,6 +289,7 @@ class TeacherAttendanceView extends ConsumerWidget {
                             extra: {
                               'classPeriodId': block.firstClassPeriodId,
                               'classPeriodIds': block.classPeriodIds,
+                              'classroomId': block.classroomId,
                               'courseTitle':
                                   '${block.subjectName} (${block.grade} ${block.section})',
                             },

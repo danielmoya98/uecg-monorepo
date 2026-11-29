@@ -16,11 +16,14 @@ import {
   RefreshCcw,
   CalendarDays,
   Settings,
+  Megaphone,
+  MonitorSmartphone,
 } from "lucide-react";
+import type { AppPath } from "./app-paths";
 
 export type NavItem = {
   name: string;
-  href: string;
+  href: AppPath;
   icon: LucideIcon;
   desc?: string;
   permissions: string[];
@@ -136,6 +139,13 @@ export const MASTER_SIDEBAR_CATEGORIES: NavCategory[] = [
         desc: "Kárdex disciplinario y citaciones a padres",
         permissions: ["read:all:Discipline", "manage:all:Discipline"],
       },
+      {
+        name: "Avisos y Comunicados",
+        href: "/notices",
+        icon: Megaphone,
+        desc: "Envío de avisos push a roles y cursos",
+        permissions: ["manage:all:Notice"],
+      },
     ],
   },
 
@@ -221,6 +231,13 @@ export const MASTER_SIDEBAR_CATEGORIES: NavCategory[] = [
         icon: ActivitySquare,
         desc: "Logs y trazabilidad",
         permissions: ["read:all:Audit"],
+      },
+      {
+        name: "Sesiones Activas",
+        href: "/sessions",
+        icon: MonitorSmartphone,
+        desc: "Dispositivos con sesión abierta",
+        permissions: ["manage:all:Session"],
       },
       {
         name: "Configuración",

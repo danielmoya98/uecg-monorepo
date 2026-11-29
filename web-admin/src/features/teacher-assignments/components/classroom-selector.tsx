@@ -31,7 +31,7 @@ export const ClassroomSelector = ({
   return (
     <div className="flex flex-col h-full bg-white border border-uecg-line shadow-sm">
       <div className="bg-gray-50 border-b border-uecg-line p-5 shrink-0">
-        <h2 className="text-[10px] font-black uppercase tracking-widest text-uecg-gray flex items-center gap-2">
+        <h2 className="text-micro font-black uppercase tracking-widest text-uecg-gray flex items-center gap-2">
           <BookOpen className="w-4 h-4 text-uecg-blue" /> Seleccione un Aula
         </h2>
       </div>
@@ -40,7 +40,7 @@ export const ClassroomSelector = ({
         {classrooms.length === 0 ? (
           <div className="p-8 text-center opacity-70">
             <div className="w-12 h-12 border-2 border-dashed border-uecg-line mx-auto mb-3 flex items-center justify-center rotate-45"></div>
-            <p className="text-[10px] uppercase font-bold text-uecg-gray">No hay cursos registrados.</p>
+            <p className="text-micro uppercase font-bold text-uecg-gray">No hay cursos registrados.</p>
           </div>
         ) : (
           classrooms.map((c) => {
@@ -67,7 +67,7 @@ export const ClassroomSelector = ({
                       {c.grade}
                     </p>
                     <p
-                      className={`text-[9px] font-bold uppercase tracking-widest mt-1 ${
+                      className={`text-micro font-bold uppercase tracking-widest mt-1 ${
                         isActive ? 'text-blue-100' : 'text-uecg-gray'
                       }`}
                     >
@@ -76,7 +76,7 @@ export const ClassroomSelector = ({
 
                     {isFixedBaseMode && (
                       <div
-                        className={`flex items-center gap-1 text-[8px] font-black uppercase tracking-widest mt-1.5 ${
+                        className={`flex items-center gap-1 text-micro font-black uppercase tracking-widest mt-1.5 ${
                           !c.baseRoom
                             ? isActive
                               ? 'text-red-200'

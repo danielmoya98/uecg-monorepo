@@ -3,6 +3,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
+import '../../../../core/widgets/qr_camera_view.dart';
+import '../../../../core/utils/platform_support.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../providers/auth_provider.dart';
 
@@ -120,7 +122,7 @@ class _StudentQrLoginScreenState extends ConsumerState<StudentQrLoginScreen> {
               color: AppTheme.pureWhite,
             ),
             onPressed: () {
-              _cameraController.toggleTorch();
+              (PlatformSupport.cameraScanner ? _cameraController.toggleTorch() : null);
               setState(() => _torchOn = !_torchOn);
             },
           ),
@@ -132,7 +134,7 @@ class _StudentQrLoginScreenState extends ConsumerState<StudentQrLoginScreen> {
       ),
       body: Stack(
         children: [
-          MobileScanner(
+          QrCameraView(
             controller: _cameraController,
             onDetect: (capture) {
               if (_isProcessing) return;

@@ -1,6 +1,6 @@
 import { useEffect } from 'react'
 import { toast } from 'sonner'
-import { useSocket } from '@/features/identity'
+import { useSocket } from '@/features/identity/providers/socket-provider'
 import { useExportsStore } from '@/shared/store/use-exports-store'
 import { playNotificationSound } from '@/shared/utils/sound'
 import { downloadFileFromApi } from '@/shared/utils/download'
@@ -103,9 +103,9 @@ export function BackgroundExportsOrchestrator() {
       playNotificationSound()
       downloadFileFromApi(`/reports/export/zip/download/${data.fileName}`, data.fileName)
 
-      toast.success('¡Libretas Escolares Listas!', {
+      toast.success('¡Boletines de notas listos!', {
         id: 'reports-mass-export',
-        description: 'El paquete de libretas escolares se ha descargado.',
+        description: 'El paquete de boletines de notas (informativos) se ha descargado.',
         duration: 10000,
         action: {
           label: 'Descargar de nuevo',

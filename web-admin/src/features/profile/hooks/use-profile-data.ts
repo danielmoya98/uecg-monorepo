@@ -2,7 +2,8 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { ProfileService } from "../api/profile.service";
 import type { UserProfile, UpdateProfilePayload } from "../api/profile.service";
-import { useAuthStore } from "@/features/auth";
+import { useAuthStore } from "@/features/auth/store/auth.store";
+import type { ApiError } from '@/shared/api/api-error'
 
 export const useProfileData = () => {
   const queryClient = useQueryClient();
@@ -17,7 +18,7 @@ export const useProfileData = () => {
   const updateProfileMutation = useMutation({
     mutationFn: (data: UpdateProfilePayload) =>
       ProfileService.updateProfile(data),
-    onSuccess: (updatedData: any) => {
+    onSuccess: (updatedData: Partial<UserProfile> & { user?: Partial<UserProfile> }) => {
       toast.success("PERFIL ACTUALIZADO EXITOSAMENTE");
 
       const userObj = updatedData?.user || updatedData;
@@ -29,7 +30,7 @@ export const useProfileData = () => {
         });
       }
 
-      queryClient.setQueryData(["userProfile"], (oldData: any) => ({
+      queryClient.setQueryData<UserProfile>(["userProfile"], (oldData) => oldData && ({
         ...oldData,
         ...userObj,
       }));
@@ -39,7 +40,7 @@ export const useProfileData = () => {
       queryClient.invalidateQueries({ queryKey: ["personal-security-logs"] });
       queryClient.invalidateQueries({ queryKey: ["user-sessions"] });
     },
-    onError: (error: any) => {
+    onError: (error: ApiError) => {
       const msg =
         error.response?.data?.message || "Error al actualizar perfil";
       toast.error(typeof msg === "string" ? msg : msg[0]);

@@ -49,3 +49,23 @@ GoogleService-Info.plist
 *.swo
 *.iml
 
+
+# Scripts locales que manejan credenciales o datos reales (no versionar)
+api/scripts/get-credentials.cjs
+api/scripts/decrypt-test-users.cjs
+api/scripts/clean-except-superadmin.ts
+api/scripts/seed-superadmin.ts
+api/scripts/inspect-columns.cjs
+
+# Credenciales de servicio de Firebase (Admin SDK)
+*firebase-adminsdk*.json
+
+# Credenciales locales de pruebas de integracion movil
+mobile/integration_test/it_env.json
+
+# IP local de la API para compilar la app móvil (cambia según la red)
+mobile/env/local.json
+
+# Caché del generador de rutas de TanStack y volcados locales de estado de BD
+web-admin/.tanstack/
+db_status.json

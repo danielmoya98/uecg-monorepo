@@ -1,9 +1,12 @@
-import { useState, useEffect } from 'react'
+import { useState } from 'react'
 import { useQuery, useMutation, useQueryClient, keepPreviousData } from '@tanstack/react-query'
 import { toast } from 'sonner'
+import { patchRowOptimistically, toastWithUndo } from '@/shared/lib/optimistic'
 import { useDebounce } from '@/shared/hooks/use-debounce'
 import { UsersService } from '../api/users.service'
 import type { User, CreateUserPayload, UpdateUserPayload } from '../types/users.types'
+import type { ApiError } from '@/shared/api/api-error'
+import { useResetOnChange } from '@/shared/hooks/use-reset-on-change'
 
 export type DrawerMode = 'create' | 'edit' | 'delete' | 'reset' | 'reactivate'
 
@@ -23,9 +26,7 @@ export const useUsersData = () => {
   const [selectedUser, setSelectedUser] = useState<User | null>(null)
 
   // Reiniciar paginación al cambiar filtros
-  useEffect(() => {
-    setPage(1)
-  }, [debouncedSearch, filterRole])
+  useResetOnChange([debouncedSearch, filterRole], () => setPage(1))
 
   // 3. Obtención de Datos (React Query)
   const {
@@ -48,14 +49,14 @@ export const useUsersData = () => {
 
   // Normalización defensiva de datos ante cualquier estructura de respuesta
   const displayUsers = (() => {
-    let list: any[] = []
+    let list: User[] = []
     if (Array.isArray(result)) {
       list = result
     } else if (result && Array.isArray(result.data)) {
       list = result.data
     }
 
-    return list.map((u: any) => ({
+    return list.map((u: User) => ({
       id: u.id,
       name: u.fullName,
       email: u.email,
@@ -80,7 +81,7 @@ export const useUsersData = () => {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['users'] })
     },
-    onError: (error: any) => {
+    onError: (error: ApiError) => {
       const msg = error.response?.data?.message || 'Error al crear el usuario'
       toast.error(typeof msg === 'string' ? msg : msg[0])
     },
@@ -94,55 +95,71 @@ export const useUsersData = () => {
       queryClient.invalidateQueries({ queryKey: ['users'] })
       closeDrawer()
     },
-    onError: (error: any) => {
+    onError: (error: ApiError) => {
       const msg = error.response?.data?.message || 'Error al actualizar perfil'
       toast.error(typeof msg === 'string' ? msg : msg[0])
     },
   })
 
+  // Desactivar ⇄ reactivar: optimistas y reversibles desde el aviso («Deshacer» llama a la inversa).
+  // La función de deshacer se pasa por variables para no depender del orden de declaración.
+  type StatusVars = { id: string; undo?: (id: string) => void }
+
   const deleteMutation = useMutation({
-    mutationFn: (id: string) => UsersService.delete(id),
-    onSuccess: () => {
-      toast.success('USUARIO DESACTIVADO EXITOSAMENTE')
-      queryClient.invalidateQueries({ queryKey: ['users'] })
+    mutationFn: ({ id }: StatusVars) => UsersService.delete(id),
+    onMutate: async ({ id }) => ({ rollback: await patchRowOptimistically(queryClient, ['users'], id, { status: 'INACTIVE' }) }),
+    onSuccess: (_d, { id, undo }) => {
+      if (undo) toastWithUndo('USUARIO DESACTIVADO', () => undo(id), 'Ya no puede iniciar sesión')
+      else toast.success('USUARIO DESACTIVADO')
       closeDrawer()
     },
-    onError: (error: any) => {
+    onError: (error: ApiError, _v, ctx) => {
+      ctx?.rollback()
       const msg = error.response?.data?.message || 'Error al desactivar usuario'
       toast.error(typeof msg === 'string' ? msg : msg[0])
     },
+    onSettled: () => queryClient.invalidateQueries({ queryKey: ['users'] }),
   })
 
   const reactivateMutation = useMutation({
-    mutationFn: (id: string) => UsersService.reactivate(id),
-    onSuccess: () => {
-      toast.success('USUARIO REACTIVADO EXITOSAMENTE')
-      queryClient.invalidateQueries({ queryKey: ['users'] })
+    mutationFn: ({ id }: StatusVars) => UsersService.reactivate(id),
+    onMutate: async ({ id }) => ({ rollback: await patchRowOptimistically(queryClient, ['users'], id, { status: 'ACTIVE' }) }),
+    onSuccess: (_d, { id, undo }) => {
+      if (undo) toastWithUndo('USUARIO REACTIVADO', () => undo(id))
+      else toast.success('USUARIO REACTIVADO')
       closeDrawer()
     },
-    onError: (error: any) => {
+    onError: (error: ApiError, _v, ctx) => {
+      ctx?.rollback()
       const msg = error.response?.data?.message || 'Error al reactivar usuario'
       toast.error(typeof msg === 'string' ? msg : msg[0])
     },
+    onSettled: () => queryClient.invalidateQueries({ queryKey: ['users'] }),
   })
+
+  /** Acciones de estado con «Deshacer» (la inversa de cada una, sin volver a ofrecer deshacer). */
+  const deactivateUser = (id: string, opts?: { onSuccess?: () => void }) =>
+    deleteMutation.mutate({ id, undo: (uid) => reactivateMutation.mutate({ id: uid }) }, opts)
+  const reactivateUser = (id: string, opts?: { onSuccess?: () => void }) =>
+    reactivateMutation.mutate({ id, undo: (uid) => deleteMutation.mutate({ id: uid }) }, opts)
 
   const resetPasswordMutation = useMutation({
     mutationFn: (id: string) => UsersService.resetPassword(id),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['users'] })
     },
-    onError: (error: any) => {
+    onError: (error: ApiError) => {
       const msg = error.response?.data?.message || 'Error al restaurar clave'
       toast.error(typeof msg === 'string' ? msg : msg[0])
     },
   })
 
   // Handlers para el Drawer
-  const handleAction = (mode: DrawerMode, user: any = null) => {
+  const handleAction = (mode: DrawerMode, user: { id: string } | null = null) => {
     setDrawerMode(mode)
     if (user) {
-      const list = Array.isArray(result) ? result : result?.data || []
-      const originalUser = list.find((u: any) => u.id === user.id) || null
+      const list: User[] = Array.isArray(result) ? result : result?.data || []
+      const originalUser = list.find((u) => u.id === user.id) || null
       setSelectedUser(originalUser)
     } else {
       setSelectedUser(null)
@@ -185,6 +202,8 @@ export const useUsersData = () => {
     updateMutation,
     deleteMutation,
     reactivateMutation,
+    deactivateUser,
+    reactivateUser,
     resetPasswordMutation,
   }
 }

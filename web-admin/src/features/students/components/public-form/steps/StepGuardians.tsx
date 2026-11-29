@@ -1,6 +1,7 @@
 import { useFormContext, useFieldArray } from "react-hook-form";
 import { Plus, Trash2, ShieldAlert } from "lucide-react";
-import type { RudeFormValues } from "@/features/students/api/student.schema";
+import type { RudeFormValues } from "@/features/students/api/student.schema";
+import { Button, DateField, IconButton } from '@/shared/ui'
 
 export default function StepGuardians() {
     const {
@@ -45,7 +46,7 @@ export default function StepGuardians() {
 
             {/* 5.1 CON QUIÉN VIVE */}
             <div className="border border-uecg-line p-5 bg-gray-50 mb-8">
-                <label className="label-swiss !mb-2 !text-[10px]">
+                <label className="label-swiss !mb-2 !text-micro">
                     5.1 El/La Estudiante vive habitualmente con: <span className="text-red-500">*</span>
                 </label>
 
@@ -54,7 +55,8 @@ export default function StepGuardians() {
                     {...register("livesWith", {
                         onChange: handleLivesWithChange,
                     })}
-                    className={`w-full border p-3 uppercase outline-none text-xs font-bold cursor-pointer ${errors.livesWith ? "border-red-500 bg-red-50" : "border-uecg-line bg-white focus:border-uecg-blue"}`}
+                    className="uecg-field w-full uppercase font-bold cursor-pointer"
+          aria-invalid={!!errors.livesWith}
                 >
                     <option value="">-- SELECCIONE --</option>
                     <option value="PADRE_Y_MADRE">1. PADRE Y MADRE</option>
@@ -65,7 +67,7 @@ export default function StepGuardians() {
                     <option value="CENTRO_ACOGIDA">6. EN TUTELA EXTRAORDINARIA (Centro de acogida)</option>
                 </select>
                 {errors.livesWith && (
-                    <p className="text-[9px] font-bold text-red-500 uppercase mt-1">{errors.livesWith.message}</p>
+                    <p className="text-micro font-bold text-red-500 uppercase mt-1">{errors.livesWith.message}</p>
                 )}
             </div>
 
@@ -74,7 +76,7 @@ export default function StepGuardians() {
                 <div className="bg-yellow-50 border border-yellow-200 p-5 mb-8 flex items-start gap-3">
                     <ShieldAlert className="w-5 h-5 text-yellow-600 shrink-0 mt-0.5" />
                     <div>
-                        <p className="text-[10px] font-bold text-yellow-800 uppercase tracking-widest">
+                        <p className="text-micro font-bold text-yellow-800 uppercase tracking-widest">
                             Atención Legal
                         </p>
                         <p className="text-xs font-bold text-yellow-900 mt-1 uppercase">
@@ -93,7 +95,7 @@ export default function StepGuardians() {
                         className="border border-uecg-line bg-white relative group transition-colors hover:border-uecg-blue shadow-sm"
                     >
                         <div className="bg-gray-100 px-4 py-2 border-b border-uecg-line flex justify-between items-center">
-                            <span className="text-[10px] font-black uppercase tracking-widest text-uecg-dark">
+                            <span className="text-micro font-black uppercase tracking-widest text-uecg-dark">
                                 {watch(`guardians.${index}.relationship`) === "PADRE"
                                     ? "5.2 DATOS DEL PADRE"
                                     : watch(`guardians.${index}.relationship`) === "MADRE"
@@ -103,23 +105,19 @@ export default function StepGuardians() {
                                         : "5.4 DATOS DEL TUTOR"}
                             </span>
                             {fields.length > 1 && (
-                                <button
-                                    type="button"
-                                    onClick={() => remove(index)}
-                                    className="text-red-500 hover:text-red-700 transition-colors p-1 outline-none"
-                                >
+                                <IconButton label="Quitar este tutor" variant="danger" size="sm" onClick={() => remove(index)}>
                                     <Trash2 className="w-4 h-4" />
-                                </button>
+                                </IconButton>
                             )}
                         </div>
 
                         <div className="p-5 grid grid-cols-1 md:grid-cols-12 gap-5">
                             {/* Parentesco Oculto/Fijo o Selector si es "SOLO" */}
                             <div className="flex flex-col gap-1.5 md:col-span-12">
-                                <label className="label-swiss !mb-0 !text-[10px]">Relación / Parentesco</label>
+                                <label className="label-swiss !mb-0 !text-micro">Relación / Parentesco</label>
                                 <select
                                     {...register(`guardians.${index}.relationship` as const)}
-                                    className="w-full md:w-1/3 border border-uecg-line bg-gray-50 p-2 text-xs font-bold uppercase outline-none pointer-events-none"
+                                    className="uecg-field w-full md:w-1/3 font-bold uppercase pointer-events-none"
                                 >
                                     <option value="PADRE">PADRE</option>
                                     <option value="MADRE">MADRE</option>
@@ -130,32 +128,32 @@ export default function StepGuardians() {
 
                             {/* Cédula */}
                             <div className="flex flex-col gap-1.5 md:col-span-4">
-                                <label className="label-swiss !mb-0 !text-[10px]">
+                                <label className="label-swiss !mb-0 !text-micro">
                                     Cédula de Identidad <span className="text-red-500">*</span>
                                 </label>
                                 <input
                                     {...register(`guardians.${index}.ci` as const)}
-                                    className="w-full border border-uecg-line p-2 text-xs font-bold uppercase outline-none focus:border-uecg-blue"
+                                    className="uecg-field w-full font-bold uppercase"
                                     placeholder="EJ: 1234567"
                                 />
                                 {errors?.guardians?.[index]?.ci && (
-                                    <p className="text-[9px] font-bold text-red-500 uppercase">
+                                    <p className="text-micro font-bold text-red-500 uppercase">
                                         {errors.guardians[index]?.ci?.message}
                                     </p>
                                 )}
                             </div>
                             <div className="flex flex-col gap-1.5 md:col-span-2">
-                                <label className="label-swiss !mb-0 !text-[10px]">Comp.</label>
+                                <label className="label-swiss !mb-0 !text-micro">Comp.</label>
                                 <input
                                     {...register(`guardians.${index}.complement` as const)}
-                                    className="w-full border border-uecg-line p-2 text-xs font-bold uppercase outline-none focus:border-uecg-blue"
+                                    className="uecg-field w-full font-bold uppercase"
                                 />
                             </div>
                             <div className="flex flex-col gap-1.5 md:col-span-2">
-                                <label className="label-swiss !mb-0 !text-[10px]">Exp.</label>
+                                <label className="label-swiss !mb-0 !text-micro">Exp.</label>
                                 <select
                                     {...register(`guardians.${index}.expedition` as const)}
-                                    className="w-full border border-uecg-line p-2 text-xs font-bold uppercase outline-none focus:border-uecg-blue cursor-pointer"
+                                    className="uecg-field w-full font-bold uppercase cursor-pointer"
                                 >
                                     <option value="">--</option>
                                     <option value="CH">CH</option>
@@ -172,36 +170,36 @@ export default function StepGuardians() {
 
                             {/* Nombres */}
                             <div className="flex flex-col gap-1.5 md:col-span-4">
-                                <label className="label-swiss !mb-0 !text-[10px]">
+                                <label className="label-swiss !mb-0 !text-micro">
                                     Apellido Paterno <span className="text-red-500">*</span>
                                 </label>
                                 <input
                                     {...register(`guardians.${index}.lastNamePaterno` as const)}
-                                    className="w-full border border-uecg-line p-2 text-xs font-bold uppercase outline-none focus:border-uecg-blue"
+                                    className="uecg-field w-full font-bold uppercase"
                                 />
                                 {errors?.guardians?.[index]?.lastNamePaterno && (
-                                    <p className="text-[9px] font-bold text-red-500 uppercase">
+                                    <p className="text-micro font-bold text-red-500 uppercase">
                                         {errors.guardians[index]?.lastNamePaterno?.message}
                                     </p>
                                 )}
                             </div>
                             <div className="flex flex-col gap-1.5 md:col-span-4">
-                                <label className="label-swiss !mb-0 !text-[10px]">Apellido Materno</label>
+                                <label className="label-swiss !mb-0 !text-micro">Apellido Materno</label>
                                 <input
                                     {...register(`guardians.${index}.lastNameMaterno` as const)}
-                                    className="w-full border border-uecg-line p-2 text-xs font-bold uppercase outline-none focus:border-uecg-blue"
+                                    className="uecg-field w-full font-bold uppercase"
                                 />
                             </div>
                             <div className="flex flex-col gap-1.5 md:col-span-4">
-                                <label className="label-swiss !mb-0 !text-[10px]">
+                                <label className="label-swiss !mb-0 !text-micro">
                                     Nombres <span className="text-red-500">*</span>
                                 </label>
                                 <input
                                     {...register(`guardians.${index}.names` as const)}
-                                    className="w-full border border-uecg-line p-2 text-xs font-bold uppercase outline-none focus:border-uecg-blue"
+                                    className="uecg-field w-full font-bold uppercase"
                                 />
                                 {errors?.guardians?.[index]?.names && (
-                                    <p className="text-[9px] font-bold text-red-500 uppercase">
+                                    <p className="text-micro font-bold text-red-500 uppercase">
                                         {errors.guardians[index]?.names?.message}
                                     </p>
                                 )}
@@ -209,26 +207,26 @@ export default function StepGuardians() {
 
                             {/* Datos Extra (Idioma, Ocupación, Instrucción) */}
                             <div className="flex flex-col gap-1.5 md:col-span-4">
-                                <label className="label-swiss !mb-0 !text-[10px]">Idioma Frecuente</label>
+                                <label className="label-swiss !mb-0 !text-micro">Idioma Frecuente</label>
                                 <input
                                     {...register(`guardians.${index}.language` as const)}
-                                    className="w-full border border-uecg-line p-2 text-xs font-bold uppercase outline-none focus:border-uecg-blue"
+                                    className="uecg-field w-full font-bold uppercase"
                                     placeholder="EJ: CASTELLANO"
                                 />
                             </div>
                             <div className="flex flex-col gap-1.5 md:col-span-4">
-                                <label className="label-swiss !mb-0 !text-[10px]">Ocupación Laboral Actual</label>
+                                <label className="label-swiss !mb-0 !text-micro">Ocupación Laboral Actual</label>
                                 <input
                                     {...register(`guardians.${index}.occupation` as const)}
-                                    className="w-full border border-uecg-line p-2 text-xs font-bold uppercase outline-none focus:border-uecg-blue"
+                                    className="uecg-field w-full font-bold uppercase"
                                     placeholder="EJ: COMERCIANTE"
                                 />
                             </div>
                             <div className="flex flex-col gap-1.5 md:col-span-4">
-                                <label className="label-swiss !mb-0 !text-[10px]">Grado de Instrucción</label>
+                                <label className="label-swiss !mb-0 !text-micro">Grado de Instrucción</label>
                                 <select
                                     {...register(`guardians.${index}.educationLevel` as const)}
-                                    className="w-full border border-uecg-line p-2 text-xs font-bold uppercase outline-none focus:border-uecg-blue cursor-pointer"
+                                    className="uecg-field w-full font-bold uppercase cursor-pointer"
                                 >
                                     <option value="">Seleccione...</option>
                                     <option value="PRIMARIA">Primaria</option>
@@ -241,23 +239,22 @@ export default function StepGuardians() {
 
                             {/* Fecha Nacimiento y Teléfono */}
                             <div className="flex flex-col gap-1.5 md:col-span-6">
-                                <label className="label-swiss !mb-0 !text-[10px]">Fecha de Nacimiento</label>
-                                <input
-                                    type="date"
+                                <label className="label-swiss !mb-0 !text-micro">Fecha de Nacimiento</label>
+                                <DateField
                                     {...register(`guardians.${index}.birthDate` as const)}
-                                    className="w-full border border-uecg-line p-2 text-xs font-bold uppercase outline-none focus:border-uecg-blue"
+                                    className="font-bold uppercase" wrapperClassName="w-full"
                                 />
                             </div>
                             <div className="flex flex-col gap-1.5 md:col-span-6">
-                                <label className="label-swiss !mb-0 !text-[10px]">
+                                <label className="label-swiss !mb-0 !text-micro">
                                     Teléfono / Celular <span className="text-red-500">*</span>
                                 </label>
                                 <input
                                     {...register(`guardians.${index}.phone` as const)}
-                                    className="w-full border border-uecg-line p-2 text-xs font-bold uppercase outline-none focus:border-uecg-blue"
+                                    className="uecg-field w-full font-bold uppercase"
                                 />
                                 {errors?.guardians?.[index]?.phone && (
-                                    <p className="text-[9px] font-bold text-red-500 uppercase">
+                                    <p className="text-micro font-bold text-red-500 uppercase">
                                         {errors.guardians[index]?.phone?.message}
                                     </p>
                                 )}
@@ -267,21 +264,21 @@ export default function StepGuardians() {
                             {watch(`guardians.${index}.relationship`) === "TUTOR_EXTRAORDINARIO" && (
                                 <>
                                     <div className="flex flex-col gap-1.5 md:col-span-6 pt-4 border-t border-uecg-line">
-                                        <label className="label-swiss !mb-0 !text-[10px]">
+                                        <label className="label-swiss !mb-0 !text-micro">
                                             Cargo Actual en la Institución
                                         </label>
                                         <input
                                             {...register(`guardians.${index}.jobTitle` as const)}
-                                            className="w-full border border-uecg-line p-2 text-xs font-bold uppercase outline-none focus:border-uecg-blue"
+                                            className="uecg-field w-full font-bold uppercase"
                                         />
                                     </div>
                                     <div className="flex flex-col gap-1.5 md:col-span-6 pt-4 border-t border-uecg-line">
-                                        <label className="label-swiss !mb-0 !text-[10px]">
+                                        <label className="label-swiss !mb-0 !text-micro">
                                             Nombre de la Institución / Centro
                                         </label>
                                         <input
                                             {...register(`guardians.${index}.institution` as const)}
-                                            className="w-full border border-uecg-line p-2 text-xs font-bold uppercase outline-none focus:border-uecg-blue"
+                                            className="uecg-field w-full font-bold uppercase"
                                         />
                                     </div>
                                 </>
@@ -293,13 +290,11 @@ export default function StepGuardians() {
 
             {/* BOTÓN MANUAL PARA AÑADIR CONTACTO (Si viven solos) */}
             {(livesWith === "SOLO" || fields.length === 0) && (
-                <button
-                    type="button"
-                    onClick={() => append({ relationship: "TUTOR", ci: "", phone: "", names: "", lastNamePaterno: "" })}
-                    className="mt-6 w-full md:w-auto px-6 py-3 border border-dashed border-uecg-gray text-uecg-gray hover:text-uecg-blue hover:border-uecg-blue hover:bg-blue-50 transition-colors flex items-center justify-center gap-2 font-bold uppercase tracking-widest text-[11px] outline-none"
+                <Button variant="secondary" size="lg"
+                    onClick={() => append({ relationship: "TUTOR", ci: "", phone: "", names: "", lastNamePaterno: "" })} className="mt-6 w-full md:w-auto"
                 >
                     <Plus className="w-4 h-4" /> Añadir Contacto de Emergencia / Apoderado
-                </button>
+                </Button>
             )}
         </div>
     );

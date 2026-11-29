@@ -1,4 +1,5 @@
-import { PowerOff, UserCheck, Key, Loader2 } from 'lucide-react'
+import { PowerOff, UserCheck, Key } from 'lucide-react'
+import { Spinner, Button } from '@/shared/ui'
 
 interface UserActionConfirmProps {
   mode: 'delete' | 'reactivate' | 'reset'
@@ -56,41 +57,39 @@ export default function UserActionConfirm({
 
   return (
     <div className="flex flex-col gap-5">
-      <div className="border border-uecg-line bg-gray-50 dark:bg-zinc-900/60 p-6 flex flex-col items-center text-center gap-3">
-        <div className="w-12 h-12 flex items-center justify-center bg-white dark:bg-zinc-800 border border-uecg-line dark:border-zinc-700 shadow-sm">
+      <div className="border border-uecg-line bg-gray-50 dark:bg-uecg-card/60 p-6 flex flex-col items-center text-center gap-3">
+        <div className="w-12 h-12 flex items-center justify-center bg-white dark:bg-uecg-surface border border-uecg-line dark:border-uecg-line-strong shadow-sm">
           <Icon className={`w-6 h-6 ${iconColor}`} />
         </div>
         <div>
-          <h3 className="text-sm font-black uppercase tracking-tight text-uecg-dark dark:text-zinc-100">
+          <h3 className="text-sm font-black uppercase tracking-tight text-uecg-dark dark:text-uecg-text">
             {title}
           </h3>
           <p className="text-xs font-black text-uecg-blue dark:text-blue-400 mt-1 uppercase tracking-widest">
             {fullName}
           </p>
         </div>
-        <p className="text-[10px] text-uecg-gray dark:text-zinc-400 uppercase tracking-widest leading-relaxed mt-2">
+        <p className="text-micro text-uecg-gray uppercase tracking-widest leading-relaxed mt-2">
           {subtitle}
         </p>
       </div>
 
-      <div className="grid grid-cols-2 gap-3 mt-1">
-        <button
-          type="button"
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-1">
+        <Button variant="secondary" size="lg"
           onClick={onCancel}
           disabled={isProcessing}
-          className="px-4 py-3 font-black uppercase tracking-widest text-[10px] border border-uecg-line text-uecg-text dark:text-zinc-300 hover:bg-gray-100 dark:hover:bg-zinc-800 transition-colors disabled:opacity-50 cursor-pointer outline-none"
         >
           Cancelar
-        </button>
+        </Button>
         <button
           type="button"
           onClick={onConfirm}
           disabled={isProcessing}
-          className={`px-4 py-3 font-black uppercase tracking-widest text-[10px] transition-colors flex items-center justify-center gap-2 disabled:opacity-50 cursor-pointer outline-none shadow-sm ${btnClass}`}
+          className={`px-4 py-3 font-black uppercase tracking-widest text-micro transition-colors flex items-center justify-center gap-2 disabled:opacity-50 cursor-pointer outline-none shadow-sm ${btnClass}`}
         >
           {isProcessing ? (
             <>
-              <Loader2 className="w-3.5 h-3.5 animate-spin" /> Procesando...
+              <Spinner size="sm" label="" /> Procesando...
             </>
           ) : (
             <>{btnText}</>

@@ -4,7 +4,8 @@ import { toast } from "sonner";
 import { AcademicYearsService } from "@/features/academic-years/api/academic-years.service";
 import { ClassroomsService } from "@/features/classrooms/api/classrooms.service";
 import { DataUpdatesService } from "../api/data-updates.service";
-import type { BroadcastPreviewData, WhatsappTask } from "../types/data-updates.types";
+import type { BroadcastPreviewData, WhatsappTask } from "../types/data-updates.types";
+import type { ApiError } from '@/shared/api/api-error'
 
 export const useBroadcastCenter = () => {
   const [selectedClassroomId, setSelectedClassroomId] = useState("");
@@ -31,8 +32,9 @@ export const useBroadcastCenter = () => {
   // 3. Mutación para analizar canales (Vista previa)
   const analyzeMutation = useMutation({
     mutationFn: (classroomId: string) => DataUpdatesService.getClassroomBroadcastPreview(classroomId),
-    onSuccess: (data: any) => {
-      const payload = data.projection ? data : data.data;
+    onSuccess: (data) => {
+      // Se tolera el formato anidado { data } de versiones anteriores de la API.
+      const payload = data?.projection ? data : (data as unknown as { data?: typeof data })?.data;
       if (!payload || !payload.projection) {
         toast.error("Error de formato de servidor.");
         return;
@@ -40,7 +42,7 @@ export const useBroadcastCenter = () => {
       setPreviewData(payload);
       setShowPreviewDrawer(true);
     },
-    onError: (error: any) => {
+    onError: (error: ApiError) => {
       toast.error("Error al analizar curso", {
         description: error.response?.data?.message || "Intente nuevamente más tarde.",
       });
@@ -62,7 +64,7 @@ export const useBroadcastCenter = () => {
         toast.warning(`Requiere Acción: ${data.stats.pendingWhatsApp.length} chats manuales.`);
       }
     },
-    onError: (error: any) => {
+    onError: (error: ApiError) => {
       toast.error("Error al ejecutar difusión", {
         description: error.response?.data?.message || "Intente nuevamente más tarde.",
       });

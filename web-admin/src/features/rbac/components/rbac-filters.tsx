@@ -26,6 +26,7 @@ export default function RbacFilters({
         value={searchTerm}
         onChange={handleSearchChange}
         placeholder="BUSCAR ROL POR NOMBRE O DESCRIPCIÓN... (CTRL+K)"
+        ariaLabel="Buscar roles"
         viewMode={viewMode}
         onViewModeChange={onViewModeChange}
         showViewToggle={true}

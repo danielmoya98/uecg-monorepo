@@ -1,10 +1,13 @@
-import { useState, useEffect } from 'react'
+import { useState } from 'react'
 import { useQuery, useMutation, useQueryClient, keepPreviousData } from '@tanstack/react-query'
 import { toast } from 'sonner'
+import { patchRowOptimistically, toastWithUndo } from '@/shared/lib/optimistic'
 import { useDebounce } from '@/shared/hooks/use-debounce'
 import { SubjectsService } from '../api/subjects.service'
 import { InstitutionsService } from '@/features/institutions/api/institutions.service'
 import type { Subject, SubjectPayload } from '../types/subjects.types'
+import type { ApiError } from '@/shared/api/api-error'
+import { useResetOnChange } from '@/shared/hooks/use-reset-on-change'
 
 export type DrawerMode = 'create' | 'edit' | 'delete'
 
@@ -25,9 +28,7 @@ export const useSubjectsData = () => {
   const [selectedSubject, setSelectedSubject] = useState<Subject | null>(null)
 
   // Reiniciar paginación al cambiar filtros
-  useEffect(() => {
-    setPage(1)
-  }, [debouncedSearch, selectedLevel, selectedStatus])
+  useResetOnChange([debouncedSearch, selectedLevel, selectedStatus], () => setPage(1))
 
   // 3. Obtención de Datos de la Institución (para niveles permitidos)
   const { data: institution } = useQuery({
@@ -94,7 +95,7 @@ export const useSubjectsData = () => {
       queryClient.invalidateQueries({ queryKey: ['subjects'] })
       closeDrawer()
     },
-    onError: (error: any) => {
+    onError: (error: ApiError) => {
       const msg = error.response?.data?.message || 'Error al crear la materia'
       toast.error(typeof msg === 'string' ? msg : msg[0])
     },
@@ -108,28 +109,33 @@ export const useSubjectsData = () => {
       queryClient.invalidateQueries({ queryKey: ['subjects'] })
       closeDrawer()
     },
-    onError: (error: any) => {
+    onError: (error: ApiError) => {
       const msg = error.response?.data?.message || 'Error al actualizar la materia'
       toast.error(typeof msg === 'string' ? msg : msg[0])
     },
   })
 
+  // Optimista: la fila cambia al instante; si la API falla se revierte. El aviso ofrece «Deshacer».
   const toggleStatusMutation = useMutation({
-    mutationFn: ({ id, isActive }: { id: string; isActive?: boolean }) =>
+    mutationFn: ({ id, isActive }: { id: string; isActive?: boolean; isUndo?: boolean }) =>
       SubjectsService.toggleStatus(id, isActive),
-    onSuccess: (updated) => {
-      toast.success(
-        updated.isActive
-          ? 'MATERIA ACTIVADA EN EL CATÁLOGO'
-          : 'MATERIA DESACTIVADA DEL CATÁLOGO'
-      )
-      queryClient.invalidateQueries({ queryKey: ['subjects'] })
+    onMutate: async ({ id, isActive }) => {
+      const rollback =
+        isActive === undefined ? undefined : await patchRowOptimistically(queryClient, ['subjects'], id, { isActive })
+      return { rollback }
     },
-    onError: (error: any) => {
+    onSuccess: (updated, vars) => {
+      const msg = updated.isActive ? 'MATERIA ACTIVADA EN EL CATÁLOGO' : 'MATERIA DESACTIVADA DEL CATÁLOGO'
+      if (vars.isUndo) toast.success(msg)
+      else toastWithUndo(msg, () => toggleStatusMutation.mutate({ id: vars.id, isActive: !updated.isActive, isUndo: true }))
+    },
+    onError: (error: ApiError, _vars, ctx) => {
+      ctx?.rollback?.()
       const msg =
         error.response?.data?.message || 'Error al cambiar estado de la materia'
       toast.error(typeof msg === 'string' ? msg : msg[0])
     },
+    onSettled: () => queryClient.invalidateQueries({ queryKey: ['subjects'] }),
   })
 
   const deleteMutation = useMutation({
@@ -139,7 +145,7 @@ export const useSubjectsData = () => {
       queryClient.invalidateQueries({ queryKey: ['subjects'] })
       closeDrawer()
     },
-    onError: (error: any) => {
+    onError: (error: ApiError) => {
       const msg = error.response?.data?.message || 'No se pudo eliminar la materia'
       toast.error(typeof msg === 'string' ? msg : msg[0])
     },

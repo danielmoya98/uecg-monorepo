@@ -1,4 +1,5 @@
 import { api } from "@/shared/api/client";
+import type { EnrollmentDetails } from "../types/enrollments.types";
 
 export interface PendingEnrollment {
   id: string;
@@ -20,7 +21,7 @@ export const EnrollmentsService = {
     };
 
     if (search) params.search = search;
-    if (type && type !== "Todos") params.enrollmentType = type;
+    if (type && type.toUpperCase() !== "TODOS") params.enrollmentType = type;
 
     const response = await api.get("/enrollments", { params });
     return response.data;
@@ -42,7 +43,7 @@ export const EnrollmentsService = {
     return response.data.data !== undefined ? response.data.data : response.data;
   },
 
-  getDetails: async (id: string) => {
+  getDetails: async (id: string): Promise<EnrollmentDetails> => {
     const response = await api.get(`/enrollments/${id}`);
     const rawData = response.data.data !== undefined ? response.data.data : response.data;
 

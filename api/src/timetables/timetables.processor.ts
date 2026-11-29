@@ -11,6 +11,11 @@ const archiver = require('archiver');
 // 🔥 1. Importaciones de React-PDF
 import { renderToBuffer } from '@react-pdf/renderer';
 import { TimetableTemplate } from './templates/timetable.template';
+import {
+  CalendarSeasonsService,
+  SeasonWithPeriods,
+  TimetableVariant,
+} from '../calendar-seasons/calendar-seasons.service';
 import React from 'react';
 
 @Processor('timetables-queue')
@@ -20,6 +25,7 @@ export class TimetablesProcessor extends WorkerHost {
   constructor(
     private prisma: PrismaService,
     private eventEmitter: EventEmitter2,
+    private seasons: CalendarSeasonsService,
   ) {
     super();
   }
@@ -33,6 +39,7 @@ export class TimetablesProcessor extends WorkerHost {
   private async handleMassiveZip(data: {
     academicYearId: string;
     userId: string;
+    variant?: TimetableVariant;
   }) {
     this.logger.log(
       '👷‍♂️ [WORKER] Iniciando generación masiva de PDFs de forma nativa...',
@@ -97,9 +104,22 @@ export class TimetablesProcessor extends WorkerHost {
       let processedClassrooms = 0;
 
       // 🚀 Bucle limpio y optimizado a O(1) consultas repetitivas de aulas y periodos
+      // Horario de invierno por turno (según la variante pedida; por defecto, la vigente)
+      const seasonByShift = new Map<string, SeasonWithPeriods | null>();
+      for (const shift of new Set(classrooms.map((c) => c.shift))) {
+        seasonByShift.set(
+          shift,
+          await this.seasons.timetableSeason(academicYearId, shift, data.variant ?? 'auto'),
+        );
+      }
+
       for (const classroom of classrooms) {
-        const periods = periodsByShift[classroom.shift] || [];
-        const pdfBuffer = await this.generatePdfBuffer(classroom, periods);
+        const season = seasonByShift.get(classroom.shift) ?? null;
+        const periods = CalendarSeasonsService.withSeasonTimes(
+          periodsByShift[classroom.shift] || [],
+          season,
+        );
+        const pdfBuffer = await this.generatePdfBuffer(classroom, periods, season);
         const fileName = `${classroom.level}/${classroom.grade}_${classroom.section}.pdf`;
         archive.append(pdfBuffer, { name: fileName });
 
@@ -141,6 +161,7 @@ export class TimetablesProcessor extends WorkerHost {
   private async generatePdfBuffer(
     classroom: Classroom,
     periods: ClassPeriod[],
+    season: SeasonWithPeriods | null = null,
   ): Promise<Buffer> {
     const slots = await this.prisma.scheduleSlot.findMany({
       where: { classroomId: classroom.id },
@@ -152,7 +173,7 @@ export class TimetablesProcessor extends WorkerHost {
 
     // Renderizamos el componente de React directamente a Buffer de memoria
     return await renderToBuffer(
-      React.createElement(TimetableTemplate, { classroom, periods, slots }),
+      React.createElement(TimetableTemplate, { classroom, periods, slots, season }),
     );
   }
 }

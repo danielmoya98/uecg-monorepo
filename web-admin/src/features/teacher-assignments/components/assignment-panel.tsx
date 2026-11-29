@@ -1,12 +1,14 @@
 import { useState, useRef, useEffect } from 'react'
-import { Copy, Plus, Loader2, GraduationCap, MapPin, ChevronDown } from 'lucide-react'
-import { useForm } from 'react-hook-form'
+import { Copy, Plus, GraduationCap, MapPin, ChevronDown } from 'lucide-react'
+import { useForm, useWatch } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import * as z from 'zod'
 import type { Classroom } from '@/features/classrooms/types/classrooms.types'
 import type { Subject } from '@/features/subjects/types/subjects.types'
 import type { TeacherAssignment } from '../types/teacher-assignments.types'
 import AssignmentsTable from './assignments-table'
+import { Spinner, Button } from '@/shared/ui'
+import type { User } from '@/features/users/types/users.types'
 
 // ==========================================
 // COMPONENTE VISUAL: Combobox Suizo Accesible
@@ -70,7 +72,7 @@ const CustomSelect = ({
         aria-haspopup="listbox"
         aria-expanded={isOpen}
         aria-labelledby={labelId}
-        className={`w-full flex items-center justify-between border bg-white px-3 py-3 text-[10px] font-bold uppercase tracking-widest transition-colors shadow-sm focus:outline-none cursor-pointer ${
+        className={`w-full flex items-center justify-between border bg-white px-3 py-3 text-micro font-bold uppercase tracking-widest transition-colors shadow-sm focus:outline-none cursor-pointer ${
           disabled ? 'opacity-50 cursor-not-allowed bg-gray-50' : 'hover:border-uecg-blue focus:border-uecg-blue'
         } ${hasError ? 'border-red-500' : 'border-uecg-line'}`}
       >
@@ -96,7 +98,7 @@ const CustomSelect = ({
                 onChange(opt.value)
                 setIsOpen(false)
               }}
-              className={`block w-full text-left px-3 py-2.5 text-[9px] font-bold uppercase tracking-widest transition-colors cursor-pointer ${
+              className={`block w-full text-left px-3 py-2.5 text-micro font-bold uppercase tracking-widest transition-colors cursor-pointer ${
                 value === opt.value
                   ? 'bg-uecg-blue text-white'
                   : 'text-uecg-gray hover:bg-gray-50 hover:text-uecg-dark'
@@ -126,7 +128,7 @@ type AssignFormValues = z.infer<typeof assignSchema>
 // ==========================================
 interface AssignmentPanelProps {
   classroom: Classroom | null
-  teachers: any[]
+  teachers: User[]
   isFixedBaseMode?: boolean
   canManage: boolean // Propiedad ABAC
   assignments: TeacherAssignment[]
@@ -160,7 +162,7 @@ export const AssignmentPanel = ({
     handleSubmit,
     reset,
     setValue,
-    watch,
+    control,
     formState: { errors },
   } = useForm<AssignFormValues>({
     resolver: zodResolver(assignSchema),
@@ -169,9 +171,11 @@ export const AssignmentPanel = ({
       teacherId: '',
     },
   })
+  const watchedSubjectId = useWatch({ control, name: 'subjectId' })
+  const watchedTeacherId = useWatch({ control, name: 'teacherId' })
 
-  const currentSubjectId = watch('subjectId')
-  const currentTeacherId = watch('teacherId')
+  const currentSubjectId = watchedSubjectId
+  const currentTeacherId = watchedTeacherId
 
   // Reiniciar formulario si cambia el curso seleccionado
   useEffect(() => {
@@ -195,7 +199,7 @@ export const AssignmentPanel = ({
           </div>
         </div>
         <h3 className="text-sm font-black uppercase tracking-widest text-uecg-dark">Panel de Asignación</h3>
-        <p className="text-[10px] font-bold text-uecg-gray uppercase tracking-widest mt-2 max-w-xs leading-relaxed">
+        <p className="text-micro font-bold text-uecg-gray uppercase tracking-widest mt-2 max-w-xs leading-relaxed">
           Seleccione un curso de la lista lateral para visualizar su carga horaria.
         </p>
       </div>
@@ -215,7 +219,7 @@ export const AssignmentPanel = ({
         <div className="absolute -right-10 -top-10 w-40 h-40 border-[8px] border-white opacity-5 rounded-none rotate-45 pointer-events-none"></div>
 
         <div className="relative z-10">
-          <span className="text-[9px] font-black text-uecg-blue bg-white px-2 py-1 uppercase tracking-widest shadow-sm">
+          <span className="text-micro font-black text-uecg-blue bg-white px-2 py-1 uppercase tracking-widest shadow-sm">
             {classroom.level} • {classroom.shift}
           </span>
           <h2 className="text-3xl md:text-4xl font-black uppercase tracking-tighter mt-3 text-white">
@@ -224,17 +228,17 @@ export const AssignmentPanel = ({
 
           <div className="flex flex-col sm:flex-row sm:items-center gap-4 mt-4">
             <div className="flex items-center gap-2">
-              <span className="text-[9px] font-bold text-uecg-line uppercase tracking-widest opacity-60">
+              <span className="text-micro font-bold text-white/60 uppercase tracking-widest">
                 Tutor Asignado:
               </span>
-              <span className="text-[10px] font-black uppercase tracking-wider text-white">
+              <span className="text-micro font-black uppercase tracking-wider text-white">
                 {classroom.advisor?.fullName || 'Sin Asignar'}
               </span>
             </div>
             {isFixedBaseMode && (
               <>
                 <span className="hidden sm:block text-white/20">•</span>
-                <div className="flex items-center gap-1.5 text-[9px] text-white/80 font-bold uppercase tracking-widest">
+                <div className="flex items-center gap-1.5 text-micro text-white/80 font-bold uppercase tracking-widest">
                   <MapPin className="w-3 h-3 text-uecg-blue" /> Aula:{' '}
                   <span className="text-white">{classroom.baseRoom?.name || 'N/A'}</span>
                 </div>
@@ -248,7 +252,7 @@ export const AssignmentPanel = ({
             <button
               type="button"
               onClick={() => onOpenCloneDrawer(assignments)}
-              className="w-full md:w-auto bg-white text-uecg-dark hover:bg-uecg-blue hover:text-white transition-colors px-4 py-3 font-black uppercase tracking-widest text-[10px] shadow-sm flex items-center justify-center gap-2 outline-none cursor-pointer"
+              className="w-full md:w-auto bg-white text-uecg-dark hover:bg-uecg-blue hover:text-white transition-colors px-4 py-3 font-black uppercase tracking-widest text-micro shadow-sm flex items-center justify-center gap-2 outline-none cursor-pointer"
             >
               <Copy className="w-3.5 h-3.5" /> Clonar Malla
             </button>
@@ -264,7 +268,7 @@ export const AssignmentPanel = ({
         >
           <div className="flex items-center gap-2 mb-4">
             <div className="w-1.5 h-4 bg-uecg-blue"></div>
-            <h3 className="text-[10px] font-black uppercase tracking-widest text-uecg-dark">
+            <h3 className="text-micro font-black uppercase tracking-widest text-uecg-dark">
               Nueva Asignación
             </h3>
           </div>
@@ -274,7 +278,7 @@ export const AssignmentPanel = ({
             <input type="hidden" {...register('teacherId')} />
 
             <div className="md:col-span-4">
-              <label id="subject-select-label" className="label-swiss !text-[9px] !mb-1.5 block">
+              <label id="subject-select-label" className="label-swiss !text-micro !mb-1.5 block">
                 Materia
               </label>
               <CustomSelect
@@ -288,13 +292,13 @@ export const AssignmentPanel = ({
               />
             </div>
             <div className="md:col-span-5">
-              <label id="teacher-select-label" className="label-swiss !text-[9px] !mb-1.5 block">
+              <label id="teacher-select-label" className="label-swiss !text-micro !mb-1.5 block">
                 Docente
               </label>
               <CustomSelect
                 value={currentTeacherId || ''}
                 onChange={(v) => setValue('teacherId', v, { shouldValidate: true })}
-                options={teachers.map((t: any) => ({ value: t.id, label: t.fullName }))}
+                options={teachers.map((t: User) => ({ value: t.id, label: t.fullName }))}
                 placeholder="-- SELECCIONAR DOCENTE --"
                 disabled={isAssignPending}
                 hasError={!!errors.teacherId}
@@ -302,20 +306,19 @@ export const AssignmentPanel = ({
               />
             </div>
             <div className="md:col-span-3">
-              <button
+              <Button variant="dark" size="lg"
                 type="submit"
                 id="btn-link-teacher-assignment"
                 data-tour="btn-link-teacher-assignment"
-                disabled={isAssignPending}
-                className="w-full py-3 font-black uppercase tracking-widest text-[10px] bg-uecg-dark text-white hover:bg-uecg-blue transition-colors flex items-center justify-center gap-2 disabled:opacity-50 shadow-sm outline-none cursor-pointer"
+                disabled={isAssignPending} className="w-full"
               >
                 {isAssignPending ? (
-                  <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                  <Spinner size="sm" label="" />
                 ) : (
                   <Plus className="w-3.5 h-3.5" />
                 )}
                 Vincular
-              </button>
+              </Button>
             </div>
           </div>
         </form>

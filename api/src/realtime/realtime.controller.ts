@@ -1,5 +1,6 @@
 import { Controller, Sse, Req, UseGuards, MessageEvent } from '@nestjs/common';
 import { AuthGuard } from '@nestjs/passport';
+import { SkipThrottle } from '@nestjs/throttler';
 import { RealtimeService } from './realtime.service';
 import { Observable, interval, merge } from 'rxjs';
 import { map, finalize } from 'rxjs/operators';
@@ -7,6 +8,7 @@ import { ApiTags, ApiOperation, ApiCookieAuth } from '@nestjs/swagger';
 
 @ApiTags('Realtime / SSE')
 @ApiCookieAuth('uecg_access_token')
+@SkipThrottle()
 @Controller('realtime')
 export class RealtimeController {
   constructor(private readonly realtimeService: RealtimeService) {}

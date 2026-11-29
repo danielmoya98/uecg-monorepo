@@ -88,7 +88,12 @@ export const ModelName = {
   DisciplinaryRecord: 'DisciplinaryRecord',
   ParentCitation: 'ParentCitation',
   AnnualSubjectSummary: 'AnnualSubjectSummary',
-  Notification: 'Notification'
+  Notification: 'Notification',
+  NoticeBroadcast: 'NoticeBroadcast',
+  GradeExtensionRequest: 'GradeExtensionRequest',
+  CalendarSeason: 'CalendarSeason',
+  CalendarSeasonPeriod: 'CalendarSeasonPeriod',
+  CalendarSeasonChange: 'CalendarSeasonChange'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -111,6 +116,9 @@ export const RoleScalarFieldEnum = {
   id: 'id',
   name: 'name',
   description: 'description',
+  isSystem: 'isSystem',
+  isTemplate: 'isTemplate',
+  seedVersion: 'seedVersion',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
@@ -160,6 +168,7 @@ export const UserScalarFieldEnum = {
   recoveryEmail: 'recoveryEmail',
   resetCode: 'resetCode',
   resetCodeExpiresAt: 'resetCodeExpiresAt',
+  resetCodeAttempts: 'resetCodeAttempts',
   failedLoginAttempts: 'failedLoginAttempts',
   lockoutUntil: 'lockoutUntil'
 } as const
@@ -196,8 +205,6 @@ export const InstitutionScalarFieldEnum = {
   email: 'email',
   foundedYear: 'foundedYear',
   motto: 'motto',
-  logoUrl: 'logoUrl',
-  sealUrl: 'sealUrl',
   shifts: 'shifts',
   levels: 'levels',
   directorId: 'directorId',
@@ -636,6 +643,7 @@ export const ContinuousAssessmentScoreScalarFieldEnum = {
   itemId: 'itemId',
   enrollmentId: 'enrollmentId',
   score: 'score',
+  isExempt: 'isExempt',
   notes: 'notes',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
@@ -668,6 +676,11 @@ export const AuditLogScalarFieldEnum = {
   statusCode: 'statusCode',
   ipAddress: 'ipAddress',
   userAgent: 'userAgent',
+  category: 'category',
+  action: 'action',
+  description: 'description',
+  actorRole: 'actorRole',
+  actorLabel: 'actorLabel',
   createdAt: 'createdAt'
 } as const
 
@@ -806,6 +819,87 @@ export const NotificationScalarFieldEnum = {
 } as const
 
 export type NotificationScalarFieldEnum = (typeof NotificationScalarFieldEnum)[keyof typeof NotificationScalarFieldEnum]
+
+
+export const NoticeBroadcastScalarFieldEnum = {
+  id: 'id',
+  senderId: 'senderId',
+  title: 'title',
+  message: 'message',
+  type: 'type',
+  link: 'link',
+  audience: 'audience',
+  recipientsCount: 'recipientsCount',
+  pushSent: 'pushSent',
+  pushFailed: 'pushFailed',
+  createdAt: 'createdAt'
+} as const
+
+export type NoticeBroadcastScalarFieldEnum = (typeof NoticeBroadcastScalarFieldEnum)[keyof typeof NoticeBroadcastScalarFieldEnum]
+
+
+export const GradeExtensionRequestScalarFieldEnum = {
+  id: 'id',
+  teacherId: 'teacherId',
+  teacherAssignmentId: 'teacherAssignmentId',
+  trimesterId: 'trimesterId',
+  reason: 'reason',
+  requestedUntil: 'requestedUntil',
+  status: 'status',
+  resolvedById: 'resolvedById',
+  resolvedAt: 'resolvedAt',
+  resolutionNote: 'resolutionNote',
+  extensionId: 'extensionId',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type GradeExtensionRequestScalarFieldEnum = (typeof GradeExtensionRequestScalarFieldEnum)[keyof typeof GradeExtensionRequestScalarFieldEnum]
+
+
+export const CalendarSeasonScalarFieldEnum = {
+  id: 'id',
+  academicYearId: 'academicYearId',
+  type: 'type',
+  name: 'name',
+  startDate: 'startDate',
+  endDate: 'endDate',
+  shift: 'shift',
+  notes: 'notes',
+  createdById: 'createdById',
+  updatedById: 'updatedById',
+  lastNotifiedAt: 'lastNotifiedAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type CalendarSeasonScalarFieldEnum = (typeof CalendarSeasonScalarFieldEnum)[keyof typeof CalendarSeasonScalarFieldEnum]
+
+
+export const CalendarSeasonPeriodScalarFieldEnum = {
+  id: 'id',
+  seasonId: 'seasonId',
+  classPeriodId: 'classPeriodId',
+  startTime: 'startTime',
+  endTime: 'endTime'
+} as const
+
+export type CalendarSeasonPeriodScalarFieldEnum = (typeof CalendarSeasonPeriodScalarFieldEnum)[keyof typeof CalendarSeasonPeriodScalarFieldEnum]
+
+
+export const CalendarSeasonChangeScalarFieldEnum = {
+  id: 'id',
+  seasonId: 'seasonId',
+  academicYearId: 'academicYearId',
+  action: 'action',
+  userId: 'userId',
+  before: 'before',
+  after: 'after',
+  reason: 'reason',
+  createdAt: 'createdAt'
+} as const
+
+export type CalendarSeasonChangeScalarFieldEnum = (typeof CalendarSeasonChangeScalarFieldEnum)[keyof typeof CalendarSeasonChangeScalarFieldEnum]
 
 
 export const SortOrder = {

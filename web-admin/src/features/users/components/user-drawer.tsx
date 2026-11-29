@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react'
 import { FileText, Key, PowerOff, UserCheck } from 'lucide-react'
 import { toast } from 'sonner'
-import { useForm } from 'react-hook-form'
+import { useForm, useWatch } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { DrawerShell } from '@/shared/ui/drawer-shell'
 import { userSchema } from '../schemas/user.schema'
@@ -12,6 +12,12 @@ import type { User } from '../types/users.types'
 
 import UserActionConfirm from './user-action-confirm'
 import UserForm from './user-form'
+import { logger } from '@/shared/utils/logger'
+import type { useUsersData } from '../hooks/use-users-data'
+import type { CredentialTemplateProps } from './credential-template'
+import { useResetOnChange } from '@/shared/hooks/use-reset-on-change'
+
+type UsersData = ReturnType<typeof useUsersData>
 
 interface UserDrawerProps {
   isOpen: boolean
@@ -20,12 +26,15 @@ interface UserDrawerProps {
   mode: DrawerMode
   userData?: User | null
   currentUserRole?: string
-  // Mutaciones inyectadas desde useUsersData
-  createMutation: any
-  updateMutation: any
-  deleteMutation: any
-  reactivateMutation: any
-  resetPasswordMutation: any
+  // Mutaciones inyectadas desde useUsersData (mismo tipo que devuelve el hook)
+  createMutation: UsersData['createMutation']
+  updateMutation: UsersData['updateMutation']
+  deleteMutation: UsersData['deleteMutation']
+  reactivateMutation: UsersData['reactivateMutation']
+  /** Desactivar / reactivar con «Deshacer» en el aviso. */
+  onDeactivate: (id: string, opts?: { onSuccess?: () => void }) => void
+  onReactivate: (id: string, opts?: { onSuccess?: () => void }) => void
+  resetPasswordMutation: UsersData['resetPasswordMutation']
 }
 
 export default function UserDrawer({
@@ -39,6 +48,8 @@ export default function UserDrawer({
   updateMutation,
   deleteMutation,
   reactivateMutation,
+  onDeactivate,
+  onReactivate,
   resetPasswordMutation,
 }: UserDrawerProps) {
   const [generatedEmail, setGeneratedEmail] = useState('')
@@ -50,7 +61,7 @@ export default function UserDrawer({
     register,
     handleSubmit,
     reset,
-    watch,
+    control,
     formState: { errors },
   } = useForm<UserFormValues>({
     resolver: zodResolver(userSchema),
@@ -59,6 +70,7 @@ export default function UserDrawer({
       role: 'DOCENTE',
     },
   })
+  const watchedFullName = useWatch({ control, name: 'fullName' })
 
   // 2. Sincronización de Campos al Abrir
   useEffect(() => {
@@ -79,23 +91,26 @@ export default function UserDrawer({
           fullName: userData.fullName,
           role: matchedRole,
         })
-        setGeneratedEmail(userData.email)
-        setGeneratedPassword('')
       } else if (mode === 'create') {
         reset({
           fullName: '',
           role: 'DOCENTE',
         })
-        setGeneratedEmail('')
-        setGeneratedPassword('')
       }
     }
   }, [isOpen, userData, mode, reset])
 
-  const fullNameValue = watch('fullName') || ''
+  // Correo y clave mostrados: los del usuario al editar, vacíos al crear.
+  useResetOnChange([isOpen, mode, userData?.id], () => {
+    if (!isOpen) return
+    setGeneratedEmail(userData && mode !== 'create' ? userData.email : '')
+    setGeneratedPassword('')
+  }, { immediate: true })
+
+  const fullNameValue = watchedFullName || ''
 
   // 3. Autogenerar Correo y Clave Temporal
-  useEffect(() => {
+  useResetOnChange([mode, fullNameValue], () => {
     if (mode === 'create' && fullNameValue.length > 2) {
       const parts = fullNameValue.toLowerCase().trim().split(' ')
       const emailBase =
@@ -108,21 +123,12 @@ export default function UserDrawer({
       setGeneratedEmail('')
       setGeneratedPassword('')
     }
-  }, [fullNameValue, generatedPassword, mode])
+  })
 
-  // Cierre mediante ESC
-  useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && isOpen) {
-        onClose()
-      }
-    }
-    document.addEventListener('keydown', handleKeyDown)
-    return () => document.removeEventListener('keydown', handleKeyDown)
-  }, [isOpen, onClose])
+  // Escape lo maneja DrawerShell (respeta isSubmitting): un segundo listener cerraba dos veces y saltaba esa protección.
 
   // Compilar Credencial PDF
-  const generatePDF = async (filename: string, pdfData: any) => {
+  const generatePDF = async (filename: string, pdfData: CredentialTemplateProps) => {
     setIsGeneratingPDF(true)
     toast('Compilando Credencial PDF...', { icon: <FileText className="w-4 h-4" /> })
 
@@ -139,7 +145,7 @@ export default function UserDrawer({
       document.body.removeChild(link)
       URL.revokeObjectURL(url)
     } catch (error) {
-      console.error(error)
+      logger.error(error)
       toast.error('Error al compilar el PDF')
     } finally {
       setIsGeneratingPDF(false)
@@ -192,14 +198,14 @@ export default function UserDrawer({
     if (!userData?.id) return
 
     if (mode === 'delete') {
-      deleteMutation.mutate(userData.id, {
+      onDeactivate(userData.id, {
         onSuccess: () => {
           if (onSuccess) onSuccess()
           onClose()
         },
       })
     } else if (mode === 'reactivate') {
-      reactivateMutation.mutate(userData.id, {
+      onReactivate(userData.id, {
         onSuccess: () => {
           if (onSuccess) onSuccess()
           onClose()
@@ -207,8 +213,19 @@ export default function UserDrawer({
       })
     } else if (mode === 'reset') {
       resetPasswordMutation.mutate(userData.id, {
-        onSuccess: async (result: any) => {
-          toast.success('CREDENCIALES RESTAURADAS')
+        onSuccess: async (result) => {
+          let copied = false
+          try {
+            await navigator.clipboard.writeText(result.newPassword)
+            copied = true
+          } catch {
+            /* sin permiso de portapapeles: queda el PDF */
+          }
+          toast.success(
+            copied
+              ? 'CREDENCIALES RESTAURADAS · contraseña temporal copiada al portapapeles'
+              : 'CREDENCIALES RESTAURADAS',
+          )
           const requirePDF = `Recuperacion_${result.fullName.replace(/ /g, '_')}.pdf`
           await generatePDF(requirePDF, {
             mode,
@@ -272,7 +289,7 @@ export default function UserDrawer({
       maxWidth="max-w-[420px]"
     >
       {/* Contenedor scrollable */}
-      <div className="p-5 overflow-y-auto flex-1 custom-scrollbar" tabIndex={0}>
+      <div className="p-4 sm:p-6 overflow-y-auto flex-1 custom-scrollbar" tabIndex={0}>
         {mode === 'delete' || mode === 'reactivate' || mode === 'reset' ? (
           <UserActionConfirm
             mode={mode}

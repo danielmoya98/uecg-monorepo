@@ -92,6 +92,26 @@ export class RolesController {
     return this.rolesService.createRole(dto);
   }
 
+  @Post(':id/reset-defaults')
+  @RequirePermissions(SystemPermissions.MANAGE_ALL)
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({
+    summary: 'Restablece los permisos de un rol fundacional o plantilla a sus valores de fábrica',
+  })
+  @ApiParam({ name: 'id', description: 'UUID del rol', type: String })
+  resetDefaults(@Param('id', ParseUUIDPipe) id: string) {
+    return this.rolesService.resetRoleToDefaults(id);
+  }
+
+  @Post(':id/activate')
+  @RequirePermissions(SystemPermissions.MANAGE_ALL)
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({ summary: 'Activa una plantilla de rol para poder asignarla a usuarios' })
+  @ApiParam({ name: 'id', description: 'UUID del rol plantilla', type: String })
+  activateTemplate(@Param('id', ParseUUIDPipe) id: string) {
+    return this.rolesService.activateTemplate(id);
+  }
+
   @Delete(':id')
   @RequirePermissions(SystemPermissions.MANAGE_ALL)
   @HttpCode(HttpStatus.NO_CONTENT)

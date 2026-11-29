@@ -1,4 +1,5 @@
-import { Injectable, Logger, Inject } from '@nestjs/common';
+import { classifyDay, tallyDays } from '../attendance/day-status';
+import { Injectable, Logger, Inject, Optional } from '@nestjs/common';
 
 import { CACHE_MANAGER } from '@nestjs/cache-manager';
 
@@ -8,6 +9,7 @@ import { OnEvent } from '@nestjs/event-emitter';
 
 import { PrismaService } from '../prisma/prisma.service';
 import { InstitutionConfigService } from '../institutions/institution-config.service';
+import { FirebaseService } from '../firebase/firebase.service';
 
 @Injectable()
 export class DashboardService {
@@ -18,6 +20,7 @@ export class DashboardService {
     private readonly institutionConfig: InstitutionConfigService,
     @Inject(CACHE_MANAGER)
     private readonly cacheManager: Cache,
+    @Optional() private readonly firebase?: FirebaseService,
   ) {}
 
   // ======================================================
@@ -97,14 +100,15 @@ export class DashboardService {
   // ROOT DASHBOARD
   // ======================================================
 
-  async getRootStats() {
+  async getRootStats(): Promise<RootStats> {
     const cacheKey = this.getRootCacheKey();
+    // Tipado explícito: sin él, el valor de caché (`unknown`) volvía `{}` todo el resultado.
+    const cached = await this.cacheManager.get<RootStats>(cacheKey);
+    if (cached) return cached;
+    return this.buildRootStats(cacheKey);
+  }
 
-    const cached = await this.cacheManager.get(cacheKey);
-
-    if (cached) {
-      return cached;
-    }
+  private async buildRootStats(cacheKey: string) {
 
     const dbStart = Date.now();
     let dbLatencyMs = 1;
@@ -133,13 +137,15 @@ export class DashboardService {
       institution,
       activeYear,
       recentAuditLogs,
+      extras,
     ] = await Promise.all([
       this.prisma.user.count(),
-      this.prisma.role.count(),
+      this.prisma.role.count({ where: { name: { not: 'ADMINISTRATIVO' } } }),
       this.prisma.user.count({ where: { status: 'ACTIVE' } }),
       this.prisma.user.count({ where: { status: 'INACTIVE' } }),
       this.prisma.user.count({ where: { requiresPasswordChange: true } }),
       this.prisma.role.findMany({
+        where: { name: { not: 'ADMINISTRATIVO' } },
         select: {
           name: true,
           _count: {
@@ -177,6 +183,7 @@ export class DashboardService {
           },
         },
       }),
+      this.getRootExtras(),
     ]);
 
     // Role distribution mapping
@@ -269,6 +276,10 @@ export class DashboardService {
         ipAddress: log.ipAddress,
         userAgent: log.userAgent,
         createdAt: log.createdAt,
+        category: log.category ?? null,
+        description: log.description ?? null,
+        actorLabel: log.actorLabel ?? null,
+        actorRole: log.actorRole ?? null,
         user: log.user
           ? {
               fullName: log.user.fullName,
@@ -277,7 +288,11 @@ export class DashboardService {
             }
           : null,
       })),
-      systemAlerts,
+      systemAlerts: [...systemAlerts, ...extras.alerts],
+      security: extras.security,
+      communications: extras.communications,
+      integrations: extras.integrations,
+      activity7d: extras.activity7d,
     };
 
     // Cache TTL 30 seconds for live command center responsiveness
@@ -287,64 +302,291 @@ export class DashboardService {
   }
 
   // ======================================================
+  // EXTRAS DEL CENTRO DE MANDO (seguridad, comunicación, actividad)
+  // ======================================================
+
+  private async getRootExtras() {
+    const since24h = new Date(Date.now() - 24 * 60 * 60 * 1000);
+
+    const [
+      failedLogins24h,
+      activeSessions,
+      mobileSessions,
+      pushDevices,
+      lastNotice,
+      noticesLast7d,
+      activityRows,
+    ] = await Promise.all([
+      this.prisma.auditLog.count({
+        where: {
+          route: { contains: '/auth/login' },
+          statusCode: { gte: 400 },
+          createdAt: { gte: since24h },
+        },
+      }),
+      this.prisma.userSession.count(),
+      this.prisma.userSession.count({
+        where: { deviceType: { startsWith: 'MOBILE' } },
+      }),
+      this.prisma.userSession.count({ where: { fcmToken: { not: null } } }),
+      this.prisma.noticeBroadcast.findFirst({
+        orderBy: { createdAt: 'desc' },
+        select: {
+          title: true,
+          createdAt: true,
+          recipientsCount: true,
+          pushSent: true,
+          pushFailed: true,
+        },
+      }),
+      this.prisma.noticeBroadcast.count({
+        where: {
+          createdAt: { gte: new Date(Date.now() - 7 * 24 * 60 * 60 * 1000) },
+        },
+      }),
+      this.prisma.$queryRaw<
+        { day: string; total: bigint; errors: bigint }[]
+      >`
+        SELECT to_char(created_at AT TIME ZONE 'America/La_Paz', 'YYYY-MM-DD') AS day,
+               COUNT(*) AS total,
+               COUNT(*) FILTER (WHERE status_code >= 400) AS errors
+        FROM audit_logs
+        WHERE created_at >= NOW() - INTERVAL '7 days'
+        GROUP BY 1
+        ORDER BY 1
+      `,
+    ]);
+
+    // Serie continua de 7 días (los días sin actividad cuentan 0)
+    const byDay = new Map(
+      activityRows.map((r) => [r.day, { total: Number(r.total), errors: Number(r.errors) }]),
+    );
+    const activity7d: { day: string; total: number; errors: number }[] = [];
+    for (let i = 6; i >= 0; i--) {
+      const d = new Date(Date.now() - i * 24 * 60 * 60 * 1000);
+      const key = new Intl.DateTimeFormat('en-CA', {
+        timeZone: 'America/La_Paz',
+      }).format(d);
+      activity7d.push({ day: key, ...(byDay.get(key) ?? { total: 0, errors: 0 }) });
+    }
+
+    const integrations = {
+      // Estado real: que existan las variables no garantiza que Firebase haya arrancado.
+      firebase: this.firebase?.isReady ?? false,
+      smtp: !!(process.env.SMTP_HOST && process.env.SMTP_USER),
+      encryptionKeyDedicated: !!process.env.ENCRYPTION_KEY,
+    };
+
+    const alerts: { type: 'warning' | 'info' | 'critical'; message: string }[] = [];
+    if (failedLogins24h >= 10) {
+      alerts.push({
+        type: 'warning',
+        message: `${failedLogins24h} intentos de inicio de sesión fallidos en las últimas 24 horas. Revisa la auditoría.`,
+      });
+    }
+    if (!integrations.firebase) {
+      alerts.push({
+        type: 'warning',
+        message: 'Firebase no está configurado: los avisos push no llegarán a los celulares.',
+      });
+    }
+    if (!integrations.smtp) {
+      alerts.push({
+        type: 'info',
+        message: 'El correo (SMTP) no está configurado: no se enviarán códigos de recuperación.',
+      });
+    }
+    if (process.env.NODE_ENV === 'production' && !integrations.encryptionKeyDedicated) {
+      alerts.push({
+        type: 'warning',
+        message: 'Falta ENCRYPTION_KEY en producción: los datos personales cifrados usan una clave derivada.',
+      });
+    }
+
+    return {
+      alerts,
+      activity7d,
+      integrations,
+      security: {
+        failedLogins24h,
+        activeSessions,
+        mobileSessions,
+        webSessions: Math.max(activeSessions - mobileSessions, 0),
+      },
+      communications: {
+        pushDevices,
+        noticesLast7d,
+        lastNotice: lastNotice
+          ? { ...lastNotice, createdAt: lastNotice.createdAt.toISOString() }
+          : null,
+      },
+    };
+  }
+
+  // ======================================================
+  // EXTRAS DE DIRECCIÓN: pendientes de resolver y pulso del día
+  // ======================================================
+
+  private async getDirectorExtras() {
+    // Fecha de hoy en Bolivia (columna @db.Date) y su inicio de día en UTC
+    const today = new Intl.DateTimeFormat('en-CA', {
+      timeZone: 'America/La_Paz',
+    }).format(new Date());
+    const startOfDay = new Date(`${today}T00:00:00-04:00`);
+
+    const [
+      enrollmentsInReview,
+      dataUpdates,
+      gradeChanges,
+      citations,
+      justifications,
+      departuresToday,
+      attendanceGroups,
+    ] = await Promise.all([
+      this.prisma.enrollment.count({
+        where: { status: 'REVISION_SIE', academicYear: { status: 'ACTIVE' } },
+      }),
+      this.prisma.dataUpdateRequest.count({ where: { status: 'PENDING' } }),
+      this.prisma.gradeChangeRequest.count({ where: { status: 'PENDING' } }),
+      this.prisma.parentCitation.count({
+        where: { status: { in: ['PENDING', 'NOTIFIED', 'CONFIRMED_BY_PARENT'] } },
+      }),
+      this.prisma.attendanceJustification.count({ where: { status: 'PENDING' } }),
+      this.prisma.studentDeparture.count({
+        where: { timestamp: { gte: startOfDay } },
+      }),
+      // Registros de hoy: se cuentan ESTUDIANTES (no periodos) con classifyDay().
+      this.prisma.attendanceRecord.findMany({
+        where: {
+          date: new Date(`${today}T00:00:00.000Z`),
+          enrollment: { academicYear: { status: 'ACTIVE' } },
+        },
+        select: {
+          enrollmentId: true,
+          status: true,
+          classPeriod: { select: { order: true } },
+        },
+      }),
+    ]);
+
+    const perStudent = new Map<string, { status: string; order: number }[]>();
+    for (const r of attendanceGroups) {
+      const list = perStudent.get(r.enrollmentId) ?? [];
+      list.push({ status: r.status, order: r.classPeriod.order });
+      perStudent.set(r.enrollmentId, list);
+    }
+    const days = tallyDays(
+      Array.from(perStudent.values()).map((recs) => classifyDay(recs)),
+    );
+    const present = days.PRESENT;
+    const late = days.LATE;
+    const absent = days.ABSENT; // falta del día (ausente en todos los periodos)
+    const partial = days.PARTIAL + days.ESCAPE;
+    const excused = days.EXCUSED;
+    const totalRecords = perStudent.size;
+
+    return {
+      pending: {
+        enrollmentsInReview,
+        dataUpdates,
+        gradeChanges,
+        citations,
+        justifications,
+      },
+      today: {
+        departures: departuresToday,
+        attendance: {
+          present,
+          late,
+          absent,
+          partial,
+          escapes: days.ESCAPE,
+          excused,
+          total: totalRecords,
+          rate:
+            totalRecords > 0
+              ? Math.round(((present + late) / totalRecords) * 100)
+              : null,
+        },
+      },
+    };
+  }
+
+  // ======================================================
   // GLOBAL DASHBOARD
   // ======================================================
 
-  async getGlobalStats() {
+  async getGlobalStats(): Promise<GlobalStats> {
     const cacheKey = this.getGlobalCacheKey();
+    // Tipado explícito: sin él, el valor de caché (`unknown`) volvía `{}` todo el resultado.
+    const cached = await this.cacheManager.get<GlobalStats>(cacheKey);
+    if (cached) return cached;
+    return this.buildGlobalStats(cacheKey);
+  }
 
-    const cached = await this.cacheManager.get(cacheKey);
+  private async buildGlobalStats(cacheKey: string) {
 
-    if (cached) {
-      return cached;
-    }
-
-    const [activeStudents, activeClassrooms, totalTeachers, institution] =
-      await Promise.all([
-        this.prisma.enrollment.count({
-          where: {
-            academicYear: {
-              status: 'ACTIVE',
-            },
-
-            status: 'INSCRITO',
-          },
-        }),
-
-        this.prisma.classroom.count({
-          where: {
-            academicYear: {
-              status: 'ACTIVE',
-            },
-          },
-        }),
-
-        this.prisma.user.count({
-          where: {
+    const [
+      activeStudents,
+      activeClassrooms,
+      assignedTeachers,
+      totalTeachers,
+      institution,
+    ] = await Promise.all([
+      this.prisma.enrollment.count({
+        where: {
+          academicYear: {
             status: 'ACTIVE',
+          },
+          status: 'INSCRITO',
+        },
+      }),
 
-            teacherAssignments: {
-              some: {
-                classroom: {
-                  academicYear: {
-                    status: 'ACTIVE',
-                  },
+      this.prisma.classroom.count({
+        where: {
+          academicYear: {
+            status: 'ACTIVE',
+          },
+        },
+      }),
+
+      this.prisma.user.count({
+        where: {
+          status: 'ACTIVE',
+          teacherAssignments: {
+            some: {
+              classroom: {
+                academicYear: {
+                  status: 'ACTIVE',
                 },
               },
             },
           },
-        }),
+        },
+      }),
 
-        this.institutionConfig.getOrNull(),
-      ]);
+      this.prisma.user.count({
+        where: {
+          status: 'ACTIVE',
+          role: {
+            name: 'DOCENTE',
+          },
+        },
+      }),
+
+      this.institutionConfig.getOrNull(),
+    ]);
+
+    const extras = await this.getDirectorExtras();
 
     const payload = {
       students: activeStudents,
-
       teachers: totalTeachers,
-
+      assignedTeachers,
+      totalTeachers,
       classrooms: activeClassrooms,
-
+      pending: extras.pending,
+      today: extras.today,
       lastSync: institution?.updatedAt
         ? new Date(institution.updatedAt).toLocaleDateString('es-BO')
         : 'Hoy',
@@ -455,24 +697,171 @@ export class DashboardService {
         classesTodayPromise,
       ]);
 
-    const payload = {
-      nextClassTime: nextSlot ? nextSlot.classPeriod.startTime : '--:--',
+    // ── Agenda de hoy + asistencia realmente tomada ─────────────────────
+    const todaySlots = await this.prisma.scheduleSlot.findMany({
+      where: { teacherAssignment: { teacherId: userId }, dayOfWeek },
+      include: {
+        classPeriod: true,
+        teacherAssignment: { include: { subject: true } },
+        classroom: true,
+      },
+      orderBy: { classPeriod: { startTime: 'asc' } },
+    });
 
-      nextSubject: nextSlot
-        ? nextSlot.teacherAssignment.subject.name
+    const { boliviaDate } = this.getBoliviaTime();
+    const todayDate = new Date(
+      Date.UTC(
+        boliviaDate.getFullYear(),
+        boliviaDate.getMonth(),
+        boliviaDate.getDate(),
+      ),
+    );
+
+    const takenRecords = todaySlots.length
+      ? await this.prisma.attendanceRecord.findMany({
+          where: {
+            date: todayDate,
+            classPeriodId: {
+              in: todaySlots.map((sl) => sl.classPeriodId),
+            },
+            enrollment: {
+              classroomId: { in: todaySlots.map((sl) => sl.classroomId) },
+            },
+          },
+          select: {
+            classPeriodId: true,
+            enrollment: { select: { classroomId: true } },
+          },
+          distinct: ['classPeriodId', 'enrollmentId'],
+        })
+      : [];
+    const takenSet = new Set(
+      takenRecords.map((r) => `${r.enrollment.classroomId}_${r.classPeriodId}`),
+    );
+
+    const todaySchedule = todaySlots.map((sl) => {
+      const started = sl.classPeriod.startTime <= currentHourMin;
+      const finished = sl.classPeriod.endTime < currentHourMin;
+      return {
+        id: sl.id,
+        startTime: sl.classPeriod.startTime,
+        endTime: sl.classPeriod.endTime,
+        subject: sl.teacherAssignment.subject.name,
+        group: `${sl.classroom.grade} "${sl.classroom.section}"`,
+        status: finished ? 'DONE' : started ? 'NOW' : 'UPCOMING',
+        attendanceTaken: takenSet.has(`${sl.classroomId}_${sl.classPeriodId}`),
+      };
+    });
+
+    const startedSlots = todaySchedule.filter((x) => x.status !== 'UPCOMING');
+    const pendingAttendance = startedSlots.filter(
+      (x) => !x.attendanceTaken,
+    ).length;
+
+    // Si ya no quedan clases hoy, mostrar la primera del próximo día con clases
+    let nextClassDay: string | null = null;
+    let fallbackSlot: typeof nextSlot = null;
+    if (!nextSlot) {
+      const DAY_NAMES = ['', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo'];
+      for (let i = 1; i <= 7 && !fallbackSlot; i++) {
+        const dow = ((dayOfWeek - 1 + i) % 7) + 1;
+        fallbackSlot = await this.prisma.scheduleSlot.findFirst({
+          where: { teacherAssignment: { teacherId: userId }, dayOfWeek: dow },
+          include: {
+            classPeriod: true,
+            teacherAssignment: { include: { subject: true } },
+            classroom: true,
+          },
+          orderBy: { classPeriod: { startTime: 'asc' } },
+        });
+        if (fallbackSlot) nextClassDay = i === 1 ? 'Mañana' : DAY_NAMES[dow];
+      }
+    }
+    const shownSlot = nextSlot ?? fallbackSlot;
+
+    // ── Notas pendientes del trimestre abierto ──────────────────────────
+    let pendingGrades: Array<{
+      assignmentId: string;
+      subject: string;
+      group: string;
+      missing: number;
+      total: number;
+    }> = [];
+    if (activeTrimester) {
+      const myAssignments = await this.prisma.teacherAssignment.findMany({
+        where: {
+          teacherId: userId,
+          classroom: { academicYear: { status: 'ACTIVE' } },
+        },
+        select: {
+          id: true,
+          subject: { select: { name: true } },
+          classroom: {
+            select: {
+              grade: true,
+              section: true,
+              _count: { select: { enrollments: { where: { status: 'INSCRITO' } } } },
+            },
+          },
+        },
+      });
+      const graded = myAssignments.length
+        ? await this.prisma.grade.groupBy({
+            by: ['teacherAssignmentId'],
+            where: {
+              trimesterId: activeTrimester.id,
+              teacherAssignmentId: { in: myAssignments.map((a) => a.id) },
+              totalScore: { not: null },
+              enrollment: { status: 'INSCRITO' },
+            },
+            _count: { _all: true },
+          })
+        : [];
+      const gradedMap = new Map(
+        graded.map((g) => [g.teacherAssignmentId, g._count._all]),
+      );
+      pendingGrades = myAssignments
+        .map((a) => {
+          const total = a.classroom._count.enrollments;
+          return {
+            assignmentId: a.id,
+            subject: a.subject.name,
+            group: `${a.classroom.grade} "${a.classroom.section}"`,
+            total,
+            missing: Math.max(0, total - (gradedMap.get(a.id) ?? 0)),
+          };
+        })
+        .filter((x) => x.missing > 0 && x.total > 0)
+        .sort((x, y) => y.missing - x.missing);
+    }
+
+    const payload = {
+      nextClassTime: shownSlot ? shownSlot.classPeriod.startTime : '--:--',
+
+      nextSubject: shownSlot
+        ? shownSlot.teacherAssignment.subject.name
         : 'SIN CLASES',
 
-      nextGroup: nextSlot
-        ? `${nextSlot.classroom.grade} "${nextSlot.classroom.section}"`
+      nextGroup: shownSlot
+        ? `${shownSlot.classroom.grade} "${shownSlot.classroom.section}"`
         : 'LIBRE',
 
       studentsCount,
 
-      attendanceStatus: classesToday > 0 ? 'Pendiente hoy' : 'Al día',
+      // Estado real: al día si todas las clases ya iniciadas tienen asistencia
+      attendanceStatus:
+        classesToday > 0 && pendingAttendance > 0 ? 'Pendiente hoy' : 'Al día',
 
       currentTrimester: activeTrimester
         ? activeTrimester.name.replace('_', ' ')
         : 'Cerrado',
+
+      // Extras aditivos (clientes antiguos los ignoran)
+      pendingGrades,
+      nextClassDay,
+      classesToday,
+      pendingAttendance,
+      todaySchedule,
     };
 
     // 🔥 SHORT CACHE
@@ -481,3 +870,6 @@ export class DashboardService {
     return payload;
   }
 }
+
+type RootStats = Awaited<ReturnType<DashboardService['buildRootStats']>>;
+type GlobalStats = Awaited<ReturnType<DashboardService['buildGlobalStats']>>;

@@ -6,6 +6,7 @@ import { InstitutionConfigService } from '../institutions/institution-config.ser
 import * as fs from 'fs';
 import * as path from 'path';
 import type { Response } from 'express';
+import { qualitativeOf } from '../common/helpers/qualitative-scale';
 
 @Injectable()
 export class ReportsService {
@@ -117,6 +118,8 @@ export class ReportsService {
           }
 
           asig.promedioAnual = divisor > 0 ? Math.round(suma / divisor) : null;
+          const level = qualitativeOf(asig.promedioAnual);
+          asig.valoracion = level ? { code: level.code, label: level.label } : null;
           return asig;
         },
       );

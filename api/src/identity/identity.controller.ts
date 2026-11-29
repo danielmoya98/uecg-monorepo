@@ -28,6 +28,17 @@ import { SystemPermissions } from '../auth/constants/permissions.constant';
 export class IdentityController {
   constructor(private readonly identityService: IdentityService) {}
 
+  @Get('my-card')
+  @RequirePermissions(
+    SystemPermissions.READ_OWN_STUDENT,
+    SystemPermissions.READ_OWN_GRADE,
+    SystemPermissions.MANAGE_ALL,
+  ) // 🔥 ABAC: el estudiante solo ve su propio carnet
+  @ApiOperation({ summary: 'Carnet digital del estudiante autenticado (app móvil)' })
+  async getMyCard(@Req() req: any) {
+    return this.identityService.getMyCard(req.user.userId);
+  }
+
   @Get('qr/:studentId')
   @RequirePermissions(
     SystemPermissions.READ_ALL_STUDENT,

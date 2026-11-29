@@ -174,6 +174,38 @@ describe('TrimestersService - Pruebas Unitarias', () => {
       ).rejects.toThrow(BadRequestException);
     });
 
+    it('debe permitir abrir o cerrar un trimestre sin fallar por fronteras de fecha si estas no cambian', async () => {
+      const mockTrimester = {
+        id: 'trim-uuid',
+        order: 1,
+        isOpen: false,
+        startDate: new Date('2026-02-01T04:00:00.000Z'),
+        endDate: new Date('2026-05-30T04:00:00.000Z'),
+        academicYear: {
+          startDate: new Date('2026-02-01T04:00:00.000Z'),
+          endDate: new Date('2026-11-30T04:00:00.000Z'),
+          year: 2026,
+          status: AcademicStatus.ACTIVE,
+        },
+      };
+
+      mockPrisma.trimester.findUnique.mockResolvedValue(mockTrimester);
+      mockPrisma.$transaction.mockImplementation(async (cb: any) =>
+        cb({
+          trimester: {
+            updateMany: jest.fn().mockResolvedValue({ count: 1 }),
+            update: jest.fn().mockResolvedValue({
+              ...mockTrimester,
+              isOpen: true,
+            }),
+          },
+        }),
+      );
+
+      const result = await service.update('trim-uuid', { isOpen: true });
+      expect(result.isOpen).toBe(true);
+    });
+
     it('debe lanzar BadRequestException si se intenta abrir un trimestre en una gestión no activa (PLANNING)', async () => {
       const mockTrimester = {
         id: 'trim-uuid',

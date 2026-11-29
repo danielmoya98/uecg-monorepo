@@ -29,6 +29,23 @@ describe('DashboardService - Pruebas Unitarias', () => {
     },
     auditLog: {
       findMany: jest.fn(),
+      count: jest.fn().mockResolvedValue(0),
+    },
+    dataUpdateRequest: { count: jest.fn().mockResolvedValue(0) },
+    gradeChangeRequest: { count: jest.fn().mockResolvedValue(0) },
+    parentCitation: { count: jest.fn().mockResolvedValue(0) },
+    attendanceJustification: { count: jest.fn().mockResolvedValue(0) },
+    studentDeparture: { count: jest.fn().mockResolvedValue(0) },
+    attendanceRecord: {
+      groupBy: jest.fn().mockResolvedValue([]),
+      findMany: jest.fn().mockResolvedValue([]),
+    },
+    userSession: {
+      count: jest.fn().mockResolvedValue(0),
+    },
+    noticeBroadcast: {
+      findFirst: jest.fn().mockResolvedValue(null),
+      count: jest.fn().mockResolvedValue(0),
     },
     scheduleSlot: {
       findFirst: jest.fn(),
@@ -112,6 +129,8 @@ describe('DashboardService - Pruebas Unitarias', () => {
       expect(result.status).toBe('ONLINE');
       expect(result.roleDistribution).toHaveLength(2);
       expect(result.institutionSummary?.rueCode).toBe('80730145');
+      expect(result.security.activeSessions).toBe(0);
+      expect(result.activity7d).toHaveLength(7);
       expect(mockCacheManager.set).toHaveBeenCalledWith(
         'dashboard:root',
         expect.any(Object),
@@ -147,12 +166,27 @@ describe('DashboardService - Pruebas Unitarias', () => {
 
       const result = await service.getGlobalStats();
 
-      expect(result).toEqual({
+      expect(result).toMatchObject({
         students: 500,
         teachers: 30,
+        assignedTeachers: 30,
+        totalTeachers: 30,
         classrooms: 20,
         lastSync: new Date('2026-06-17').toLocaleDateString('es-BO'),
       });
+      // Bandeja de pendientes y resumen del día para el panel de Dirección.
+      expect(result.pending).toEqual(
+        expect.objectContaining({
+          justifications: expect.any(Number),
+          gradeChanges: expect.any(Number),
+          citations: expect.any(Number),
+          dataUpdates: expect.any(Number),
+          enrollmentsInReview: expect.any(Number),
+        }),
+      );
+      expect(result.today).toEqual(
+        expect.objectContaining({ departures: expect.any(Number), attendance: expect.any(Object) }),
+      );
       expect(mockCacheManager.set).toHaveBeenCalledWith(
         'dashboard:global',
         expect.any(Object),

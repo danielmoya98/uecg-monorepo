@@ -9,6 +9,7 @@ import {
 } from 'class-validator';
 import { Transform } from 'class-transformer';
 import { EducationLevel, SpaceType } from '../../../prisma/generated/client';
+import { KnowledgeField } from '../constants/knowledge-field.enum';
 
 export class CreateSubjectDto {
   @ApiProperty({
@@ -42,13 +43,16 @@ export class CreateSubjectDto {
 
   @ApiPropertyOptional({
     example: 'Ciencia, Tecnología y Producción',
-    description: 'Área o Campo de Saberes al que pertenece la materia',
+    enum: KnowledgeField,
+    description: 'Campo de Saberes y Conocimientos al que pertenece la materia',
   })
   @Transform(({ value }) => (typeof value === 'string' ? value.trim() : value))
-  @IsString({ message: 'El área debe ser una cadena de texto' })
-  @MaxLength(120, { message: 'El área no puede exceder los 120 caracteres' })
+  @IsEnum(KnowledgeField, {
+    message:
+      'El campo de saberes debe ser: Comunidad y Sociedad; Ciencia, Tecnología y Producción; Cosmos y Pensamiento; o Vida, Tierra y Territorio',
+  })
   @IsOptional()
-  area?: string;
+  area?: KnowledgeField;
 
   @ApiPropertyOptional({
     example: false,

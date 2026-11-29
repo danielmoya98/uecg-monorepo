@@ -2,10 +2,12 @@ import { useState } from 'react'
 import { toast } from 'sonner'
 import { api } from '@/shared/api/client'
 import { useExportsStore } from '@/shared/store/use-exports-store'
+import { useTimetableVariant } from './use-timetable-variant'
 
 export function useTimetableExport(academicYearId?: string) {
   const [isDownloadingPdf, setIsDownloadingPdf] = useState(false)
   const isExporting = useExportsStore((state) => state.isTimetablesExporting)
+  const variant = useTimetableVariant((s) => s.variant)
 
   /**
    * Encolar exportación masiva (ZIP) de la Gestión Académica actual (asíncrona)
@@ -20,7 +22,7 @@ export function useTimetableExport(academicYearId?: string) {
     })
 
     try {
-      await api.post(`/timetables/export/zip/start/${academicYearId}`)
+      await api.post(`/timetables/export/zip/start/${academicYearId}`, undefined, { params: { variant } })
     } catch {
       toast.error('Error al solicitar la generación de la exportación masiva.', {
         id: 'timetables-mass-export',
@@ -48,13 +50,15 @@ export function useTimetableExport(academicYearId?: string) {
     try {
       const response = await api.get(`/timetables/export/pdf/${classroomId}`, {
         responseType: 'blob',
+        params: { variant },
       })
 
       const blob = new Blob([response.data], { type: 'application/pdf' })
       const url = window.URL.createObjectURL(blob)
       const link = document.createElement('a')
       link.href = url
-      link.setAttribute('download', `Horario_${grade}_${section}_${level}.pdf`)
+      const winter = /_Invierno\.pdf/.test(String(response.headers?.['content-disposition'] ?? ''))
+      link.setAttribute('download', `Horario_${grade}_${section}_${level}${winter ? '_Invierno' : ''}.pdf`)
       document.body.appendChild(link)
       link.click()
       link.parentNode?.removeChild(link)

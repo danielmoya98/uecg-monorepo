@@ -1,3 +1,4 @@
+import { newUuid } from '@/shared/utils/uuid'
 import { api } from '@/shared/api/client'
 import type {
   CreateSlotPayload,
@@ -30,7 +31,7 @@ export const TimetablesService = {
    */
   createSlot: async (data: CreateSlotPayload): Promise<TimetableSlot> => {
     const response = await api.post('/timetables/slot', data, {
-      headers: { 'x-idempotency-key': crypto.randomUUID() },
+      headers: { 'x-idempotency-key': newUuid() },
     })
     return response.data.data !== undefined ? response.data.data : response.data
   },

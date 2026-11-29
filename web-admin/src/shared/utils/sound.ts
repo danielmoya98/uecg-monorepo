@@ -1,3 +1,4 @@
+import { logger } from '@/shared/utils/logger'
 let lastPlayedTime = 0
 
 /**
@@ -48,6 +49,6 @@ export function playNotificationSound() {
     osc2.start(now + 0.12)
     osc2.stop(now + 0.55)
   } catch (err) {
-    console.debug('Aviso: Reproducción de sonido no permitida por política del navegador:', err)
+    logger.debug('Aviso: Reproducción de sonido no permitida por política del navegador:', err)
   }
 }

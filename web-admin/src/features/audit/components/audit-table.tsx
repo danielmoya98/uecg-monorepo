@@ -1,11 +1,13 @@
 import { ServerCrash } from 'lucide-react'
-import { SwissTableContainer, SwissEmptyState } from '@/shared/ui'
+import { SwissTableContainer, SwissEmptyState, Skeleton } from '@/shared/ui'
 import type { AuditLog } from '../types/audit.types'
+import { parseAuditAction } from '../lib/parse-audit-action'
 
 interface AuditTableProps {
   logs: AuditLog[]
   isLoading: boolean
 }
+
 
 const getMethodColor = (method: string) => {
   switch (method.toUpperCase()) {
@@ -50,24 +52,24 @@ export const AuditTable = ({ logs, isLoading }: AuditTableProps) => {
         <caption className="sr-only">
           Trazabilidad y registro de auditoría global del sistema
         </caption>
-        <thead className="sticky top-0 z-20 bg-gray-50 dark:bg-zinc-900 border-b border-uecg-line dark:border-zinc-800 shadow-sm">
-          <tr className="bg-gray-50 dark:bg-zinc-900 border-b border-uecg-line dark:border-zinc-800">
-            <th scope="col" className="px-4 py-3.5 text-[10px] font-black uppercase tracking-widest text-uecg-gray dark:text-zinc-400 border-r border-uecg-line dark:border-zinc-800 bg-gray-50 dark:bg-zinc-900">
+        <thead className="sticky top-0 z-20 bg-gray-50 dark:bg-uecg-card border-b border-uecg-line shadow-sm">
+          <tr className="bg-gray-50 dark:bg-uecg-card border-b border-uecg-line">
+            <th scope="col" className="px-4 py-3.5 text-micro font-black uppercase tracking-widest text-uecg-gray border-r border-uecg-line bg-gray-50 dark:bg-uecg-card">
               Timestamp
             </th>
-            <th scope="col" className="px-4 py-3.5 text-[10px] font-black uppercase tracking-widest text-uecg-gray dark:text-zinc-400 border-r border-uecg-line dark:border-zinc-800 bg-gray-50 dark:bg-zinc-900">
+            <th scope="col" className="px-4 py-3.5 text-micro font-black uppercase tracking-widest text-uecg-gray border-r border-uecg-line bg-gray-50 dark:bg-uecg-card">
               Actor
             </th>
-            <th scope="col" className="px-4 py-3.5 text-[10px] font-black uppercase tracking-widest text-uecg-gray dark:text-zinc-400 border-r border-uecg-line dark:border-zinc-800 text-center bg-gray-50 dark:bg-zinc-900">
+            <th scope="col" className="px-4 py-3.5 text-micro font-black uppercase tracking-widest text-uecg-gray border-r border-uecg-line bg-gray-50 dark:bg-uecg-card">
+              Acción Realizada
+            </th>
+            <th scope="col" className="px-4 py-3.5 text-micro font-black uppercase tracking-widest text-uecg-gray border-r border-uecg-line text-center bg-gray-50 dark:bg-uecg-card">
               Método
             </th>
-            <th scope="col" className="px-4 py-3.5 text-[10px] font-black uppercase tracking-widest text-uecg-gray dark:text-zinc-400 border-r border-uecg-line dark:border-zinc-800 bg-gray-50 dark:bg-zinc-900">
-              Ruta (Endpoint)
-            </th>
-            <th scope="col" className="px-4 py-3.5 text-[10px] font-black uppercase tracking-widest text-uecg-gray dark:text-zinc-400 border-r border-uecg-line dark:border-zinc-800 text-center bg-gray-50 dark:bg-zinc-900">
+            <th scope="col" className="px-4 py-3.5 text-micro font-black uppercase tracking-widest text-uecg-gray border-r border-uecg-line text-center bg-gray-50 dark:bg-uecg-card">
               Status
             </th>
-            <th scope="col" className="px-4 py-3.5 text-[10px] font-black uppercase tracking-widest text-uecg-gray dark:text-zinc-400 text-right bg-gray-50 dark:bg-zinc-900">
+            <th scope="col" className="px-4 py-3.5 text-micro font-black uppercase tracking-widest text-uecg-gray text-right bg-gray-50 dark:bg-uecg-card">
               Dirección IP
             </th>
           </tr>
@@ -75,25 +77,26 @@ export const AuditTable = ({ logs, isLoading }: AuditTableProps) => {
         <tbody>
           {isLoading ? (
             Array.from({ length: 5 }).map((_, i) => (
-              <tr key={`skeleton-audit-${i}`} className="border-b border-uecg-line dark:border-zinc-800 animate-pulse">
-                <td className="px-4 py-4 border-r border-uecg-line dark:border-zinc-800">
-                  <div className="h-3 w-32 bg-gray-200 dark:bg-zinc-800" />
+              <tr key={`skeleton-audit-${i}`} className="border-b border-uecg-line">
+                <td className="px-4 py-4 border-r border-uecg-line">
+                  <Skeleton className="h-3 w-32" />
                 </td>
-                <td className="px-4 py-4 border-r border-uecg-line dark:border-zinc-800">
-                  <div className="h-3 w-24 bg-gray-200 dark:bg-zinc-800 mb-1.5" />
-                  <div className="h-2 w-32 bg-gray-100 dark:bg-zinc-800/60" />
+                <td className="px-4 py-4 border-r border-uecg-line">
+                  <Skeleton className="h-3 w-24 mb-1.5" />
+                  <Skeleton className="h-2 w-32" />
                 </td>
-                <td className="px-4 py-4 border-r border-uecg-line dark:border-zinc-800">
-                  <div className="h-5 w-12 bg-gray-200 dark:bg-zinc-800 mx-auto" />
+                <td className="px-4 py-4 border-r border-uecg-line">
+                  <Skeleton className="h-4 w-44 mb-1" />
+                  <Skeleton className="h-2.5 w-60" />
                 </td>
-                <td className="px-4 py-4 border-r border-uecg-line dark:border-zinc-800">
-                  <div className="h-3 w-48 bg-gray-100 dark:bg-zinc-800/60" />
+                <td className="px-4 py-4 border-r border-uecg-line">
+                  <Skeleton className="h-5 w-12 mx-auto" />
                 </td>
-                <td className="px-4 py-4 border-r border-uecg-line dark:border-zinc-800">
-                  <div className="h-3 w-8 bg-gray-200 dark:bg-zinc-800 mx-auto" />
+                <td className="px-4 py-4 border-r border-uecg-line">
+                  <Skeleton className="h-3 w-8 mx-auto" />
                 </td>
                 <td className="px-4 py-4">
-                  <div className="h-3 w-24 bg-gray-100 dark:bg-zinc-800/60 ml-auto" />
+                  <Skeleton className="h-3 w-24 ml-auto" />
                 </td>
               </tr>
             ))
@@ -108,54 +111,90 @@ export const AuditTable = ({ logs, isLoading }: AuditTableProps) => {
               </td>
             </tr>
           ) : (
-            logs.map((log: AuditLog, index: number) => (
-              <tr
-                key={log.id}
-                className="border-b border-uecg-line dark:border-zinc-800 hover:bg-blue-50/20 dark:hover:bg-zinc-800/40 transition-colors group animate-in fade-in slide-in-from-bottom-2 fill-mode-both"
-                style={{ animationDelay: `${index * 25}ms` }}
-              >
-                <td className="px-4 py-3 border-r border-uecg-line dark:border-zinc-800 text-uecg-gray dark:text-zinc-400 whitespace-nowrap font-mono text-[10px]">
-                  {formatAuditDate(log.createdAt)}
-                </td>
-                <td className="px-4 py-3 border-r border-uecg-line dark:border-zinc-800">
-                  {log.user ? (
-                    <div className="flex flex-col">
-                      <span className="font-black text-uecg-text dark:text-zinc-100 text-xs uppercase tracking-tight">
-                        {log.user.fullName}
+            logs.map((log: AuditLog, index: number) => {
+              const legacy = parseAuditAction(log.method, log.route)
+              // Los logs nuevos traen la clasificación resuelta por la API; los antiguos usan el análisis por ruta.
+              const semantic = {
+                category: log.category || legacy.category,
+                action: log.description || legacy.action,
+                badgeColor: legacy.badgeColor,
+              }
+              const actorRole = (log.user?.role?.name || log.actorRole || '').replace(/_/g, ' ')
+              return (
+                <tr
+                  key={log.id}
+                  className="border-b border-uecg-line hover:bg-blue-50/20 dark:hover:bg-uecg-surface/40 transition-colors group animate-in fade-in slide-in-from-bottom-2 fill-mode-both"
+                  style={{ animationDelay: `${index * 25}ms` }}
+                >
+                  <td className="px-4 py-3 border-r border-uecg-line text-uecg-gray whitespace-nowrap font-mono text-micro">
+                    {formatAuditDate(log.createdAt)}
+                  </td>
+                  <td className="px-4 py-3 border-r border-uecg-line">
+                    {log.user ? (
+                      <div className="flex flex-col">
+                        <span className="font-black text-uecg-text text-xs uppercase tracking-tight">
+                          {log.user.fullName}
+                        </span>
+                        <span className="text-micro text-uecg-gray font-bold tracking-widest mt-0.5">
+                          {log.user.email}
+                        </span>
+                        {actorRole && (
+                          <span className="mt-1 w-fit border border-uecg-line bg-gray-50 px-1.5 py-0.5 text-micro font-black uppercase tracking-widest text-uecg-blue">
+                            {actorRole}
+                          </span>
+                        )}
+                      </div>
+                    ) : log.actorLabel ? (
+                      <div className="flex flex-col">
+                        <span className="font-black text-uecg-text text-xs uppercase tracking-tight">
+                          {log.actorLabel}
+                        </span>
+                        <span className="mt-1 w-fit border border-uecg-line bg-gray-50 px-1.5 py-0.5 text-micro font-black uppercase tracking-widest text-uecg-gray">
+                          {actorRole || (log.statusCode >= 400 ? 'Intento sin sesión' : 'Cuenta eliminada')}
+                        </span>
+                      </div>
+                    ) : (
+                      <span className="text-gray-400 font-bold uppercase tracking-widest text-micro">
+                        Sin sesión / Sistema
                       </span>
-                      <span className="text-[9px] text-uecg-gray dark:text-zinc-400 font-bold tracking-widest mt-0.5">
-                        {log.user.email}
+                    )}
+                  </td>
+                  <td className="px-4 py-3 border-r border-uecg-line">
+                    <div className="flex flex-col gap-1">
+                      <div className="flex items-center gap-1.5 flex-wrap">
+                        <span className={`text-micro font-black uppercase tracking-widest px-1.5 py-0.5 border ${semantic.badgeColor}`}>
+                          {semantic.category}
+                        </span>
+                        <span className="text-xs font-bold text-uecg-text">
+                          {semantic.action}
+                        </span>
+                      </div>
+                      <span
+                        className="font-mono text-micro text-uecg-gray truncate max-w-sm"
+                        title={log.route}
+                      >
+                        {log.route}
                       </span>
                     </div>
-                  ) : (
-                    <span className="text-gray-400 dark:text-zinc-500 font-bold uppercase tracking-widest text-[10px]">
-                      ANÓNIMO / SISTEMA
+                  </td>
+                  <td className="px-4 py-3 border-r border-uecg-line text-center">
+                    <span
+                      className={`text-micro font-black uppercase tracking-widest px-2.5 py-0.5 border shadow-sm ${getMethodColor(log.method)}`}
+                    >
+                      {log.method}
                     </span>
-                  )}
-                </td>
-                <td className="px-4 py-3 border-r border-uecg-line dark:border-zinc-800 text-center">
-                  <span
-                    className={`text-[9px] font-black uppercase tracking-widest px-2.5 py-0.5 border shadow-sm ${getMethodColor(log.method)}`}
+                  </td>
+                  <td
+                    className={`px-4 py-3 border-r border-uecg-line text-center font-black font-mono text-caption ${getStatusColor(log.statusCode)}`}
                   >
-                    {log.method}
-                  </span>
-                </td>
-                <td
-                  className="px-4 py-3 border-r border-uecg-line dark:border-zinc-800 text-uecg-dark dark:text-zinc-200 font-mono text-[11px] truncate max-w-xs"
-                  title={log.route}
-                >
-                  {log.route}
-                </td>
-                <td
-                  className={`px-4 py-3 border-r border-uecg-line dark:border-zinc-800 text-center font-black font-mono text-[11px] ${getStatusColor(log.statusCode)}`}
-                >
-                  {log.statusCode}
-                </td>
-                <td className="px-4 py-3 text-right text-uecg-gray dark:text-zinc-400 font-mono text-[10px]">
-                  {log.ipAddress?.replace('::ffff:', '') || 'Desconocida'}
-                </td>
-              </tr>
-            ))
+                    {log.statusCode}
+                  </td>
+                  <td className="px-4 py-3 text-right text-uecg-gray font-mono text-micro">
+                    {log.ipAddress?.replace('::ffff:', '') || 'Desconocida'}
+                  </td>
+                </tr>
+              )
+            })
           )}
         </tbody>
       </table>

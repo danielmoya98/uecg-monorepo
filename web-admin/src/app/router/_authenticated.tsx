@@ -1,7 +1,7 @@
 import { createFileRoute, redirect, Outlet } from '@tanstack/react-router'
 import { PrivateDashboardLayout } from '@/app/layouts/private-dashboard-layout'
-import { SocketProvider } from '@/features/identity'
-import { TourOrchestrator } from '@/features/academic-years'
+import { SocketProvider } from '@/features/identity/providers/socket-provider'
+import { TourOrchestrator } from '@/features/academic-years/components/tour-orchestrator'
 import { BackgroundExportsOrchestrator } from '@/features/exports'
 
 // Eliminamos los prefijos visuales y centralizamos la aduana de red

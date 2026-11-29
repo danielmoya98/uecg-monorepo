@@ -1,14 +1,8 @@
 import { useEffect, useState } from 'react'
 import { useNavigate } from '@tanstack/react-router'
-import { useForm } from 'react-hook-form'
+import { useForm, useWatch } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
-import {
-  ArrowRight,
-  Eye,
-  EyeOff,
-  Loader2,
-  ShieldCheck,
-} from 'lucide-react'
+import { ArrowRight, Eye, EyeOff, ShieldCheck } from 'lucide-react'
 import { toast } from 'sonner'
 
 import { SwissInput } from '@/shared/ui/swiss-input'
@@ -18,6 +12,7 @@ import {
   type SetupPasswordValues,
 } from '../schemas/auth.schema'
 import { useSetupPassword } from '../hooks/use-setup-password'
+import { Spinner, Button, IconButton } from '@/shared/ui'
 
 export function SetupPasswordForm() {
   const navigate = useNavigate()
@@ -30,7 +25,7 @@ export function SetupPasswordForm() {
   const {
     register,
     handleSubmit,
-    watch,
+    control,
     formState: { errors },
   } = useForm<SetupPasswordValues>({
     resolver: zodResolver(setupPasswordSchema),
@@ -40,8 +35,9 @@ export function SetupPasswordForm() {
       confirmPassword: '',
     },
   })
+  const watchedNewPassword = useWatch({ control, name: 'newPassword' })
 
-  const newPasswordValue = watch('newPassword')
+  const newPasswordValue = watchedNewPassword
 
   useEffect(() => {
     const token = localStorage.getItem('uecg_setup_token')
@@ -66,19 +62,16 @@ export function SetupPasswordForm() {
     setVisible: React.Dispatch<React.SetStateAction<boolean>>,
     label: string,
   ) => (
-    <button
-      type="button"
+    <IconButton label={visible ? `Ocultar ${label}` : `Mostrar ${label}`} size="xs"
       onClick={() => setVisible((v) => !v)}
       disabled={setupMutation.isPending}
-      className="p-1 text-uecg-text/50 hover:text-uecg-blue transition-colors focus:outline-none disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer flex items-center justify-center"
-      aria-label={visible ? `Ocultar ${label}` : `Mostrar ${label}`}
     >
       {visible ? (
         <EyeOff className="w-4 h-4" strokeWidth={2} />
       ) : (
         <Eye className="w-4 h-4" strokeWidth={2} />
       )}
-    </button>
+    </IconButton>
   )
 
   return (
@@ -90,7 +83,7 @@ export function SetupPasswordForm() {
         <div className="flex items-center gap-2 mb-2 text-red-600">
           <ShieldCheck className="w-4 h-4" />
 
-          <span className="text-[9px] font-black uppercase tracking-widest">
+          <span className="text-micro font-black uppercase tracking-widest">
             Paso Obligatorio
           </span>
         </div>
@@ -143,20 +136,19 @@ export function SetupPasswordForm() {
         />
       </div>
 
-      <button
+      <Button variant="danger" size="lg"
         type="submit"
-        disabled={setupMutation.isPending}
-        className="w-full mt-4 py-4 px-6 bg-red-600 text-white font-black text-[11px] uppercase tracking-widest hover:bg-red-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-3 cursor-pointer"
+        disabled={setupMutation.isPending} className="w-full mt-4"
       >
         {setupMutation.isPending ? (
-          <Loader2 className="w-4 h-4 animate-spin" />
+          <Spinner size="md" label="" />
         ) : (
           <>
             Actualizar e Ingresar
             <ArrowRight className="w-4 h-4" />
           </>
         )}
-      </button>
+      </Button>
     </form>
   )
 }

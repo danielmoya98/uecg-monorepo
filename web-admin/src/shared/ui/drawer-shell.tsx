@@ -1,6 +1,6 @@
 import React, { useEffect } from 'react'
 import { createPortal } from 'react-dom'
-import { motion, AnimatePresence } from 'framer-motion'
+import { m, AnimatePresence } from 'framer-motion'
 import { X } from 'lucide-react'
 
 export type DrawerHeaderVariant = 'default' | 'dark' | 'danger' | 'success' | 'warning' | 'blue' | 'custom'
@@ -28,32 +28,32 @@ export function DrawerHeader({
 }: DrawerHeaderProps) {
   const variantStyles = {
     default: {
-      container: 'bg-[#000060] text-white border-b border-blue-950/40 dark:bg-[#121214] dark:border-zinc-800 shadow-sm',
+      container: 'bg-uecg-dark text-white border-b border-blue-950/40 dark:bg-uecg-card dark:border-uecg-line shadow-sm',
       iconBox: 'bg-uecg-blue dark:bg-blue-600 text-white shadow-sm',
       kickerColor: 'text-blue-300 dark:text-blue-400',
     },
     dark: {
-      container: 'bg-[#000060] text-white border-b border-blue-950/40 dark:bg-[#121214] dark:border-zinc-800 shadow-sm',
+      container: 'bg-uecg-dark text-white border-b border-blue-950/40 dark:bg-uecg-card dark:border-uecg-line shadow-sm',
       iconBox: 'bg-uecg-blue dark:bg-blue-600 text-white shadow-sm',
       kickerColor: 'text-blue-300 dark:text-blue-400',
     },
     blue: {
-      container: 'bg-blue-700 text-white border-b border-blue-800 dark:bg-[#0c1322] dark:border-blue-900/60 shadow-sm',
+      container: 'bg-blue-700 text-white border-b border-blue-800 dark:bg-uecg-info-soft dark:border-blue-900/60 shadow-sm',
       iconBox: 'bg-blue-600 dark:bg-blue-500 text-white shadow-sm',
       kickerColor: 'text-blue-200 dark:text-blue-300',
     },
     danger: {
-      container: 'bg-red-600 text-white border-b border-red-700 dark:bg-[#1a0c0c] dark:border-red-900/60 shadow-sm',
+      container: 'bg-red-600 text-white border-b border-red-700 dark:bg-uecg-danger-soft dark:border-red-900/60 shadow-sm',
       iconBox: 'bg-red-700 dark:bg-red-600 text-white shadow-sm',
       kickerColor: 'text-red-200 dark:text-red-300',
     },
     success: {
-      container: 'bg-emerald-700 text-white border-b border-emerald-800 dark:bg-[#0c1a12] dark:border-emerald-900/60 shadow-sm',
+      container: 'bg-emerald-700 text-white border-b border-emerald-800 dark:bg-uecg-success-soft dark:border-emerald-900/60 shadow-sm',
       iconBox: 'bg-emerald-600 dark:bg-emerald-500 text-white shadow-sm',
       kickerColor: 'text-emerald-200 dark:text-emerald-300',
     },
     warning: {
-      container: 'bg-amber-600 text-white border-b border-amber-700 dark:bg-[#1a1408] dark:border-amber-900/60 shadow-sm',
+      container: 'bg-amber-600 text-white border-b border-amber-700 dark:bg-uecg-warning-soft dark:border-amber-900/60 shadow-sm',
       iconBox: 'bg-amber-700 dark:bg-amber-600 text-white shadow-sm',
       kickerColor: 'text-amber-200 dark:text-amber-300',
     },
@@ -94,7 +94,7 @@ export function DrawerHeader({
         <div>
           {kicker && (
             <span
-              className={`label-swiss !mb-0 !text-[9px] font-black tracking-widest uppercase block ${variantStyles.kickerColor}`}
+              className={`label-swiss !mb-0 !text-micro font-black tracking-widest uppercase block ${variantStyles.kickerColor}`}
             >
               {kicker}
             </span>
@@ -111,7 +111,7 @@ export function DrawerHeader({
       {/* Botón de Cierre X accesible con Hotkey ESC */}
       {showCloseButton && (
         <div className="flex items-center gap-2 relative z-10">
-          <kbd className="hidden sm:inline-flex items-center justify-center font-mono text-[9px] font-black uppercase tracking-wider px-1.5 py-0.5 border border-white/20 bg-white/10 text-white/80 select-none pointer-events-none">
+          <kbd className="hidden sm:inline-flex items-center justify-center font-mono text-micro font-black uppercase tracking-wider px-1.5 py-0.5 border border-white/20 bg-white/10 text-white/80 select-none pointer-events-none">
             ESC
           </kbd>
           <button
@@ -163,6 +163,8 @@ export function DrawerShell({
 }: DrawerShellProps) {
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
+      // Con un diálogo abierto encima, Escape solo cierra el diálogo.
+      if (document.querySelector('[data-uecg-modal="open"]')) return
       if (event.key === 'Escape' && isOpen && !isSubmitting) {
         onClose()
       }
@@ -187,7 +189,7 @@ export function DrawerShell({
           aria-labelledby="drawer-title"
         >
           {/* Overlay suizo interactivo optimizado para GPU (Sin backdrop-blur costoso) */}
-          <motion.div
+          <m.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
@@ -197,12 +199,12 @@ export function DrawerShell({
           />
 
           {/* Panel Lateral Drawer Suizo Brutalista */}
-          <motion.div
+          <m.div
             initial={{ x: '100%' }}
             animate={{ x: 0 }}
             exit={{ x: '100%' }}
             transition={{ type: 'spring', damping: 28, stiffness: 280, mass: 0.7 }}
-            className={`relative h-full w-full ${maxWidth} border-l border-uecg-line bg-white dark:bg-[#121214] dark:border-zinc-800 text-uecg-text shadow-2xl flex flex-col z-10 will-change-transform transform-gpu ${className}`}
+            className={`relative h-full w-full ${maxWidth} border-l border-uecg-line bg-white dark:bg-uecg-card text-uecg-text shadow-2xl flex flex-col z-10 will-change-transform transform-gpu ${className}`}
           >
 
             {/* Header del Drawer */}
@@ -222,11 +224,29 @@ export function DrawerShell({
 
             {/* Contenedor del Cuerpo */}
             {children}
-          </motion.div>
+          </m.div>
         </div>
       )}
     </AnimatePresence>,
     document.body
   )
 }
+/**
+ * Cuerpo estándar de un drawer/modal: desplazable y con el mismo espaciado
+ * en todos los módulos (16px en móvil, 24px desde 640px).
+ */
+export function DrawerBody({
+  children,
+  className = '',
+}: {
+  children: React.ReactNode
+  className?: string
+}) {
+  return (
+    <div className={`flex-1 overflow-y-auto custom-scrollbar p-4 sm:p-6 ${className}`}>
+      {children}
+    </div>
+  )
+}
+
 export default DrawerShell

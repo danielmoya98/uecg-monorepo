@@ -1,3 +1,4 @@
+import { KnowledgeField } from '../constants/knowledge-field.enum';
 import { Test, TestingModule } from '@nestjs/testing';
 import { SubjectsController } from '../subjects.controller';
 import { SubjectsService } from '../subjects.service';
@@ -52,7 +53,7 @@ describe('SubjectsController', () => {
       const dto = {
         name: 'Biología',
         level: EducationLevel.SECUNDARIA,
-        area: 'Ciencias Naturales',
+        area: KnowledgeField.VIDA_TIERRA_Y_TERRITORIO,
       };
       const mockCreated = { id: 'subj-x', ...dto };
       mockSubjectsService.create.mockResolvedValue(mockCreated);
@@ -123,7 +124,7 @@ describe('SubjectsController', () => {
       };
       mockSubjectsService.toggleStatus.mockResolvedValue(mockUpdated);
 
-      const result = await controller.toggleStatus('subj-x', false);
+      const result = await controller.toggleStatus('subj-x', { isActive: false });
 
       expect(result).toEqual(mockUpdated);
       expect(service.toggleStatus).toHaveBeenCalledWith('subj-x', false);

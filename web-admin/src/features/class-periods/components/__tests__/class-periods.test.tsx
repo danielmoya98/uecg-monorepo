@@ -69,11 +69,11 @@ describe('Módulo Class Periods - Pruebas Unitarias', () => {
 
       expect(screen.getByText('1RA HORA')).toBeInTheDocument()
       expect(screen.getByText(/08:00.*08:45/)).toBeInTheDocument()
-      expect(screen.getByText('Clase')).toBeInTheDocument()
+      expect(screen.getByText('Pedagógico')).toBeInTheDocument()
 
       expect(screen.getByText('RECREO')).toBeInTheDocument()
       expect(screen.getByText(/08:45.*09:00/)).toBeInTheDocument()
-      expect(screen.getByText('Recreo')).toBeInTheDocument()
+      expect(screen.getByText('Receso')).toBeInTheDocument()
     })
 
     it('debe llamar a onEdit cuando se hace click en el botón de editar', () => {
@@ -88,7 +88,7 @@ describe('Módulo Class Periods - Pruebas Unitarias', () => {
         />
       )
 
-      const editButtons = screen.getAllByRole('button', { name: /Editar período/i })
+      const editButtons = screen.getAllByRole('button', { name: /Editar periodo/i })
       fireEvent.click(editButtons[0])
 
       expect(onEditMock).toHaveBeenCalledWith(mockPeriods[0])
@@ -106,7 +106,7 @@ describe('Módulo Class Periods - Pruebas Unitarias', () => {
         />
       )
 
-      const deleteButtons = screen.getAllByRole('button', { name: /Eliminar período/i })
+      const deleteButtons = screen.getAllByRole('button', { name: /Eliminar periodo/i })
       fireEvent.click(deleteButtons[0])
 
       expect(onDeleteMock).toHaveBeenCalledWith(mockPeriods[0])

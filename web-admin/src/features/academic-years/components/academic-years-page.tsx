@@ -1,3 +1,6 @@
+import { useState } from 'react'
+import { useRouteContext } from '@tanstack/react-router'
+import type { AcademicYearData } from '../types/academic-years.types'
 import {
   AcademicYearsHeader,
   AcademicYearsToolbar,
@@ -5,8 +8,12 @@ import {
 } from './academic-years-ui'
 import AcademicYearDrawer from './academic-year-drawer'
 import TrimestersDrawer from './trimesters-drawer'
+import HolidaysDrawer from './holidays-drawer'
+import CalendarSeasonsDrawer from './calendar-seasons-drawer'
 import { useAcademicYearsData } from '../hooks/use-academic-years-data'
 import { useAcademicYearsDrawers } from '../hooks/use-academic-years-drawers'
+
+import { Button } from '@/shared/ui'
 
 export default function AcademicYearsPage() {
   const {
@@ -37,6 +44,11 @@ export default function AcademicYearsPage() {
     closeTrimesters,
   } = useAcademicYearsDrawers()
 
+  const [holidaysYear, setHolidaysYear] = useState<AcademicYearData | null>(null)
+  const [seasonsYear, setSeasonsYear] = useState<AcademicYearData | null>(null)
+  const { can } = useRouteContext({ from: '/_authenticated' })
+  const canManageSeasons = can('manage:all', 'CalendarSeason')
+
   return (
     <div className="flex flex-col gap-6 w-full min-h-[calc(100vh-140px)] justify-between">
       <div className="flex flex-col gap-6 w-full">
@@ -54,6 +66,8 @@ export default function AcademicYearsPage() {
           onEdit={(y) => openForm('edit', y)}
           onDelete={(y) => openForm('delete', y)}
           onOpenTrimesters={openTrimesters}
+          onOpenHolidays={setHolidaysYear}
+          onOpenSeasons={setSeasonsYear}
           onStatusChange={(id, status) => updateStatus({ id, status })}
           isUpdatingStatus={isUpdatingStatus}
           updatingId={updatingId}
@@ -62,29 +76,25 @@ export default function AcademicYearsPage() {
 
       {/* Paginación fijada abajo con Estilo Suizo Estricto */}
       <div className="flex justify-between items-center pt-4 border-t border-uecg-line bg-[var(--color-background)] pb-4 mt-auto">
-        <span className="text-[10px] font-bold text-uecg-gray uppercase tracking-widest">
+        <span className="text-micro font-bold text-uecg-gray uppercase tracking-widest">
           Mostrando {years.length} de {meta.total} registros
         </span>
         <div className="flex">
-          <button
-            type="button"
+          <Button variant="secondary"
             onClick={() => setPage((p) => Math.max(1, p - 1))}
             disabled={page === 1}
-            className="px-4 py-2 border border-uecg-line text-[10px] font-black uppercase tracking-widest hover:bg-gray-50 disabled:opacity-30 disabled:cursor-not-allowed transition-colors cursor-pointer"
           >
             Anterior
-          </button>
-          <span className="px-4 py-2 bg-uecg-blue text-white border border-uecg-blue text-[10px] font-black uppercase tracking-widest">
+          </Button>
+          <span className="px-4 py-2 bg-uecg-blue text-white border border-uecg-blue text-micro font-black uppercase tracking-widest">
             {page} / {meta.totalPages || 1}
           </span>
-          <button
-            type="button"
+          <Button variant="secondary"
             onClick={() => setPage((p) => Math.min(meta.totalPages, p + 1))}
             disabled={page >= meta.totalPages}
-            className="px-4 py-2 border border-uecg-line border-l-0 text-[10px] font-black uppercase tracking-widest hover:bg-gray-50 disabled:opacity-30 disabled:cursor-not-allowed transition-colors cursor-pointer"
           >
             Siguiente
-          </button>
+          </Button>
         </div>
       </div>
 
@@ -116,6 +126,17 @@ export default function AcademicYearsPage() {
           })
         }
         isSubmitting={isSaving || isDeleting}
+      />
+      <HolidaysDrawer
+        isOpen={!!holidaysYear}
+        onClose={() => setHolidaysYear(null)}
+        academicYear={holidaysYear}
+      />
+      <CalendarSeasonsDrawer
+        isOpen={!!seasonsYear}
+        onClose={() => setSeasonsYear(null)}
+        academicYear={seasonsYear}
+        canManage={canManageSeasons}
       />
       <TrimestersDrawer
         isOpen={isTrimestersDrawerOpen}

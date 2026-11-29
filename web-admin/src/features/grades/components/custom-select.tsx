@@ -132,7 +132,7 @@ export const CustomSelect = ({
         aria-controls={isOpen ? listboxId : undefined}
         onClick={handleTriggerClick}
         onKeyDown={handleKeyDown}
-        className={`w-full flex items-center justify-between border bg-white px-4 py-3 text-[11px] font-bold uppercase tracking-widest transition-colors focus:outline-none focus-visible:border-uecg-blue focus-visible:ring-1 focus-visible:ring-uecg-blue ${
+        className={`w-full flex items-center justify-between border bg-white px-4 py-3 text-caption font-bold uppercase tracking-widest transition-colors focus:outline-none focus-visible:border-uecg-blue focus-visible:ring-1 focus-visible:ring-uecg-blue ${
           disabled
             ? 'opacity-50 cursor-not-allowed bg-gray-50 border-transparent'
             : 'border-uecg-line hover:border-uecg-blue'
@@ -171,7 +171,7 @@ export const CustomSelect = ({
                   setIsOpen(false)
                   triggerRef.current?.focus()
                 }}
-                className={`block w-full text-left px-4 py-3 text-[10px] font-bold uppercase tracking-widest transition-colors focus:outline-none ${
+                className={`block w-full text-left px-4 py-3 text-micro font-bold uppercase tracking-widest transition-colors focus:outline-none ${
                   isSelected
                     ? 'bg-uecg-blue text-white'
                     : isFocused

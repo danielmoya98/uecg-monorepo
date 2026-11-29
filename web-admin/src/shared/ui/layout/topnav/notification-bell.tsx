@@ -13,6 +13,7 @@ import {
 import { useNavigate } from "@tanstack/react-router";
 import { useNotifications, type SystemNotificationType } from "@/features/notifications";
 import { downloadFileFromApi } from "@/shared/utils/download";
+import type { SystemNotification } from '@/features/notifications/types/notifications.types'
 
 function getNotificationVisuals(type: SystemNotificationType) {
   switch (type) {
@@ -90,11 +91,12 @@ export default function NotificationBell() {
     }
     if (link) {
       setIsOpen(false);
-      navigate({ to: link as any });
+      // El enlace viene de la API (texto libre): se navega por href.
+      navigate({ href: link });
     }
   };
 
-  const getDownloadInfo = (notif: any) => {
+  const getDownloadInfo = (notif: SystemNotification) => {
     const meta = notif.metadata;
     if (!meta) return null;
     if (meta.downloadEndpoint && meta.fileName) {
@@ -129,23 +131,23 @@ export default function NotificationBell() {
       >
         <Bell className="w-4 h-4" strokeWidth={2} />
         {unreadCount > 0 && (
-          <span className="absolute -top-1 -right-1 flex h-4 min-w-[16px] px-1 items-center justify-center bg-red-600 text-white text-[9px] font-black tracking-tight leading-none shadow-sm">
+          <span className="absolute -top-1 -right-1 flex h-4 min-w-[16px] px-1 items-center justify-center bg-red-600 text-white text-micro font-black tracking-tight leading-none shadow-sm">
             {unreadCount > 9 ? "9+" : unreadCount}
           </span>
         )}
       </button>
 
       {isOpen && (
-        <div className="absolute right-0 top-full mt-3 w-88 border border-uecg-line bg-white shadow-2xl z-50 flex flex-col transition-all duration-200 animate-in fade-in zoom-in-95">
+        <div className="fixed inset-x-3 top-[68px] sm:absolute sm:inset-x-auto sm:right-0 sm:top-full sm:mt-3 sm:w-88 border border-uecg-line bg-white shadow-2xl z-50 flex flex-col transition-all duration-200 animate-in fade-in zoom-in-95">
           {/* Header */}
           <div className="flex justify-between items-center px-4 py-3 border-b border-uecg-line bg-gray-50/80">
             <div className="flex items-center gap-2">
               <Bell className="w-3.5 h-3.5 text-uecg-blue" />
-              <p className="text-[10px] uppercase tracking-wider text-uecg-dark font-black">
+              <p className="text-micro uppercase tracking-wider text-uecg-dark font-black">
                 Notificaciones
               </p>
               {unreadCount > 0 && (
-                <span className="px-1.5 py-0.5 bg-red-100 text-red-700 text-[9px] font-bold">
+                <span className="px-1.5 py-0.5 bg-red-100 text-red-700 text-micro font-bold">
                   {unreadCount} nuevas
                 </span>
               )}
@@ -155,7 +157,7 @@ export default function NotificationBell() {
               <button
                 onClick={() => markAllAsRead()}
                 disabled={isMarkingAll}
-                className="text-[9px] font-bold text-uecg-blue hover:text-blue-700 uppercase tracking-wider flex items-center gap-1 transition-colors disabled:opacity-50 cursor-pointer"
+                className="text-micro font-bold text-uecg-blue hover:text-blue-700 uppercase tracking-wider flex items-center gap-1 transition-colors disabled:opacity-50 cursor-pointer"
               >
                 <CheckCheck className="w-3 h-3" />
                 Marcar leídas
@@ -168,10 +170,10 @@ export default function NotificationBell() {
             {notifications.length === 0 ? (
               <div className="py-10 px-4 flex flex-col items-center justify-center text-center text-gray-400">
                 <Bell className="w-8 h-8 stroke-1 mb-2 text-gray-300" />
-                <p className="text-[11px] font-bold uppercase tracking-wider text-gray-500">
+                <p className="text-caption font-bold uppercase tracking-wider text-gray-500">
                   Sin notificaciones
                 </p>
-                <p className="text-[10px] text-gray-400 mt-0.5">
+                <p className="text-micro text-gray-400 mt-0.5">
                   Los avisos y alertas en tiempo real aparecerán aquí.
                 </p>
               </div>
@@ -197,7 +199,7 @@ export default function NotificationBell() {
                     <div className="flex flex-col flex-1 min-w-0">
                       <div className="flex items-center justify-between gap-2">
                         <p
-                          className={`text-[10px] tracking-tight leading-snug truncate ${
+                          className={`text-micro tracking-tight leading-snug truncate ${
                             notif.read ? "font-bold text-gray-800" : "font-black text-uecg-dark"
                           }`}
                         >
@@ -208,7 +210,7 @@ export default function NotificationBell() {
                         )}
                       </div>
 
-                      <p className="text-[10px] text-gray-600 line-clamp-2 mt-0.5 leading-relaxed">
+                      <p className="text-micro text-gray-600 line-clamp-2 mt-0.5 leading-relaxed">
                         {notif.message}
                       </p>
 
@@ -220,7 +222,7 @@ export default function NotificationBell() {
                             if (!notif.read) markAsRead(notif.id);
                             downloadFileFromApi(downloadInfo.endpoint, downloadInfo.fileName);
                           }}
-                          className="mt-2 py-1 px-2.5 bg-blue-50 hover:bg-uecg-blue text-uecg-blue hover:text-white border border-uecg-blue/30 text-[9px] font-black uppercase tracking-wider flex items-center gap-1.5 transition-colors cursor-pointer w-fit shadow-xs"
+                          className="mt-2 py-1 px-2.5 bg-blue-50 hover:bg-uecg-blue text-uecg-blue hover:text-white border border-uecg-blue/30 text-micro font-black uppercase tracking-wider flex items-center gap-1.5 transition-colors cursor-pointer w-fit shadow-xs"
                         >
                           <Download className="w-3 h-3" />
                           Descargar ZIP
@@ -228,11 +230,11 @@ export default function NotificationBell() {
                       )}
 
                       <div className="flex items-center justify-between mt-1.5">
-                        <span className="text-[8px] text-uecg-gray font-bold uppercase tracking-wider">
+                        <span className="text-micro text-uecg-gray font-bold uppercase tracking-wider">
                           {formatRelativeTime(notif.createdAt)}
                         </span>
                         {notif.link && (
-                          <span className="text-[8px] text-uecg-blue font-bold flex items-center gap-0.5 group-hover:underline">
+                          <span className="text-micro text-uecg-blue font-bold flex items-center gap-0.5 group-hover:underline">
                             Ver <ExternalLink className="w-2.5 h-2.5" />
                           </span>
                         )}

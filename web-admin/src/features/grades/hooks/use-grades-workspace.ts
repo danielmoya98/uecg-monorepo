@@ -8,18 +8,8 @@ import { ClassroomsService } from '@/features/classrooms/api/classrooms.service'
 import { TeacherAssignmentsService } from '@/features/teacher-assignments/api/teacher-assignments.service'
 import { GradesService } from '../api/grades.service'
 import type { GradeInput, BulkGradesPayload } from '../types/grades.types'
+import type { CurrentAcademicYear } from '@/features/academic-years/types/academic-years.types'
 
-interface Trimester {
-  id: string
-  name: string
-  isOpen: boolean
-}
-
-interface CurrentAcademicYear {
-  id: string
-  name: string
-  trimesters: Trimester[]
-}
 
 export const useGradesWorkspace = () => {
   const navigate = useNavigate()

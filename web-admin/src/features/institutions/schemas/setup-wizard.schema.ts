@@ -51,7 +51,7 @@ export const setupWizardSchema = z.object({
   fullName: z
     .string()
     .min(3, 'El nombre completo debe tener al menos 3 caracteres')
-    .regex(/^[a-zA-ZáéíóúÁÉÍÓÚñÑ\s\.]+$/, 'El nombre solo debe contener letras y espacios (sin números)'),
+    .regex(/^[a-zA-ZáéíóúÁÉÍÓÚñÑ\s.]+$/, 'El nombre solo debe contener letras y espacios (sin números)'),
   email: z
     .string()
     .email('Correo institucional inválido')

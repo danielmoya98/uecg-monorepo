@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from 'react'
-import { Layers, Loader2, MapPin } from 'lucide-react'
+import { Layers, MapPin } from 'lucide-react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner'
 import { DrawerShell } from '@/shared/ui/drawer-shell'
@@ -13,6 +13,9 @@ import {
   type SchoolGrade,
   type BulkClassroomPayload,
 } from '../types/classrooms.types'
+import { Spinner, Button } from '@/shared/ui'
+import type { ApiError } from '@/shared/api/api-error'
+import { useResetOnChange } from '@/shared/hooks/use-reset-on-change'
 
 
 interface BulkClassroomDrawerProps {
@@ -73,22 +76,22 @@ export const BulkClassroomDrawer = ({
   const availableGrades: SchoolGrade[] = SCHOOL_GRADES.map((g) => g.value)
 
   // Inicializar nivel y turno por defecto
-  useEffect(() => {
+  useResetOnChange([isOpen, allowedLevels, allowedShifts, level, shift], () => {
     if (isOpen) {
       if (allowedLevels.length > 0 && !level) setLevel(allowedLevels[0])
       if (allowedShifts.length > 0 && !shift) setShift(allowedShifts[0])
     }
-  }, [isOpen, allowedLevels, allowedShifts, level, shift])
+  }, { immediate: true })
 
   // Limpiar estados al cerrar
-  useEffect(() => {
+  useResetOnChange([isOpen], () => {
     if (!isOpen) {
       setSelectedGrades([])
       setCapacities({})
       setBaseRooms({})
       setSection('A')
     }
-  }, [isOpen])
+  })
 
   // Gestores de cambio
   const handleToggleGrade = (grade: string) => {
@@ -147,7 +150,7 @@ export const BulkClassroomDrawer = ({
       queryClient.invalidateQueries({ queryKey: ['classrooms'] })
       onClose()
     },
-    onError: (error: any) => {
+    onError: (error: ApiError) => {
       const msg = error.response?.data?.message || 'Error al procesar la creación masiva'
       toast.error(typeof msg === 'string' ? msg : msg[0])
     },
@@ -159,8 +162,8 @@ export const BulkClassroomDrawer = ({
 
     const payload: BulkClassroomPayload = {
       academicYearId: activeYearId,
-      level: level as any,
-      shift: shift as any,
+      level: level as BulkClassroomPayload['level'],
+      shift: shift as BulkClassroomPayload['shift'],
       classrooms: selectedGrades.map((grade) => ({
         grade,
         section,
@@ -179,9 +182,7 @@ export const BulkClassroomDrawer = ({
     if (!isOpen) return
 
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        if (!isProcessing) onClose()
-      }
+      // Escape: lo maneja DrawerShell (respeta isSubmitting).
       if (e.key === 'Tab') {
         if (!drawerRef.current) return
         const focusableElements = drawerRef.current.querySelectorAll(
@@ -230,21 +231,21 @@ export const BulkClassroomDrawer = ({
       maxWidth="max-w-[460px]"
     >
       {/* Contenido / Cuerpo con Scroll */}
-      <div className="p-5 overflow-y-auto flex-1 flex flex-col gap-5 custom-scrollbar">
+      <div className="p-4 sm:p-6 overflow-y-auto flex-1 flex flex-col gap-5 custom-scrollbar">
               {isLoadingInst && (
-                <div className="flex items-center gap-2 text-uecg-blue bg-blue-50 p-3 text-[10px] font-bold uppercase tracking-widest border border-blue-100">
-                  <Loader2 className="w-4 h-4 animate-spin" /> Cargando configuración del RUE...
+                <div className="flex items-center gap-2 text-uecg-blue bg-blue-50 p-3 text-micro font-bold uppercase tracking-widest border border-blue-100">
+                  <Spinner size="md" label="" /> Cargando configuración del RUE...
                 </div>
               )}
               {allowedLevels.length === 0 && !isLoadingInst && (
-                <div className="bg-yellow-50 border border-yellow-200 p-3 text-[10px] uppercase font-bold text-yellow-700 tracking-widest leading-relaxed">
+                <div className="bg-yellow-50 border border-yellow-200 p-3 text-micro uppercase font-bold text-yellow-700 tracking-widest leading-relaxed">
                   ⚠️ No se han configurado los niveles o turnos en el módulo de Institución.
                 </div>
               )}
 
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="flex flex-col gap-1.5">
-                  <label className="text-[9px] font-black text-uecg-gray uppercase tracking-widest leading-none">Nivel Educativo</label>
+                  <label className="text-micro font-black text-uecg-gray uppercase tracking-widest leading-none">Nivel Educativo</label>
                   <CustomSelect
                     value={level}
                     onChange={(val) => {
@@ -259,7 +260,7 @@ export const BulkClassroomDrawer = ({
                   />
                 </div>
                 <div className="flex flex-col gap-1.5">
-                  <label className="text-[9px] font-black text-uecg-gray uppercase tracking-widest leading-none">Turno RUE</label>
+                  <label className="text-micro font-black text-uecg-gray uppercase tracking-widest leading-none">Turno RUE</label>
                   <CustomSelect
                     value={shift}
                     onChange={setShift}
@@ -269,7 +270,7 @@ export const BulkClassroomDrawer = ({
                   />
                 </div>
                 <div className="flex flex-col gap-1.5 col-span-2">
-                  <label className="text-[9px] font-black text-uecg-gray uppercase tracking-widest leading-none">Paralelo Común a Crear</label>
+                  <label className="text-micro font-black text-uecg-gray uppercase tracking-widest leading-none">Paralelo Común a Crear</label>
                   <CustomSelect
                     value={section}
                     onChange={setSection}
@@ -284,12 +285,12 @@ export const BulkClassroomDrawer = ({
 
               <div className="flex flex-col gap-3">
                 <div className="flex items-center justify-between">
-                  <label className="text-[9px] font-black text-uecg-gray uppercase tracking-widest leading-none">Selección de Grados</label>
+                  <label className="text-micro font-black text-uecg-gray uppercase tracking-widest leading-none">Selección de Grados</label>
                   <button
                     type="button"
                     onClick={handleSelectAll}
                     disabled={isProcessing || allowedLevels.length === 0}
-                    className="text-[9px] font-bold uppercase tracking-widest text-uecg-blue hover:text-uecg-dark transition-colors outline-none cursor-pointer"
+                    className="text-micro font-bold uppercase tracking-widest text-uecg-blue hover:text-uecg-dark transition-colors outline-none cursor-pointer"
                   >
                     {selectedGrades.length === availableGrades.length && availableGrades.length > 0
                       ? 'Desmarcar Todos'
@@ -330,7 +331,7 @@ export const BulkClassroomDrawer = ({
                         {isSelected && (
                           <div className="flex gap-3 mt-3 pt-3 border-t border-uecg-line/50 animate-in fade-in slide-in-from-top-2 duration-200">
                             <div className="flex flex-col gap-1 w-20 shrink-0">
-                              <span className="text-[9px] font-bold text-uecg-gray uppercase tracking-widest">
+                              <span className="text-micro font-bold text-uecg-gray uppercase tracking-widest">
                                 Cupos
                               </span>
                               <input
@@ -340,13 +341,13 @@ export const BulkClassroomDrawer = ({
                                 disabled={isProcessing}
                                 min={10}
                                 max={50}
-                                className="w-full px-2 py-2 text-xs text-center border border-uecg-line bg-white font-black text-uecg-dark focus:border-uecg-blue outline-none"
+                                className="uecg-field w-full text-center font-black"
                               />
                             </div>
 
                             {isFixedBaseMode && (
                               <div className="flex flex-col gap-1 flex-1">
-                                <span className="text-[9px] font-bold text-uecg-gray uppercase tracking-widest flex items-center gap-1">
+                                <span className="text-micro font-bold text-uecg-gray uppercase tracking-widest flex items-center gap-1">
                                   <MapPin className="w-2.5 h-2.5" /> Aula Base (Opcional)
                                 </span>
                                 <CustomSelect
@@ -375,27 +376,23 @@ export const BulkClassroomDrawer = ({
 
             {/* Footer de Cajón */}
             <div className="p-5 border-t border-uecg-line bg-gray-50 flex gap-4 shrink-0">
-              <button
-                type="button"
+              <Button variant="secondary" size="lg"
                 onClick={onClose}
-                disabled={isProcessing}
-                className="flex-1 px-4 py-3 border border-uecg-line text-uecg-gray font-bold text-[10px] uppercase tracking-widest hover:bg-white hover:text-uecg-dark transition-colors outline-none bg-transparent shadow-sm cursor-pointer"
+                disabled={isProcessing} className="flex-1"
               >
                 Cancelar
-              </button>
-              <button
-                type="button"
+              </Button>
+              <Button variant="primary" size="lg"
                 onClick={handleSave}
-                disabled={isProcessing || selectedGrades.length === 0 || allowedLevels.length === 0}
-                className="flex-1 px-4 py-3 bg-uecg-blue text-white font-black text-[10px] uppercase tracking-widest hover:bg-uecg-dark transition-colors flex justify-center items-center gap-2 outline-none disabled:opacity-50 shadow-sm cursor-pointer"
+                disabled={isProcessing || selectedGrades.length === 0 || allowedLevels.length === 0} className="flex-1"
               >
                 {isProcessing ? (
-                  <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                  <Spinner size="sm" label="" />
                 ) : (
                   <Layers className="w-3.5 h-3.5" />
                 )}
                 {isProcessing ? 'Procesando...' : `Crear ${selectedGrades.length} Cursos`}
-              </button>
+              </Button>
             </div>
     </DrawerShell>
   )

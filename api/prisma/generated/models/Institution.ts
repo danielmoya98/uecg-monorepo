@@ -55,8 +55,6 @@ export type InstitutionMinAggregateOutputType = {
   email: string | null
   foundedYear: number | null
   motto: string | null
-  logoUrl: string | null
-  sealUrl: string | null
   directorId: string | null
   createdAt: Date | null
   updatedAt: Date | null
@@ -85,8 +83,6 @@ export type InstitutionMaxAggregateOutputType = {
   email: string | null
   foundedYear: number | null
   motto: string | null
-  logoUrl: string | null
-  sealUrl: string | null
   directorId: string | null
   createdAt: Date | null
   updatedAt: Date | null
@@ -115,8 +111,6 @@ export type InstitutionCountAggregateOutputType = {
   email: number
   foundedYear: number
   motto: number
-  logoUrl: number
-  sealUrl: number
   shifts: number
   levels: number
   directorId: number
@@ -166,8 +160,6 @@ export type InstitutionMinAggregateInputType = {
   email?: true
   foundedYear?: true
   motto?: true
-  logoUrl?: true
-  sealUrl?: true
   directorId?: true
   createdAt?: true
   updatedAt?: true
@@ -196,8 +188,6 @@ export type InstitutionMaxAggregateInputType = {
   email?: true
   foundedYear?: true
   motto?: true
-  logoUrl?: true
-  sealUrl?: true
   directorId?: true
   createdAt?: true
   updatedAt?: true
@@ -226,8 +216,6 @@ export type InstitutionCountAggregateInputType = {
   email?: true
   foundedYear?: true
   motto?: true
-  logoUrl?: true
-  sealUrl?: true
   shifts?: true
   levels?: true
   directorId?: true
@@ -346,8 +334,6 @@ export type InstitutionGroupByOutputType = {
   email: string | null
   foundedYear: number | null
   motto: string | null
-  logoUrl: string | null
-  sealUrl: string | null
   shifts: $Enums.Shift[]
   levels: $Enums.EducationLevel[]
   directorId: string | null
@@ -402,8 +388,6 @@ export type InstitutionWhereInput = {
   email?: Prisma.StringNullableFilter<"Institution"> | string | null
   foundedYear?: Prisma.IntNullableFilter<"Institution"> | number | null
   motto?: Prisma.StringNullableFilter<"Institution"> | string | null
-  logoUrl?: Prisma.StringNullableFilter<"Institution"> | string | null
-  sealUrl?: Prisma.StringNullableFilter<"Institution"> | string | null
   shifts?: Prisma.EnumShiftNullableListFilter<"Institution">
   levels?: Prisma.EnumEducationLevelNullableListFilter<"Institution">
   directorId?: Prisma.StringNullableFilter<"Institution"> | string | null
@@ -437,8 +421,6 @@ export type InstitutionOrderByWithRelationInput = {
   email?: Prisma.SortOrderInput | Prisma.SortOrder
   foundedYear?: Prisma.SortOrderInput | Prisma.SortOrder
   motto?: Prisma.SortOrderInput | Prisma.SortOrder
-  logoUrl?: Prisma.SortOrderInput | Prisma.SortOrder
-  sealUrl?: Prisma.SortOrderInput | Prisma.SortOrder
   shifts?: Prisma.SortOrder
   levels?: Prisma.SortOrder
   directorId?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -476,8 +458,6 @@ export type InstitutionWhereUniqueInput = Prisma.AtLeast<{
   email?: Prisma.StringNullableFilter<"Institution"> | string | null
   foundedYear?: Prisma.IntNullableFilter<"Institution"> | number | null
   motto?: Prisma.StringNullableFilter<"Institution"> | string | null
-  logoUrl?: Prisma.StringNullableFilter<"Institution"> | string | null
-  sealUrl?: Prisma.StringNullableFilter<"Institution"> | string | null
   shifts?: Prisma.EnumShiftNullableListFilter<"Institution">
   levels?: Prisma.EnumEducationLevelNullableListFilter<"Institution">
   createdAt?: Prisma.DateTimeFilter<"Institution"> | Date | string
@@ -510,8 +490,6 @@ export type InstitutionOrderByWithAggregationInput = {
   email?: Prisma.SortOrderInput | Prisma.SortOrder
   foundedYear?: Prisma.SortOrderInput | Prisma.SortOrder
   motto?: Prisma.SortOrderInput | Prisma.SortOrder
-  logoUrl?: Prisma.SortOrderInput | Prisma.SortOrder
-  sealUrl?: Prisma.SortOrderInput | Prisma.SortOrder
   shifts?: Prisma.SortOrder
   levels?: Prisma.SortOrder
   directorId?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -551,8 +529,6 @@ export type InstitutionScalarWhereWithAggregatesInput = {
   email?: Prisma.StringNullableWithAggregatesFilter<"Institution"> | string | null
   foundedYear?: Prisma.IntNullableWithAggregatesFilter<"Institution"> | number | null
   motto?: Prisma.StringNullableWithAggregatesFilter<"Institution"> | string | null
-  logoUrl?: Prisma.StringNullableWithAggregatesFilter<"Institution"> | string | null
-  sealUrl?: Prisma.StringNullableWithAggregatesFilter<"Institution"> | string | null
   shifts?: Prisma.EnumShiftNullableListFilter<"Institution">
   levels?: Prisma.EnumEducationLevelNullableListFilter<"Institution">
   directorId?: Prisma.StringNullableWithAggregatesFilter<"Institution"> | string | null
@@ -584,8 +560,6 @@ export type InstitutionCreateInput = {
   email?: string | null
   foundedYear?: number | null
   motto?: string | null
-  logoUrl?: string | null
-  sealUrl?: string | null
   shifts?: Prisma.InstitutionCreateshiftsInput | $Enums.Shift[]
   levels?: Prisma.InstitutionCreatelevelsInput | $Enums.EducationLevel[]
   createdAt?: Date | string
@@ -618,8 +592,6 @@ export type InstitutionUncheckedCreateInput = {
   email?: string | null
   foundedYear?: number | null
   motto?: string | null
-  logoUrl?: string | null
-  sealUrl?: string | null
   shifts?: Prisma.InstitutionCreateshiftsInput | $Enums.Shift[]
   levels?: Prisma.InstitutionCreatelevelsInput | $Enums.EducationLevel[]
   directorId?: string | null
@@ -652,8 +624,6 @@ export type InstitutionUpdateInput = {
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   foundedYear?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   motto?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  logoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  sealUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   shifts?: Prisma.InstitutionUpdateshiftsInput | $Enums.Shift[]
   levels?: Prisma.InstitutionUpdatelevelsInput | $Enums.EducationLevel[]
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -686,8 +656,6 @@ export type InstitutionUncheckedUpdateInput = {
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   foundedYear?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   motto?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  logoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  sealUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   shifts?: Prisma.InstitutionUpdateshiftsInput | $Enums.Shift[]
   levels?: Prisma.InstitutionUpdatelevelsInput | $Enums.EducationLevel[]
   directorId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -720,8 +688,6 @@ export type InstitutionCreateManyInput = {
   email?: string | null
   foundedYear?: number | null
   motto?: string | null
-  logoUrl?: string | null
-  sealUrl?: string | null
   shifts?: Prisma.InstitutionCreateshiftsInput | $Enums.Shift[]
   levels?: Prisma.InstitutionCreatelevelsInput | $Enums.EducationLevel[]
   directorId?: string | null
@@ -753,8 +719,6 @@ export type InstitutionUpdateManyMutationInput = {
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   foundedYear?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   motto?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  logoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  sealUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   shifts?: Prisma.InstitutionUpdateshiftsInput | $Enums.Shift[]
   levels?: Prisma.InstitutionUpdatelevelsInput | $Enums.EducationLevel[]
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -785,8 +749,6 @@ export type InstitutionUncheckedUpdateManyInput = {
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   foundedYear?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   motto?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  logoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  sealUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   shifts?: Prisma.InstitutionUpdateshiftsInput | $Enums.Shift[]
   levels?: Prisma.InstitutionUpdatelevelsInput | $Enums.EducationLevel[]
   directorId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -847,8 +809,6 @@ export type InstitutionCountOrderByAggregateInput = {
   email?: Prisma.SortOrder
   foundedYear?: Prisma.SortOrder
   motto?: Prisma.SortOrder
-  logoUrl?: Prisma.SortOrder
-  sealUrl?: Prisma.SortOrder
   shifts?: Prisma.SortOrder
   levels?: Prisma.SortOrder
   directorId?: Prisma.SortOrder
@@ -888,8 +848,6 @@ export type InstitutionMaxOrderByAggregateInput = {
   email?: Prisma.SortOrder
   foundedYear?: Prisma.SortOrder
   motto?: Prisma.SortOrder
-  logoUrl?: Prisma.SortOrder
-  sealUrl?: Prisma.SortOrder
   directorId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -918,8 +876,6 @@ export type InstitutionMinOrderByAggregateInput = {
   email?: Prisma.SortOrder
   foundedYear?: Prisma.SortOrder
   motto?: Prisma.SortOrder
-  logoUrl?: Prisma.SortOrder
-  sealUrl?: Prisma.SortOrder
   directorId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -1055,8 +1011,6 @@ export type InstitutionCreateWithoutStaffInput = {
   email?: string | null
   foundedYear?: number | null
   motto?: string | null
-  logoUrl?: string | null
-  sealUrl?: string | null
   shifts?: Prisma.InstitutionCreateshiftsInput | $Enums.Shift[]
   levels?: Prisma.InstitutionCreatelevelsInput | $Enums.EducationLevel[]
   createdAt?: Date | string
@@ -1088,8 +1042,6 @@ export type InstitutionUncheckedCreateWithoutStaffInput = {
   email?: string | null
   foundedYear?: number | null
   motto?: string | null
-  logoUrl?: string | null
-  sealUrl?: string | null
   shifts?: Prisma.InstitutionCreateshiftsInput | $Enums.Shift[]
   levels?: Prisma.InstitutionCreatelevelsInput | $Enums.EducationLevel[]
   directorId?: string | null
@@ -1126,8 +1078,6 @@ export type InstitutionCreateWithoutDirectorInput = {
   email?: string | null
   foundedYear?: number | null
   motto?: string | null
-  logoUrl?: string | null
-  sealUrl?: string | null
   shifts?: Prisma.InstitutionCreateshiftsInput | $Enums.Shift[]
   levels?: Prisma.InstitutionCreatelevelsInput | $Enums.EducationLevel[]
   createdAt?: Date | string
@@ -1159,8 +1109,6 @@ export type InstitutionUncheckedCreateWithoutDirectorInput = {
   email?: string | null
   foundedYear?: number | null
   motto?: string | null
-  logoUrl?: string | null
-  sealUrl?: string | null
   shifts?: Prisma.InstitutionCreateshiftsInput | $Enums.Shift[]
   levels?: Prisma.InstitutionCreatelevelsInput | $Enums.EducationLevel[]
   createdAt?: Date | string
@@ -1208,8 +1156,6 @@ export type InstitutionUpdateWithoutStaffInput = {
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   foundedYear?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   motto?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  logoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  sealUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   shifts?: Prisma.InstitutionUpdateshiftsInput | $Enums.Shift[]
   levels?: Prisma.InstitutionUpdatelevelsInput | $Enums.EducationLevel[]
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1241,8 +1187,6 @@ export type InstitutionUncheckedUpdateWithoutStaffInput = {
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   foundedYear?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   motto?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  logoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  sealUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   shifts?: Prisma.InstitutionUpdateshiftsInput | $Enums.Shift[]
   levels?: Prisma.InstitutionUpdatelevelsInput | $Enums.EducationLevel[]
   directorId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1285,8 +1229,6 @@ export type InstitutionUpdateWithoutDirectorInput = {
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   foundedYear?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   motto?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  logoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  sealUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   shifts?: Prisma.InstitutionUpdateshiftsInput | $Enums.Shift[]
   levels?: Prisma.InstitutionUpdatelevelsInput | $Enums.EducationLevel[]
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1318,8 +1260,6 @@ export type InstitutionUncheckedUpdateWithoutDirectorInput = {
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   foundedYear?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   motto?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  logoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  sealUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   shifts?: Prisma.InstitutionUpdateshiftsInput | $Enums.Shift[]
   levels?: Prisma.InstitutionUpdatelevelsInput | $Enums.EducationLevel[]
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1382,8 +1322,6 @@ export type InstitutionSelect<ExtArgs extends runtime.Types.Extensions.InternalA
   email?: boolean
   foundedYear?: boolean
   motto?: boolean
-  logoUrl?: boolean
-  sealUrl?: boolean
   shifts?: boolean
   levels?: boolean
   directorId?: boolean
@@ -1418,8 +1356,6 @@ export type InstitutionSelectCreateManyAndReturn<ExtArgs extends runtime.Types.E
   email?: boolean
   foundedYear?: boolean
   motto?: boolean
-  logoUrl?: boolean
-  sealUrl?: boolean
   shifts?: boolean
   levels?: boolean
   directorId?: boolean
@@ -1452,8 +1388,6 @@ export type InstitutionSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.E
   email?: boolean
   foundedYear?: boolean
   motto?: boolean
-  logoUrl?: boolean
-  sealUrl?: boolean
   shifts?: boolean
   levels?: boolean
   directorId?: boolean
@@ -1486,8 +1420,6 @@ export type InstitutionSelectScalar = {
   email?: boolean
   foundedYear?: boolean
   motto?: boolean
-  logoUrl?: boolean
-  sealUrl?: boolean
   shifts?: boolean
   levels?: boolean
   directorId?: boolean
@@ -1506,7 +1438,7 @@ export type InstitutionSelectScalar = {
   winterScheduleDelayMinutes?: boolean
 }
 
-export type InstitutionOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "rueCode" | "name" | "dependencyType" | "department" | "municipality" | "district" | "address" | "phone" | "email" | "foundedYear" | "motto" | "logoUrl" | "sealUrl" | "shifts" | "levels" | "directorId" | "createdAt" | "updatedAt" | "schedulingMode" | "enableDigitalRudeUpdates" | "maxRudeUpdatesPerYear" | "activeNotificationChannels" | "enableQrAttendance" | "enableBiometricAttendance" | "lateToleranceMinutes" | "absentToleranceMinutes" | "notificationFrequency" | "winterScheduleEnabled" | "winterScheduleDelayMinutes", ExtArgs["result"]["institution"]>
+export type InstitutionOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "rueCode" | "name" | "dependencyType" | "department" | "municipality" | "district" | "address" | "phone" | "email" | "foundedYear" | "motto" | "shifts" | "levels" | "directorId" | "createdAt" | "updatedAt" | "schedulingMode" | "enableDigitalRudeUpdates" | "maxRudeUpdatesPerYear" | "activeNotificationChannels" | "enableQrAttendance" | "enableBiometricAttendance" | "lateToleranceMinutes" | "absentToleranceMinutes" | "notificationFrequency" | "winterScheduleEnabled" | "winterScheduleDelayMinutes", ExtArgs["result"]["institution"]>
 export type InstitutionInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   director?: boolean | Prisma.Institution$directorArgs<ExtArgs>
   staff?: boolean | Prisma.Institution$staffArgs<ExtArgs>
@@ -1538,8 +1470,6 @@ export type $InstitutionPayload<ExtArgs extends runtime.Types.Extensions.Interna
     email: string | null
     foundedYear: number | null
     motto: string | null
-    logoUrl: string | null
-    sealUrl: string | null
     shifts: $Enums.Shift[]
     levels: $Enums.EducationLevel[]
     directorId: string | null
@@ -1993,8 +1923,6 @@ export interface InstitutionFieldRefs {
   readonly email: Prisma.FieldRef<"Institution", 'String'>
   readonly foundedYear: Prisma.FieldRef<"Institution", 'Int'>
   readonly motto: Prisma.FieldRef<"Institution", 'String'>
-  readonly logoUrl: Prisma.FieldRef<"Institution", 'String'>
-  readonly sealUrl: Prisma.FieldRef<"Institution", 'String'>
   readonly shifts: Prisma.FieldRef<"Institution", 'Shift[]'>
   readonly levels: Prisma.FieldRef<"Institution", 'EducationLevel[]'>
   readonly directorId: Prisma.FieldRef<"Institution", 'String'>

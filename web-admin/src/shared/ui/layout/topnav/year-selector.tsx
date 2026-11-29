@@ -1,7 +1,9 @@
 import { useState, useEffect, useRef } from "react";
-import { Calendar, ChevronDown, Loader2 } from "lucide-react";
+import { Calendar, ChevronDown } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { AcademicYearsService } from "../../../../features/academic-years/api/academic-years.service";
+import { Spinner } from '@/shared/ui'
+import type { AcademicYearData } from '@/features/academic-years/types/academic-years.types'
 import { useAppStore } from "../../../store/use-app-store"; // Tu Zustand Global
 
 export default function YearSelector() {
@@ -43,7 +45,7 @@ export default function YearSelector() {
         onClick={() => setIsOpen(!isOpen)}
         className="flex flex-col text-right focus:outline-none group px-2 cursor-pointer"
       >
-        <span className="text-[9px] font-black uppercase tracking-widest text-uecg-gray mb-0.5">
+        <span className="text-micro font-black uppercase tracking-widest text-uecg-gray mb-0.5">
           Gestión Escolar
         </span>
         <div className="flex items-center justify-end gap-1 text-uecg-blue transition-colors">
@@ -56,15 +58,15 @@ export default function YearSelector() {
       {isOpen && (
         <div className="absolute right-0 top-full mt-3 w-48 border border-uecg-line bg-white shadow-2xl z-50">
           <div className="p-3 border-b border-uecg-line bg-gray-50">
-            <p className="text-[9px] uppercase tracking-widest text-uecg-gray font-bold">Cambiar Gestión</p>
+            <p className="text-micro uppercase tracking-widest text-uecg-gray font-bold">Cambiar Gestión</p>
           </div>
           <div className="flex flex-col max-h-48 overflow-y-auto custom-scrollbar">
             {isLoading ? (
               <div className="p-4 flex justify-center">
-                <Loader2 className="w-4 h-4 animate-spin text-uecg-blue" />
+                <Spinner size="md" label="" className="text-uecg-blue" />
               </div>
             ) : (
-              availableYearsList.map((yearObj: any) => (
+              availableYearsList.map((yearObj: AcademicYearData) => (
                 <button
                   key={yearObj.id}
                   onClick={() => {
@@ -78,7 +80,7 @@ export default function YearSelector() {
                 >
                   <span className="text-xs font-black tracking-tight">{yearObj.year}</span>
                   {yearObj.status === "ACTIVE" && (
-                    <span className="text-[8px] bg-uecg-blue text-white px-1.5 py-0.5 uppercase font-bold tracking-widest">
+                    <span className="text-micro bg-uecg-blue text-white px-1.5 py-0.5 uppercase font-bold tracking-widest">
                       Activa
                     </span>
                   )}

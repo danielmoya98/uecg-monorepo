@@ -3,7 +3,8 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner'
 import { useDebounce } from '@/shared/hooks/use-debounce'
 import { PhysicalSpacesService } from '../api/physical-spaces.service'
-import type { PhysicalSpace } from '../types/physical-spaces.types'
+import type { PhysicalSpace } from '../types/physical-spaces.types'
+import type { ApiError } from '@/shared/api/api-error'
 
 export const usePhysicalSpacesData = () => {
   const queryClient = useQueryClient()
@@ -35,7 +36,7 @@ export const usePhysicalSpacesData = () => {
       toast.success('ESPACIO ELIMINADO CON ÉXITO')
       queryClient.invalidateQueries({ queryKey: ['physicalSpaces'] })
     },
-    onError: (error: any) => {
+    onError: (error: ApiError) => {
       const msg = error.response?.data?.message || 'Error al eliminar el espacio físico'
       toast.error(typeof msg === 'string' ? msg : msg[0])
     },

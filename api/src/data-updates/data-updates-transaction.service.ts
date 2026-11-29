@@ -2,6 +2,21 @@ import { Injectable, BadRequestException, NotFoundException } from '@nestjs/comm
 import { PrismaService } from '../prisma/prisma.service';
 import { EncryptionService } from '../common/services/encryption.service';
 import { Prisma } from '../../prisma/generated/client';
+import {
+  FIELD_BY_KEY,
+  GUARDIAN_FIELDS,
+  guardianKey,
+  toDbValue,
+  type FieldChange,
+  type GuardianChange,
+} from './data-updates.mapper';
+
+/** Datos ya validados y reducidos a lo que realmente cambia. */
+export interface ApprovalPayload {
+  patch: Record<string, string>;
+  guardians: GuardianChange[];
+  changes: FieldChange[];
+}
 
 @Injectable()
 export class DataUpdatesTransactionService {
@@ -10,14 +25,25 @@ export class DataUpdatesTransactionService {
     private encryptionService: EncryptionService,
   ) {}
 
+  /** Valor de la BD para un campo (cifrado si corresponde). */
+  private dbValue(key: string, value: string) {
+    const def = FIELD_BY_KEY.get(key);
+    if (!def) return undefined;
+    const converted = toDbValue(def.kind, value);
+    if (def.encrypted && typeof converted === 'string') {
+      return this.encryptionService.encrypt(converted);
+    }
+    return converted;
+  }
+
   // ====================================================================
-  // EJECUTOR DE TRANSACCIÓN MAESTRA (Fusión de Datos con Bóveda Criptográfica)
+  // FUSIÓN NO DESTRUCTIVA: solo se escribe lo que cambió.
   // ====================================================================
   async executeApprovalTransaction(
     requestId: string,
     studentId: string,
     enrollmentId: string,
-    data: any,
+    data: ApprovalPayload,
     reviewedById?: string,
   ) {
     return await this.prisma.$transaction(async (tx) => {
@@ -32,291 +58,131 @@ export class DataUpdatesTransactionService {
         );
       }
 
-      // 1. CAPTURA DE SNAPSHOT PREVIO PARA AUDITORÍA Y TRAZABILIDAD
-      const previousStudent = await tx.student.findUnique({
+      const student = await tx.student.findUnique({
         where: { id: studentId },
-        include: {
-          guardians: {
-            include: {
-              guardian: true,
-            },
-          },
-        },
+        select: { id: true },
       });
-
-      if (!previousStudent) {
+      if (!student) {
         throw new NotFoundException('Estudiante no encontrado en el sistema.');
       }
 
-      const previousRude = await tx.rudeRecord.findUnique({
-        where: { enrollmentId },
-      });
+      // 1. ESTUDIANTE (solo campos modificados)
+      const studentData: Record<string, unknown> = {};
+      const rudeData: Record<string, unknown> = {};
 
-      const previousSnapshot = {
-        student: {
-          names: previousStudent.names,
-          lastNamePaterno: previousStudent.lastNamePaterno,
-          lastNameMaterno: previousStudent.lastNameMaterno,
-          birthDate: previousStudent.birthDate,
-          gender: previousStudent.gender,
-          birthCountry: previousStudent.birthCountry,
-          birthDepartment: previousStudent.birthDepartment,
-          birthProvince: previousStudent.birthProvince,
-          birthLocality: previousStudent.birthLocality,
-          documentType: previousStudent.documentType,
-          complement: previousStudent.complement,
-          expedition: previousStudent.expedition,
-          hasDisability: previousStudent.hasDisability,
-          disabilityType: previousStudent.disabilityType,
-          disabilityDegree: previousStudent.disabilityDegree,
-          hasAutism: previousStudent.hasAutism,
-          hasExtraordinaryTalent: previousStudent.hasExtraordinaryTalent,
-        },
-        guardians: previousStudent.guardians.map((g) => ({
-          relationship: g.relationship,
-          names: g.guardian.names,
-          lastNamePaterno: g.guardian.lastNamePaterno,
-          lastNameMaterno: g.guardian.lastNameMaterno,
-          occupation: g.guardian.occupation,
-          educationLevel: g.guardian.educationLevel,
-        })),
-        rudeRecord: previousRude,
-        capturedAt: new Date().toISOString(),
-      };
-
-      // 2. ACTUALIZAMOS AL ESTUDIANTE (CON ENCRIPTACIÓN Y BLIND INDEX)
-      await tx.student.update({
-        where: { id: studentId },
-        data: {
-          names: data.names,
-          lastNamePaterno: data.lastNamePaterno,
-          lastNameMaterno: data.lastNameMaterno,
-          birthCountry: data.birthCountry,
-          birthDepartment: data.birthDepartment,
-          birthProvince: data.birthProvince,
-          birthLocality: data.birthLocality,
-          birthDate: data.birthDate ? new Date(data.birthDate) : undefined,
-          certOficialia: data.certOficialia
-            ? this.encryptionService.encrypt(data.certOficialia)
-            : undefined,
-          certLibro: data.certLibro
-            ? this.encryptionService.encrypt(data.certLibro)
-            : undefined,
-          certPartida: data.certPartida
-            ? this.encryptionService.encrypt(data.certPartida)
-            : undefined,
-          certFolio: data.certFolio
-            ? this.encryptionService.encrypt(data.certFolio)
-            : undefined,
-          documentType: data.documentType,
-
-          // Hasheo y encriptación simultánea del CI
-          ciHash: data.ci
-            ? this.encryptionService.generateBlindIndex(data.ci)
-            : undefined,
-          ci: data.ci ? this.encryptionService.encrypt(data.ci) : undefined,
-
-          complement: data.complement,
-          expedition: data.expedition,
-          gender: data.gender,
-          hasDisability: data.hasDisability,
-          disabilityRegistry: data.disabilityRegistry
-            ? this.encryptionService.encrypt(data.disabilityRegistry)
-            : undefined,
-          disabilityCode: data.disabilityCode
-            ? this.encryptionService.encrypt(data.disabilityCode)
-            : undefined,
-          disabilityType: data.disabilityType
-            ? this.encryptionService.encrypt(data.disabilityType)
-            : undefined,
-          disabilityDegree: data.disabilityDegree,
-          disabilityOrigin: data.disabilityOrigin,
-          hasAutism: data.hasAutism,
-          autismType: data.autismType
-            ? this.encryptionService.encrypt(data.autismType)
-            : undefined,
-          learningDisabilityStatus: data.learningDisabilityStatus,
-          learningDisabilityTypes: data.learningDisabilityTypes || [],
-          learningSupportLocation: data.learningSupportLocation || [],
-          hasExtraordinaryTalent: data.hasExtraordinaryTalent,
-          talentType: data.talentType,
-          talentSpecifics: data.talentSpecifics || [],
-          talentIQ: data.talentIQ
-            ? this.encryptionService.encrypt(data.talentIQ)
-            : undefined,
-          talentModality: data.talentModality || [],
-        },
-      });
-
-      // 3. ACTUALIZAMOS EL FORMULARIO RUDE
-      await tx.rudeRecord.upsert({
-        where: { enrollmentId: enrollmentId },
-        update: {
-          department: data.department,
-          province: data.province,
-          municipality: data.municipality,
-          locality: data.locality,
-          zone: data.zone,
-          street: data.street
-            ? this.encryptionService.encrypt(data.street)
-            : undefined,
-          houseNumber: data.houseNumber,
-          phone: data.phone
-            ? this.encryptionService.encrypt(data.phone)
-            : undefined,
-          cellphone: data.cellphone
-            ? this.encryptionService.encrypt(data.cellphone)
-            : undefined,
-          nativeLanguage: data.nativeLanguage,
-          frequentLanguages: data.frequentLanguages
-            ? Array.isArray(data.frequentLanguages)
-              ? data.frequentLanguages
-              : data.frequentLanguages.split(',').map((s: string) => s.trim())
-            : [],
-          culturalIdentity: data.culturalIdentity,
-          nearestHealthCenter: data.nearestHealthCenter,
-          healthCareLocations: data.healthCareLocations || [],
-          healthCenterVisits: data.healthCenterVisits,
-          healthInsurance: data.healthInsurance,
-          water: data.water,
-          bathroom: data.bathroom,
-          sewage: data.sewage,
-          electricity: data.electricity,
-          garbage: data.garbage,
-          housingType: data.housingType,
-          internetAccess: data.internetAccess || [],
-          internetFrequency: data.internetFrequency,
-          didWork: data.didWork,
-          workedMonths: data.workedMonths || [],
-          workType: data.workType,
-          workShift: data.workShift || [],
-          workFrequency: data.workFrequency,
-          gotPaid: data.gotPaid,
-          transportType: data.transportType,
-          transportTime: data.transportTime,
-          abandonedLastYear: data.abandonedLastYear,
-          abandonReasons: data.abandonReasons || [],
-          livesWith: data.livesWith,
-        },
-        create: {
-          enrollmentId: enrollmentId,
-          department: data.department,
-          province: data.province,
-          municipality: data.municipality,
-          locality: data.locality,
-          zone: data.zone,
-          street: data.street
-            ? this.encryptionService.encrypt(data.street)
-            : null,
-          houseNumber: data.houseNumber,
-          phone: data.phone ? this.encryptionService.encrypt(data.phone) : null,
-          cellphone: data.cellphone
-            ? this.encryptionService.encrypt(data.cellphone)
-            : null,
-          nativeLanguage: data.nativeLanguage,
-          frequentLanguages: data.frequentLanguages
-            ? Array.isArray(data.frequentLanguages)
-              ? data.frequentLanguages
-              : data.frequentLanguages.split(',').map((s: string) => s.trim())
-            : [],
-          culturalIdentity: data.culturalIdentity,
-          nearestHealthCenter: data.nearestHealthCenter,
-          healthCareLocations: data.healthCareLocations || [],
-          healthCenterVisits: data.healthCenterVisits,
-          healthInsurance: data.healthInsurance,
-          water: data.water,
-          bathroom: data.bathroom,
-          sewage: data.sewage,
-          electricity: data.electricity,
-          garbage: data.garbage,
-          housingType: data.housingType,
-          internetAccess: data.internetAccess || [],
-          internetFrequency: data.internetFrequency,
-          didWork: data.didWork,
-          workedMonths: data.workedMonths || [],
-          workType: data.workType,
-          workShift: data.workShift || [],
-          workFrequency: data.workFrequency,
-          gotPaid: data.gotPaid,
-          transportType: data.transportType,
-          transportTime: data.transportTime,
-          abandonedLastYear: data.abandonedLastYear,
-          abandonReasons: data.abandonReasons || [],
-          livesWith: data.livesWith,
-        },
-      });
-
-      // 4. SINCRONIZACIÓN INTELIGENTE Y NO DESTRUCTIVA DE TUTORES
-      if (data.guardians && Array.isArray(data.guardians) && data.guardians.length > 0) {
-        for (const tutor of data.guardians) {
-          if (!tutor.ci || !tutor.names) continue;
-
-          const tutorCiHash = this.encryptionService.generateBlindIndex(tutor.ci) as string;
-          const tutorCiEnc = this.encryptionService.encrypt(tutor.ci);
-
-          const guardian = await tx.guardian.upsert({
-            where: { ciHash: tutorCiHash },
-            update: {
-              ci: tutorCiEnc,
-              names: tutor.names,
-              lastNamePaterno: tutor.lastNamePaterno,
-              lastNameMaterno: tutor.lastNameMaterno,
-              phone: tutor.phone
-                ? this.encryptionService.encrypt(tutor.phone)
-                : undefined,
-              occupation: tutor.occupation,
-              educationLevel: tutor.educationLevel,
-              language: tutor.language,
-              birthDate: tutor.birthDate ? new Date(tutor.birthDate) : null,
-              jobTitle: tutor.jobTitle,
-              institution: tutor.institution,
-            },
-            create: {
-              ciHash: tutorCiHash,
-              ci: tutorCiEnc,
-              complement: tutor.complement,
-              expedition: tutor.expedition,
-              names: tutor.names,
-              lastNamePaterno: tutor.lastNamePaterno,
-              lastNameMaterno: tutor.lastNameMaterno,
-              phone: tutor.phone
-                ? this.encryptionService.encrypt(tutor.phone)
-                : null,
-              occupation: tutor.occupation,
-              educationLevel: tutor.educationLevel,
-              language: tutor.language,
-              birthDate: tutor.birthDate ? new Date(tutor.birthDate) : null,
-              jobTitle: tutor.jobTitle,
-              institution: tutor.institution,
-            },
-          });
-
-          await tx.studentGuardian.upsert({
-            where: {
-              studentId_guardianId: {
-                studentId: studentId,
-                guardianId: guardian.id,
-              },
-            },
-            update: {
-              relationship: tutor.relationship || 'TUTOR',
-            },
-            create: {
-              studentId: studentId,
-              guardianId: guardian.id,
-              relationship: tutor.relationship || 'TUTOR',
-            },
-          });
+      for (const [key, value] of Object.entries(data.patch)) {
+        const def = FIELD_BY_KEY.get(key);
+        if (!def) continue; // jamás se aplica un campo fuera del catálogo
+        const converted = this.dbValue(key, value);
+        if (def.entity === 'student') {
+          studentData[key] = converted;
+          if (key === 'ci') {
+            // Blind index para búsquedas y control de duplicados
+            studentData.ciHash = this.encryptionService.generateBlindIndex(value);
+          }
+        } else {
+          rudeData[key] = converted;
         }
       }
 
-      // 5. ACTUALIZAMOS CONTADORES Y ESTADO DE LA SOLICITUD
+      if (studentData.ciHash) {
+        const duplicate = await tx.student.findFirst({
+          where: { ciHash: studentData.ciHash as string, id: { not: studentId } },
+          select: { id: true },
+        });
+        if (duplicate) {
+          throw new BadRequestException(
+            'El C.I. propuesto ya pertenece a otro estudiante. Verifíquelo antes de aprobar.',
+          );
+        }
+      }
+
+      if (Object.keys(studentData).length > 0) {
+        await tx.student.update({ where: { id: studentId }, data: studentData as any });
+      }
+
+      // 2. RUDE (solo campos modificados; upsert por si aún no existía)
+      if (Object.keys(rudeData).length > 0) {
+        await tx.rudeRecord.upsert({
+          where: { enrollmentId },
+          update: rudeData as any,
+          create: { enrollmentId, ...rudeData } as any,
+        });
+      }
+
+      // 3. TUTORES (nuevo = alta/vínculo; existente = solo campos modificados)
+      // Tutores ya vinculados, emparejados por C.I. descifrado (cubre registros
+      // antiguos que no tienen blind index).
+      const linked = await tx.studentGuardian.findMany({
+        where: { studentId },
+        include: { guardian: true },
+      });
+      const linkedByCi = new Map<string, (typeof linked)[number]['guardian']>();
+      for (const link of linked) {
+        const plain = link.guardian.ci ? this.encryptionService.decrypt(link.guardian.ci) : null;
+        if (plain) linkedByCi.set(guardianKey(plain), link.guardian);
+      }
+
+      for (const tutor of data.guardians) {
+        const ci = tutor.apply.ci;
+        const ciHash = this.encryptionService.generateBlindIndex(ci) as string;
+        const ciEnc = this.encryptionService.encrypt(ci);
+
+        const fields: Record<string, unknown> = {};
+        for (const def of GUARDIAN_FIELDS) {
+          if (def.key === 'relationship') continue; // vive en StudentGuardian
+          const value = tutor.apply[def.key];
+          if (!value) continue;
+          const converted = toDbValue(def.kind, value) as string;
+          fields[def.key] = def.encrypted ? this.encryptionService.encrypt(converted) : converted;
+        }
+
+        // El tutor puede existir ya por otro hijo: se empareja por blind index.
+        const existing =
+          linkedByCi.get(guardianKey(ci)) ?? (await tx.guardian.findUnique({ where: { ciHash } }));
+        const guardian = existing
+          ? await tx.guardian.update({
+              where: { id: existing.id },
+              data: { ...fields, ...(existing.ciHash ? {} : { ciHash }) } as any,
+            })
+          : await tx.guardian.create({
+              data: { ciHash, ci: ciEnc, ...fields } as any,
+            });
+
+        const relationship = tutor.apply.relationship || undefined;
+        await tx.studentGuardian.upsert({
+          where: { studentId_guardianId: { studentId, guardianId: guardian.id } },
+          update: relationship ? { relationship } : {},
+          create: { studentId, guardianId: guardian.id, relationship: relationship || 'TUTOR' },
+        });
+      }
+
+      // 4. CONTADOR Y ESTADO (con auditoría de lo que se cambió)
       await tx.enrollment.update({
         where: { id: enrollmentId },
         data: { rudeUpdateCount: { increment: 1 } },
       });
 
-      const finalRequest = await tx.dataUpdateRequest.update({
+      // Los valores sensibles previos se guardan cifrados.
+      const sensitive = (key: string, v: string | null) =>
+        v && FIELD_BY_KEY.get(key)?.encrypted ? this.encryptionService.encrypt(v) : v;
+      const previousSnapshot = {
+        capturedAt: new Date().toISOString(),
+        changes: data.changes.map((c) => ({
+          key: c.key,
+          label: c.label,
+          from: sensitive(c.key, c.from),
+          to: sensitive(c.key, c.to),
+        })),
+        guardians: data.guardians.map((g) => ({
+          kind: g.kind,
+          key: guardianKey(g.ci),
+          name: g.name,
+          fields: g.changes.map((c) => c.key),
+        })),
+      };
+
+      return tx.dataUpdateRequest.update({
         where: { id: requestId },
         data: {
           status: 'APPROVED',
@@ -325,8 +191,6 @@ export class DataUpdatesTransactionService {
           previousSnapshot: previousSnapshot as unknown as Prisma.InputJsonValue,
         },
       });
-
-      return finalRequest;
     });
   }
 }

@@ -1,11 +1,22 @@
 import 'dart:convert';
 import 'package:dio/dio.dart';
-import '../../../../core/network/api_client.dart';
-import '../../../../core/services/secure_storage_service.dart';
-import '../../../../core/services/push_notification_service.dart';
+import '../../../core/network/api_client.dart';
+import '../../../core/network/api_error.dart';
+import '../../../core/services/secure_storage_service.dart';
+import '../../../core/services/push_notification_service.dart';
+
+/// El usuario ingresó con una contraseña temporal y debe definir una nueva.
+class PasswordSetupRequired implements Exception {
+  final String setupToken;
+  PasswordSetupRequired(this.setupToken);
+  @override
+  String toString() => 'Debe cambiar su contraseña';
+}
 
 class AuthRepository {
-  final Dio _dio = ApiClient.dio;
+  AuthRepository({Dio? dio}) : _dio = dio ?? ApiClient.dio;
+
+  final Dio _dio;
 
   // Enviar el FCM Token al Backend
   Future<void> syncFcmToken(String fcmToken) async {
@@ -13,6 +24,15 @@ class AuthRepository {
       await _dio.post('/auth/fcm-token', data: {'fcmToken': fcmToken});
     } catch (_) {
       // Manejo silencioso de error de sync push
+    }
+  }
+
+  // CERRAR SESIÓN EN EL SERVIDOR (best-effort: nunca bloquea el cierre local)
+  Future<void> logout() async {
+    try {
+      await _dio.post('/auth/logout');
+    } catch (_) {
+      // Sin conexión o token ya vencido: el cierre local continúa igual.
     }
   }
 
@@ -24,6 +44,11 @@ class AuthRepository {
         data: {'email': identifier, 'password': password},
       );
       final data = response.data['data'] ?? response.data;
+
+      // Contraseña temporal: la API no abre sesión, entrega un token de configuración
+      if (data['status'] == 'SETUP_REQUIRED' && data['setupToken'] != null) {
+        throw PasswordSetupRequired(data['setupToken'] as String);
+      }
 
       // Guardamos el JWT
       final token = data['accessToken'] ?? data['access_token'];
@@ -56,6 +81,43 @@ class AuthRepository {
   }
 
   // LOGIN ESTUDIANTE CON CARNET QR
+  // 1b. DEFINIR CONTRASEÑA DEFINITIVA (primer ingreso o clave restablecida)
+  Future<Map<String, dynamic>> setupPassword(
+      String setupToken, String newPassword) async {
+    try {
+      final response = await _dio.post(
+        '/auth/setup-password',
+        data: {'setupToken': setupToken, 'newPassword': newPassword},
+      );
+      final data = response.data['data'] ?? response.data;
+
+      final token = data['accessToken'] ?? data['access_token'];
+      if (token != null) {
+        await SecureStorageService.saveToken(token);
+      }
+      final refreshToken = data['refreshToken'];
+      if (refreshToken != null) {
+        await SecureStorageService.saveRefreshToken(refreshToken);
+      }
+
+      final user = data['user'] as Map<String, dynamic>;
+      await SecureStorageService.saveCachedUser(jsonEncode(user));
+
+      try {
+        String? fcmToken = await PushNotificationService.getToken();
+        if (fcmToken != null) {
+          await syncFcmToken(fcmToken);
+        }
+      } catch (_) {}
+
+      return user;
+    } on DioException catch (e) {
+      final msg = _extractErrorMessage(e);
+      if (msg != null) throw Exception(msg);
+      throw Exception('No se pudo actualizar la contraseña. Intente nuevamente.');
+    }
+  }
+
   Future<Map<String, dynamic>> loginStudentQr(String qrToken) async {
     try {
       String? fcmToken;
@@ -171,28 +233,20 @@ class AuthRepository {
     }
   }
 
-  // Helper para extraer el mensaje de error estructurado de la API NestJS
+  // La API envuelve la respuesta en `{ success, data: { status } }`.
+  bool _isSuccess(dynamic body) {
+    final data = unwrapApiData(body);
+    return data is Map && data['status'] == 'SUCCESS';
+  }
+
+  // Mensaje legible del error de la API (validación, límite de intentos, red).
   String? _extractErrorMessage(DioException e) {
-    if (e.type == DioExceptionType.connectionTimeout ||
+    final hasBody = e.response?.data is Map;
+    final isNetwork = e.type == DioExceptionType.connectionTimeout ||
         e.type == DioExceptionType.connectionError ||
-        e.type == DioExceptionType.receiveTimeout) {
-      return 'No se pudo conectar con el servidor. Verifique su red.';
-    }
-    final dynamic data = e.response?.data;
-    if (data is Map<String, dynamic>) {
-      final dynamic err = data['error'];
-      if (err is Map<String, dynamic> && err['message'] != null) {
-        final m = err['message'];
-        if (m is List) return m.join(', ');
-        return m.toString();
-      }
-      final dynamic msg = data['message'];
-      if (msg != null) {
-        if (msg is List) return msg.join(', ');
-        return msg.toString();
-      }
-    }
-    return null;
+        e.type == DioExceptionType.receiveTimeout;
+    if (!hasBody && !isNetwork && e.response?.statusCode != 429) return null;
+    return apiErrorMessage(e);
   }
 
   // 4. RECUPERAR CONTRASEÑA (Paso 1)
@@ -215,7 +269,7 @@ class AuthRepository {
         '/auth/qr-challenge/authorize',
         data: {'challengeId': challengeId},
       );
-      return response.data['status'] == 'SUCCESS';
+      return _isSuccess(response.data);
     } catch (e) {
       throw Exception('El código QR ha expirado o no es válido');
     }
@@ -225,8 +279,10 @@ class AuthRepository {
   Future<List<Map<String, dynamic>>> getUserSessions() async {
     try {
       final response = await _dio.get('/auth/sessions');
-      final list = response.data['sessions'] as List<dynamic>? ?? [];
-      return list.map((item) => item as Map<String, dynamic>).toList();
+      final body = unwrapApiData(response.data);
+      final list = body is Map ? body['sessions'] : null;
+      if (list is! List) return [];
+      return list.whereType<Map>().map((item) => Map<String, dynamic>.from(item)).toList();
     } catch (e) {
       return [];
     }
@@ -236,7 +292,7 @@ class AuthRepository {
   Future<bool> revokeSession(String sessionId) async {
     try {
       final response = await _dio.delete('/auth/sessions/$sessionId');
-      return response.data['status'] == 'SUCCESS';
+      return _isSuccess(response.data);
     } catch (e) {
       return false;
     }
@@ -246,7 +302,7 @@ class AuthRepository {
   Future<bool> revokeOtherSessions() async {
     try {
       final response = await _dio.delete('/auth/sessions/other');
-      return response.data['status'] == 'SUCCESS';
+      return _isSuccess(response.data);
     } catch (e) {
       return false;
     }

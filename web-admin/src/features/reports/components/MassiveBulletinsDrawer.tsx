@@ -1,8 +1,11 @@
-import { useEffect, useState, useMemo } from "react";
-import { FileArchive, Layers, Users, Building, Loader2 } from "lucide-react";
+import { useState, useMemo } from "react";
+import { FileArchive, Layers, Users, Building } from "lucide-react";
 import { toast } from "sonner";
 import { DrawerShell } from "@/shared/ui/drawer-shell";
 import { ReportsService } from "../api/reports.service";
+import { Spinner, Button } from '@/shared/ui'
+import { logger } from '@/shared/utils/logger'
+import { useResetOnChange } from '@/shared/hooks/use-reset-on-change'
 
 
 export interface DrawerClassroom {
@@ -30,39 +33,22 @@ export default function MassiveBulletinsDrawer({
   availableClassrooms,
   onStartExport,
 }: MassiveBulletinsDrawerProps) {
-  const [isClient, setIsClient] = useState(false);
   const [scope, setScope] = useState<"SCHOOL" | "LEVEL" | "CLASSROOM">("SCHOOL");
   const [selectedLevel, setSelectedLevel] = useState<string>("");
   const [selectedClassroom, setSelectedClassroom] = useState<string>("");
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  // Asegura la hidratación correcta y compatibilidad con SSR/Vite
-  useEffect(() => {
-    setIsClient(true);
-  }, []);
-
-  // Reset del formulario cuando se abre/cierra
-  useEffect(() => {
+  // Reset del formulario al abrir (la app es solo cliente: no hace falta esperar «hidratación»).
+  useResetOnChange([isOpen], () => {
     if (isOpen) {
       setScope("SCHOOL");
       setSelectedLevel("");
       setSelectedClassroom("");
       setIsSubmitting(false);
     }
-  }, [isOpen]);
+  });
 
-  // Manejo de atajo del teclado Escape para A11y
-  useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape" && isOpen) {
-        onClose();
-      }
-    };
-    document.addEventListener("keydown", handleKeyDown);
-    return () => {
-      document.removeEventListener("keydown", handleKeyDown);
-    };
-  }, [isOpen, onClose]);
+  // Escape lo maneja DrawerShell (respeta isSubmitting): un segundo listener cerraba dos veces y saltaba esa protección.
 
   // Filtramos los cursos para el selector si eligió "Por Curso" o "Por Nivel"
   const filteredClassrooms = useMemo(() => {
@@ -71,16 +57,16 @@ export default function MassiveBulletinsDrawer({
   }, [availableClassrooms, selectedLevel]);
 
   // Reset del curso seleccionado si ya no pertenece al nivel elegido
-  useEffect(() => {
+  useResetOnChange([selectedLevel, selectedClassroom, availableClassrooms.map((c) => c.id)], () => {
     if (selectedLevel && selectedClassroom) {
       const exists = availableClassrooms.some(
         (c) => c.id === selectedClassroom && c.level === selectedLevel
       );
       if (!exists) setSelectedClassroom("");
     }
-  }, [selectedLevel, availableClassrooms, selectedClassroom]);
+  });
 
-  if (!isOpen || !isClient) return null;
+  if (!isOpen) return null;
 
   const handleExport = async () => {
     if (scope === "LEVEL" && !selectedLevel) {
@@ -93,7 +79,7 @@ export default function MassiveBulletinsDrawer({
     }
 
     setIsSubmitting(true);
-    const toastId = toast.loading("Encolando exportación de libretas...");
+    const toastId = toast.loading("Encolando exportación de boletines...");
 
     try {
       const payload: { academicYearId: string; classroomId?: string; level?: string } = {
@@ -119,7 +105,7 @@ export default function MassiveBulletinsDrawer({
       });
       onClose();
     } catch (error) {
-      console.error("Error al encolar exportación masiva:", error);
+      logger.error("Error al encolar exportación masiva:", error);
       toast.error("Hubo un error al encolar la exportación en el servidor.", { id: toastId });
     } finally {
       setIsSubmitting(false);
@@ -131,7 +117,7 @@ export default function MassiveBulletinsDrawer({
       isOpen={isOpen}
       onClose={onClose}
       title="Exportación Masiva"
-      kicker="Libretas Electrónicas"
+      kicker="Boletines de notas"
       icon={<FileArchive className="w-5 h-5 text-white" />}
       headerVariant="default"
       isSubmitting={isSubmitting}
@@ -139,10 +125,10 @@ export default function MassiveBulletinsDrawer({
     >
       <div className="flex flex-col h-full">
         {/* Body */}
-        <div className="flex-1 overflow-y-auto p-6 flex flex-col gap-6 custom-scrollbar bg-white">
+        <div className="flex-1 overflow-y-auto p-4 sm:p-6 flex flex-col gap-6 custom-scrollbar bg-white">
           {/* Selector de Alcance */}
           <div className="space-y-3">
-            <span className="block text-[10px] font-black uppercase tracking-widest text-uecg-gray">
+            <span className="block text-micro font-black uppercase tracking-widest text-uecg-gray">
               Alcance de Exportación
             </span>
             <div className="grid grid-cols-1 gap-2">
@@ -176,7 +162,7 @@ export default function MassiveBulletinsDrawer({
                   >
                     Todo el Colegio
                   </p>
-                  <p className="text-[9px] font-bold uppercase tracking-widest text-uecg-gray mt-0.5">
+                  <p className="text-micro font-bold uppercase tracking-widest text-uecg-gray mt-0.5">
                     Todos los estudiantes inscritos
                   </p>
                 </div>
@@ -211,7 +197,7 @@ export default function MassiveBulletinsDrawer({
                   >
                     Por Nivel
                   </p>
-                  <p className="text-[9px] font-bold uppercase tracking-widest text-uecg-gray mt-0.5">
+                  <p className="text-micro font-bold uppercase tracking-widest text-uecg-gray mt-0.5">
                     Primaria o Secundaria completo
                   </p>
                 </div>
@@ -243,7 +229,7 @@ export default function MassiveBulletinsDrawer({
                   >
                     Por Curso Específico
                   </p>
-                  <p className="text-[9px] font-bold uppercase tracking-widest text-uecg-gray mt-0.5">
+                  <p className="text-micro font-bold uppercase tracking-widest text-uecg-gray mt-0.5">
                     Ej: Tercero A de Secundaria
                   </p>
                 </div>
@@ -257,13 +243,13 @@ export default function MassiveBulletinsDrawer({
               <div className="space-y-2">
                 <label
                   htmlFor="level-select"
-                  className="block text-[10px] font-black uppercase tracking-widest text-uecg-gray"
+                  className="block text-micro font-black uppercase tracking-widest text-uecg-gray"
                 >
                   Seleccionar Nivel
                 </label>
                 <select
                   id="level-select"
-                  className="w-full border border-uecg-line bg-gray-50 p-3 text-xs font-bold uppercase tracking-widest text-uecg-dark focus:outline-none focus:border-uecg-blue focus:ring-1 focus:ring-uecg-blue transition-all cursor-pointer disabled:opacity-50"
+                  className="uecg-field w-full font-bold uppercase tracking-widest cursor-pointer disabled:opacity-50"
                   value={selectedLevel}
                   onChange={(e) => {
                     setSelectedLevel(e.target.value);
@@ -284,13 +270,13 @@ export default function MassiveBulletinsDrawer({
                 <div className="space-y-2 animate-in fade-in duration-200">
                   <label
                     htmlFor="classroom-select"
-                    className="block text-[10px] font-black uppercase tracking-widest text-uecg-gray"
+                    className="block text-micro font-black uppercase tracking-widest text-uecg-gray"
                   >
                     Seleccionar Curso
                   </label>
                   <select
                     id="classroom-select"
-                    className="w-full border border-uecg-line bg-gray-50 p-3 text-xs font-bold uppercase tracking-widest text-uecg-dark focus:outline-none focus:border-uecg-blue focus:ring-1 focus:ring-uecg-blue transition-all disabled:opacity-50 cursor-pointer"
+                    className="uecg-field w-full font-bold uppercase tracking-widest disabled:opacity-50 cursor-pointer"
                     value={selectedClassroom}
                     onChange={(e) => setSelectedClassroom(e.target.value)}
                     disabled={!selectedLevel || isSubmitting}
@@ -310,25 +296,23 @@ export default function MassiveBulletinsDrawer({
 
         {/* Footer / Botón Principal de Envío */}
         <div className="p-6 border-t border-uecg-line bg-gray-50 shrink-0">
-          <button
-            type="button"
+          <Button variant="primary" size="lg"
             onClick={handleExport}
             disabled={
               isSubmitting ||
               (scope === "LEVEL" && !selectedLevel) ||
               (scope === "CLASSROOM" && !selectedClassroom)
-            }
-            className="w-full bg-uecg-blue text-white p-4 text-xs font-black uppercase tracking-widest hover:bg-blue-600 transition-colors flex items-center justify-center gap-2 disabled:opacity-75 disabled:cursor-not-allowed cursor-pointer focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-uecg-blue"
+            } className="w-full"
           >
             {isSubmitting ? (
-              <Loader2 className="w-4 h-4 animate-spin" />
+              <Spinner size="md" label="" />
             ) : (
               <FileArchive className="w-4 h-4" />
             )}
             {isSubmitting ? "Enviando al Servidor..." : "Generar Archivo ZIP"}
-          </button>
-          <p className="text-center text-[9px] font-bold text-uecg-gray uppercase tracking-widest mt-4 leading-relaxed">
-            Este proceso se ejecutará en segundo plano. Recibirá una notificación cuando el archivo ZIP de libretas esté listo.
+          </Button>
+          <p className="text-center text-micro font-bold text-uecg-gray uppercase tracking-widest mt-4 leading-relaxed">
+            Este proceso se ejecutará en segundo plano. Recibirá una notificación cuando el archivo ZIP de boletines esté listo. Son documentos informativos: la libreta oficial la emite el SIE.
           </p>
         </div>
       </div>

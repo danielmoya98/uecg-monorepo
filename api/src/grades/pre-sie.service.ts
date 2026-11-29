@@ -3,7 +3,10 @@ import {
   NotFoundException,
   Logger,
 } from '@nestjs/common';
+import { ForbiddenException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
+import { SystemPermissions } from '../auth/constants/permissions.constant';
+import type { AuthenticatedUser } from '../auth/interfaces/authenticated-user.interface';
 
 export interface PreSieIssue {
   severity: 'CRITICO' | 'ADVERTENCIA';
@@ -49,12 +52,23 @@ export class PreSieService {
   /**
    * Genera la matriz espejo Pre-SIE y ejecuta el motor del Semáforo de Consistencia.
    */
-  async getPreSieMatrix(classroomId: string, trimesterId: string) {
+  async getPreSieMatrix(
+    classroomId: string,
+    trimesterId: string,
+    user?: AuthenticatedUser,
+  ) {
+    // Dirección ve todo el curso; el docente solo las materias que dicta.
+    const perms = user?.permissions ?? [];
+    const canAll =
+      !user ||
+      perms.includes(SystemPermissions.READ_ALL_GRADE) ||
+      perms.includes(SystemPermissions.MANAGE_ALL);
     const classroom = await this.prisma.classroom.findUnique({
       where: { id: classroomId },
       include: {
         academicYear: true,
         subjectAssignments: {
+          where: canAll ? undefined : { teacherId: user!.userId },
           include: {
             subject: true,
             teacher: {
@@ -86,6 +100,9 @@ export class PreSieService {
 
     if (!classroom) {
       throw new NotFoundException('Curso no encontrado.');
+    }
+    if (!canAll && classroom.subjectAssignments.length === 0) {
+      throw new ForbiddenException('No dictas materias en este curso.');
     }
 
     const trimester = await this.prisma.trimester.findUnique({

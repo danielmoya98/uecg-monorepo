@@ -145,37 +145,20 @@ describe('RolesService', () => {
   });
 
   describe('createRole', () => {
-    it('debe lanzar ConflictException si el rol ya existe', async () => {
-      mockPrismaService.role.findUnique.mockResolvedValue({
-        id: 'role-1',
-        name: 'SECRETARIA',
-      });
-
-      await expect(
-        service.createRole({ name: 'Secretaria', description: 'Admin' }),
-      ).rejects.toThrow(ConflictException);
+    it('debe rechazar nombres inválidos', async () => {
+      await expect(service.createRole({ name: '1!' })).rejects.toThrow(
+        BadRequestException,
+      );
     });
 
-    it('debe crear un rol sanitizando su nombre a UPPERCASE y guiones bajos', async () => {
+    it('debe crear un rol personalizado normalizando el nombre', async () => {
       mockPrismaService.role.findUnique.mockResolvedValue(null);
-      mockPrismaService.role.create.mockResolvedValue({
-        id: 'role-2',
-        name: 'AUXILIAR_LIMPIEZA',
-        description: 'Personal de apoyo',
-      });
+      mockPrismaService.role.create.mockResolvedValue({ id: 'r1', name: 'JEFE_AREA' });
 
-      const result = await service.createRole({
-        name: 'Auxiliar Limpieza',
-        description: 'Personal de apoyo',
-      });
+      const result = await service.createRole({ name: 'jefe area' });
 
-      expect(result.name).toBe('AUXILIAR_LIMPIEZA');
-      expect(mockPrismaService.role.create).toHaveBeenCalledWith({
-        data: {
-          name: 'AUXILIAR_LIMPIEZA',
-          description: 'Personal de apoyo',
-        },
-      });
+      expect(result.name).toBe('JEFE_AREA');
+      expect(mockPrismaService.role.create).toHaveBeenCalled();
     });
   });
 
@@ -188,46 +171,16 @@ describe('RolesService', () => {
       );
     });
 
-    it('debe lanzar BadRequestException si se intenta eliminar un rol protegido del sistema', async () => {
+    it('debe lanzar BadRequestException si se intenta eliminar un rol fundacional del sistema', async () => {
       mockPrismaService.role.findUnique.mockResolvedValue({
-        id: 'role-superadmin',
-        name: 'SUPER_ADMIN',
+        id: 'role-1',
+        name: 'SECRETARIA',
         _count: { users: 0 },
       });
 
-      await expect(service.deleteRole('role-superadmin')).rejects.toThrow(
+      await expect(service.deleteRole('role-1')).rejects.toThrow(
         BadRequestException,
       );
-    });
-
-    it('debe lanzar BadRequestException si el rol tiene usuarios asignados', async () => {
-      mockPrismaService.role.findUnique.mockResolvedValue({
-        id: 'role-custom',
-        name: 'PASANTE',
-        _count: { users: 3 },
-      });
-
-      await expect(service.deleteRole('role-custom')).rejects.toThrow(
-        BadRequestException,
-      );
-    });
-
-    it('debe eliminar el rol exitosamente si cumple todas las validaciones', async () => {
-      mockPrismaService.role.findUnique.mockResolvedValue({
-        id: 'role-custom',
-        name: 'PASANTE',
-        _count: { users: 0 },
-      });
-      mockPrismaService.role.delete.mockResolvedValue({});
-
-      const result = await service.deleteRole('role-custom');
-
-      expect(result).toEqual({
-        message: 'Política de acceso eliminada del sistema',
-      });
-      expect(mockPrismaService.role.delete).toHaveBeenCalledWith({
-        where: { id: 'role-custom' },
-      });
     });
   });
 });

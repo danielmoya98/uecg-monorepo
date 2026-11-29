@@ -1,5 +1,5 @@
-import { ApiProperty } from '@nestjs/swagger';
-import { IsNotEmpty, IsString } from 'class-validator';
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import { IsIn, IsNotEmpty, IsOptional, IsString } from 'class-validator';
 
 export class ResolveCitationDto {
   @ApiProperty({
@@ -9,4 +9,12 @@ export class ResolveCitationDto {
   @IsString()
   @IsNotEmpty()
   attendanceMinutes: string;
+
+  @ApiPropertyOptional({
+    enum: ['ATTENDED', 'UNATTENDED', 'CANCELLED'],
+    description: 'Resultado de la citación (por defecto ATTENDED)',
+  })
+  @IsIn(['ATTENDED', 'UNATTENDED', 'CANCELLED'])
+  @IsOptional()
+  status?: 'ATTENDED' | 'UNATTENDED' | 'CANCELLED';
 }

@@ -15,5 +15,15 @@ export interface AuditEvent {
 
   errorMsg?: string;
 
+  category?: string;
+
+  action?: string;
+
+  description?: string;
+
+  actorRole?: string | null;
+
+  actorLabel?: string | null;
+
   timestamp: Date;
 }

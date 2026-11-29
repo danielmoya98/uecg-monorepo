@@ -16,7 +16,7 @@ describe('Módulo Subjects - Pruebas Unitarias y de Humo', () => {
         />
       )
 
-      expect(screen.getByText(/Mostrando página 1 de 5 • Total: 45 registros/i)).toBeInTheDocument()
+      expect(screen.getByText(/Mostrando página 1 de 5 • Total: 45 materias/i)).toBeInTheDocument()
       expect(screen.getByRole('button', { name: /Ir a la página anterior/i })).toBeDisabled()
       expect(screen.getByRole('button', { name: /Ir a la página siguiente/i })).toBeEnabled()
     })

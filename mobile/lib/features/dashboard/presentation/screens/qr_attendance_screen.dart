@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
+import '../../../../core/widgets/qr_camera_view.dart';
+import '../../../../core/utils/platform_support.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../data/models/institution_model.dart';
 import '../providers/attendance_provider.dart';
@@ -12,11 +14,15 @@ class QRAttendanceScreen extends ConsumerStatefulWidget {
   final List<String>? classPeriodIds;
   final String? courseTitle;
 
+  /// Si se indica, el API rechaza credenciales de estudiantes de otro curso.
+  final String? classroomId;
+
   const QRAttendanceScreen({
     super.key,
     this.classPeriodId,
     this.classPeriodIds,
     this.courseTitle,
+    this.classroomId,
   });
 
   @override
@@ -75,6 +81,7 @@ class _QRAttendanceScreenState extends ConsumerState<QRAttendanceScreen> {
       final result = await repository.scanQR(
         qrToken: rawValue,
         classPeriodIds: periodIds,
+        classroomId: widget.classroomId,
       );
 
       HapticFeedback.mediumImpact();
@@ -145,7 +152,7 @@ class _QRAttendanceScreenState extends ConsumerState<QRAttendanceScreen> {
         actions: [
           IconButton(
             icon: const Icon(Icons.flash_on_outlined),
-            onPressed: () => cameraController.toggleTorch(),
+            onPressed: () => (PlatformSupport.cameraScanner ? cameraController.toggleTorch() : null),
           ),
         ],
       ),
@@ -200,7 +207,7 @@ class _QRAttendanceScreenState extends ConsumerState<QRAttendanceScreen> {
           return Stack(
             children: [
               // 1. Cámara
-              MobileScanner(
+              QrCameraView(
                 controller: cameraController,
                 onDetect: (capture) {
                   final List<Barcode> barcodes = capture.barcodes;
@@ -221,7 +228,7 @@ class _QRAttendanceScreenState extends ConsumerState<QRAttendanceScreen> {
                         ? const Color(0xFF10B981)
                         : AppTheme.swissBlue,
                     borderWidth: 2,
-                    overlayColor: AppTheme.inkBlack.withOpacity(0.8),
+                    overlayColor: AppTheme.inkBlack.withValues(alpha: 0.8),
                   ),
                 ),
               ),
@@ -244,9 +251,9 @@ class _QRAttendanceScreenState extends ConsumerState<QRAttendanceScreen> {
                       padding: const EdgeInsets.symmetric(
                           horizontal: 10, vertical: 4),
                       decoration: BoxDecoration(
-                        color: AppTheme.inkBlack.withOpacity(0.6),
+                        color: AppTheme.inkBlack.withValues(alpha: 0.6),
                         border: Border.all(
-                            color: AppTheme.lineGray.withOpacity(0.3)),
+                            color: AppTheme.lineGray.withValues(alpha: 0.3)),
                       ),
                       child: Text(
                         'Tolerancia de Atraso: ${settings.lateToleranceMinutes} min',

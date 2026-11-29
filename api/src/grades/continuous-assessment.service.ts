@@ -177,8 +177,11 @@ export class ContinuousAssessmentService {
     return this.prisma.$transaction(async (tx) => {
       const results: any[] = [];
       for (const entry of dto.scores) {
-        // Aseguramos que la nota esté dentro del rango 0 a maxScore
-        const clampedScore = Math.max(0, Math.min(entry.score, item.maxScore));
+        const isExempt = entry.isExempt === true;
+        // Aseguramos que la nota esté dentro del rango 0 a maxScore (un exento guarda 0 y no promedia)
+        const clampedScore = isExempt
+          ? 0
+          : Math.max(0, Math.min(entry.score ?? 0, item.maxScore));
 
         const saved = await tx.continuousAssessmentScore.upsert({
           where: {
@@ -189,12 +192,14 @@ export class ContinuousAssessmentService {
           },
           update: {
             score: clampedScore,
+            isExempt,
             notes: entry.notes || null,
           },
           create: {
             itemId,
             enrollmentId: entry.enrollmentId,
             score: clampedScore,
+            isExempt,
             notes: entry.notes || null,
           },
         });
@@ -260,7 +265,7 @@ export class ContinuousAssessmentService {
 
         for (const item of dimItems) {
           const scoreRecord = item.scores.find((s) => s.enrollmentId === eId);
-          if (scoreRecord && item.maxScore > 0) {
+          if (scoreRecord && !scoreRecord.isExempt && item.maxScore > 0) {
             totalPercentage += (scoreRecord.score / item.maxScore) * 100;
             count++;
           }
@@ -385,5 +390,33 @@ export class ContinuousAssessmentService {
         count: updatedGrades.length,
       };
     });
+  }
+
+  /**
+   * Resumen para el panel: promedios por dimensión de cada estudiante y si ya
+   * están consolidados (iguales) en la libreta trimestral oficial.
+   */
+  async getSummary(teacherAssignmentId: string, trimesterId: string) {
+    const [averages, grades] = await Promise.all([
+      this.calculateDimensionAverages(teacherAssignmentId, trimesterId),
+      this.prisma.grade.findMany({ where: { teacherAssignmentId, trimesterId } }),
+    ]);
+    const gradeByEnrollment = new Map(grades.map((g) => [g.enrollmentId, g]));
+
+    return Object.fromEntries(
+      Object.entries(averages).map(([enrollmentId, dims]) => {
+        const g = gradeByEnrollment.get(enrollmentId);
+        const pairs: Array<[number | null, number | null | undefined]> = [
+          [dims.scoreSer, g?.scoreSer],
+          [dims.scoreSaber, g?.scoreSaber],
+          [dims.scoreHacer, g?.scoreHacer],
+          [dims.scoreAuto, g?.scoreAuto],
+        ];
+        const evaluated = pairs.filter(([calc]) => calc !== null);
+        const isConsolidated =
+          !!g && evaluated.length > 0 && evaluated.every(([calc, saved]) => calc === saved);
+        return [enrollmentId, { ...dims, isConsolidated }];
+      }),
+    );
   }
 }

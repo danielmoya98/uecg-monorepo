@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
+import '../../../../core/widgets/qr_camera_view.dart';
+import '../../../../core/utils/platform_support.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/services/secure_storage_service.dart';
 import '../providers/auth_provider.dart';
@@ -46,7 +48,7 @@ class _WebQrScannerScreenState extends ConsumerState<WebQrScannerScreen> {
 
   Future<void> _handleAuthorize(String challengeId) async {
     try {
-      await _cameraController.stop();
+      if (PlatformSupport.cameraScanner) await _cameraController.stop();
     } catch (_) {}
 
     if (!mounted) return;
@@ -153,13 +155,13 @@ class _WebQrScannerScreenState extends ConsumerState<WebQrScannerScreen> {
         );
         setState(() => _isProcessing = false);
         try {
-          await _cameraController.start();
+          if (PlatformSupport.cameraScanner) await _cameraController.start();
         } catch (_) {}
       }
     } else {
       setState(() => _isProcessing = false);
       try {
-        await _cameraController.start();
+        if (PlatformSupport.cameraScanner) await _cameraController.start();
       } catch (_) {}
     }
   }
@@ -188,13 +190,13 @@ class _WebQrScannerScreenState extends ConsumerState<WebQrScannerScreen> {
         actions: [
           IconButton(
             icon: const Icon(Icons.flash_on_outlined),
-            onPressed: () => _cameraController.toggleTorch(),
+            onPressed: () => (PlatformSupport.cameraScanner ? _cameraController.toggleTorch() : null),
           ),
         ],
       ),
       body: Stack(
         children: [
-          MobileScanner(
+          QrCameraView(
             controller: _cameraController,
             onDetect: _onDetect,
           ),
@@ -206,7 +208,7 @@ class _WebQrScannerScreenState extends ConsumerState<WebQrScannerScreen> {
                 borderRadius: 0,
                 borderLength: 40,
                 cutOutSize: 260,
-                overlayColor: Colors.black.withOpacity(0.7),
+                overlayColor: Colors.black.withValues(alpha: 0.7),
               ),
             ),
           ),
@@ -216,7 +218,7 @@ class _WebQrScannerScreenState extends ConsumerState<WebQrScannerScreen> {
             right: 20,
             child: Container(
               padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 20),
-              color: AppTheme.pureWhite.withOpacity(0.95),
+              color: AppTheme.pureWhite.withValues(alpha: 0.95),
               child: const Text(
                 'Apunte la cámara al código QR mostrado en la pantalla de la computadora para ingresar a la plataforma Web.',
                 textAlign: TextAlign.center,

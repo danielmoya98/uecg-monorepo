@@ -1,5 +1,5 @@
 import { ArrowRight, BookOpen, MapPin, Trash2, UserCheck, Users } from 'lucide-react'
-import { SwissEmptyState } from '@/shared/ui'
+import { SwissEmptyState, Skeleton, Button, IconButton } from '@/shared/ui'
 import { GRADE_DISPLAY_MAP, type Classroom } from '../types/classrooms.types'
 
 interface ClassroomsGridProps {
@@ -41,10 +41,8 @@ export function ClassroomsGrid({
       {isPending ? (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
           {Array.from({ length: 8 }).map((_, i) => (
-            <div
-              key={`skeleton-classroom-grid-${i}`}
-              className="border border-uecg-line bg-white h-[260px] animate-pulse"
-            />
+            <Skeleton
+              key={`skeleton-classroom-grid-${i}`} className="border border-uecg-line h-[260px]" />
           ))}
         </div>
       ) : classrooms.length === 0 ? (
@@ -79,13 +77,13 @@ export function ClassroomsGrid({
                     </p>
                     <div className="flex items-center gap-1 mt-1">
                       <span
-                        className={`text-[8px] font-black uppercase tracking-widest px-2 py-0.5 border ${getLabelStyles(
+                        className={`text-micro font-black uppercase tracking-widest px-2 py-0.5 border ${getLabelStyles(
                           c.level
                         )}`}
                       >
                         {c.level}
                       </span>
-                      <span className="text-[9px] font-bold uppercase tracking-widest text-uecg-gray">
+                      <span className="text-micro font-bold uppercase tracking-widest text-uecg-gray">
                         • {c.shift}
                       </span>
                     </div>
@@ -93,9 +91,9 @@ export function ClassroomsGrid({
                 </div>
 
                 {/* Metadata / Capacidad / Tutor */}
-                <div className="px-5 py-3 bg-gray-50/50 border-t border-b border-uecg-line flex flex-col gap-1.5 text-[10px]">
+                <div className="px-5 py-3 bg-gray-50/50 border-t border-b border-uecg-line flex flex-col gap-1.5 text-micro">
                   <div className="flex items-center justify-between">
-                    <span className="font-bold text-uecg-gray uppercase tracking-widest flex items-center gap-1 text-[9px]">
+                    <span className="font-bold text-uecg-gray uppercase tracking-widest flex items-center gap-1 text-micro">
                       <Users className="w-3.5 h-3.5 text-uecg-blue" /> Capacidad:
                     </span>
                     <span className="font-black text-uecg-dark">
@@ -104,7 +102,7 @@ export function ClassroomsGrid({
                   </div>
 
                   <div className="flex items-center justify-between">
-                    <span className="font-bold text-uecg-gray uppercase tracking-widest flex items-center gap-1 text-[9px]">
+                    <span className="font-bold text-uecg-gray uppercase tracking-widest flex items-center gap-1 text-micro">
                       <MapPin className="w-3.5 h-3.5 text-uecg-gray" /> Aula Base:
                     </span>
                     <span className="font-bold text-uecg-dark truncate max-w-[120px]">
@@ -113,7 +111,7 @@ export function ClassroomsGrid({
                   </div>
 
                   <div className="flex items-center justify-between">
-                    <span className="font-bold text-uecg-gray uppercase tracking-widest flex items-center gap-1 text-[9px]">
+                    <span className="font-bold text-uecg-gray uppercase tracking-widest flex items-center gap-1 text-micro">
                       <UserCheck className="w-3.5 h-3.5 text-uecg-blue" /> Asesor:
                     </span>
                     <span className="font-bold text-uecg-dark truncate max-w-[120px]">
@@ -125,19 +123,16 @@ export function ClassroomsGrid({
                 {/* Botones de acción */}
                 {canManage && (
                   <div className="p-3 bg-white flex items-center justify-between gap-2">
-                    <button
-                      onClick={() => onAction('edit', c)}
-                      className="flex-1 py-1.5 px-3 border border-uecg-line text-uecg-gray hover:text-uecg-blue hover:border-uecg-blue text-[9px] font-black uppercase tracking-widest transition-colors cursor-pointer flex items-center justify-center gap-1"
+                    <Button variant="secondary" size="sm"
+                      onClick={() => onAction('edit', c)} className="flex-1"
                     >
                       Editar Curso <ArrowRight className="w-3 h-3" />
-                    </button>
-                    <button
+                    </Button>
+                    <IconButton label="Eliminar Aula" variant="danger" size="xs"
                       onClick={() => onAction('delete', c)}
-                      className="p-1.5 border border-red-200 text-red-600 hover:bg-red-50 transition-colors cursor-pointer"
-                      title="Eliminar Aula"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
-                    </button>
+                    </IconButton>
                   </div>
                 )}
               </div>

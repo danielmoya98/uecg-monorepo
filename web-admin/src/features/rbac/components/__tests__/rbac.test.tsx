@@ -7,21 +7,11 @@ import RbacFilters from '../rbac-filters'
 describe('Módulo RBAC - Pruebas Unitarias y de Humo', () => {
   describe('RbacHeader', () => {
     it('debe renderizar el título correctamente', () => {
-      render(<RbacHeader onOpenCreate={() => {}} />)
+      render(<RbacHeader />)
       
-      const title = screen.getByText('Gestión de Roles')
+      const title = screen.getByText('Gestión de Roles y Políticas')
       expect(title).toBeInTheDocument()
-      expect(screen.getByText('Seguridad y Políticas Globales')).toBeInTheDocument()
-    })
-
-    it('debe activar el callback al pulsar el botón "Nuevo Rol"', () => {
-      const handleOpenCreate = vi.fn()
-      render(<RbacHeader onOpenCreate={handleOpenCreate} />)
-      
-      const button = screen.getByRole('button', { name: /Crear nuevo perfil de acceso/i })
-      fireEvent.click(button)
-      
-      expect(handleOpenCreate).toHaveBeenCalledTimes(1)
+      expect(screen.getByText(/Catálogo inmutable de roles protegidos/i)).toBeInTheDocument()
     })
   })
 

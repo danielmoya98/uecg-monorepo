@@ -1,5 +1,5 @@
 import { Clock } from 'lucide-react'
-import { motion, AnimatePresence } from 'framer-motion'
+import { m, AnimatePresence } from 'framer-motion'
 import { useAttendanceWorkspace } from '../hooks/use-attendance-workspace'
 import { useAttendanceData } from '../hooks/use-attendance-data'
 import { AttendanceHeader } from './attendance-header'
@@ -10,6 +10,8 @@ import { JustificationsPanel } from './justifications-panel'
 import { GatekeeperTerminal } from './gatekeeper-terminal'
 import { HallwayInspector } from './hallway-inspector'
 import { DeparturesHistory } from './departures-history'
+import { TeacherAttendanceView } from './teacher-attendance-view'
+import { TodayOverview } from './today-overview'
 
 export default function AttendancePage() {
   const {
@@ -26,6 +28,21 @@ export default function AttendancePage() {
 
   const isClassBlockTab = activeTab === 'monitor' || activeTab === 'scanner'
 
+  // Desde "Hoy": abre el monitor del curso, en el bloque en curso (o el último ya iniciado).
+  const openClassroomMonitor = (classroomId: string) => {
+    const blocks = (dailyBlocks ?? [])
+      .filter((b) => b.classroomId === classroomId)
+      .sort((a, b) => a.startTime.localeCompare(b.startTime))
+    const now = new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })
+    const started = blocks.filter((b) => b.startTime <= now)
+    const target = started.length ? started[started.length - 1] : blocks[0]
+    setSelectedBlock(target ?? null)
+    setActiveTab('monitor')
+  }
+
+  // El docente solo toma asistencia a sus estudiantes (manual o QR)
+  if (!isPowerUser) return <TeacherAttendanceView />
+
   return (
     <div className="flex flex-col gap-6 w-full pb-16 animate-in fade-in duration-300">
       <AttendanceHeader
@@ -37,7 +54,7 @@ export default function AttendancePage() {
       {/* SELECCIÓN DE BLOQUE (Solo para Monitor y Scanner de Aula) */}
       <AnimatePresence mode="wait">
         {isClassBlockTab && (
-          <motion.div
+          <m.div
             initial={{ opacity: 0, y: -10 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -10 }}
@@ -50,7 +67,7 @@ export default function AttendancePage() {
               setSelectedBlock={setSelectedBlock}
               isPowerUser={isPowerUser}
             />
-          </motion.div>
+          </m.div>
         )}
       </AnimatePresence>
 
@@ -62,7 +79,7 @@ export default function AttendancePage() {
             <h3 className="text-lg font-black uppercase tracking-widest text-uecg-dark">
               Pizarra de Control de Aula
             </h3>
-            <p className="text-[10px] font-bold uppercase tracking-widest text-uecg-gray mt-2 max-w-xs">
+            <p className="text-micro font-bold uppercase tracking-widest text-uecg-gray mt-2 max-w-xs">
               Seleccione un bloque de clases en el panel superior para comenzar el pase de lista.
             </p>
           </div>
@@ -88,50 +105,61 @@ export default function AttendancePage() {
           </div>
         )}
 
+        {/* RESUMEN DEL DÍA (DIRECCIÓN) */}
+        {activeTab === 'today' && (
+          <m.div
+            initial={{ opacity: 0, y: 15 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.25 }}
+          >
+            <TodayOverview onOpenClassroom={openClassroomMonitor} />
+          </m.div>
+        )}
+
         {/* TERMINAL DE RETIRO SEGURO Y PORTERÍA */}
         {activeTab === 'departures' && (
-          <motion.div
+          <m.div
             initial={{ opacity: 0, y: 15 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.25 }}
           >
             <GatekeeperTerminal />
-          </motion.div>
+          </m.div>
         )}
 
         {/* INSPECTOR DE PASILLOS */}
         {activeTab === 'hallway' && (
-          <motion.div
+          <m.div
             initial={{ opacity: 0, y: 15 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.25 }}
           >
             <HallwayInspector />
-          </motion.div>
+          </m.div>
         )}
 
         {/* BITÁCORA Y AUDITORÍA DE SALIDAS */}
         {activeTab === 'departures-history' && (
-          <motion.div
+          <m.div
             initial={{ opacity: 0, y: 15 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.25 }}
           >
             <DeparturesHistory />
-          </motion.div>
+          </m.div>
         )}
 
         {/* JUSTIFICACIONES / LICENCIAS */}
         <AnimatePresence>
           {activeTab === 'justifications' && canJustify && (
-            <motion.div
+            <m.div
               initial={{ opacity: 0, y: 15 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: 15 }}
               transition={{ duration: 0.25 }}
             >
               <JustificationsPanel />
-            </motion.div>
+            </m.div>
           )}
         </AnimatePresence>
       </div>

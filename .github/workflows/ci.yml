@@ -31,6 +31,10 @@ jobs:
         working-directory: ./api
         run: npx prisma generate
 
+      - name: Validate Prisma schema
+        working-directory: ./api
+        run: npx prisma validate
+
       - name: Typecheck and Build
         working-directory: ./api
         run: npm run build
@@ -56,6 +60,11 @@ jobs:
       - name: Install dependencies
         working-directory: ./web-admin
         run: npm ci
+
+      - name: Lint Web Admin (informativo hasta limpiar los `any` existentes)
+        working-directory: ./web-admin
+        continue-on-error: true
+        run: npm run lint
 
       - name: Build Web Admin
         working-directory: ./web-admin
@@ -86,3 +95,29 @@ jobs:
       - name: Build Landing
         working-directory: ./landing
         run: npm run build
+
+  check-mobile:
+    name: Analyze & Test Mobile
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Install dependencies
+        working-directory: ./mobile
+        run: flutter pub get
+
+      - name: Analyze
+        working-directory: ./mobile
+        run: flutter analyze
+
+      - name: Test
+        working-directory: ./mobile
+        run: flutter test

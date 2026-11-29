@@ -1,11 +1,21 @@
 import { createRouter, RouterProvider } from '@tanstack/react-router'
 import { routeTree } from '../../routeTree.gen'
-import { useAuthStore, type AuthUser } from '@/features/auth'
+import { useAuthStore } from '@/features/auth/store/auth.store'
+import type { AuthUser } from '@/features/auth/types/auth.types'
 import { RoutePendingIndicator } from '@/shared/ui/route-pending-indicator'
+import { NotFoundScreen, RouteErrorScreen } from '@/shared/ui/route-error'
 
 export const router = createRouter({
   routeTree,
+  // Precarga código y datos de la ruta al pasar el mouse (o enfocar) un enlace:
+  // al hacer clic la página ya está lista.
+  defaultPreload: 'intent',
+  defaultPreloadDelay: 60,
+  defaultPreloadStaleTime: 30_000,
   defaultPendingComponent: RoutePendingIndicator,
+  // Error de una pantalla: se muestra dentro del layout (menú y barra siguen disponibles).
+  defaultErrorComponent: RouteErrorScreen,
+  defaultNotFoundComponent: () => <NotFoundScreen />,
   defaultPendingMs: 150,
   defaultPendingMinMs: 0,
   context: {

@@ -29,7 +29,10 @@ export class GradeExtensionsController {
   ) {}
 
   @Post()
-  @RequirePermissions(SystemPermissions.MANAGE_ALL)
+  @RequirePermissions(
+    SystemPermissions.MANAGE_ALL_GRADE_EXTENSION,
+    SystemPermissions.MANAGE_ALL,
+  )
   @HttpCode(HttpStatus.CREATED)
   @ApiOperation({
     summary: 'Concede prórroga extraordinaria de calificaciones a un docente rezagado',
@@ -61,7 +64,10 @@ export class GradeExtensionsController {
   }
 
   @Patch(':id/revoke')
-  @RequirePermissions(SystemPermissions.MANAGE_ALL)
+  @RequirePermissions(
+    SystemPermissions.MANAGE_ALL_GRADE_EXTENSION,
+    SystemPermissions.MANAGE_ALL,
+  )
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: 'Revoca anticipadamente una prórroga activa' })
   revoke(@Param('id') id: string) {

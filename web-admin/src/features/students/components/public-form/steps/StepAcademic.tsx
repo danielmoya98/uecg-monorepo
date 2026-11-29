@@ -1,8 +1,9 @@
 import { useFormContext } from "react-hook-form";
-import { Loader2 } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import type { RudeFormValues } from "@/features/students/api/student.schema";
 import { ClassroomsService } from "@/features/classrooms/api/classrooms.service";
+import { Spinner } from '@/shared/ui'
+import type { Classroom } from '@/features/classrooms/types/classrooms.types'
 
 function CourseSelector({ academicYearId }: { academicYearId: string }) {
     const {
@@ -19,7 +20,7 @@ function CourseSelector({ academicYearId }: { academicYearId: string }) {
     if (isLoading) {
         return (
             <div className="border border-uecg-line p-3 bg-gray-50 flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-uecg-blue">
-                <Loader2 className="w-4 h-4 animate-spin" /> Consultando Cursos...
+                <Spinner size="md" label="" /> Consultando Cursos...
             </div>
         );
     }
@@ -29,10 +30,11 @@ function CourseSelector({ academicYearId }: { academicYearId: string }) {
     return (
         <select
             {...register("classroomId")}
-            className={`w-full border p-3 uppercase outline-none text-xs font-bold cursor-pointer transition-colors ${errors.classroomId ? "border-red-500 bg-red-50" : "border-uecg-line bg-white focus:border-uecg-blue"}`}
+            className="uecg-field w-full uppercase font-bold cursor-pointer"
+          aria-invalid={!!errors.classroomId}
         >
             <option value="">-- SELECCIONE UN CURSO --</option>
-            {classrooms.map((c: any) => (
+            {classrooms.map((c: Classroom) => (
                 <option key={c.id} value={c.id}>
                     {c.level} - {c.grade} "{c.section}" (Turno {c.shift})
                 </option>
@@ -59,12 +61,12 @@ export default function StepAcademic({ academicYearId }: { academicYearId: strin
             <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
                 <div className="flex flex-col gap-4">
                     <div className="flex flex-col gap-1.5">
-                        <label className="label-swiss !mb-0 !text-[10px]">
+                        <label className="label-swiss !mb-0 !text-micro">
                             Tipo de Inscripción <span className="text-red-500">*</span>
                         </label>
                         <select
                             {...register("enrollmentType")}
-                            className="w-full border border-uecg-line bg-white p-3 uppercase outline-none text-xs font-bold focus:border-uecg-blue cursor-pointer transition-colors"
+                            className="uecg-field w-full uppercase font-bold cursor-pointer"
                         >
                             <option value="NUEVO">ESTUDIANTE NUEVO</option>
                             <option value="ANTIGUO">ESTUDIANTE ANTIGUO</option>
@@ -74,7 +76,7 @@ export default function StepAcademic({ academicYearId }: { academicYearId: strin
                         </select>
 
                         {/* 🔥 Mensajes dinámicos según el tipo seleccionado */}
-                        <p className="text-[9px] font-bold text-uecg-gray uppercase tracking-widest mt-1 min-h-[14px]">
+                        <p className="text-micro font-bold text-uecg-gray uppercase tracking-widest mt-1 min-h-[14px]">
                             {currentType === "TRASPASO" && "Nota: Debe entregar libreta original en secretaría."}
                             {currentType === "EXTRANJERO" && "Nota: Requiere documentos académicos legalizados."}
                             {currentType === "NUEVO" && "Nota: Requiere certificado de nacimiento original."}
@@ -84,16 +86,17 @@ export default function StepAcademic({ academicYearId }: { academicYearId: strin
                     {/* RENDERIZADO CONDICIONAL: Solo aparece si eligen TRASPASO */}
                     {currentType === "TRASPASO" && (
                         <div className="flex flex-col gap-1.5 animate-in fade-in slide-in-from-top-2">
-                            <label className="label-swiss !mb-0 !text-[10px]">
+                            <label className="label-swiss !mb-0 !text-micro">
                                 Código RUDE Actual <span className="text-red-500">*</span>
                             </label>
                             <input
                                 {...register("rudeCode")}
-                                className={`w-full border p-3 uppercase outline-none text-xs font-bold transition-colors ${errors.rudeCode ? "border-red-500 bg-red-50" : "border-uecg-line bg-white focus:border-uecg-blue"}`}
+                                className="uecg-field w-full uppercase font-bold"
+          aria-invalid={!!errors.rudeCode}
                                 placeholder="EJ: 8073014520210001"
                             />
                             {errors.rudeCode && (
-                                <p className="text-[9px] font-bold text-red-500 uppercase tracking-widest mt-1">
+                                <p className="text-micro font-bold text-red-500 uppercase tracking-widest mt-1">
                                     {errors.rudeCode.message}
                                 </p>
                             )}
@@ -102,12 +105,12 @@ export default function StepAcademic({ academicYearId }: { academicYearId: strin
                 </div>
 
                 <div className="flex flex-col gap-1.5">
-                    <label className="label-swiss !mb-0 !text-[10px]">
+                    <label className="label-swiss !mb-0 !text-micro">
                         Seleccione el Curso a Postular <span className="text-red-500">*</span>
                     </label>
                     <CourseSelector academicYearId={academicYearId} />
                     {errors.classroomId && (
-                        <p className="text-[9px] font-bold text-red-500 uppercase tracking-widest mt-1">
+                        <p className="text-micro font-bold text-red-500 uppercase tracking-widest mt-1">
                             {errors.classroomId.message}
                         </p>
                     )}

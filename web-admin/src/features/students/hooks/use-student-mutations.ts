@@ -1,6 +1,7 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { StudentsService } from "../api/students.service";
+import { StudentsService } from "../api/students.service";
+import type { ApiError } from '@/shared/api/api-error'
 
 interface UseStudentMutationsProps {
   onSuccessAction?: () => void;
@@ -19,7 +20,7 @@ export const useStudentMutations = ({ onSuccessAction, refetchTable }: UseStuden
       refetchTable?.();
       onSuccessAction?.();
     },
-    onError: (error: any) => {
+    onError: (error: ApiError) => {
       const msg = error.response?.data?.message || "Error al enviar la notificación";
       toast.error(typeof msg === "string" ? msg : msg[0]);
     },
@@ -34,7 +35,7 @@ export const useStudentMutations = ({ onSuccessAction, refetchTable }: UseStuden
       refetchTable?.();
       onSuccessAction?.();
     },
-    onError: (error: any) => {
+    onError: (error: ApiError) => {
       const msg = error.response?.data?.message || "Error al registrar la entrega física";
       toast.error(typeof msg === "string" ? msg : msg[0]);
     },

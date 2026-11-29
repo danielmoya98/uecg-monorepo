@@ -6,6 +6,9 @@ import { ContinuousAssessmentController } from './continuous-assessment.controll
 import { ContinuousAssessmentService } from './continuous-assessment.service';
 import { GradeExtensionsController } from './grade-extensions.controller';
 import { GradeExtensionsService } from './grade-extensions.service';
+import { GradeExtensionRequestsController } from './grade-extension-requests.controller';
+import { GradeExtensionRequestsService } from './grade-extension-requests.service';
+import { SystemNotificationsModule } from '../system-notifications/system-notifications.module';
 import { PreSieController } from './pre-sie.controller';
 import { PreSieService } from './pre-sie.service';
 import { PrismaModule } from '../prisma/prisma.module';
@@ -13,6 +16,7 @@ import { PrismaModule } from '../prisma/prisma.module';
 @Module({
   imports: [
     PrismaModule,
+    SystemNotificationsModule,
     BullModule.registerQueue({
       name: 'notifications-queue',
     }),
@@ -21,12 +25,14 @@ import { PrismaModule } from '../prisma/prisma.module';
     GradesController,
     ContinuousAssessmentController,
     GradeExtensionsController,
+    GradeExtensionRequestsController,
     PreSieController,
   ],
   providers: [
     GradesService,
     ContinuousAssessmentService,
     GradeExtensionsService,
+    GradeExtensionRequestsService,
     PreSieService,
   ],
   exports: [

@@ -1,0 +1,118 @@
+/* GENERADO (scripts de tema): versión oscura de la paleta Tailwind usada por
+   los módulos antiguos, para que respeten el tema sin variantes dark: propias.
+   - 50/100 se usan como fondo  → tinte del color sobre la tarjeta oscura.
+   - 200/300 se usan como borde → tinte más marcado.
+   - 600–950 se usan como texto → tono claro con contraste AA.
+   Los tonos 400/500 y los fondos sólidos (bg-red-600 con texto blanco) no cambian.
+   Las clases neutras (gray/slate) se invierten completas y zinc se alinea a la escala índigo. */
+
+[data-theme="dark"] {
+  --color-red-50: color-mix(in oklab, #ef4444 12%, var(--uecg-card));
+  --color-red-100: color-mix(in oklab, #ef4444 18%, var(--uecg-card));
+  --color-red-200: color-mix(in oklab, #ef4444 28%, var(--uecg-card));
+  --color-red-300: color-mix(in oklab, #ef4444 40%, var(--uecg-card));
+  --color-green-50: color-mix(in oklab, #22c55e 12%, var(--uecg-card));
+  --color-green-100: color-mix(in oklab, #22c55e 18%, var(--uecg-card));
+  --color-green-200: color-mix(in oklab, #22c55e 28%, var(--uecg-card));
+  --color-green-300: color-mix(in oklab, #22c55e 40%, var(--uecg-card));
+  --color-emerald-50: color-mix(in oklab, #10b981 12%, var(--uecg-card));
+  --color-emerald-100: color-mix(in oklab, #10b981 18%, var(--uecg-card));
+  --color-emerald-200: color-mix(in oklab, #10b981 28%, var(--uecg-card));
+  --color-emerald-300: color-mix(in oklab, #10b981 40%, var(--uecg-card));
+  --color-amber-50: color-mix(in oklab, #f59e0b 12%, var(--uecg-card));
+  --color-amber-100: color-mix(in oklab, #f59e0b 18%, var(--uecg-card));
+  --color-amber-200: color-mix(in oklab, #f59e0b 28%, var(--uecg-card));
+  --color-amber-300: color-mix(in oklab, #f59e0b 40%, var(--uecg-card));
+  --color-yellow-50: color-mix(in oklab, #eab308 12%, var(--uecg-card));
+  --color-yellow-100: color-mix(in oklab, #eab308 18%, var(--uecg-card));
+  --color-yellow-200: color-mix(in oklab, #eab308 28%, var(--uecg-card));
+  --color-yellow-300: color-mix(in oklab, #eab308 40%, var(--uecg-card));
+  --color-orange-50: color-mix(in oklab, #f97316 12%, var(--uecg-card));
+  --color-orange-100: color-mix(in oklab, #f97316 18%, var(--uecg-card));
+  --color-orange-200: color-mix(in oklab, #f97316 28%, var(--uecg-card));
+  --color-orange-300: color-mix(in oklab, #f97316 40%, var(--uecg-card));
+  --color-blue-50: color-mix(in oklab, #7b8cff 12%, var(--uecg-card));
+  --color-blue-100: color-mix(in oklab, #7b8cff 18%, var(--uecg-card));
+  --color-blue-200: color-mix(in oklab, #7b8cff 28%, var(--uecg-card));
+  --color-blue-300: color-mix(in oklab, #7b8cff 40%, var(--uecg-card));
+  --color-purple-50: color-mix(in oklab, #a855f7 12%, var(--uecg-card));
+  --color-purple-100: color-mix(in oklab, #a855f7 18%, var(--uecg-card));
+  --color-purple-200: color-mix(in oklab, #a855f7 28%, var(--uecg-card));
+  --color-purple-300: color-mix(in oklab, #a855f7 40%, var(--uecg-card));
+  --color-gray-50: #141821;
+  --color-gray-100: #1a1f2a;
+  --color-gray-200: #262b38;
+  --color-gray-300: #343a4a;
+  --color-gray-400: #6b7285;
+  --color-gray-500: #9aa1b2;
+  --color-gray-600: #aeb4c3;
+  --color-gray-700: #c9cdd8;
+  --color-gray-800: #dcdfe7;
+  --color-gray-900: #e8eaf0;
+  --color-gray-950: #f4f5f8;
+  --color-slate-50: #141821;
+  --color-slate-100: #1a1f2a;
+  --color-slate-200: #262b38;
+  --color-slate-300: #343a4a;
+  --color-slate-400: #6b7285;
+  --color-slate-500: #9aa1b2;
+  --color-slate-600: #aeb4c3;
+  --color-slate-700: #c9cdd8;
+  --color-slate-800: #dcdfe7;
+  --color-slate-900: #e8eaf0;
+  --color-slate-950: #f4f5f8;
+  --color-zinc-50: #f4f5f8;
+  --color-zinc-100: #e8eaf0;
+  --color-zinc-200: #dcdfe7;
+  --color-zinc-300: #c2c7d3;
+  --color-zinc-400: #9aa1b2;
+  --color-zinc-500: #6b7285;
+  --color-zinc-600: #4b5263;
+  --color-zinc-700: #343a4a;
+  --color-zinc-800: #222734;
+  --color-zinc-900: #11141b;
+  --color-zinc-950: #0b0d12;
+}
+
+/* Textos de color: solo la clase de texto (los fondos sólidos del mismo tono siguen igual).
+   Sin @layer a propósito, para imponerse a las utilidades en modo oscuro. */
+[data-theme="dark"] .text-red-600 { color: #f87171; }
+[data-theme="dark"] .text-red-700 { color: #fca5a5; }
+[data-theme="dark"] .text-red-800 { color: #fecaca; }
+[data-theme="dark"] .text-red-900 { color: #fee2e2; }
+[data-theme="dark"] .text-red-950 { color: #fef2f2; }
+[data-theme="dark"] .text-green-600 { color: #4ade80; }
+[data-theme="dark"] .text-green-700 { color: #86efac; }
+[data-theme="dark"] .text-green-800 { color: #bbf7d0; }
+[data-theme="dark"] .text-green-900 { color: #dcfce7; }
+[data-theme="dark"] .text-green-950 { color: #f0fdf4; }
+[data-theme="dark"] .text-emerald-600 { color: #34d399; }
+[data-theme="dark"] .text-emerald-700 { color: #6ee7b7; }
+[data-theme="dark"] .text-emerald-800 { color: #a7f3d0; }
+[data-theme="dark"] .text-emerald-900 { color: #d1fae5; }
+[data-theme="dark"] .text-emerald-950 { color: #ecfdf5; }
+[data-theme="dark"] .text-amber-600 { color: #fbbf24; }
+[data-theme="dark"] .text-amber-700 { color: #fcd34d; }
+[data-theme="dark"] .text-amber-800 { color: #fde68a; }
+[data-theme="dark"] .text-amber-900 { color: #fef3c7; }
+[data-theme="dark"] .text-amber-950 { color: #fffbeb; }
+[data-theme="dark"] .text-yellow-600 { color: #facc15; }
+[data-theme="dark"] .text-yellow-700 { color: #fde047; }
+[data-theme="dark"] .text-yellow-800 { color: #fef08a; }
+[data-theme="dark"] .text-yellow-900 { color: #fef9c3; }
+[data-theme="dark"] .text-yellow-950 { color: #fefce8; }
+[data-theme="dark"] .text-orange-600 { color: #fb923c; }
+[data-theme="dark"] .text-orange-700 { color: #fdba74; }
+[data-theme="dark"] .text-orange-800 { color: #fed7aa; }
+[data-theme="dark"] .text-orange-900 { color: #ffedd5; }
+[data-theme="dark"] .text-orange-950 { color: #fff7ed; }
+[data-theme="dark"] .text-blue-600 { color: #93a2ff; }
+[data-theme="dark"] .text-blue-700 { color: #b4beff; }
+[data-theme="dark"] .text-blue-800 { color: #cfd5ff; }
+[data-theme="dark"] .text-blue-900 { color: #e3e7ff; }
+[data-theme="dark"] .text-blue-950 { color: #f1f3ff; }
+[data-theme="dark"] .text-purple-600 { color: #c084fc; }
+[data-theme="dark"] .text-purple-700 { color: #d8b4fe; }
+[data-theme="dark"] .text-purple-800 { color: #e9d5ff; }
+[data-theme="dark"] .text-purple-900 { color: #f3e8ff; }
+[data-theme="dark"] .text-purple-950 { color: #faf5ff; }

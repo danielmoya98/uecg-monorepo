@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react'
 import { createPortal } from 'react-dom'
 import { DragDropContext } from '@hello-pangea/dnd'
 import type { DropResult } from '@hello-pangea/dnd'
-import { Loader2, X, FileText, CalendarDays, MapPin, Clock } from 'lucide-react'
+import { X, FileText, CalendarDays, MapPin, Clock } from 'lucide-react'
 import { useQuery } from '@tanstack/react-query'
 import { useRouteContext } from '@tanstack/react-router'
 
@@ -16,6 +16,8 @@ import type { TimetableSlot } from '../types/timetables.types'
 import { SubjectBank } from './subject-bank'
 import { GridTable } from './grid-table'
 import { CustomSelect } from './custom-select'
+import { TimetableVariantSelect } from './timetable-variant-select'
+import { Spinner, Skeleton, Button, IconButton } from '@/shared/ui'
 
 // ==========================================
 // PROPS DEL COMPONENTE
@@ -31,17 +33,17 @@ interface ClassroomScheduleDrawerProps {
 // ==========================================
 function DrawerSkeleton({ canManage }: { canManage: boolean }) {
   return (
-    <div className="flex flex-1 overflow-hidden animate-pulse bg-white">
+    <div className="flex flex-1 overflow-hidden bg-white">
       {canManage && (
         <div className="w-56 md:w-60 shrink-0 bg-white border-r border-gray-200 p-4 flex flex-col gap-3">
-          <div className="h-4 w-32 bg-gray-200 mb-2" />
+          <Skeleton className="h-4 w-32 mb-2" />
           {[1, 2, 3, 4, 5].map((i) => (
             <div key={i} className="h-12 bg-gray-100 border border-gray-200" />
           ))}
         </div>
       )}
       <div className="flex-1 p-6">
-        <div className="w-full h-10 bg-gray-200 mb-2" />
+        <Skeleton className="w-full h-10 mb-2" />
         {[1, 2, 3, 4, 5, 6].map((i) => (
           <div key={i} className="w-full h-16 bg-gray-50 border-b border-gray-200 mb-1" />
         ))}
@@ -63,7 +65,7 @@ function DrawerEmptyState({ shift }: { shift: string }) {
         <h3 className="text-xl font-black uppercase tracking-tighter text-uecg-dark">
           Reloj Escolar Incompleto
         </h3>
-        <p className="text-[10px] font-bold uppercase tracking-widest text-uecg-gray mt-3 leading-relaxed">
+        <p className="text-micro font-bold uppercase tracking-widest text-uecg-gray mt-3 leading-relaxed">
           No se encontraron periodos de clase configurados para el{' '}
           <span className="text-uecg-blue font-black">TURNO {shift}</span>. El sistema necesita
           conocer las horas de inicio, fin y recreos antes de permitir organizar materias.
@@ -200,10 +202,10 @@ export function ClassroomScheduleDrawer({
             </div>
             <div>
               <div className="flex items-center gap-3">
-                <span className="text-[9px] font-black uppercase tracking-widest text-blue-300 border border-blue-400/30 px-2 py-0.5">
+                <span className="text-micro font-black uppercase tracking-widest text-blue-300 border border-blue-400/30 px-2 py-0.5">
                   Turno {classroom.shift}
                 </span>
-                <span className="text-[9px] font-black uppercase tracking-widest text-gray-400 hidden sm:block">
+                <span className="text-micro font-black uppercase tracking-widest text-gray-400 hidden sm:block">
                   Educación {classroom.level}
                 </span>
               </div>
@@ -213,8 +215,8 @@ export function ClassroomScheduleDrawer({
             </div>
           </div>
           <div className="flex items-center gap-3 md:gap-4">
-            <button
-              type="button"
+            <TimetableVariantSelect tone="dark" />
+            <Button variant="secondary"
               onClick={() =>
                 handleDownloadIndividualPDF(
                   classroom.id,
@@ -224,25 +226,21 @@ export function ClassroomScheduleDrawer({
                 )
               }
               disabled={isLoading || periods.length === 0 || isDownloadingPdf}
-              className="px-4 py-2.5 md:px-6 md:py-3 border border-white/30 text-white hover:bg-white hover:text-uecg-dark transition-colors text-[9px] md:text-[10px] font-black uppercase tracking-widest flex items-center gap-2 cursor-pointer outline-none shadow-sm disabled:opacity-50 disabled:cursor-not-allowed"
             >
               {isDownloadingPdf ? (
-                <Loader2 className="w-4 h-4 animate-spin" />
+                <Spinner size="md" label="" />
               ) : (
                 <FileText className="w-4 h-4" />
               )}
               <span className="hidden sm:block">
                 {isDownloadingPdf ? 'Generando...' : 'Generar PDF'}
               </span>
-            </button>
-            <button
-              type="button"
+            </Button>
+            <IconButton label="Cerrar cajón" variant="danger" size="sm"
               onClick={onClose}
-              className="p-2 md:p-2.5 bg-white/10 hover:bg-red-600 transition-colors cursor-pointer outline-none shadow-sm"
-              aria-label="Cerrar cajón"
             >
               <X className="w-5 h-5 md:w-6 md:h-6" />
-            </button>
+            </IconButton>
           </div>
         </header>
 
@@ -266,8 +264,8 @@ export function ClassroomScheduleDrawer({
                 {(isCreating || isDeleting) && (
                   <div className="absolute inset-0 z-50 flex items-center justify-center bg-white/75">
                     <div className="bg-uecg-dark text-white px-6 py-4 flex items-center gap-3 shadow-2xl">
-                      <Loader2 className="w-5 h-5 animate-spin" />
-                      <span className="text-[10px] font-black uppercase tracking-widest">
+                      <Spinner size="md" label="" className="w-5 h-5" />
+                      <span className="text-micro font-black uppercase tracking-widest">
                         Sincronizando Malla...
                       </span>
                     </div>
@@ -331,20 +329,17 @@ export function ClassroomScheduleDrawer({
                     </h3>
                   </div>
                 </div>
-                <button
-                  type="button"
+                <IconButton label="Cerrar reasignador" variant="inverse" size="xs"
                   onClick={() => setEditingSlot(null)}
                   disabled={isUpdatingSpace}
-                  className="p-1.5 text-white/50 hover:text-white transition-colors cursor-pointer outline-none"
-                  aria-label="Cerrar reasignador"
                 >
                   <X className="w-5 h-5" />
-                </button>
+                </IconButton>
               </div>
             </div>
 
             <div className="p-6 flex-1 overflow-y-auto custom-scrollbar flex flex-col">
-              <p className="text-[10px] text-uecg-gray font-bold uppercase tracking-widest mb-6 leading-relaxed bg-gray-50 p-4 border border-uecg-line border-l-2 border-l-uecg-blue">
+              <p className="text-micro text-uecg-gray font-bold uppercase tracking-widest mb-6 leading-relaxed bg-gray-50 p-4 border border-uecg-line border-l-2 border-l-uecg-blue">
                 Se modificará el espacio físico para la materia de{' '}
                 <span className="text-uecg-blue font-black">
                   {editingSlot?.teacherAssignment?.subject?.name}
@@ -353,7 +348,7 @@ export function ClassroomScheduleDrawer({
               </p>
 
               <div className="flex flex-col gap-2 flex-1">
-                <label className="text-[10px] font-black uppercase tracking-widest text-uecg-dark">
+                <label className="text-micro font-black uppercase tracking-widest text-uecg-dark">
                   Ubicación Asignada
                 </label>
                 <CustomSelect
@@ -370,22 +365,20 @@ export function ClassroomScheduleDrawer({
                 type="button"
                 onClick={() => setEditingSlot(null)}
                 disabled={isUpdatingSpace}
-                className="flex-1 py-4 text-[11px] font-bold uppercase tracking-widest border border-uecg-line text-uecg-gray hover:bg-white shadow-sm cursor-pointer"
+                className="flex-1 py-4 text-caption font-bold uppercase tracking-widest border border-uecg-line text-uecg-gray hover:bg-white shadow-sm cursor-pointer"
               >
                 Cancelar
               </button>
-              <button
-                type="button"
+              <Button variant="dark" size="lg"
                 onClick={() => updateSpace({ id: editingSlot.id, physicalSpaceId: editSpaceId || null })}
-                disabled={isUpdatingSpace}
-                className="flex-1 py-4 text-[11px] font-black uppercase tracking-widest bg-uecg-dark text-white hover:bg-uecg-blue flex justify-center items-center gap-2 shadow-sm cursor-pointer"
+                disabled={isUpdatingSpace} className="flex-1"
               >
                 {isUpdatingSpace ? (
-                  <Loader2 className="w-4 h-4 animate-spin" />
+                  <Spinner size="md" label="" />
                 ) : (
                   'Guardar Cambios'
                 )}
-              </button>
+              </Button>
             </div>
           </div>
         </div>

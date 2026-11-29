@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { useForm, FormProvider } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { ChevronRight, ChevronLeft, Save, CheckCircle, Loader2, AlertTriangle } from "lucide-react";
+import { ChevronRight, ChevronLeft, Save, CheckCircle, AlertTriangle } from "lucide-react";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { useNavigate } from "@tanstack/react-router";
@@ -17,6 +17,9 @@ import StepIdentity from "@/features/students/components/public-form/steps/StepI
 import StepAddressSocio from "@/features/students/components/public-form/steps/StepAddressSocio";
 import StepGuardians from "@/features/students/components/public-form/steps/StepGuardians";
 import StepAcademic from "@/features/students/components/public-form/steps/StepAcademic";
+import { Spinner, Button } from '@/shared/ui'
+import { logger } from '@/shared/utils/logger'
+import type { ApiError } from '@/shared/api/api-error'
 
 const STEPS = [
   {
@@ -71,14 +74,14 @@ export default function AdminEnrollmentForm() {
   const { errors } = methods.formState;
   useEffect(() => {
     if (Object.keys(errors).length > 0) {
-      console.log("🛑 ERRORES DE VALIDACIÓN ZOD QUE BLOQUEAN EL SUBMIT:", errors);
+      logger.debug("🛑 ERRORES DE VALIDACIÓN ZOD QUE BLOQUEAN EL SUBMIT:", errors);
     }
   }, [errors]);
 
   const mutation = useMutation({
     mutationFn: (data: RudePayload) => StudentsService.registerPublicRude(currentYear!.id, data),
     onSuccess: () => setIsSuccess(true),
-    onError: (error: any) => {
+    onError: (error: ApiError) => {
       const msg = error.response?.data?.message || "Ocurrió un error al registrar en ventanilla";
       toast.error(typeof msg === "string" ? msg : msg[0]);
     },
@@ -86,7 +89,7 @@ export default function AdminEnrollmentForm() {
 
   const nextStep = async () => {
     const fieldsToValidate = STEPS.find((s) => s.id === currentStep)?.fields || [];
-    const isStepValid = await methods.trigger(fieldsToValidate as any);
+    const isStepValid = await methods.trigger(fieldsToValidate as Parameters<typeof methods.trigger>[0]);
     if (isStepValid) setCurrentStep((prev) => Math.min(prev + 1, STEPS.length));
   };
 
@@ -95,7 +98,7 @@ export default function AdminEnrollmentForm() {
   if (isLoadingYear) {
     return (
       <div className="flex justify-center p-12 border border-uecg-line bg-white">
-        <Loader2 className="w-8 h-8 animate-spin text-uecg-blue" />
+        <Spinner size="xl" className="text-uecg-blue" />
       </div>
     );
   }
@@ -122,22 +125,20 @@ export default function AdminEnrollmentForm() {
           ingrese el código oficial del SIE.
         </p>
         <div className="mt-8 flex justify-center gap-4">
-          <button
+          <Button variant="secondary" size="lg"
             onClick={() => {
               methods.reset();
               setCurrentStep(1);
               setIsSuccess(false);
             }}
-            className="px-6 py-3 font-bold uppercase tracking-widest text-[11px] border border-uecg-line text-uecg-text hover:bg-gray-50 transition-colors"
           >
             Registrar Otro Alumno
-          </button>
-          <button
+          </Button>
+          <Button variant="dark" size="lg"
             onClick={() => navigate({ to: "/enrollments" })}
-            className="px-6 py-3 font-bold uppercase tracking-widest text-[11px] bg-uecg-dark text-white hover:bg-black transition-colors"
           >
             Ir a la Bandeja
-          </button>
+          </Button>
         </div>
       </div>
     );
@@ -150,7 +151,7 @@ export default function AdminEnrollmentForm() {
         {STEPS.map((step) => (
           <div
             key={step.id}
-            className={`flex-1 p-3 text-center text-[10px] font-black uppercase tracking-widest transition-colors ${currentStep === step.id ? "bg-uecg-blue text-white" : "text-uecg-gray"}`}
+            className={`flex-1 p-3 text-center text-micro font-black uppercase tracking-widest transition-colors ${currentStep === step.id ? "bg-uecg-blue text-white" : "text-uecg-gray"}`}
           >
             {step.id}. {step.title}
           </div>
@@ -163,7 +164,7 @@ export default function AdminEnrollmentForm() {
           onSubmit={methods.handleSubmit(
             (data) => mutation.mutate(data as RudePayload),
             (formErrors) => {
-              console.error("🛑 FORMULARIO RECHAZADO POR:", formErrors);
+              logger.error("🛑 FORMULARIO RECHAZADO POR:", formErrors);
               toast.error("Faltan datos obligatorios o hay errores de formato. Revisa la consola (F12).");
             }
           )}
@@ -178,32 +179,27 @@ export default function AdminEnrollmentForm() {
           </div>
 
           <div className="mt-10 pt-6 border-t border-uecg-line flex justify-between">
-            <button
-              type="button"
+            <Button variant="secondary" size="lg"
               onClick={prevStep}
               disabled={currentStep === 1}
-              className="px-6 py-3 border border-uecg-line font-bold uppercase tracking-widest text-xs text-uecg-gray hover:bg-gray-50 disabled:opacity-0 transition-colors flex items-center gap-2 outline-none"
             >
               <ChevronLeft className="w-4 h-4" /> Atrás
-            </button>
+            </Button>
 
             {currentStep < STEPS.length ? (
-              <button
-                type="button"
+              <Button variant="dark" size="lg"
                 onClick={nextStep}
-                className="px-6 py-3 bg-uecg-dark text-white font-bold uppercase tracking-widest text-xs hover:bg-black transition-colors flex items-center gap-2 outline-none"
               >
                 Siguiente <ChevronRight className="w-4 h-4" />
-              </button>
+              </Button>
             ) : (
-              <button
+              <Button variant="primary" size="lg"
                 type="submit"
                 disabled={mutation.isPending}
-                className="px-8 py-3 bg-uecg-blue text-white font-black uppercase tracking-widest text-xs hover:bg-blue-700 transition-colors flex items-center gap-2 disabled:opacity-50 outline-none"
               >
                 {mutation.isPending ? "Procesando..." : "Guardar Ficha Manual"}{" "}
                 <Save className="w-4 h-4" />
-              </button>
+              </Button>
             )}
           </div>
         </form>

@@ -129,20 +129,4 @@ export class CreateInstitutionDto {
   @IsOptional()
   @IsString()
   motto?: string;
-
-  @ApiPropertyOptional({
-    example: '/assets/logo.svg',
-    description: 'Ruta o URL del logo oficial institucional',
-  })
-  @IsOptional()
-  @IsString()
-  logoUrl?: string;
-
-  @ApiPropertyOptional({
-    example: null,
-    description: 'Ruta o URL del sello institucional oficial (opcional)',
-  })
-  @IsOptional()
-  @IsString()
-  sealUrl?: string;
 }

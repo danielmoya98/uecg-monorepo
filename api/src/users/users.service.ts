@@ -105,7 +105,7 @@ export class UsersService {
     // 🔥 Encriptamos los datos sensibles entrantes
     if (data.ci) {
       updateData.ci = this.encryptionService.encrypt(data.ci);
-      updateData.ciHash = this.encryptionService.generateBlindIndex(data.ci);
+      updateData.ciHash = this.encryptionService.generateCiIndex(data.ci);
     }
     if (data.phone) {
       updateData.phone = this.encryptionService.encrypt(data.phone);
@@ -184,6 +184,24 @@ export class UsersService {
   // 2. LÓGICA ADMINISTRATIVA (ABAC PROTECTED)
   // ==========================================
 
+  /**
+   * Roles que quien consulta puede asignar al crear o editar cuentas de personal.
+   * Excluye plantillas sin activar, Super Admin, Estudiante (se crean por matrícula)
+   * y, para la Dirección, el rol Director.
+   */
+  async getAssignableRoles(requestingUser: AuthenticatedUser) {
+    const excluded = ['SUPER_ADMIN', 'ESTUDIANTE'];
+    if (requestingUser.role !== 'SUPER_ADMIN') excluded.push('DIRECTOR');
+
+    const roles = await this.prisma.role.findMany({
+      where: { isTemplate: false, name: { notIn: excluded } },
+      select: { name: true, description: true },
+      orderBy: { name: 'asc' },
+    });
+
+    return roles.map((r) => ({ value: r.name, label: r.description ?? r.name }));
+  }
+
   async create(data: any, requestingUser: AuthenticatedUser) {
     // 🔥 ABAC: El Director no puede crear roles superiores
     if (
@@ -207,6 +225,10 @@ export class UsersService {
       });
       if (!roleRecord)
         throw new BadRequestException(`El rol '${data.role}' no existe.`);
+      if (roleRecord.isTemplate)
+        throw new BadRequestException(
+          `El rol '${data.role}' es una plantilla sin activar. Pide al Super Admin que la active.`,
+        );
 
       const salt = await bcrypt.genSalt(10);
       const hashedPassword = await bcrypt.hash(data.passwordRaw, salt);
@@ -316,6 +338,11 @@ export class UsersService {
       });
       if (!roleRecord) {
         throw new BadRequestException(`El rol '${data.role}' no existe.`);
+      }
+      if (roleRecord.isTemplate) {
+        throw new BadRequestException(
+          `El rol '${data.role}' es una plantilla sin activar. Pide al Super Admin que la active.`,
+        );
       }
       roleId = roleRecord.id;
     }

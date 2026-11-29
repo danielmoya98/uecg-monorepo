@@ -8,8 +8,10 @@ import { PrismaModule } from '../prisma/prisma.module';
 
 import { InstitutionsModule } from '../institutions/institutions.module';
 
+import { FirebaseModule } from '../firebase/firebase.module';
+
 @Module({
-  imports: [PrismaModule, InstitutionsModule],
+  imports: [PrismaModule, InstitutionsModule, FirebaseModule],
 
   controllers: [DashboardController],
 

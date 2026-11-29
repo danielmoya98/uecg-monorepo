@@ -27,7 +27,7 @@ export const profileSchema = z.object({
     .string()
     .min(3, "El nombre debe tener al menos 3 caracteres")
     .regex(
-      /^[a-zA-ZáéíóúÁÉÍÓÚñÑüÜ\s\.\'-]+$/,
+      /^[a-zA-ZáéíóúÁÉÍÓÚñÑüÜ\s.'-]+$/,
       "El nombre completo solo debe contener letras y espacios (sin números)"
     ),
   ciNumber: z

@@ -1,16 +1,7 @@
 import React, { useState, useEffect, useMemo } from 'react';
-import {
-  GraduationCap,
-  Calculator,
-  CalendarCheck2,
-  ArrowRightCircle,
-  AlertTriangle,
-  CheckCircle2,
-  HelpCircle,
-  Award,
-  Search,
-  FileCheck2,
-} from 'lucide-react';
+import { GraduationCap, Calculator, CalendarCheck2, ArrowRightCircle, AlertTriangle, CheckCircle2, HelpCircle, Award, Search, FileCheck2, FileText } from 'lucide-react';
+import { toast } from 'sonner';
+import { useQuery } from '@tanstack/react-query';
 import { AcademicClosureService } from '../api/academic-closure.service';
 import { AcademicYearsService } from '@/features/academic-years/api/academic-years.service';
 import { ClassroomsService } from '@/features/classrooms/api/classrooms.service';
@@ -20,7 +11,14 @@ import type {
   PromotionStatus,
 } from '../types/academic-closure.types';
 import { SwissTableContainer } from '@/shared/ui/swiss-table-container';
+import { PageHeader } from '@/shared/ui/page-header';
+import { SwissEmptyState } from '@/shared/ui/swiss-empty-state';
 import { DrawerShell, DrawerHeader } from '@/shared/ui/drawer-shell';
+import { Spinner, confirm, Button, Tabs } from '@/shared/ui'
+import { logger } from '@/shared/utils/logger'
+import { asApiError } from '@/shared/api/api-error'
+import type { Classroom } from '@/features/classrooms/types/classrooms.types'
+import type { AcademicYearData } from '@/features/academic-years/types/academic-years.types'
 
 export default function AcademicClosurePage() {
   const [activeTab, setActiveTab] = useState<
@@ -28,14 +26,12 @@ export default function AcademicClosurePage() {
   >('averages');
 
   // Estados de configuración de contexto
-  const [academicYears, setAcademicYears] = useState<any[]>([]);
+  const [academicYears, setAcademicYears] = useState<AcademicYearData[]>([]);
   const [selectedYearId, setSelectedYearId] = useState<string>('');
-  const [classrooms, setClassrooms] = useState<any[]>([]);
+  const [classrooms, setClassrooms] = useState<Classroom[]>([]);
   const [selectedClassroomId, setSelectedClassroomId] = useState<string>('');
 
   // Estados de datos
-  const [sheetData, setSheetData] = useState<AnnualSheetResponse | null>(null);
-  const [loadingSheet, setLoadingSheet] = useState(false);
   const [calculating, setCalculating] = useState(false);
   const [search, setSearch] = useState('');
 
@@ -67,12 +63,12 @@ export default function AcademicClosurePage() {
         const res = await AcademicYearsService.getAll(1, 20, '');
         const items = res?.data || [];
         setAcademicYears(items);
-        const active = items.find((y: any) => y.status === 'ACTIVE') || items[0];
+        const active = items.find((y: AcademicYearData) => y.status === 'ACTIVE') || items[0];
         if (active) {
           setSelectedYearId(active.id);
         }
       } catch (err) {
-        console.error('Error cargando gestiones escolares:', err);
+        logger.error('Error cargando gestiones escolares:', err);
       }
     };
     loadYears();
@@ -95,35 +91,26 @@ export default function AcademicClosurePage() {
           setSelectedClassroomId(items[0].id);
         } else {
           setSelectedClassroomId('');
-          setSheetData(null);
         }
       } catch (err) {
-        console.error('Error cargando aulas:', err);
+        logger.error('Error cargando aulas:', err);
       }
     };
     loadClassrooms();
   }, [selectedYearId]);
 
-  // Carga de la sábana anual al cambiar aula
+  // Sábana anual del curso elegido (React Query: caché, sin peticiones duplicadas).
+  const sheetQuery = useQuery({
+    queryKey: ['annual-sheet', selectedClassroomId],
+    queryFn: () => AcademicClosureService.getAnnualSheet(selectedClassroomId),
+    enabled: !!selectedClassroomId,
+  });
+  const sheetData: AnnualSheetResponse | null = selectedClassroomId ? (sheetQuery.data ?? null) : null;
+  const loadingSheet = sheetQuery.isFetching;
+  /** Recarga tras calcular promedios, asentar recuperatorios o dictaminar. */
   const loadSheet = async () => {
-    if (!selectedClassroomId) return;
-    setLoadingSheet(true);
-    try {
-      const data = await AcademicClosureService.getAnnualSheet(
-        selectedClassroomId
-      );
-      setSheetData(data);
-    } catch (err) {
-      console.error('Error cargando sábana anual:', err);
-      setSheetData(null);
-    } finally {
-      setLoadingSheet(false);
-    }
+    await sheetQuery.refetch();
   };
-
-  useEffect(() => {
-    loadSheet();
-  }, [selectedClassroomId]);
 
   // 1. Cálculo de Promedios Anuales
   const handleCalculateAverages = async () => {
@@ -135,9 +122,10 @@ export default function AcademicClosurePage() {
         classroomId: selectedClassroomId || undefined,
       });
       await loadSheet();
-      alert('Promedios anuales calculados exitosamente.');
-    } catch (err: any) {
-      alert(
+      toast.success('Promedios anuales calculados exitosamente.');
+    } catch (caught) {
+      const err = asApiError(caught);
+      toast.error(
         err?.response?.data?.message || 'Error al calcular promedios anuales.'
       );
     } finally {
@@ -161,9 +149,10 @@ export default function AcademicClosurePage() {
       setDecemberScoreInput(51);
       setRecoveryNotes('');
       await loadSheet();
-      alert('Examen de recuperación asentado exitosamente.');
-    } catch (err: any) {
-      alert(
+      toast.success('Examen de recuperación asentado exitosamente.');
+    } catch (caught) {
+      const err = asApiError(caught);
+      toast.error(
         err?.response?.data?.message ||
           'Error al registrar examen de recuperación.'
       );
@@ -182,11 +171,12 @@ export default function AcademicClosurePage() {
         classroomId: selectedClassroomId || undefined,
       });
       await loadSheet();
-      alert(
-        `Dictamen de promoción generado:\n• Promovidos: ${res.promotedCount}\n• Retenidos: ${res.retainedCount}\n• Egresados: ${res.graduatedCount}`
-      );
-    } catch (err: any) {
-      alert(
+      toast.success('Dictamen de promoción generado', {
+        description: `Promovidos: ${res.promotedCount} · Retenidos: ${res.retainedCount} · Egresados: ${res.graduatedCount}`,
+      });
+    } catch (caught) {
+      const err = asApiError(caught);
+      toast.error(
         err?.response?.data?.message ||
           'Error al generar dictamen de promoción.'
       );
@@ -198,21 +188,21 @@ export default function AcademicClosurePage() {
   // 4. Migración a Siguiente Gestión
   const handleMigrate = async () => {
     if (!selectedYearId || !targetYearId) {
-      alert('Por favor seleccione la gestión origen y la gestión destino.');
+      toast.warning('Por favor seleccione la gestión origen y la gestión destino.');
       return;
     }
     if (selectedYearId === targetYearId) {
-      alert('La gestión origen y destino no pueden ser la misma.');
+      toast.warning('La gestión origen y destino no pueden ser la misma.');
       return;
     }
 
-    if (
-      !confirm(
-        '¿Está seguro de ejecutar la migración automática de matrículas a la nueva gestión? Esta acción creará las inscripciones de los alumnos promovidos y retenidos en el ciclo lectivo seleccionado.'
-      )
-    ) {
-      return;
-    }
+    const ok = await confirm({
+      title: 'Migrar matrículas a la nueva gestión',
+      description:
+        'Se crearán automáticamente las inscripciones de los alumnos promovidos y retenidos en la gestión destino.',
+      confirmLabel: 'Migrar matrículas',
+    });
+    if (!ok) return;
 
     setMigrating(true);
     try {
@@ -222,9 +212,10 @@ export default function AcademicClosurePage() {
         targetStatus: 'INSCRITO',
       });
       setMigrationResult(res);
-      alert(`Migración completada con éxito: ${res.totalMigrated} estudiantes matriculados.`);
-    } catch (err: any) {
-      alert(err?.response?.data?.message || 'Error en la migración de matrículas.');
+      toast.success(`Migración completada con éxito: ${res.totalMigrated} estudiantes matriculados.`);
+    } catch (caught) {
+      const err = asApiError(caught);
+      toast.error(err?.response?.data?.message || 'Error en la migración de matrículas.');
     } finally {
       setMigrating(false);
     }
@@ -301,26 +292,16 @@ export default function AcademicClosurePage() {
   return (
     <div className="flex flex-col gap-6 w-full pb-16 animate-in fade-in duration-300">
       {/* HEADER PRINCIPAL */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-uecg-line pb-4">
-        <div>
-          <div className="flex items-center gap-2 text-uecg-primary font-bold text-xs uppercase tracking-wider">
-            <GraduationCap className="w-4 h-4 text-uecg-primary" />
-            <span>Planificación Académica & Normativa Ley 070</span>
-          </div>
-          <h1 className="text-2xl font-black text-uecg-black tracking-tight mt-1">
-            Cierre de Gestión & Promoción Anual
-          </h1>
-          <p className="text-xs text-uecg-secondary mt-1 max-w-2xl">
-            Cálculo automático de promedios anuales (T1+T2+T3)/3, exámenes
-            extraordinarios de recuperación de diciembre, dictámenes de
-            promoción y motor de migración a la gestión siguiente.
-          </p>
-        </div>
-
+      <PageHeader
+        kickerIcon={GraduationCap}
+        kicker="Planificación Académica & Normativa Ley 070"
+        title="Cierre de Gestión & Promoción Anual"
+        description="Cálculo automático de promedios anuales (T1+T2+T3)/3, exámenes extraordinarios de recuperación de diciembre, dictámenes de promoción y motor de migración a la gestión siguiente."
+      >
         {/* SELECTORES DE CONTEXTO */}
         <div className="flex items-center gap-3 bg-white p-2 border border-uecg-line">
           <div>
-            <label className="block text-[10px] font-bold uppercase text-uecg-secondary">
+            <label className="block text-micro font-bold uppercase text-uecg-secondary">
               Gestión:
             </label>
             <select
@@ -339,7 +320,7 @@ export default function AcademicClosurePage() {
           <div className="h-6 w-px bg-uecg-line" />
 
           <div>
-            <label className="block text-[10px] font-bold uppercase text-uecg-secondary">
+            <label className="block text-micro font-bold uppercase text-uecg-secondary">
               Curso / Paralelo:
             </label>
             <select
@@ -355,63 +336,25 @@ export default function AcademicClosurePage() {
             </select>
           </div>
         </div>
-      </div>
+      </PageHeader>
 
       {/* TABS DE FASES */}
-      <div className="flex items-center border-b border-uecg-line gap-2 overflow-x-auto">
-        <button
-          onClick={() => setActiveTab('averages')}
-          className={`px-4 py-2.5 text-xs font-bold tracking-wider uppercase border-b-2 transition-all flex items-center gap-2 whitespace-nowrap ${
-            activeTab === 'averages'
-              ? 'border-uecg-primary text-uecg-primary bg-uecg-primary/5'
-              : 'border-transparent text-uecg-secondary hover:text-uecg-black'
-          }`}
-        >
-          <Calculator className="w-4 h-4" />
-          <span>1. Promedios Anuales (Ley 070)</span>
-        </button>
-
-        <button
-          onClick={() => setActiveTab('recovery')}
-          className={`px-4 py-2.5 text-xs font-bold tracking-wider uppercase border-b-2 transition-all flex items-center gap-2 whitespace-nowrap ${
-            activeTab === 'recovery'
-              ? 'border-uecg-primary text-uecg-primary bg-uecg-primary/5'
-              : 'border-transparent text-uecg-secondary hover:text-uecg-black'
-          }`}
-        >
-          <CalendarCheck2 className="w-4 h-4" />
-          <span>2. Recuperatorios (Diciembre)</span>
+      <Tabs
+        aria-label="Fases del cierre de gestión"
+        value={activeTab}
+        onValueChange={(v) => setActiveTab(v as typeof activeTab)}
+        items={[
+          { value: 'averages', label: <><span>1. Promedios Anuales (Ley 070)</span></>, icon: <Calculator className="w-4 h-4" /> },
+          { value: 'recovery', label: <><span>2. Recuperatorios (Diciembre)</span>
           {recoveryCandidates.length > 0 && (
-            <span className="ml-1 px-1.5 py-0.5 text-[10px] bg-red-100 text-red-800 font-bold border border-red-300">
+            <span className="ml-1 px-1.5 py-0.5 text-micro bg-red-100 text-red-800 font-bold border border-red-300">
               {recoveryCandidates.length}
             </span>
-          )}
-        </button>
-
-        <button
-          onClick={() => setActiveTab('dictamen')}
-          className={`px-4 py-2.5 text-xs font-bold tracking-wider uppercase border-b-2 transition-all flex items-center gap-2 whitespace-nowrap ${
-            activeTab === 'dictamen'
-              ? 'border-uecg-primary text-uecg-primary bg-uecg-primary/5'
-              : 'border-transparent text-uecg-secondary hover:text-uecg-black'
-          }`}
-        >
-          <Award className="w-4 h-4" />
-          <span>3. Dictamen de Promoción</span>
-        </button>
-
-        <button
-          onClick={() => setActiveTab('migration')}
-          className={`px-4 py-2.5 text-xs font-bold tracking-wider uppercase border-b-2 transition-all flex items-center gap-2 whitespace-nowrap ${
-            activeTab === 'migration'
-              ? 'border-uecg-primary text-uecg-primary bg-uecg-primary/5'
-              : 'border-transparent text-uecg-secondary hover:text-uecg-black'
-          }`}
-        >
-          <ArrowRightCircle className="w-4 h-4" />
-          <span>4. Motor de Migración de Matrículas</span>
-        </button>
-      </div>
+          )}</>, icon: <CalendarCheck2 className="w-4 h-4" /> },
+          { value: 'dictamen', label: <><span>3. Dictamen de Promoción</span></>, icon: <Award className="w-4 h-4" /> },
+          { value: 'migration', label: <><span>4. Motor de Migración de Matrículas</span></>, icon: <ArrowRightCircle className="w-4 h-4" /> },
+        ]}
+      />
 
       {/* TAB 1: PROMEDIOS ANUALES */}
       {activeTab === 'averages' && (
@@ -424,38 +367,33 @@ export default function AcademicClosurePage() {
                 placeholder="Buscar por estudiante o RUDE..."
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                className="w-full pl-9 pr-3 py-1.5 text-xs border border-uecg-line focus:outline-none focus:border-uecg-primary font-mono"
+                className="uecg-field w-full font-mono"
               />
             </div>
 
             <div className="flex items-center gap-2">
-              <button
+              <Button variant="primary"
                 onClick={handleCalculateAverages}
                 disabled={calculating}
-                className="px-4 py-2 bg-uecg-primary hover:bg-uecg-primary/95 text-white text-xs font-bold uppercase tracking-wider flex items-center gap-2 transition-all shadow-sm active:translate-y-px disabled:opacity-50"
               >
                 <Calculator className="w-4 h-4" />
                 <span>
                   {calculating ? 'Calculando...' : 'Consolidar Promedios Anuales'}
                 </span>
-              </button>
+              </Button>
             </div>
           </div>
 
           <SwissTableContainer isFetching={loadingSheet}>
             {!sheetData ? (
-              <div className="p-12 text-center text-xs text-uecg-secondary">
-                Seleccione un curso para ver la sábana anual.
-              </div>
+              <SwissEmptyState icon={FileText} title="Sin resultados" description="Seleccione un curso para ver la sábana anual." />
             ) : filteredStudents.length === 0 ? (
-              <div className="p-12 text-center text-xs text-uecg-secondary">
-                No hay estudiantes en este curso.
-              </div>
+              <SwissEmptyState icon={FileText} title="Sin resultados" description="No hay estudiantes en este curso." />
             ) : (
               <div className="overflow-x-auto">
                 <table className="w-full text-left border-collapse text-xs">
                   <thead>
-                    <tr className="border-b border-uecg-line bg-uecg-surface/60 text-[11px] font-bold uppercase tracking-wider text-uecg-secondary">
+                    <tr className="border-b border-uecg-line bg-uecg-surface/60 text-caption font-bold uppercase tracking-wider text-uecg-secondary">
                       <th className="py-2.5 px-3 sticky left-0 bg-uecg-surface z-10 border-r border-uecg-line min-w-[220px]">
                         Estudiante (RUDE)
                       </th>
@@ -467,7 +405,7 @@ export default function AcademicClosurePage() {
                           <div className="font-bold text-uecg-black truncate">
                             {sub.name}
                           </div>
-                          <div className="text-[9px] text-uecg-secondary font-mono">
+                          <div className="text-micro text-uecg-secondary font-mono">
                             T1 • T2 • T3 • PROM
                           </div>
                         </th>
@@ -477,7 +415,7 @@ export default function AcademicClosurePage() {
                       </th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-uecg-line font-mono text-[11px]">
+                  <tbody className="divide-y divide-uecg-line font-mono text-caption">
                     {filteredStudents.map((st) => (
                       <tr
                         key={st.enrollmentId}
@@ -487,7 +425,7 @@ export default function AcademicClosurePage() {
                           <div className="font-bold text-uecg-black text-xs">
                             {st.fullName}
                           </div>
-                          <div className="text-[10px] text-uecg-secondary font-mono">
+                          <div className="text-micro text-uecg-secondary font-mono">
                             RUDE: {st.rudeCode || 'S/R'}
                           </div>
                         </td>
@@ -508,7 +446,7 @@ export default function AcademicClosurePage() {
                                 isReprobado ? 'bg-red-50/50' : ''
                               }`}
                             >
-                              <div className="flex items-center justify-center gap-1.5 text-[10px]">
+                              <div className="flex items-center justify-center gap-1.5 text-micro">
                                 <span className="text-uecg-secondary">
                                   {g?.t1 ?? '-'}
                                 </span>
@@ -525,7 +463,7 @@ export default function AcademicClosurePage() {
                                 {g?.annualAverage !== null &&
                                 g?.annualAverage !== undefined ? (
                                   <span
-                                    className={`inline-block px-1.5 py-0.5 font-bold text-[10px] ${
+                                    className={`inline-block px-1.5 py-0.5 font-bold text-micro ${
                                       g.annualAverage >= 51
                                         ? 'bg-emerald-100 text-emerald-800'
                                         : 'bg-red-100 text-red-800 border border-red-300'
@@ -534,7 +472,7 @@ export default function AcademicClosurePage() {
                                     PROM: {g.annualAverage}
                                   </span>
                                 ) : (
-                                  <span className="text-uecg-secondary text-[10px]">
+                                  <span className="text-uecg-secondary text-micro">
                                     S/N
                                   </span>
                                 )}
@@ -575,14 +513,11 @@ export default function AcademicClosurePage() {
 
           <SwissTableContainer isFetching={loadingSheet}>
             {recoveryCandidates.length === 0 ? (
-              <div className="p-12 text-center text-xs text-uecg-secondary">
-                🎉 No hay estudiantes con materias reprobadas en este curso.
-                Todos alcanzaron el umbral aprobatorio (\(\ge 51\)).
-              </div>
+              <SwissEmptyState icon={FileText} title="Sin resultados" description="No hay estudiantes con materias reprobadas en este curso. Todos alcanzaron el umbral aprobatorio (≥ 51)." />
             ) : (
               <table className="w-full text-left border-collapse text-xs">
                 <thead>
-                  <tr className="border-b border-uecg-line bg-uecg-surface/60 text-[11px] font-bold uppercase tracking-wider text-uecg-secondary">
+                  <tr className="border-b border-uecg-line bg-uecg-surface/60 text-caption font-bold uppercase tracking-wider text-uecg-secondary">
                     <th className="py-2.5 px-3">Estudiante</th>
                     <th className="py-2.5 px-3">Asignatura</th>
                     <th className="py-2.5 px-3 text-center">T1 • T2 • T3</th>
@@ -594,7 +529,7 @@ export default function AcademicClosurePage() {
                     <th className="py-2.5 px-3 text-right">Acción</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-uecg-line font-mono text-[11px]">
+                <tbody className="divide-y divide-uecg-line font-mono text-caption">
                   {recoveryCandidates.map((c, idx) => (
                     <tr
                       key={idx}
@@ -636,7 +571,7 @@ export default function AcademicClosurePage() {
                         {c.finalScore !== null &&
                         c.finalScore !== undefined ? (
                           <span
-                            className={`px-2 py-0.5 text-[10px] font-bold ${
+                            className={`px-2 py-0.5 text-micro font-bold ${
                               c.finalScore >= 51
                                 ? 'bg-emerald-100 text-emerald-800'
                                 : 'bg-red-100 text-red-800'
@@ -661,7 +596,7 @@ export default function AcademicClosurePage() {
                             });
                             setDecemberScoreInput(c.decemberScore ?? 51);
                           }}
-                          className="px-2.5 py-1 bg-uecg-primary hover:bg-uecg-primary/95 text-white text-[10px] font-bold uppercase tracking-wider shadow-sm"
+                          className="px-2.5 py-1 bg-uecg-primary hover:bg-uecg-primary/95 text-white text-micro font-bold uppercase tracking-wider shadow-sm"
                         >
                           Asentar Nota
                         </button>
@@ -681,7 +616,7 @@ export default function AcademicClosurePage() {
           {/* TARJETAS DE ESTADÍSTICAS */}
           <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
             <div className="p-4 bg-white border border-uecg-line">
-              <div className="text-[10px] font-bold uppercase text-uecg-secondary">
+              <div className="text-micro font-bold uppercase text-uecg-secondary">
                 Población Total
               </div>
               <div className="text-2xl font-black text-uecg-black mt-1">
@@ -689,7 +624,7 @@ export default function AcademicClosurePage() {
               </div>
             </div>
             <div className="p-4 bg-emerald-50 border border-emerald-200">
-              <div className="text-[10px] font-bold uppercase text-emerald-800">
+              <div className="text-micro font-bold uppercase text-emerald-800">
                 Promovidos (Aprobados)
               </div>
               <div className="text-2xl font-black text-emerald-800 mt-1">
@@ -697,7 +632,7 @@ export default function AcademicClosurePage() {
               </div>
             </div>
             <div className="p-4 bg-red-50 border border-red-200">
-              <div className="text-[10px] font-bold uppercase text-red-800">
+              <div className="text-micro font-bold uppercase text-red-800">
                 Retenidos (Repiten Curso)
               </div>
               <div className="text-2xl font-black text-red-800 mt-1">
@@ -705,7 +640,7 @@ export default function AcademicClosurePage() {
               </div>
             </div>
             <div className="p-4 bg-blue-50 border border-blue-200">
-              <div className="text-[10px] font-bold uppercase text-blue-800">
+              <div className="text-micro font-bold uppercase text-blue-800">
                 Bachilleres Egresados
               </div>
               <div className="text-2xl font-black text-blue-800 mt-1">
@@ -715,34 +650,33 @@ export default function AcademicClosurePage() {
           </div>
 
           <div className="flex justify-end bg-white p-3 border border-uecg-line">
-            <button
+            <Button variant="primary"
               onClick={handleGenerateDictamen}
               disabled={dictaminating}
-              className="px-4 py-2 bg-uecg-primary hover:bg-uecg-primary/95 text-white text-xs font-bold uppercase tracking-wider flex items-center gap-2 shadow-sm disabled:opacity-50"
             >
               <FileCheck2 className="w-4 h-4" />
               <span>
                 {dictaminating ? 'Dictaminando...' : 'Emitir Dictamen de Promoción'}
               </span>
-            </button>
+            </Button>
           </div>
 
           <SwissTableContainer isFetching={loadingSheet}>
             {!sheetData ? (
-              <div className="p-12 text-center text-xs text-uecg-secondary">
-                Cargando datos del dictamen...
+              <div className="flex items-center justify-center gap-2 p-16 text-micro font-black uppercase tracking-widest text-uecg-gray">
+                <Spinner size="md" label="" className="text-uecg-blue" /> Cargando datos del dictamen...
               </div>
             ) : (
               <table className="w-full text-left border-collapse text-xs">
                 <thead>
-                  <tr className="border-b border-uecg-line bg-uecg-surface/60 text-[11px] font-bold uppercase tracking-wider text-uecg-secondary">
+                  <tr className="border-b border-uecg-line bg-uecg-surface/60 text-caption font-bold uppercase tracking-wider text-uecg-secondary">
                     <th className="py-2.5 px-3">Estudiante</th>
                     <th className="py-2.5 px-3">RUDE</th>
                     <th className="py-2.5 px-3">Situación Final Dictaminada</th>
                     <th className="py-2.5 px-3">Observaciones Legales</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-uecg-line font-mono text-[11px]">
+                <tbody className="divide-y divide-uecg-line font-mono text-caption">
                   {sheetData.students.map((st) => (
                     <tr
                       key={st.enrollmentId}
@@ -785,7 +719,7 @@ export default function AcademicClosurePage() {
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-4 border-t border-uecg-line">
               <div className="p-4 bg-uecg-surface/50 border border-uecg-line">
-                <label className="block text-[10px] font-bold uppercase text-uecg-secondary mb-1">
+                <label className="block text-micro font-bold uppercase text-uecg-secondary mb-1">
                   Gestión Origen (Con Dictamen):
                 </label>
                 <div className="font-bold text-sm text-uecg-black">
@@ -795,13 +729,13 @@ export default function AcademicClosurePage() {
               </div>
 
               <div className="p-4 bg-white border border-uecg-line">
-                <label className="block text-[10px] font-bold uppercase text-uecg-primary mb-1">
+                <label className="block text-micro font-bold uppercase text-uecg-primary mb-1">
                   Gestión Destino (Ciclo Siguiente) *:
                 </label>
                 <select
                   value={targetYearId}
                   onChange={(e) => setTargetYearId(e.target.value)}
-                  className="w-full border border-uecg-line p-2 text-xs bg-white focus:outline-none focus:border-uecg-primary font-bold"
+                  className="uecg-field w-full font-bold"
                 >
                   <option value="">Seleccione gestión destino...</option>
                   {academicYears
@@ -821,7 +755,7 @@ export default function AcademicClosurePage() {
                 <div className="font-bold uppercase tracking-wider">
                   Reglas de la Migración Automática
                 </div>
-                <ul className="list-disc pl-4 mt-1 space-y-1 text-[11px]">
+                <ul className="list-disc pl-4 mt-1 space-y-1 text-caption">
                   <li>
                     <strong>Alumnos Promovidos:</strong> Pasan al grado superior
                     en el mismo paralelo (ej. 1ro Primaria A \(\to\) 2do Primaria
@@ -840,10 +774,9 @@ export default function AcademicClosurePage() {
             </div>
 
             <div className="flex justify-end pt-2">
-              <button
+              <Button variant="primary" size="lg"
                 onClick={handleMigrate}
                 disabled={migrating || !targetYearId}
-                className="px-6 py-3 bg-uecg-primary hover:bg-uecg-primary/95 text-white text-xs font-bold uppercase tracking-wider flex items-center gap-2 shadow-sm disabled:opacity-50"
               >
                 <ArrowRightCircle className="w-5 h-5" />
                 <span>
@@ -851,7 +784,7 @@ export default function AcademicClosurePage() {
                     ? 'Ejecutando Migración...'
                     : 'Ejecutar Migración de Matrículas'}
                 </span>
-              </button>
+              </Button>
             </div>
           </div>
 
@@ -865,7 +798,7 @@ export default function AcademicClosurePage() {
 
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                 <div className="p-3 bg-emerald-50 border border-emerald-200">
-                  <div className="text-[10px] font-bold uppercase text-emerald-800">
+                  <div className="text-micro font-bold uppercase text-emerald-800">
                     Total Matriculados
                   </div>
                   <div className="text-xl font-black text-emerald-900 mt-1">
@@ -873,7 +806,7 @@ export default function AcademicClosurePage() {
                   </div>
                 </div>
                 <div className="p-3 bg-emerald-50 border border-emerald-200">
-                  <div className="text-[10px] font-bold uppercase text-emerald-800">
+                  <div className="text-micro font-bold uppercase text-emerald-800">
                     Promovidos a Grado Superior
                   </div>
                   <div className="text-xl font-black text-emerald-900 mt-1">
@@ -881,7 +814,7 @@ export default function AcademicClosurePage() {
                   </div>
                 </div>
                 <div className="p-3 bg-amber-50 border border-amber-200">
-                  <div className="text-[10px] font-bold uppercase text-amber-800">
+                  <div className="text-micro font-bold uppercase text-amber-800">
                     Retenidos en Mismo Grado
                   </div>
                   <div className="text-xl font-black text-amber-900 mt-1">
@@ -889,7 +822,7 @@ export default function AcademicClosurePage() {
                   </div>
                 </div>
                 <div className="p-3 bg-blue-50 border border-blue-200">
-                  <div className="text-[10px] font-bold uppercase text-blue-800">
+                  <div className="text-micro font-bold uppercase text-blue-800">
                     Bachilleres Egresados
                   </div>
                   <div className="text-xl font-black text-blue-900 mt-1">
@@ -900,10 +833,10 @@ export default function AcademicClosurePage() {
 
               {migrationResult.warnings.length > 0 && (
                 <div className="p-3 bg-amber-50 border border-amber-200 text-xs text-amber-800">
-                  <div className="font-bold uppercase text-[10px]">
+                  <div className="font-bold uppercase text-micro">
                     Advertencias de cursos no encontrados:
                   </div>
-                  <ul className="list-disc pl-4 mt-1 text-[11px]">
+                  <ul className="list-disc pl-4 mt-1 text-caption">
                     {migrationResult.warnings.map((w, idx) => (
                       <li key={idx}>{w}</li>
                     ))}
@@ -947,7 +880,7 @@ export default function AcademicClosurePage() {
           </div>
 
           <div>
-            <label className="block font-bold text-uecg-black uppercase text-[11px] mb-1">
+            <label className="block font-bold text-uecg-black uppercase text-caption mb-1">
               Nota del Examen de Diciembre (0 - 100) *
             </label>
             <input
@@ -958,17 +891,17 @@ export default function AcademicClosurePage() {
               onChange={(e) =>
                 setDecemberScoreInput(parseInt(e.target.value) || 0)
               }
-              className="w-full border border-uecg-line p-2 text-sm bg-white font-mono font-bold focus:outline-none focus:border-uecg-primary"
+              className="uecg-field w-full font-mono font-bold"
               required
             />
-            <p className="text-[10px] text-uecg-secondary mt-1">
+            <p className="text-micro text-uecg-secondary mt-1">
               Si la nota es \(\ge 51\), la calificación definitiva anual se
               fijará en 51 PTS (Aprobado).
             </p>
           </div>
 
           <div>
-            <label className="block font-bold text-uecg-black uppercase text-[11px] mb-1">
+            <label className="block font-bold text-uecg-black uppercase text-caption mb-1">
               Observaciones Pedagógicas (Opcional)
             </label>
             <textarea
@@ -976,28 +909,25 @@ export default function AcademicClosurePage() {
               value={recoveryNotes}
               onChange={(e) => setRecoveryNotes(e.target.value)}
               placeholder="Detalle temas evaluados, modalidad de la prueba o compromisos..."
-              className="w-full border border-uecg-line p-2 text-xs bg-white focus:outline-none focus:border-uecg-primary"
+              className="uecg-field w-full"
             />
           </div>
 
           <div className="pt-4 border-t border-uecg-line flex justify-end gap-2">
-            <button
-              type="button"
+            <Button variant="secondary"
               onClick={() => setSelectedForRecovery(null)}
-              className="px-4 py-2 border border-uecg-line text-xs font-bold uppercase tracking-wider text-uecg-black hover:bg-uecg-surface"
             >
               Cancelar
-            </button>
-            <button
+            </Button>
+            <Button variant="primary"
               type="submit"
               disabled={submittingRecovery}
-              className="px-4 py-2 bg-uecg-primary hover:bg-uecg-primary/95 text-white text-xs font-bold uppercase tracking-wider flex items-center gap-2 disabled:opacity-50"
             >
               <CheckCircle2 className="w-4 h-4" />
               <span>
                 {submittingRecovery ? 'Guardando...' : 'Guardar Calificación'}
               </span>
-            </button>
+            </Button>
           </div>
         </form>
       </DrawerShell>
@@ -1009,37 +939,37 @@ function renderPromotionBadge(status: PromotionStatus) {
   switch (status) {
     case 'PROMOVIDO':
       return (
-        <span className="inline-block px-2 py-0.5 text-[10px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-300">
+        <span className="inline-block px-2 py-0.5 text-micro font-bold bg-emerald-100 text-emerald-800 border border-emerald-300">
           ✅ PROMOVIDO
         </span>
       );
     case 'RETENIDO':
       return (
-        <span className="inline-block px-2 py-0.5 text-[10px] font-bold bg-red-100 text-red-800 border border-red-300">
+        <span className="inline-block px-2 py-0.5 text-micro font-bold bg-red-100 text-red-800 border border-red-300">
           ⚠️ RETENIDO
         </span>
       );
     case 'EGRESADO':
       return (
-        <span className="inline-block px-2 py-0.5 text-[10px] font-bold bg-blue-100 text-blue-800 border border-blue-300">
+        <span className="inline-block px-2 py-0.5 text-micro font-bold bg-blue-100 text-blue-800 border border-blue-300">
           🎓 EGRESADO
         </span>
       );
     case 'RETIRADO':
       return (
-        <span className="inline-block px-2 py-0.5 text-[10px] font-bold bg-zinc-100 text-zinc-700 border border-zinc-300">
+        <span className="inline-block px-2 py-0.5 text-micro font-bold bg-uecg-surface text-uecg-text border border-uecg-line-strong">
           RETIRADO
         </span>
       );
     case 'ABANDONO':
       return (
-        <span className="inline-block px-2 py-0.5 text-[10px] font-bold bg-orange-100 text-orange-800 border border-orange-300">
+        <span className="inline-block px-2 py-0.5 text-micro font-bold bg-orange-100 text-orange-800 border border-orange-300">
           ABANDONO
         </span>
       );
     default:
       return (
-        <span className="inline-block px-2 py-0.5 text-[10px] font-bold bg-amber-50 text-amber-800 border border-amber-200">
+        <span className="inline-block px-2 py-0.5 text-micro font-bold bg-amber-50 text-amber-800 border border-amber-200">
           PENDIENTE
         </span>
       );

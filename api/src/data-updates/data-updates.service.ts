@@ -12,6 +12,15 @@ import { DataUpdatesTransactionService } from './data-updates-transaction.servic
 import { SubmitDataUpdateDto } from './dto/submit-data-update.dto';
 import { Prisma } from '../../prisma/generated/client';
 import { InstitutionConfigService } from '../institutions/institution-config.service';
+import { EncryptionService } from '../common/services/encryption.service';
+import {
+  SECTION_TITLES,
+  buildCurrentSnapshot,
+  computeDiff,
+  toStoredPatch,
+  type DiffResult,
+  type SectionKey,
+} from './data-updates.mapper';
 
 @Injectable()
 export class DataUpdatesService {
@@ -22,7 +31,35 @@ export class DataUpdatesService {
     private transactionService: DataUpdatesTransactionService,
     private eventEmitter: EventEmitter2,
     private institutionConfig: InstitutionConfigService,
+    private encryption: EncryptionService,
   ) {}
+
+  /** Expediente completo que necesita el diff (estudiante + tutores + RUDE). */
+  private readonly enrollmentForDiff = {
+    student: { include: { guardians: { include: { guardian: true } } } },
+    rudeRecord: true,
+    academicYear: true,
+    classroom: true,
+  } as const;
+
+  private diffAgainstCurrent(enrollment: any, proposed: unknown): DiffResult {
+    const snapshot = buildCurrentSnapshot(
+      enrollment.student,
+      enrollment.rudeRecord,
+      this.encryption,
+    );
+    return computeDiff(snapshot, proposed);
+  }
+
+  /** ¿Otro estudiante ya tiene ese C.I.? (evita el error de unicidad al fusionar) */
+  private async findCiOwner(ci: string, studentId: string) {
+    const hash = this.encryption.generateBlindIndex(ci);
+    if (!hash) return null;
+    return this.prisma.student.findFirst({
+      where: { ciHash: hash, id: { not: studentId } },
+      select: { names: true, lastNamePaterno: true },
+    });
+  }
 
   private async validateCampaignAndLimits(enrollmentId: string) {
     const institution = await this.institutionConfig.getOrNull();
@@ -96,6 +133,13 @@ export class DataUpdatesService {
       );
     }
 
+    // Datos ACTUALES, descifrados y en la misma forma que edita el formulario.
+    const snapshot = buildCurrentSnapshot(
+      enrollment.student,
+      enrollment.rudeRecord,
+      this.encryption,
+    );
+
     return {
       message: 'Enlace verificado',
       data: {
@@ -104,25 +148,8 @@ export class DataUpdatesService {
         student: {
           names: enrollment.student.names,
           lastNamePaterno: enrollment.student.lastNamePaterno,
-          lastNameMaterno: enrollment.student.lastNameMaterno,
-          ci: enrollment.student.ci,
-          birthDate: enrollment.student.birthDate,
-          gender: enrollment.student.gender,
-          birthCountry: enrollment.student.birthCountry,
-          birthDepartment: enrollment.student.birthDepartment,
-          birthProvince: enrollment.student.birthProvince,
-          birthLocality: enrollment.student.birthLocality,
-          hasDisability: enrollment.student.hasDisability,
-          disabilityType: enrollment.student.disabilityType,
-          disabilityDegree: enrollment.student.disabilityDegree,
-          hasAutism: enrollment.student.hasAutism,
-          hasExtraordinaryTalent: enrollment.student.hasExtraordinaryTalent,
         },
-        guardians: enrollment.student.guardians.map((g) => ({
-          relationship: g.relationship,
-          ...g.guardian,
-        })),
-        rudeRecord: enrollment.rudeRecord,
+        formData: { ...snapshot.fields, guardians: snapshot.guardians },
       },
     };
   }
@@ -147,7 +174,30 @@ export class DataUpdatesService {
       throw new UnauthorizedException('Token de propósito inválido.');
     }
 
-    await this.validateCampaignAndLimits(payload.enrollmentId);
+    const enrollment = await this.validateCampaignAndLimits(payload.enrollmentId);
+
+    // El servidor decide qué cambió realmente (no confía en el cliente).
+    const diff = this.diffAgainstCurrent(enrollment, proposedData);
+
+    if (diff.errors.length > 0) {
+      throw new BadRequestException(diff.errors[0]);
+    }
+    if (diff.total === 0) {
+      throw new BadRequestException(
+        'No modificaste ningún dato. Si la información ya está correcta, no necesitas enviar cambios.',
+      );
+    }
+    if (diff.patch.ci) {
+      const owner = await this.findCiOwner(diff.patch.ci, enrollment.studentId);
+      if (owner) {
+        throw new BadRequestException(
+          'El C.I. ingresado ya está registrado en otro estudiante. Verifícalo o acude a Secretaría.',
+        );
+      }
+    }
+
+    // Se guarda SOLO lo modificado.
+    const stored = toStoredPatch(diff) as unknown as Prisma.InputJsonValue;
 
     const existingPending = await this.prisma.dataUpdateRequest.findFirst({
       where: {
@@ -160,7 +210,7 @@ export class DataUpdatesService {
       await this.prisma.dataUpdateRequest.update({
         where: { id: existingPending.id },
         data: {
-          proposedData: proposedData as unknown as Prisma.InputJsonValue,
+          proposedData: stored,
           ipAddress: metadata?.ipAddress,
           userAgent: metadata?.userAgent,
         },
@@ -169,28 +219,22 @@ export class DataUpdatesService {
       return {
         message: 'Solicitud actualizada exitosamente.',
         requestId: existingPending.id,
+        changesCount: diff.total,
       };
     }
 
     const requestRecord = await this.prisma.dataUpdateRequest.create({
       data: {
         enrollmentId: payload.enrollmentId,
-        proposedData: proposedData as unknown as Prisma.InputJsonValue,
+        proposedData: stored,
         status: 'PENDING',
         ipAddress: metadata?.ipAddress,
         userAgent: metadata?.userAgent,
       },
-      include: {
-        enrollment: {
-          include: { student: true },
-        },
-      },
     });
 
-    const student = requestRecord.enrollment?.student;
-    const studentName = student
-      ? `${student.names} ${student.lastNamePaterno || ''}`.trim()
-      : 'Estudiante';
+    const student = enrollment.student;
+    const studentName = `${student.names} ${student.lastNamePaterno || ''}`.trim();
 
     this.eventEmitter.emit('data.update.submitted', {
       studentName,
@@ -200,34 +244,146 @@ export class DataUpdatesService {
     return {
       message: 'Formulario RUDE enviado a revisión.',
       requestId: requestRecord.id,
+      changesCount: diff.total,
+    };
+  }
+
+  /**
+   * Detalle para el revisor: SOLO los campos que cambian respecto al
+   * expediente actual (descifrado), agrupados por sección.
+   */
+  async getDiff(requestId: string) {
+    const request = await this.prisma.dataUpdateRequest.findUnique({
+      where: { id: requestId },
+      include: { enrollment: { include: this.enrollmentForDiff } },
+    });
+    if (!request) throw new NotFoundException('Solicitud no encontrada.');
+
+    const enrollment = request.enrollment;
+    const student = enrollment.student;
+    const diff = this.diffAgainstCurrent(enrollment, request.proposedData);
+
+    // ¿Se puede aprobar? (mismas reglas que approveUpdate)
+    let blockedReason: string | null = null;
+    if (request.status !== 'PENDING') {
+      blockedReason = 'Esta solicitud ya fue procesada.';
+    } else if (enrollment.academicYear.status !== 'ACTIVE') {
+      blockedReason = 'La gestión académica ya no está activa; no se pueden modificar sus datos.';
+    } else if (enrollment.status === 'RETIRADO' || enrollment.status === 'TRASLADO') {
+      blockedReason = 'El estudiante está retirado o trasladado. Archive la solicitud.';
+    } else if (diff.total === 0) {
+      blockedReason =
+        'Ya no hay diferencias con el expediente actual (los datos coinciden). Archive la solicitud.';
+    } else if (diff.patch.ci) {
+      const owner = await this.findCiOwner(diff.patch.ci, student.id);
+      if (owner) {
+        blockedReason = `El C.I. propuesto ya pertenece a ${owner.names} ${owner.lastNamePaterno ?? ''}. Verifíquelo antes de aprobar.`.trim();
+      }
+    }
+
+    const order: SectionKey[] = ['identity', 'address', 'services'];
+    const sections = order
+      .map((key) => ({
+        key,
+        title: SECTION_TITLES[key],
+        changes: diff.changes
+          .filter((c) => c.section === key)
+          .map(({ key: field, label, from, to }) => ({ key: field, label, from, to })),
+      }))
+      .filter((s) => s.changes.length > 0);
+
+    return {
+      id: request.id,
+      status: request.status,
+      createdAt: request.createdAt,
+      rejectionReason: request.rejectionReason,
+      student: {
+        names: student.names,
+        lastNamePaterno: student.lastNamePaterno,
+        lastNameMaterno: student.lastNameMaterno,
+        ci: student.ci ? this.encryption.decrypt(student.ci) : null,
+        rudeCode: student.rudeCode,
+      },
+      classroom: enrollment.classroom
+        ? {
+            grade: enrollment.classroom.grade,
+            section: enrollment.classroom.section,
+            level: enrollment.classroom.level,
+          }
+        : null,
+      totalChanges: diff.total,
+      sections,
+      guardians: diff.guardians.map((g) => ({
+        kind: g.kind,
+        name: g.name,
+        relationship: g.relationship,
+        ci: g.ci,
+        changes: g.changes,
+      })),
+      canApprove: blockedReason === null,
+      blockedReason,
     };
   }
 
   async approveUpdate(requestId: string, reviewerId?: string) {
     const request = await this.prisma.dataUpdateRequest.findUnique({
       where: { id: requestId },
-      include: { enrollment: { include: { student: true } } },
+      include: { enrollment: { include: this.enrollmentForDiff } },
     });
 
     if (!request || request.status !== 'PENDING') {
       throw new BadRequestException('Solicitud inválida o ya procesada.');
     }
 
+    const enrollment = request.enrollment;
+
+    if (enrollment.academicYear.status !== 'ACTIVE') {
+      throw new BadRequestException(
+        'La gestión académica ya no está activa; no se pueden modificar sus datos.',
+      );
+    }
+    if (enrollment.status === 'RETIRADO' || enrollment.status === 'TRASLADO') {
+      throw new BadRequestException(
+        'El estudiante está retirado o trasladado. Archive la solicitud.',
+      );
+    }
+
+    // Se recalcula contra el expediente de HOY: si Secretaría ya corrigió algo
+    // a mano, esos campos dejan de ser cambios.
+    const diff = this.diffAgainstCurrent(enrollment, request.proposedData);
+    if (diff.total === 0) {
+      throw new BadRequestException(
+        'La solicitud ya no contiene cambios respecto al expediente actual. Archívela.',
+      );
+    }
+    if (diff.patch.ci) {
+      const owner = await this.findCiOwner(diff.patch.ci, enrollment.studentId);
+      if (owner) {
+        throw new BadRequestException(
+          'El C.I. propuesto ya pertenece a otro estudiante. Verifíquelo antes de aprobar.',
+        );
+      }
+    }
+
     await this.transactionService.executeApprovalTransaction(
       requestId,
-      request.enrollment.studentId,
+      enrollment.studentId,
       request.enrollmentId,
-      request.proposedData,
+      { patch: diff.patch, guardians: diff.guardians, changes: diff.changes },
       reviewerId,
     );
 
     this.eventEmitter.emit('data.update.approved', {
       enrollmentId: request.enrollmentId,
-      studentId: request.enrollment.studentId,
-      studentName: request.enrollment.student.names,
+      studentId: enrollment.studentId,
+      studentName: enrollment.student.names,
     });
 
-    return { message: 'Expediente fusionado exitosamente.', status: 'APPROVED' };
+    return {
+      message: 'Expediente fusionado exitosamente.',
+      status: 'APPROVED',
+      appliedChanges: diff.total,
+    };
   }
 
   async rejectUpdate(requestId: string, reason: string, reviewerId?: string) {
@@ -286,23 +442,68 @@ export class DataUpdatesService {
   async previewClassroomBroadcast(id: string) {
     return this.broadcastService.previewClassroomBroadcast(id);
   }
+  /** Contadores del tablero: aprobados hoy (hora de Bolivia) y expedientes que requieren trámite físico. */
+  async getStats() {
+    const institution = await this.institutionConfig.getOrNull();
+    const maxUpdates = institution?.maxRudeUpdatesPerYear || 2;
+
+    // Inicio del día en Bolivia (UTC-4), expresado en UTC.
+    const offsetMs = 4 * 60 * 60 * 1000;
+    const nowBo = new Date(Date.now() - offsetMs);
+    const startOfDay = new Date(
+      Date.UTC(nowBo.getUTCFullYear(), nowBo.getUTCMonth(), nowBo.getUTCDate()) +
+        offsetMs,
+    );
+
+    const [approvedToday, requirePhysical] = await Promise.all([
+      this.prisma.dataUpdateRequest.count({
+        where: { status: 'APPROVED', reviewedAt: { gte: startOfDay } },
+      }),
+      this.prisma.enrollment.count({
+        where: {
+          rudeUpdateCount: { gt: maxUpdates },
+          academicYear: { status: 'ACTIVE' },
+        },
+      }),
+    ]);
+
+    return { approvedToday, requirePhysical };
+  }
+
   async getPendingRequests() {
-    return this.prisma.dataUpdateRequest.findMany({
+    const requests = await this.prisma.dataUpdateRequest.findMany({
       where: {
         status: 'PENDING',
         enrollment: { academicYear: { status: 'ACTIVE' } },
       },
-      include: {
-        enrollment: {
-          include: {
-            student: true,
-            classroom: true,
-          },
-        },
-      },
+      include: { enrollment: { include: this.enrollmentForDiff } },
       orderBy: {
         createdAt: 'desc',
       },
+    });
+
+    // Se descifra el C.I. y no se expone el hash ni los datos de tutores.
+    return requests.map((r) => {
+      const { student, classroom } = r.enrollment;
+      return {
+        id: r.id,
+        createdAt: r.createdAt,
+        enrollmentId: r.enrollmentId,
+        status: r.status,
+        changesCount: this.diffAgainstCurrent(r.enrollment, r.proposedData).total,
+        enrollment: {
+          id: r.enrollment.id,
+          classroom,
+          student: {
+            id: student.id,
+            names: student.names,
+            lastNamePaterno: student.lastNamePaterno,
+            lastNameMaterno: student.lastNameMaterno,
+            rudeCode: student.rudeCode,
+            ci: student.ci ? this.encryption.decrypt(student.ci) : null,
+          },
+        },
+      };
     });
   }
 }

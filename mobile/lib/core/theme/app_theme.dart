@@ -10,6 +10,20 @@ class AppTheme {
   static const Color slateGray = Color(0xFF6B7280);
   static const Color lineGray = Color(0xFFE5E7EB);
 
+  // Superficies y estados semánticos (rediseño)
+  static const Color surfaceTint = Color(0xFFF4F5FB);
+  static const Color success = Color(0xFF15803D);
+  static const Color successSoft = Color(0xFFE8F5EC);
+  static const Color warning = Color(0xFFB45309);
+  static const Color warningSoft = Color(0xFFFEF3E2);
+  static const Color danger = Color(0xFFB91C1C);
+  static const Color dangerSoft = Color(0xFFFDECEC);
+
+  // Radios: suaves, sin perder la geometría de la línea suiza
+  static const double radiusSm = 10;
+  static const double radiusMd = 16;
+  static const double radiusLg = 24;
+
   // 2. Definición del Tema Global
   static ThemeData get swissTheme {
     final baseTextTheme = GoogleFonts.jostTextTheme();
@@ -20,7 +34,6 @@ class AppTheme {
       colorScheme: const ColorScheme.light(
         primary: swissBlue,
         secondary: deepNight,
-        background: pureWhite,
         surface: pureWhite,
       ),
 
@@ -40,6 +53,19 @@ class AppTheme {
           fontWeight: FontWeight.w700,
           color: swissBlue,
           letterSpacing: 2.0, // Equivalente a 0.2em
+        ),
+        // Titulares de sección (rediseño)
+        headlineMedium: GoogleFonts.jost(
+          fontSize: 26,
+          fontWeight: FontWeight.w800,
+          color: inkBlack,
+          letterSpacing: -0.8,
+          height: 1.05,
+        ),
+        titleMedium: GoogleFonts.jost(
+          fontSize: 16,
+          fontWeight: FontWeight.w700,
+          color: inkBlack,
         ),
         // Cuerpo (Body)
         bodyLarge: GoogleFonts.jost(
@@ -66,17 +92,17 @@ class AppTheme {
           ),
         ).copyWith(
           // Lógica para el Hover/Pressed (Inversión total)
-          backgroundColor: MaterialStateProperty.resolveWith<Color>(
-                (Set<MaterialState> states) {
-              if (states.contains(MaterialState.pressed) || states.contains(MaterialState.hovered)) {
+          backgroundColor: WidgetStateProperty.resolveWith<Color>(
+                (Set<WidgetState> states) {
+              if (states.contains(WidgetState.pressed) || states.contains(WidgetState.hovered)) {
                 return swissBlue;
               }
               return pureWhite;
             },
           ),
-          foregroundColor: MaterialStateProperty.resolveWith<Color>(
-                (Set<MaterialState> states) {
-              if (states.contains(MaterialState.pressed) || states.contains(MaterialState.hovered)) {
+          foregroundColor: WidgetStateProperty.resolveWith<Color>(
+                (Set<WidgetState> states) {
+              if (states.contains(WidgetState.pressed) || states.contains(WidgetState.hovered)) {
                 return pureWhite;
               }
               return swissBlue;

@@ -2,6 +2,7 @@ import { Injectable, Logger } from '@nestjs/common';
 import { OnEvent } from '@nestjs/event-emitter';
 import { FirebaseService } from '../firebase/firebase.service';
 import { PrismaService } from '../prisma/prisma.service';
+import { SystemNotificationsService } from '../system-notifications/system-notifications.service';
 import {
   AttendanceStatus,
   NotificationFrequency,
@@ -14,6 +15,7 @@ export class AttendanceListener {
   constructor(
     private firebaseService: FirebaseService,
     private prisma: PrismaService,
+    private notificationsService: SystemNotificationsService,
   ) {}
 
   @OnEvent('attendance.qr.scanned', { async: true })
@@ -51,6 +53,108 @@ export class AttendanceListener {
       ),
     );
     await Promise.allSettled(promises);
+  }
+
+  @OnEvent('attendance.justification.reviewed', { async: true })
+  async handleJustificationReviewed(payload: {
+    enrollmentId: string;
+    justificationId: string;
+    approved: boolean;
+    startDate: Date;
+    endDate: Date;
+  }) {
+    try {
+      const enrollment = await this.prisma.enrollment.findUnique({
+        where: { id: payload.enrollmentId },
+        select: {
+          student: {
+            select: {
+              id: true,
+              names: true,
+              guardians: {
+                select: {
+                  guardian: {
+                    select: {
+                      user: {
+                        select: {
+                          id: true,
+                          sessions: {
+                            where: { fcmToken: { not: null } },
+                            select: { fcmToken: true },
+                          },
+                        },
+                      },
+                    },
+                  },
+                },
+              },
+            },
+          },
+        },
+      });
+      if (!enrollment) return;
+
+      const tokens = new Set<string>();
+      const userIds = new Set<string>();
+      enrollment.student.guardians.forEach((g) => {
+        if (g.guardian.user?.id) userIds.add(g.guardian.user.id);
+        g.guardian.user?.sessions?.forEach((s) => {
+          if (s.fcmToken) tokens.add(s.fcmToken);
+        });
+      });
+      if (tokens.size === 0 && userIds.size === 0) return;
+
+      const fmt = (d: Date) => {
+        const iso = new Date(d).toISOString().split('T')[0];
+        const [y, m, day] = iso.split('-');
+        return `${day}/${m}/${y}`;
+      };
+      const start = fmt(payload.startDate);
+      const end = fmt(payload.endDate);
+      const range = start === end ? start : `${start} al ${end}`;
+      const firstName = enrollment.student.names.split(' ')[0];
+
+      const title = payload.approved
+        ? 'Justificación aprobada ✅'
+        : 'Justificación rechazada ❌';
+      const body = payload.approved
+        ? `La ausencia de ${firstName} (${range}) fue justificada.`
+        : `La solicitud de justificación de ${firstName} (${range}) fue rechazada. Consulte con Dirección.`;
+
+      // Bandeja de la app del tutor (aunque no tenga push activo).
+      await Promise.allSettled(
+        Array.from(userIds).map((userId) =>
+          this.notificationsService.createNotification(userId, {
+            type: payload.approved ? 'SUCCESS' : 'WARNING',
+            title,
+            message: body,
+            metadata: {
+              type: 'JUSTIFICATION_REVIEWED',
+              studentId: enrollment.student.id,
+              justificationId: payload.justificationId,
+            },
+          } as any, { push: false }),
+        ),
+      );
+      if (tokens.size === 0) return;
+
+      await this.firebaseService.sendMulticastNotification(
+        Array.from(tokens),
+        title,
+        body,
+        {
+          type: 'JUSTIFICATION_REVIEWED',
+          status: payload.approved ? 'APPROVED' : 'REJECTED',
+          studentId: enrollment.student.id,
+          justificationId: payload.justificationId,
+        },
+      );
+    } catch (error) {
+      this.logger.error(
+        `Error enviando push de justificación ${payload.justificationId}`,
+        error,
+      );
+    }
   }
 
   @OnEvent('attendance.period.unregistered', { async: true })

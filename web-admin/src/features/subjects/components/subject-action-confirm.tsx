@@ -1,4 +1,5 @@
-import { AlertTriangle, Trash2, Loader2, BookMarked } from 'lucide-react'
+import { AlertTriangle, Trash2, BookMarked } from 'lucide-react'
+import { Spinner, Button } from '@/shared/ui'
 
 interface SubjectActionConfirmProps {
   subjectName?: string
@@ -30,39 +31,35 @@ export default function SubjectActionConfirm({
                 {subjectName}
               </span>
             </div>
-            <span className="text-[9px] font-bold text-red-600 uppercase tracking-widest mt-0.5">
+            <span className="text-micro font-bold text-red-600 uppercase tracking-widest mt-0.5">
               {subjectLevel}
             </span>
           </div>
         </div>
-        <p className="text-[10px] text-red-700/80 uppercase tracking-widest leading-relaxed mt-2">
+        <p className="text-micro text-red-700/80 uppercase tracking-widest leading-relaxed mt-2">
           Si eliminas esta materia, afectará a la carga horaria de los docentes que la dictan actualmente.
           Esta acción no se puede deshacer y alterará los reportes de horario.
         </p>
       </div>
 
-      <div className="grid grid-cols-2 gap-3 mt-4">
-        <button
-          type="button"
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-4">
+        <Button variant="secondary" size="lg"
           onClick={onCancel}
           disabled={isSubmitting}
-          className="px-4 py-3.5 font-black uppercase tracking-widest text-[10px] border border-uecg-line text-uecg-gray hover:bg-gray-50 transition-colors shadow-sm bg-white disabled:opacity-50 cursor-pointer outline-none focus:ring-2 focus:ring-uecg-blue"
         >
           Cancelar
-        </button>
-        <button
-          type="button"
+        </Button>
+        <Button variant="danger" size="lg"
           onClick={onConfirm}
           disabled={isSubmitting}
-          className="px-4 py-3.5 font-black uppercase tracking-widest text-[10px] bg-red-600 text-white hover:bg-red-700 transition-colors flex items-center justify-center gap-2 shadow-sm disabled:opacity-50 cursor-pointer outline-none focus:ring-2 focus:ring-red-600"
         >
           {isSubmitting ? (
-            <Loader2 className="w-3.5 h-3.5 animate-spin" />
+            <Spinner size="sm" label="" />
           ) : (
             <Trash2 className="w-3.5 h-3.5" />
           )}
           Eliminar Definitivo
-        </button>
+        </Button>
       </div>
     </div>
   )

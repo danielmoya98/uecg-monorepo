@@ -65,7 +65,7 @@ export function SwissSelect({
         onClick={() => !disabled && setIsOpen(!isOpen)}
         aria-haspopup="listbox"
         aria-expanded={isOpen}
-        className={`w-full h-full flex items-center justify-between border bg-white px-4 py-3 text-[11px] font-bold uppercase tracking-widest transition-colors shadow-sm focus:outline-none cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed ${
+        className={`w-full h-full flex items-center justify-between border bg-white px-4 py-3 text-caption font-bold uppercase tracking-widest transition-colors shadow-sm focus:outline-none cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed ${
           isActive
             ? 'border-uecg-blue text-uecg-blue bg-blue-50/10'
             : 'border-uecg-line text-uecg-text hover:border-gray-400'
@@ -98,7 +98,7 @@ export function SwissSelect({
                   onChange(opt.id)
                   setIsOpen(false)
                 }}
-                className={`text-left px-4 py-3 text-[10px] font-bold uppercase tracking-widest transition-colors cursor-pointer ${
+                className={`text-left px-4 py-3 text-micro font-bold uppercase tracking-widest transition-colors cursor-pointer ${
                   value === opt.id
                     ? 'bg-uecg-blue text-white'
                     : 'text-uecg-gray hover:bg-gray-50 hover:text-uecg-dark'

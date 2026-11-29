@@ -258,6 +258,7 @@ export type ClassPeriodWhereInput = {
   updatedAt?: Prisma.DateTimeFilter<"ClassPeriod"> | Date | string
   attendanceRecords?: Prisma.AttendanceRecordListRelationFilter
   schedules?: Prisma.ScheduleSlotListRelationFilter
+  seasonOverrides?: Prisma.CalendarSeasonPeriodListRelationFilter
 }
 
 export type ClassPeriodOrderByWithRelationInput = {
@@ -273,6 +274,7 @@ export type ClassPeriodOrderByWithRelationInput = {
   updatedAt?: Prisma.SortOrder
   attendanceRecords?: Prisma.AttendanceRecordOrderByRelationAggregateInput
   schedules?: Prisma.ScheduleSlotOrderByRelationAggregateInput
+  seasonOverrides?: Prisma.CalendarSeasonPeriodOrderByRelationAggregateInput
 }
 
 export type ClassPeriodWhereUniqueInput = Prisma.AtLeast<{
@@ -292,6 +294,7 @@ export type ClassPeriodWhereUniqueInput = Prisma.AtLeast<{
   updatedAt?: Prisma.DateTimeFilter<"ClassPeriod"> | Date | string
   attendanceRecords?: Prisma.AttendanceRecordListRelationFilter
   schedules?: Prisma.ScheduleSlotListRelationFilter
+  seasonOverrides?: Prisma.CalendarSeasonPeriodListRelationFilter
 }, "id" | "shift_order">
 
 export type ClassPeriodOrderByWithAggregationInput = {
@@ -341,6 +344,7 @@ export type ClassPeriodCreateInput = {
   updatedAt?: Date | string
   attendanceRecords?: Prisma.AttendanceRecordCreateNestedManyWithoutClassPeriodInput
   schedules?: Prisma.ScheduleSlotCreateNestedManyWithoutClassPeriodInput
+  seasonOverrides?: Prisma.CalendarSeasonPeriodCreateNestedManyWithoutClassPeriodInput
 }
 
 export type ClassPeriodUncheckedCreateInput = {
@@ -356,6 +360,7 @@ export type ClassPeriodUncheckedCreateInput = {
   updatedAt?: Date | string
   attendanceRecords?: Prisma.AttendanceRecordUncheckedCreateNestedManyWithoutClassPeriodInput
   schedules?: Prisma.ScheduleSlotUncheckedCreateNestedManyWithoutClassPeriodInput
+  seasonOverrides?: Prisma.CalendarSeasonPeriodUncheckedCreateNestedManyWithoutClassPeriodInput
 }
 
 export type ClassPeriodUpdateInput = {
@@ -371,6 +376,7 @@ export type ClassPeriodUpdateInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   attendanceRecords?: Prisma.AttendanceRecordUpdateManyWithoutClassPeriodNestedInput
   schedules?: Prisma.ScheduleSlotUpdateManyWithoutClassPeriodNestedInput
+  seasonOverrides?: Prisma.CalendarSeasonPeriodUpdateManyWithoutClassPeriodNestedInput
 }
 
 export type ClassPeriodUncheckedUpdateInput = {
@@ -386,6 +392,7 @@ export type ClassPeriodUncheckedUpdateInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   attendanceRecords?: Prisma.AttendanceRecordUncheckedUpdateManyWithoutClassPeriodNestedInput
   schedules?: Prisma.ScheduleSlotUncheckedUpdateManyWithoutClassPeriodNestedInput
+  seasonOverrides?: Prisma.CalendarSeasonPeriodUncheckedUpdateManyWithoutClassPeriodNestedInput
 }
 
 export type ClassPeriodCreateManyInput = {
@@ -512,6 +519,20 @@ export type ClassPeriodUpdateOneRequiredWithoutAttendanceRecordsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.ClassPeriodUpdateToOneWithWhereWithoutAttendanceRecordsInput, Prisma.ClassPeriodUpdateWithoutAttendanceRecordsInput>, Prisma.ClassPeriodUncheckedUpdateWithoutAttendanceRecordsInput>
 }
 
+export type ClassPeriodCreateNestedOneWithoutSeasonOverridesInput = {
+  create?: Prisma.XOR<Prisma.ClassPeriodCreateWithoutSeasonOverridesInput, Prisma.ClassPeriodUncheckedCreateWithoutSeasonOverridesInput>
+  connectOrCreate?: Prisma.ClassPeriodCreateOrConnectWithoutSeasonOverridesInput
+  connect?: Prisma.ClassPeriodWhereUniqueInput
+}
+
+export type ClassPeriodUpdateOneRequiredWithoutSeasonOverridesNestedInput = {
+  create?: Prisma.XOR<Prisma.ClassPeriodCreateWithoutSeasonOverridesInput, Prisma.ClassPeriodUncheckedCreateWithoutSeasonOverridesInput>
+  connectOrCreate?: Prisma.ClassPeriodCreateOrConnectWithoutSeasonOverridesInput
+  upsert?: Prisma.ClassPeriodUpsertWithoutSeasonOverridesInput
+  connect?: Prisma.ClassPeriodWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.ClassPeriodUpdateToOneWithWhereWithoutSeasonOverridesInput, Prisma.ClassPeriodUpdateWithoutSeasonOverridesInput>, Prisma.ClassPeriodUncheckedUpdateWithoutSeasonOverridesInput>
+}
+
 export type ClassPeriodCreateWithoutSchedulesInput = {
   id?: string
   name: string
@@ -524,6 +545,7 @@ export type ClassPeriodCreateWithoutSchedulesInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   attendanceRecords?: Prisma.AttendanceRecordCreateNestedManyWithoutClassPeriodInput
+  seasonOverrides?: Prisma.CalendarSeasonPeriodCreateNestedManyWithoutClassPeriodInput
 }
 
 export type ClassPeriodUncheckedCreateWithoutSchedulesInput = {
@@ -538,6 +560,7 @@ export type ClassPeriodUncheckedCreateWithoutSchedulesInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   attendanceRecords?: Prisma.AttendanceRecordUncheckedCreateNestedManyWithoutClassPeriodInput
+  seasonOverrides?: Prisma.CalendarSeasonPeriodUncheckedCreateNestedManyWithoutClassPeriodInput
 }
 
 export type ClassPeriodCreateOrConnectWithoutSchedulesInput = {
@@ -568,6 +591,7 @@ export type ClassPeriodUpdateWithoutSchedulesInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   attendanceRecords?: Prisma.AttendanceRecordUpdateManyWithoutClassPeriodNestedInput
+  seasonOverrides?: Prisma.CalendarSeasonPeriodUpdateManyWithoutClassPeriodNestedInput
 }
 
 export type ClassPeriodUncheckedUpdateWithoutSchedulesInput = {
@@ -582,6 +606,7 @@ export type ClassPeriodUncheckedUpdateWithoutSchedulesInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   attendanceRecords?: Prisma.AttendanceRecordUncheckedUpdateManyWithoutClassPeriodNestedInput
+  seasonOverrides?: Prisma.CalendarSeasonPeriodUncheckedUpdateManyWithoutClassPeriodNestedInput
 }
 
 export type ClassPeriodCreateWithoutAttendanceRecordsInput = {
@@ -596,6 +621,7 @@ export type ClassPeriodCreateWithoutAttendanceRecordsInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   schedules?: Prisma.ScheduleSlotCreateNestedManyWithoutClassPeriodInput
+  seasonOverrides?: Prisma.CalendarSeasonPeriodCreateNestedManyWithoutClassPeriodInput
 }
 
 export type ClassPeriodUncheckedCreateWithoutAttendanceRecordsInput = {
@@ -610,6 +636,7 @@ export type ClassPeriodUncheckedCreateWithoutAttendanceRecordsInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   schedules?: Prisma.ScheduleSlotUncheckedCreateNestedManyWithoutClassPeriodInput
+  seasonOverrides?: Prisma.CalendarSeasonPeriodUncheckedCreateNestedManyWithoutClassPeriodInput
 }
 
 export type ClassPeriodCreateOrConnectWithoutAttendanceRecordsInput = {
@@ -640,6 +667,7 @@ export type ClassPeriodUpdateWithoutAttendanceRecordsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   schedules?: Prisma.ScheduleSlotUpdateManyWithoutClassPeriodNestedInput
+  seasonOverrides?: Prisma.CalendarSeasonPeriodUpdateManyWithoutClassPeriodNestedInput
 }
 
 export type ClassPeriodUncheckedUpdateWithoutAttendanceRecordsInput = {
@@ -654,6 +682,83 @@ export type ClassPeriodUncheckedUpdateWithoutAttendanceRecordsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   schedules?: Prisma.ScheduleSlotUncheckedUpdateManyWithoutClassPeriodNestedInput
+  seasonOverrides?: Prisma.CalendarSeasonPeriodUncheckedUpdateManyWithoutClassPeriodNestedInput
+}
+
+export type ClassPeriodCreateWithoutSeasonOverridesInput = {
+  id?: string
+  name: string
+  startTime: string
+  endTime: string
+  shift: $Enums.Shift
+  isBreak?: boolean
+  order: number
+  isActive?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  attendanceRecords?: Prisma.AttendanceRecordCreateNestedManyWithoutClassPeriodInput
+  schedules?: Prisma.ScheduleSlotCreateNestedManyWithoutClassPeriodInput
+}
+
+export type ClassPeriodUncheckedCreateWithoutSeasonOverridesInput = {
+  id?: string
+  name: string
+  startTime: string
+  endTime: string
+  shift: $Enums.Shift
+  isBreak?: boolean
+  order: number
+  isActive?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  attendanceRecords?: Prisma.AttendanceRecordUncheckedCreateNestedManyWithoutClassPeriodInput
+  schedules?: Prisma.ScheduleSlotUncheckedCreateNestedManyWithoutClassPeriodInput
+}
+
+export type ClassPeriodCreateOrConnectWithoutSeasonOverridesInput = {
+  where: Prisma.ClassPeriodWhereUniqueInput
+  create: Prisma.XOR<Prisma.ClassPeriodCreateWithoutSeasonOverridesInput, Prisma.ClassPeriodUncheckedCreateWithoutSeasonOverridesInput>
+}
+
+export type ClassPeriodUpsertWithoutSeasonOverridesInput = {
+  update: Prisma.XOR<Prisma.ClassPeriodUpdateWithoutSeasonOverridesInput, Prisma.ClassPeriodUncheckedUpdateWithoutSeasonOverridesInput>
+  create: Prisma.XOR<Prisma.ClassPeriodCreateWithoutSeasonOverridesInput, Prisma.ClassPeriodUncheckedCreateWithoutSeasonOverridesInput>
+  where?: Prisma.ClassPeriodWhereInput
+}
+
+export type ClassPeriodUpdateToOneWithWhereWithoutSeasonOverridesInput = {
+  where?: Prisma.ClassPeriodWhereInput
+  data: Prisma.XOR<Prisma.ClassPeriodUpdateWithoutSeasonOverridesInput, Prisma.ClassPeriodUncheckedUpdateWithoutSeasonOverridesInput>
+}
+
+export type ClassPeriodUpdateWithoutSeasonOverridesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  startTime?: Prisma.StringFieldUpdateOperationsInput | string
+  endTime?: Prisma.StringFieldUpdateOperationsInput | string
+  shift?: Prisma.EnumShiftFieldUpdateOperationsInput | $Enums.Shift
+  isBreak?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  order?: Prisma.IntFieldUpdateOperationsInput | number
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  attendanceRecords?: Prisma.AttendanceRecordUpdateManyWithoutClassPeriodNestedInput
+  schedules?: Prisma.ScheduleSlotUpdateManyWithoutClassPeriodNestedInput
+}
+
+export type ClassPeriodUncheckedUpdateWithoutSeasonOverridesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  startTime?: Prisma.StringFieldUpdateOperationsInput | string
+  endTime?: Prisma.StringFieldUpdateOperationsInput | string
+  shift?: Prisma.EnumShiftFieldUpdateOperationsInput | $Enums.Shift
+  isBreak?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  order?: Prisma.IntFieldUpdateOperationsInput | number
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  attendanceRecords?: Prisma.AttendanceRecordUncheckedUpdateManyWithoutClassPeriodNestedInput
+  schedules?: Prisma.ScheduleSlotUncheckedUpdateManyWithoutClassPeriodNestedInput
 }
 
 
@@ -664,11 +769,13 @@ export type ClassPeriodUncheckedUpdateWithoutAttendanceRecordsInput = {
 export type ClassPeriodCountOutputType = {
   attendanceRecords: number
   schedules: number
+  seasonOverrides: number
 }
 
 export type ClassPeriodCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   attendanceRecords?: boolean | ClassPeriodCountOutputTypeCountAttendanceRecordsArgs
   schedules?: boolean | ClassPeriodCountOutputTypeCountSchedulesArgs
+  seasonOverrides?: boolean | ClassPeriodCountOutputTypeCountSeasonOverridesArgs
 }
 
 /**
@@ -695,6 +802,13 @@ export type ClassPeriodCountOutputTypeCountSchedulesArgs<ExtArgs extends runtime
   where?: Prisma.ScheduleSlotWhereInput
 }
 
+/**
+ * ClassPeriodCountOutputType without action
+ */
+export type ClassPeriodCountOutputTypeCountSeasonOverridesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.CalendarSeasonPeriodWhereInput
+}
+
 
 export type ClassPeriodSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -709,6 +823,7 @@ export type ClassPeriodSelect<ExtArgs extends runtime.Types.Extensions.InternalA
   updatedAt?: boolean
   attendanceRecords?: boolean | Prisma.ClassPeriod$attendanceRecordsArgs<ExtArgs>
   schedules?: boolean | Prisma.ClassPeriod$schedulesArgs<ExtArgs>
+  seasonOverrides?: boolean | Prisma.ClassPeriod$seasonOverridesArgs<ExtArgs>
   _count?: boolean | Prisma.ClassPeriodCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["classPeriod"]>
 
@@ -755,6 +870,7 @@ export type ClassPeriodOmit<ExtArgs extends runtime.Types.Extensions.InternalArg
 export type ClassPeriodInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   attendanceRecords?: boolean | Prisma.ClassPeriod$attendanceRecordsArgs<ExtArgs>
   schedules?: boolean | Prisma.ClassPeriod$schedulesArgs<ExtArgs>
+  seasonOverrides?: boolean | Prisma.ClassPeriod$seasonOverridesArgs<ExtArgs>
   _count?: boolean | Prisma.ClassPeriodCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type ClassPeriodIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
@@ -765,6 +881,7 @@ export type $ClassPeriodPayload<ExtArgs extends runtime.Types.Extensions.Interna
   objects: {
     attendanceRecords: Prisma.$AttendanceRecordPayload<ExtArgs>[]
     schedules: Prisma.$ScheduleSlotPayload<ExtArgs>[]
+    seasonOverrides: Prisma.$CalendarSeasonPeriodPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1173,6 +1290,7 @@ export interface Prisma__ClassPeriodClient<T, Null = never, ExtArgs extends runt
   readonly [Symbol.toStringTag]: "PrismaPromise"
   attendanceRecords<T extends Prisma.ClassPeriod$attendanceRecordsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ClassPeriod$attendanceRecordsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AttendanceRecordPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   schedules<T extends Prisma.ClassPeriod$schedulesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ClassPeriod$schedulesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ScheduleSlotPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  seasonOverrides<T extends Prisma.ClassPeriod$seasonOverridesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ClassPeriod$seasonOverridesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$CalendarSeasonPeriodPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1650,6 +1768,30 @@ export type ClassPeriod$schedulesArgs<ExtArgs extends runtime.Types.Extensions.I
   take?: number
   skip?: number
   distinct?: Prisma.ScheduleSlotScalarFieldEnum | Prisma.ScheduleSlotScalarFieldEnum[]
+}
+
+/**
+ * ClassPeriod.seasonOverrides
+ */
+export type ClassPeriod$seasonOverridesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the CalendarSeasonPeriod
+   */
+  select?: Prisma.CalendarSeasonPeriodSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the CalendarSeasonPeriod
+   */
+  omit?: Prisma.CalendarSeasonPeriodOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.CalendarSeasonPeriodInclude<ExtArgs> | null
+  where?: Prisma.CalendarSeasonPeriodWhereInput
+  orderBy?: Prisma.CalendarSeasonPeriodOrderByWithRelationInput | Prisma.CalendarSeasonPeriodOrderByWithRelationInput[]
+  cursor?: Prisma.CalendarSeasonPeriodWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.CalendarSeasonPeriodScalarFieldEnum | Prisma.CalendarSeasonPeriodScalarFieldEnum[]
 }
 
 /**

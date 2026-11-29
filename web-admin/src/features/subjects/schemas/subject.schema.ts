@@ -1,11 +1,10 @@
 import * as z from 'zod'
 
 export const STANDARD_SUBJECT_AREAS = [
-  'Ciencia, Tecnología y Producción',
   'Comunidad y Sociedad',
-  'Vida, Tierra y Territorio',
+  'Ciencia, Tecnología y Producción',
   'Cosmos y Pensamiento',
-  'Técnica Tecnológica General / Especializada',
+  'Vida, Tierra y Territorio',
 ] as const
 
 export const subjectSchema = z.object({
@@ -21,11 +20,7 @@ export const subjectSchema = z.object({
   level: z.enum(['INICIAL', 'PRIMARIA', 'SECUNDARIA'], {
     message: 'Seleccione un nivel',
   }),
-  area: z
-    .string()
-    .max(120, 'El área no puede exceder los 120 caracteres.')
-    .optional()
-    .or(z.literal('')),
+  area: z.enum(STANDARD_SUBJECT_AREAS).optional().or(z.literal('')),
   isActive: z.boolean().optional(),
 })
 

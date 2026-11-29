@@ -18,5 +18,20 @@ export default defineConfig([
     languageOptions: {
       globals: globals.browser,
     },
+    rules: {
+      // Diagnóstico solo a través de shared/utils/logger (silencioso en producción).
+      'no-console': 'error',
+    },
+  },
+  {
+    // Archivos de ruta de TanStack: exportan `Route` junto al componente por convención;
+    // su recarga en caliente la gestiona el plugin del router.
+    files: ['src/app/router/**/*.tsx'],
+    rules: { 'react-refresh/only-export-components': 'off' },
+  },
+  {
+    // Los tests pueden escribir en consola libremente.
+    files: ['**/__tests__/**', '**/*.test.{ts,tsx}', 'src/shared/tests/**'],
+    rules: { 'no-console': 'off' },
   },
 ])

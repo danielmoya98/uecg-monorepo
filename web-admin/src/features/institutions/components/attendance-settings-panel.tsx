@@ -1,13 +1,14 @@
 import { useEffect } from 'react';
-import { useForm, type Resolver } from 'react-hook-form';
+import { useForm, type Resolver, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Clock, Loader2, Save, ScanFace, Fingerprint, BellRing, ClipboardCheck } from 'lucide-react';
+import { Clock, Save, ScanFace, Fingerprint, BellRing, ClipboardCheck } from 'lucide-react';
 import {
   attendanceSettingsSchema,
   type AttendanceSettingsFormValues,
 } from '../schemas/institutions.schema';
 import type { AttendanceSettingsPayload } from '../types/institutions.types';
 import SwissSelect from './swiss-select';
+import { Spinner, Button } from '@/shared/ui'
 
 interface AttendanceSettingsPanelProps {
   initialData: AttendanceSettingsPayload | null;
@@ -24,7 +25,7 @@ export default function AttendanceSettingsPanel({
     register,
     handleSubmit,
     reset,
-    watch,
+    control,
     setValue,
     formState: { errors },
   } = useForm<AttendanceSettingsFormValues>({
@@ -37,6 +38,9 @@ export default function AttendanceSettingsPanel({
       notificationFrequency: 'ALERTS_ONLY',
     },
   });
+  const watchedEnableBiometricAttendance = useWatch({ control, name: 'enableBiometricAttendance' })
+  const watchedEnableQrAttendance = useWatch({ control, name: 'enableQrAttendance' })
+  const watchedNotificationFrequency = useWatch({ control, name: 'notificationFrequency' })
 
   useEffect(() => {
     if (initialData) {
@@ -44,9 +48,9 @@ export default function AttendanceSettingsPanel({
     }
   }, [initialData, reset]);
 
-  const qrEnabled = watch('enableQrAttendance');
-  const bioEnabled = watch('enableBiometricAttendance');
-  const notifFreq = watch('notificationFrequency');
+  const qrEnabled = watchedEnableQrAttendance;
+  const bioEnabled = watchedEnableBiometricAttendance;
+  const notifFreq = watchedNotificationFrequency;
 
   const handleFormSubmit = (data: AttendanceSettingsFormValues) => {
     onSubmit(data);
@@ -56,7 +60,7 @@ export default function AttendanceSettingsPanel({
     <section className="bg-white border border-uecg-line shadow-sm">
       <div className="bg-uecg-dark text-white p-5 flex items-center gap-3 border-b-4 border-blue-500">
         <Clock className="w-5 h-5 text-blue-400" />
-        <h2 className="text-[11px] font-black uppercase tracking-widest">
+        <h2 className="text-caption font-black uppercase tracking-widest">
           Motor de Asistencia y Hardware
         </h2>
       </div>
@@ -69,12 +73,12 @@ export default function AttendanceSettingsPanel({
             <ClipboardCheck className="w-6 h-6 text-green-600 mb-4" />
             <h3 className="text-xs font-black uppercase text-uecg-dark leading-tight">
               Toma Manual <br />
-              <span className="text-[10px] text-uecg-gray">(App / Web)</span>
+              <span className="text-micro text-uecg-gray">(App / Web)</span>
             </h3>
-            <p className="text-[10px] font-bold text-uecg-gray uppercase mt-3 mb-5 leading-relaxed flex-1">
+            <p className="text-micro font-bold text-uecg-gray uppercase mt-3 mb-5 leading-relaxed flex-1">
               El regente marca la lista tocando nombres en pantalla.
             </p>
-            <span className="text-[9px] font-black text-green-700 bg-green-100 border border-green-200 px-3 py-1.5 uppercase tracking-widest self-start">
+            <span className="text-micro font-black text-green-700 bg-green-100 border border-green-200 px-3 py-1.5 uppercase tracking-widest self-start">
               Activo por defecto
             </span>
           </div>
@@ -91,11 +95,11 @@ export default function AttendanceSettingsPanel({
             <ScanFace className={`w-6 h-6 mb-4 ${qrEnabled ? 'text-uecg-blue' : 'text-gray-400'}`} />
             <h3 className={`text-xs font-black uppercase leading-tight ${qrEnabled ? 'text-uecg-blue' : 'text-uecg-dark'}`}>
               Estación de Escáner <br />
-              <span className={`text-[10px] ${qrEnabled ? 'text-blue-400' : 'text-uecg-gray'}`}>
+              <span className={`text-micro ${qrEnabled ? 'text-blue-400' : 'text-uecg-gray'}`}>
                 (QR Digital)
               </span>
             </h3>
-            <p className="text-[10px] font-bold text-uecg-gray uppercase mt-3 mb-5 leading-relaxed flex-1">
+            <p className="text-micro font-bold text-uecg-gray uppercase mt-3 mb-5 leading-relaxed flex-1">
               Escaneo de carnets estudiantiles en puerta.
             </p>
           </button>
@@ -112,11 +116,11 @@ export default function AttendanceSettingsPanel({
             <Fingerprint className={`w-6 h-6 mb-4 ${bioEnabled ? 'text-uecg-blue' : 'text-gray-400'}`} />
             <h3 className={`text-xs font-black uppercase leading-tight ${bioEnabled ? 'text-uecg-blue' : 'text-uecg-dark'}`}>
               Reloj Biométrico <br />
-              <span className={`text-[10px] ${bioEnabled ? 'text-blue-400' : 'text-uecg-gray'}`}>
+              <span className={`text-micro ${bioEnabled ? 'text-blue-400' : 'text-uecg-gray'}`}>
                 (ZKTeco)
               </span>
             </h3>
-            <p className="text-[10px] font-bold text-uecg-gray uppercase mt-3 mb-5 leading-relaxed flex-1">
+            <p className="text-micro font-bold text-uecg-gray uppercase mt-3 mb-5 leading-relaxed flex-1">
               Conecta hardware físico de la puerta al servidor.
             </p>
           </button>
@@ -124,14 +128,14 @@ export default function AttendanceSettingsPanel({
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-10">
           <div className="flex flex-col gap-4">
-            <span className="text-[11px] font-black uppercase tracking-widest text-uecg-dark border-b border-uecg-line pb-2 block">
+            <span className="text-caption font-black uppercase tracking-widest text-uecg-dark border-b border-uecg-line pb-2 block">
               Tolerancias de Horario
             </span>
 
             {/* Margen de Atraso */}
             <div className="flex flex-col gap-1">
               <label htmlFor="lateToleranceMinutes" className="flex items-center justify-between border border-uecg-line p-4 bg-gray-50 shadow-inner cursor-pointer">
-                <span className="text-[10px] font-black uppercase tracking-widest text-uecg-gray">
+                <span className="text-micro font-black uppercase tracking-widest text-uecg-gray">
                   Margen de Atraso
                 </span>
                 <div className="flex items-center gap-2">
@@ -142,13 +146,13 @@ export default function AttendanceSettingsPanel({
                     {...register('lateToleranceMinutes')}
                     disabled={isSubmitting}
                     aria-invalid={!!errors.lateToleranceMinutes}
-                    className="w-16 text-center text-sm font-black p-2 border border-gray-300 outline-none focus:border-yellow-500 text-yellow-600 bg-white disabled:opacity-50"
+                    className="uecg-field w-16 text-center font-black text-yellow-600 disabled:opacity-50"
                   />
-                  <span className="text-[9px] font-bold uppercase text-gray-400">Min.</span>
+                  <span className="text-micro font-bold uppercase text-gray-400">Min.</span>
                 </div>
               </label>
               {errors.lateToleranceMinutes && (
-                <p className="text-[9px] text-red-500 font-bold uppercase mt-1">
+                <p className="text-micro text-red-500 font-bold uppercase mt-1">
                   {errors.lateToleranceMinutes.message}
                 </p>
               )}
@@ -157,7 +161,7 @@ export default function AttendanceSettingsPanel({
             {/* Límite para Falta */}
             <div className="flex flex-col gap-1">
               <label htmlFor="absentToleranceMinutes" className="flex items-center justify-between border border-uecg-line p-4 bg-gray-50 shadow-inner cursor-pointer">
-                <span className="text-[10px] font-black uppercase tracking-widest text-uecg-gray">
+                <span className="text-micro font-black uppercase tracking-widest text-uecg-gray">
                   Límite para Falta
                 </span>
                 <div className="flex items-center gap-2">
@@ -168,13 +172,13 @@ export default function AttendanceSettingsPanel({
                     {...register('absentToleranceMinutes')}
                     disabled={isSubmitting}
                     aria-invalid={!!errors.absentToleranceMinutes}
-                    className="w-16 text-center text-sm font-black p-2 border border-gray-300 outline-none focus:border-red-500 text-red-600 bg-white disabled:opacity-50"
+                    className="uecg-field w-16 text-center font-black text-red-600 disabled:opacity-50"
                   />
-                  <span className="text-[9px] font-bold uppercase text-gray-400">Min.</span>
+                  <span className="text-micro font-bold uppercase text-gray-400">Min.</span>
                 </div>
               </label>
               {errors.absentToleranceMinutes && (
-                <p className="text-[9px] text-red-500 font-bold uppercase mt-1">
+                <p className="text-micro text-red-500 font-bold uppercase mt-1">
                   {errors.absentToleranceMinutes.message}
                 </p>
               )}
@@ -182,7 +186,7 @@ export default function AttendanceSettingsPanel({
           </div>
 
           <div className="flex flex-col gap-4">
-            <label htmlFor="notificationFrequency" className="text-[11px] font-black uppercase tracking-widest text-uecg-dark border-b border-uecg-line pb-2 flex items-center gap-2 block">
+            <label htmlFor="notificationFrequency" className="text-caption font-black uppercase tracking-widest text-uecg-dark border-b border-uecg-line pb-2 flex items-center gap-2 block">
               <BellRing className="w-3.5 h-3.5 text-uecg-blue" /> Nivel de Intrusión (Push)
             </label>
             <SwissSelect
@@ -199,113 +203,34 @@ export default function AttendanceSettingsPanel({
               hasError={!!errors.notificationFrequency}
             />
             {errors.notificationFrequency && (
-              <p className="text-[9px] text-red-500 font-bold uppercase mt-1">
+              <p className="text-micro text-red-500 font-bold uppercase mt-1">
                 {errors.notificationFrequency.message}
               </p>
             )}
           </div>
         </div>
 
-        {/* ❄️ HORARIO DE INVIERNO DINÁMICO */}
-        <div className="p-6 border border-blue-200 bg-blue-50/40 flex flex-col gap-5">
-          <div className="flex items-center justify-between flex-wrap gap-4">
-            <div className="flex items-center gap-3">
-              <div className="w-9 h-9 rounded bg-blue-600 text-white flex items-center justify-center font-bold text-lg shadow-sm">
-                ❄️
-              </div>
-              <div>
-                <h3 className="text-xs font-black uppercase tracking-wider text-uecg-dark">
-                  Régimen de Horario de Invierno
-                </h3>
-                <p className="text-[10px] font-bold text-uecg-gray uppercase mt-0.5">
-                  Desplazamiento dinámico en memoria — No altera los registros en base de datos
-                </p>
-              </div>
-            </div>
-
-            <label className="relative inline-flex items-center cursor-pointer select-none">
-              <input
-                type="checkbox"
-                {...register('winterScheduleEnabled')}
-                disabled={isSubmitting}
-                className="sr-only peer"
-              />
-              <div className="w-12 h-6 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-600"></div>
-              <span className="ml-3 text-[10px] font-black uppercase tracking-widest text-uecg-dark">
-                {watch('winterScheduleEnabled') ? 'ACTIVADO' : 'DESACTIVADO'}
-              </span>
-            </label>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-3 border-t border-blue-100">
-            {/* Turno Mañana Configurable */}
-            <div className="p-4 bg-white border border-blue-200 rounded-sm flex flex-col gap-2">
-              <div className="flex items-center justify-between">
-                <span className="text-[10px] font-black uppercase tracking-widest text-blue-900">
-                  Turno Mañana (Retraso al Ingreso)
-                </span>
-                <span className="text-[9px] font-black px-2 py-0.5 bg-blue-100 text-blue-800 rounded">
-                  TURNO ACTIVO
-                </span>
-              </div>
-              <p className="text-[10px] text-gray-500 font-medium">
-                Los estudiantes ingresan en la primera hora con el tiempo desplazado configurado.
-              </p>
-              <div className="flex items-center gap-2 mt-2">
-                <label htmlFor="winterScheduleDelayMinutes" className="text-[10px] font-bold uppercase text-uecg-dark">
-                  Tiempo de desplazamiento:
-                </label>
-                <input
-                  id="winterScheduleDelayMinutes"
-                  type="number"
-                  min="0"
-                  max="120"
-                  {...register('winterScheduleDelayMinutes')}
-                  disabled={isSubmitting || !watch('winterScheduleEnabled')}
-                  className="w-16 text-center text-sm font-black p-1.5 border border-blue-300 outline-none focus:border-blue-600 bg-white disabled:opacity-50 text-blue-700"
-                />
-                <span className="text-[10px] font-bold uppercase text-gray-400">Minutos</span>
-              </div>
-              {errors.winterScheduleDelayMinutes && (
-                <p className="text-[9px] text-red-500 font-bold uppercase mt-1">
-                  {errors.winterScheduleDelayMinutes.message}
-                </p>
-              )}
-            </div>
-
-            {/* Turno Tarde (Desactivado / No seleccionable por ahora) */}
-            <div className="p-4 bg-gray-50 border border-gray-200 rounded-sm flex flex-col gap-2 opacity-60 cursor-not-allowed">
-              <div className="flex items-center justify-between">
-                <span className="text-[10px] font-black uppercase tracking-widest text-gray-600">
-                  Turno Tarde (Salida Anticipada)
-                </span>
-                <span className="text-[9px] font-bold px-2 py-0.5 bg-gray-200 text-gray-600 rounded">
-                  NO HABILITADO
-                </span>
-              </div>
-              <p className="text-[10px] text-gray-400 font-medium">
-                Los estudiantes salen media hora antes. Actualmente la UECG opera únicamente en Turno Mañana.
-              </p>
-              <div className="flex items-center gap-2 mt-2 text-gray-400 text-[10px] font-bold uppercase">
-                <span>Desplazamiento salida: 30 Minutos (Próximamente)</span>
-              </div>
-            </div>
-          </div>
+        {/* ❄️ El horario de invierno ahora es una temporada con horas por periodo */}
+        <div className="p-4 border border-uecg-line bg-uecg-surface flex items-start gap-3">
+          <span aria-hidden className="text-lg">❄️</span>
+          <p className="text-micro font-bold uppercase tracking-widest leading-relaxed text-uecg-gray">
+            El horario de invierno, el descanso pedagógico y las suspensiones se configuran en
+            Gestiones académicas → Opciones → «Temporadas y días lectivos», con fechas y horas por periodo.
+          </p>
         </div>
 
         <div className="pt-6 border-t border-uecg-line flex justify-end">
-          <button
+          <Button variant="dark" size="lg"
             type="submit"
-            disabled={isSubmitting}
-            className="px-10 py-4 font-black uppercase tracking-widest text-[11px] bg-uecg-dark text-white hover:bg-black transition-colors flex items-center justify-center gap-3 shadow-sm outline-none w-full md:w-auto cursor-pointer disabled:opacity-50"
+            disabled={isSubmitting} className="w-full md:w-auto"
           >
             {isSubmitting ? (
-              <Loader2 className="w-4 h-4 animate-spin" />
+              <Spinner size="md" label="" />
             ) : (
               <Save className="w-4 h-4" />
             )}
             Guardar Reglas de Asistencia
-          </button>
+          </Button>
         </div>
       </form>
     </section>

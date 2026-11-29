@@ -113,7 +113,7 @@ describe('Módulo Teacher Assignments - Pruebas Unitarias', () => {
       expect(screen.getByText('Matemática')).toBeInTheDocument()
       expect(screen.getByText('Juan Perez')).toBeInTheDocument()
       // Botón de eliminar debe estar presente si canManage es true
-      expect(screen.getByTitle('Eliminar asignación')).toBeInTheDocument()
+      expect(screen.getByRole('button', { name: 'Eliminar asignación' })).toBeInTheDocument()
     })
 
     it('debe disparar onDeleteRequest al pulsar el botón de eliminar', () => {
@@ -127,7 +127,7 @@ describe('Módulo Teacher Assignments - Pruebas Unitarias', () => {
         />
       )
 
-      const deleteBtn = screen.getByTitle('Eliminar asignación')
+      const deleteBtn = screen.getByRole('button', { name: 'Eliminar asignación' })
       fireEvent.click(deleteBtn)
 
       expect(handleDelete).toHaveBeenCalledWith(mockAssignments[0])
@@ -145,7 +145,7 @@ describe('Módulo Teacher Assignments - Pruebas Unitarias', () => {
         />
       )
 
-      const reassignBtn = screen.getByTitle('Reasignar Docente Titular')
+      const reassignBtn = screen.getByRole('button', { name: 'Reasignar Docente Titular' })
       fireEvent.click(reassignBtn)
 
       expect(handleReassign).toHaveBeenCalledWith(mockAssignments[0])
@@ -161,8 +161,8 @@ describe('Módulo Teacher Assignments - Pruebas Unitarias', () => {
         />
       )
 
-      expect(screen.queryByTitle('Eliminar asignación')).not.toBeInTheDocument()
-      expect(screen.queryByTitle('Reasignar Docente Titular')).not.toBeInTheDocument()
+      expect(screen.queryByRole('button', { name: 'Eliminar asignación' })).not.toBeInTheDocument()
+      expect(screen.queryByRole('button', { name: 'Reasignar Docente Titular' })).not.toBeInTheDocument()
       expect(screen.queryByText('Acciones')).not.toBeInTheDocument()
     })
   })

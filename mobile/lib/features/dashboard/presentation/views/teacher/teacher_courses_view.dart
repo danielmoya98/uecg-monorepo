@@ -1,10 +1,17 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import '../../../../../core/theme/app_theme.dart';
-import '../../../../../core/widgets/swiss_card.dart';
-import '../../providers/teacher_courses_provider.dart';
+import 'package:uecg_app/core/network/api_error.dart';
+import 'package:uecg_app/core/theme/app_theme.dart';
+import 'package:uecg_app/core/widgets/app_state_views.dart';
+import 'package:uecg_app/core/widgets/reveal.dart';
+import 'package:uecg_app/core/widgets/skeleton.dart';
+import 'package:uecg_app/features/dashboard/data/models/teacher_course_model.dart';
+import 'package:uecg_app/features/dashboard/presentation/providers/teacher_courses_provider.dart';
+import 'package:uecg_app/features/dashboard/presentation/providers/teacher_grades_provider.dart';
+import 'package:uecg_app/features/dashboard/presentation/widgets/attendance_widgets.dart';
 
+/// Materias y cursos asignados al docente. Cada tarjeta abre su planilla de notas.
 class TeacherCoursesView extends ConsumerWidget {
   const TeacherCoursesView({super.key});
 
@@ -12,144 +19,138 @@ class TeacherCoursesView extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final textTheme = Theme.of(context).textTheme;
     final coursesState = ref.watch(teacherCoursesProvider);
+    final pending = ref.watch(pendingGradesProvider);
+    final pendingIds = pending.items.map((e) => e.assignmentId).toSet();
 
     return RefreshIndicator(
       onRefresh: () => ref.read(teacherCoursesProvider.notifier).refresh(),
       color: AppTheme.swissBlue,
       child: coursesState.when(
-        loading: () => const Center(
-          child: CircularProgressIndicator(
-            color: AppTheme.swissBlue,
-          ),
+        loading: () => ListView(
+          padding: const EdgeInsets.all(24),
+          children: const [SkeletonCard(lines: 3), SizedBox(height: 12), SkeletonCard(lines: 3)],
         ),
-        error: (error, _) => Center(
-          child: Padding(
-            padding: const EdgeInsets.all(24.0),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                const Icon(Icons.error_outline, size: 48, color: Colors.red),
-                const SizedBox(height: 16),
-                Text(
-                  'No se pudieron cargar los cursos',
-                  style: textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.bold),
-                  textAlign: TextAlign.center,
-                ),
-                const SizedBox(height: 8),
-                Text(
-                  error.toString().replaceAll('Exception: ', ''),
-                  style: textTheme.bodyMedium?.copyWith(color: Colors.grey.shade600),
-                  textAlign: TextAlign.center,
-                ),
-                const SizedBox(height: 24),
-                ElevatedButton(
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: AppTheme.swissBlue,
-                    foregroundColor: AppTheme.pureWhite,
-                  ),
-                  onPressed: () => ref.read(teacherCoursesProvider.notifier).loadCourses(),
-                  child: const Text('REINTENTAR'),
-                ),
-              ],
+        error: (error, _) => ListView(
+          padding: const EdgeInsets.all(24),
+          children: [
+            AppErrorState(
+              message: apiErrorMessage(error, 'No se pudieron cargar los cursos.'),
+              onRetry: () => ref.read(teacherCoursesProvider.notifier).loadCourses(),
             ),
-          ),
+          ],
         ),
         data: (courses) {
           if (courses.isEmpty) {
             return ListView(
-              padding: const EdgeInsets.all(24.0),
-              children: [
-                Text('CURSOS ASIGNADOS', style: textTheme.labelSmall),
-                const SizedBox(height: 48),
-                Center(
-                  child: Column(
-                    children: [
-                      Icon(Icons.inbox_outlined, size: 48, color: Colors.grey.shade400),
-                      const SizedBox(height: 16),
-                      Text(
-                        'No tienes cursos o materias asignadas para esta gestión.',
-                        style: textTheme.bodyMedium?.copyWith(color: Colors.grey.shade600),
-                        textAlign: TextAlign.center,
-                      ),
-                    ],
-                  ),
+              padding: const EdgeInsets.all(24),
+              children: const [
+                AppEmptyState(
+                  icon: Icons.inbox_outlined,
+                  title: 'SIN CURSOS',
+                  message: 'No tienes cursos o materias asignadas para esta gestión.',
                 ),
               ],
             );
           }
 
-          return ListView.builder(
-            padding: const EdgeInsets.all(24.0),
-            itemCount: courses.length + 1,
-            itemBuilder: (context, index) {
-              if (index == 0) {
-                return Padding(
-                  padding: const EdgeInsets.only(bottom: 24.0),
-                  child: Text('CURSOS ASIGNADOS', style: textTheme.labelSmall),
-                );
-              }
-
-              final course = courses[index - 1];
-              return Padding(
-                padding: const EdgeInsets.only(bottom: 16.0),
-                child: SwissCard(
-                  label: course.displayName,
-                  content: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Text('ESTUDIANTES INSCRITOS', style: textTheme.bodyLarge),
-                          Text(
-                            '${course.enrolledCount} / ${course.capacity}',
-                            style: textTheme.bodyLarge?.copyWith(
-                              color: AppTheme.inkBlack,
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 8),
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Text('TURNO Y NIVEL', style: textTheme.bodyLarge),
-                          Text(
-                            '${course.shift} - ${course.level}',
-                            style: textTheme.bodyLarge?.copyWith(
-                              color: AppTheme.swissBlue,
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
-                        ],
-                      ),
-                      if (course.baseRoomName != null) ...[
-                        const SizedBox(height: 8),
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            Text('AULA ASIGNADA', style: textTheme.bodyLarge),
-                            Text(
-                              course.baseRoomName!,
-                              style: textTheme.bodyLarge?.copyWith(
-                                color: AppTheme.inkBlack,
-                                fontWeight: FontWeight.w500,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ],
-                    ],
-                  ),
-                  actionText: 'VER ESTUDIANTES Y NOTAS',
-                  onAction: () => context.push('/course-detail'),
+          return ListView(
+            physics: const AlwaysScrollableScrollPhysics(),
+            padding: const EdgeInsets.fromLTRB(24, 16, 24, 32),
+            children: [
+              Text('CURSOS ASIGNADOS · ${courses.length}', style: textTheme.labelSmall),
+              const SizedBox(height: 14),
+              for (var i = 0; i < courses.length; i++)
+                Reveal(
+                  index: i.clamp(0, 8).toInt(),
+                  child: _CourseTile(course: courses[i], hasPending: pendingIds.contains(courses[i].id)),
                 ),
-              );
-            },
+            ],
           );
         },
       ),
+    );
+  }
+}
+
+class _CourseTile extends StatelessWidget {
+  const _CourseTile({required this.course, required this.hasPending});
+
+  final TeacherCourseModel course;
+  final bool hasPending;
+
+  @override
+  Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+    final canGrade = course.subjectName != null;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(AppTheme.radiusMd),
+        onTap: canGrade ? () => context.push('/course-detail', extra: course) : null,
+        child: Container(
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(AppTheme.radiusMd),
+            border: Border.all(color: AppTheme.lineGray),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      course.displayName,
+                      style: textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
+                    ),
+                  ),
+                  if (hasPending) const StatusPill(text: 'SIN SINCRONIZAR', color: AppTheme.warning, soft: AppTheme.warningSoft),
+                ],
+              ),
+              const SizedBox(height: 10),
+              Wrap(
+                spacing: 16,
+                runSpacing: 6,
+                children: [
+                  _Meta(icon: Icons.groups_outlined, text: '${course.enrolledCount} / ${course.capacity} estudiantes'),
+                  _Meta(icon: Icons.schedule_outlined, text: '${course.shift} · ${course.level}'),
+                  if (course.baseRoomName != null) _Meta(icon: Icons.meeting_room_outlined, text: course.baseRoomName!),
+                ],
+              ),
+              if (canGrade) ...[
+                const SizedBox(height: 12),
+                Row(
+                  children: [
+                    Text('VER ESTUDIANTES Y NOTAS', style: textTheme.labelSmall?.copyWith(fontSize: 10, color: AppTheme.swissBlue)),
+                    const SizedBox(width: 4),
+                    const Icon(Icons.arrow_forward_rounded, size: 14, color: AppTheme.swissBlue),
+                  ],
+                ),
+              ],
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _Meta extends StatelessWidget {
+  const _Meta({required this.icon, required this.text});
+
+  final IconData icon;
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Icon(icon, size: 15, color: AppTheme.slateGray),
+        const SizedBox(width: 6),
+        Text(text, style: textTheme.bodyLarge?.copyWith(fontSize: 12.5)),
+      ],
     );
   }
 }

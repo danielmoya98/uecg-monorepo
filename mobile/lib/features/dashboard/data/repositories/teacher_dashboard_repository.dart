@@ -1,5 +1,6 @@
 import 'package:dio/dio.dart';
 import '../../../../core/network/api_client.dart';
+import '../../../../core/network/api_error.dart';
 import '../models/teacher_course_model.dart';
 
 class TeacherDashboardRepository {
@@ -35,7 +36,7 @@ class TeacherDashboardRepository {
           .map((item) => TeacherCourseModel.fromJson(item as Map<String, dynamic>))
           .toList();
     } on DioException catch (e) {
-      final errorMessage = e.response?.data?['message'] ?? 'Error al cargar los cursos asignados';
+      final errorMessage = apiErrorMessage(e, 'Error al cargar los cursos asignados');
       throw Exception(errorMessage);
     } catch (e) {
       throw Exception('Error inesperado al obtener los cursos: $e');

@@ -1,16 +1,13 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import {
-  FileCheck2,
-  Zap,
-  Loader2,
-  RotateCcw,
-  X,
-  AlertCircle,
-} from 'lucide-react';
+import { FileCheck2, Zap, RotateCcw, AlertCircle } from 'lucide-react';
 import { toast } from 'sonner';
+import { DrawerShell } from '@/shared/ui/drawer-shell';
 import { AttendanceService } from '../api/attendance.service';
 import type { BulkAttendancePayload } from '../types/attendance.types';
+import { Spinner, Button } from '@/shared/ui'
+import type { ApiError } from '@/shared/api/api-error'
+import { useResetOnChange } from '@/shared/hooks/use-reset-on-change'
 
 interface StudentAttendanceItem {
   enrollmentId: string;
@@ -66,7 +63,8 @@ export const ExceptionAttendanceDrawer = ({
 
   const [statuses, setStatuses] = useState<Record<string, 'PRESENT' | 'LATE' | 'ABSENT' | 'EXCUSED'>>({});
 
-  useEffect(() => {
+  // Estado inicial desde lo guardado; un refetch con los mismos datos no pisa lo marcado.
+  useResetOnChange([studentsResponse], () => {
     if (studentsResponse && Array.isArray(studentsResponse)) {
       const initial: Record<string, 'PRESENT' | 'LATE' | 'ABSENT' | 'EXCUSED'> = {};
       for (const item of studentsResponse) {
@@ -81,7 +79,7 @@ export const ExceptionAttendanceDrawer = ({
       }
       setStatuses(initial);
     }
-  }, [studentsResponse]);
+  }, { immediate: true });
 
   const saveMutation = useMutation({
     mutationFn: (payload: BulkAttendancePayload) => AttendanceService.saveBulk(payload),
@@ -92,7 +90,7 @@ export const ExceptionAttendanceDrawer = ({
       onSuccess?.();
       onClose();
     },
-    onError: (err: any) => {
+    onError: (err: ApiError) => {
       const msg = err?.response?.data?.message || 'Error al guardar asistencia del curso';
       toast.error(msg);
     },
@@ -145,69 +143,46 @@ export const ExceptionAttendanceDrawer = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex justify-end bg-black/60 backdrop-blur-xs animate-in fade-in duration-200">
-      <div className="w-full max-w-2xl bg-white h-full shadow-2xl flex flex-col justify-between border-l border-uecg-line">
-        {/* ENCABEZADO */}
-        <div className="bg-uecg-dark text-white p-5 border-b-4 border-amber-400 flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded bg-amber-400 text-uecg-dark flex items-center justify-center font-black shadow-sm">
-              <Zap className="w-5 h-5 fill-current" />
-            </div>
-            <div>
-              <div className="flex items-center gap-2">
-                <h2 className="text-xs font-black uppercase tracking-widest text-white">
-                  Marcado Rápido por Excepción
-                </h2>
-                <span className="text-[9px] font-black uppercase px-2 py-0.5 bg-amber-400 text-uecg-dark rounded">
-                  ~10 Segundos
-                </span>
-              </div>
-              <p className="text-[10px] font-bold text-gray-300 uppercase mt-0.5 tracking-wider truncate">
-                {courseTitle} • Fecha: {targetDate}
-              </p>
-            </div>
-          </div>
-          <button
-            type="button"
-            onClick={onClose}
-            className="p-1.5 text-gray-400 hover:text-white transition-colors cursor-pointer"
-          >
-            <X className="w-5 h-5" />
-          </button>
-        </div>
-
+    <DrawerShell
+      isOpen={isOpen}
+      onClose={onClose}
+      title="Marcado Rápido por Excepción"
+      kicker={`${courseTitle} • ${targetDate}`}
+      icon={<Zap className="w-5 h-5 text-white" />}
+      headerVariant="warning"
+      maxWidth="max-w-2xl"
+      isSubmitting={saveMutation.isPending}
+    >
         {/* BARRA DE CONTADORES Y ACCIÓN RÁPIDA */}
         <div className="bg-gray-50 border-b border-uecg-line px-5 py-3 flex items-center justify-between flex-wrap gap-2">
           <div className="flex items-center gap-2">
-            <span className="px-2.5 py-1 text-[10px] font-black uppercase rounded bg-green-100 text-green-800 border border-green-200">
+            <span className="px-2.5 py-1 text-micro font-black uppercase rounded bg-green-100 text-green-800 border border-green-200">
               P: {presentCount}
             </span>
-            <span className="px-2.5 py-1 text-[10px] font-black uppercase rounded bg-yellow-100 text-yellow-800 border border-yellow-200">
+            <span className="px-2.5 py-1 text-micro font-black uppercase rounded bg-yellow-100 text-yellow-800 border border-yellow-200">
               A: {lateCount}
             </span>
-            <span className="px-2.5 py-1 text-[10px] font-black uppercase rounded bg-red-100 text-red-800 border border-red-200">
+            <span className="px-2.5 py-1 text-micro font-black uppercase rounded bg-red-100 text-red-800 border border-red-200">
               F: {absentCount}
             </span>
-            <span className="px-2.5 py-1 text-[10px] font-black uppercase rounded bg-blue-100 text-blue-800 border border-blue-200">
+            <span className="px-2.5 py-1 text-micro font-black uppercase rounded bg-blue-100 text-blue-800 border border-blue-200">
               L: {excusedCount}
             </span>
           </div>
 
-          <button
-            type="button"
+          <Button variant="secondary" size="sm"
             onClick={handleResetAllPresent}
-            className="text-[10px] font-black uppercase tracking-wider text-uecg-blue hover:text-blue-800 flex items-center gap-1 cursor-pointer bg-white border border-gray-300 px-3 py-1 rounded-sm shadow-2xs"
           >
             <RotateCcw className="w-3 h-3" />
             Reiniciar Todos P
-          </button>
+          </Button>
         </div>
 
         {/* LISTADO DE ESTUDIANTES */}
         <div className="flex-1 overflow-y-auto p-5">
           {isLoading ? (
             <div className="flex flex-col items-center justify-center h-64 gap-3">
-              <Loader2 className="w-8 h-8 animate-spin text-uecg-blue" />
+              <Spinner size="xl" className="text-uecg-blue" />
               <p className="text-xs font-bold uppercase text-uecg-gray tracking-widest">
                 Cargando nómina del curso...
               </p>
@@ -240,7 +215,7 @@ export const ExceptionAttendanceDrawer = ({
                     }`}
                   >
                     <div className="flex items-center gap-2.5 min-w-0">
-                      <span className="text-[10px] font-mono text-gray-400 w-6 text-right select-none">
+                      <span className="text-micro font-mono text-gray-400 w-6 text-right select-none">
                         {index + 1}.
                       </span>
                       <div className="min-w-0">
@@ -248,7 +223,7 @@ export const ExceptionAttendanceDrawer = ({
                           {fullName}
                         </p>
                         {hasJustification && (
-                          <span className="inline-flex items-center gap-1 text-[9px] font-black uppercase text-blue-700 bg-blue-100 border border-blue-200 px-1.5 py-0.5 rounded-2xs mt-1">
+                          <span className="inline-flex items-center gap-1 text-micro font-black uppercase text-blue-700 bg-blue-100 border border-blue-200 px-1.5 py-0.5 rounded-2xs mt-1">
                             <FileCheck2 className="w-2.5 h-2.5" />
                             Licencia Aprobada: {item.activeJustification?.reason}
                           </span>
@@ -258,7 +233,7 @@ export const ExceptionAttendanceDrawer = ({
 
                     {/* SELECTOR DE ESTADO */}
                     {hasJustification ? (
-                      <span className="px-3 py-1 text-[10px] font-black uppercase tracking-wider bg-blue-100 text-blue-800 border border-blue-300 rounded-sm select-none">
+                      <span className="px-3 py-1 text-micro font-black uppercase tracking-wider bg-blue-100 text-blue-800 border border-blue-300 rounded-sm select-none">
                         Licencia (Fija)
                       </span>
                     ) : (
@@ -266,7 +241,7 @@ export const ExceptionAttendanceDrawer = ({
                         <button
                           type="button"
                           onClick={() => handleSetStatus(item.enrollmentId, 'PRESENT')}
-                          className={`px-2.5 py-1 text-[10px] font-black rounded-2xs uppercase transition-all cursor-pointer ${
+                          className={`px-2.5 py-1 text-micro font-black rounded-2xs uppercase transition-all cursor-pointer ${
                             currentStatus === 'PRESENT'
                               ? 'bg-green-600 text-white shadow-xs'
                               : 'text-gray-500 hover:text-green-700 hover:bg-white'
@@ -278,7 +253,7 @@ export const ExceptionAttendanceDrawer = ({
                         <button
                           type="button"
                           onClick={() => handleSetStatus(item.enrollmentId, 'LATE')}
-                          className={`px-2.5 py-1 text-[10px] font-black rounded-2xs uppercase transition-all cursor-pointer ${
+                          className={`px-2.5 py-1 text-micro font-black rounded-2xs uppercase transition-all cursor-pointer ${
                             currentStatus === 'LATE'
                               ? 'bg-yellow-500 text-white shadow-xs'
                               : 'text-gray-500 hover:text-yellow-700 hover:bg-white'
@@ -290,7 +265,7 @@ export const ExceptionAttendanceDrawer = ({
                         <button
                           type="button"
                           onClick={() => handleSetStatus(item.enrollmentId, 'ABSENT')}
-                          className={`px-2.5 py-1 text-[10px] font-black rounded-2xs uppercase transition-all cursor-pointer ${
+                          className={`px-2.5 py-1 text-micro font-black rounded-2xs uppercase transition-all cursor-pointer ${
                             currentStatus === 'ABSENT'
                               ? 'bg-red-600 text-white shadow-xs'
                               : 'text-gray-500 hover:text-red-700 hover:bg-white'
@@ -310,7 +285,7 @@ export const ExceptionAttendanceDrawer = ({
 
         {/* PIE DE PÁGINA / GUARDAR */}
         <div className="p-5 border-t border-uecg-line bg-gray-50 flex items-center justify-between gap-4">
-          <div className="text-[11px] font-bold text-uecg-gray uppercase tracking-wider">
+          <div className="text-caption font-bold text-uecg-gray uppercase tracking-wider">
             Total: <span className="font-black text-uecg-dark">{students.length}</span> alumnos
           </div>
 
@@ -323,15 +298,13 @@ export const ExceptionAttendanceDrawer = ({
             >
               Cancelar
             </button>
-            <button
-              type="button"
+            <Button variant="dark"
               onClick={handleSave}
               disabled={saveMutation.isPending || students.length === 0}
-              className="px-6 py-2.5 text-xs font-black uppercase tracking-wider bg-uecg-dark text-white hover:bg-black transition-colors rounded-sm shadow-md flex items-center gap-2 cursor-pointer disabled:opacity-50"
             >
               {saveMutation.isPending ? (
                 <>
-                  <Loader2 className="w-4 h-4 animate-spin" />
+                  <Spinner size="md" label="" />
                   Guardando...
                 </>
               ) : (
@@ -340,10 +313,9 @@ export const ExceptionAttendanceDrawer = ({
                   Registrar Asistencia del Curso
                 </>
               )}
-            </button>
+            </Button>
           </div>
         </div>
-      </div>
-    </div>
+    </DrawerShell>
   );
 };

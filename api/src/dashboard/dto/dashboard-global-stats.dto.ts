@@ -1,4 +1,4 @@
-import { ApiProperty } from '@nestjs/swagger';
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
 export class DashboardGlobalStatsDto {
   @ApiProperty({
@@ -10,9 +10,23 @@ export class DashboardGlobalStatsDto {
   @ApiProperty({
     example: 35,
     description:
-      'Número total de docentes con carga horaria en la gestión activa',
+      'Número total de docentes con cuenta activa en el establecimiento',
   })
   teachers: number;
+
+  @ApiPropertyOptional({
+    example: 30,
+    description:
+      'Número de docentes con carga horaria asignada en la gestión activa',
+  })
+  assignedTeachers?: number;
+
+  @ApiPropertyOptional({
+    example: 35,
+    description:
+      'Número total de docentes registrados con cuenta activa',
+  })
+  totalTeachers?: number;
 
   @ApiProperty({
     example: 20,

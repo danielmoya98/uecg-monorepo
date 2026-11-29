@@ -47,6 +47,13 @@ export class UsersController {
   // ENDPOINTS DE PERFIL PERSONAL
   // =======================================================
 
+  @Get('assignable-roles')
+  @RequirePermissions(SystemPermissions.MANAGE_ALL_USER)
+  @ApiOperation({ summary: 'Roles que el usuario actual puede asignar' })
+  assignableRoles(@CurrentUser() user: AuthenticatedUser) {
+    return this.usersService.getAssignableRoles(user);
+  }
+
   @Get('profile')
   @UseInterceptors(UserProfileCacheInterceptor)
   @CacheTTL(60000)

@@ -32,7 +32,7 @@ export function SwissEmptyState({
       <h3 className="font-black uppercase tracking-widest text-xs text-uecg-dark mb-1">
         {title}
       </h3>
-      <p className="text-[10px] font-bold uppercase tracking-widest text-uecg-gray max-w-sm">
+      <p className="text-micro font-bold uppercase tracking-widest text-uecg-gray max-w-sm">
         {description}
       </p>
 

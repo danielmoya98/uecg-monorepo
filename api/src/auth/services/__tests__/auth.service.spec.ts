@@ -144,8 +144,8 @@ describe('AuthService', () => {
       });
 
       expect(result.status).toBe('SUCCESS');
-      expect(result.user.email).toBe('admin@uecg.edu.bo');
-      expect(result.tokens.accessToken).toBe('access-token-123');
+      expect(result.user?.email).toBe('admin@uecg.edu.bo');
+      expect(result.tokens?.accessToken).toBe('access-token-123');
       expect(mockEventEmitter.emit).toHaveBeenCalledWith(
         'auth.login.success',
         expect.objectContaining({ userId: 'user-1', email: 'admin@uecg.edu.bo' }),

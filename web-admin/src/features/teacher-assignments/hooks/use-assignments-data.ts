@@ -4,6 +4,7 @@ import { InstitutionsService } from '@/features/institutions/api/institutions.se
 import { ClassroomsService } from '@/features/classrooms/api/classrooms.service'
 import { UsersService } from '@/features/users/api/users.service'
 import type { Classroom } from '@/features/classrooms/types/classrooms.types'
+import type { User } from '@/features/users/types/users.types'
 
 export const useAssignmentsData = (canManageAssignments: boolean) => {
   // 1. Obtener gestión escolar activa actualmente
@@ -54,7 +55,7 @@ export const useAssignmentsData = (canManageAssignments: boolean) => {
       if (usersResult && Array.isArray(usersResult.data)) return usersResult.data
       return []
     })()
-    return list.filter((u: any) => u.role === 'DOCENTE')
+    return list.filter((u: User) => u.role === 'DOCENTE')
   })()
 
   return {

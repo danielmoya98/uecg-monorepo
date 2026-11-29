@@ -1,3 +1,4 @@
+import { classifyDay, tallyDays } from '../attendance/day-status';
 import {
   BadRequestException,
   Injectable,
@@ -293,6 +294,13 @@ export class EnrollmentsService {
       }),
     ]);
 
+    // Privacidad: quien solo tiene alcance propio (docente) no recibe el CI del
+    // estudiante ni los datos de contacto de los tutores.
+    const perms = user.permissions ?? [];
+    const seesSensitive =
+      perms.includes(SystemPermissions.MANAGE_ALL) ||
+      perms.includes(SystemPermissions.READ_ALL_ENROLLMENT);
+
     const data = rawData.map((enrollment) => {
       let hasApp = false,
         hasEmail = false,
@@ -321,7 +329,13 @@ export class EnrollmentsService {
       return {
         ...enrollment,
         student: studentClean,
-        contactStatus: { hasApp, hasEmail, targetEmail, hasPhone, targetPhone },
+        contactStatus: {
+          hasApp,
+          hasEmail,
+          targetEmail: seesSensitive ? targetEmail : null,
+          hasPhone,
+          targetPhone: seesSensitive ? targetPhone : null,
+        },
       };
     });
 
@@ -431,6 +445,215 @@ export class EnrollmentsService {
 
     return {
       data: { ...enrollment, siblings: Array.from(siblingsMap.values()) },
+    };
+  }
+
+  // ==========================================
+  // 🎓 FICHA PEDAGÓGICA (resumen útil para el docente)
+  // ==========================================
+  async getTeachingSummary(id: string, user: AuthenticatedUser) {
+    const perms = user.permissions ?? [];
+    const canAll =
+      perms.includes(SystemPermissions.MANAGE_ALL) ||
+      perms.includes(SystemPermissions.READ_ALL_ENROLLMENT) ||
+      perms.includes(SystemPermissions.WRITE_ANY_ENROLLMENT);
+
+    const enrollment = await this.prisma.enrollment.findFirst({
+      where: { id, AND: [this.getAbacScope(user)] },
+      select: {
+        id: true,
+        studentId: true,
+        academicYearId: true,
+        classroomId: true,
+        rudeRecord: {
+          select: { livesWith: true, transportType: true, nativeLanguage: true },
+        },
+      },
+    });
+    if (!enrollment) {
+      throw new NotFoundException(
+        'Estudiante no encontrado o no tienes permisos para verlo.',
+      );
+    }
+
+    const year = await this.prisma.academicYear.findUnique({
+      where: { id: enrollment.academicYearId },
+      select: { id: true, year: true },
+    });
+
+    // ── Asistencia (solo tus clases si eres docente) ────────────────────
+    let attendanceWhere: Prisma.AttendanceRecordWhereInput = {
+      enrollmentId: id,
+    };
+    if (!canAll) {
+      const slots = await this.prisma.scheduleSlot.findMany({
+        where: { teacherId: user.userId, classroomId: enrollment.classroomId },
+        select: { classPeriodId: true },
+      });
+      const myAssignments = await this.prisma.teacherAssignment.findMany({
+        where: { teacherId: user.userId, classroomId: enrollment.classroomId },
+        select: { id: true },
+      });
+      attendanceWhere = {
+        enrollmentId: id,
+        OR: [
+          { teacherAssignmentId: { in: myAssignments.map((a) => a.id) } },
+          { classPeriodId: { in: slots.map((s) => s.classPeriodId) } },
+        ],
+      };
+    }
+    const records = await this.prisma.attendanceRecord.findMany({
+      where: attendanceWhere,
+      select: {
+        date: true,
+        status: true,
+        classPeriod: { select: { order: true } },
+      },
+      orderBy: { date: 'desc' },
+    });
+    // % de asistencia: por periodo. Conteos: por DÍA (regla única classifyDay).
+    const periodCount = (st: string) =>
+      records.filter((r) => r.status === st).length;
+    const totalPeriods = records.length;
+    const attendedPct = totalPeriods
+      ? Math.round(
+          ((periodCount('PRESENT') + periodCount('LATE') + periodCount('EXCUSED')) /
+            totalPeriods) *
+            100,
+        )
+      : null;
+
+    const byDay = new Map<string, { status: string; order: number }[]>();
+    for (const r of records) {
+      const key = r.date.toISOString().slice(0, 10);
+      const list = byDay.get(key) ?? [];
+      list.push({ status: r.status, order: r.classPeriod?.order ?? 0 });
+      byDay.set(key, list);
+    }
+    const dayStatus = new Map(
+      Array.from(byDay.entries()).map(([k, recs]) => [k, classifyDay(recs)]),
+    );
+    const dayCounts = tallyDays(dayStatus.values());
+    const present = dayCounts.PRESENT;
+    const late = dayCounts.LATE;
+    const absent = dayCounts.ABSENT; // falta del día
+    const partial = dayCounts.PARTIAL + dayCounts.ESCAPE;
+    const excused = dayCounts.EXCUSED;
+    const totalRecords = byDay.size;
+    const absentDates = Array.from(dayStatus.entries())
+      .filter(([, st]) => st === 'ABSENT' || st === 'PARTIAL' || st === 'ESCAPE')
+      .map(([k]) => k)
+      .slice(0, 5);
+
+    // ── Notas por materia y trimestre ───────────────────────────────────
+    const grades = await this.prisma.grade.findMany({
+      where: {
+        enrollmentId: id,
+        ...(canAll
+          ? {}
+          : { teacherAssignment: { teacherId: user.userId } }),
+      },
+      select: {
+        finalScore: true,
+        totalScore: true,
+        trimester: { select: { id: true, name: true, startDate: true } },
+        teacherAssignment: { select: { subject: { select: { name: true } } } },
+      },
+    });
+    const bySubject = new Map<
+      string,
+      Record<string, number | null>
+    >();
+    const trimesterNames = new Map<string, { name: string; order: number }>();
+    for (const g of grades) {
+      const subject = g.teacherAssignment.subject.name;
+      const tName = g.trimester.name.replace(/_/g, ' ');
+      trimesterNames.set(g.trimester.id, {
+        name: tName,
+        order: new Date(g.trimester.startDate).getTime(),
+      });
+      const row = bySubject.get(subject) ?? {};
+      row[g.trimester.id] = g.finalScore ?? g.totalScore ?? null;
+      bySubject.set(subject, row);
+    }
+    const trimesters = [...trimesterNames.entries()]
+      .sort((a, b) => a[1].order - b[1].order)
+      .map(([tid, v]) => ({ id: tid, name: v.name }));
+    const subjects = [...bySubject.entries()]
+      .map(([subject, scores]) => ({ subject, scores }))
+      .sort((a, b) => a.subject.localeCompare(b.subject));
+
+    // Última nota conocida por materia → riesgo de reprobar (< 51)
+    const atRisk = subjects
+      .filter((s) => {
+        const last = [...trimesters]
+          .reverse()
+          .map((t) => s.scores[t.id])
+          .find((v) => typeof v === 'number');
+        return typeof last === 'number' && last < 51;
+      })
+      .map((s) => s.subject);
+
+    // ── Conducta ─────────────────────────────────────────────────────────
+    const incidents = await this.prisma.disciplinaryRecord.findMany({
+      where: { studentId: enrollment.studentId, academicYearId: enrollment.academicYearId },
+      select: { faultType: true, title: true, incidentDate: true },
+      orderBy: { incidentDate: 'desc' },
+      take: 20,
+    });
+    const incidentCount = {
+      LEVE: incidents.filter((i) => i.faultType === 'LEVE').length,
+      GRAVE: incidents.filter((i) => i.faultType === 'GRAVE').length,
+      MUY_GRAVE: incidents.filter((i) => i.faultType === 'MUY_GRAVE').length,
+    };
+
+    // ── Alertas para el docente ─────────────────────────────────────────
+    const alerts: Array<{ level: 'WARNING' | 'CRITICAL'; text: string }> = [];
+    if (atRisk.length) {
+      alerts.push({
+        level: 'CRITICAL',
+        text: `Nota bajo 51 en: ${atRisk.join(', ')}.`,
+      });
+    }
+    if (attendedPct !== null && totalRecords >= 5 && attendedPct < 85) {
+      alerts.push({
+        level: attendedPct < 70 ? 'CRITICAL' : 'WARNING',
+        text: `Asistencia del ${attendedPct}% en ${canAll ? 'todas las clases' : 'tus clases'}.`,
+      });
+    }
+    if (incidentCount.GRAVE + incidentCount.MUY_GRAVE > 0) {
+      alerts.push({
+        level: 'WARNING',
+        text: `${incidentCount.GRAVE + incidentCount.MUY_GRAVE} falta(s) grave(s) registrada(s) este año.`,
+      });
+    }
+
+    return {
+      data: {
+        year: year?.year ?? null,
+        scope: canAll ? 'ALL' : 'OWN',
+        context: enrollment.rudeRecord ?? null,
+        attendance: {
+          present,
+          late,
+          absent,
+          partial,
+          excused,
+          total: totalRecords,
+          attendedPct,
+          lastAbsences: absentDates,
+        },
+        grades: { trimesters, subjects, atRisk },
+        discipline: {
+          count: incidentCount,
+          recent: incidents.slice(0, 3).map((i) => ({
+            faultType: i.faultType,
+            title: i.title,
+            date: i.incidentDate,
+          })),
+        },
+        alerts,
+      },
     };
   }
 

@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'package:dio/dio.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../../../core/network/api_client.dart';
+import '../../../../core/network/api_error.dart';
 import '../models/attendance_block_model.dart';
 import '../models/institution_model.dart';
 
@@ -44,7 +45,7 @@ class AttendanceRepository {
             .toList();
       }
       final message =
-          e.response?.data?['message'] ?? 'Error al obtener horario del día';
+          apiErrorMessage(e, 'Error al obtener horario del día');
       throw Exception(message);
     } catch (e) {
       final cached = prefs.getString(cacheKey);
@@ -97,8 +98,7 @@ class AttendanceRepository {
                 item as Map<String, dynamic>))
             .toList();
       }
-      final message = e.response?.data?['message'] ??
-          'Error al obtener lista de estudiantes del aula';
+      final message = apiErrorMessage(e, 'Error al obtener lista de estudiantes del aula');
       throw Exception(message);
     } catch (e) {
       final cached = prefs.getString(cacheKey);
@@ -128,7 +128,7 @@ class AttendanceRepository {
         return;
       }
       final message =
-          e.response?.data?['message'] ?? 'Error al guardar asistencia masiva';
+          apiErrorMessage(e, 'Error al guardar asistencia masiva');
       throw Exception(message);
     } catch (e) {
       await enqueueOfflineBulk(payload);
@@ -164,10 +164,13 @@ class AttendanceRepository {
   Future<QRAttendanceResultModel> scanQR({
     required String qrToken,
     required List<String> classPeriodIds,
+    String? classroomId,
   }) async {
     try {
       final payload = {
         'qrToken': qrToken,
+        if (classroomId != null && classroomId.isNotEmpty)
+          'classroomId': classroomId,
         'method': 'QR',
         'classPeriodIds': classPeriodIds,
         if (classPeriodIds.isNotEmpty) 'classPeriodId': classPeriodIds.first,
@@ -181,7 +184,7 @@ class AttendanceRepository {
       return QRAttendanceResultModel.fromJson(map);
     } on DioException catch (e) {
       final message =
-          e.response?.data?['message'] ?? 'Error al validar carnet QR';
+          apiErrorMessage(e, 'Error al validar carnet QR');
       throw Exception(message);
     }
   }

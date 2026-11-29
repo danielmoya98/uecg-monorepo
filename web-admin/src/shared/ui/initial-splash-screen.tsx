@@ -1,4 +1,5 @@
 import logoSvg from '@/assets/logo.svg';
+import { Skeleton } from '@/shared/ui'
 
 interface InitialSplashScreenProps {
   message?: string;
@@ -8,7 +9,7 @@ export function InitialSplashScreen({
   message = 'INICIALIZANDO PLATAFORMA ESCOLAR...',
 }: InitialSplashScreenProps) {
   return (
-    <div className="fixed inset-0 z-[9999] flex flex-col items-center justify-between bg-gradient-to-b from-[#000060] via-[#000089] to-[#000050] text-white select-none p-6 font-sans antialiased overflow-hidden">
+    <div className="fixed inset-0 z-[9999] flex flex-col items-center justify-between bg-gradient-to-b from-uecg-dark via-uecg-blue to-uecg-dark text-white select-none p-6 font-sans antialiased overflow-hidden">
       {/* Subtle Swiss grid background pattern */}
       <div
         className="absolute inset-0 opacity-5 pointer-events-none"
@@ -23,10 +24,10 @@ export function InitialSplashScreen({
 
       {/* Top Header */}
       <header className="relative z-10 w-full max-w-xl flex items-center justify-between border-b border-white/15 pb-4 pt-2">
-        <span className="text-[10px] font-black tracking-[0.25em] uppercase text-blue-200">
+        <span className="text-micro font-black tracking-[0.25em] uppercase text-blue-200">
           U.E.C.G. &bull; SUCRE, BOLIVIA
         </span>
-        <span className="text-[9px] font-mono uppercase tracking-widest text-blue-300 bg-white/10 px-2 py-0.5 border border-white/20">
+        <span className="text-micro font-mono uppercase tracking-widest text-blue-300 bg-white/10 px-2 py-0.5 border border-white/20">
           ESTADO PLURINACIONAL
         </span>
       </header>
@@ -35,7 +36,7 @@ export function InitialSplashScreen({
       <main className="relative z-10 flex flex-col items-center justify-center text-center my-auto max-w-md w-full px-4">
         {/* Shield Logo with white treatment */}
         <div className="relative mb-8 group">
-          <div className="absolute -inset-4 bg-white/10 rounded-full blur-xl animate-pulse pointer-events-none" />
+          <Skeleton tone="inverse" className="absolute -inset-4 rounded-full blur-xl pointer-events-none" />
           <div className="relative w-28 h-28 sm:w-32 sm:h-32 flex items-center justify-center bg-white/10 border-2 border-white/30 backdrop-blur-xs p-4 shadow-2xl">
             <img
               src={logoSvg}
@@ -49,7 +50,7 @@ export function InitialSplashScreen({
         <h1 className="text-lg sm:text-xl font-black tracking-wider uppercase text-white leading-tight">
           Unidad Educativa Colegio Che Guevara
         </h1>
-        <p className="text-[10px] sm:text-[11px] font-bold tracking-[0.25em] uppercase text-blue-200 mt-2 mb-8">
+        <p className="text-micro sm:text-caption font-bold tracking-[0.25em] uppercase text-blue-200 mt-2 mb-8">
           Sistema Integral de Gestión Académica
         </p>
 
@@ -62,7 +63,7 @@ export function InitialSplashScreen({
               }}
             />
           </div>
-          <p className="text-[9px] sm:text-[10px] font-black uppercase tracking-[0.2em] text-blue-100 animate-pulse">
+          <p className="text-micro sm:text-micro font-black uppercase tracking-[0.2em] text-blue-100 animate-pulse">
             {message}
           </p>
         </div>
@@ -70,7 +71,7 @@ export function InitialSplashScreen({
 
       {/* Footer */}
       <footer className="relative z-10 w-full max-w-xl text-center border-t border-white/15 pt-4">
-        <p className="text-[9px] tracking-widest uppercase text-blue-200 font-medium">
+        <p className="text-micro tracking-widest uppercase text-blue-200 font-medium">
           Acreditación Legal RUE &bull; Ley 070 Avelino Siñani - Elizardo Pérez
         </p>
       </footer>

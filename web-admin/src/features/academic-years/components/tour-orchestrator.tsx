@@ -12,7 +12,6 @@ export function TourOrchestrator() {
   // 🔇 Tutorial guiado desactivado temporalmente a petición del usuario
   return null
 
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const navigate = useNavigate()
   const location = useLocation()
   const { user } = useRouteContext({ from: '/_authenticated' })
@@ -127,7 +126,7 @@ export function TourOrchestrator() {
     // Si el paso requiere estar en otra ruta, navegar primero
     if (location.pathname !== currentConfig.route) {
       isNavigatingRef.current = true
-      navigate({ to: currentConfig.route as any }).then(() => {
+      navigate({ to: currentConfig.route }).then(() => {
         isNavigatingRef.current = false
       })
       return
@@ -181,7 +180,7 @@ export function TourOrchestrator() {
             <button
               id="tour-action-trigger-btn"
               type="button"
-              class="w-full py-2 px-3 text-[10px] font-black uppercase tracking-wider bg-blue-50 text-uecg-blue border border-blue-200 hover:bg-uecg-blue hover:text-white transition-colors cursor-pointer flex items-center justify-center gap-1.5"
+              class="w-full py-2 px-3 text-micro font-black uppercase tracking-wider bg-blue-50 text-uecg-blue border border-blue-200 hover:bg-uecg-blue hover:text-white transition-colors cursor-pointer flex items-center justify-center gap-1.5"
             >
               👉 ${currentConfig.actionButtonLabel || 'Abrir Formulario'}
             </button>
@@ -195,7 +194,7 @@ export function TourOrchestrator() {
           <p class="text-xs text-uecg-gray leading-relaxed mt-1">
             ${currentConfig.description}
           </p>
-          <div class="mt-2 text-[10px] font-bold text-uecg-blue bg-blue-50/50 p-2 border-l-2 border-uecg-blue">
+          <div class="mt-2 text-micro font-bold text-uecg-blue bg-blue-50/50 p-2 border-l-2 border-uecg-blue">
             💡 <strong>Paso a seguir:</strong> ${currentConfig.actionHint}
           </div>
           ${actionBtnHtml}

@@ -8,7 +8,7 @@ Este documento detalla la estructura de comunicación HTTP, manejo de endpoints,
 
 La aplicación utiliza el paquete `dio` para realizar peticiones HTTP de forma asíncrona.
 
-* **Dirección Base (Base URL)**: `https://ue-cheguevara-backend-1.onrender.com/api/v1`
+* **Dirección Base (Base URL)**: `http://<IP-del-PC>:4000/api/v1`
 * **Tiempos de Espera (Timeouts)**:
   - `connectTimeout`: 10 segundos
   - `receiveTimeout`: 10 segundos
@@ -70,7 +70,7 @@ class SseClientService {
     _controller = StreamController<Map<String, dynamic>>();
     
     try {
-      final request = await _client.getUrl(Uri.parse('https://ue-cheguevara-backend-1.onrender.com/api/v1/notifications/sse'));
+      final request = await _client.getUrl(Uri.parse('http://<IP-del-PC>:4000/api/v1/notifications/sse'));
       request.headers.set('Accept', 'text/event-stream');
       request.headers.set('Authorization', 'Bearer $token');
       request.headers.set('Cache-Control', 'no-cache');

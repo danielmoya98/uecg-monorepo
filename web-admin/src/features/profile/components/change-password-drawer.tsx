@@ -6,7 +6,8 @@ import {
   passwordSchema,
   type PasswordFormValues,
 } from "../schemas/profile.schema";
-import { useChangePassword } from "../hooks/use-change-password";
+import { useChangePassword } from "../hooks/use-change-password";
+import { Button } from '@/shared/ui'
 
 
 interface ChangePasswordDrawerProps {
@@ -18,13 +19,6 @@ export default function ChangePasswordDrawer({
   isOpen,
   onClose,
 }: ChangePasswordDrawerProps) {
-  const handleSuccess = () => {
-    reset();
-    onClose();
-  };
-
-  const { changePassword, isSubmitting } = useChangePassword(handleSuccess);
-
   const {
     register,
     handleSubmit,
@@ -38,6 +32,13 @@ export default function ChangePasswordDrawer({
       confirmPassword: "",
     },
   });
+
+  const handleSuccess = () => {
+    reset();
+    onClose();
+  };
+
+  const { changePassword, isSubmitting } = useChangePassword(handleSuccess);
 
   const onSubmit = (data: PasswordFormValues) => {
     changePassword({
@@ -64,13 +65,13 @@ export default function ChangePasswordDrawer({
       maxWidth="max-w-md"
     >
       {/* Contenido */}
-      <div className="p-5 overflow-y-auto flex-1 custom-scrollbar">
+      <div className="p-4 sm:p-6 overflow-y-auto flex-1 custom-scrollbar">
         <form
           onSubmit={handleSubmit(onSubmit)}
           className="flex flex-col gap-5"
         >
                 <div className="bg-blue-50 border border-blue-200 p-4 mb-2">
-                  <p className="text-[10px] text-uecg-blue font-bold uppercase tracking-widest leading-relaxed">
+                  <p className="text-micro text-uecg-blue font-bold uppercase tracking-widest leading-relaxed">
                     Su nueva contraseña debe ser segura y no debe compartirla
                     con nadie.
                   </p>
@@ -79,7 +80,7 @@ export default function ChangePasswordDrawer({
                 <div>
                   <label
                     htmlFor="currentPassword"
-                    className="label-swiss !text-[10px] !mb-1.5"
+                    className="label-swiss !text-micro !mb-1.5"
                   >
                     Contraseña Actual
                   </label>
@@ -88,11 +89,7 @@ export default function ChangePasswordDrawer({
                     type="password"
                     {...register("currentPassword")}
                     placeholder="••••••••"
-                    className={`w-full border bg-transparent px-3 py-2.5 text-uecg-text focus:outline-none font-black tracking-widest transition-colors ${
-                      errors.currentPassword
-                        ? "border-red-500"
-                        : "border-uecg-line focus:border-uecg-blue"
-                    }`}
+                    className="uecg-field w-full font-black tracking-widest"
                     disabled={isSubmitting}
                     aria-invalid={!!errors.currentPassword}
                     aria-describedby={
@@ -102,7 +99,7 @@ export default function ChangePasswordDrawer({
                   {errors.currentPassword && (
                     <p
                       id="currentPassword-error"
-                      className="text-[9px] text-red-500 font-bold uppercase mt-1.5"
+                      className="text-micro text-red-500 font-bold uppercase mt-1.5"
                     >
                       {errors.currentPassword.message}
                     </p>
@@ -112,7 +109,7 @@ export default function ChangePasswordDrawer({
                 <div>
                   <label
                     htmlFor="newPassword"
-                    className="label-swiss !text-[10px] !mb-1.5"
+                    className="label-swiss !text-micro !mb-1.5"
                   >
                     Nueva Contraseña
                   </label>
@@ -121,11 +118,7 @@ export default function ChangePasswordDrawer({
                     type="password"
                     {...register("newPassword")}
                     placeholder="••••••••"
-                    className={`w-full border bg-transparent px-3 py-2.5 text-uecg-text focus:outline-none font-black tracking-widest transition-colors ${
-                      errors.newPassword
-                        ? "border-red-500"
-                        : "border-uecg-line focus:border-uecg-blue"
-                    }`}
+                    className="uecg-field w-full font-black tracking-widest"
                     disabled={isSubmitting}
                     aria-invalid={!!errors.newPassword}
                     aria-describedby={
@@ -135,7 +128,7 @@ export default function ChangePasswordDrawer({
                   {errors.newPassword && (
                     <p
                       id="newPassword-error"
-                      className="text-[9px] text-red-500 font-bold uppercase mt-1.5"
+                      className="text-micro text-red-500 font-bold uppercase mt-1.5"
                     >
                       {errors.newPassword.message}
                     </p>
@@ -145,7 +138,7 @@ export default function ChangePasswordDrawer({
                 <div>
                   <label
                     htmlFor="confirmPassword"
-                    className="label-swiss !text-[10px] !mb-1.5"
+                    className="label-swiss !text-micro !mb-1.5"
                   >
                     Confirmar Nueva Contraseña
                   </label>
@@ -154,11 +147,7 @@ export default function ChangePasswordDrawer({
                     type="password"
                     {...register("confirmPassword")}
                     placeholder="••••••••"
-                    className={`w-full border bg-transparent px-3 py-2.5 text-uecg-text focus:outline-none font-black tracking-widest transition-colors ${
-                      errors.confirmPassword
-                        ? "border-red-500"
-                        : "border-uecg-line focus:border-uecg-blue"
-                    }`}
+                    className="uecg-field w-full font-black tracking-widest"
                     disabled={isSubmitting}
                     aria-invalid={!!errors.confirmPassword}
                     aria-describedby={
@@ -168,17 +157,16 @@ export default function ChangePasswordDrawer({
                   {errors.confirmPassword && (
                     <p
                       id="confirmPassword-error"
-                      className="text-[9px] text-red-500 font-bold uppercase mt-1.5"
+                      className="text-micro text-red-500 font-bold uppercase mt-1.5"
                     >
                       {errors.confirmPassword.message}
                     </p>
                   )}
                 </div>
 
-                <button
+                <Button variant="dark" size="lg"
                   type="submit"
-                  disabled={isSubmitting}
-                  className="mt-4 w-full py-3 font-black uppercase tracking-widest text-[11px] bg-uecg-dark text-white hover:bg-uecg-blue transition-colors flex items-center justify-center gap-2 disabled:opacity-50 cursor-pointer focus:outline-none"
+                  disabled={isSubmitting} className="mt-4 w-full"
                 >
                   {isSubmitting ? (
                     <Loader2 className="w-3.5 h-3.5 animate-spin" aria-hidden="true" />
@@ -187,7 +175,7 @@ export default function ChangePasswordDrawer({
                       <Save className="w-3.5 h-3.5" aria-hidden="true" /> Actualizar Contraseña
                     </>
                   )}
-                </button>
+                </Button>
               </form>
             </div>
     </DrawerShell>

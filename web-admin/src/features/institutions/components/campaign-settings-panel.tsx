@@ -1,12 +1,13 @@
 import { useEffect } from 'react';
-import { useForm, type Resolver } from 'react-hook-form';
+import { useForm, type Resolver, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { ShieldCheck, Save, Smartphone, MessageCircle, Mail, Loader2, Power } from 'lucide-react';
+import { ShieldCheck, Save, Smartphone, MessageCircle, Mail, Power } from 'lucide-react';
 import {
   campaignSettingsSchema,
   type CampaignSettingsFormValues,
 } from '../schemas/institutions.schema';
 import type { CampaignSettingsPayload } from '../types/institutions.types';
+import { Spinner, Button } from '@/shared/ui'
 
 interface CampaignSettingsPanelProps {
   initialData: CampaignSettingsPayload | null;
@@ -23,7 +24,7 @@ export default function CampaignSettingsPanel({
     register,
     handleSubmit,
     reset,
-    watch,
+    control,
     setValue,
     formState: { errors },
   } = useForm<CampaignSettingsFormValues>({
@@ -34,6 +35,8 @@ export default function CampaignSettingsPanel({
       activeNotificationChannels: [],
     },
   });
+  const watchedActiveNotificationChannels = useWatch({ control, name: 'activeNotificationChannels' })
+  const watchedEnableDigitalRudeUpdates = useWatch({ control, name: 'enableDigitalRudeUpdates' })
 
   useEffect(() => {
     if (initialData) {
@@ -41,8 +44,8 @@ export default function CampaignSettingsPanel({
     }
   }, [initialData, reset]);
 
-  const enabled = watch('enableDigitalRudeUpdates');
-  const channels = watch('activeNotificationChannels') || [];
+  const enabled = watchedEnableDigitalRudeUpdates;
+  const channels = watchedActiveNotificationChannels || [];
 
   const toggleChannel = (channel: string) => {
     if (isSubmitting) return;
@@ -60,7 +63,7 @@ export default function CampaignSettingsPanel({
     <section className="bg-white border border-uecg-line shadow-sm">
       <div className="bg-uecg-dark text-white p-5 flex items-center gap-3 border-b-4 border-uecg-blue">
         <ShieldCheck className="w-5 h-5 text-uecg-blue" />
-        <h2 className="text-[11px] font-black uppercase tracking-widest">
+        <h2 className="text-caption font-black uppercase tracking-widest">
           Motor de Actualización RUDE (App Familias)
         </h2>
       </div>
@@ -68,10 +71,10 @@ export default function CampaignSettingsPanel({
       <form onSubmit={handleSubmit(handleFormSubmit)} className="p-6 md:p-8 flex flex-col gap-8">
         <div className="flex flex-col md:flex-row gap-6 pb-8 border-b border-uecg-line">
           <div className="flex-1">
-            <h3 className="text-[11px] font-black uppercase text-uecg-dark mb-1">
+            <h3 className="text-caption font-black uppercase text-uecg-dark mb-1">
               Estado de la Campaña Digital
             </h3>
-            <p className="text-[10px] font-bold text-uecg-gray uppercase tracking-widest leading-relaxed">
+            <p className="text-micro font-bold text-uecg-gray uppercase tracking-widest leading-relaxed">
               Abre o cierra la "bóveda" de actualizaciones.
             </p>
           </div>
@@ -94,7 +97,7 @@ export default function CampaignSettingsPanel({
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-10">
           <div className="flex flex-col gap-4">
-            <label htmlFor="maxRudeUpdatesPerYear" className="text-[11px] font-black uppercase text-uecg-dark border-b border-uecg-line pb-2 mb-2 block">
+            <label htmlFor="maxRudeUpdatesPerYear" className="text-caption font-black uppercase text-uecg-dark border-b border-uecg-line pb-2 mb-2 block">
               Límite Anual por Estudiante
             </label>
             <div className="flex items-center gap-3 p-4 bg-gray-50 border border-uecg-line shadow-inner">
@@ -106,24 +109,24 @@ export default function CampaignSettingsPanel({
                 {...register('maxRudeUpdatesPerYear')}
                 disabled={isSubmitting}
                 aria-invalid={!!errors.maxRudeUpdatesPerYear}
-                className="w-20 border border-gray-300 bg-white px-3 py-3 text-center text-sm font-black text-uecg-dark outline-none focus:border-uecg-blue disabled:opacity-50"
+                className="uecg-field w-20 text-center font-black disabled:opacity-50"
               />
-              <span className="text-[10px] font-black text-uecg-gray uppercase tracking-widest">
+              <span className="text-micro font-black text-uecg-gray uppercase tracking-widest">
                 Envíos Máximos
               </span>
             </div>
             {errors.maxRudeUpdatesPerYear && (
-              <p className="text-[9px] text-red-500 font-bold uppercase mt-1">
+              <p className="text-micro text-red-500 font-bold uppercase mt-1">
                 {errors.maxRudeUpdatesPerYear.message}
               </p>
             )}
           </div>
 
           <div className="flex flex-col gap-4">
-            <span className="text-[11px] font-black uppercase text-uecg-dark border-b border-uecg-line pb-2 mb-2 block">
+            <span className="text-caption font-black uppercase text-uecg-dark border-b border-uecg-line pb-2 mb-2 block">
               Canales de Difusión Permitidos
             </span>
-            <div className="grid grid-cols-3 gap-2">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
               <button
                 type="button"
                 disabled={isSubmitting}
@@ -135,7 +138,7 @@ export default function CampaignSettingsPanel({
                 }`}
               >
                 <Smartphone className="w-5 h-5" />
-                <span className="text-[8px] font-black uppercase tracking-widest text-center">
+                <span className="text-micro font-black uppercase tracking-widest text-center">
                   App Móvil
                 </span>
               </button>
@@ -151,7 +154,7 @@ export default function CampaignSettingsPanel({
                 }`}
               >
                 <Mail className="w-5 h-5" />
-                <span className="text-[8px] font-black uppercase tracking-widest text-center">
+                <span className="text-micro font-black uppercase tracking-widest text-center">
                   E-Mail
                 </span>
               </button>
@@ -167,13 +170,13 @@ export default function CampaignSettingsPanel({
                 }`}
               >
                 <MessageCircle className="w-5 h-5" />
-                <span className="text-[8px] font-black uppercase tracking-widest text-center">
+                <span className="text-micro font-black uppercase tracking-widest text-center">
                   WhatsApp
                 </span>
               </button>
             </div>
             {errors.activeNotificationChannels && (
-              <p className="text-[9px] text-red-500 font-bold uppercase mt-1">
+              <p className="text-micro text-red-500 font-bold uppercase mt-1">
                 {errors.activeNotificationChannels.message}
               </p>
             )}
@@ -181,18 +184,17 @@ export default function CampaignSettingsPanel({
         </div>
 
         <div className="pt-8 border-t border-uecg-line flex justify-end">
-          <button
+          <Button variant="dark" size="lg"
             type="submit"
-            disabled={isSubmitting}
-            className="w-full md:w-auto px-10 py-4 font-black uppercase tracking-widest text-[11px] bg-uecg-dark text-white hover:bg-black transition-colors flex items-center justify-center gap-3 shadow-sm outline-none disabled:opacity-50 cursor-pointer"
+            disabled={isSubmitting} className="w-full md:w-auto"
           >
             {isSubmitting ? (
-              <Loader2 className="w-4 h-4 animate-spin" />
+              <Spinner size="md" label="" />
             ) : (
               <Save className="w-4 h-4" />
             )}
             {isSubmitting ? 'Aplicando Cambios...' : 'Guardar Políticas de Campaña'}
-          </button>
+          </Button>
         </div>
       </form>
     </section>

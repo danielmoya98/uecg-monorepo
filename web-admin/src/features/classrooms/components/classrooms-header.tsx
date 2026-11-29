@@ -1,5 +1,6 @@
-import { Plus, Layers, Loader2, Landmark } from 'lucide-react'
+import { Plus, Layers, Landmark } from 'lucide-react'
 import { PageHeader, PageHeaderButton } from '@/shared/ui/page-header'
+import { Spinner } from '@/shared/ui'
 
 interface ClassroomsHeaderProps {
   canManageClassrooms: boolean
@@ -22,8 +23,8 @@ export const ClassroomsHeader = ({
     <div className="relative w-full">
       {/* Indicador de carga asíncrona en segundo plano */}
       {isFetching && !isPending && (
-        <div className="absolute top-0 right-0 flex items-center gap-2 text-uecg-blue text-[10px] font-bold uppercase tracking-widest bg-blue-50 px-3 py-1.5 animate-pulse rounded-sm z-20 border border-blue-100 shadow-sm">
-          <Loader2 className="w-3.5 h-3.5 animate-spin" /> Actualizando...
+        <div className="absolute top-0 right-0 flex items-center gap-2 text-uecg-blue text-micro font-bold uppercase tracking-widest bg-blue-50 px-3 py-1.5 animate-pulse rounded-sm z-20 border border-blue-100 shadow-sm">
+          <Spinner size="sm" label="" /> Actualizando...
         </div>
       )}
 

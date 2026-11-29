@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef } from 'react'
 import type { KeyboardEvent } from 'react'
 import { ChevronDown } from 'lucide-react'
-import { AnimatePresence, motion } from 'framer-motion'
+import { AnimatePresence, m } from 'framer-motion'
 import type { Option } from '../types/identity.types'
 
 interface CustomSelectProps {
@@ -97,7 +97,7 @@ export const CustomSelect = ({
         aria-haspopup="listbox"
         aria-expanded={isOpen}
         onClick={handleToggle}
-        className={`w-full flex items-center justify-between border bg-white px-4 py-3.5 text-[11px] font-bold uppercase tracking-widest transition-colors shadow-sm focus:outline-none focus:ring-1 focus:ring-uecg-blue ${
+        className={`w-full flex items-center justify-between border bg-white px-4 py-3.5 text-caption font-bold uppercase tracking-widest transition-colors shadow-sm focus:outline-none focus:ring-1 focus:ring-uecg-blue ${
           disabled
             ? 'opacity-50 cursor-not-allowed bg-gray-50 border-transparent'
             : 'border-uecg-line hover:border-uecg-blue text-uecg-text cursor-pointer'
@@ -113,7 +113,7 @@ export const CustomSelect = ({
 
       <AnimatePresence>
         {isOpen && !disabled && (
-          <motion.div
+          <m.div
             initial={{ opacity: 0, y: -4 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -4 }}
@@ -137,7 +137,7 @@ export const CustomSelect = ({
                     setIsOpen(false)
                     buttonRef.current?.focus()
                   }}
-                  className={`block w-full text-left px-4 py-3 text-[10px] font-bold uppercase tracking-widest transition-colors outline-none cursor-pointer ${
+                  className={`block w-full text-left px-4 py-3 text-micro font-bold uppercase tracking-widest transition-colors outline-none cursor-pointer ${
                     isSelected
                       ? 'bg-uecg-blue text-white'
                       : isFocused
@@ -149,7 +149,7 @@ export const CustomSelect = ({
                 </button>
               )
             })}
-          </motion.div>
+          </m.div>
         )}
       </AnimatePresence>
     </div>

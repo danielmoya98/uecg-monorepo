@@ -8,10 +8,10 @@ Este documento establece las reglas arquitectónicas, estándares de desarrollo,
 
 | Proyecto | Ruta | Stack Tecnológico | Arquitectura | Rol / Consumo | Destino de Despliegue |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| **`api`** | `/api` | NestJS v11, Prisma v7, PostgreSQL, Redis, BullMQ | Modular + DDD + ABAC | Backend central REST, SSE y FCM. Fuente única de verdad. | **Render** (`web_service`) |
-| **`web-admin`** | `/web-admin` | React 19, Vite, TypeScript, TanStack Router, Tailwind CSS | Feature-Sliced Design (FSD) | Portal web de gestión administrativa y docente. Consume `api`. | **Netlify** (SPA) |
+| **`api`** | `/api` | NestJS v11, Prisma v7, PostgreSQL, Redis, BullMQ | Modular + DDD + ABAC | Backend central REST, SSE y FCM. Fuente única de verdad. | **Local (PC)** (`web_service`) |
+| **`web-admin`** | `/web-admin` | React 19, Vite, TypeScript, TanStack Router, Tailwind CSS | Feature-Sliced Design (FSD) | Portal web de gestión administrativa y docente. Consume `api`. | **Local (PC)** (SPA) |
 | **`mobile`** | `/mobile` | Flutter 3.x, Dart, Riverpod, GoRouter, Dio | Clean Architecture | App móvil para Estudiantes, Tutores y Docentes. Consume `api`. | Tiendas móviles (Android/iOS) |
-| **`landing`** | `/landing` | Astro v5, TypeScript, Tailwind CSS | Static Site Generation (SSG) | Landing institucional informativa/demostrativa. No consume la API. | **Netlify** (Static) |
+| **`landing`** | `/landing` | Astro v5, TypeScript, Tailwind CSS | Static Site Generation (SSG) | Landing institucional informativa/demostrativa. No consume la API. | **Local (PC)** (Static) |
 
 ---
 
@@ -114,6 +114,7 @@ Todos los mensajes de commit deben seguir el estándar **Conventional Commits**:
 
 ## 🚀 6. Destinos y Estrategia de Despliegue
 
-- **`api`**: Desplegada en **Render** como `web_service` Node.js. Disparador automatizado vía Deploy Hook Webhook o GitHub Action ante merges en `main`.
-- **`web-admin`**: Desplegado en **Netlify** como SPA con redirecciones en `netlify.toml`.
-- **`landing`**: Desplegada en **Netlify** como sitio estático SSG.
+- **Todo corre en local** (decisión de 2026-11-27): no hay Render ni Netlify.
+- **`api`**: Node.js en el PC (puerto 4000, `0.0.0.0`) con Postgres y Redis locales. Zona horaria fija `America/La_Paz`; sin proxy (`TRUST_PROXY` vacío); CORS acepta IPs privadas de la red (`CORS_ALLOW_LAN`).
+- **`web-admin`** y **`landing`**: servidos desde el mismo PC (`npm run dev -- --host` o `npm run build && npm run preview -- --host`).
+- **`mobile`**: se prueba en dispositivos reales con `--dart-define-from-file=env/local.json` (IP del PC).

@@ -1,9 +1,12 @@
 import { useState, useEffect, useMemo } from "react";
-import { CheckCircle, Loader2, ShieldCheck, Key, FileCheck, FileText, Users } from "lucide-react";
+import { CheckCircle, ShieldCheck, Key, FileCheck, FileText, Users } from "lucide-react";
 import { toast } from "sonner";
+import type { EnrollmentDetails } from "../types/enrollments.types";
 import { useMutation, useQueryClient, useQuery } from "@tanstack/react-query";
 import { DrawerShell } from "@/shared/ui/drawer-shell";
 import { EnrollmentsService } from "../api/enrollments.service";
+import { Spinner, Button } from '@/shared/ui'
+import { logger } from '@/shared/utils/logger'
 
 
 // DICCIONARIO OFICIAL (Intacto)
@@ -84,19 +87,10 @@ export default function ApproveEnrollmentDrawer({ isOpen, onClose, enrollment }:
     /* eslint-enable react-hooks/set-state-in-effect */
   }, [isOpen, enrollment, currentRequirements]);
 
-  // Cierre mediante ESC para A11y
-  useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape" && isOpen) {
-        onClose();
-      }
-    };
-    document.addEventListener("keydown", handleKeyDown);
-    return () => document.removeEventListener("keydown", handleKeyDown);
-  }, [isOpen, onClose]);
+  // Escape lo maneja DrawerShell (respeta isSubmitting): un segundo listener cerraba dos veces y saltaba esa protección.
 
   // PDF GEN (Intacto, corregida la ruta del template)
-  const generatePDF = async (filename: string, pdfData: unknown) => {
+  const generatePDF = async (filename: string, pdfData: EnrollmentDetails) => {
     setIsGeneratingPdf(true);
     toast("Compilando Documento Oficial...", { icon: <FileText className="w-4 h-4" /> });
     try {
@@ -114,7 +108,7 @@ export default function ApproveEnrollmentDrawer({ isOpen, onClose, enrollment }:
       toast.success("Proceso de inscripción cerrado y completado.");
       onClose();
     } catch (error) {
-      console.error(error);
+      logger.error(error);
       toast.error("Error al compilar el PDF");
       onClose();
     } finally {
@@ -162,27 +156,27 @@ export default function ApproveEnrollmentDrawer({ isOpen, onClose, enrollment }:
       maxWidth="max-w-md"
     >
       {/* Contenido scrollable */}
-      <div className="p-6 overflow-y-auto flex-1 custom-scrollbar" tabIndex={0}>
+      <div className="p-4 sm:p-6 overflow-y-auto flex-1 custom-scrollbar" tabIndex={0}>
               {/* Tarjeta de Estudiante Geométrica */}
               <div className="border border-uecg-line p-4 bg-gray-50 mb-5 flex items-start gap-4 shadow-sm">
                 <div className="w-10 h-10 bg-uecg-dark text-white flex items-center justify-center shrink-0">
                   <ShieldCheck className="w-5 h-5" />
                 </div>
                 <div className="flex flex-col gap-0.5">
-                  <p className="text-[9px] font-bold text-uecg-gray uppercase tracking-widest">
+                  <p className="text-micro font-bold text-uecg-gray uppercase tracking-widest">
                     Estudiante ({enrollment.type})
                   </p>
                   <p className="text-sm font-black uppercase tracking-tight text-uecg-text mt-0.5 leading-none">
                     {enrollment.studentName}
                   </p>
-                  <p className="text-[10px] font-bold text-uecg-gray mt-1">CI: {enrollment.ci}</p>
+                  <p className="text-micro font-bold text-uecg-gray mt-1">CI: {enrollment.ci}</p>
                 </div>
               </div>
 
               {/* ALERTA DE HERMANOS */}
               {isLoadingDetails ? (
-                <div className="mb-5 flex items-center justify-center py-4 border border-uecg-line border-dashed text-[10px] font-bold text-uecg-gray uppercase tracking-widest gap-2">
-                  <Loader2 className="w-4 h-4 animate-spin text-uecg-blue" /> Consultando grupo familiar...
+                <div className="mb-5 flex items-center justify-center py-4 border border-uecg-line border-dashed text-micro font-bold text-uecg-gray uppercase tracking-widest gap-2">
+                  <Spinner size="md" label="" className="text-uecg-blue" /> Consultando grupo familiar...
                 </div>
               ) : siblings.length > 0 ? (
                 <div className="mb-5 border border-purple-200 bg-purple-50 p-4 relative overflow-hidden shadow-sm">
@@ -190,17 +184,17 @@ export default function ApproveEnrollmentDrawer({ isOpen, onClose, enrollment }:
                   <div className="relative z-10 flex flex-col gap-2">
                     <div className="flex items-center gap-2 text-purple-800">
                       <Users className="w-4 h-4" />
-                      <span className="text-[10px] font-black uppercase tracking-widest">
+                      <span className="text-micro font-black uppercase tracking-widest">
                         Familia Detectada ({siblings.length})
                       </span>
                     </div>
                     <div className="flex flex-col gap-1.5 mt-1 border-l-2 border-purple-300 pl-3">
                       {siblings.map((sibling: { names: string; classroom: string }, idx: number) => (
                         <div key={idx} className="flex flex-col">
-                          <span className="text-[10px] font-black uppercase text-purple-900 leading-tight">
+                          <span className="text-micro font-black uppercase text-purple-900 leading-tight">
                             {sibling.names}
                           </span>
-                          <span className="text-[8px] font-bold uppercase tracking-widest text-purple-600">
+                          <span className="text-micro font-bold uppercase tracking-widest text-purple-600">
                             {sibling.classroom}
                           </span>
                         </div>
@@ -215,7 +209,7 @@ export default function ApproveEnrollmentDrawer({ isOpen, onClose, enrollment }:
                 <div className="border border-uecg-line bg-white flex flex-col transition-colors hover:border-uecg-blue shadow-sm">
                   <div className="bg-gray-50 border-b border-uecg-line p-3 flex items-center gap-2">
                     <FileCheck className="w-4 h-4 text-uecg-blue" />
-                    <span className="text-[10px] font-black uppercase tracking-widest text-uecg-dark">
+                    <span className="text-micro font-black uppercase tracking-widest text-uecg-dark">
                       Recepción de Fólder Físico
                     </span>
                   </div>
@@ -234,12 +228,12 @@ export default function ApproveEnrollmentDrawer({ isOpen, onClose, enrollment }:
                         </div>
                         <span className="flex flex-col">
                           <span
-                            className={`text-[10px] font-black uppercase tracking-widest transition-colors ${docs[req.id] ? "text-uecg-blue" : "text-uecg-text group-hover:text-uecg-blue"}`}
+                            className={`text-micro font-black uppercase tracking-widest transition-colors ${docs[req.id] ? "text-uecg-blue" : "text-uecg-text group-hover:text-uecg-blue"}`}
                           >
                             {req.label}
                           </span>
                           {req.optional && (
-                            <span className="text-[8px] font-bold text-uecg-gray uppercase tracking-widest mt-0.5">
+                            <span className="text-micro font-bold text-uecg-gray uppercase tracking-widest mt-0.5">
                               (Opcional)
                             </span>
                           )}
@@ -252,7 +246,7 @@ export default function ApproveEnrollmentDrawer({ isOpen, onClose, enrollment }:
                 {/* RUDE Y BOTÓN FINAL */}
                 <div className="flex flex-col gap-4 border-t border-uecg-line pt-5">
                   <div
-                    className={`p-4 text-[9px] font-bold uppercase tracking-widest leading-relaxed border shadow-sm ${hasExistingCode ? "bg-green-50 border-green-200 text-green-700" : isCodeRequired ? "bg-red-50 border-red-200 text-red-700" : "bg-blue-50 border-blue-200 text-uecg-blue"}`}
+                    className={`p-4 text-micro font-bold uppercase tracking-widest leading-relaxed border shadow-sm ${hasExistingCode ? "bg-green-50 border-green-200 text-green-700" : isCodeRequired ? "bg-red-50 border-red-200 text-red-700" : "bg-blue-50 border-blue-200 text-uecg-blue"}`}
                   >
                     {hasExistingCode
                       ? "✓ EL ESTUDIANTE YA POSEE UN CÓDIGO RUDE OFICIAL."
@@ -284,21 +278,20 @@ export default function ApproveEnrollmentDrawer({ isOpen, onClose, enrollment }:
                       placeholder="EJ: 8073014520261234"
                     />
                     {error && (
-                      <p className="text-[9px] font-bold text-red-600 uppercase tracking-widest mt-1">
+                      <p className="text-micro font-bold text-red-600 uppercase tracking-widest mt-1">
                         {error}
                       </p>
                     )}
                   </div>
 
-                  <button
+                  <Button variant="success" size="lg"
                     type="submit"
                     disabled={
                       approveMutation.isPending || isGeneratingPdf || isButtonDisabled || isLoadingDetails
-                    }
-                    className="w-full py-4 font-black uppercase tracking-widest text-[11px] bg-green-600 text-white hover:bg-green-700 transition-colors flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed outline-none shadow-sm cursor-pointer"
+                    } className="w-full"
                   >
                     {approveMutation.isPending || isGeneratingPdf ? (
-                      <Loader2 className="w-4 h-4 animate-spin" />
+                      <Spinner size="md" label="" />
                     ) : (
                       <CheckCircle className="w-4 h-4" />
                     )}
@@ -307,7 +300,7 @@ export default function ApproveEnrollmentDrawer({ isOpen, onClose, enrollment }:
                       : isGeneratingPdf
                         ? "Generando PDF..."
                         : "Confirmar e Inscribir"}
-                  </button>
+                  </Button>
                 </div>
               </form>
             </div>

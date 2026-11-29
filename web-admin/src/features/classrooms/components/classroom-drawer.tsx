@@ -1,6 +1,6 @@
-import { useEffect, useRef } from 'react'
-import { Trash2, AlertTriangle, Loader2, MapPin, UserCheck, Layers } from 'lucide-react'
-import { useForm } from 'react-hook-form'
+import { useEffect, useMemo, useRef } from 'react'
+import { Trash2, AlertTriangle, MapPin, UserCheck, Layers } from 'lucide-react'
+import { useForm, useWatch } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { DrawerShell } from '@/shared/ui/drawer-shell'
@@ -16,6 +16,8 @@ import {
   type Classroom,
   type ClassroomPayload,
 } from '../types/classrooms.types'
+import { Spinner, Button } from '@/shared/ui'
+import type { User } from '@/features/users/types/users.types'
 
 
 interface ClassroomDrawerProps {
@@ -74,19 +76,19 @@ export const ClassroomDrawer = ({
   // Normalización
   const teachers = (() => {
     const list = usersResult?.data || usersResult || []
-    return Array.isArray(list) ? list.filter((u: any) => u.role === 'DOCENTE') : []
+    return Array.isArray(list) ? list.filter((u: User) => u.role === 'DOCENTE') : []
   })()
 
   const activeSpaces = spaces || []
-  const allowedLevels: string[] = institution?.levels || []
-  const allowedShifts: string[] = institution?.shifts || []
+  const allowedLevels: string[] = useMemo(() => institution?.levels ?? [], [institution?.levels])
+  const allowedShifts: string[] = useMemo(() => institution?.shifts ?? [], [institution?.shifts])
 
   // 2. React Hook Form
   const {
     register,
     handleSubmit,
     reset,
-    watch,
+    control,
     setValue,
     formState: { errors },
   } = useForm<ClassroomFormValues>({
@@ -101,13 +103,19 @@ export const ClassroomDrawer = ({
       baseRoomId: null,
     },
   })
+  const watchedAdvisorId = useWatch({ control, name: 'advisorId' })
+  const watchedBaseRoomId = useWatch({ control, name: 'baseRoomId' })
+  const watchedGrade = useWatch({ control, name: 'grade' })
+  const watchedLevel = useWatch({ control, name: 'level' })
+  const watchedSection = useWatch({ control, name: 'section' })
+  const watchedShift = useWatch({ control, name: 'shift' })
 
-  const currentLevel = watch('level')
-  const currentShift = watch('shift')
-  const currentGrade = watch('grade')
-  const currentSection = watch('section')
-  const currentAdvisor = watch('advisorId')
-  const currentBaseRoom = watch('baseRoomId')
+  const currentLevel = watchedLevel
+  const currentShift = watchedShift
+  const currentGrade = watchedGrade
+  const currentSection = watchedSection
+  const currentAdvisor = watchedAdvisorId
+  const currentBaseRoom = watchedBaseRoomId
 
   const availableGrades = SCHOOL_GRADES;
 
@@ -124,10 +132,10 @@ export const ClassroomDrawer = ({
         baseRoomId: data.baseRoom?.id || null,
       })
     } else if (isOpen && mode === 'create') {
-      const defaultLevel = (allowedLevels[0] as any) || 'SECUNDARIA'
+      const defaultLevel = (allowedLevels[0] as ClassroomFormValues['level'] | undefined) || 'SECUNDARIA'
       reset({
         level: defaultLevel,
-        shift: (allowedShifts[0] as any) || 'MANANA',
+        shift: (allowedShifts[0] as ClassroomFormValues['shift'] | undefined) || 'MANANA',
         grade: 'PRIMERO',
         section: 'A',
         capacity: 35,
@@ -186,9 +194,7 @@ export const ClassroomDrawer = ({
     if (!isOpen) return
 
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        if (!isSubmitting) onClose()
-      }
+      // Escape: lo maneja DrawerShell (respeta isSubmitting).
       if (e.key === 'Tab') {
         if (!drawerRef.current) return
         const focusableElements = drawerRef.current.querySelectorAll(
@@ -238,7 +244,7 @@ export const ClassroomDrawer = ({
       maxWidth="max-w-[460px]"
     >
       {/* Contenido / Cuerpo con Scroll */}
-      <div className="p-5 overflow-y-auto flex-1 custom-scrollbar pb-10">
+      <div className="p-4 sm:p-6 overflow-y-auto flex-1 custom-scrollbar pb-10">
               {mode === 'delete' ? (
                 <div className="flex flex-col gap-4">
                   <div className="border border-red-200 bg-red-50 p-6 flex flex-col items-center text-center gap-3 shadow-sm">
@@ -251,32 +257,28 @@ export const ClassroomDrawer = ({
                         {GRADE_DISPLAY_MAP[data?.grade || ''] || data?.grade} "{data?.section}" - {data?.level}
                       </p>
                     </div>
-                    <p className="text-[10px] text-red-700/80 uppercase tracking-widest leading-relaxed mt-2">
+                    <p className="text-micro text-red-700/80 uppercase tracking-widest leading-relaxed mt-2">
                       Al proceder se desactivará este curso. No podrás eliminar este curso de la gestión si ya cuenta con estudiantes matriculados o calificaciones oficiales.
                     </p>
                   </div>
-                  <div className="grid grid-cols-2 gap-3 mt-4">
-                    <button
-                      type="button"
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-4">
+                    <Button variant="secondary" size="lg"
                       onClick={onClose}
                       disabled={isSubmitting}
-                      className="px-4 py-3 font-bold uppercase tracking-widest text-[10px] border border-uecg-line hover:bg-gray-50 transition-colors shadow-sm bg-white cursor-pointer outline-none"
                     >
                       Cancelar
-                    </button>
-                    <button
-                      type="button"
+                    </Button>
+                    <Button variant="danger" size="lg"
                       onClick={() => data?.id && deleteMutation.mutate(data.id)}
                       disabled={isSubmitting}
-                      className="px-4 py-3 font-black uppercase tracking-widest text-[10px] bg-red-600 text-white hover:bg-red-700 transition-colors flex items-center justify-center gap-2 shadow-sm cursor-pointer outline-none"
                     >
                       {isSubmitting ? (
-                        <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                        <Spinner size="sm" label="" />
                       ) : (
                         <Trash2 className="w-3.5 h-3.5" />
                       )}{' '}
                       Eliminar Curso
-                    </button>
+                    </Button>
                   </div>
                 </div>
               ) : (
@@ -290,44 +292,44 @@ export const ClassroomDrawer = ({
                   <input type="hidden" {...register('baseRoomId')} />
 
                   {allowedLevels.length === 0 && mode === 'create' && (
-                    <div className="bg-yellow-50 border border-yellow-200 p-3 text-[10px] uppercase font-bold text-yellow-700 tracking-widest leading-relaxed">
+                    <div className="bg-yellow-50 border border-yellow-200 p-3 text-micro uppercase font-bold text-yellow-700 tracking-widest leading-relaxed">
                       ⚠️ No se han configurado los niveles o turnos en el módulo de Institución.
                     </div>
                   )}
 
-                  <div className="grid grid-cols-2 gap-4">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div className="flex flex-col gap-1">
-                      <span className="text-[9px] font-black text-uecg-gray uppercase tracking-widest">
+                      <span className="text-micro font-black text-uecg-gray uppercase tracking-widest">
                         Nivel Educativo
                       </span>
                       <CustomSelect
                         value={currentLevel || ''}
-                        onChange={(v) => setValue('level', v as any, { shouldValidate: true })}
+                        onChange={(v) => setValue('level', v as ClassroomFormValues['level'], { shouldValidate: true })}
                         options={allowedLevels.map((l) => ({ value: l, label: LEVEL_LABELS[l] || l }))}
                         placeholder="Seleccione..."
                         disabled={isSubmitting || allowedLevels.length === 0}
                         hasError={!!errors.level}
                       />
                       {errors.level && (
-                        <span className="text-[9px] font-bold text-red-500 uppercase tracking-widest mt-1">
+                        <span className="text-micro font-bold text-red-500 uppercase tracking-widest mt-1">
                           {errors.level.message}
                         </span>
                       )}
                     </div>
                     <div className="flex flex-col gap-1">
-                      <span className="text-[9px] font-black text-uecg-gray uppercase tracking-widest">
+                      <span className="text-micro font-black text-uecg-gray uppercase tracking-widest">
                         Turno RUE
                       </span>
                       <CustomSelect
                         value={currentShift || ''}
-                        onChange={(v) => setValue('shift', v as any, { shouldValidate: true })}
+                        onChange={(v) => setValue('shift', v as ClassroomFormValues['shift'], { shouldValidate: true })}
                         options={allowedShifts.map((s) => ({ value: s, label: SHIFT_LABELS[s] || s }))}
                         placeholder="Seleccione..."
                         disabled={isSubmitting || allowedShifts.length === 0}
                         hasError={!!errors.shift}
                       />
                       {errors.shift && (
-                        <span className="text-[9px] font-bold text-red-500 uppercase tracking-widest mt-1">
+                        <span className="text-micro font-bold text-red-500 uppercase tracking-widest mt-1">
                           {errors.shift.message}
                         </span>
                       )}
@@ -336,7 +338,7 @@ export const ClassroomDrawer = ({
 
                   <div className="grid grid-cols-12 gap-4 border-t border-uecg-line pt-4">
                     <div className="col-span-8 flex flex-col gap-1">
-                      <span className="text-[9px] font-black text-uecg-gray uppercase tracking-widest">
+                      <span className="text-micro font-black text-uecg-gray uppercase tracking-widest">
                         Grado Oficial
                       </span>
                       <CustomSelect
@@ -351,13 +353,13 @@ export const ClassroomDrawer = ({
                         hasError={!!errors.grade}
                       />
                       {errors.grade && (
-                        <span className="text-[9px] font-bold text-red-500 uppercase tracking-widest mt-1">
+                        <span className="text-micro font-bold text-red-500 uppercase tracking-widest mt-1">
                           {errors.grade.message}
                         </span>
                       )}
                     </div>
                     <div className="col-span-4 flex flex-col gap-1">
-                      <span className="text-[9px] font-black text-uecg-gray uppercase tracking-widest">
+                      <span className="text-micro font-black text-uecg-gray uppercase tracking-widest">
                         Paralelo
                       </span>
                       <CustomSelect
@@ -369,7 +371,7 @@ export const ClassroomDrawer = ({
                         hasError={!!errors.section}
                       />
                       {errors.section && (
-                        <span className="text-[9px] font-bold text-red-500 uppercase tracking-widest mt-1">
+                        <span className="text-micro font-bold text-red-500 uppercase tracking-widest mt-1">
                           {errors.section.message}
                         </span>
                       )}
@@ -377,7 +379,7 @@ export const ClassroomDrawer = ({
                   </div>
 
                   <div className="flex flex-col gap-1 border-t border-uecg-line pt-4">
-                    <span className="text-[9px] font-black text-uecg-gray uppercase tracking-widest flex items-center justify-between">
+                    <span className="text-micro font-black text-uecg-gray uppercase tracking-widest flex items-center justify-between">
                       Capacidad Máxima del Curso
                       <span className="font-bold lowercase text-uecg-gray">Cupos sugeridos: 35</span>
                     </span>
@@ -387,19 +389,18 @@ export const ClassroomDrawer = ({
                       disabled={isSubmitting}
                       min={10}
                       max={50}
-                      className={`w-full px-3 py-2.5 text-xs border bg-white text-uecg-dark font-black tracking-widest focus:border-uecg-blue outline-none ${
-                        errors.capacity ? 'border-red-500' : 'border-uecg-line'
-                      }`}
+                      className="uecg-field w-full font-black tracking-widest"
+          aria-invalid={!!errors.capacity}
                     />
                     {errors.capacity && (
-                      <span className="text-[9px] font-bold text-red-500 uppercase tracking-widest mt-1">
+                      <span className="text-micro font-bold text-red-500 uppercase tracking-widest mt-1">
                         {errors.capacity.message}
                       </span>
                     )}
                   </div>
 
                   <div className="flex flex-col gap-1 border-t border-uecg-line pt-4">
-                    <span className="text-[9px] font-black text-uecg-gray uppercase tracking-widest flex items-center gap-1">
+                    <span className="text-micro font-black text-uecg-gray uppercase tracking-widest flex items-center gap-1">
                       <UserCheck className="w-3.5 h-3.5 text-uecg-gray" /> Docente Tutor (Asesor)
                     </span>
                     <CustomSelect
@@ -407,7 +408,7 @@ export const ClassroomDrawer = ({
                       onChange={(v) => setValue('advisorId', v === '' ? null : v, { shouldValidate: true })}
                       options={[
                         { value: '', label: '-- Sin Tutor --' },
-                        ...teachers.map((t: any) => ({ value: t.id, label: t.fullName })),
+                        ...teachers.map((t: User) => ({ value: t.id, label: t.fullName })),
                       ]}
                       placeholder="Seleccione Tutor"
                       disabled={isSubmitting}
@@ -416,7 +417,7 @@ export const ClassroomDrawer = ({
 
                   {isFixedBaseMode && (
                     <div className="flex flex-col gap-1 border-t border-uecg-line pt-4">
-                      <span className="text-[9px] font-black text-uecg-gray uppercase tracking-widest flex items-center gap-1">
+                      <span className="text-micro font-black text-uecg-gray uppercase tracking-widest flex items-center gap-1">
                         <MapPin className="w-3.5 h-3.5 text-uecg-gray" /> Aula Física Asignada (Base)
                       </span>
                       <CustomSelect
@@ -431,7 +432,7 @@ export const ClassroomDrawer = ({
                         hasError={isFixedBaseMode && !currentBaseRoom}
                       />
                       {isFixedBaseMode && !currentBaseRoom && (
-                        <span className="text-[9px] font-bold text-red-500 uppercase tracking-widest mt-1">
+                        <span className="text-micro font-bold text-red-500 uppercase tracking-widest mt-1">
                           El modo de horario del colegio exige asignar un aula física.
                         </span>
                       )}
@@ -440,26 +441,23 @@ export const ClassroomDrawer = ({
 
                   {/* Acciones del Formulario */}
                   <div className="flex gap-4 border-t border-uecg-line pt-6 mt-4">
-                    <button
-                      type="button"
+                    <Button variant="secondary" size="lg"
                       onClick={onClose}
-                      disabled={isSubmitting}
-                      className="flex-1 px-4 py-3 border border-uecg-line text-uecg-gray font-bold text-[10px] uppercase tracking-widest hover:bg-gray-50 hover:text-uecg-dark transition-colors outline-none bg-transparent shadow-sm cursor-pointer"
+                      disabled={isSubmitting} className="flex-1"
                     >
                       Cancelar
-                    </button>
-                    <button
+                    </Button>
+                    <Button variant="primary" size="lg"
                       type="submit"
-                      disabled={isSubmitting || (isFixedBaseMode && !currentBaseRoom)}
-                      className="flex-1 px-4 py-3 bg-uecg-blue text-white font-black text-[10px] uppercase tracking-widest hover:bg-uecg-dark transition-colors flex justify-center items-center gap-2 outline-none disabled:opacity-50 shadow-sm cursor-pointer"
+                      disabled={isSubmitting || (isFixedBaseMode && !currentBaseRoom)} className="flex-1"
                     >
                       {isSubmitting ? (
-                        <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                        <Spinner size="sm" label="" />
                       ) : (
                         <Layers className="w-3.5 h-3.5" />
                       )}
                       {isSubmitting ? 'Procesando...' : mode === 'create' ? 'Registrar Curso' : 'Guardar Cambios'}
-                    </button>
+                    </Button>
                   </div>
                 </form>
               )}

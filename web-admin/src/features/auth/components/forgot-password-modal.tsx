@@ -1,9 +1,11 @@
 import { useState } from 'react'
-import { motion, AnimatePresence } from 'framer-motion'
-import { X, KeyRound, ArrowRight, Loader2, CheckCircle2 } from 'lucide-react'
+import { m, AnimatePresence } from 'framer-motion'
+import { X, KeyRound, ArrowRight, CheckCircle2 } from 'lucide-react'
 import { toast } from 'sonner'
 import { SwissInput } from '@/shared/ui/swiss-input'
 import { AuthService } from '../api/auth.service'
+import { Spinner, Button, IconButton } from '@/shared/ui'
+import { asApiError } from '@/shared/api/api-error'
 
 interface ForgotPasswordModalProps {
   isOpen: boolean
@@ -78,7 +80,8 @@ export function ForgotPasswordModal({
       toast.success('¡Contraseña restablecida exitosamente! Ya puede iniciar sesión.')
       if (onSuccess) onSuccess(identifier.trim().toLowerCase())
       handleClose()
-    } catch (err: any) {
+    } catch (caught) {
+      const err = asApiError(caught);
       const msg = err.response?.data?.message || 'Código expirado o inválido.'
       toast.error(msg)
     } finally {
@@ -92,16 +95,16 @@ export function ForgotPasswordModal({
     <AnimatePresence>
       <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
         {/* Fondo oscurecido con desenfoque */}
-        <motion.div
+        <m.div
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           onClick={handleClose}
-          className="fixed inset-0 bg-[#000060]/75 backdrop-blur-xs"
+          className="fixed inset-0 bg-uecg-dark/75 backdrop-blur-xs"
         />
 
         {/* Modal Suizo */}
-        <motion.div
+        <m.div
           initial={{ opacity: 0, scale: 0.95, y: 15 }}
           animate={{ opacity: 1, scale: 1, y: 0 }}
           exit={{ opacity: 0, scale: 0.95, y: 15 }}
@@ -109,20 +112,17 @@ export function ForgotPasswordModal({
           className="relative w-full max-w-md bg-white border-2 border-uecg-dark shadow-2xl p-6 md:p-8 z-10 select-none"
         >
           {/* Botón cerrar */}
-          <button
-            type="button"
-            onClick={handleClose}
-            className="absolute top-4 right-4 p-1 text-uecg-gray hover:text-uecg-dark transition-colors cursor-pointer"
-            aria-label="Cerrar modal"
+          <IconButton label="Cerrar modal" size="xs"
+            onClick={handleClose} className="absolute top-4 right-4"
           >
             <X className="w-5 h-5" />
-          </button>
+          </IconButton>
 
           {/* Cabecera */}
           <div className="mb-6 border-b border-uecg-line pb-4">
             <div className="flex items-center gap-2 mb-1.5 text-uecg-blue">
               <KeyRound className="w-4 h-4" />
-              <span className="text-[9px] font-mono tracking-widest uppercase font-bold">
+              <span className="text-micro font-mono tracking-widest uppercase font-bold">
                 RECUPERACIÓN INSTITUCIONAL
               </span>
             </div>
@@ -134,6 +134,13 @@ export function ForgotPasswordModal({
                 ? 'Ingrese su correo institucional o cédula de identidad para recibir el código de verificación.'
                 : `Se envió un código de 6 dígitos. Ingréselo junto a su nueva contraseña.`}
             </p>
+            {step === 1 && (
+              <p className="mt-3 border-l-2 border-uecg-blue bg-blue-50/60 px-3 py-2 text-caption leading-relaxed text-uecg-gray">
+                ¿Eres personal del colegio (portero, docente) y no tienes un correo de recuperación?
+                Pide a Dirección que restablezca tu contraseña: te entregarán una temporal que
+                cambiarás al ingresar.
+              </p>
+            )}
           </div>
 
           {/* PASO 1: Ingreso de identificador */}
@@ -154,22 +161,21 @@ export function ForgotPasswordModal({
                 <button
                   type="button"
                   onClick={handleClose}
-                  className="px-4 py-2 text-[10px] font-bold uppercase tracking-wider text-uecg-gray hover:text-uecg-dark cursor-pointer"
+                  className="px-4 py-2 text-micro font-bold uppercase tracking-wider text-uecg-gray hover:text-uecg-dark cursor-pointer"
                 >
                   Cancelar
                 </button>
-                <button
+                <Button variant="dark" size="lg"
                   type="submit"
                   disabled={isLoading}
-                  className="py-3 px-5 bg-uecg-dark text-white font-black text-[10px] uppercase tracking-widest hover:bg-uecg-blue transition-colors flex items-center gap-2 disabled:opacity-50 cursor-pointer shadow-sm"
                 >
                   {isLoading ? (
-                    <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                    <Spinner size="sm" label="" />
                   ) : (
                     <ArrowRight className="w-3.5 h-3.5" />
                   )}
                   {isLoading ? 'Enviando...' : 'Continuar'}
-                </button>
+                </Button>
               </div>
             </form>
           ) : (
@@ -216,26 +222,25 @@ export function ForgotPasswordModal({
                   type="button"
                   onClick={() => setStep(1)}
                   disabled={isLoading}
-                  className="px-3 py-2 text-[10px] font-bold uppercase tracking-wider text-uecg-gray hover:text-uecg-dark cursor-pointer"
+                  className="px-3 py-2 text-micro font-bold uppercase tracking-wider text-uecg-gray hover:text-uecg-dark cursor-pointer"
                 >
                   Volver
                 </button>
-                <button
+                <Button variant="primary" size="lg"
                   type="submit"
                   disabled={isLoading}
-                  className="py-3 px-5 bg-uecg-blue text-white font-black text-[10px] uppercase tracking-widest hover:bg-blue-700 transition-colors flex items-center gap-2 disabled:opacity-50 cursor-pointer shadow-sm"
                 >
                   {isLoading ? (
-                    <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                    <Spinner size="sm" label="" />
                   ) : (
                     <CheckCircle2 className="w-3.5 h-3.5" />
                   )}
                   {isLoading ? 'Actualizando...' : 'Restablecer Clave'}
-                </button>
+                </Button>
               </div>
             </form>
           )}
-        </motion.div>
+        </m.div>
       </div>
     </AnimatePresence>
   )

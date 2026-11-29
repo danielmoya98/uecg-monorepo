@@ -1,9 +1,18 @@
-import { useEffect } from 'react'
-import { Loader2, Download, ScanLine, AlertTriangle, KeySquare } from 'lucide-react'
-import { PDFViewer, PDFDownloadLink } from '@react-pdf/renderer'
+import { Download, ScanLine, AlertTriangle, KeySquare } from 'lucide-react'
+import { lazy, Suspense } from 'react'
 import { DrawerShell } from '@/shared/ui/drawer-shell'
-import { StudentCarnetDocument } from './student-carnet-document'
 import type { Enrollment, QRAccessResult } from '../types/identity.types'
+import { Spinner, confirm, Button, IconButton } from '@/shared/ui'
+
+// El motor PDF pesa ~1,5 MB: se carga solo al mostrar un carnet activo.
+const CarnetPdfViewer = lazy(() => import('./student-carnet-pdf').then((m) => ({ default: m.CarnetPdfViewer })))
+const CarnetPdfDownload = lazy(() => import('./student-carnet-pdf').then((m) => ({ default: m.CarnetPdfDownload })))
+
+const PdfFallback = () => (
+  <div className="h-full flex items-center justify-center text-uecg-gray">
+    <Spinner size="lg" label="Cargando visor del carnet" />
+  </div>
+)
 
 
 interface StudentCarnetDrawerProps {
@@ -32,30 +41,21 @@ export const StudentCarnetDrawer = ({
   canManageIdentity,
 }: StudentCarnetDrawerProps) => {
 
-  // Cerrar al pulsar Escape
-  useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && isOpen) {
-        onClose()
-      }
-    }
-    document.addEventListener('keydown', handleKeyDown)
-    return () => document.removeEventListener('keydown', handleKeyDown)
-  }, [isOpen, onClose])
+  // Escape lo maneja DrawerShell (respeta isSubmitting): un segundo listener cerraba dos veces y saltaba esa protección.
 
   if (!isOpen || !enrollment) return null
 
   const isQrActive = qrData?.isActive || false
   const finalQrBase64 = qrData?.qr || ''
 
-  const handleRevokeConfirm = () => {
-    if (
-      confirm(
-        '¿Estás seguro de revocar este carnet? El alumno no podrá ingresar hasta que emitas uno nuevo.'
-      )
-    ) {
-      onRevoke()
-    }
+  const handleRevokeConfirm = async () => {
+    const ok = await confirm({
+      title: 'Revocar carnet',
+      description: 'El QR actual dejará de funcionar y el estudiante no podrá ingresar hasta que se emita uno nuevo.',
+      confirmLabel: 'Revocar carnet',
+      tone: 'danger',
+    })
+    if (ok) onRevoke()
   }
 
   return (
@@ -75,20 +75,16 @@ export const StudentCarnetDrawer = ({
         <div className="flex-1 p-6 overflow-hidden bg-gray-50 flex flex-col relative" tabIndex={0}>
           {isLoadingQr ? (
             <div className="absolute inset-0 flex flex-col items-center justify-center text-uecg-gray gap-4 z-10 bg-white/90">
-              <Loader2 className="w-10 h-10 animate-spin text-uecg-blue" />
-              <span className="text-[10px] font-black uppercase tracking-widest animate-pulse">
+              <Spinner size="md" label="" className="w-10 h-10 text-uecg-blue" />
+              <span className="text-micro font-black uppercase tracking-widest animate-pulse">
                 Consultando registro de identidad...
               </span>
             </div>
           ) : isQrActive ? (
             <div className="flex-1 border border-uecg-line shadow-md overflow-hidden bg-white animate-in fade-in zoom-in-95 duration-300">
-              <PDFViewer width="100%" height="100%" className="border-none">
-                <StudentCarnetDocument
-                  student={enrollment.student}
-                  enrollment={enrollment}
-                  qrBase64={finalQrBase64}
-                />
-              </PDFViewer>
+              <Suspense fallback={<PdfFallback />}>
+                <CarnetPdfViewer enrollment={enrollment} qrBase64={finalQrBase64} />
+              </Suspense>
             </div>
           ) : (
             <div className="flex-1 flex flex-col items-center justify-center text-center p-10 bg-white border border-dashed border-uecg-line shadow-sm animate-in fade-in">
@@ -98,27 +94,25 @@ export const StudentCarnetDrawer = ({
               <h3 className="text-sm font-black uppercase tracking-widest text-uecg-dark mb-2">
                 Sin Acceso Autorizado
               </h3>
-              <p className="text-[10px] font-bold text-uecg-gray uppercase tracking-widest leading-relaxed mb-8 max-w-[250px]">
+              <p className="text-micro font-bold text-uecg-gray uppercase tracking-widest leading-relaxed mb-8 max-w-[250px]">
                 Este estudiante no tiene una identidad digital activa o su carnet anterior fue revocado
                 por seguridad.
               </p>
 
               {canManageIdentity ? (
-                <button
+                <Button variant="primary" size="lg"
                   onClick={onGenerate}
                   disabled={isGenerating}
-                  type="button"
-                  className="px-6 py-4 bg-uecg-blue text-white text-[10px] font-black uppercase tracking-widest hover:bg-uecg-dark transition-colors flex items-center gap-2 shadow-sm outline-none cursor-pointer"
                 >
                   {isGenerating ? (
-                    <Loader2 className="w-4 h-4 animate-spin" />
+                    <Spinner size="md" label="" />
                   ) : (
                     <ScanLine className="w-4 h-4" />
                   )}
                   Generar Nueva Identidad Criptográfica
-                </button>
+                </Button>
               ) : (
-                <p className="text-[10px] font-black text-red-600 bg-red-50 border border-red-200 p-3 uppercase tracking-widest">
+                <p className="text-micro font-black text-red-600 bg-red-50 border border-red-200 p-3 uppercase tracking-widest">
                   COMUNÍQUESE CON DIRECCIÓN PARA GENERAR EL CARNET.
                 </p>
               )}
@@ -129,45 +123,43 @@ export const StudentCarnetDrawer = ({
         {/* Footer del Drawer */}
         <footer className="p-5 border-t border-uecg-line bg-gray-50 flex gap-3 shrink-0">
           {isQrActive && canManageIdentity && (
-            <button
+            <IconButton label="Inutiliza el QR actual (Ej. en caso de pérdida)" variant="danger" size="lg"
               onClick={handleRevokeConfirm}
-              disabled={isRevoking || isLoadingQr}
-              type="button"
-              title="Inutiliza el QR actual (Ej. en caso de pérdida)"
-              className="w-14 shrink-0 py-3 border border-red-200 bg-red-50 text-red-600 hover:bg-red-600 hover:text-white transition-colors flex justify-center items-center disabled:opacity-50 shadow-sm outline-none cursor-pointer"
+              disabled={isRevoking || isLoadingQr} className="shrink-0"
             >
               {isRevoking ? (
-                <Loader2 className="w-4 h-4 animate-spin" />
+                <Spinner size="md" label="" />
               ) : (
                 <AlertTriangle className="w-4 h-4" />
               )}
-            </button>
+            </IconButton>
           )}
 
           <button
             onClick={onClose}
             type="button"
-            className="flex-1 py-3 text-[10px] font-bold uppercase tracking-widest border border-uecg-line bg-white hover:bg-gray-100 text-uecg-gray transition-colors shadow-sm outline-none cursor-pointer"
+            className="flex-1 py-3 text-micro font-bold uppercase tracking-widest border border-uecg-line bg-white hover:bg-gray-100 text-uecg-gray transition-colors shadow-sm outline-none cursor-pointer"
           >
             {isQrActive ? 'Cerrar Panel' : 'Cancelar'}
           </button>
 
           {isQrActive && finalQrBase64 && (
-            <PDFDownloadLink
-              document={
-                <StudentCarnetDocument
-                  student={enrollment.student}
-                  enrollment={enrollment}
-                  qrBase64={finalQrBase64}
-                />
+            <Suspense
+              fallback={
+                <span className="flex-[2] py-3 text-micro font-black uppercase tracking-widest bg-uecg-dark text-white flex justify-center items-center gap-2 opacity-70">
+                  <Spinner size="sm" label="" /> Preparando…
+                </span>
               }
-              fileName={`Carnet_${enrollment.student.ci || enrollment.student.id}.pdf`}
-              className="flex-[2] py-3 text-[10px] font-black uppercase tracking-widest bg-uecg-dark text-white hover:bg-black transition-colors flex justify-center items-center gap-2 shadow-sm outline-none cursor-pointer"
             >
-              {({ loading }) =>
+            <CarnetPdfDownload
+              enrollment={enrollment}
+              qrBase64={finalQrBase64}
+              className="flex-[2] py-3 text-micro font-black uppercase tracking-widest bg-uecg-dark text-white hover:bg-black transition-colors flex justify-center items-center gap-2 shadow-sm outline-none cursor-pointer"
+            >
+              {(loading) =>
                 loading ? (
                   <>
-                    <Loader2 className="w-3.5 h-3.5 animate-spin" /> Compilando...
+                    <Spinner size="sm" label="" /> Compilando...
                   </>
                 ) : (
                   <>
@@ -175,7 +167,8 @@ export const StudentCarnetDrawer = ({
                   </>
                 )
               }
-            </PDFDownloadLink>
+            </CarnetPdfDownload>
+            </Suspense>
           )}
         </footer>
       </div>

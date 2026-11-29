@@ -1,8 +1,8 @@
-import { ShieldCheck, Settings2, Trash2, Users } from 'lucide-react'
+import { ShieldCheck, Settings2, Users } from 'lucide-react'
 import type { Role } from '../api/rbac.service'
 import type { RoleDrawerMode } from './role-drawer'
+import { PROTECTED_ROLES } from '../constants/protected-roles'
 
-const PROTECTED_ROLES = ['SUPER_ADMIN', 'DIRECTOR', 'DOCENTE', 'ADMINISTRATIVO', 'PADRE', 'ESTUDIANTE']
 
 interface RoleCardProps {
   role: Role
@@ -21,7 +21,7 @@ export const RoleCard = ({ role, onAction }: RoleCardProps) => {
 
       <div className="p-5 flex-1 w-full relative z-10">
         <div className="flex justify-between items-start">
-          <span className="text-[9px] font-black text-uecg-gray uppercase tracking-widest border border-uecg-line px-2 py-0.5 bg-gray-50 group-hover:border-blue-200 group-hover:text-uecg-blue transition-colors">
+          <span className="text-micro font-black text-uecg-gray uppercase tracking-widest border border-uecg-line px-2 py-0.5 bg-gray-50 group-hover:border-blue-200 group-hover:text-uecg-blue transition-colors">
             Código: {role.name}
           </span>
           {isProtected && (
@@ -33,7 +33,7 @@ export const RoleCard = ({ role, onAction }: RoleCardProps) => {
           {role.name.replace(/_/g, ' ')}
         </h3>
 
-        <p className="text-[10px] font-bold text-uecg-gray uppercase tracking-widest mt-2 line-clamp-2 leading-relaxed">
+        <p className="text-micro font-bold text-uecg-gray uppercase tracking-widest mt-2 line-clamp-2 leading-relaxed">
           {role.description || 'Sin descripción establecida.'}
         </p>
 
@@ -58,23 +58,14 @@ export const RoleCard = ({ role, onAction }: RoleCardProps) => {
       </div>
 
       {/* Barra de Acciones Estilo Suizo */}
-      <div className="w-full border-t border-uecg-line bg-gray-50 flex h-12 relative z-10 divide-x divide-uecg-line mt-auto">
+      <div className="w-full border-t border-uecg-line bg-gray-50 flex h-12 relative z-10 mt-auto">
         <button
           type="button"
           onClick={() => onAction('edit_permissions', role)}
-          className="flex-1 text-[10px] font-black uppercase tracking-widest hover:bg-uecg-blue hover:text-white transition-all flex items-center justify-center gap-2 cursor-pointer outline-none focus:bg-uecg-blue focus:text-white"
-          aria-label={`Editar permisos de la matriz para el rol ${role.name}`}
+          className="w-full text-micro font-black uppercase tracking-widest hover:bg-uecg-blue hover:text-white transition-all flex items-center justify-center gap-2 cursor-pointer outline-none focus:bg-uecg-blue focus:text-white"
+          aria-label={`Configurar matriz de permisos para el rol ${role.name}`}
         >
-          <Settings2 className="w-3.5 h-3.5" /> Matriz
-        </button>
-        <button
-          type="button"
-          onClick={() => onAction('delete', role)}
-          disabled={isProtected}
-          className="flex-1 text-[10px] font-black uppercase tracking-widest hover:bg-red-600 hover:text-white transition-all flex items-center justify-center gap-2 disabled:opacity-30 disabled:hover:bg-gray-100 disabled:hover:text-gray-400 disabled:cursor-not-allowed cursor-pointer outline-none focus:bg-red-600 focus:text-white"
-          aria-label={`Eliminar el rol ${role.name}`}
-        >
-          <Trash2 className="w-3.5 h-3.5" /> Eliminar
+          <Settings2 className="w-3.5 h-3.5" /> Configurar Permisos Granulares
         </button>
       </div>
     </article>

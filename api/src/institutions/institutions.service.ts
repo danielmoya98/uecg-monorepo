@@ -249,8 +249,6 @@ export class InstitutionsService {
       lateToleranceMinutes: institution.lateToleranceMinutes,
       absentToleranceMinutes: institution.absentToleranceMinutes,
       notificationFrequency: institution.notificationFrequency,
-      winterScheduleEnabled: institution.winterScheduleEnabled,
-      winterScheduleDelayMinutes: institution.winterScheduleDelayMinutes,
     };
   }
 
@@ -261,8 +259,6 @@ export class InstitutionsService {
       lateToleranceMinutes?: number;
       absentToleranceMinutes?: number;
       notificationFrequency?: string;
-      winterScheduleEnabled?: boolean;
-      winterScheduleDelayMinutes?: number;
     },
     userId?: string,
   ) {
@@ -288,8 +284,6 @@ export class InstitutionsService {
         lateToleranceMinutes: data.lateToleranceMinutes,
         absentToleranceMinutes: data.absentToleranceMinutes,
         notificationFrequency: data.notificationFrequency as any,
-        winterScheduleEnabled: data.winterScheduleEnabled,
-        winterScheduleDelayMinutes: data.winterScheduleDelayMinutes,
       },
       select: {
         enableQrAttendance: true,
@@ -297,8 +291,6 @@ export class InstitutionsService {
         lateToleranceMinutes: true,
         absentToleranceMinutes: true,
         notificationFrequency: true,
-        winterScheduleEnabled: true,
-        winterScheduleDelayMinutes: true,
       },
     });
 

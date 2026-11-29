@@ -58,4 +58,12 @@ export class RegisterAttendanceDto {
   @IsOptional()
   @IsUUID('4')
   teacherAssignmentId?: string;
+
+  @ApiPropertyOptional({
+    description:
+      'UUID del curso del bloque que se está escaneando (valida que el estudiante pertenezca a él)',
+  })
+  @IsOptional()
+  @IsUUID('4')
+  classroomId?: string;
 }

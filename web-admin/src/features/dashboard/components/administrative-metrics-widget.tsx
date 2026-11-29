@@ -7,7 +7,7 @@ import {
   CheckCircle2,
   Calendar,
 } from 'lucide-react'
-import { motion } from 'framer-motion'
+import { m } from 'framer-motion'
 import type { GlobalStats } from '../types/dashboard.types'
 import GlobalMetricsWidget from './global-metrics-widget'
 
@@ -40,7 +40,7 @@ export default function AdministrativeMetricsWidget({
       {/* 2. Sección de Operaciones de Secretaría y Ventanilla Escolar */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Panel de Trámites y Matrícula RUDE */}
-        <motion.div
+        <m.div
           variants={itemVariants}
           initial="hidden"
           animate="visible"
@@ -54,7 +54,7 @@ export default function AdministrativeMetricsWidget({
                   Ventanilla de Matrícula y Admisiones
                 </h3>
               </div>
-              <span className="text-[9px] font-mono font-bold uppercase text-emerald-700 bg-emerald-50 px-2 py-0.5 border border-emerald-200">
+              <span className="text-micro font-mono font-bold uppercase text-emerald-700 bg-emerald-50 px-2 py-0.5 border border-emerald-200">
                 Operaciones SIE / RUDE
               </span>
             </div>
@@ -65,27 +65,27 @@ export default function AdministrativeMetricsWidget({
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div className="border border-uecg-line p-3 bg-gray-50/50">
-                <span className="text-[8px] font-black uppercase tracking-widest text-uecg-gray block mb-1">
+                <span className="text-micro font-black uppercase tracking-widest text-uecg-gray block mb-1">
                   Inscripciones Regulares
                 </span>
                 <span className="text-xs font-black text-uecg-text flex items-center gap-1.5">
                   <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
                   Módulo Habilitado
                 </span>
-                <p className="text-[9px] text-uecg-gray mt-1">
+                <p className="text-micro text-uecg-gray mt-1">
                   Asignación directa a cursos y paralelos.
                 </p>
               </div>
 
               <div className="border border-uecg-line p-3 bg-gray-50/50">
-                <span className="text-[8px] font-black uppercase tracking-widest text-uecg-gray block mb-1">
+                <span className="text-micro font-black uppercase tracking-widest text-uecg-gray block mb-1">
                   Padrón de Estudiantes
                 </span>
                 <span className="text-xs font-black text-uecg-text flex items-center gap-1.5">
                   <Users className="w-3.5 h-3.5 text-uecg-blue" />
                   Fichas RUDE Oficiales
                 </span>
-                <p className="text-[9px] text-uecg-gray mt-1">
+                <p className="text-micro text-uecg-gray mt-1">
                   Actualización de expedientes y tutores.
                 </p>
               </div>
@@ -95,15 +95,15 @@ export default function AdministrativeMetricsWidget({
           <div className="mt-5 pt-3 border-t border-uecg-line flex justify-end gap-3">
             <Link
               to="/enrollments"
-              className="text-[9px] font-black uppercase tracking-wider text-uecg-blue hover:underline flex items-center gap-1"
+              className="text-micro font-black uppercase tracking-wider text-uecg-blue hover:underline flex items-center gap-1"
             >
               Ir a Inscripciones <ArrowRight className="w-3 h-3" />
             </Link>
           </div>
-        </motion.div>
+        </m.div>
 
         {/* Panel de Infraestructura y Aulas */}
-        <motion.div
+        <m.div
           variants={itemVariants}
           initial="hidden"
           animate="visible"
@@ -117,7 +117,7 @@ export default function AdministrativeMetricsWidget({
                   Padrón de Infraestructura y Cursos
                 </h3>
               </div>
-              <span className="text-[9px] font-mono font-bold uppercase text-uecg-text bg-gray-100 px-2 py-0.5 border border-uecg-line">
+              <span className="text-micro font-mono font-bold uppercase text-uecg-text bg-gray-100 px-2 py-0.5 border border-uecg-line">
                 Capacidad Escolar
               </span>
             </div>
@@ -128,7 +128,7 @@ export default function AdministrativeMetricsWidget({
 
             <div className="grid grid-cols-2 gap-3">
               <div className="border border-uecg-line p-3 bg-gray-50/40 text-center">
-                <span className="text-[8px] font-black uppercase tracking-widest text-uecg-gray block">
+                <span className="text-micro font-black uppercase tracking-widest text-uecg-gray block">
                   Cursos Habilitados
                 </span>
                 <span className="text-2xl font-black text-uecg-text mt-1 block">
@@ -137,7 +137,7 @@ export default function AdministrativeMetricsWidget({
               </div>
 
               <div className="border border-uecg-line p-3 bg-gray-50/40 text-center">
-                <span className="text-[8px] font-black uppercase tracking-widest text-uecg-gray block">
+                <span className="text-micro font-black uppercase tracking-widest text-uecg-gray block">
                   Alumnos en Sistema
                 </span>
                 <span className="text-2xl font-black text-uecg-blue mt-1 block">
@@ -150,17 +150,17 @@ export default function AdministrativeMetricsWidget({
           <div className="mt-5 pt-3 border-t border-uecg-line flex justify-end">
             <Link
               to="/classrooms"
-              className="text-[9px] font-black uppercase tracking-wider text-uecg-blue hover:underline flex items-center gap-1"
+              className="text-micro font-black uppercase tracking-wider text-uecg-blue hover:underline flex items-center gap-1"
             >
               Gestionar Aulas y Cupos <ArrowRight className="w-3 h-3" />
             </Link>
           </div>
-        </motion.div>
+        </m.div>
       </div>
 
       {/* 3. Atajos Rápidos de Secretaría / Administrativo */}
       <div className="border border-uecg-line bg-white p-5 shadow-sm">
-        <span className="text-[9px] font-black uppercase tracking-widest text-uecg-gray block mb-3">
+        <span className="text-micro font-black uppercase tracking-widest text-uecg-gray block mb-3">
           Accesos Directos de Secretaría y Ventanilla
         </span>
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
@@ -169,7 +169,7 @@ export default function AdministrativeMetricsWidget({
             className="flex flex-col items-center justify-center gap-2 p-3 border border-uecg-line bg-gray-50/50 hover:bg-uecg-dark hover:text-white transition-all text-center group"
           >
             <ClipboardList className="w-5 h-5 text-uecg-blue group-hover:text-white transition-colors" />
-            <span className="text-[10px] font-black uppercase tracking-wider">
+            <span className="text-micro font-black uppercase tracking-wider">
               Inscripciones
             </span>
           </Link>
@@ -179,7 +179,7 @@ export default function AdministrativeMetricsWidget({
             className="flex flex-col items-center justify-center gap-2 p-3 border border-uecg-line bg-gray-50/50 hover:bg-uecg-dark hover:text-white transition-all text-center group"
           >
             <Users className="w-5 h-5 text-uecg-blue group-hover:text-white transition-colors" />
-            <span className="text-[10px] font-black uppercase tracking-wider">
+            <span className="text-micro font-black uppercase tracking-wider">
               Estudiantes / RUDE
             </span>
           </Link>
@@ -189,7 +189,7 @@ export default function AdministrativeMetricsWidget({
             className="flex flex-col items-center justify-center gap-2 p-3 border border-uecg-line bg-gray-50/50 hover:bg-uecg-dark hover:text-white transition-all text-center group"
           >
             <School className="w-5 h-5 text-uecg-blue group-hover:text-white transition-colors" />
-            <span className="text-[10px] font-black uppercase tracking-wider">
+            <span className="text-micro font-black uppercase tracking-wider">
               Aulas y Cupos
             </span>
           </Link>
@@ -199,7 +199,7 @@ export default function AdministrativeMetricsWidget({
             className="flex flex-col items-center justify-center gap-2 p-3 border border-uecg-line bg-gray-50/50 hover:bg-uecg-dark hover:text-white transition-all text-center group"
           >
             <Calendar className="w-5 h-5 text-uecg-blue group-hover:text-white transition-colors" />
-            <span className="text-[10px] font-black uppercase tracking-wider">
+            <span className="text-micro font-black uppercase tracking-wider">
               Gestión Escolar
             </span>
           </Link>

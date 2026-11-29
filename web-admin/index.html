@@ -5,12 +5,30 @@
     <link rel="icon" type="image/svg+xml" href="/src/assets/logo.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>U.E. Colegio Che Guevara — Plataforma Integral</title>
+    <!-- Tema antes del primer pintado: evita el destello claro en modo oscuro.
+         Misma clave y lógica que app/providers/theme-provider.tsx. -->
+    <script>
+      (function () {
+        var mode = 'system';
+        try { mode = localStorage.getItem('uecg_theme') || 'system'; } catch (e) {}
+        var dark = mode === 'dark' || (mode !== 'light' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+        var root = document.documentElement;
+        root.setAttribute('data-theme', dark ? 'dark' : 'light');
+        root.style.colorScheme = dark ? 'dark' : 'light';
+        // Tema (paleta) preferido para ese esquema; los base (clasico / indigo) no llevan atributo.
+        var palette = null;
+        try { palette = localStorage.getItem(dark ? 'uecg_palette_dark' : 'uecg_palette_light'); } catch (e) {}
+        var allowed = dark ? { grafito: 1, amatista: 1 } : { pergamino: 1, glaciar: 1 };
+        if (palette && allowed[palette]) root.setAttribute('data-palette', palette);
+      })();
+    </script>
+    <meta name="color-scheme" content="light dark" />
     <style>
       html, body {
         margin: 0;
         padding: 0;
         background-color: #000089;
-        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        font-family: "Jost Variable", "Jost", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
       }
     </style>
   </head>

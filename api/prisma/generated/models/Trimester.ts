@@ -252,6 +252,7 @@ export type TrimesterWhereInput = {
   grades?: Prisma.GradeListRelationFilter
   continuousAssessmentItems?: Prisma.ContinuousAssessmentItemListRelationFilter
   gradeSubmissionExtensions?: Prisma.GradeSubmissionExtensionListRelationFilter
+  gradeExtensionRequests?: Prisma.GradeExtensionRequestListRelationFilter
 }
 
 export type TrimesterOrderByWithRelationInput = {
@@ -268,6 +269,7 @@ export type TrimesterOrderByWithRelationInput = {
   grades?: Prisma.GradeOrderByRelationAggregateInput
   continuousAssessmentItems?: Prisma.ContinuousAssessmentItemOrderByRelationAggregateInput
   gradeSubmissionExtensions?: Prisma.GradeSubmissionExtensionOrderByRelationAggregateInput
+  gradeExtensionRequests?: Prisma.GradeExtensionRequestOrderByRelationAggregateInput
 }
 
 export type TrimesterWhereUniqueInput = Prisma.AtLeast<{
@@ -289,6 +291,7 @@ export type TrimesterWhereUniqueInput = Prisma.AtLeast<{
   grades?: Prisma.GradeListRelationFilter
   continuousAssessmentItems?: Prisma.ContinuousAssessmentItemListRelationFilter
   gradeSubmissionExtensions?: Prisma.GradeSubmissionExtensionListRelationFilter
+  gradeExtensionRequests?: Prisma.GradeExtensionRequestListRelationFilter
 }, "id" | "academicYearId_name" | "academicYearId_order">
 
 export type TrimesterOrderByWithAggregationInput = {
@@ -336,6 +339,7 @@ export type TrimesterCreateInput = {
   grades?: Prisma.GradeCreateNestedManyWithoutTrimesterInput
   continuousAssessmentItems?: Prisma.ContinuousAssessmentItemCreateNestedManyWithoutTrimesterInput
   gradeSubmissionExtensions?: Prisma.GradeSubmissionExtensionCreateNestedManyWithoutTrimesterInput
+  gradeExtensionRequests?: Prisma.GradeExtensionRequestCreateNestedManyWithoutTrimesterInput
 }
 
 export type TrimesterUncheckedCreateInput = {
@@ -351,6 +355,7 @@ export type TrimesterUncheckedCreateInput = {
   grades?: Prisma.GradeUncheckedCreateNestedManyWithoutTrimesterInput
   continuousAssessmentItems?: Prisma.ContinuousAssessmentItemUncheckedCreateNestedManyWithoutTrimesterInput
   gradeSubmissionExtensions?: Prisma.GradeSubmissionExtensionUncheckedCreateNestedManyWithoutTrimesterInput
+  gradeExtensionRequests?: Prisma.GradeExtensionRequestUncheckedCreateNestedManyWithoutTrimesterInput
 }
 
 export type TrimesterUpdateInput = {
@@ -366,6 +371,7 @@ export type TrimesterUpdateInput = {
   grades?: Prisma.GradeUpdateManyWithoutTrimesterNestedInput
   continuousAssessmentItems?: Prisma.ContinuousAssessmentItemUpdateManyWithoutTrimesterNestedInput
   gradeSubmissionExtensions?: Prisma.GradeSubmissionExtensionUpdateManyWithoutTrimesterNestedInput
+  gradeExtensionRequests?: Prisma.GradeExtensionRequestUpdateManyWithoutTrimesterNestedInput
 }
 
 export type TrimesterUncheckedUpdateInput = {
@@ -381,6 +387,7 @@ export type TrimesterUncheckedUpdateInput = {
   grades?: Prisma.GradeUncheckedUpdateManyWithoutTrimesterNestedInput
   continuousAssessmentItems?: Prisma.ContinuousAssessmentItemUncheckedUpdateManyWithoutTrimesterNestedInput
   gradeSubmissionExtensions?: Prisma.GradeSubmissionExtensionUncheckedUpdateManyWithoutTrimesterNestedInput
+  gradeExtensionRequests?: Prisma.GradeExtensionRequestUncheckedUpdateManyWithoutTrimesterNestedInput
 }
 
 export type TrimesterCreateManyInput = {
@@ -575,6 +582,20 @@ export type TrimesterUpdateOneRequiredWithoutGradeSubmissionExtensionsNestedInpu
   update?: Prisma.XOR<Prisma.XOR<Prisma.TrimesterUpdateToOneWithWhereWithoutGradeSubmissionExtensionsInput, Prisma.TrimesterUpdateWithoutGradeSubmissionExtensionsInput>, Prisma.TrimesterUncheckedUpdateWithoutGradeSubmissionExtensionsInput>
 }
 
+export type TrimesterCreateNestedOneWithoutGradeExtensionRequestsInput = {
+  create?: Prisma.XOR<Prisma.TrimesterCreateWithoutGradeExtensionRequestsInput, Prisma.TrimesterUncheckedCreateWithoutGradeExtensionRequestsInput>
+  connectOrCreate?: Prisma.TrimesterCreateOrConnectWithoutGradeExtensionRequestsInput
+  connect?: Prisma.TrimesterWhereUniqueInput
+}
+
+export type TrimesterUpdateOneRequiredWithoutGradeExtensionRequestsNestedInput = {
+  create?: Prisma.XOR<Prisma.TrimesterCreateWithoutGradeExtensionRequestsInput, Prisma.TrimesterUncheckedCreateWithoutGradeExtensionRequestsInput>
+  connectOrCreate?: Prisma.TrimesterCreateOrConnectWithoutGradeExtensionRequestsInput
+  upsert?: Prisma.TrimesterUpsertWithoutGradeExtensionRequestsInput
+  connect?: Prisma.TrimesterWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.TrimesterUpdateToOneWithWhereWithoutGradeExtensionRequestsInput, Prisma.TrimesterUpdateWithoutGradeExtensionRequestsInput>, Prisma.TrimesterUncheckedUpdateWithoutGradeExtensionRequestsInput>
+}
+
 export type TrimesterCreateWithoutAcademicYearInput = {
   id?: string
   name: $Enums.TrimesterName
@@ -587,6 +608,7 @@ export type TrimesterCreateWithoutAcademicYearInput = {
   grades?: Prisma.GradeCreateNestedManyWithoutTrimesterInput
   continuousAssessmentItems?: Prisma.ContinuousAssessmentItemCreateNestedManyWithoutTrimesterInput
   gradeSubmissionExtensions?: Prisma.GradeSubmissionExtensionCreateNestedManyWithoutTrimesterInput
+  gradeExtensionRequests?: Prisma.GradeExtensionRequestCreateNestedManyWithoutTrimesterInput
 }
 
 export type TrimesterUncheckedCreateWithoutAcademicYearInput = {
@@ -601,6 +623,7 @@ export type TrimesterUncheckedCreateWithoutAcademicYearInput = {
   grades?: Prisma.GradeUncheckedCreateNestedManyWithoutTrimesterInput
   continuousAssessmentItems?: Prisma.ContinuousAssessmentItemUncheckedCreateNestedManyWithoutTrimesterInput
   gradeSubmissionExtensions?: Prisma.GradeSubmissionExtensionUncheckedCreateNestedManyWithoutTrimesterInput
+  gradeExtensionRequests?: Prisma.GradeExtensionRequestUncheckedCreateNestedManyWithoutTrimesterInput
 }
 
 export type TrimesterCreateOrConnectWithoutAcademicYearInput = {
@@ -656,6 +679,7 @@ export type TrimesterCreateWithoutGradesInput = {
   academicYear: Prisma.AcademicYearCreateNestedOneWithoutTrimestersInput
   continuousAssessmentItems?: Prisma.ContinuousAssessmentItemCreateNestedManyWithoutTrimesterInput
   gradeSubmissionExtensions?: Prisma.GradeSubmissionExtensionCreateNestedManyWithoutTrimesterInput
+  gradeExtensionRequests?: Prisma.GradeExtensionRequestCreateNestedManyWithoutTrimesterInput
 }
 
 export type TrimesterUncheckedCreateWithoutGradesInput = {
@@ -670,6 +694,7 @@ export type TrimesterUncheckedCreateWithoutGradesInput = {
   updatedAt?: Date | string
   continuousAssessmentItems?: Prisma.ContinuousAssessmentItemUncheckedCreateNestedManyWithoutTrimesterInput
   gradeSubmissionExtensions?: Prisma.GradeSubmissionExtensionUncheckedCreateNestedManyWithoutTrimesterInput
+  gradeExtensionRequests?: Prisma.GradeExtensionRequestUncheckedCreateNestedManyWithoutTrimesterInput
 }
 
 export type TrimesterCreateOrConnectWithoutGradesInput = {
@@ -700,6 +725,7 @@ export type TrimesterUpdateWithoutGradesInput = {
   academicYear?: Prisma.AcademicYearUpdateOneRequiredWithoutTrimestersNestedInput
   continuousAssessmentItems?: Prisma.ContinuousAssessmentItemUpdateManyWithoutTrimesterNestedInput
   gradeSubmissionExtensions?: Prisma.GradeSubmissionExtensionUpdateManyWithoutTrimesterNestedInput
+  gradeExtensionRequests?: Prisma.GradeExtensionRequestUpdateManyWithoutTrimesterNestedInput
 }
 
 export type TrimesterUncheckedUpdateWithoutGradesInput = {
@@ -714,6 +740,7 @@ export type TrimesterUncheckedUpdateWithoutGradesInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   continuousAssessmentItems?: Prisma.ContinuousAssessmentItemUncheckedUpdateManyWithoutTrimesterNestedInput
   gradeSubmissionExtensions?: Prisma.GradeSubmissionExtensionUncheckedUpdateManyWithoutTrimesterNestedInput
+  gradeExtensionRequests?: Prisma.GradeExtensionRequestUncheckedUpdateManyWithoutTrimesterNestedInput
 }
 
 export type TrimesterCreateWithoutContinuousAssessmentItemsInput = {
@@ -728,6 +755,7 @@ export type TrimesterCreateWithoutContinuousAssessmentItemsInput = {
   academicYear: Prisma.AcademicYearCreateNestedOneWithoutTrimestersInput
   grades?: Prisma.GradeCreateNestedManyWithoutTrimesterInput
   gradeSubmissionExtensions?: Prisma.GradeSubmissionExtensionCreateNestedManyWithoutTrimesterInput
+  gradeExtensionRequests?: Prisma.GradeExtensionRequestCreateNestedManyWithoutTrimesterInput
 }
 
 export type TrimesterUncheckedCreateWithoutContinuousAssessmentItemsInput = {
@@ -742,6 +770,7 @@ export type TrimesterUncheckedCreateWithoutContinuousAssessmentItemsInput = {
   updatedAt?: Date | string
   grades?: Prisma.GradeUncheckedCreateNestedManyWithoutTrimesterInput
   gradeSubmissionExtensions?: Prisma.GradeSubmissionExtensionUncheckedCreateNestedManyWithoutTrimesterInput
+  gradeExtensionRequests?: Prisma.GradeExtensionRequestUncheckedCreateNestedManyWithoutTrimesterInput
 }
 
 export type TrimesterCreateOrConnectWithoutContinuousAssessmentItemsInput = {
@@ -772,6 +801,7 @@ export type TrimesterUpdateWithoutContinuousAssessmentItemsInput = {
   academicYear?: Prisma.AcademicYearUpdateOneRequiredWithoutTrimestersNestedInput
   grades?: Prisma.GradeUpdateManyWithoutTrimesterNestedInput
   gradeSubmissionExtensions?: Prisma.GradeSubmissionExtensionUpdateManyWithoutTrimesterNestedInput
+  gradeExtensionRequests?: Prisma.GradeExtensionRequestUpdateManyWithoutTrimesterNestedInput
 }
 
 export type TrimesterUncheckedUpdateWithoutContinuousAssessmentItemsInput = {
@@ -786,6 +816,7 @@ export type TrimesterUncheckedUpdateWithoutContinuousAssessmentItemsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   grades?: Prisma.GradeUncheckedUpdateManyWithoutTrimesterNestedInput
   gradeSubmissionExtensions?: Prisma.GradeSubmissionExtensionUncheckedUpdateManyWithoutTrimesterNestedInput
+  gradeExtensionRequests?: Prisma.GradeExtensionRequestUncheckedUpdateManyWithoutTrimesterNestedInput
 }
 
 export type TrimesterCreateWithoutGradeSubmissionExtensionsInput = {
@@ -800,6 +831,7 @@ export type TrimesterCreateWithoutGradeSubmissionExtensionsInput = {
   academicYear: Prisma.AcademicYearCreateNestedOneWithoutTrimestersInput
   grades?: Prisma.GradeCreateNestedManyWithoutTrimesterInput
   continuousAssessmentItems?: Prisma.ContinuousAssessmentItemCreateNestedManyWithoutTrimesterInput
+  gradeExtensionRequests?: Prisma.GradeExtensionRequestCreateNestedManyWithoutTrimesterInput
 }
 
 export type TrimesterUncheckedCreateWithoutGradeSubmissionExtensionsInput = {
@@ -814,6 +846,7 @@ export type TrimesterUncheckedCreateWithoutGradeSubmissionExtensionsInput = {
   updatedAt?: Date | string
   grades?: Prisma.GradeUncheckedCreateNestedManyWithoutTrimesterInput
   continuousAssessmentItems?: Prisma.ContinuousAssessmentItemUncheckedCreateNestedManyWithoutTrimesterInput
+  gradeExtensionRequests?: Prisma.GradeExtensionRequestUncheckedCreateNestedManyWithoutTrimesterInput
 }
 
 export type TrimesterCreateOrConnectWithoutGradeSubmissionExtensionsInput = {
@@ -844,6 +877,7 @@ export type TrimesterUpdateWithoutGradeSubmissionExtensionsInput = {
   academicYear?: Prisma.AcademicYearUpdateOneRequiredWithoutTrimestersNestedInput
   grades?: Prisma.GradeUpdateManyWithoutTrimesterNestedInput
   continuousAssessmentItems?: Prisma.ContinuousAssessmentItemUpdateManyWithoutTrimesterNestedInput
+  gradeExtensionRequests?: Prisma.GradeExtensionRequestUpdateManyWithoutTrimesterNestedInput
 }
 
 export type TrimesterUncheckedUpdateWithoutGradeSubmissionExtensionsInput = {
@@ -858,6 +892,83 @@ export type TrimesterUncheckedUpdateWithoutGradeSubmissionExtensionsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   grades?: Prisma.GradeUncheckedUpdateManyWithoutTrimesterNestedInput
   continuousAssessmentItems?: Prisma.ContinuousAssessmentItemUncheckedUpdateManyWithoutTrimesterNestedInput
+  gradeExtensionRequests?: Prisma.GradeExtensionRequestUncheckedUpdateManyWithoutTrimesterNestedInput
+}
+
+export type TrimesterCreateWithoutGradeExtensionRequestsInput = {
+  id?: string
+  name: $Enums.TrimesterName
+  order?: number
+  startDate: Date | string
+  endDate: Date | string
+  isOpen?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  academicYear: Prisma.AcademicYearCreateNestedOneWithoutTrimestersInput
+  grades?: Prisma.GradeCreateNestedManyWithoutTrimesterInput
+  continuousAssessmentItems?: Prisma.ContinuousAssessmentItemCreateNestedManyWithoutTrimesterInput
+  gradeSubmissionExtensions?: Prisma.GradeSubmissionExtensionCreateNestedManyWithoutTrimesterInput
+}
+
+export type TrimesterUncheckedCreateWithoutGradeExtensionRequestsInput = {
+  id?: string
+  academicYearId: string
+  name: $Enums.TrimesterName
+  order?: number
+  startDate: Date | string
+  endDate: Date | string
+  isOpen?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  grades?: Prisma.GradeUncheckedCreateNestedManyWithoutTrimesterInput
+  continuousAssessmentItems?: Prisma.ContinuousAssessmentItemUncheckedCreateNestedManyWithoutTrimesterInput
+  gradeSubmissionExtensions?: Prisma.GradeSubmissionExtensionUncheckedCreateNestedManyWithoutTrimesterInput
+}
+
+export type TrimesterCreateOrConnectWithoutGradeExtensionRequestsInput = {
+  where: Prisma.TrimesterWhereUniqueInput
+  create: Prisma.XOR<Prisma.TrimesterCreateWithoutGradeExtensionRequestsInput, Prisma.TrimesterUncheckedCreateWithoutGradeExtensionRequestsInput>
+}
+
+export type TrimesterUpsertWithoutGradeExtensionRequestsInput = {
+  update: Prisma.XOR<Prisma.TrimesterUpdateWithoutGradeExtensionRequestsInput, Prisma.TrimesterUncheckedUpdateWithoutGradeExtensionRequestsInput>
+  create: Prisma.XOR<Prisma.TrimesterCreateWithoutGradeExtensionRequestsInput, Prisma.TrimesterUncheckedCreateWithoutGradeExtensionRequestsInput>
+  where?: Prisma.TrimesterWhereInput
+}
+
+export type TrimesterUpdateToOneWithWhereWithoutGradeExtensionRequestsInput = {
+  where?: Prisma.TrimesterWhereInput
+  data: Prisma.XOR<Prisma.TrimesterUpdateWithoutGradeExtensionRequestsInput, Prisma.TrimesterUncheckedUpdateWithoutGradeExtensionRequestsInput>
+}
+
+export type TrimesterUpdateWithoutGradeExtensionRequestsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.EnumTrimesterNameFieldUpdateOperationsInput | $Enums.TrimesterName
+  order?: Prisma.IntFieldUpdateOperationsInput | number
+  startDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  endDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  isOpen?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  academicYear?: Prisma.AcademicYearUpdateOneRequiredWithoutTrimestersNestedInput
+  grades?: Prisma.GradeUpdateManyWithoutTrimesterNestedInput
+  continuousAssessmentItems?: Prisma.ContinuousAssessmentItemUpdateManyWithoutTrimesterNestedInput
+  gradeSubmissionExtensions?: Prisma.GradeSubmissionExtensionUpdateManyWithoutTrimesterNestedInput
+}
+
+export type TrimesterUncheckedUpdateWithoutGradeExtensionRequestsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  academicYearId?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.EnumTrimesterNameFieldUpdateOperationsInput | $Enums.TrimesterName
+  order?: Prisma.IntFieldUpdateOperationsInput | number
+  startDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  endDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  isOpen?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  grades?: Prisma.GradeUncheckedUpdateManyWithoutTrimesterNestedInput
+  continuousAssessmentItems?: Prisma.ContinuousAssessmentItemUncheckedUpdateManyWithoutTrimesterNestedInput
+  gradeSubmissionExtensions?: Prisma.GradeSubmissionExtensionUncheckedUpdateManyWithoutTrimesterNestedInput
 }
 
 export type TrimesterCreateManyAcademicYearInput = {
@@ -883,6 +994,7 @@ export type TrimesterUpdateWithoutAcademicYearInput = {
   grades?: Prisma.GradeUpdateManyWithoutTrimesterNestedInput
   continuousAssessmentItems?: Prisma.ContinuousAssessmentItemUpdateManyWithoutTrimesterNestedInput
   gradeSubmissionExtensions?: Prisma.GradeSubmissionExtensionUpdateManyWithoutTrimesterNestedInput
+  gradeExtensionRequests?: Prisma.GradeExtensionRequestUpdateManyWithoutTrimesterNestedInput
 }
 
 export type TrimesterUncheckedUpdateWithoutAcademicYearInput = {
@@ -897,6 +1009,7 @@ export type TrimesterUncheckedUpdateWithoutAcademicYearInput = {
   grades?: Prisma.GradeUncheckedUpdateManyWithoutTrimesterNestedInput
   continuousAssessmentItems?: Prisma.ContinuousAssessmentItemUncheckedUpdateManyWithoutTrimesterNestedInput
   gradeSubmissionExtensions?: Prisma.GradeSubmissionExtensionUncheckedUpdateManyWithoutTrimesterNestedInput
+  gradeExtensionRequests?: Prisma.GradeExtensionRequestUncheckedUpdateManyWithoutTrimesterNestedInput
 }
 
 export type TrimesterUncheckedUpdateManyWithoutAcademicYearInput = {
@@ -919,12 +1032,14 @@ export type TrimesterCountOutputType = {
   grades: number
   continuousAssessmentItems: number
   gradeSubmissionExtensions: number
+  gradeExtensionRequests: number
 }
 
 export type TrimesterCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   grades?: boolean | TrimesterCountOutputTypeCountGradesArgs
   continuousAssessmentItems?: boolean | TrimesterCountOutputTypeCountContinuousAssessmentItemsArgs
   gradeSubmissionExtensions?: boolean | TrimesterCountOutputTypeCountGradeSubmissionExtensionsArgs
+  gradeExtensionRequests?: boolean | TrimesterCountOutputTypeCountGradeExtensionRequestsArgs
 }
 
 /**
@@ -958,6 +1073,13 @@ export type TrimesterCountOutputTypeCountGradeSubmissionExtensionsArgs<ExtArgs e
   where?: Prisma.GradeSubmissionExtensionWhereInput
 }
 
+/**
+ * TrimesterCountOutputType without action
+ */
+export type TrimesterCountOutputTypeCountGradeExtensionRequestsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.GradeExtensionRequestWhereInput
+}
+
 
 export type TrimesterSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -973,6 +1095,7 @@ export type TrimesterSelect<ExtArgs extends runtime.Types.Extensions.InternalArg
   grades?: boolean | Prisma.Trimester$gradesArgs<ExtArgs>
   continuousAssessmentItems?: boolean | Prisma.Trimester$continuousAssessmentItemsArgs<ExtArgs>
   gradeSubmissionExtensions?: boolean | Prisma.Trimester$gradeSubmissionExtensionsArgs<ExtArgs>
+  gradeExtensionRequests?: boolean | Prisma.Trimester$gradeExtensionRequestsArgs<ExtArgs>
   _count?: boolean | Prisma.TrimesterCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["trimester"]>
 
@@ -1020,6 +1143,7 @@ export type TrimesterInclude<ExtArgs extends runtime.Types.Extensions.InternalAr
   grades?: boolean | Prisma.Trimester$gradesArgs<ExtArgs>
   continuousAssessmentItems?: boolean | Prisma.Trimester$continuousAssessmentItemsArgs<ExtArgs>
   gradeSubmissionExtensions?: boolean | Prisma.Trimester$gradeSubmissionExtensionsArgs<ExtArgs>
+  gradeExtensionRequests?: boolean | Prisma.Trimester$gradeExtensionRequestsArgs<ExtArgs>
   _count?: boolean | Prisma.TrimesterCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type TrimesterIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1036,6 +1160,7 @@ export type $TrimesterPayload<ExtArgs extends runtime.Types.Extensions.InternalA
     grades: Prisma.$GradePayload<ExtArgs>[]
     continuousAssessmentItems: Prisma.$ContinuousAssessmentItemPayload<ExtArgs>[]
     gradeSubmissionExtensions: Prisma.$GradeSubmissionExtensionPayload<ExtArgs>[]
+    gradeExtensionRequests: Prisma.$GradeExtensionRequestPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1445,6 +1570,7 @@ export interface Prisma__TrimesterClient<T, Null = never, ExtArgs extends runtim
   grades<T extends Prisma.Trimester$gradesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Trimester$gradesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$GradePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   continuousAssessmentItems<T extends Prisma.Trimester$continuousAssessmentItemsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Trimester$continuousAssessmentItemsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ContinuousAssessmentItemPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   gradeSubmissionExtensions<T extends Prisma.Trimester$gradeSubmissionExtensionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Trimester$gradeSubmissionExtensionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$GradeSubmissionExtensionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  gradeExtensionRequests<T extends Prisma.Trimester$gradeExtensionRequestsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Trimester$gradeExtensionRequestsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$GradeExtensionRequestPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1953,6 +2079,30 @@ export type Trimester$gradeSubmissionExtensionsArgs<ExtArgs extends runtime.Type
   take?: number
   skip?: number
   distinct?: Prisma.GradeSubmissionExtensionScalarFieldEnum | Prisma.GradeSubmissionExtensionScalarFieldEnum[]
+}
+
+/**
+ * Trimester.gradeExtensionRequests
+ */
+export type Trimester$gradeExtensionRequestsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the GradeExtensionRequest
+   */
+  select?: Prisma.GradeExtensionRequestSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the GradeExtensionRequest
+   */
+  omit?: Prisma.GradeExtensionRequestOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.GradeExtensionRequestInclude<ExtArgs> | null
+  where?: Prisma.GradeExtensionRequestWhereInput
+  orderBy?: Prisma.GradeExtensionRequestOrderByWithRelationInput | Prisma.GradeExtensionRequestOrderByWithRelationInput[]
+  cursor?: Prisma.GradeExtensionRequestWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.GradeExtensionRequestScalarFieldEnum | Prisma.GradeExtensionRequestScalarFieldEnum[]
 }
 
 /**

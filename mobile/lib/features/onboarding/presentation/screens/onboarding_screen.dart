@@ -55,7 +55,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
               height: screenWidth * 0.8,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: AppTheme.lineGray.withOpacity(0.3),
+                color: AppTheme.lineGray.withValues(alpha: 0.3),
               ),
             ),
           ),
@@ -68,7 +68,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
                 border: Border.all(
-                    color: AppTheme.lineGray.withOpacity(0.5), width: 2),
+                    color: AppTheme.lineGray.withValues(alpha: 0.5), width: 2),
               ),
             ),
           ),
@@ -109,13 +109,21 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
                             // 🚀 TUS ILUSTRACIONES SVG ANIMADAS
-                            SizedBox(
-                              height: 280,
-                              child: Center(
-                                child: _buildAbstractArt(index),
+                            // La ilustración se reduce en pantallas bajas
+                            // (teléfonos pequeños, horizontal) para no desbordar.
+                            Flexible(
+                              child: FittedBox(
+                                fit: BoxFit.scaleDown,
+                                child: SizedBox(
+                                  height: 280,
+                                  width: 280,
+                                  child: Center(
+                                    child: _buildAbstractArt(index),
+                                  ),
+                                ),
                               ),
                             ),
-                            const SizedBox(height: 48),
+                            const SizedBox(height: 32),
 
                             // 📝 TIPOGRAFÍA CENTRADA
                             Text(

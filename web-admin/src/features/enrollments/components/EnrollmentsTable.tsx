@@ -1,6 +1,7 @@
-import { useState, useRef, useEffect } from "react";
-import { Loader2, MoreVertical, Check, X, Printer } from "lucide-react";
+import { Check, X, Printer } from "lucide-react";
 import { SwissTableContainer, SwissEmptyState } from "@/shared/ui";
+import { Spinner, Skeleton, ActionMenu } from '@/shared/ui'
+import type { EnrollmentRow } from "../types/enrollments.types";
 
 // ==========================================
 // COMPONENTE VISUAL: Emblema de Estudiante
@@ -24,11 +25,11 @@ const StudentBadge = ({ type, name }: { type: string; name: string }) => {
 // COMPONENTE SRP: Fila de la Tabla
 // ==========================================
 interface EnrollmentsTableRowProps {
-    req: any;
+    req: EnrollmentRow;
     index: number;
     generatingPdfId: string | null;
     onPrint: (id: string) => void;
-    onApprove: (enrollment: any) => void;
+    onApprove: (enrollment: EnrollmentRow) => void;
     onReject: (id: string) => void;
     canManage: boolean;
 }
@@ -42,46 +43,30 @@ const EnrollmentsTableRow = ({
     onReject,
     canManage,
 }: EnrollmentsTableRowProps) => {
-    const [isOpen, setIsOpen] = useState(false);
-    const menuRef = useRef<HTMLDivElement>(null);
-
-    useEffect(() => {
-        function handleClickOutside(event: MouseEvent) {
-            if (menuRef.current && !menuRef.current.contains(event.target as Node)) setIsOpen(false);
-        }
-        document.addEventListener("mousedown", handleClickOutside);
-        return () => document.removeEventListener("mousedown", handleClickOutside);
-    }, []);
-
-    const handleAction = (actionFn: Function, param: any) => {
-        setIsOpen(false);
-        actionFn(param);
-    };
-
     return (
         <tr
-            className="border-b border-uecg-line dark:border-zinc-800 hover:bg-blue-50/20 dark:hover:bg-zinc-800/40 transition-colors group animate-in fade-in slide-in-from-bottom-2 fill-mode-both"
+            className="border-b border-uecg-line hover:bg-blue-50/20 dark:hover:bg-uecg-surface/40 transition-colors group animate-in fade-in slide-in-from-bottom-2 fill-mode-both"
             style={{ animationDelay: `${index * 25}ms` }}
         >
-            <td className="px-4 py-3 border-r border-uecg-line dark:border-zinc-800">
+            <td className="px-4 py-3 border-r border-uecg-line">
                 <div className="flex items-center gap-3.5">
                     <StudentBadge type={req.type} name={req.studentName} />
                     <div className="flex flex-col">
-                        <p className="font-black uppercase tracking-tight text-xs text-uecg-text dark:text-zinc-100">{req.studentName}</p>
-                        <p className="text-[9px] font-bold text-uecg-gray dark:text-zinc-400 uppercase tracking-widest mt-0.5">
+                        <p className="font-black uppercase tracking-tight text-xs text-uecg-text">{req.studentName}</p>
+                        <p className="text-micro font-bold text-uecg-gray uppercase tracking-widest mt-0.5">
                             CI: {req.ci || "S/CI"}
                         </p>
                         {req.classroom && (
-                            <p className="text-[9px] font-black text-uecg-blue dark:text-blue-400 uppercase tracking-widest mt-0.5">
+                            <p className="text-micro font-black text-uecg-blue dark:text-blue-400 uppercase tracking-widest mt-0.5">
                                 {req.classroom}
                             </p>
                         )}
                     </div>
                 </div>
             </td>
-            <td className="px-4 py-3 border-r border-uecg-line dark:border-zinc-800">
+            <td className="px-4 py-3 border-r border-uecg-line">
                 <span
-                    className={`text-[9px] font-black uppercase tracking-widest px-2.5 py-1 shadow-sm border ${
+                    className={`text-micro font-black uppercase tracking-widest px-2.5 py-1 shadow-sm border ${
                         req.type === "NUEVO"
                             ? "bg-uecg-dark text-white border-transparent"
                             : req.type === "TRASPASO"
@@ -92,64 +77,28 @@ const EnrollmentsTableRow = ({
                     {req.type}
                 </span>
             </td>
-            <td className="px-4 py-3 border-r border-uecg-line dark:border-zinc-800 text-[11px] font-bold text-uecg-gray dark:text-zinc-400 text-center">
+            <td className="px-4 py-3 border-r border-uecg-line text-caption font-bold text-uecg-gray text-center">
                 {req.date}
             </td>
             
             {canManage && (
                 <td className="px-4 py-3 text-center">
-                    <div ref={menuRef} className="relative inline-block">
-                        <button
-                            type="button"
-                            onClick={() => setIsOpen(!isOpen)}
-                            className="text-uecg-gray dark:text-zinc-400 hover:text-uecg-blue dark:hover:text-white transition-colors focus:outline-none p-1.5 bg-transparent hover:bg-white dark:hover:bg-zinc-800 border border-transparent hover:border-uecg-line dark:hover:border-zinc-700 cursor-pointer"
-                        >
-                            {generatingPdfId === req.id ? (
-                                <Loader2 className="w-4 h-4 mx-auto animate-spin" />
-                            ) : (
-                                <MoreVertical className="w-4 h-4 mx-auto" />
-                            )}
-                        </button>
-
-                        {isOpen && (
-                            <div className="absolute right-0 top-8 w-48 bg-white dark:bg-zinc-900 border border-uecg-line dark:border-zinc-700 shadow-2xl z-20 flex flex-col text-left animate-in fade-in zoom-in-95 duration-150">
-                                <div className="px-3 py-2 border-b border-uecg-line dark:border-zinc-800 bg-gray-50 dark:bg-zinc-800/60 flex items-center justify-between">
-                                    <span className="text-[9px] font-black uppercase tracking-widest text-uecg-gray dark:text-zinc-400">
-                                        Revisión RUDE
-                                    </span>
-                                    {req.rudeCode && (
-                                        <span className="text-[8px] bg-green-100 text-green-700 dark:bg-green-950/60 dark:text-green-400 px-1 font-bold rounded-sm border border-green-200 dark:border-green-800">
-                                            CON SIE
-                                        </span>
-                                    )}
-                                </div>
-                                <button
-                                    type="button"
-                                    onClick={() => handleAction(onPrint, req.id)}
-                                    disabled={generatingPdfId !== null}
-                                    className="flex items-center gap-2.5 px-3 py-2.5 text-[10px] font-bold uppercase tracking-widest hover:bg-gray-100 dark:hover:bg-zinc-800 transition-colors text-uecg-text dark:text-zinc-200 w-full text-left disabled:opacity-50 cursor-pointer"
-                                >
-                                    <Printer className="w-3.5 h-3.5" /> Imprimir RUDE
-                                </button>
-                                <button
-                                    type="button"
-                                    onClick={() => handleAction(onApprove, req)}
-                                    disabled={generatingPdfId !== null}
-                                    className="flex items-center gap-2.5 px-3 py-2.5 text-[10px] font-black uppercase tracking-widest text-white bg-uecg-dark hover:bg-uecg-blue transition-colors border-t border-uecg-line dark:border-zinc-800 w-full text-left disabled:opacity-50 cursor-pointer"
-                                >
-                                    <Check className="w-3.5 h-3.5" /> Aprobar
-                                </button>
-                                <button
-                                    type="button"
-                                    onClick={() => handleAction(onReject, req.id)}
-                                    disabled={generatingPdfId !== null}
-                                    className="flex items-center gap-2.5 px-3 py-2.5 text-[10px] font-bold uppercase tracking-widest text-red-600 dark:text-red-400 hover:bg-red-600 hover:text-white transition-colors border-t border-uecg-line dark:border-zinc-800 w-full text-left disabled:opacity-50 cursor-pointer"
-                                >
-                                    <X className="w-3.5 h-3.5" /> Rechazar
-                                </button>
-                            </div>
-                        )}
-                    </div>
+                    {generatingPdfId === req.id ? (
+                        <span className="inline-flex h-8 w-8 items-center justify-center text-uecg-blue" role="status" aria-label="Generando PDF">
+                            <Spinner size="md" label="" />
+                        </span>
+                    ) : (
+                        <ActionMenu
+                            label={`Acciones de la solicitud de ${req.studentName}`}
+                            title={req.rudeCode ? 'Revisión RUDE · con código SIE' : 'Revisión RUDE'}
+                            disabled={generatingPdfId !== null}
+                            items={[
+                                { label: 'Imprimir RUDE', icon: <Printer />, onSelect: () => onPrint(req.id) },
+                                { label: 'Aprobar', icon: <Check />, onSelect: () => onApprove(req) },
+                                { label: 'Rechazar', icon: <X />, tone: 'danger', separatorBefore: true, onSelect: () => onReject(req.id) },
+                            ]}
+                        />
+                    )}
                 </td>
             )}
         </tr>
@@ -160,12 +109,12 @@ const EnrollmentsTableRow = ({
 // COMPONENTE PRINCIPAL
 // ==========================================
 interface EnrollmentsTableProps {
-    enrollments: any[];
+    enrollments: EnrollmentRow[];
     isPending: boolean;
     isFetching: boolean;
     generatingPdfId: string | null;
     onPrint: (id: string) => void;
-    onApprove: (enrollment: any) => void;
+    onApprove: (enrollment: EnrollmentRow) => void;
     onReject: (id: string) => void;
     canManage: boolean;
 }
@@ -185,19 +134,19 @@ export default function EnrollmentsTable({
     return (
         <SwissTableContainer isFetching={isFetching} isPending={isPending}>
             <table className="w-full text-left border-collapse">
-                <thead className="sticky top-0 z-20 bg-gray-50 dark:bg-zinc-900 border-b border-uecg-line dark:border-zinc-800 shadow-sm">
+                <thead className="sticky top-0 z-20 bg-gray-50 dark:bg-uecg-card border-b border-uecg-line shadow-sm">
                     <tr>
-                        <th className="px-4 py-3.5 text-[10px] font-black uppercase tracking-widest text-uecg-gray dark:text-zinc-400 border-r border-uecg-line dark:border-zinc-800 bg-gray-50 dark:bg-zinc-900">
+                        <th className="px-4 py-3.5 text-micro font-black uppercase tracking-widest text-uecg-gray border-r border-uecg-line bg-gray-50 dark:bg-uecg-card">
                             Estudiante Solicitante
                         </th>
-                        <th className="px-4 py-3.5 text-[10px] font-black uppercase tracking-widest text-uecg-gray dark:text-zinc-400 border-r border-uecg-line dark:border-zinc-800 bg-gray-50 dark:bg-zinc-900">
+                        <th className="px-4 py-3.5 text-micro font-black uppercase tracking-widest text-uecg-gray border-r border-uecg-line bg-gray-50 dark:bg-uecg-card">
                             Tipo Inscripción
                         </th>
-                        <th className="px-4 py-3.5 text-[10px] font-black uppercase tracking-widest text-uecg-gray dark:text-zinc-400 border-r border-uecg-line dark:border-zinc-800 text-center bg-gray-50 dark:bg-zinc-900">
+                        <th className="px-4 py-3.5 text-micro font-black uppercase tracking-widest text-uecg-gray border-r border-uecg-line text-center bg-gray-50 dark:bg-uecg-card">
                             Fecha Solicitud
                         </th>
                         {canManage && (
-                            <th className="px-4 py-3.5 text-[10px] font-black uppercase tracking-widest text-uecg-gray dark:text-zinc-400 text-center w-20 bg-gray-50 dark:bg-zinc-900">
+                            <th className="px-4 py-3.5 text-micro font-black uppercase tracking-widest text-uecg-gray text-center w-20 bg-gray-50 dark:bg-uecg-card">
                                 Acción
                             </th>
                         )}
@@ -206,23 +155,23 @@ export default function EnrollmentsTable({
                 <tbody>
                     {isPending ? (
                         Array.from({ length: 5 }).map((_, i) => (
-                            <tr key={`skeleton-${i}`} className="border-b border-uecg-line dark:border-zinc-800 animate-pulse">
-                                <td className="px-4 py-4 border-r border-uecg-line dark:border-zinc-800 flex items-center gap-4">
-                                    <div className="w-9 h-9 bg-gray-200 dark:bg-zinc-800 shrink-0" />
+                            <tr key={`skeleton-${i}`} className="border-b border-uecg-line">
+                                <td className="px-4 py-4 border-r border-uecg-line flex items-center gap-4">
+                                    <Skeleton className="w-9 h-9 shrink-0" />
                                     <div className="flex flex-col gap-2">
-                                        <div className="h-3 w-40 bg-gray-200 dark:bg-zinc-800" />
-                                        <div className="h-2 w-20 bg-gray-100 dark:bg-zinc-800/60" />
+                                        <Skeleton className="h-3 w-40" />
+                                        <Skeleton className="h-2 w-20" />
                                     </div>
                                 </td>
-                                <td className="px-4 py-4 border-r border-uecg-line dark:border-zinc-800">
-                                    <div className="h-5 w-20 bg-gray-200 dark:bg-zinc-800" />
+                                <td className="px-4 py-4 border-r border-uecg-line">
+                                    <Skeleton className="h-5 w-20" />
                                 </td>
-                                <td className="px-4 py-4 border-r border-uecg-line dark:border-zinc-800">
-                                    <div className="h-4 w-24 bg-gray-200 dark:bg-zinc-800 mx-auto" />
+                                <td className="px-4 py-4 border-r border-uecg-line">
+                                    <Skeleton className="h-4 w-24 mx-auto" />
                                 </td>
                                 {canManage && (
                                     <td className="px-4 py-4">
-                                        <div className="h-4 w-4 bg-gray-200 dark:bg-zinc-800 mx-auto" />
+                                        <Skeleton className="h-4 w-4 mx-auto" />
                                     </td>
                                 )}
                             </tr>
@@ -237,7 +186,7 @@ export default function EnrollmentsTable({
                             </td>
                         </tr>
                     ) : (
-                        enrollments.map((req: any, index: number) => (
+                        enrollments.map((req: EnrollmentRow, index: number) => (
                             <EnrollmentsTableRow
                                 key={req.id}
                                 req={req}

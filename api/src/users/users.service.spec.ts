@@ -42,6 +42,7 @@ describe('UsersService - Pruebas Unitarias y de Jerarquía ABAC', () => {
     encrypt: jest.fn((val) => `encrypted_${val}`),
     decrypt: jest.fn((val) => val?.replace('encrypted_', '')),
     generateBlindIndex: jest.fn((val) => `hash_${val}`),
+    generateCiIndex: jest.fn((val) => `hash_${val}`),
   };
 
   const mockEventEmitter = {
@@ -246,7 +247,7 @@ describe('UsersService - Pruebas Unitarias y de Jerarquía ABAC', () => {
         expect(mockEncryption.encrypt).toHaveBeenCalledWith('54321');
         expect(mockEncryption.encrypt).toHaveBeenCalledWith('66666');
         expect(mockEncryption.encrypt).toHaveBeenCalledWith('Nueva Calle');
-        expect(mockEncryption.generateBlindIndex).toHaveBeenCalledWith('54321');
+        expect(mockEncryption.generateCiIndex).toHaveBeenCalledWith('54321');
 
         expect(mockPrisma.user.update).toHaveBeenCalledWith({
           where: { id: 'userId-1' },

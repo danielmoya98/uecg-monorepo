@@ -11,6 +11,7 @@ import {
   CampaignSettingsPanel,
   AttendanceSettingsPanel,
 } from '@/features/institutions';
+import { Tabs } from '@/shared/ui'
 
 const SETTINGS_TABS = [
   { id: 'identity', label: 'Identidad & Dirección', icon: Building2 },
@@ -54,27 +55,12 @@ export default function SettingsPage() {
       <SettingsHeader />
 
       {/* Pestañas de Navegación Suizas */}
-      <div className="flex flex-wrap gap-2 border-b border-uecg-line pb-4">
-        {SETTINGS_TABS.map((tab) => {
-          const Icon = tab.icon;
-          const isActive = activeTab === tab.id;
-          return (
-            <button
-              key={tab.id}
-              type="button"
-              onClick={() => setActiveTab(tab.id)}
-              className={`flex items-center gap-2.5 px-5 py-3 text-[10px] font-black uppercase tracking-widest border transition-all cursor-pointer ${
-                isActive
-                  ? 'bg-uecg-dark text-white border-uecg-dark shadow-sm'
-                  : 'bg-white text-uecg-gray border-uecg-line hover:border-uecg-blue hover:text-uecg-text'
-              }`}
-            >
-              <Icon className={`w-3.5 h-3.5 ${isActive ? 'text-blue-300' : 'text-uecg-gray'}`} />
-              <span>{tab.label}</span>
-            </button>
-          );
-        })}
-      </div>
+      <Tabs
+        aria-label="Secciones de configuración"
+        value={activeTab}
+        onValueChange={(v) => setActiveTab(v as typeof activeTab)}
+        items={SETTINGS_TABS.map((tab) => ({ value: tab.id, label: tab.label, icon: <tab.icon className="w-4 h-4" /> }))}
+      />
 
       {/* Contenido de la Pestaña Activa */}
       {activeTab === 'identity' && (

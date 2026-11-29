@@ -1,7 +1,8 @@
-import { ScanFace, Users, ShieldCheck, Download, Loader2 } from 'lucide-react'
+import { ScanFace, Users, ShieldCheck, Download } from 'lucide-react'
 import { PageHeader } from '@/shared/ui/page-header'
 import { CustomSelect } from './custom-select'
 import type { Option } from '../types/identity.types'
+import { Spinner, Skeleton, Button } from '@/shared/ui'
 
 export const IdentityHeader = () => (
   <PageHeader
@@ -21,36 +22,36 @@ export const IdentitySkeleton = () => (
     <IdentityHeader />
 
 
-    <div className="grid grid-cols-1 lg:grid-cols-12 gap-0 border border-uecg-line shadow-sm bg-white animate-pulse">
+    <div className="grid grid-cols-1 lg:grid-cols-12 gap-0 border border-uecg-line shadow-sm bg-white">
       {/* Columna Izquierda: Filtros Skeleton */}
       <div className="lg:col-span-8 flex flex-col p-6 md:p-8 bg-white gap-8">
         <div className="flex items-start gap-4 bg-gray-50 border border-uecg-line p-5">
-          <div className="w-10 h-10 bg-gray-200 shrink-0" />
+          <Skeleton className="w-10 h-10 shrink-0" />
           <div className="flex flex-col gap-2 flex-1">
-            <div className="h-4 w-40 bg-gray-200" />
-            <div className="h-3 w-3/4 bg-gray-100" />
+            <Skeleton className="h-4 w-40" />
+            <Skeleton className="h-3 w-3/4" />
           </div>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mt-auto">
           <div className="flex flex-col gap-2">
-            <div className="h-3 w-28 bg-gray-200" />
-            <div className="h-11 bg-gray-100 border border-uecg-line" />
+            <Skeleton className="h-3 w-28" />
+            <Skeleton className="h-11 border border-uecg-line" />
           </div>
           <div className="flex flex-col gap-2">
-            <div className="h-3 w-28 bg-gray-200" />
-            <div className="h-11 bg-gray-100 border border-uecg-line" />
+            <Skeleton className="h-3 w-28" />
+            <Skeleton className="h-11 border border-uecg-line" />
           </div>
         </div>
       </div>
 
       {/* Columna Derecha: Panel de Acción Skeleton */}
       <div className="lg:col-span-4 bg-uecg-dark text-white p-6 md:p-8 flex flex-col justify-center items-center text-center border-t lg:border-t-0 lg:border-l border-uecg-line gap-4">
-        <div className="w-12 h-12 bg-white/20" />
-        <div className="h-4 w-36 bg-white/20 mt-2" />
-        <div className="h-3 w-48 bg-white/10" />
-        <div className="h-3 w-40 bg-white/10" />
-        <div className="w-full h-14 bg-white/20 mt-auto" />
+        <Skeleton tone="inverse" className="w-12 h-12" />
+        <Skeleton tone="inverse" className="h-4 w-36 mt-2" />
+        <Skeleton tone="inverse" className="h-3 w-48" />
+        <Skeleton tone="inverse" className="h-3 w-40" />
+        <Skeleton tone="inverse" className="w-full h-14 mt-auto" />
       </div>
     </div>
   </div>
@@ -79,10 +80,10 @@ export const ExportFiltersPanel = ({
         <Users className="w-5 h-5" />
       </div>
       <div>
-        <h3 className="text-[11px] font-black uppercase tracking-widest text-uecg-dark">
+        <h3 className="text-caption font-black uppercase tracking-widest text-uecg-dark">
           Filtros de Exportación
         </h3>
-        <p className="text-[10px] font-bold text-uecg-gray uppercase tracking-widest mt-1.5 leading-relaxed">
+        <p className="text-micro font-bold text-uecg-gray uppercase tracking-widest mt-1.5 leading-relaxed">
           Seleccione el nivel o curso específico. Si deja ambos filtros en "TODOS", el servidor
           procesará y empaquetará los carnets de{' '}
           <span className="text-uecg-blue font-black">toda la unidad educativa</span>.
@@ -92,8 +93,8 @@ export const ExportFiltersPanel = ({
 
     <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mt-auto">
       <div className="flex flex-col gap-2 relative z-20">
-        <label className="text-[10px] font-black uppercase tracking-widest text-uecg-gray flex items-center gap-1.5">
-          <span className="w-4 h-4 bg-gray-200 text-uecg-gray flex items-center justify-center rounded-none text-[9px]">
+        <label className="text-micro font-black uppercase tracking-widest text-uecg-gray flex items-center gap-1.5">
+          <span className="w-4 h-4 bg-gray-200 text-uecg-gray flex items-center justify-center rounded-none text-micro">
             1
           </span>
           Nivel Educativo
@@ -110,8 +111,8 @@ export const ExportFiltersPanel = ({
       </div>
 
       <div className="flex flex-col gap-2 relative z-10">
-        <label className="text-[10px] font-black uppercase tracking-widest text-uecg-gray flex items-center gap-1.5">
-          <span className="w-4 h-4 bg-gray-200 text-uecg-gray flex items-center justify-center rounded-none text-[9px]">
+        <label className="text-micro font-black uppercase tracking-widest text-uecg-gray flex items-center gap-1.5">
+          <span className="w-4 h-4 bg-gray-200 text-uecg-gray flex items-center justify-center rounded-none text-micro">
             2
           </span>
           Curso Específico
@@ -143,26 +144,24 @@ export const ExportActionPanel = ({ isExporting, onExport }: ExportActionPanelPr
       <h3 className="text-xs font-black uppercase tracking-widest text-white mb-2">
         Lote de Producción
       </h3>
-      <p className="text-[10px] font-bold text-blue-200/70 uppercase tracking-widest leading-relaxed mb-8">
+      <p className="text-micro font-bold text-white/70 uppercase tracking-widest leading-relaxed mb-8">
         El sistema compilará un archivo ZIP con todos los PDF en formato CR80 (Doble Cara) listos
         para enviar a imprenta.
       </p>
 
-      <button
+      <Button variant="primary" size="lg"
         onClick={onExport}
         id="btn-generate-cards"
         data-tour="btn-generate-cards"
-        disabled={isExporting}
-        type="button"
-        className="w-full mt-auto py-5 px-4 font-black uppercase tracking-widest text-[11px] bg-uecg-blue text-white hover:bg-blue-600 transition-colors shadow-sm flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed outline-none cursor-pointer"
+        disabled={isExporting} className="w-full mt-auto"
       >
         {isExporting ? (
-          <Loader2 className="w-5 h-5 animate-spin" />
+          <Spinner size="md" label="" className="w-5 h-5" />
         ) : (
           <Download className="w-5 h-5" />
         )}
         {isExporting ? 'Compilando ZIP...' : 'Ejecutar Generación'}
-      </button>
+      </Button>
     </div>
   </div>
 )

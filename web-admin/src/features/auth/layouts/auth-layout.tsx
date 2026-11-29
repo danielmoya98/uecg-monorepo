@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { motion } from 'framer-motion'
+import { m } from 'framer-motion'
 import { AuthVisualPanel, type AuthSlide } from '../components/auth-visual-panel'
 
 const LOGIN_SLIDES: AuthSlide[] = [
@@ -39,14 +39,14 @@ export function AuthLayout({
       <section className="relative flex items-center justify-center p-8 lg:w-[45%] lg:p-16 bg-gray-50">
         <div className="absolute top-0 left-0 w-full h-2 bg-uecg-blue" />
 
-        <motion.div
+        <m.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6, delay: 0.1, type: "spring", stiffness: 100, damping: 15 }}
           className="w-full max-w-sm bg-white p-8 md:p-10 shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-uecg-line relative"
         >
           {children}
-        </motion.div>
+        </m.div>
       </section>
     </main>
   )

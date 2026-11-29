@@ -1,3 +1,4 @@
+import { SyncContinuousDto } from './dto/sync-continuous.dto';
 import {
   Controller,
   Get,
@@ -106,6 +107,21 @@ export class ContinuousAssessmentController {
     );
   }
 
+  @Get('summary/assignment/:assignmentId/trimester/:trimesterId')
+  @RequirePermissions(
+    SystemPermissions.READ_ALL_GRADE,
+    SystemPermissions.UPDATE_OWN_GRADE,
+  )
+  @ApiOperation({
+    summary: 'Promedios por dimensión de cada estudiante y estado de consolidación en la libreta',
+  })
+  getSummary(
+    @Param('assignmentId') assignmentId: string,
+    @Param('trimesterId') trimesterId: string,
+  ) {
+    return this.continuousService.getSummary(assignmentId, trimesterId);
+  }
+
   @Post('sync')
   @RequirePermissions(
     SystemPermissions.UPDATE_OWN_GRADE,
@@ -116,11 +132,7 @@ export class ContinuousAssessmentController {
     summary: 'Sincroniza y consolida promedios continuos a la libreta trimestral oficial',
   })
   syncToTrimester(
-    @Body()
-    dto: {
-      teacherAssignmentId: string;
-      trimesterId: string;
-    },
+    @Body() dto: SyncContinuousDto,
     @Req() req: any,
   ) {
     return this.continuousService.syncContinuousToTrimesterGrade(

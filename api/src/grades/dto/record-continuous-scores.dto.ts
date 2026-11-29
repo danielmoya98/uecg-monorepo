@@ -3,6 +3,8 @@ import {
   IsNotEmpty,
   IsArray,
   ValidateNested,
+  ValidateIf,
+  IsBoolean,
   IsNumber,
   Min,
   Max,
@@ -19,11 +21,17 @@ export class StudentContinuousScoreEntryDto {
   @IsNotEmpty()
   enrollmentId: string;
 
-  @ApiProperty({ description: 'Calificación obtenida en la actividad (0 - maxScore)', minimum: 0 })
+  @ApiProperty({ description: 'Calificación obtenida en la actividad (0 - maxScore). Opcional si el estudiante es exento.', minimum: 0, required: false })
+  @ValidateIf((o) => !o.isExempt)
   @IsNumber({}, { message: 'La nota debe ser un valor numérico.' })
   @Min(0, { message: 'La nota mínima es 0.' })
   @Max(100, { message: 'La nota no puede exceder el límite superior.' })
-  score: number;
+  score?: number;
+
+  @ApiPropertyOptional({ description: 'Estudiante exento: no entra en el promedio de la dimensión' })
+  @IsOptional()
+  @IsBoolean()
+  isExempt?: boolean;
 
   @ApiPropertyOptional({ description: 'Observación breve del docente sobre la tarea o examen' })
   @IsOptional()

@@ -1,6 +1,6 @@
 import { useEffect } from 'react'
-import { Save, Loader2 } from 'lucide-react'
-import { useForm } from 'react-hook-form'
+import { Save } from 'lucide-react'
+import { useForm, useWatch } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import {
   subjectSchema,
@@ -9,6 +9,7 @@ import {
 import type { SubjectFormValues } from '../schemas/subject.schema'
 import type { Subject } from '../types/subjects.types'
 import SwissSelect from './swiss-select'
+import { Spinner, Button } from '@/shared/ui'
 
 const LEVEL_LABELS: Record<string, string> = {
   INICIAL: 'Inicial',
@@ -37,15 +38,17 @@ export default function SubjectForm({
     register,
     handleSubmit,
     reset,
-    watch,
+    control,
     setValue,
     formState: { errors },
   } = useForm<SubjectFormValues>({
     resolver: zodResolver(subjectSchema),
   })
+  const watchedIsActive = useWatch({ control, name: 'isActive' })
+  const watchedLevel = useWatch({ control, name: 'level' })
 
-  const currentLevel = watch('level')
-  const currentIsActive = watch('isActive')
+  const currentLevel = watchedLevel
+  const currentIsActive = watchedIsActive
 
   // Hidratación reactiva del formulario al abrir
   useEffect(() => {
@@ -55,7 +58,9 @@ export default function SubjectForm({
           name: initialData.name,
           code: initialData.code || '',
           level: initialData.level,
-          area: initialData.area || '',
+          area: (STANDARD_SUBJECT_AREAS as readonly string[]).includes(initialData.area ?? '')
+            ? (initialData.area as (typeof STANDARD_SUBJECT_AREAS)[number])
+            : '',
           isActive: initialData.isActive !== undefined ? initialData.isActive : true,
         })
       } else if (mode === 'create') {
@@ -79,7 +84,7 @@ export default function SubjectForm({
       <input type="hidden" {...register('level')} />
 
       {allowedLevels.length === 0 && mode === 'create' && (
-        <div className="bg-yellow-50 border border-yellow-200 p-4 text-[10px] uppercase font-bold text-yellow-700 tracking-widest leading-relaxed">
+        <div className="bg-yellow-50 border border-yellow-200 p-4 text-micro uppercase font-bold text-yellow-700 tracking-widest leading-relaxed">
           ⚠️ No se han configurado los niveles en el módulo de Institución. Vaya a &quot;Configuración RUE&quot; antes
           de crear materias.
         </div>
@@ -87,7 +92,7 @@ export default function SubjectForm({
 
       {/* Nombre oficial */}
       <div>
-        <label htmlFor="subject-name-input" className="label-swiss !text-[10px] !mb-1.5 block">
+        <label htmlFor="subject-name-input" className="label-swiss !text-micro !mb-1.5 block">
           Nombre Oficial de la Asignatura
         </label>
         <input
@@ -97,16 +102,14 @@ export default function SubjectForm({
           placeholder="Ej. Matemáticas"
           aria-invalid={!!errors.name}
           aria-describedby={errors.name ? 'name-error' : undefined}
-          className={`w-full border bg-white px-3 py-2.5 text-uecg-text focus:outline-none focus:ring-2 focus:ring-uecg-blue uppercase text-xs font-bold tracking-widest shadow-sm transition-colors ${
-            errors.name ? 'border-red-500' : 'border-uecg-line focus:border-uecg-blue'
-          }`}
+          className="uecg-field w-full uppercase font-bold tracking-widest"
           disabled={isSubmitting}
           required
         />
         {errors.name && (
           <p
             id="name-error"
-            className="text-[10px] text-red-500 mt-1.5 font-bold uppercase tracking-widest"
+            className="text-micro text-red-500 mt-1.5 font-bold uppercase tracking-widest"
           >
             {errors.name.message}
           </p>
@@ -115,7 +118,7 @@ export default function SubjectForm({
 
       {/* Código o Sigla */}
       <div>
-        <label htmlFor="subject-code-input" className="label-swiss !text-[10px] !mb-1.5 block">
+        <label htmlFor="subject-code-input" className="label-swiss !text-micro !mb-1.5 block">
           Sigla / Código Oficial (Opcional)
         </label>
         <input
@@ -124,22 +127,22 @@ export default function SubjectForm({
           {...register('code')}
           placeholder="Ej. MAT, FIS, LENG"
           maxLength={15}
-          className="w-full border border-uecg-line bg-white px-3 py-2.5 text-uecg-text focus:border-uecg-blue focus:outline-none focus:ring-2 focus:ring-uecg-blue uppercase text-xs font-bold tracking-widest shadow-sm transition-colors"
+          className="uecg-field w-full uppercase font-bold tracking-widest"
           disabled={isSubmitting}
         />
-        <p className="text-[9px] text-uecg-gray mt-1 uppercase font-bold tracking-wider">
+        <p className="text-micro text-uecg-gray mt-1 uppercase font-bold tracking-wider">
           Utilizado en vistas condensadas de horarios y boletines.
         </p>
       </div>
 
       {/* Nivel Educativo */}
       <div>
-        <label htmlFor="subject-level-select" className="label-swiss !text-[10px] !mb-1.5 block">
+        <label htmlFor="subject-level-select" className="label-swiss !text-micro !mb-1.5 block">
           Nivel Educativo (Donde se dicta)
         </label>
         <SwissSelect
           value={currentLevel || ''}
-          onChange={(v) => setValue('level', v as any, { shouldValidate: true })}
+          onChange={(v) => setValue('level', v as SubjectFormValues['level'], { shouldValidate: true })}
           options={allowedLevels.map((lvl) => ({
             value: lvl,
             label: LEVEL_LABELS[lvl] || lvl,
@@ -149,41 +152,43 @@ export default function SubjectForm({
           hasError={!!errors.level}
         />
         {errors.level && (
-          <p className="text-[10px] text-red-500 mt-1.5 font-bold uppercase tracking-widest">
+          <p className="text-micro text-red-500 mt-1.5 font-bold uppercase tracking-widest">
             {errors.level.message}
           </p>
         )}
       </div>
 
-      {/* Área / Campo de Saberes con Datalist de Sugerencias */}
+      {/* Campo de Saberes y Conocimientos (4 oficiales) */}
       <div>
-        <label htmlFor="subject-area-input" className="label-swiss !text-[10px] !mb-1.5 block">
-          Área / Campo de Saberes (RUE / SEP)
+        <label htmlFor="subject-area-select" className="label-swiss !text-micro !mb-1.5 block">
+          Campo de Saberes y Conocimientos
         </label>
-        <input
-          id="subject-area-input"
-          type="text"
-          list="standard-areas-list"
+        <select
+          id="subject-area-select"
           {...register('area')}
-          placeholder="Ej. Ciencia, Tecnología y Producción"
-          className="w-full border border-uecg-line bg-white px-3 py-2.5 text-uecg-text focus:border-uecg-blue focus:outline-none focus:ring-2 focus:ring-uecg-blue uppercase text-xs font-bold tracking-widest shadow-sm transition-colors"
+          className="uecg-field w-full uppercase font-bold tracking-widest"
           disabled={isSubmitting}
-        />
-        <datalist id="standard-areas-list">
+        >
+          <option value="">Sin campo asignado</option>
           {STANDARD_SUBJECT_AREAS.map((area) => (
-            <option key={area} value={area} />
+            <option key={area} value={area}>
+              {area}
+            </option>
           ))}
-        </datalist>
+        </select>
+        {errors.area && (
+          <p className="text-micro font-bold text-red-600 mt-1">{errors.area.message}</p>
+        )}
       </div>
 
       {/* Estado Activo en Edición */}
       {mode === 'edit' && (
         <div className="p-3 border border-uecg-line bg-gray-50/70 flex items-center justify-between">
           <div>
-            <p className="text-[10px] font-black uppercase tracking-widest text-uecg-dark">
+            <p className="text-micro font-black uppercase tracking-widest text-uecg-dark">
               Estado de la Materia
             </p>
-            <p className="text-[9px] font-bold text-uecg-gray uppercase tracking-wider mt-0.5">
+            <p className="text-micro font-bold text-uecg-gray uppercase tracking-wider mt-0.5">
               {currentIsActive
                 ? 'Activa (disponible para asignaciones)'
                 : 'Inactiva (oculta en nuevos cursos)'}
@@ -205,18 +210,17 @@ export default function SubjectForm({
       )}
 
       {/* Botón de Guardado */}
-      <button
+      <Button variant="primary" size="lg"
         type="submit"
-        disabled={isSubmitting || allowedLevels.length === 0}
-        className="mt-auto w-full py-3.5 font-black uppercase tracking-widest text-[11px] bg-uecg-blue text-white hover:bg-uecg-dark transition-colors flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed shadow-sm cursor-pointer outline-none focus:ring-2 focus:ring-uecg-blue"
+        disabled={isSubmitting || allowedLevels.length === 0} className="mt-auto w-full"
       >
         {isSubmitting ? (
-          <Loader2 className="w-4 h-4 animate-spin" />
+          <Spinner size="md" label="" />
         ) : (
           <Save className="w-4 h-4" />
         )}
         {mode === 'create' ? 'Guardar Materia' : 'Actualizar Materia'}
-      </button>
+      </Button>
     </form>
   )
 }

@@ -1,13 +1,15 @@
 import { useEffect, useRef, useState } from 'react'
-import { useForm } from 'react-hook-form'
+import { useForm, useWatch } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { Save, Loader2, MapPin, ChevronDown } from 'lucide-react'
+import { Save, MapPin, ChevronDown } from 'lucide-react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner'
 import { DrawerShell } from '@/shared/ui/drawer-shell'
 import { PhysicalSpacesService } from '../api/physical-spaces.service'
 import { physicalSpaceSchema, type PhysicalSpaceFormValues } from '../schemas/physical-space.schema'
 import type { PhysicalSpace, PhysicalSpacePayload } from '../types/physical-spaces.types'
+import { Spinner, Button } from '@/shared/ui'
+import type { ApiError } from '@/shared/api/api-error'
 
 
 interface Option {
@@ -72,7 +74,7 @@ const CustomSelect = ({
                 onChange(opt.value)
                 setIsOpen(false)
               }}
-              className={`block w-full text-left px-4 py-3 text-[10px] font-bold uppercase tracking-widest transition-colors cursor-pointer ${
+              className={`block w-full text-left px-4 py-3 text-micro font-bold uppercase tracking-widest transition-colors cursor-pointer ${
                 value === opt.value
                   ? 'bg-uecg-blue text-white'
                   : 'text-uecg-gray hover:bg-gray-50 hover:text-uecg-dark'
@@ -102,7 +104,7 @@ export default function PhysicalSpaceDrawer({ isOpen, onClose, mode, data }: Phy
     register,
     handleSubmit,
     reset,
-    watch,
+    control,
     setValue,
     formState: { errors },
   } = useForm<PhysicalSpaceFormValues>({
@@ -117,8 +119,9 @@ export default function PhysicalSpaceDrawer({ isOpen, onClose, mode, data }: Phy
       isActive: true,
     },
   })
+  const watchedType = useWatch({ control, name: 'type' })
 
-  const currentType = watch('type')
+  const currentType = watchedType
 
   // Cargar valores iniciales
   useEffect(() => {
@@ -159,7 +162,7 @@ export default function PhysicalSpaceDrawer({ isOpen, onClose, mode, data }: Phy
       toast.success(mode === 'edit' ? 'Espacio actualizado' : 'Espacio registrado con éxito')
       onClose()
     },
-    onError: (error: any) => {
+    onError: (error: ApiError) => {
       const msg = error.response?.data?.message || 'Ocurrió un error al procesar la solicitud'
       toast.error(typeof msg === 'string' ? msg : msg[0])
     },
@@ -170,9 +173,7 @@ export default function PhysicalSpaceDrawer({ isOpen, onClose, mode, data }: Phy
     if (!isOpen) return
 
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && !mutation.isPending) {
-        onClose()
-      }
+      // Escape: lo maneja DrawerShell (respeta isSubmitting).
       if (e.key === 'Tab') {
         if (!drawerRef.current) return
         const focusableElements = drawerRef.current.querySelectorAll(
@@ -224,13 +225,13 @@ export default function PhysicalSpaceDrawer({ isOpen, onClose, mode, data }: Phy
       {/* FORMULARIO */}
       <form
         onSubmit={handleSubmit((d) => mutation.mutate(d as unknown as PhysicalSpacePayload))}
-        className="flex flex-col flex-1 overflow-y-auto p-6 gap-6 custom-scrollbar"
+        className="flex flex-col flex-1 overflow-y-auto p-4 sm:p-6 gap-6 custom-scrollbar"
       >
         {/* Inputs ocultos para React Hook Form */}
         <input type="hidden" {...register('type')} />
 
         <div>
-          <label className="label-swiss !text-[10px] !mb-1.5 block">
+          <label className="label-swiss !text-micro !mb-1.5 block">
             Nombre del Espacio (Identificador Único)
           </label>
                 <input
@@ -238,22 +239,21 @@ export default function PhysicalSpaceDrawer({ isOpen, onClose, mode, data }: Phy
                   {...register('name')}
                   placeholder="Ej. Aula 101, Cancha Principal..."
                   disabled={mutation.isPending}
-                  className={`w-full border bg-white px-3 py-3 text-xs font-bold uppercase tracking-widest outline-none shadow-sm ${
-                    errors.name ? 'border-red-500' : 'border-uecg-line focus:border-uecg-blue'
-                  }`}
+                  className="uecg-field w-full font-bold uppercase tracking-widest"
+          aria-invalid={!!errors.name}
                 />
                 {errors.name && (
-                  <p className="text-[10px] text-red-500 mt-1.5 font-bold uppercase tracking-widest">
+                  <p className="text-micro text-red-500 mt-1.5 font-bold uppercase tracking-widest">
                     {errors.name.message}
                   </p>
                 )}
               </div>
 
               <div>
-                <label className="label-swiss !text-[10px] !mb-1.5 block">Tipo de Espacio</label>
+                <label className="label-swiss !text-micro !mb-1.5 block">Tipo de Espacio</label>
                 <CustomSelect
                   value={currentType || ''}
-                  onChange={(v) => setValue('type', v as any, { shouldValidate: true })}
+                  onChange={(v) => setValue('type', v as PhysicalSpaceFormValues['type'], { shouldValidate: true })}
                   options={[
                     { value: 'SALON', label: 'SALÓN REGULAR' },
                     { value: 'LABORATORIO', label: 'LABORATORIO' },
@@ -266,7 +266,7 @@ export default function PhysicalSpaceDrawer({ isOpen, onClose, mode, data }: Phy
                   disabled={mutation.isPending}
                 />
                 {errors.type && (
-                  <p className="text-[10px] text-red-500 mt-1.5 font-bold uppercase tracking-widest">
+                  <p className="text-micro text-red-500 mt-1.5 font-bold uppercase tracking-widest">
                     {errors.type.message}
                   </p>
                 )}
@@ -274,7 +274,7 @@ export default function PhysicalSpaceDrawer({ isOpen, onClose, mode, data }: Phy
 
               {/* AFORO / CAPACIDAD */}
               <div>
-                <label className="label-swiss !text-[10px] !mb-1.5 block">
+                <label className="label-swiss !text-micro !mb-1.5 block">
                   Capacidad de Aforo (Opcional)
                 </label>
                 <input
@@ -284,21 +284,20 @@ export default function PhysicalSpaceDrawer({ isOpen, onClose, mode, data }: Phy
                   })}
                   placeholder="Ej. 35"
                   disabled={mutation.isPending}
-                  className={`w-full border bg-white px-3 py-3 text-xs font-bold uppercase tracking-widest outline-none shadow-sm ${
-                    errors.capacity ? 'border-red-500' : 'border-uecg-line focus:border-uecg-blue'
-                  }`}
+                  className="uecg-field w-full font-bold uppercase tracking-widest"
+          aria-invalid={!!errors.capacity}
                 />
                 {errors.capacity && (
-                  <p className="text-[10px] text-red-500 mt-1.5 font-bold uppercase tracking-widest">
+                  <p className="text-micro text-red-500 mt-1.5 font-bold uppercase tracking-widest">
                     {errors.capacity.message}
                   </p>
                 )}
               </div>
 
               {/* PABELLÓN / PISO */}
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="label-swiss !text-[10px] !mb-1.5 block">
+                  <label className="label-swiss !text-micro !mb-1.5 block">
                     Pabellón / Bloque
                   </label>
                   <input
@@ -306,11 +305,11 @@ export default function PhysicalSpaceDrawer({ isOpen, onClose, mode, data }: Phy
                     {...register('building')}
                     placeholder="Ej. Bloque A"
                     disabled={mutation.isPending}
-                    className="w-full border border-uecg-line focus:border-uecg-blue bg-white px-3 py-3 text-xs font-bold uppercase tracking-widest outline-none shadow-sm"
+                    className="uecg-field w-full font-bold uppercase tracking-widest"
                   />
                 </div>
                 <div>
-                  <label className="label-swiss !text-[10px] !mb-1.5 block">
+                  <label className="label-swiss !text-micro !mb-1.5 block">
                     Piso / Nivel
                   </label>
                   <input
@@ -318,14 +317,14 @@ export default function PhysicalSpaceDrawer({ isOpen, onClose, mode, data }: Phy
                     {...register('floor')}
                     placeholder="Ej. Piso 1"
                     disabled={mutation.isPending}
-                    className="w-full border border-uecg-line focus:border-uecg-blue bg-white px-3 py-3 text-xs font-bold uppercase tracking-widest outline-none shadow-sm"
+                    className="uecg-field w-full font-bold uppercase tracking-widest"
                   />
                 </div>
               </div>
 
               {/* DESCRIPCIÓN */}
               <div>
-                <label className="label-swiss !text-[10px] !mb-1.5 block">
+                <label className="label-swiss !text-micro !mb-1.5 block">
                   Descripción / Equipamiento (Opcional)
                 </label>
                 <input
@@ -333,7 +332,7 @@ export default function PhysicalSpaceDrawer({ isOpen, onClose, mode, data }: Phy
                   {...register('description')}
                   placeholder="Ej. Equipado con 30 computadoras y proyector"
                   disabled={mutation.isPending}
-                  className="w-full border border-uecg-line focus:border-uecg-blue bg-white px-3 py-3 text-xs font-bold uppercase tracking-widest outline-none shadow-sm"
+                  className="uecg-field w-full font-bold uppercase tracking-widest"
                 />
               </div>
 
@@ -348,7 +347,7 @@ export default function PhysicalSpaceDrawer({ isOpen, onClose, mode, data }: Phy
                   <p className="text-xs font-black uppercase text-uecg-dark tracking-widest">
                     Espacio Habilitado
                   </p>
-                  <p className="text-[10px] text-uecg-gray uppercase tracking-widest mt-1 leading-relaxed">
+                  <p className="text-micro text-uecg-gray uppercase tracking-widest mt-1 leading-relaxed">
                     Disponible para asignar horarios de clases
                   </p>
                 </div>
@@ -360,22 +359,21 @@ export default function PhysicalSpaceDrawer({ isOpen, onClose, mode, data }: Phy
                   type="button"
                   onClick={onClose}
                   disabled={mutation.isPending}
-                  className="flex-1 py-3.5 text-[11px] font-bold uppercase tracking-widest border border-uecg-line text-uecg-gray hover:bg-gray-50 shadow-sm disabled:opacity-50 cursor-pointer bg-white"
+                  className="flex-1 py-3.5 text-caption font-bold uppercase tracking-widest border border-uecg-line text-uecg-gray hover:bg-gray-50 shadow-sm disabled:opacity-50 cursor-pointer bg-white"
                 >
                   Cancelar
                 </button>
-                <button
+                <Button variant="primary" size="lg"
                   type="submit"
-                  disabled={mutation.isPending}
-                  className="flex-1 py-3.5 text-[11px] font-black uppercase tracking-widest bg-uecg-blue text-white hover:bg-uecg-dark transition-colors flex justify-center items-center gap-2 shadow-sm disabled:opacity-50 cursor-pointer"
+                  disabled={mutation.isPending} className="flex-1"
                 >
                   {mutation.isPending ? (
-                    <Loader2 className="w-4 h-4 animate-spin" />
+                    <Spinner size="md" label="" />
                   ) : (
                     <Save className="w-4 h-4" />
                   )}
                   {mode === 'create' ? 'Guardar' : 'Actualizar'}
-                </button>
+                </Button>
               </div>
             </form>
     </DrawerShell>

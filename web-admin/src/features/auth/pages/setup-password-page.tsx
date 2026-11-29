@@ -1,21 +1,14 @@
-import { Helmet } from 'react-helmet-async'
+import { useDocumentTitle } from '@/shared/hooks/use-document-title'
 
 import { SetupLayout } from '../layouts/setup-layout'
 
 import { SetupPasswordForm } from '../components/setup-password-form'
 
 export function SetupPasswordPage() {
+  useDocumentTitle('Configuración de seguridad')
   return (
-    <>
-      <Helmet>
-        <title>
-          Configuración de Seguridad
-        </title>
-      </Helmet>
-
-      <SetupLayout>
-        <SetupPasswordForm />
-      </SetupLayout>
-    </>
+    <SetupLayout>
+      <SetupPasswordForm />
+    </SetupLayout>
   )
 }

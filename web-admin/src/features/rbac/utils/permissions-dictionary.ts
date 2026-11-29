@@ -135,4 +135,119 @@ export const PERMISSIONS_DICT: Record<string, PermissionInfo> = {
     name: 'Administrar Datos de la Institución',
     desc: 'Habilita a modificar el nombre del colegio, dirección, logos, sellos oficiales y configuraciones a nivel del sistema.',
   },
+  'read:all:Departure': {
+    module: '🚪 MÓDULO: PORTERÍA Y RETIROS',
+    name: 'Ver Historial de Salidas',
+    desc: 'Consulta las salidas de estudiantes registradas en portería.',
+  },
+  'create:any:Departure': {
+    module: '🚪 MÓDULO: PORTERÍA Y RETIROS',
+    name: 'Registrar Salidas',
+    desc: 'Verifica el QR de salida y registra el retiro de un estudiante (rol Portero).',
+  },
+  'manage:all:Departure': {
+    module: '🚪 MÓDULO: PORTERÍA Y RETIROS',
+    name: 'Administrar Retiros',
+    desc: 'Control total sobre salidas, pases temporales y retiro autónomo.',
+  },
+  'read:all:Discipline': {
+    module: '⚖️ MÓDULO: DISCIPLINA',
+    name: 'Ver Kárdex Disciplinario',
+    desc: 'Consulta faltas y sanciones de cualquier estudiante.',
+  },
+  'read:own:Discipline': {
+    module: '⚖️ MÓDULO: DISCIPLINA',
+    name: 'Ver Mi Kárdex Disciplinario',
+    desc: 'El estudiante consulta únicamente su propio historial disciplinario.',
+  },
+  'manage:all:Discipline': {
+    module: '⚖️ MÓDULO: DISCIPLINA',
+    name: 'Administrar Disciplina',
+    desc: 'Registra faltas, cambia el estado de las sanciones y gestiona el kárdex.',
+  },
+  'manage:all:Notice': {
+    module: '📣 MÓDULO: COMUNICACIÓN',
+    name: 'Enviar Avisos Masivos',
+    desc: 'Envía avisos push a roles o cursos; llegan también a la bandeja de notificaciones de la app.',
+  },
+  'manage:all:CalendarSeason': {
+    module: '📓 MÓDULO: GESTIÓN ACADÉMICA',
+    name: 'Configurar Temporadas del Calendario',
+    desc: 'Define el descanso pedagógico, el horario de invierno y las suspensiones de clases, y avisa a los padres.',
+  },
+  'manage:all:Session': {
+    module: '🛡️ MÓDULO: SEGURIDAD',
+    name: 'Administrar Sesiones',
+    desc: 'Ve los dispositivos con sesión abierta de cualquier usuario y puede cerrarlos.',
+  },
+  'manage:all:GuardianLink': {
+    module: '🎓 MÓDULO: ESTUDIANTES',
+    name: 'Gestionar Vínculos de Tutores',
+    desc: 'Vincula, edita o desvincula tutores de un estudiante y define quién puede recogerlo.',
+  },
+  'read:all:Citation': {
+    module: '⚖️ MÓDULO: DISCIPLINA',
+    name: 'Ver Citaciones a Padres',
+    desc: 'Consulta las citaciones emitidas a tutores.',
+  },
+  'read:own:Citation': {
+    module: '⚖️ MÓDULO: DISCIPLINA',
+    name: 'Ver Mis Citaciones',
+    desc: 'El tutor consulta las citaciones dirigidas a él.',
+  },
+  'manage:all:Citation': {
+    module: '⚖️ MÓDULO: DISCIPLINA',
+    name: 'Administrar Citaciones',
+    desc: 'Emite citaciones y asienta las actas de compromiso.',
+  },
+  'read:all:AnnualClosure': {
+    module: '📓 MÓDULO: GESTIÓN ACADÉMICA',
+    name: 'Ver Cierre de Gestión',
+    desc: 'Consulta el estado y resultados del cierre anual.',
+  },
+  'read:own:AnnualClosure': {
+    module: '📓 MÓDULO: GESTIÓN ACADÉMICA',
+    name: 'Ver Mi Resultado Anual',
+    desc: 'El estudiante o tutor consulta el resultado anual propio.',
+  },
+  'manage:all:AnnualClosure': {
+    module: '📓 MÓDULO: GESTIÓN ACADÉMICA',
+    name: 'Ejecutar Cierre de Gestión',
+    desc: 'Cierra la gestión, promueve o reprueba estudiantes.',
+  },
+  'manage:all:GradeExtension': {
+    module: '📓 MÓDULO: LIBRETA DE NOTAS',
+    name: 'Conceder Prórrogas de Notas',
+    desc: 'Otorga o revoca prórrogas extraordinarias a docentes rezagados.',
+  },
+  'manage:all:GradeChangeRequest': {
+    module: '📓 MÓDULO: LIBRETA DE NOTAS',
+    name: 'Resolver Correcciones de Notas',
+    desc: 'Aprueba o rechaza solicitudes de corrección de calificaciones.',
+  },
+  'read:own:Grade': {
+    module: '📓 MÓDULO: LIBRETA DE NOTAS',
+    name: 'Ver Mis Calificaciones',
+    desc: 'El estudiante consulta sus propias notas.',
+  },
+  'read:own:Enrollment': {
+    module: '✍️ MÓDULO: ADMISIONES E INSCRIPCIONES',
+    name: 'Ver Mi Inscripción',
+    desc: 'El estudiante consulta su propia inscripción.',
+  },
+  'read:own:Timetable': {
+    module: '📋 MÓDULO: CONTROL DE ASISTENCIA',
+    name: 'Ver Mi Horario',
+    desc: 'El estudiante o tutor consulta el horario propio.',
+  },
+  'read:own:Guardian': {
+    module: '👨‍👩‍👧 MÓDULO: TUTORES',
+    name: 'Acceso de Tutor',
+    desc: 'Permite al tutor ver a sus hijos: asistencia, notas, disciplina, justificaciones y pases de retiro.',
+  },
+  'update:all:Student': {
+    module: '👥 MÓDULO: POBLACIÓN ESCOLAR',
+    name: 'Editar Datos de Estudiantes',
+    desc: 'Modifica los datos personales de cualquier estudiante.',
+  },
 }

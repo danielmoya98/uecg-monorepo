@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io' show Platform;
 import 'package:flutter/foundation.dart' show kIsWeb, debugPrint;
 import 'package:firebase_core/firebase_core.dart';
@@ -27,6 +28,12 @@ class PushNotificationService {
 
   static FirebaseMessaging get _messaging => FirebaseMessaging.instance;
 
+  /// Avisos que llegan con la app ABIERTA. Android no los muestra en la bandeja del
+  /// sistema en ese caso: la app los presenta ella misma (ver `main.dart`).
+  static final StreamController<RemoteMessage> _foreground =
+      StreamController<RemoteMessage>.broadcast();
+  static Stream<RemoteMessage> get foregroundMessages => _foreground.stream;
+
   // 2. Inicialización principal
   static Future<void> initializeApp() async {
     if (!isSupportedPlatform) {
@@ -48,7 +55,9 @@ class PushNotificationService {
         sound: true,
       );
 
-      if (settings.authorizationStatus == AuthorizationStatus.authorized) {
+      final allowed = settings.authorizationStatus == AuthorizationStatus.authorized ||
+          settings.authorizationStatus == AuthorizationStatus.provisional;
+      if (allowed) {
         debugPrint('Permiso de notificaciones concedido.');
 
         // Obtener el Token actual
@@ -64,7 +73,17 @@ class PushNotificationService {
           await _sendTokenToNestJS(newToken);
         });
 
-        // 3. Escuchar notificaciones (App Abierta o en Segundo Plano)
+        // iOS: mostrar el banner del sistema también con la app abierta.
+        await _messaging.setForegroundNotificationPresentationOptions(
+          alert: true,
+          badge: true,
+          sound: true,
+        );
+
+        // 3a. App abierta: se reenvía a la interfaz para mostrar el aviso y refrescar la bandeja.
+        FirebaseMessaging.onMessage.listen(_foreground.add);
+
+        // 3b. Toque en la notificación con la app en segundo plano
         FirebaseMessaging.onMessageOpenedApp.listen(_handleNotificationTap);
 
         // 4. Escuchar si se abrió la app desde una notificación estando CERRADA

@@ -1,5 +1,5 @@
-import { createFileRoute, redirect } from '@tanstack/react-router'
-import { LoginPage, AuthService } from '@/features/auth'
+import { createFileRoute, lazyRouteComponent, redirect } from '@tanstack/react-router'
+import { AuthService } from '@/features/auth/api/auth.service'
 
 export const Route = createFileRoute('/')({
   beforeLoad: async () => {
@@ -12,11 +12,12 @@ export const Route = createFileRoute('/')({
 
     if (status && !status.isInitialized) {
       throw redirect({
-        to: '/setup-wizard' as any,
+        to: '/setup-wizard',
       })
     }
   },
-  component: LoginPage,
+  // El formulario (y sus esquemas zod) se descarga solo al mostrar el login.
+  component: lazyRouteComponent(() => import('@/features/auth/pages/login-page'), 'LoginPage'),
 })
 
 

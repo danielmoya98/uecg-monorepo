@@ -1,11 +1,12 @@
-import { useEffect, useState, useRef, useCallback } from 'react'
+import { useEffect, useState, useCallback, useRef } from 'react'
 import { useNavigate, useRouter } from '@tanstack/react-router'
 import { QrCode, RefreshCw, CheckCircle2, Shield } from 'lucide-react'
-import { motion } from 'framer-motion'
+import { m } from 'framer-motion'
 import { toast } from 'sonner'
-import { queryClient } from '@/app/providers/query-provider'
+import { queryClient } from '@/app/providers/query-client'
 import { AuthService } from '../api/auth.service'
 import type { AuthUser } from '../types/auth.types'
+import { Button } from '@/shared/ui'
 
 export function QrLoginPanel() {
   const navigate = useNavigate()
@@ -36,35 +37,41 @@ export function QrLoginPanel() {
     navigate({ to: '/dashboard' })
   }, [navigate, router])
 
-  const fetchNewChallenge = useCallback(async () => {
-    setIsLoading(true)
-    setIsQrImageLoaded(false)
+  // La petición no toca el estado; el resultado se aplica en callbacks (.then/.finally),
+  // que es lo que React espera de un efecto que sincroniza con la red.
+  const requestChallenge = useCallback(() => {
     if (pollingRef.current) clearInterval(pollingRef.current)
     if (timerRef.current) clearInterval(timerRef.current)
-
-    try {
-      const res = await AuthService.createQrChallenge()
-      const data = res.data ?? res
-      if (data.challengeId) {
-        setChallengeId(data.challengeId)
-        setQrPayload(data.qrPayload)
-        setServerQrImage(data.qrImage || null)
-        setTimeLeft(data.expiresIn || 300)
-      }
-    } catch {
-      toast.error('No se pudo generar el código QR')
-    } finally {
-      setIsLoading(false)
-    }
+    return AuthService.createQrChallenge()
+      .then((res) => {
+        const data = res.data ?? res
+        if (data.challengeId) {
+          setChallengeId(data.challengeId)
+          setQrPayload(data.qrPayload)
+          setServerQrImage(data.qrImage || null)
+          setTimeLeft(data.expiresIn || 300)
+        }
+      })
+      .catch(() => {
+        toast.error('No se pudo generar el código QR')
+      })
+      .finally(() => setIsLoading(false))
   }, [])
 
+  /** Botón «generar otro»: muestra la carga y pide un desafío nuevo. */
+  const fetchNewChallenge = useCallback(() => {
+    setIsLoading(true)
+    setIsQrImageLoaded(false)
+    void requestChallenge()
+  }, [requestChallenge])
+
   useEffect(() => {
-    fetchNewChallenge()
+    void requestChallenge()
     return () => {
       if (pollingRef.current) clearInterval(pollingRef.current)
       if (timerRef.current) clearInterval(timerRef.current)
     }
-  }, [fetchNewChallenge])
+  }, [requestChallenge])
 
   // Timer countdown
   useEffect(() => {
@@ -120,7 +127,7 @@ export function QrLoginPanel() {
   return (
     <div className="flex flex-col items-center gap-5 text-center select-none">
       <div className="flex flex-col gap-1">
-        <span className="text-[10px] font-black uppercase tracking-widest text-uecg-blue flex items-center justify-center gap-1.5">
+        <span className="text-micro font-black uppercase tracking-widest text-uecg-blue flex items-center justify-center gap-1.5">
           <Shield className="w-3.5 h-3.5" /> Acceso Rápido para Docentes
         </span>
         <p className="text-xs text-uecg-gray leading-relaxed max-w-xs">
@@ -131,7 +138,7 @@ export function QrLoginPanel() {
       <div className="relative p-4 bg-white border-2 border-uecg-line shadow-inner flex flex-col items-center justify-center w-56 h-56 overflow-hidden">
         {/* ESTADO 1: AUTORIZADO CON ÉXITO */}
         {isAuthorized ? (
-          <motion.div
+          <m.div
             initial={{ scale: 0.8, opacity: 0 }}
             animate={{ scale: 1, opacity: 1 }}
             className="flex flex-col items-center gap-2 text-emerald-600"
@@ -140,23 +147,22 @@ export function QrLoginPanel() {
             <span className="text-xs font-black uppercase tracking-wider">
               ¡Acceso Autorizado!
             </span>
-            <span className="text-[10px] text-gray-400 font-mono">
+            <span className="text-micro text-gray-400 font-mono">
               Iniciando sesión...
             </span>
-          </motion.div>
+          </m.div>
         ) : timeLeft === 0 ? (
           /* ESTADO 2: CÓDIGO EXPIRADO */
           <div className="flex flex-col items-center gap-3 p-2 bg-gray-50/90 w-full h-full justify-center">
             <QrCode className="w-8 h-8 text-gray-400 opacity-40" />
-            <span className="text-[10px] font-black uppercase tracking-wider text-red-600">
+            <span className="text-micro font-black uppercase tracking-wider text-red-600">
               Código Expirado
             </span>
-            <button
+            <Button variant="dark"
               onClick={fetchNewChallenge}
-              className="py-2 px-3 bg-uecg-dark text-white text-[10px] font-black uppercase tracking-widest hover:bg-uecg-blue transition-colors flex items-center gap-1.5 cursor-pointer shadow-sm"
             >
               <RefreshCw className="w-3 h-3" /> Generar Nuevo
-            </button>
+            </Button>
           </div>
         ) : (
           /* ESTADO 3: CARGA CON VIEWFINDER SUIZO / QR RENDERIZADO */
@@ -172,14 +178,14 @@ export function QrLoginPanel() {
                   <div className="absolute bottom-1.5 right-1.5 w-3 h-3 border-b-2 border-r-2 border-uecg-blue" />
 
                   {/* Láser de escaneo animado */}
-                  <motion.div
+                  <m.div
                     animate={{ y: [-60, 60, -60] }}
                     transition={{ duration: 2.2, repeat: Infinity, ease: 'easeInOut' }}
                     className="absolute w-36 h-0.5 bg-gradient-to-r from-transparent via-uecg-blue to-transparent shadow-[0_0_8px_rgba(0,0,137,0.5)]"
                   />
 
                   {/* Icono central y micro-tipografía */}
-                  <motion.div
+                  <m.div
                     animate={{ opacity: [0.65, 1, 0.65] }}
                     transition={{ duration: 1.6, repeat: Infinity, ease: 'easeInOut' }}
                     className="flex flex-col items-center gap-1.5 text-center px-2 z-10"
@@ -187,13 +193,13 @@ export function QrLoginPanel() {
                     <div className="w-10 h-10 bg-blue-50 border border-blue-200/70 flex items-center justify-center text-uecg-blue shadow-xs">
                       <QrCode className="w-5 h-5 animate-pulse" />
                     </div>
-                    <span className="text-[9px] font-black uppercase tracking-wider text-uecg-dark mt-1">
+                    <span className="text-micro font-black uppercase tracking-wider text-uecg-dark mt-1">
                       Generando QR Seguro...
                     </span>
-                    <span className="text-[8px] font-mono text-uecg-gray tracking-tight">
+                    <span className="text-micro font-mono text-uecg-gray tracking-tight">
                       Cifrado de sesión único
                     </span>
-                  </motion.div>
+                  </m.div>
                 </div>
               </div>
             )}
@@ -221,7 +227,7 @@ export function QrLoginPanel() {
 
       {!isLoading && !isAuthorized && timeLeft > 0 && (
         <div className="flex flex-col items-center gap-2 w-full">
-          <div className="flex items-center justify-between w-full max-w-xs text-[10px] font-mono text-uecg-gray">
+          <div className="flex items-center justify-between w-full max-w-xs text-micro font-mono text-uecg-gray">
             <span>Expira en:</span>
             <span className="font-bold text-uecg-dark">{timeLeft}s</span>
           </div>

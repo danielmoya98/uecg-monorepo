@@ -1,10 +1,12 @@
 import { useRef, useEffect, useState } from "react";
-import { Megaphone, Users, AlertTriangle, Loader2, MessageCircle, Search, Info, ChevronDown } from "lucide-react";
+import { Megaphone, Users, AlertTriangle, MessageCircle, Search, Info, ChevronDown } from "lucide-react";
 import { useBroadcastCenter } from "../hooks/use-broadcast-center";
 
 import BroadcastHelpDrawer from "./broadcast-help-drawer";
 import BroadcastPreviewDrawer from "./broadcast-preview-drawer";
 import type { Option } from "../types/data-updates.types";
+import { confirm, Spinner, Button, IconButton } from '@/shared/ui'
+import type { Classroom } from '@/features/classrooms/types/classrooms.types'
 
 const CustomSelect = ({
   value,
@@ -42,7 +44,7 @@ const CustomSelect = ({
         onClick={() => setIsOpen(!isOpen)}
         aria-haspopup="listbox"
         aria-expanded={isOpen}
-        className={`w-full h-full flex items-center justify-between px-4 py-4 text-[10px] font-black uppercase tracking-widest transition-colors shadow-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-uecg-blue ${
+        className={`w-full h-full flex items-center justify-between px-4 py-4 text-micro font-black uppercase tracking-widest transition-colors shadow-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-uecg-blue ${
           disabled
             ? "bg-gray-100 text-uecg-gray cursor-not-allowed border-transparent"
             : "bg-white border-transparent text-uecg-text hover:text-uecg-blue cursor-pointer"
@@ -70,7 +72,7 @@ const CustomSelect = ({
                 onChange(opt.value);
                 setIsOpen(false);
               }}
-              className={`block w-full text-left px-4 py-3 text-[10px] font-bold uppercase tracking-widest transition-colors cursor-pointer ${
+              className={`block w-full text-left px-4 py-3 text-micro font-bold uppercase tracking-widest transition-colors cursor-pointer ${
                 value === opt.value
                   ? "bg-uecg-blue text-white"
                   : "text-uecg-gray hover:bg-gray-50 hover:text-uecg-dark"
@@ -108,17 +110,14 @@ export const BroadcastCommandCenter = () => {
   return (
     <section className="bg-white border border-uecg-line mb-4 shadow-sm relative z-20" aria-label="Motor de difusión de actualizaciones">
       <header className="p-5 border-b border-uecg-line bg-uecg-dark flex justify-between items-center text-white">
-        <h2 className="text-[11px] font-black uppercase tracking-widest flex items-center gap-2">
+        <h2 className="text-caption font-black uppercase tracking-widest flex items-center gap-2">
           <Megaphone className="w-4 h-4 text-uecg-blue animate-pulse" /> Motor de Difusión Omnicanal
         </h2>
-        <button
-          type="button"
+        <IconButton label="Ver manual del sistema de difusión" variant="inverse" size="xs"
           onClick={() => setShowHelpDrawer(true)}
-          aria-label="Ver manual del sistema de difusión"
-          className="p-1.5 text-white/50 hover:text-white border border-transparent hover:border-white/30 transition-colors bg-white/10 cursor-pointer focus:outline-none"
         >
           <Info className="w-4 h-4" />
-        </button>
+        </IconButton>
       </header>
 
       <div className="grid grid-cols-1 md:grid-cols-2">
@@ -129,7 +128,7 @@ export const BroadcastCommandCenter = () => {
               <Users className="w-5 h-5 text-uecg-blue" />
               <h3 className="text-xs font-black uppercase tracking-widest">Aviso Segmentado por Curso</h3>
             </div>
-            <p className="text-[10px] font-bold text-uecg-gray uppercase tracking-widest leading-relaxed">
+            <p className="text-micro font-bold text-uecg-gray uppercase tracking-widest leading-relaxed">
               Analiza los canales de contacto de un aula y despliega una campaña focalizada.
             </p>
           </div>
@@ -138,26 +137,24 @@ export const BroadcastCommandCenter = () => {
             <CustomSelect
               value={selectedClassroomId}
               onChange={setSelectedClassroomId}
-              options={classrooms.map((c: any) => ({
+              options={classrooms.map((c: Classroom) => ({
                 value: c.id,
                 label: `${c.grade} "${c.section}" — ${c.level}`,
               }))}
               placeholder={isLoadingClassrooms ? "CARGANDO..." : "SELECCIONAR AULA"}
               disabled={isLoadingClassrooms || classrooms.length === 0}
             />
-            <button
-              type="button"
+            <Button variant="dark"
               onClick={() => selectedClassroomId && analyzeClassroom(selectedClassroomId)}
               disabled={!selectedClassroomId || isAnalyzing}
               aria-label="Analizar curso seleccionado"
-              className="px-6 md:px-8 bg-uecg-dark text-white hover:bg-uecg-blue transition-colors duration-200 text-[10px] font-black uppercase flex items-center justify-center border-l border-uecg-line disabled:opacity-50 cursor-pointer focus:outline-none"
             >
               {isAnalyzing ? (
-                <Loader2 className="w-5 h-5 animate-spin" />
+                <Spinner size="md" label="" className="w-5 h-5" />
               ) : (
                 <Search className="w-5 h-5" />
               )}
-            </button>
+            </Button>
           </div>
         </div>
 
@@ -171,22 +168,27 @@ export const BroadcastCommandCenter = () => {
                 Alerta Institucional (Nuclear)
               </h3>
             </div>
-            <p className="text-[10px] font-bold text-red-800/70 uppercase tracking-widest leading-relaxed">
+            <p className="text-micro font-bold text-red-700 uppercase tracking-widest leading-relaxed">
               Dispara la campaña oficial a TODA la base de datos de la institución (Solo notificaciones App).
             </p>
           </div>
 
           <button
             type="button"
-            onClick={() =>
-              window.confirm("ATENCIÓN: ¿Seguro de enviar notificación global a toda la institución?") &&
-              handleExecuteMassive()
-            }
+            onClick={async () => {
+              const ok = await confirm({
+                title: '¿Enviar a toda la institución?',
+                description: 'Se notificará a todos los tutores con solicitud de actualización RUDE pendiente. No se puede deshacer.',
+                tone: 'danger',
+                confirmLabel: 'Enviar a todos',
+              })
+              if (ok) handleExecuteMassive()
+            }}
             disabled={isExecuting}
-            className="w-full py-4 mt-auto border border-red-200 bg-white text-red-600 text-[11px] font-black uppercase tracking-widest hover:bg-red-600 hover:text-white transition-colors flex justify-center items-center gap-2 shadow-sm disabled:opacity-50 relative z-10 cursor-pointer focus:outline-none"
+            className="w-full py-4 mt-auto border border-red-200 bg-white text-red-600 text-caption font-black uppercase tracking-widest hover:bg-red-600 hover:text-white transition-colors flex justify-center items-center gap-2 shadow-sm disabled:opacity-50 relative z-10 cursor-pointer focus:outline-none"
           >
             {isExecuting ? (
-              <Loader2 className="w-4 h-4 animate-spin" />
+              <Spinner size="md" label="" />
             ) : (
               "Ejecutar Difusión Masiva"
             )}
@@ -198,10 +200,10 @@ export const BroadcastCommandCenter = () => {
       {whatsappTasks.length > 0 && (
         <div className="border-t border-uecg-line bg-green-50/30 p-6 md:p-8 animate-in fade-in slide-in-from-top-4 duration-300">
           <div className="flex items-center justify-between border-b border-green-200 pb-3 mb-4">
-            <h3 className="text-[11px] font-black uppercase tracking-widest text-green-800 flex items-center gap-2">
+            <h3 className="text-caption font-black uppercase tracking-widest text-green-800 flex items-center gap-2">
               <MessageCircle className="w-4 h-4 text-green-600 animate-bounce" /> Tareas Manuales Requeridas
             </h3>
-            <span className="text-[10px] font-black bg-green-200 text-green-800 px-2 py-1">
+            <span className="text-micro font-black bg-green-200 text-green-800 px-2 py-1">
               {whatsappTasks.length} Restantes
             </span>
           </div>
@@ -212,7 +214,7 @@ export const BroadcastCommandCenter = () => {
                 key={index}
                 className="border border-green-200 p-3 flex justify-between items-center bg-white shadow-sm hover:border-green-400 transition-colors duration-200"
               >
-                <span className="text-[10px] font-black uppercase tracking-widest text-uecg-dark truncate w-2/3">
+                <span className="text-micro font-black uppercase tracking-widest text-uecg-dark truncate w-2/3">
                   {task.studentName}
                 </span>
                 <a
@@ -220,7 +222,7 @@ export const BroadcastCommandCenter = () => {
                   target="_blank"
                   rel="noopener noreferrer"
                   onClick={() => setWhatsappTasks((prev) => prev.filter((_, i) => i !== index))}
-                  className="px-4 py-2.5 bg-green-600 text-white border border-green-600 text-[9px] font-black uppercase tracking-widest hover:bg-green-700 transition-colors shrink-0 outline-none focus-visible:ring-2 focus-visible:ring-green-500"
+                  className="px-4 py-2.5 bg-green-600 text-white border border-green-600 text-micro font-black uppercase tracking-widest hover:bg-green-700 transition-colors shrink-0 outline-none focus-visible:ring-2 focus-visible:ring-green-500"
                 >
                   Enviar Chat
                 </a>

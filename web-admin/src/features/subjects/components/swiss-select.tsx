@@ -105,7 +105,7 @@ export default function SwissSelect({
                   onChange(opt.value)
                   setIsOpen(false)
                 }}
-                className={`block w-full text-left px-4 py-3 text-[10px] font-bold uppercase tracking-widest transition-colors cursor-pointer outline-none focus:bg-uecg-blue focus:text-white ${
+                className={`block w-full text-left px-4 py-3 text-micro font-bold uppercase tracking-widest transition-colors cursor-pointer outline-none focus:bg-uecg-blue focus:text-white ${
                   isSelected
                     ? 'bg-uecg-blue text-white'
                     : 'text-uecg-gray hover:bg-gray-50 hover:text-uecg-dark'

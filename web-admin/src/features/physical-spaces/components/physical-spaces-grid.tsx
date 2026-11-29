@@ -1,5 +1,5 @@
 import { ArrowRight, Trash2 } from 'lucide-react'
-import { SwissEmptyState } from '@/shared/ui'
+import { SwissEmptyState, Skeleton, Button, IconButton } from '@/shared/ui'
 import type { PhysicalSpace } from '../types/physical-spaces.types'
 
 interface PhysicalSpacesGridProps {
@@ -42,10 +42,8 @@ export default function PhysicalSpacesGrid({
       {isPending ? (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
           {Array.from({ length: 8 }).map((_, i) => (
-            <div
-              key={`skeleton-space-${i}`}
-              className="border border-uecg-line bg-white h-[200px] animate-pulse shadow-sm"
-            />
+            <Skeleton
+              key={`skeleton-space-${i}`} className="border border-uecg-line h-[200px] shadow-sm" />
           ))}
         </div>
       ) : spaces.length === 0 ? (
@@ -79,10 +77,10 @@ export default function PhysicalSpacesGrid({
                     <p className="font-black uppercase tracking-tight text-xs text-uecg-dark truncate group-hover:text-uecg-blue transition-colors">
                       {space.name}
                     </p>
-                    <p className="text-[9px] font-bold text-uecg-gray uppercase tracking-widest mt-0.5 truncate">
+                    <p className="text-micro font-bold text-uecg-gray uppercase tracking-widest mt-0.5 truncate">
                       ID: {space.id.split('-')[0]}
                     </p>
-                    <p className="text-[10px] font-black text-uecg-text uppercase tracking-widest mt-1.5 truncate">
+                    <p className="text-micro font-black text-uecg-text uppercase tracking-widest mt-1.5 truncate">
                       {space.type}
                     </p>
                   </div>
@@ -90,15 +88,15 @@ export default function PhysicalSpacesGrid({
 
                 {/* Subheader / Estado */}
                 <div className="px-5 py-3 bg-gray-50/50 border-t border-b border-uecg-line flex items-center justify-between">
-                  <span className="text-[9px] font-black uppercase tracking-widest text-uecg-gray">
+                  <span className="text-micro font-black uppercase tracking-widest text-uecg-gray">
                     Disponibilidad:
                   </span>
                   {space.isActive ? (
-                    <span className="text-[9px] font-black uppercase tracking-widest text-green-700 flex items-center gap-1">
+                    <span className="text-micro font-black uppercase tracking-widest text-green-700 flex items-center gap-1">
                       <span className="w-1.5 h-1.5 bg-green-500 rounded-full animate-pulse" /> Activo
                     </span>
                   ) : (
-                    <span className="text-[9px] font-black uppercase tracking-widest text-red-700 flex items-center gap-1">
+                    <span className="text-micro font-black uppercase tracking-widest text-red-700 flex items-center gap-1">
                       <span className="w-1.5 h-1.5 bg-red-500 rounded-full" /> Inactivo
                     </span>
                   )}
@@ -107,19 +105,16 @@ export default function PhysicalSpacesGrid({
                 {/* Botones de acción */}
                 {canManage && (
                   <div className="p-3 bg-white flex items-center justify-between gap-2">
-                    <button
-                      onClick={() => onEdit(space)}
-                      className="flex-1 py-1.5 px-3 border border-uecg-line text-uecg-gray hover:text-uecg-blue hover:border-uecg-blue text-[9px] font-black uppercase tracking-widest transition-colors cursor-pointer flex items-center justify-center gap-1"
+                    <Button variant="secondary" size="sm"
+                      onClick={() => onEdit(space)} className="flex-1"
                     >
                       Editar <ArrowRight className="w-3 h-3" />
-                    </button>
-                    <button
+                    </Button>
+                    <IconButton label="Eliminar Espacio" variant="danger" size="xs"
                       onClick={() => onDeletePrompt(space)}
-                      className="p-1.5 border border-red-200 text-red-600 hover:bg-red-50 transition-colors cursor-pointer"
-                      title="Eliminar Espacio"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
-                    </button>
+                    </IconButton>
                   </div>
                 )}
               </div>

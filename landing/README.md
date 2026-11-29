@@ -9,7 +9,7 @@ Portal público e informativo de la **Unidad Educativa Colegio Che Guevara (UECG
 - **Framework:** Astro v5
 - **Estilos:** Tailwind CSS / CSS puro
 - **Renderizado:** Static Site Generation (SSG) de alto rendimiento
-- **Despliegue:** Netlify
+- **Despliegue:** local (PC de la institución)
 
 ---
 
@@ -43,6 +43,6 @@ npm run preview
 
 ---
 
-## 🚢 Despliegue en Netlify
+## 🚢 Ejecución local
 
-El sitio se compila y despliega en **Netlify** de forma automática ante cambios en la rama `main` del monorepo mediante GitHub Actions (`.github/workflows/deploy-netlify-landing.yml`).
+El sitio se sirve desde el PC de la institución (sin Netlify): `npm run build && npm run preview -- --host`.

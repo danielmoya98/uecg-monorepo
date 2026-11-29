@@ -7,11 +7,13 @@ import { TimetablesProcessor } from './timetables.processor';
 import { CleanupService } from './cleanup.service';
 
 import { InstitutionsModule } from '../institutions/institutions.module';
+import { CalendarSeasonsModule } from '../calendar-seasons/calendar-seasons.module';
 
 @Module({
   imports: [
     PrismaModule,
     InstitutionsModule,
+    CalendarSeasonsModule,
     // Registramos la cola específica para este módulo
     BullModule.registerQueue({
       name: 'timetables-queue',

@@ -1,5 +1,5 @@
 import { api } from "@/shared/api/client";
-import type { DataUpdateRequest, BroadcastResponse, BroadcastPreviewData } from "../types/data-updates.types";
+import type { DataUpdateRequest, DataUpdateDiff, BroadcastResponse, BroadcastPreviewData } from "../types/data-updates.types";
 
 export const DataUpdatesService = {
   // 1. Obtener lista de solicitudes pendientes
@@ -9,15 +9,29 @@ export const DataUpdatesService = {
     return data?.data !== undefined ? data.data : data;
   },
 
+  // 1a. Contadores del tablero
+  getStats: async (): Promise<{ approvedToday: number; requirePhysical: number }> => {
+    const response = await api.get("/data-updates/stats");
+    const data = response.data;
+    return data?.data !== undefined ? data.data : data;
+  },
+
+  // 1b. Detalle: SOLO lo que cambia respecto al expediente actual
+  getDiff: async (id: string): Promise<DataUpdateDiff> => {
+    const response = await api.get(`/data-updates/${id}/diff`);
+    const data = response.data;
+    return data?.data !== undefined ? data.data : data;
+  },
+
   // 2. Aprobar actualización
-  approve: async (id: string): Promise<any> => {
+  approve: async (id: string): Promise<unknown> => {
     const response = await api.post(`/data-updates/${id}/approve`);
     const data = response.data;
     return data?.data !== undefined ? data.data : data;
   },
 
   // 3. Rechazar actualización
-  reject: async (id: string, reason: string): Promise<any> => {
+  reject: async (id: string, reason: string): Promise<unknown> => {
     const response = await api.patch(`/data-updates/${id}/reject`, { reason });
     const data = response.data;
     return data?.data !== undefined ? data.data : data;
@@ -31,14 +45,14 @@ export const DataUpdatesService = {
   },
 
   // 🔥 4. NUEVO: Disparo Individual (Notificación Push)
-  broadcastIndividual: async (enrollmentId: string): Promise<any> => {
+  broadcastIndividual: async (enrollmentId: string): Promise<unknown> => {
     const response = await api.post(`/data-updates/broadcast/${enrollmentId}`);
     const data = response.data;
     return data?.data !== undefined ? data.data : data;
   },
 
   // 🔥 5. NUEVO: Marcar RUDE como Físico (Papel)
-  markPhysical: async (enrollmentId: string): Promise<any> => {
+  markPhysical: async (enrollmentId: string): Promise<unknown> => {
     const response = await api.patch(`/data-updates/${enrollmentId}/mark-physical`);
     const data = response.data;
     return data?.data !== undefined ? data.data : data;

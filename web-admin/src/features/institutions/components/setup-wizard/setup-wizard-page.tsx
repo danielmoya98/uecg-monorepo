@@ -1,24 +1,9 @@
 import { useState, useMemo } from 'react';
-import { useForm, type Resolver } from 'react-hook-form';
+import { useForm, type Resolver, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useNavigate } from '@tanstack/react-router';
 import { toast } from 'sonner';
-import {
-  ShieldCheck,
-  Building2,
-  Sliders,
-  CheckCircle2,
-  ArrowRight,
-  ArrowLeft,
-  Loader2,
-  Sparkles,
-  School,
-  User,
-  Info,
-  Lock,
-  Snowflake,
-  FileText,
-} from 'lucide-react';
+import { ShieldCheck, Building2, Sliders, CheckCircle2, ArrowRight, ArrowLeft, Sparkles, School, User, Info, Lock, Snowflake, FileText } from 'lucide-react';
 import logoSvg from '@/assets/logo.svg';
 import { AuthService } from '@/features/auth/api/auth.service';
 import {
@@ -31,6 +16,11 @@ import {
 } from '../../schemas/setup-wizard.schema';
 import SwissSelect from '../swiss-select';
 import type { SetupCredentialData } from './setup-credential-template';
+import { Spinner, Button } from '@/shared/ui'
+import { useDocumentTitle } from '@/shared/hooks/use-document-title'
+
+import { logger } from '@/shared/utils/logger'
+import { asApiError } from '@/shared/api/api-error'
 
 const STEPS = [
   {
@@ -123,6 +113,7 @@ function svgToPngDataUrl(svgUrl: string, width = 240, height = 240): Promise<str
 }
 
 export default function SetupWizardPage() {
+  useDocumentTitle('Configuración inicial');
   const [currentStep, setCurrentStep] = useState(1);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [completedData, setCompletedData] = useState<SetupCredentialData | null>(null);
@@ -134,10 +125,8 @@ export default function SetupWizardPage() {
     try {
       toast('Compilando Acta y Credencial Oficial...', { icon: <FileText className="w-4 h-4" /> });
 
-      let logoPngUrl = dataToDownload.logoUrl;
-      if (!logoPngUrl) {
-        logoPngUrl = await svgToPngDataUrl(logoSvg, 240, 240);
-      }
+      // El logo es fijo (src/assets/logo.svg): react-pdf necesita PNG.
+      const logoPngUrl = dataToDownload.logoUrl || (await svgToPngDataUrl(logoSvg, 240, 240));
 
       const enrichedData: SetupCredentialData = {
         ...dataToDownload,
@@ -157,7 +146,7 @@ export default function SetupWizardPage() {
       URL.revokeObjectURL(url);
       toast.success('Acta oficial descargada con éxito');
     } catch (err) {
-      console.error('Error al compilar PDF:', err);
+      logger.error('Error al compilar PDF:', err);
       toast.error('Error al compilar el PDF de credencial');
     } finally {
       setIsGeneratingPdf(false);
@@ -167,7 +156,7 @@ export default function SetupWizardPage() {
   const {
     register,
     handleSubmit,
-    watch,
+    control,
     setValue,
     trigger,
     formState: { errors },
@@ -204,22 +193,21 @@ export default function SetupWizardPage() {
       enableWinterSchedule: true,
     },
   });
-
-  const formValues = watch();
+  const formValues = useWatch({ control });
 
   // Catálogos dinámicos basados en el departamento seleccionado
   const currentMunicipalities = useMemo(() => {
-    return MUNICIPALITIES_BY_DEPARTMENT[formValues.department] || ['Sucre'];
+    return MUNICIPALITIES_BY_DEPARTMENT[formValues.department ?? ''] || ['Sucre'];
   }, [formValues.department]);
 
   const currentDistricts = useMemo(() => {
-    return DISTRICTS_BY_DEPARTMENT[formValues.department] || ['Distrito 1', 'Distrito 2'];
+    return DISTRICTS_BY_DEPARTMENT[formValues.department ?? ''] || ['Distrito 1', 'Distrito 2'];
   }, [formValues.department]);
 
   // Manejo de cambio en el nombre completo (autogenera email y formatea en mayúsculas)
   const handleFullNameChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     // Filtrar solo letras, tildes, puntos y espacios
-    const sanitized = e.target.value.replace(/[^a-zA-ZáéíóúÁÉÍÓÚñÑ\s\.]/g, '');
+    const sanitized = e.target.value.replace(/[^a-zA-ZáéíóúÁÉÍÓÚñÑ\s.]/g, '');
     const upper = sanitized.toUpperCase();
     setValue('fullName', upper, { shouldValidate: true });
     
@@ -230,7 +218,7 @@ export default function SetupWizardPage() {
 
   // Manejo de cambio de departamento
   const handleDepartmentChange = (dept: string) => {
-    setValue('department', dept as any, { shouldValidate: true });
+    setValue('department', dept as SetupWizardFormValues['department'], { shouldValidate: true });
     const firstMuni = MUNICIPALITIES_BY_DEPARTMENT[dept]?.[0] || 'OTRO';
     setValue('municipality', firstMuni, { shouldValidate: true });
     setValue('customMunicipality', '');
@@ -366,7 +354,8 @@ export default function SetupWizardPage() {
 
       // Disparar descarga automática del PDF
       await handleDownloadPdf(credentialData);
-    } catch (err: any) {
+    } catch (caught) {
+      const err = asApiError(caught);
       const msg = err.response?.data?.message || err.message || 'Error al inicializar el colegio';
       toast.error('ERROR DE INICIALIZACIÓN', {
         description: typeof msg === 'string' ? msg : msg[0],
@@ -378,7 +367,7 @@ export default function SetupWizardPage() {
 
   if (completedData) {
     return (
-      <div className="min-h-screen bg-gradient-to-b from-[#000060] via-[#000089] to-[#000045] text-white flex flex-col justify-between p-4 sm:p-6 md:p-10 font-sans antialiased relative selection:bg-blue-300 selection:text-uecg-blue">
+      <div className="min-h-screen bg-gradient-to-b from-uecg-dark via-uecg-blue to-uecg-dark text-white flex flex-col justify-between p-4 sm:p-6 md:p-10 font-sans antialiased relative selection:bg-blue-300 selection:text-uecg-blue">
         {/* Background Decorative Grid */}
         <div
           className="absolute inset-0 opacity-5 pointer-events-none"
@@ -405,12 +394,12 @@ export default function SetupWizardPage() {
               <h1 className="text-sm font-black tracking-widest uppercase text-white">
                 Unidad Educativa Colegio Che Guevara
               </h1>
-              <p className="text-[10px] text-blue-200 tracking-[0.2em] uppercase font-bold">
+              <p className="text-micro text-blue-200 tracking-[0.2em] uppercase font-bold">
                 Puesta en Marcha Concluida &bull; Acreditación Ministerial
               </p>
             </div>
           </div>
-          <span className="text-[10px] font-black uppercase tracking-widest bg-emerald-500/20 border border-emerald-400/40 px-3 py-1.5 text-emerald-300">
+          <span className="text-micro font-black uppercase tracking-widest bg-emerald-500/20 border border-emerald-400/40 px-3 py-1.5 text-emerald-300">
             ✓ Finalizado
           </span>
         </header>
@@ -422,10 +411,10 @@ export default function SetupWizardPage() {
               <CheckCircle2 className="w-8 h-8" />
             </div>
             <div>
-              <span className="text-[11px] font-black uppercase tracking-widest text-emerald-700 bg-emerald-100 px-3 py-1">
+              <span className="text-caption font-black uppercase tracking-widest text-emerald-700 bg-emerald-100 px-3 py-1">
                 Inicialización Oficial Completada
               </span>
-              <h2 className="text-2xl font-black text-[#1A1A1A] tracking-tight uppercase mt-3">
+              <h2 className="text-2xl font-black text-uecg-text tracking-tight uppercase mt-3">
                 ¡Bienvenida, Directora {completedData.fullName}!
               </h2>
               <p className="text-xs text-gray-600 mt-1 max-w-xl mx-auto leading-relaxed">
@@ -440,25 +429,25 @@ export default function SetupWizardPage() {
               <span className="text-xs font-black uppercase tracking-wider text-uecg-blue">
                 Credenciales Maestras de la Dirección
               </span>
-              <span className="text-[10px] font-bold uppercase bg-blue-100 text-uecg-blue px-2 py-0.5">
+              <span className="text-micro font-bold uppercase bg-blue-100 text-uecg-blue px-2 py-0.5">
                 Rol: DIRECTOR
               </span>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-left">
               <div>
-                <span className="text-[10px] font-black uppercase text-gray-500 block">Usuario / Correo Institucional</span>
+                <span className="text-micro font-black uppercase text-gray-500 block">Usuario / Correo Institucional</span>
                 <span className="text-sm font-bold font-mono text-gray-900">{completedData.email}</span>
               </div>
               <div>
-                <span className="text-[10px] font-black uppercase text-gray-500 block">Contraseña Maestra</span>
+                <span className="text-micro font-black uppercase text-gray-500 block">Contraseña Maestra</span>
                 <span className="text-sm font-mono font-bold bg-white border border-gray-400 px-2 py-0.5 text-uecg-blue inline-block">
                   {completedData.passwordRaw}
                 </span>
               </div>
             </div>
 
-            <p className="text-[11px] text-gray-600 border-l-2 border-uecg-blue pl-3 py-0.5 leading-relaxed">
+            <p className="text-caption text-gray-600 border-l-2 border-uecg-blue pl-3 py-0.5 leading-relaxed">
               <strong>Nota de Seguridad:</strong> Esta contraseña maestra ya está activa y lista para su uso. Como Directora Titular, <strong>no se le solicitará cambio obligatorio de contraseña</strong> al ingresar. Su Acta de Puesta en Marcha se ha descargado automáticamente como constancia oficial.
             </p>
           </div>
@@ -475,22 +464,20 @@ export default function SetupWizardPage() {
               {isGeneratingPdf ? 'Generando PDF...' : 'Descargar Acta Oficial en PDF'}
             </button>
 
-            <button
-              type="button"
-              onClick={() => navigate({ to: '/dashboard' as any })}
-              className="w-full sm:w-auto px-8 py-3 text-xs font-black uppercase tracking-wider bg-emerald-600 text-white hover:bg-emerald-700 transition-all flex items-center justify-center gap-2.5 cursor-pointer shadow-lg"
+            <Button variant="success" size="lg"
+              onClick={() => navigate({ to: '/dashboard' })} className="w-full sm:w-auto"
             >
               Ingresar al Panel de Control <ArrowRight className="w-4 h-4" />
-            </button>
+            </Button>
           </div>
         </main>
 
         {/* BOTTOM FOOTER */}
         <footer className="relative z-10 max-w-4xl w-full mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 border-t border-white/20 pt-4 text-center sm:text-left">
-          <p className="text-[10px] text-blue-200 tracking-wider uppercase font-medium">
+          <p className="text-micro text-blue-200 tracking-wider uppercase font-medium">
             Unidad Educativa Colegio Che Guevara &bull; Plataforma Integral de Gestión Académica
           </p>
-          <p className="text-[9px] text-blue-300/80 uppercase font-mono tracking-widest">
+          <p className="text-micro text-blue-300/80 uppercase font-mono tracking-widest">
             Ley 070 &bull; Avelino Siñani - Elizardo Pérez
           </p>
         </footer>
@@ -499,7 +486,7 @@ export default function SetupWizardPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-[#000060] via-[#000089] to-[#000045] text-white flex flex-col justify-between p-4 sm:p-6 md:p-10 font-sans antialiased relative selection:bg-blue-300 selection:text-uecg-blue">
+    <div className="min-h-screen bg-gradient-to-b from-uecg-dark via-uecg-blue to-uecg-dark text-white flex flex-col justify-between p-4 sm:p-6 md:p-10 font-sans antialiased relative selection:bg-blue-300 selection:text-uecg-blue">
       {/* Background Decorative Grid */}
       <div
         className="absolute inset-0 opacity-5 pointer-events-none"
@@ -526,14 +513,14 @@ export default function SetupWizardPage() {
             <h1 className="text-sm font-black tracking-widest uppercase text-white">
               Unidad Educativa Colegio Che Guevara
             </h1>
-            <p className="text-[10px] text-blue-200 tracking-[0.2em] uppercase font-bold">
+            <p className="text-micro text-blue-200 tracking-[0.2em] uppercase font-bold">
               Asistente de Primer Arranque &bull; Alta de la Dirección y Ficha RUE
             </p>
           </div>
         </div>
 
         <div className="flex items-center gap-2">
-          <span className="text-[10px] font-black uppercase tracking-widest bg-white/15 border border-white/25 px-3 py-1.5 text-blue-100 backdrop-blur-xs">
+          <span className="text-micro font-black uppercase tracking-widest bg-white/15 border border-white/25 px-3 py-1.5 text-blue-100 backdrop-blur-xs">
             Paso {currentStep} de 4
           </span>
         </div>
@@ -563,14 +550,14 @@ export default function SetupWizardPage() {
                 }`}
               >
                 <div className="flex items-center justify-between">
-                  <span className={`text-[10px] font-mono font-black uppercase tracking-widest ${isCurrent ? 'text-uecg-blue' : 'text-blue-200'}`}>
+                  <span className={`text-micro font-mono font-black uppercase tracking-widest ${isCurrent ? 'text-uecg-blue' : 'text-blue-200'}`}>
                     0{s.id}
                   </span>
                   <Icon className={`w-4 h-4 ${isCurrent ? 'text-uecg-blue' : isDone ? 'text-emerald-300' : 'text-white/40'}`} />
                 </div>
                 <div>
                   <h3 className="text-xs font-black uppercase tracking-tight line-clamp-1">{s.title}</h3>
-                  <p className={`text-[9px] line-clamp-1 ${isCurrent ? 'text-gray-600' : 'text-blue-200/80'}`}>
+                  <p className={`text-micro line-clamp-1 ${isCurrent ? 'text-gray-600' : 'text-blue-200/80'}`}>
                     {s.subtitle}
                   </p>
                 </div>
@@ -582,16 +569,16 @@ export default function SetupWizardPage() {
         {/* Form Card */}
         <form
           onSubmit={handleSubmit(onSubmit)}
-          className="bg-white text-[#1A1A1A] border border-white/30 shadow-2xl p-6 sm:p-8 md:p-10 flex flex-col justify-between"
+          className="bg-white text-uecg-text border border-white/30 shadow-2xl p-6 sm:p-8 md:p-10 flex flex-col justify-between"
         >
           {/* STEP 1: Directora Titular */}
           {currentStep === 1 && (
             <div className="space-y-6 animate-in fade-in duration-300">
               <div className="border-b border-gray-200 pb-4">
-                <div className="inline-flex items-center gap-2 px-2.5 py-1 bg-blue-50 text-uecg-blue border border-blue-200 text-[10px] font-black uppercase tracking-wider mb-2">
+                <div className="inline-flex items-center gap-2 px-2.5 py-1 bg-blue-50 text-uecg-blue border border-blue-200 text-micro font-black uppercase tracking-wider mb-2">
                   <User className="w-3.5 h-3.5" /> Cuenta de la Directora Titular
                 </div>
-                <h2 className="text-xl font-black text-[#1A1A1A] tracking-tight uppercase">
+                <h2 className="text-xl font-black text-uecg-text tracking-tight uppercase">
                   1. Acreditación de la Directora General
                 </h2>
                 <p className="text-xs text-gray-500 mt-1 leading-relaxed">
@@ -602,22 +589,22 @@ export default function SetupWizardPage() {
               <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
                 {/* Nombre Completo */}
                 <div className="space-y-1.5">
-                  <label className="text-[10px] font-black uppercase tracking-widest text-[#1A1A1A] block">
+                  <label className="text-micro font-black uppercase tracking-widest text-uecg-text block">
                     Nombre Completo de la Directora <span className="text-red-500">*</span>
                   </label>
                   <input
                     value={formValues.fullName}
                     onChange={handleFullNameChange}
                     placeholder="Ej. LIC. JULIETA POLO ARCIENEGA"
-                    className="w-full px-3.5 py-2.5 text-xs uppercase font-medium bg-gray-50 border border-gray-300 focus:border-uecg-blue focus:bg-white focus:outline-none transition-colors"
+                    className="uecg-field w-full uppercase font-medium"
                   />
-                  <span className="text-[9px] text-gray-500 block">Nombre con el que figurará en actas y reportes oficiales (solo letras)</span>
-                  {errors.fullName && <p className="text-[10px] font-bold text-red-500">{errors.fullName.message}</p>}
+                  <span className="text-micro text-gray-500 block">Nombre con el que figurará en actas y reportes oficiales (solo letras)</span>
+                  {errors.fullName && <p className="text-micro font-bold text-red-500">{errors.fullName.message}</p>}
                 </div>
 
                 {/* Cédula de Identidad con Expedición */}
                 <div className="space-y-1.5">
-                  <label className="text-[10px] font-black uppercase tracking-widest text-[#1A1A1A] block">
+                  <label className="text-micro font-black uppercase tracking-widest text-uecg-text block">
                     Cédula de Identidad (CI) <span className="text-red-500">*</span>
                   </label>
                   <div className="grid grid-cols-5 gap-2">
@@ -634,9 +621,9 @@ export default function SetupWizardPage() {
                     </div>
                     <div className="col-span-2">
                       <SwissSelect
-                        value={formValues.ciExpedition}
+                        value={formValues.ciExpedition ?? ''}
                         placeholder="Exp."
-                        onChange={(val) => setValue('ciExpedition', val as any, { shouldValidate: true })}
+                        onChange={(val) => setValue('ciExpedition', val as SetupWizardFormValues['ciExpedition'], { shouldValidate: true })}
                         options={BOLIVIA_EXPEDITIONS.map((e) => ({
                           value: e.value,
                           label: e.label,
@@ -644,17 +631,17 @@ export default function SetupWizardPage() {
                       />
                     </div>
                   </div>
-                  <span className="text-[9px] text-gray-500 block">Número de carnet y lugar oficial de expedición</span>
-                  {errors.ciNumber && <p className="text-[10px] font-bold text-red-500">{errors.ciNumber.message}</p>}
+                  <span className="text-micro text-gray-500 block">Número de carnet y lugar oficial de expedición</span>
+                  {errors.ciNumber && <p className="text-micro font-bold text-red-500">{errors.ciNumber.message}</p>}
                 </div>
 
                 {/* Correo Electrónico Institucional (Autogenerado) */}
                 <div className="space-y-1.5">
                   <div className="flex items-center justify-between">
-                    <label className="text-[10px] font-black uppercase tracking-widest text-[#1A1A1A] block">
+                    <label className="text-micro font-black uppercase tracking-widest text-uecg-text block">
                       Correo Electrónico de Ingreso <span className="text-red-500">*</span>
                     </label>
-                    <span className="text-[9px] font-bold text-emerald-700 bg-emerald-50 px-1.5 py-0.5 border border-emerald-200 uppercase tracking-wider flex items-center gap-1">
+                    <span className="text-micro font-bold text-emerald-700 bg-emerald-50 px-1.5 py-0.5 border border-emerald-200 uppercase tracking-wider flex items-center gap-1">
                       <Lock className="w-2.5 h-2.5" /> Autogenerado
                     </span>
                   </div>
@@ -663,37 +650,37 @@ export default function SetupWizardPage() {
                       type="email"
                       {...register('email')}
                       readOnly
-                      className="w-full px-3.5 py-2.5 text-xs font-mono bg-gray-100 border border-gray-300 text-gray-700 cursor-not-allowed select-none focus:outline-none"
+                      className="uecg-field w-full font-mono cursor-not-allowed select-none"
                     />
                   </div>
-                  <span className="text-[9px] text-gray-500 block">Generado automáticamente bajo el dominio oficial <strong>@uecg.edu.bo</strong></span>
-                  {errors.email && <p className="text-[10px] font-bold text-red-500">{errors.email.message}</p>}
+                  <span className="text-micro text-gray-500 block">Generado automáticamente bajo el dominio oficial <strong>@uecg.edu.bo</strong></span>
+                  {errors.email && <p className="text-micro font-bold text-red-500">{errors.email.message}</p>}
                 </div>
 
                 {/* Contraseña Maestra */}
                 <div className="space-y-1.5">
-                  <label className="text-[10px] font-black uppercase tracking-widest text-[#1A1A1A] block">
+                  <label className="text-micro font-black uppercase tracking-widest text-uecg-text block">
                     Contraseña Maestra <span className="text-red-500">*</span>
                   </label>
                   <input
                     type="password"
                     {...register('password')}
                     placeholder="Mínimo 8 caracteres"
-                    className="w-full px-3.5 py-2.5 text-xs bg-gray-50 border border-gray-300 focus:border-uecg-blue focus:bg-white focus:outline-none transition-colors"
+                    className="uecg-field w-full"
                   />
-                  <span className="text-[9px] text-gray-500 block">Recomendamos usar mayúsculas, números y caracteres especiales</span>
-                  {errors.password && <p className="text-[10px] font-bold text-red-500">{errors.password.message}</p>}
+                  <span className="text-micro text-gray-500 block">Recomendamos usar mayúsculas, números y caracteres especiales</span>
+                  {errors.password && <p className="text-micro font-bold text-red-500">{errors.password.message}</p>}
                 </div>
 
                 {/* Teléfono con selector de país */}
                 <div className="space-y-1.5 md:col-span-2">
-                  <label className="text-[10px] font-black uppercase tracking-widest text-[#1A1A1A] block">
+                  <label className="text-micro font-black uppercase tracking-widest text-uecg-text block">
                     Teléfono Celular / WhatsApp de Contacto (Opcional)
                   </label>
                   <div className="grid grid-cols-1 sm:grid-cols-4 gap-2">
                     <div className="sm:col-span-1">
                       <SwissSelect
-                        value={formValues.phoneCountry}
+                        value={formValues.phoneCountry ?? ''}
                         placeholder="País"
                         onChange={(val) => setValue('phoneCountry', val)}
                         options={COUNTRY_CODES.map((c) => ({
@@ -714,8 +701,8 @@ export default function SetupWizardPage() {
                       />
                     </div>
                   </div>
-                  <span className="text-[9px] text-gray-500 block">Para recepción de alertas de emergencia y soporte institucional</span>
-                  {errors.phoneNumber && <p className="text-[10px] font-bold text-red-500">{errors.phoneNumber.message}</p>}
+                  <span className="text-micro text-gray-500 block">Para recepción de alertas de emergencia y soporte institucional</span>
+                  {errors.phoneNumber && <p className="text-micro font-bold text-red-500">{errors.phoneNumber.message}</p>}
                 </div>
               </div>
             </div>
@@ -725,10 +712,10 @@ export default function SetupWizardPage() {
           {currentStep === 2 && (
             <div className="space-y-6 animate-in fade-in duration-300">
               <div className="border-b border-gray-200 pb-4">
-                <div className="inline-flex items-center gap-2 px-2.5 py-1 bg-blue-50 text-uecg-blue border border-blue-200 text-[10px] font-black uppercase tracking-wider mb-2">
+                <div className="inline-flex items-center gap-2 px-2.5 py-1 bg-blue-50 text-uecg-blue border border-blue-200 text-micro font-black uppercase tracking-wider mb-2">
                   <School className="w-3.5 h-3.5" /> Ficha SIE / RUE Ministerial
                 </div>
-                <h2 className="text-xl font-black text-[#1A1A1A] tracking-tight uppercase">
+                <h2 className="text-xl font-black text-uecg-text tracking-tight uppercase">
                   2. Datos Oficiales de la Unidad Educativa
                 </h2>
                 <p className="text-xs text-gray-500 mt-1 leading-relaxed">
@@ -739,7 +726,7 @@ export default function SetupWizardPage() {
               <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
                 {/* Código RUE */}
                 <div className="space-y-1.5">
-                  <label className="text-[10px] font-black uppercase tracking-widest text-[#1A1A1A] block">
+                  <label className="text-micro font-black uppercase tracking-widest text-uecg-text block">
                     Código de Registro de Unidad Educativa (RUE / SIE) <span className="text-red-500">*</span>
                   </label>
                   <input
@@ -751,46 +738,46 @@ export default function SetupWizardPage() {
                     placeholder="Ej. 80730145"
                     className="w-full px-3.5 py-2.5 text-xs font-mono bg-gray-50 border border-gray-300 focus:border-uecg-blue focus:bg-white focus:outline-none transition-colors"
                   />
-                  <span className="text-[9px] text-gray-500 block">Código oficial otorgado por la Dirección Distrital / MinEdu</span>
-                  {errors.rueCode && <p className="text-[10px] font-bold text-red-500">{errors.rueCode.message}</p>}
+                  <span className="text-micro text-gray-500 block">Código oficial otorgado por la Dirección Distrital / MinEdu</span>
+                  {errors.rueCode && <p className="text-micro font-bold text-red-500">{errors.rueCode.message}</p>}
                 </div>
 
                 {/* Nombre Oficial */}
                 <div className="space-y-1.5">
-                  <label className="text-[10px] font-black uppercase tracking-widest text-[#1A1A1A] block">
+                  <label className="text-micro font-black uppercase tracking-widest text-uecg-text block">
                     Nombre Oficial del Establecimiento <span className="text-red-500">*</span>
                   </label>
                   <input
                     value={formValues.institutionName}
                     onChange={(e) => setValue('institutionName', e.target.value.toUpperCase(), { shouldValidate: true })}
                     placeholder="UNIDAD EDUCATIVA COLEGIO CHE GUEVARA"
-                    className="w-full px-3.5 py-2.5 text-xs uppercase font-medium bg-gray-50 border border-gray-300 focus:border-uecg-blue focus:bg-white focus:outline-none transition-colors"
+                    className="uecg-field w-full uppercase font-medium"
                   />
-                  <span className="text-[9px] text-gray-500 block">Tal como figura en la Resolución Administrativa oficial</span>
-                  {errors.institutionName && <p className="text-[10px] font-bold text-red-500">{errors.institutionName.message}</p>}
+                  <span className="text-micro text-gray-500 block">Tal como figura en la Resolución Administrativa oficial</span>
+                  {errors.institutionName && <p className="text-micro font-bold text-red-500">{errors.institutionName.message}</p>}
                 </div>
 
                 {/* Tipo de Dependencia (Fiscal / Pública fijada) */}
                 <div className="space-y-1.5">
-                  <label className="text-[10px] font-black uppercase tracking-widest text-[#1A1A1A] block">
+                  <label className="text-micro font-black uppercase tracking-widest text-uecg-text block">
                     Tipo de Dependencia
                   </label>
                   <div className="px-3.5 py-2.5 text-xs font-black uppercase tracking-wider bg-gray-100 border border-gray-300 text-gray-700 flex items-center justify-between">
                     <span>Fiscal / Pública</span>
-                    <span className="text-[9px] font-bold text-blue-700 bg-blue-50 px-2 py-0.5 border border-blue-200">
+                    <span className="text-micro font-bold text-blue-700 bg-blue-50 px-2 py-0.5 border border-blue-200">
                       Unidad Educativa Fiscal
                     </span>
                   </div>
-                  <span className="text-[9px] text-gray-500 block">Régimen público boliviano (gratuito, sin cobro de pensiones)</span>
+                  <span className="text-micro text-gray-500 block">Régimen público boliviano (gratuito, sin cobro de pensiones)</span>
                 </div>
 
                 {/* Departamento */}
                 <div className="space-y-1.5">
-                  <label className="text-[10px] font-black uppercase tracking-widest text-[#1A1A1A] block">
+                  <label className="text-micro font-black uppercase tracking-widest text-uecg-text block">
                     Departamento (Bolivia) <span className="text-red-500">*</span>
                   </label>
                   <SwissSelect
-                    value={formValues.department}
+                    value={formValues.department ?? ''}
                     placeholder="Seleccione departamento..."
                     onChange={handleDepartmentChange}
                     options={[
@@ -809,11 +796,11 @@ export default function SetupWizardPage() {
 
                 {/* Municipio Dinámico con opción "+ OTRO" */}
                 <div className="space-y-1.5">
-                  <label className="text-[10px] font-black uppercase tracking-widest text-[#1A1A1A] block">
+                  <label className="text-micro font-black uppercase tracking-widest text-uecg-text block">
                     Municipio <span className="text-red-500">*</span>
                   </label>
                   <SwissSelect
-                    value={formValues.municipality}
+                    value={formValues.municipality ?? ''}
                     placeholder="Seleccione municipio..."
                     onChange={(val) => setValue('municipality', val, { shouldValidate: true })}
                     options={[
@@ -827,21 +814,21 @@ export default function SetupWizardPage() {
                         value={formValues.customMunicipality}
                         onChange={(e) => setValue('customMunicipality', e.target.value.toUpperCase(), { shouldValidate: true })}
                         placeholder="ESCRIBA EL NOMBRE DEL MUNICIPIO..."
-                        className="w-full px-3 py-2 text-xs uppercase bg-white border border-uecg-blue focus:outline-none"
+                        className="uecg-field w-full uppercase"
                       />
-                      <span className="text-[9px] text-gray-500 block">Especifique el municipio no listado</span>
+                      <span className="text-micro text-gray-500 block">Especifique el municipio no listado</span>
                     </div>
                   )}
-                  {errors.municipality && <p className="text-[10px] font-bold text-red-500">{errors.municipality.message}</p>}
+                  {errors.municipality && <p className="text-micro font-bold text-red-500">{errors.municipality.message}</p>}
                 </div>
 
                 {/* Distrito Educativo Dinámico con opción "+ OTRO" */}
                 <div className="space-y-1.5">
-                  <label className="text-[10px] font-black uppercase tracking-widest text-[#1A1A1A] block">
+                  <label className="text-micro font-black uppercase tracking-widest text-uecg-text block">
                     Distrito Educativo <span className="text-red-500">*</span>
                   </label>
                   <SwissSelect
-                    value={formValues.district}
+                    value={formValues.district ?? ''}
                     placeholder="Seleccione distrito..."
                     onChange={(val) => setValue('district', val, { shouldValidate: true })}
                     options={[
@@ -855,43 +842,41 @@ export default function SetupWizardPage() {
                         value={formValues.customDistrict}
                         onChange={(e) => setValue('customDistrict', e.target.value.toUpperCase(), { shouldValidate: true })}
                         placeholder="ESCRIBA EL DISTRITO EDUCATIVO..."
-                        className="w-full px-3 py-2 text-xs uppercase bg-white border border-uecg-blue focus:outline-none"
+                        className="uecg-field w-full uppercase"
                       />
-                      <span className="text-[9px] text-gray-500 block">Especifique el distrito educativo no listado</span>
+                      <span className="text-micro text-gray-500 block">Especifique el distrito educativo no listado</span>
                     </div>
                   )}
-                  {errors.district && <p className="text-[10px] font-bold text-red-500">{errors.district.message}</p>}
+                  {errors.district && <p className="text-micro font-bold text-red-500">{errors.district.message}</p>}
                 </div>
 
                 {/* Dirección Física */}
                 <div className="space-y-1.5 md:col-span-2">
-                  <label className="text-[10px] font-black uppercase tracking-widest text-[#1A1A1A] block">
+                  <label className="text-micro font-black uppercase tracking-widest text-uecg-text block">
                     Dirección Física del Colegio <span className="text-red-500">*</span>
                   </label>
                   <input
                     value={formValues.address}
                     onChange={(e) => setValue('address', e.target.value.toUpperCase(), { shouldValidate: true })}
                     placeholder="EJ. ZONA VILLA ARMONÍA, CALLE PRINCIPAL #123"
-                    className="w-full px-3.5 py-2.5 text-xs uppercase font-medium bg-gray-50 border border-gray-300 focus:border-uecg-blue focus:bg-white focus:outline-none transition-colors"
+                    className="uecg-field w-full uppercase font-medium"
                   />
-                  {errors.address && <p className="text-[10px] font-bold text-red-500">{errors.address.message}</p>}
+                  {errors.address && <p className="text-micro font-bold text-red-500">{errors.address.message}</p>}
                 </div>
 
                 {/* Turnos Operativos (Turno Mañana activo, otros no cliqueables) */}
                 <div className="space-y-2 md:col-span-2 pt-3 border-t border-gray-200">
                   <div className="flex items-center justify-between">
-                    <label className="text-[10px] font-black uppercase tracking-widest text-[#1A1A1A] block">
+                    <label className="text-micro font-black uppercase tracking-widest text-uecg-text block">
                       Turnos Operativos Habilitados <span className="text-red-500">*</span>
                     </label>
-                    <span className="text-[9px] text-gray-500">UECG opera exclusivamente en Turno Mañana</span>
+                    <span className="text-micro text-gray-500">UECG opera exclusivamente en Turno Mañana</span>
                   </div>
                   <div className="flex flex-wrap gap-2">
-                    <button
-                      type="button"
-                      className="px-4 py-2 text-xs font-black uppercase tracking-wider border bg-uecg-blue text-white border-uecg-blue shadow-sm cursor-default"
+                    <Button variant="primary"
                     >
                       ✓ Turno Mañana (Activo)
-                    </button>
+                    </Button>
                     <button
                       type="button"
                       disabled
@@ -914,10 +899,10 @@ export default function SetupWizardPage() {
                 {/* Niveles Educativos (Primaria y Secundaria elegibles, Inicial no cliqueable) */}
                 <div className="space-y-2 md:col-span-2">
                   <div className="flex items-center justify-between">
-                    <label className="text-[10px] font-black uppercase tracking-widest text-[#1A1A1A] block">
+                    <label className="text-micro font-black uppercase tracking-widest text-uecg-text block">
                       Niveles Educativos Autorizados <span className="text-red-500">*</span>
                     </label>
-                    <span className="text-[9px] text-gray-500">Solo Primaria y Secundaria autorizados en la UECG</span>
+                    <span className="text-micro text-gray-500">Solo Primaria y Secundaria autorizados en la UECG</span>
                   </div>
                   <div className="flex flex-wrap gap-2">
                     <button
@@ -949,7 +934,7 @@ export default function SetupWizardPage() {
                       );
                     })}
                   </div>
-                  {errors.levels && <p className="text-[10px] font-bold text-red-500">{errors.levels.message}</p>}
+                  {errors.levels && <p className="text-micro font-bold text-red-500">{errors.levels.message}</p>}
                 </div>
               </div>
             </div>
@@ -959,10 +944,10 @@ export default function SetupWizardPage() {
           {currentStep === 3 && (
             <div className="space-y-6 animate-in fade-in duration-300">
               <div className="border-b border-gray-200 pb-4">
-                <div className="inline-flex items-center gap-2 px-2.5 py-1 bg-blue-50 text-uecg-blue border border-blue-200 text-[10px] font-black uppercase tracking-wider mb-2">
+                <div className="inline-flex items-center gap-2 px-2.5 py-1 bg-blue-50 text-uecg-blue border border-blue-200 text-micro font-black uppercase tracking-wider mb-2">
                   <Sliders className="w-3.5 h-3.5" /> Parámetros del Motor Operativo
                 </div>
-                <h2 className="text-xl font-black text-[#1A1A1A] tracking-tight uppercase">
+                <h2 className="text-xl font-black text-uecg-text tracking-tight uppercase">
                   3. Reglas de Horarios y Control de Asistencia
                 </h2>
                 <p className="text-xs text-gray-500 mt-1 leading-relaxed">
@@ -973,7 +958,7 @@ export default function SetupWizardPage() {
               <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
                 {/* Modo de Programación */}
                 <div className="space-y-2 md:col-span-2">
-                  <label className="text-[10px] font-black uppercase tracking-widest text-[#1A1A1A] block">
+                  <label className="text-micro font-black uppercase tracking-widest text-uecg-text block">
                     Modo de Programación y Asignación de Aulas
                   </label>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -993,7 +978,7 @@ export default function SetupWizardPage() {
                           <CheckCircle2 className="w-4 h-4 text-uecg-blue" />
                         )}
                       </div>
-                      <p className="text-[11px] text-gray-600 leading-relaxed">
+                      <p className="text-caption text-gray-600 leading-relaxed">
                         Cada curso (ej. 3ro A) tiene su salón permanente asignado. Los profesores rotan de aula salvo en materias especiales (Computación, Canchas).
                       </p>
                     </label>
@@ -1014,7 +999,7 @@ export default function SetupWizardPage() {
                           <CheckCircle2 className="w-4 h-4 text-uecg-blue" />
                         )}
                       </div>
-                      <p className="text-[11px] text-gray-600 leading-relaxed">
+                      <p className="text-caption text-gray-600 leading-relaxed">
                         Los alumnos se desplazan de aula en aula según la materia y el profesor titular de cada salón o laboratorio temático.
                       </p>
                     </label>
@@ -1023,7 +1008,7 @@ export default function SetupWizardPage() {
 
                 {/* Tolerancias */}
                 <div className="space-y-1.5">
-                  <label className="text-[10px] font-black uppercase tracking-widest text-[#1A1A1A] block">
+                  <label className="text-micro font-black uppercase tracking-widest text-uecg-text block">
                     Tolerancia de Atraso (Minutos)
                   </label>
                   <input
@@ -1032,14 +1017,14 @@ export default function SetupWizardPage() {
                     max={180}
                     {...register('lateToleranceMinutes')}
                     placeholder="5"
-                    className="w-full px-3.5 py-2.5 text-xs font-mono bg-gray-50 border border-gray-300 focus:border-uecg-blue focus:bg-white focus:outline-none transition-colors"
+                    className="uecg-field w-full font-mono"
                   />
-                  <span className="text-[9px] text-gray-500 block">Margen de gracia tras el toque de timbre (Puntual vs Atraso)</span>
-                  {errors.lateToleranceMinutes && <p className="text-[10px] font-bold text-red-500">{errors.lateToleranceMinutes.message}</p>}
+                  <span className="text-micro text-gray-500 block">Margen de gracia tras el toque de timbre (Puntual vs Atraso)</span>
+                  {errors.lateToleranceMinutes && <p className="text-micro font-bold text-red-500">{errors.lateToleranceMinutes.message}</p>}
                 </div>
 
                 <div className="space-y-1.5">
-                  <label className="text-[10px] font-black uppercase tracking-widest text-[#1A1A1A] block">
+                  <label className="text-micro font-black uppercase tracking-widest text-uecg-text block">
                     Límite para Falta Injustificada (Minutos)
                   </label>
                   <input
@@ -1048,10 +1033,10 @@ export default function SetupWizardPage() {
                     max={180}
                     {...register('absentToleranceMinutes')}
                     placeholder="15"
-                    className="w-full px-3.5 py-2.5 text-xs font-mono bg-gray-50 border border-gray-300 focus:border-uecg-blue focus:bg-white focus:outline-none transition-colors"
+                    className="uecg-field w-full font-mono"
                   />
-                  <span className="text-[9px] text-gray-500 block">Pasado este tiempo el escáner marcará falta automática</span>
-                  {errors.absentToleranceMinutes && <p className="text-[10px] font-bold text-red-500">{errors.absentToleranceMinutes.message}</p>}
+                  <span className="text-micro text-gray-500 block">Pasado este tiempo el escáner marcará falta automática</span>
+                  {errors.absentToleranceMinutes && <p className="text-micro font-bold text-red-500">{errors.absentToleranceMinutes.message}</p>}
                 </div>
 
                 {/* Card de sugerencia: Horario de Invierno */}
@@ -1061,7 +1046,7 @@ export default function SetupWizardPage() {
                     <h4 className="text-xs font-black uppercase tracking-wide text-uecg-blue">
                       Soporte Oficial para Horario de Invierno Ministerial
                     </h4>
-                    <p className="text-[11px] text-gray-600 leading-relaxed">
+                    <p className="text-caption text-gray-600 leading-relaxed">
                       El sistema incluye soporte nativo para activar el <strong>Horario de Invierno</strong> con un solo clic desde Dirección durante los meses de frío. Esto desplazará automáticamente <strong>+30 minutos</strong> la tolerancia de entrada sin alterar la estructura fija de los periodos.
                     </p>
                   </div>
@@ -1074,10 +1059,10 @@ export default function SetupWizardPage() {
           {currentStep === 4 && (
             <div className="space-y-6 animate-in fade-in duration-300">
               <div className="border-b border-gray-200 pb-4">
-                <div className="inline-flex items-center gap-2 px-2.5 py-1 bg-emerald-50 text-emerald-800 border border-emerald-200 text-[10px] font-black uppercase tracking-wider mb-2">
+                <div className="inline-flex items-center gap-2 px-2.5 py-1 bg-emerald-50 text-emerald-800 border border-emerald-200 text-micro font-black uppercase tracking-wider mb-2">
                   <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" /> Resumen de Puesta en Marcha
                 </div>
-                <h2 className="text-xl font-black text-[#1A1A1A] tracking-tight uppercase">
+                <h2 className="text-xl font-black text-uecg-text tracking-tight uppercase">
                   4. Confirmación y Registro Final
                 </h2>
                 <p className="text-xs text-gray-500 mt-1">
@@ -1087,7 +1072,7 @@ export default function SetupWizardPage() {
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div className="p-4 border border-gray-200 bg-gray-50/80 space-y-1.5">
-                  <h4 className="text-[10px] font-black uppercase tracking-widest text-uecg-blue">
+                  <h4 className="text-micro font-black uppercase tracking-widest text-uecg-blue">
                     Directora General Titular (Rol: DIRECTOR)
                   </h4>
                   <p className="text-xs font-bold text-gray-900">{formValues.fullName}</p>
@@ -1099,7 +1084,7 @@ export default function SetupWizardPage() {
                 </div>
 
                 <div className="p-4 border border-gray-200 bg-gray-50/80 space-y-1.5">
-                  <h4 className="text-[10px] font-black uppercase tracking-widest text-uecg-blue">
+                  <h4 className="text-micro font-black uppercase tracking-widest text-uecg-blue">
                     Unidad Educativa &bull; RUE
                   </h4>
                   <p className="text-xs font-bold text-gray-900">{formValues.institutionName}</p>
@@ -1117,7 +1102,7 @@ export default function SetupWizardPage() {
                 </div>
 
                 <div className="p-4 border border-gray-200 bg-gray-50/80 space-y-1.5 md:col-span-2">
-                  <h4 className="text-[10px] font-black uppercase tracking-widest text-uecg-blue">
+                  <h4 className="text-micro font-black uppercase tracking-widest text-uecg-blue">
                     Turnos, Niveles y Motor Operativo
                   </h4>
                   <div className="flex flex-wrap gap-x-6 gap-y-2 text-xs text-gray-600">
@@ -1141,42 +1126,37 @@ export default function SetupWizardPage() {
           {/* Navigation Controls Footer */}
           <div className="flex items-center justify-between pt-6 border-t border-gray-200 mt-8">
             {currentStep > 1 ? (
-              <button
-                type="button"
+              <Button variant="secondary"
                 onClick={handlePrevStep}
                 disabled={isSubmitting}
-                className="px-5 py-2.5 text-xs font-black uppercase tracking-wider border border-gray-300 text-gray-800 hover:bg-gray-100 transition-colors flex items-center gap-2 cursor-pointer"
               >
                 <ArrowLeft className="w-3.5 h-3.5" /> Anterior
-              </button>
+              </Button>
             ) : (
               <div />
             )}
 
             {currentStep < 4 ? (
-              <button
-                type="button"
+              <Button variant="primary"
                 onClick={handleNextStep}
-                className="px-7 py-2.5 text-xs font-black uppercase tracking-wider bg-[#000089] text-white hover:bg-blue-800 transition-colors flex items-center gap-2 cursor-pointer shadow-md"
               >
                 Siguiente <ArrowRight className="w-3.5 h-3.5" />
-              </button>
+              </Button>
             ) : (
-              <button
+              <Button variant="success" size="lg"
                 type="submit"
                 disabled={isSubmitting}
-                className="px-7 py-3 text-xs font-black uppercase tracking-wider bg-emerald-600 text-white hover:bg-emerald-700 transition-all flex items-center gap-2.5 cursor-pointer shadow-lg disabled:opacity-50"
               >
                 {isSubmitting ? (
                   <>
-                    <Loader2 className="w-4 h-4 animate-spin" /> Registrando en Base de Datos...
+                    <Spinner size="md" label="" /> Registrando en Base de Datos...
                   </>
                 ) : (
                   <>
                     <Sparkles className="w-4 h-4" /> Inicializar Colegio e Iniciar Sesión de Directora
                   </>
                 )}
-              </button>
+              </Button>
             )}
           </div>
         </form>
@@ -1184,10 +1164,10 @@ export default function SetupWizardPage() {
 
       {/* BOTTOM FOOTER */}
       <footer className="relative z-10 max-w-5xl w-full mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 border-t border-white/20 pt-4 text-center sm:text-left">
-        <p className="text-[10px] text-blue-200 tracking-wider uppercase font-medium">
+        <p className="text-micro text-blue-200 tracking-wider uppercase font-medium">
           Unidad Educativa Colegio Che Guevara &bull; Plataforma Integral de Gestión Académica
         </p>
-        <p className="text-[9px] text-blue-300/80 uppercase font-mono tracking-widest">
+        <p className="text-micro text-blue-300/80 uppercase font-mono tracking-widest">
           Ley 070 &bull; Avelino Siñani - Elizardo Pérez
         </p>
       </footer>

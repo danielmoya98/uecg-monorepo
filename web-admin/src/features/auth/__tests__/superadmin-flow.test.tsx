@@ -76,7 +76,7 @@ describe('SUPER_ADMIN Frontend Authorization & Navigation Suite', () => {
     }
 
     it('debe tener acceso a todos los ítems del menú gracias a "manage:all:all"', () => {
-      const can = (_a: string, _s: string) => true
+      const can = () => true
 
       const allItems = MASTER_SIDEBAR_CATEGORIES.flatMap((c) => c.items)
       const allowedItems = allItems.filter((item) =>
@@ -91,7 +91,7 @@ describe('SUPER_ADMIN Frontend Authorization & Navigation Suite', () => {
     })
 
     it('debe filtrar adecuadamente en ámbito "system" (Núcleo Sistema) para no saturar al Superadmin', () => {
-      const can = (_a: string, _s: string) => true
+      const can = () => true
       const sidebarScope = 'system'
       const isAdmin = true
 

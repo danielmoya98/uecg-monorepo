@@ -1,23 +1,7 @@
-import { useState, useEffect, useRef } from 'react'
-import { createPortal } from 'react-dom'
-import { motion } from 'framer-motion'
-import {
-  Calendar,
-  CalendarCheck,
-  CalendarDays,
-  CalendarX,
-  Plus,
-  Loader2,
-  MoreVertical,
-  Edit,
-  Settings2,
-  Power,
-  PowerOff,
-  RefreshCcw,
-  Trash2,
-} from 'lucide-react'
+import { m } from 'framer-motion'
+import { Calendar, CalendarCheck, CalendarDays, CalendarX, Plus, Edit, Settings2, CalendarOff, CalendarRange, Power, PowerOff, RefreshCcw, Trash2 } from 'lucide-react'
 
-import { SwissSearchInput, SwissTableContainer, SwissEmptyState } from '@/shared/ui'
+import { SwissSearchInput, SwissTableContainer, SwissEmptyState, Spinner, Skeleton, ActionMenu } from '@/shared/ui'
 import type { AcademicYearData } from '../types/academic-years.types'
 import { PageHeader, PageHeaderButton } from '@/shared/ui/page-header'
 
@@ -76,19 +60,19 @@ const StatusBadge = ({ status }: { status: string }) => {
   switch (status) {
     case 'ACTIVE':
       return (
-        <span className="text-[9px] font-black uppercase tracking-widest bg-uecg-blue text-white px-2 py-1 flex items-center gap-1.5 w-fit">
+        <span className="text-micro font-black uppercase tracking-widest bg-uecg-blue text-white px-2 py-1 flex items-center gap-1.5 w-fit">
           <CalendarCheck className="w-3 h-3" /> Activa
         </span>
       )
     case 'PLANNING':
       return (
-        <span className="text-[9px] font-black uppercase tracking-widest bg-yellow-100 text-yellow-700 px-2 py-1 flex items-center gap-1.5 w-fit">
+        <span className="text-micro font-black uppercase tracking-widest bg-yellow-100 text-yellow-700 px-2 py-1 flex items-center gap-1.5 w-fit">
           <CalendarDays className="w-3 h-3" /> Planificación
         </span>
       )
     case 'CLOSED':
       return (
-        <span className="text-[9px] font-black uppercase tracking-widest bg-gray-200 text-gray-600 px-2 py-1 flex items-center gap-1.5 w-fit">
+        <span className="text-micro font-black uppercase tracking-widest bg-gray-200 text-gray-600 px-2 py-1 flex items-center gap-1.5 w-fit">
           <CalendarX className="w-3 h-3" /> Cerrada
         </span>
       )
@@ -98,19 +82,19 @@ const StatusBadge = ({ status }: { status: string }) => {
 }
 
 const TableRowSkeleton = () => (
-  <tr className="border-b border-uecg-line animate-pulse h-16 bg-white">
+  <tr className="border-b border-uecg-line h-16 bg-white">
     <td className="px-6 py-3 border-r border-uecg-line">
-      <div className="h-4 bg-gray-200 w-1/2"></div>
-      <div className="h-3 bg-gray-100 w-1/4 mt-2"></div>
+      <Skeleton className="h-4 w-1/2" />
+      <Skeleton className="h-3 w-1/4 mt-2" />
     </td>
     <td className="px-6 py-3 border-r border-uecg-line">
-      <div className="h-4 bg-gray-200 w-1/2"></div>
+      <Skeleton className="h-4 w-1/2" />
     </td>
     <td className="px-6 py-3 border-r border-uecg-line">
-      <div className="h-5 bg-gray-200 w-20"></div>
+      <Skeleton className="h-5 w-20" />
     </td>
     <td className="px-6 py-3 text-center">
-      <div className="h-8 bg-gray-100 w-8 mx-auto"></div>
+      <Skeleton className="h-8 w-8 mx-auto" />
     </td>
   </tr>
 )
@@ -120,6 +104,8 @@ export interface AcademicYearsTableProps {
   isLoadingData: boolean
   onEdit: (year: AcademicYearData) => void
   onOpenTrimesters: (year: AcademicYearData) => void
+  onOpenHolidays?: (year: AcademicYearData) => void
+  onOpenSeasons?: (year: AcademicYearData) => void
   onDelete: (year: AcademicYearData) => void
   onStatusChange: (id: string, status: 'ACTIVE' | 'CLOSED') => void
   isUpdatingStatus: boolean
@@ -131,58 +117,13 @@ export const AcademicYearsTable = ({
   isLoadingData,
   onEdit,
   onOpenTrimesters,
+  onOpenHolidays,
+  onOpenSeasons,
   onDelete,
   onStatusChange,
   isUpdatingStatus,
   updatingId,
 }: AcademicYearsTableProps) => {
-  const [dropdownState, setDropdownState] = useState<{ id: string; coords: { top: number; left: number } } | null>(null)
-  const dropdownRef = useRef<HTMLDivElement>(null)
-
-  useEffect(() => {
-    const handleClickOutside = (event: MouseEvent) => {
-      if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
-        setDropdownState(null)
-      }
-    }
-    if (dropdownState) document.addEventListener('mousedown', handleClickOutside)
-    return () => document.removeEventListener('mousedown', handleClickOutside)
-  }, [dropdownState])
-
-  useEffect(() => {
-    const handleScroll = () => setDropdownState(null)
-    window.addEventListener('scroll', handleScroll, true)
-    return () => window.removeEventListener('scroll', handleScroll, true)
-  }, [])
-
-  useEffect(() => {
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') {
-        setDropdownState(null)
-      }
-    }
-    if (dropdownState) {
-      document.addEventListener('keydown', handleKeyDown)
-    }
-    return () => document.removeEventListener('keydown', handleKeyDown)
-  }, [dropdownState])
-
-  const handleOpenDropdown = (e: React.MouseEvent, id: string) => {
-    e.stopPropagation()
-    if (dropdownState?.id === id) {
-      setDropdownState(null)
-      return
-    }
-
-    const rect = (e.currentTarget as HTMLElement).getBoundingClientRect()
-    setDropdownState({
-      id,
-      coords: {
-        top: rect.bottom + window.scrollY + 6,
-        left: rect.left + window.scrollX - 176,
-      },
-    })
-  }
 
   return (
     <>
@@ -190,13 +131,13 @@ export const AcademicYearsTable = ({
         <table className="w-full text-left border-collapse">
           <thead>
             <tr className="bg-gray-50 border-b border-uecg-line">
-              <th scope="col" className="px-6 py-4 text-[10px] font-black uppercase tracking-widest text-uecg-gray border-r border-uecg-line">Gestión</th>
-              <th scope="col" className="px-6 py-4 text-[10px] font-black uppercase tracking-widest text-uecg-gray border-r border-uecg-line">Periodo (Inicio - Fin)</th>
-              <th scope="col" className="px-6 py-4 text-[10px] font-black uppercase tracking-widest text-uecg-gray border-r border-uecg-line">Estado</th>
-              <th scope="col" className="px-6 py-4 text-[10px] font-black uppercase tracking-widest text-uecg-gray text-center w-24">Acción</th>
+              <th scope="col" className="px-6 py-4 text-micro font-black uppercase tracking-widest text-uecg-gray border-r border-uecg-line">Gestión</th>
+              <th scope="col" className="px-6 py-4 text-micro font-black uppercase tracking-widest text-uecg-gray border-r border-uecg-line">Periodo (Inicio - Fin)</th>
+              <th scope="col" className="px-6 py-4 text-micro font-black uppercase tracking-widest text-uecg-gray border-r border-uecg-line">Estado</th>
+              <th scope="col" className="px-6 py-4 text-micro font-black uppercase tracking-widest text-uecg-gray text-center w-24">Acción</th>
             </tr>
           </thead>
-          <motion.tbody layout>
+          <m.tbody layout>
             {isLoadingData ? (
               Array.from({ length: 5 }).map((_, index) => (
                 <TableRowSkeleton key={index} />
@@ -212,14 +153,14 @@ export const AcademicYearsTable = ({
               </tr>
             ) : (
               years.map((y: AcademicYearData) => (
-                <motion.tr
+                <m.tr
                   layout
                   key={y.id}
                   className="border-b border-uecg-line hover:bg-blue-50/20 transition-colors bg-white h-16"
                 >
                   <td className="px-6 py-3 border-r border-uecg-line">
                     <p className="font-black uppercase tracking-tight text-uecg-text text-sm leading-none">{y.name}</p>
-                    <p className="text-[10px] text-uecg-gray font-bold mt-1.5 tracking-widest leading-none">AÑO: {y.year}</p>
+                    <p className="text-micro text-uecg-gray font-bold mt-1.5 tracking-widest leading-none">AÑO: {y.year}</p>
                   </td>
                   <td className="px-6 py-3 border-r border-uecg-line font-mono text-xs font-bold text-uecg-gray tracking-widest">
                     {y.startDate.substring(0, 10)} <span className="text-uecg-blue mx-2 font-sans">→</span> {y.endDate.substring(0, 10)}
@@ -228,119 +169,48 @@ export const AcademicYearsTable = ({
                     <StatusBadge status={y.status} />
                   </td>
                   <td className="px-6 py-3 text-center">
-                    <button
-                      id={`dropdown-trigger-${y.id}`}
-                      type="button"
-                      onClick={(e) => handleOpenDropdown(e, y.id)}
-                      className={`text-uecg-gray hover:text-uecg-blue p-2 focus:outline-none cursor-pointer transition-colors ${dropdownState?.id === y.id ? 'text-uecg-blue bg-gray-50' : ''}`}
-                      disabled={isUpdatingStatus}
-                      aria-haspopup="menu"
-                      aria-expanded={dropdownState?.id === y.id}
-                      aria-label={`Opciones de gestión para ${y.name}`}
-                    >
-                      {isUpdatingStatus && updatingId === y.id ? (
-                        <Loader2 className="w-4 h-4 mx-auto animate-spin" />
-                      ) : (
-                        <MoreVertical className="w-4 h-4 mx-auto" />
-                      )}
-                    </button>
+                    {isUpdatingStatus && updatingId === y.id ? (
+                      <span className="inline-flex h-8 w-8 items-center justify-center text-uecg-blue" role="status" aria-label="Actualizando gestión">
+                        <Spinner size="md" label="" />
+                      </span>
+                    ) : (
+                      <ActionMenu
+                        label={`Opciones de gestión para ${y.name}`}
+                        title="Opciones"
+                        disabled={isUpdatingStatus}
+                        items={[
+                          { label: 'Editar datos', icon: <Edit />, onSelect: () => onEdit(y) },
+                          {
+                            label: 'Configurar trimestres',
+                            icon: <Settings2 />,
+                            onSelect: () => onOpenTrimesters(y),
+                            attrs: { id: 'btn-open-trimesters', 'data-tour': 'btn-open-trimesters' },
+                          },
+                          ...(onOpenHolidays ? [{ label: 'Feriados', icon: <CalendarOff />, onSelect: () => onOpenHolidays(y) }] : []),
+                          ...(onOpenSeasons ? [{ label: 'Temporadas y días lectivos', icon: <CalendarRange />, onSelect: () => onOpenSeasons(y) }] : []),
+                          ...(y.status === 'PLANNING'
+                            ? [{ label: 'Activar gestión', icon: <Power />, separatorBefore: true, onSelect: () => onStatusChange(y.id, 'ACTIVE') }]
+                            : []),
+                          ...(y.status === 'ACTIVE'
+                            ? [{ label: 'Cerrar gestión', icon: <PowerOff />, separatorBefore: true, onSelect: () => onStatusChange(y.id, 'CLOSED') }]
+                            : []),
+                          ...(y.status === 'CLOSED'
+                            ? [{ label: 'Reactivar gestión', icon: <RefreshCcw />, separatorBefore: true, onSelect: () => onStatusChange(y.id, 'ACTIVE') }]
+                            : []),
+                          ...(y.status === 'PLANNING'
+                            ? [{ label: 'Eliminar', icon: <Trash2 />, tone: 'danger' as const, onSelect: () => onDelete(y) }]
+                            : []),
+                        ]}
+                      />
+                    )}
                   </td>
-                </motion.tr>
+                </m.tr>
               ))
             )}
-          </motion.tbody>
+          </m.tbody>
         </table>
       </SwissTableContainer>
 
-      {dropdownState && createPortal(
-        <motion.div
-          ref={dropdownRef}
-          role="menu"
-          aria-labelledby={`dropdown-trigger-${dropdownState.id}`}
-          initial={{ opacity: 0, scale: 0.96, y: -4 }}
-          animate={{ opacity: 1, scale: 1, y: 0 }}
-          transition={{ duration: 0.12, ease: 'easeOut' }}
-          style={{
-            position: 'absolute',
-            top: `${dropdownState.coords.top}px`,
-            left: `${dropdownState.coords.left}px`,
-          }}
-          className="w-52 bg-white border border-uecg-line shadow-2xl z-[99999] flex flex-col text-left"
-        >
-          {(() => {
-            const y = years.find((item: AcademicYearData) => item.id === dropdownState.id)
-            if (!y) return null
-            return (
-              <>
-                <div className="px-3 py-2 border-b border-uecg-line bg-gray-50">
-                  <span className="text-[9px] font-black uppercase tracking-widest text-uecg-gray">Opciones</span>
-                </div>
-                <button
-                  role="menuitem"
-                  type="button"
-                  onClick={() => { setDropdownState(null); onEdit(y); }}
-                  className="flex items-center gap-2.5 px-3 py-2.5 text-[10px] font-bold uppercase tracking-widest text-uecg-text hover:bg-uecg-blue hover:text-white transition-colors cursor-pointer border-none bg-transparent w-full text-left outline-none"
-                >
-                  <Edit className="w-3.5 h-3.5 shrink-0" /> Editar Datos
-                </button>
-
-                <button
-                  role="menuitem"
-                  type="button"
-                  id="btn-open-trimesters"
-                  data-tour="btn-open-trimesters"
-                  onClick={() => { setDropdownState(null); onOpenTrimesters(y); }}
-                  className="flex items-center gap-2.5 px-3 py-2.5 text-[10px] font-bold uppercase tracking-widest text-uecg-text hover:bg-uecg-blue hover:text-white transition-colors border-t border-uecg-line cursor-pointer border-none bg-transparent w-full text-left outline-none"
-                >
-                  <Settings2 className="w-3.5 h-3.5 shrink-0" /> Configurar Trimestres
-                </button>
-
-                {y.status === 'PLANNING' && (
-                  <button
-                    role="menuitem"
-                    type="button"
-                    onClick={() => { setDropdownState(null); onStatusChange(y.id, 'ACTIVE'); }}
-                    className="flex items-center gap-2.5 px-3 py-2.5 text-[10px] font-bold uppercase tracking-widest text-green-600 hover:bg-green-600 hover:text-white transition-colors border-t border-uecg-line cursor-pointer border-none bg-transparent w-full text-left outline-none"
-                  >
-                    <Power className="w-3.5 h-3.5 shrink-0" /> Activar Gestión
-                  </button>
-                )}
-                {y.status === 'ACTIVE' && (
-                  <button
-                    role="menuitem"
-                    type="button"
-                    onClick={() => { setDropdownState(null); onStatusChange(y.id, 'CLOSED'); }}
-                    className="flex items-center gap-2.5 px-3 py-2.5 text-[10px] font-bold uppercase tracking-widest text-yellow-600 hover:bg-yellow-600 hover:text-white transition-colors border-t border-uecg-line cursor-pointer border-none bg-transparent w-full text-left outline-none"
-                  >
-                    <PowerOff className="w-3.5 h-3.5 shrink-0" /> Cerrar Gestión
-                  </button>
-                )}
-                {y.status === 'CLOSED' && (
-                  <button
-                    role="menuitem"
-                    type="button"
-                    onClick={() => { setDropdownState(null); onStatusChange(y.id, 'ACTIVE'); }}
-                    className="flex items-center gap-2.5 px-3 py-2.5 text-[10px] font-bold uppercase tracking-widest text-uecg-blue hover:bg-uecg-blue hover:text-white transition-colors border-t border-uecg-line cursor-pointer border-none bg-transparent w-full text-left outline-none"
-                  >
-                    <RefreshCcw className="w-3.5 h-3.5 shrink-0" /> Reactivar Gestión
-                  </button>
-                )}
-                {y.status === 'PLANNING' && (
-                  <button
-                    role="menuitem"
-                    type="button"
-                    onClick={() => { setDropdownState(null); onDelete(y); }}
-                    className="flex items-center gap-2.5 px-3 py-2.5 text-[10px] font-bold uppercase tracking-widest text-red-600 hover:bg-red-600 hover:text-white transition-colors border-t border-uecg-line cursor-pointer border-none bg-transparent w-full text-left outline-none"
-                  >
-                    <Trash2 className="w-3.5 h-3.5 shrink-0" /> Eliminar
-                  </button>
-                )}
-              </>
-            )
-          })()}
-        </motion.div>,
-        document.body
-      )}
     </>
   )
 }

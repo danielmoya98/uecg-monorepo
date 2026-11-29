@@ -1,4 +1,5 @@
 import {
+  ForbiddenException,
   Injectable,
   NotFoundException,
   BadRequestException,
@@ -6,6 +7,9 @@ import {
   Logger,
 } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
+import { SystemPermissions } from '../auth/constants/permissions.constant';
+import type { AuthenticatedUser } from '../auth/interfaces/authenticated-user.interface';
+import { isGuardianOfStudent, isOwnStudent } from '../common/helpers/student-access.helper';
 import { CalculateAnnualAveragesDto } from './dto/calculate-annual-averages.dto';
 import { RecordDecemberExamDto } from './dto/record-december-exam.dto';
 import { GeneratePromotionDictamenDto } from './dto/generate-promotion-dictamen.dto';
@@ -689,6 +693,31 @@ export class AnnualClosureService {
         };
       }),
     };
+  }
+
+  /**
+   * Boletín de un estudiante para quien lo pide: el personal con lectura global ve
+   * cualquiera; el tutor solo el de sus hijos y el estudiante solo el suyo.
+   */
+  async getStudentAnnualReportFor(
+    user: AuthenticatedUser,
+    studentId: string,
+    academicYearId?: string,
+  ) {
+    const perms = user.permissions ?? [];
+    const isStaff = [
+      SystemPermissions.MANAGE_ALL,
+      SystemPermissions.READ_ALL_ANNUAL_CLOSURE,
+      SystemPermissions.MANAGE_ALL_ANNUAL_CLOSURE,
+    ].some((p) => perms.includes(p));
+    if (
+      !isStaff &&
+      !(await isGuardianOfStudent(this.prisma, user.userId, studentId)) &&
+      !(await isOwnStudent(this.prisma, user.userId, studentId))
+    ) {
+      throw new ForbiddenException('No tienes permiso para ver el boletín de este estudiante.');
+    }
+    return this.getStudentAnnualReport(studentId, academicYearId);
   }
 
   /**

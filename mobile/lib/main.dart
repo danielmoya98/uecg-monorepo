@@ -1,9 +1,14 @@
+import 'dart:async';
+import 'dart:io' show Platform;
+import 'package:firebase_messaging/firebase_messaging.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'core/theme/app_theme.dart';
 import 'core/routes/app_router.dart';
 import 'core/services/push_notification_service.dart';
 import 'core/services/secure_storage_service.dart';
+import 'features/notifications/presentation/providers/notifications_provider.dart';
 
 void main() async {
   // 1. Asegurar que Flutter esté inicializado antes de llamar a código nativo
@@ -26,8 +31,80 @@ void main() async {
   runApp(const ProviderScope(child: UECGApp()));
 }
 
-class UECGApp extends StatelessWidget {
+/// Permite mostrar avisos (SnackBar) desde fuera del árbol de pantallas.
+final rootMessengerKey = GlobalKey<ScaffoldMessengerState>();
+
+class UECGApp extends ConsumerStatefulWidget {
   const UECGApp({super.key});
+
+  @override
+  ConsumerState<UECGApp> createState() => _UECGAppState();
+}
+
+class _UECGAppState extends ConsumerState<UECGApp> {
+  StreamSubscription<RemoteMessage>? _pushSub;
+
+  @override
+  void initState() {
+    super.initState();
+    _pushSub = PushNotificationService.foregroundMessages.listen(_onForegroundPush);
+  }
+
+  @override
+  void dispose() {
+    _pushSub?.cancel();
+    super.dispose();
+  }
+
+  /// Push recibido con la app abierta: refrescar la bandeja y mostrar el aviso.
+  void _onForegroundPush(RemoteMessage message) {
+    ref.read(notificationsProvider.notifier).refresh();
+
+    // En iOS el sistema ya muestra el banner (setForegroundNotificationPresentationOptions).
+    if (!kIsWeb && Platform.isIOS) return;
+    final title = message.notification?.title;
+    final body = message.notification?.body;
+    if (title == null && body == null) return;
+
+    rootMessengerKey.currentState
+      ?..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          behavior: SnackBarBehavior.floating,
+          duration: const Duration(seconds: 5),
+          backgroundColor: AppTheme.swissBlue,
+          content: Row(
+            children: [
+              const Icon(Icons.notifications_active_outlined, color: AppTheme.pureWhite),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    if (title != null)
+                      Text(
+                        title,
+                        style: const TextStyle(
+                          color: AppTheme.pureWhite,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                    if (body != null)
+                      Text(
+                        body,
+                        maxLines: 3,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(color: AppTheme.pureWhite),
+                      ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -35,6 +112,7 @@ class UECGApp extends StatelessWidget {
       title: 'U.E. Ernesto Che Guevara',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.swissTheme,
+      scaffoldMessengerKey: rootMessengerKey,
       routerConfig: AppRouter.router,
     );
   }

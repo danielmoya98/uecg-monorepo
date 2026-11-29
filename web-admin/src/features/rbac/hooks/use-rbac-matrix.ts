@@ -1,9 +1,11 @@
-import { useState, useEffect, useMemo } from 'react'
+import { useState, useMemo } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner'
 import { RbacService } from '../api/rbac.service'
 import type { Role, Permission } from '../api/rbac.service'
-import { PERMISSIONS_DICT } from '../utils/permissions-dictionary'
+import { PERMISSIONS_DICT } from '../utils/permissions-dictionary'
+import type { ApiError } from '@/shared/api/api-error'
+import { useResetOnChange } from '@/shared/hooks/use-reset-on-change'
 
 export interface UIPermission {
   id: string
@@ -28,8 +30,8 @@ export const useRbacMatrix = () => {
     queryFn: RbacService.getPermissionsCatalog,
   })
 
-  const roles = Array.isArray(rawRoles) ? rawRoles : []
-  const catalog = Array.isArray(rawCatalog) ? rawCatalog : []
+  const roles = useMemo(() => (Array.isArray(rawRoles) ? rawRoles : []), [rawRoles])
+  const catalog = useMemo(() => (Array.isArray(rawCatalog) ? rawCatalog : []), [rawCatalog])
 
   // 2. Agrupación y traducción amigable utilizando el diccionario
   const groupedPermissions = useMemo(() => {
@@ -72,36 +74,16 @@ export const useRbacMatrix = () => {
   }, [catalog])
 
   // Auto-seleccionar primer rol si no hay ninguno seleccionado
-  useEffect(() => {
-    if (roles.length > 0 && !selectedRoleId) {
-      setSelectedRoleId(roles[0].id)
-    }
-  }, [roles, selectedRoleId])
+  useResetOnChange([roles.map((r) => r.id), selectedRoleId], () => {
+    if (roles.length > 0 && !selectedRoleId) setSelectedRoleId(roles[0].id)
+  }, { immediate: true })
 
-  // 3. Sincronizar el checklist local al cambiar de rol seleccionado
-  useEffect(() => {
-    if (roles.length === 0) return
-
-    if (selectedRoleId) {
-      const activeRole = roles.find((r) => r.id === selectedRoleId)
-      if (activeRole) {
-        const activePermIds = activeRole.permissions.map((p) => p.permission.id)
-        
-        // Comparación simple de conjuntos para evitar re-render bucle si el conjunto es idéntico
-        const isSame = 
-          activePermIds.length === localPermissions.size && 
-          activePermIds.every((id) => localPermissions.has(id))
-
-        if (!isSame) {
-          setLocalPermissions(new Set(activePermIds))
-        }
-      }
-    } else {
-      if (localPermissions.size > 0) {
-        setLocalPermissions(new Set())
-      }
-    }
-  }, [selectedRoleId, roles])
+  // 3. Sincronizar el checklist local al cambiar de rol (o si el servidor cambia sus permisos).
+  //    Antes dependía de la referencia de `roles`: cada refetch descartaba lo no guardado.
+  const serverPermIds = roles.find((r) => r.id === selectedRoleId)?.permissions.map((p) => p.permission.id) ?? []
+  useResetOnChange([selectedRoleId, serverPermIds], () => {
+    setLocalPermissions(new Set(selectedRoleId ? serverPermIds : []))
+  }, { immediate: true })
 
   // 4. Mutación para grabar la matriz en el servidor
   const saveMutation = useMutation({
@@ -116,7 +98,7 @@ export const useRbacMatrix = () => {
       // Detonamos aviso para re-renders de enrutador en vivo
       window.dispatchEvent(new Event('storage-update'))
     },
-    onError: (error: any) => {
+    onError: (error: ApiError) => {
       const msg = error.response?.data?.message || 'Error al guardar los permisos de la matriz'
       toast.error(typeof msg === 'string' ? msg : msg[0])
     },

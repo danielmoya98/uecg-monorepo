@@ -1,7 +1,10 @@
 import { useMemo } from 'react'
+import { useQuery } from '@tanstack/react-query'
+import { UsersService } from '../api/users.service'
 import { CheckCircle2, FileText, Edit } from 'lucide-react'
 import type { UseFormRegister, FieldErrors } from 'react-hook-form'
-import type { UserFormValues } from '../schemas/user.schema'
+import type { UserFormValues } from '../schemas/user.schema'
+import { Button } from '@/shared/ui'
 
 interface UserFormProps {
   mode: 'create' | 'edit'
@@ -30,28 +33,30 @@ export default function UserForm({
 }: UserFormProps) {
   const isProcessing = isSubmitting || isGeneratingPDF
 
-  // Filtrado jerárquico de roles según permisos ABAC
+  // Roles asignables según la jerarquía: los entrega la API (excluye plantillas sin activar).
+  // Mientras carga, o si falla, se usa un listado base.
+  const { data: apiRoles } = useQuery({
+    queryKey: ['assignable-roles'],
+    queryFn: UsersService.getAssignableRoles,
+    staleTime: 5 * 60_000,
+  })
+
   const availableRoles = useMemo(() => {
-    if (currentUserRole === 'SUPER_ADMIN') {
-      return [
-        { value: 'DIRECTOR', label: 'Directora General Titular' },
-        { value: 'DOCENTE', label: 'Plantel Docente (Web & App)' },
-        { value: 'ADMINISTRATIVO', label: 'Personal Administrativo / Secretaría / Regente' },
-        { value: 'PADRE', label: 'Padre de Familia / Tutor' },
-      ]
-    }
-    // Si el usuario es DIRECTOR u otro perfil, solo puede crear subordinados
-    return [
+    if (apiRoles && apiRoles.length > 0) return apiRoles
+    const base = [
       { value: 'DOCENTE', label: 'Plantel Docente (Web & App)' },
-      { value: 'ADMINISTRATIVO', label: 'Personal Administrativo / Secretaría / Regente' },
+      { value: 'PORTERO', label: 'Portería (App móvil)' },
       { value: 'PADRE', label: 'Padre de Familia / Tutor' },
     ]
-  }, [currentUserRole])
+    return currentUserRole === 'SUPER_ADMIN'
+      ? [{ value: 'DIRECTOR', label: 'Director(a) General Titular' }, ...base]
+      : base
+  }, [apiRoles, currentUserRole])
 
   return (
     <form onSubmit={onSubmit} className="flex flex-col gap-5">
       <div>
-        <label htmlFor="user-fullname-input" className="label-swiss !text-[10px] !mb-1.5 block">
+        <label htmlFor="user-fullname-input" className="label-swiss !text-micro !mb-1.5 block">
           Nombre Completo
         </label>
         <input
@@ -59,11 +64,7 @@ export default function UserForm({
           type="text"
           placeholder="Ej. Carlos Mendoza"
           {...register('fullName')}
-          className={`w-full border px-3 py-2.5 text-uecg-text focus:outline-none uppercase text-xs font-bold transition-colors shadow-sm bg-white ${
-            errors.fullName
-              ? 'border-red-500 focus:border-red-500'
-              : 'border-uecg-line focus:border-uecg-blue'
-          }`}
+          className="uecg-field w-full uppercase font-bold"
           required
           disabled={isProcessing}
           aria-invalid={!!errors.fullName}
@@ -72,7 +73,7 @@ export default function UserForm({
         {errors.fullName && (
           <span
             id="fullname-error"
-            className="text-[9px] text-red-600 font-bold uppercase tracking-wider mt-1.5 block"
+            className="text-micro text-red-600 font-bold uppercase tracking-wider mt-1.5 block"
           >
             {errors.fullName.message}
           </span>
@@ -80,17 +81,13 @@ export default function UserForm({
       </div>
 
       <div>
-        <label htmlFor="user-role-select" className="label-swiss !text-[10px] !mb-1.5 block">
+        <label htmlFor="user-role-select" className="label-swiss !text-micro !mb-1.5 block">
           Rol en el Sistema
         </label>
         <select
           id="user-role-select"
           {...register('role')}
-          className={`w-full border px-3 py-2.5 text-uecg-text focus:outline-none uppercase text-[11px] font-bold cursor-pointer transition-colors shadow-sm bg-white ${
-            errors.role
-              ? 'border-red-500 focus:border-red-500'
-              : 'border-uecg-line focus:border-uecg-blue'
-          }`}
+          className="uecg-field w-full uppercase font-bold cursor-pointer"
           disabled={isProcessing}
           aria-invalid={!!errors.role}
           aria-describedby={errors.role ? 'role-error' : undefined}
@@ -104,7 +101,7 @@ export default function UserForm({
         {errors.role && (
           <span
             id="role-error"
-            className="text-[9px] text-red-600 font-bold uppercase tracking-wider mt-1.5 block"
+            className="text-micro text-red-600 font-bold uppercase tracking-wider mt-1.5 block"
           >
             {errors.role.message}
           </span>
@@ -113,7 +110,7 @@ export default function UserForm({
 
       {mode === 'edit' && (
         <div>
-          <label htmlFor="user-email-disabled" className="label-swiss !text-[10px] !mb-1.5 block">
+          <label htmlFor="user-email-disabled" className="label-swiss !text-micro !mb-1.5 block">
             Correo Institucional (No editable)
           </label>
           <input
@@ -121,14 +118,14 @@ export default function UserForm({
             type="text"
             value={generatedEmail}
             disabled
-            className="w-full border border-uecg-line bg-gray-50 px-3 py-2.5 text-uecg-gray focus:outline-none font-bold text-xs cursor-not-allowed"
+            className="uecg-field w-full font-bold cursor-not-allowed"
           />
         </div>
       )}
 
       {mode === 'create' && fullNameValue.length > 2 && (
         <div className="mt-2 bg-blue-50/50 border border-blue-100 p-4 animate-in fade-in slide-in-from-top-1 duration-200">
-          <h3 className="text-[10px] uppercase tracking-widest font-black text-uecg-blue mb-3 flex items-center gap-1.5">
+          <h3 className="text-micro uppercase tracking-widest font-black text-uecg-blue mb-3 flex items-center gap-1.5">
             <CheckCircle2 className="w-3.5 h-3.5" /> Autogenerado
           </h3>
           <div className="space-y-3">
@@ -146,10 +143,9 @@ export default function UserForm({
         </div>
       )}
 
-      <button
+      <Button variant="primary" size="lg"
         type="submit"
-        disabled={fullNameValue.length < 3 || isProcessing}
-        className="mt-4 px-6 py-3 font-bold uppercase tracking-widest text-[11px] bg-uecg-blue text-white hover:bg-uecg-dark transition-colors flex items-center justify-center gap-2 disabled:opacity-50 cursor-pointer outline-none focus:ring-2 focus:ring-uecg-blue"
+        disabled={fullNameValue.length < 3 || isProcessing} className="mt-4"
       >
         {mode === 'create' ? (
           <>
@@ -172,7 +168,7 @@ export default function UserForm({
             )}
           </>
         )}
-      </button>
+      </Button>
     </form>
   )
 }

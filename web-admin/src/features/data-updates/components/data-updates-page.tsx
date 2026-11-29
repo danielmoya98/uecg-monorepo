@@ -16,8 +16,16 @@ export const DataUpdatesPage = () => {
   const { canReadRude, canManageRude } = useRudeProtection();
 
   // 2. Datos y Filtros
-  const { searchTerm, setSearchTerm, pendingRequests, filteredRequests, isLoading, refetch } =
-    useDataUpdatesData(canReadRude);
+  const {
+    searchTerm,
+    setSearchTerm,
+    pendingRequests,
+    filteredRequests,
+    stats,
+    isStatsLoading,
+    isLoading,
+    refetch,
+  } = useDataUpdatesData(canReadRude);
 
   // 3. Modales
   const { isDrawerOpen, selectedRequest, openDiffDrawer, closeDiffDrawer } = useDataUpdatesDrawers();
@@ -31,7 +39,13 @@ export const DataUpdatesPage = () => {
       {/* Solo los que pueden escribir ven el Centro de Mando Omnicanal (Push/WhatsApp) */}
       {canManageRude && <BroadcastCommandCenter />}
 
-      <DataUpdatesKPIs pendingCount={pendingRequests.length} isLoading={isLoading} />
+      <DataUpdatesKPIs
+        pendingCount={pendingRequests.length}
+        approvedToday={stats?.approvedToday}
+        requirePhysical={stats?.requirePhysical}
+        isLoading={isLoading}
+        isStatsLoading={isStatsLoading}
+      />
 
       <DataUpdatesToolbar searchTerm={searchTerm} onSearchChange={setSearchTerm} onRefresh={refetch} />
 

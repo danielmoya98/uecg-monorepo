@@ -5,9 +5,13 @@ import { IdentityService } from '../../identity/identity.service';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { InstitutionConfigService } from '../../institutions/institution-config.service';
 import { CACHE_MANAGER } from '@nestjs/cache-manager';
-import { ForbiddenException, NotFoundException } from '@nestjs/common';
+import { BadRequestException, ForbiddenException, NotFoundException } from '@nestjs/common';
 import { AttendanceStatus, AttendanceMethod } from '../../../prisma/generated/client';
 import { SystemPermissions } from '../../auth/constants/permissions.constant';
+import {
+  CalendarSeasonsService,
+  DaySeasons,
+} from '../../calendar-seasons/calendar-seasons.service';
 
 describe('AttendanceService', () => {
   let service: AttendanceService;
@@ -31,6 +35,7 @@ describe('AttendanceService', () => {
     enrollment: {
       findMany: jest.fn(),
       findUnique: jest.fn(),
+      findFirst: jest.fn(),
     },
     attendanceRecord: {
       findMany: jest.fn(),
@@ -47,6 +52,9 @@ describe('AttendanceService', () => {
     holiday: {
       findMany: jest.fn(),
     },
+    classroom: {
+      findUnique: jest.fn().mockResolvedValue({ shift: 'MANANA' }),
+    },
     $transaction: jest.fn((ops) => Promise.all(ops)),
   };
 
@@ -61,19 +69,23 @@ describe('AttendanceService', () => {
   const mockInstitutionConfig = {
     getOrNull: jest.fn().mockResolvedValue({
       id: 'inst-1',
-      winterScheduleEnabled: false,
-      winterScheduleDelayMinutes: 30,
       lateToleranceMinutes: 10,
       absentToleranceMinutes: 20,
     }),
     getEffectiveInstitution: jest.fn().mockResolvedValue({
       id: 'inst-1',
-      winterScheduleEnabled: false,
-      winterScheduleDelayMinutes: 30,
       lateToleranceMinutes: 10,
       absentToleranceMinutes: 20,
     }),
   };
+
+  /** Por defecto ningún día tiene temporada; cada test puede sobreescribirlo. */
+  const mockSeasons = {
+    forDay: jest.fn(),
+    justificationWindow: jest.fn(),
+  };
+  const noSeasons = (date: string | Date) =>
+    new DaySeasons(typeof date === 'string' ? date : date.toISOString().slice(0, 10), []);
 
   const mockCacheManager = {
     get: jest.fn(),
@@ -90,6 +102,7 @@ describe('AttendanceService', () => {
         { provide: EventEmitter2, useValue: mockEventEmitter },
         { provide: InstitutionConfigService, useValue: mockInstitutionConfig },
         { provide: CACHE_MANAGER, useValue: mockCacheManager },
+        { provide: CalendarSeasonsService, useValue: mockSeasons },
       ],
     }).compile();
 
@@ -97,6 +110,14 @@ describe('AttendanceService', () => {
     prisma = module.get(PrismaService);
     eventEmitter = module.get(EventEmitter2);
     jest.clearAllMocks();
+    mockSeasons.forDay.mockImplementation(async (d: string | Date) => noSeasons(d));
+    // Hoy 2026-06-08 (lunes): la falta más antigua aún justificable es la del lunes 1.
+    mockSeasons.justificationWindow.mockResolvedValue({
+      today: '2026-06-08',
+      workingDays: 5,
+      earliestDate: '2026-06-01',
+    });
+    mockPrisma.classroom.findUnique.mockResolvedValue({ shift: 'MANANA' });
   });
 
   describe('verifyTeacherClassroomAccess (ABAC / Seguridad)', () => {
@@ -187,6 +208,94 @@ describe('AttendanceService', () => {
     });
   });
 
+  describe('Temporadas del calendario', () => {
+    const teacher = {
+      userId: 'teacher-1',
+      email: 'docente@uecg.edu.bo',
+      role: 'DOCENTE',
+      permissions: [SystemPermissions.CREATE_OWN_ATTENDANCE],
+    };
+    const breakSeason = {
+      id: 'season-1',
+      academicYearId: 'year-1',
+      type: 'PEDAGOGICAL_BREAK',
+      name: 'Descanso pedagógico',
+      startDate: new Date('2026-07-06T00:00:00.000Z'),
+      endDate: new Date('2026-07-17T00:00:00.000Z'),
+      shift: null,
+      periods: [],
+    };
+
+    it('rechaza la toma de lista en un día de descanso pedagógico', async () => {
+      mockPrisma.trimester.findFirst.mockResolvedValue({ id: 'tri-1', isOpen: true });
+      mockPrisma.teacherAssignment.findFirst.mockResolvedValue({ id: 'assign-1' });
+      mockSeasons.forDay.mockResolvedValue(new DaySeasons('2026-07-08', [breakSeason as any]));
+
+      await expect(
+        service.saveBulkAttendance(
+          {
+            classroomId: 'class-1',
+            classPeriodId: 'period-1',
+            date: '2026-07-08',
+            records: [{ enrollmentId: 'enr-1', status: AttendanceStatus.ABSENT }],
+          } as any,
+          teacher as any,
+        ),
+      ).rejects.toThrow(/Descanso pedagógico/);
+      expect(mockPrisma.$transaction).not.toHaveBeenCalled();
+    });
+
+    it('usa las horas del horario de invierno en el horario del docente', async () => {
+      const period = {
+        id: 'p1',
+        name: '1er Periodo',
+        startTime: '08:00',
+        endTime: '08:40',
+        shift: 'MANANA',
+        isBreak: false,
+        order: 1,
+      };
+      const winter = {
+        id: 'season-2',
+        academicYearId: 'year-1',
+        type: 'WINTER_SCHEDULE',
+        name: 'Horario de invierno',
+        startDate: new Date('2026-06-22T00:00:00.000Z'),
+        endDate: null,
+        shift: 'MANANA',
+        periods: [{ classPeriodId: 'p1', startTime: '09:00', endTime: '09:30' }],
+      };
+      mockSeasons.forDay.mockResolvedValue(new DaySeasons('2026-06-24', [winter as any]));
+      mockPrisma.teacherSubstitution.findMany.mockResolvedValue([]);
+      mockPrisma.scheduleSlot.findMany.mockResolvedValue([
+        {
+          id: 'slot-1',
+          classroomId: 'class-1',
+          classPeriodId: 'p1',
+          teacherAssignmentId: 'assign-1',
+          classPeriod: period,
+          classroom: { id: 'class-1' },
+          teacherAssignment: {
+            teacherId: 'teacher-1',
+            subject: { name: 'Matemáticas' },
+            teacher: { fullName: 'Docente Uno' },
+          },
+        },
+      ]);
+      (mockPrisma as any).classPeriod = { findMany: jest.fn().mockResolvedValue([{ id: 'p1' }]) };
+
+      const blocks = await service.getDailySchedule('2026-06-24', teacher as any);
+
+      expect(blocks).toHaveLength(1);
+      expect(blocks[0]).toMatchObject({
+        startTime: '09:00',
+        endTime: '09:30',
+        originalStartTime: '08:00',
+        isWinterSchedule: true,
+      });
+    });
+  });
+
   describe('createJustificationRange (Licencias Médicas)', () => {
     it('debe crear justificación y marcar como EXCUSED los registros existentes en el rango de fechas', async () => {
       const adminUser = {
@@ -260,6 +369,79 @@ describe('AttendanceService', () => {
           adminUser as any,
         ),
       ).rejects.toThrow(NotFoundException);
+    });
+  });
+
+  describe('Plazo de 5 días hábiles para justificar (art. 26.III)', () => {
+    const adminUser = {
+      userId: 'admin-1',
+      permissions: [SystemPermissions.MANAGE_ALL_ATTENDANCE],
+    };
+    const guardianEnrollment = {
+      id: 'enr-1',
+      student: { names: 'Mateo', lastNamePaterno: 'Perez' },
+      classroom: { grade: '1ro', section: 'A', level: 'SECUNDARIA', shift: 'MANANA' },
+    };
+
+    it('acepta la solicitud del tutor dentro del plazo (y licencias anticipadas)', async () => {
+      mockPrisma.enrollment.findFirst.mockResolvedValue(guardianEnrollment);
+      mockPrisma.attendanceJustification.create.mockResolvedValue({ id: 'j-1' });
+
+      await expect(
+        service.createGuardianJustificationRequest('stu-1', {
+          startDate: '2026-06-01',
+          endDate: '2026-06-02',
+          reason: 'Consulta médica',
+        }),
+      ).resolves.toEqual({ id: 'j-1' });
+      await expect(
+        service.createGuardianJustificationRequest('stu-1', {
+          startDate: '2026-06-15',
+          endDate: '2026-06-15',
+          reason: 'Viaje familiar',
+        }),
+      ).resolves.toEqual({ id: 'j-1' });
+      expect(mockSeasons.justificationWindow).toHaveBeenCalledWith('MANANA');
+    });
+
+    it('rechaza la solicitud del tutor fuera de plazo sin crear nada', async () => {
+      mockPrisma.enrollment.findFirst.mockResolvedValue(guardianEnrollment);
+
+      await expect(
+        service.createGuardianJustificationRequest('stu-1', {
+          startDate: '2026-05-29',
+          endDate: '2026-06-01',
+          reason: 'Consulta médica',
+        }),
+      ).rejects.toThrow(BadRequestException);
+      expect(mockPrisma.attendanceJustification.create).not.toHaveBeenCalled();
+    });
+
+    it('el personal puede registrar fuera de plazo, pero queda marcado', async () => {
+      mockPrisma.enrollment.findUnique.mockResolvedValue({
+        id: 'enr-1',
+        student: { names: 'Mateo', lastNamePaterno: 'Perez' },
+        classroom: { shift: 'MANANA' },
+      });
+      mockPrisma.attendanceJustification.create.mockImplementation(async ({ data }: any) => ({
+        id: 'j-2',
+        ...data,
+      }));
+      mockPrisma.attendanceRecord.updateMany.mockResolvedValue({ count: 2 });
+
+      const late = await service.createJustificationRange(
+        { enrollmentId: 'enr-1', startDate: '2026-05-25', endDate: '2026-05-26', reason: 'Gripe' } as any,
+        adminUser as any,
+      );
+      expect(late.outOfTime).toBe(true);
+      expect(late.data.reason).toBe('Gripe [Fuera de plazo]');
+
+      const onTime = await service.createJustificationRange(
+        { enrollmentId: 'enr-1', startDate: '2026-06-03', endDate: '2026-06-03', reason: 'Gripe' } as any,
+        adminUser as any,
+      );
+      expect(onTime.outOfTime).toBe(false);
+      expect(onTime.data.reason).toBe('Gripe');
     });
   });
 });

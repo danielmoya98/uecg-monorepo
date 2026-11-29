@@ -12,6 +12,7 @@ import { ClassroomsService } from '@/features/classrooms/api/classrooms.service'
 import type { Classroom } from '@/features/classrooms/types/classrooms.types'
 
 import { useTimetableExport } from '../hooks/use-timetable-export'
+import { TimetableVariantSelect } from './timetable-variant-select'
 import { ClassroomsSkeleton } from './classrooms-skeleton'
 import { ClassroomCard } from './classroom-card'
 import { ClassroomScheduleDrawer } from './classroom-schedule-drawer'
@@ -71,7 +72,7 @@ export function TimetablesPage() {
         <h2 className="text-xl font-black uppercase tracking-tighter text-uecg-dark">
           Módulo Bloqueado
         </h2>
-        <p className="text-[11px] font-bold text-uecg-gray mt-2 uppercase tracking-widest leading-relaxed">
+        <p className="text-caption font-bold text-uecg-gray mt-2 uppercase tracking-widest leading-relaxed">
           Debe crear o activar una Gestión Académica (Año Escolar) antes de visualizar la matriz de
           horarios.
         </p>
@@ -92,6 +93,7 @@ export function TimetablesPage() {
         description="Diseño de bloques pedagógicos y control de colisiones docentes."
       >
 
+        {canManageTimetables && <TimetableVariantSelect />}
         {canManageTimetables && (
           <PageHeaderButton
             id="btn-export-timetables"

@@ -1,3 +1,4 @@
+import { newUuid } from '@/shared/utils/uuid'
 import { api } from '@/shared/api/client'
 import type { Subject, SubjectPayload, SubjectsResponse } from '../types/subjects.types'
 
@@ -26,7 +27,7 @@ export const SubjectsService = {
   create: async (data: SubjectPayload): Promise<Subject> => {
     const response = await api.post('/subjects', data, {
       headers: {
-        'x-idempotency-key': crypto.randomUUID(),
+        'x-idempotency-key': newUuid(),
       },
     })
     return response.data

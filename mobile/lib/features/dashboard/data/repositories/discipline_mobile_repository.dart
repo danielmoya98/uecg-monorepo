@@ -1,5 +1,6 @@
 import 'package:dio/dio.dart';
 import '../../../../core/network/api_client.dart';
+import '../../../../core/network/api_error.dart';
 
 class ParentCitationModel {
   final String id;
@@ -9,12 +10,14 @@ class ParentCitationModel {
   final String studentRude;
   final String reason;
   final String detailedReason;
+  final String title;
   final String scheduledAt;
   final String location;
   final String status;
   final String? confirmedAt;
   final String? parentNotes;
   final String? meetingMinutes;
+  final String? issuedByName;
 
   ParentCitationModel({
     required this.id,
@@ -24,35 +27,42 @@ class ParentCitationModel {
     required this.studentRude,
     required this.reason,
     required this.detailedReason,
+    this.title = '',
     required this.scheduledAt,
     required this.location,
     required this.status,
     this.confirmedAt,
     this.parentNotes,
     this.meetingMinutes,
+    this.issuedByName,
   });
 
   factory ParentCitationModel.fromJson(Map<String, dynamic> json) {
     final student = json['student'] as Map<String, dynamic>?;
     final sName = student != null
-        ? '${student['firstName'] ?? ''} ${student['lastName'] ?? ''}'.trim()
-        : 'Estudiante';
-    final sRude = student?['rudeCode']?.toString() ?? '';
+        ? [student['names'] ?? student['firstName'], student['lastNamePaterno'] ?? student['lastName']]
+            .where((e) => e != null && e.toString().trim().isNotEmpty)
+            .join(' ')
+        : '';
+    final issuedBy = json['issuedBy'] as Map<String, dynamic>?;
 
     return ParentCitationModel(
       id: json['id']?.toString() ?? '',
-      serialNumber: json['serialNumber']?.toString() ?? '',
+      serialNumber: (json['citationNumber'] ?? json['serialNumber'])?.toString() ?? '',
       studentId: json['studentId']?.toString() ?? '',
-      studentName: sName,
-      studentRude: sRude,
-      reason: json['reason']?.toString() ?? 'DISCIPLINARY_FAULT',
-      detailedReason: json['detailedReason']?.toString() ?? '',
-      scheduledAt: json['scheduledAt']?.toString() ?? '',
-      location: json['location']?.toString() ?? 'Dirección / Regencia',
+      studentName: sName.isEmpty ? 'Estudiante' : sName,
+      studentRude: student?['rudeCode']?.toString() ?? '',
+      reason: json['reason']?.toString() ?? 'DISCIPLINARY',
+      detailedReason:
+          (json['description'] ?? json['detailedReason'])?.toString() ?? '',
+      title: json['title']?.toString() ?? '',
+      scheduledAt: (json['scheduledDate'] ?? json['scheduledAt'])?.toString() ?? '',
+      location: json['location']?.toString() ?? 'Regencia / Inspectoría General',
       status: json['status']?.toString() ?? 'PENDING',
-      confirmedAt: json['confirmedAt']?.toString(),
-      parentNotes: json['parentNotes']?.toString(),
-      meetingMinutes: json['meetingMinutes']?.toString(),
+      confirmedAt: (json['parentConfirmedAt'] ?? json['confirmedAt'])?.toString(),
+      parentNotes: (json['parentResponseNotes'] ?? json['parentNotes'])?.toString(),
+      meetingMinutes: (json['attendanceMinutes'] ?? json['meetingMinutes'])?.toString(),
+      issuedByName: issuedBy?['fullName']?.toString(),
     );
   }
 }
@@ -65,7 +75,7 @@ class DisciplineMobileRepository {
   /// Obtiene las citaciones dirigidas al tutor autenticado
   Future<List<ParentCitationModel>> getMyCitations() async {
     try {
-      final response = await _dio.get('/discipline/citations/my');
+      final response = await _dio.get('/discipline/citations/my-citations');
       final data = response.data;
       final list = data is List
           ? data
@@ -77,7 +87,7 @@ class DisciplineMobileRepository {
           .toList();
     } on DioException catch (e) {
       final message =
-          e.response?.data?['message'] ?? 'Error al obtener citaciones';
+          apiErrorMessage(e, 'Error al obtener citaciones');
       throw Exception(message);
     } catch (e) {
       throw Exception('Error al cargar citaciones: $e');
@@ -92,7 +102,7 @@ class DisciplineMobileRepository {
     try {
       final response = await _dio.patch(
         '/discipline/citations/$citationId/confirm',
-        data: {if (notes != null && notes.isNotEmpty) 'notes': notes},
+        data: {if (notes != null && notes.isNotEmpty) 'responseNotes': notes},
       );
       final data = response.data;
       final map = data is Map<String, dynamic> && data.containsKey('data')
@@ -101,11 +111,32 @@ class DisciplineMobileRepository {
 
       return ParentCitationModel.fromJson(map);
     } on DioException catch (e) {
-      final message = e.response?.data?['message'] ??
-          'Error al confirmar asistencia a la citación';
+      final message = apiErrorMessage(e, 'Error al confirmar asistencia a la citación');
       throw Exception(message);
     } catch (e) {
       throw Exception('Error al confirmar citación: $e');
+    }
+  }
+}
+
+extension ParentCitationX on ParentCitationModel {
+  DateTime? get scheduledDateTime => DateTime.tryParse(scheduledAt)?.toLocal();
+
+  /// Citación que requiere acción del tutor.
+  bool get needsConfirmation => status == 'PENDING' || status == 'NOTIFIED';
+
+  String get statusLabel {
+    switch (status) {
+      case 'CONFIRMED_BY_PARENT':
+        return 'CONFIRMADA';
+      case 'ATTENDED':
+        return 'ATENDIDA';
+      case 'UNATTENDED':
+        return 'NO ASISTIÓ';
+      case 'CANCELLED':
+        return 'CANCELADA';
+      default:
+        return 'PENDIENTE';
     }
   }
 }

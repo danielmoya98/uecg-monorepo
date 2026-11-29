@@ -1,11 +1,13 @@
 import { useState } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
-import { Plus, CheckCheck, Trash2, Edit3, Loader2, Sparkles, AlertCircle, FileSpreadsheet } from 'lucide-react'
+import { Plus, CheckCheck, Trash2, Edit3, Sparkles, AlertCircle, FileSpreadsheet } from 'lucide-react'
 import { toast } from 'sonner'
 import { GradesService } from '../api/grades.service'
 import { CreateContinuousItemDrawer } from './create-continuous-item-drawer'
 import { RecordContinuousScoresModal } from './record-continuous-scores-modal'
 import type { AssessmentDimension, ContinuousAssessmentItem, ContinuousSummaryResponse } from '../types/grades.types'
+import { Spinner, confirm, Button } from '@/shared/ui'
+import type { ApiError } from '@/shared/api/api-error'
 
 interface ContinuousAssessmentTabProps {
   teacherAssignmentId: string
@@ -59,7 +61,7 @@ export const ContinuousAssessmentTab = ({
       queryClient.invalidateQueries({ queryKey: ['continuous-items', teacherAssignmentId, trimesterId] })
       queryClient.invalidateQueries({ queryKey: ['continuous-summary', teacherAssignmentId, trimesterId] })
     },
-    onError: (err: any) => {
+    onError: (err: ApiError) => {
       toast.error(err.response?.data?.message || 'Error al eliminar actividad')
     },
   })
@@ -75,7 +77,7 @@ export const ContinuousAssessmentTab = ({
       queryClient.invalidateQueries({ queryKey: ['continuous-summary', teacherAssignmentId, trimesterId] })
       if (onConsolidationSuccess) onConsolidationSuccess()
     },
-    onError: (err: any) => {
+    onError: (err: ApiError) => {
       toast.error(err.response?.data?.message || 'Error al consolidar a la planilla trimestral')
     },
   })
@@ -143,33 +145,31 @@ export const ContinuousAssessmentTab = ({
         {/* Buttons */}
         <div className="flex items-center gap-2">
           {isEditable && (
-            <button
-              type="button"
+            <Button variant="secondary"
               onClick={() => setIsCreateOpen(true)}
-              className="flex items-center gap-2 px-4 py-2 border border-uecg-line bg-gray-50 hover:bg-gray-100 text-uecg-dark text-xs font-black uppercase tracking-wider transition-all"
             >
               <Plus className="w-4 h-4" />
               Nueva Actividad
-            </button>
+            </Button>
           )}
 
           {isEditable && studentSummaries.length > 0 && (
             <button
               type="button"
-              onClick={() => {
-                if (
-                  confirm(
-                    '¿Desea consolidar los promedios continuos a la Planilla Trimestral oficial (Ley 070)? Esto sobreescribirá las notas SER, SABER, HACER y AUTOEVALUACIÓN con el promedio exacto de las actividades.',
-                  )
-                ) {
-                  syncMutation.mutate()
-                }
+              onClick={async () => {
+                const ok = await confirm({
+                  title: 'Consolidar a la planilla trimestral',
+                  description:
+                    'Las notas SER, SABER, HACER y AUTOEVALUACIÓN de la planilla oficial (Ley 070) se reemplazarán por el promedio exacto de las actividades.',
+                  confirmLabel: 'Consolidar notas',
+                })
+                if (ok) syncMutation.mutate()
               }}
               disabled={syncMutation.isPending}
               className="flex items-center gap-2 px-5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-black uppercase tracking-wider transition-all shadow-[2px_2px_0px_0px_rgba(0,0,0,0.2)] disabled:opacity-50"
             >
               {syncMutation.isPending ? (
-                <Loader2 className="w-4 h-4 animate-spin" />
+                <Spinner size="md" label="" />
               ) : (
                 <Sparkles className="w-4 h-4" />
               )}
@@ -183,12 +183,12 @@ export const ContinuousAssessmentTab = ({
       <div className="flex flex-col gap-3">
         <h3 className="text-xs font-black uppercase tracking-widest text-uecg-dark flex items-center gap-2">
           <span>Actividades del Cuaderno Pedagógico</span>
-          <span className="text-[10px] text-gray-400 font-bold">({items.length} registradas)</span>
+          <span className="text-micro text-gray-400 font-bold">({items.length} registradas)</span>
         </h3>
 
         {isItemsLoading ? (
           <div className="flex items-center justify-center p-12 bg-white border border-uecg-line">
-            <Loader2 className="w-6 h-6 animate-spin mr-2 text-gray-400" />
+            <Spinner size="lg" className="mr-2 text-gray-400" />
             <span className="text-xs font-bold text-gray-500 uppercase">Cargando actividades...</span>
           </div>
         ) : items.length === 0 ? (
@@ -197,7 +197,7 @@ export const ContinuousAssessmentTab = ({
             <p className="text-xs font-bold text-gray-500 uppercase tracking-wider">
               No hay actividades creadas en esta dimensión
             </p>
-            <p className="text-[11px] text-gray-400 mt-1">
+            <p className="text-caption text-gray-400 mt-1">
               Haga clic en "+ Nueva Actividad" para registrar exámenes, prácticas o tareas.
             </p>
           </div>
@@ -214,10 +214,10 @@ export const ContinuousAssessmentTab = ({
                 >
                   <div className="flex flex-col gap-2">
                     <div className="flex items-center justify-between">
-                      <span className={`text-[9px] font-black uppercase px-2 py-0.5 border ${dimConf.badge}`}>
+                      <span className={`text-micro font-black uppercase px-2 py-0.5 border ${dimConf.badge}`}>
                         {dimConf.label} ({dimConf.maxWeight} pts)
                       </span>
-                      <span className="text-[10px] font-mono text-gray-500">
+                      <span className="text-micro font-mono text-gray-500">
                         Base: <strong className="text-uecg-dark">{item.maxScore} pts</strong>
                       </span>
                     </div>
@@ -227,20 +227,20 @@ export const ContinuousAssessmentTab = ({
                     </h4>
 
                     {item.description && (
-                      <p className="text-[11px] text-gray-500 line-clamp-2 italic">
+                      <p className="text-caption text-gray-500 line-clamp-2 italic">
                         {item.description}
                       </p>
                     )}
 
                     {item.dueDate && (
-                      <span className="text-[10px] text-gray-400 font-medium">
+                      <span className="text-micro text-gray-400 font-medium">
                         Fecha límite: {new Date(item.dueDate).toLocaleDateString('es-BO')}
                       </span>
                     )}
                   </div>
 
                   <div className="flex items-center justify-between pt-3 mt-3 border-t border-gray-100">
-                    <span className="text-[10px] font-bold text-gray-600">
+                    <span className="text-micro font-bold text-gray-600">
                       {scoresRecorded > 0 ? (
                         <span className="text-emerald-700 font-black">
                           ✓ {scoresRecorded} notas asentadas
@@ -254,25 +254,28 @@ export const ContinuousAssessmentTab = ({
                       {isEditable && (
                         <button
                           type="button"
-                          onClick={() => {
-                            if (confirm(`¿Desea eliminar la actividad "${item.title}"?`)) {
-                              deleteMutation.mutate(item.id)
-                            }
+                          onClick={async () => {
+                            const ok = await confirm({
+                              title: 'Eliminar actividad',
+                              description: `Se eliminará "${item.title}" y sus calificaciones registradas.`,
+                              confirmLabel: 'Eliminar',
+                              tone: 'danger',
+                            })
+                            if (ok) deleteMutation.mutate(item.id)
                           }}
                           className="p-1.5 text-gray-400 hover:text-red-600 transition-colors"
                           title="Eliminar actividad"
+                          aria-label={`Eliminar actividad ${item.title}`}
                         >
                           <Trash2 className="w-4 h-4" />
                         </button>
                       )}
-                      <button
-                        type="button"
+                      <Button variant="dark" size="sm"
                         onClick={() => setSelectedItemForGrading(item)}
-                        className="px-3 py-1 bg-uecg-dark text-white text-[10px] font-black uppercase tracking-wider hover:bg-uecg-blue transition-colors flex items-center gap-1"
                       >
                         <Edit3 className="w-3 h-3" />
                         {isEditable ? 'Calificar' : 'Ver Notas'}
-                      </button>
+                      </Button>
                     </div>
                   </div>
                 </div>
@@ -290,19 +293,19 @@ export const ContinuousAssessmentTab = ({
               <h3 className="text-xs font-black uppercase tracking-widest text-uecg-dark">
                 Consolidado Calculado por Dimensiones (Ley 070)
               </h3>
-              <p className="text-[11px] text-gray-500 mt-0.5">
+              <p className="text-caption text-gray-500 mt-0.5">
                 Cálculo automático de los promedios ponderados en base a las actividades registradas arriba.
               </p>
             </div>
-            <div className="flex items-center gap-2 text-[10px] font-bold text-gray-600 bg-gray-50 px-3 py-1.5 border border-uecg-line">
+            <div className="flex items-center gap-2 text-micro font-bold text-gray-600 bg-gray-50 px-3 py-1.5 border border-uecg-line">
               <AlertCircle className="w-3.5 h-3.5 text-blue-600" />
               <span>Suma oficial: SER (10) + SABER (45) + HACER (40) + AUTO (5) = 100 pts</span>
             </div>
           </div>
 
-          <div className="overflow-x-auto custom-scrollbar">
+          <div className="swiss-cards overflow-x-auto custom-scrollbar">
             <table className="w-full text-left border-collapse min-w-[700px]">
-              <thead className="bg-uecg-dark text-white text-[10px] font-black uppercase tracking-widest">
+              <thead className="bg-uecg-dark text-white text-micro font-black uppercase tracking-widest">
                 <tr>
                   <th className="p-2.5 border-r border-white/20">Estudiante</th>
                   <th className="p-2.5 text-center border-r border-white/20 w-20">SER (/10)</th>
@@ -345,11 +348,11 @@ export const ContinuousAssessmentTab = ({
                     </td>
                     <td className="p-2 border-l border-uecg-line text-center">
                       {summary.isConsolidated ? (
-                        <span className="text-[10px] font-black text-emerald-700 flex items-center justify-center gap-1">
+                        <span className="text-micro font-black text-emerald-700 flex items-center justify-center gap-1">
                           <CheckCheck className="w-3.5 h-3.5" /> Consolidado
                         </span>
                       ) : (
-                        <span className="text-[10px] font-bold text-gray-400">
+                        <span className="text-micro font-bold text-gray-400">
                           Sin sincronizar
                         </span>
                       )}

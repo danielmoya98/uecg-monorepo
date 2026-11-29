@@ -10,6 +10,7 @@ import { RoleTable } from './role-table'
 import { RoleGrid } from './role-grid'
 import { RbacMatrix } from './rbac-matrix'
 import RoleDrawer from './role-drawer'
+import { Tabs } from '@/shared/ui'
 
 export default function RbacPage() {
   // 1. Doble escudo de seguridad: validamos sesión y habilidades ABAC síncronas del router
@@ -51,53 +52,24 @@ export default function RbacPage() {
       <div className="flex flex-col gap-6 w-full">
 
         {/* Cabecera Brutalista */}
-        <RbacHeader onOpenCreate={() => handleAction('create')} />
+        <RbacHeader />
 
         {/* Selector de Pestañas Suizo Brutalista */}
-        <div
-          className="flex border-b border-uecg-line dark:border-zinc-800 w-full gap-2 mt-2 pb-0"
-          role="tablist"
-          aria-label="Opciones de administración de seguridad"
-        >
-          <button
-            type="button"
-            role="tab"
-            aria-selected={activeTab === 'list'}
-            aria-controls="panel-roles-list"
-            onClick={() => setActiveTab('list')}
-            className={`px-5 py-3 font-black uppercase tracking-widest text-[10px] flex items-center gap-2.5 cursor-pointer border transition-all duration-200 outline-none ${
-              activeTab === 'list'
-                ? 'bg-uecg-dark text-white border-uecg-dark shadow-sm dark:bg-zinc-800 dark:border-zinc-700'
-                : 'bg-white dark:bg-zinc-900 text-uecg-gray dark:text-zinc-400 border-uecg-line dark:border-zinc-800 hover:text-uecg-dark dark:hover:text-white hover:border-uecg-dark'
-            }`}
-          >
-            <Layers className="w-4 h-4 shrink-0" />
-            Perfiles Registrados
-          </button>
-          <button
-            type="button"
-            role="tab"
-            aria-selected={activeTab === 'matrix'}
-            aria-controls="panel-security-matrix"
-            onClick={() => setActiveTab('matrix')}
-            className={`px-5 py-3 font-black uppercase tracking-widest text-[10px] flex items-center gap-2.5 cursor-pointer border transition-all duration-200 outline-none ${
-              activeTab === 'matrix'
-                ? 'bg-uecg-dark text-white border-uecg-dark shadow-sm dark:bg-zinc-800 dark:border-zinc-700'
-                : 'bg-white dark:bg-zinc-900 text-uecg-gray dark:text-zinc-400 border-uecg-line dark:border-zinc-800 hover:text-uecg-dark dark:hover:text-white hover:border-uecg-dark'
-            }`}
-          >
-            <ShieldCheck className="w-4 h-4 shrink-0" />
-            Matriz de Permisos Global
-          </button>
-        </div>
+        <Tabs
+          aria-label="Secciones de control de accesos"
+          value={activeTab}
+          onValueChange={(v) => setActiveTab(v as typeof activeTab)}
+          items={[
+            { value: 'list', label: 'Perfiles Registrados', icon: <Layers className="w-4 h-4 shrink-0" /> },
+            { value: 'matrix', label: 'Matriz de Permisos Global', icon: <ShieldCheck className="w-4 h-4 shrink-0" /> },
+          ]}
+        />
 
         {/* CONTENIDOS DE PESTAÑAS */}
         <div className="w-full mt-2">
           {activeTab === 'list' ? (
             <div
               id="panel-roles-list"
-              role="tabpanel"
-              aria-labelledby="tab-roles-list"
               className="flex flex-col gap-6 w-full animate-in fade-in slide-in-from-bottom-2 duration-300"
             >
               {/* Filtros Rápidos (Buscador y Selector Grid/Table) */}
@@ -118,8 +90,6 @@ export default function RbacPage() {
           ) : (
             <div
               id="panel-security-matrix"
-              role="tabpanel"
-              aria-labelledby="tab-security-matrix"
               className="w-full animate-in fade-in slide-in-from-bottom-2 duration-300"
             >
               <RbacMatrix />

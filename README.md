@@ -20,10 +20,10 @@ uecg-monorepo/
 
 | Proyecto | Directorio | Stack Tecnológico | Arquitectura | Rol / Consumo | Destino Despliegue |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| **Backend API** | [`api/`](api/) | NestJS 11, Prisma 7, PostgreSQL, Redis, BullMQ | Modular + DDD + ABAC | Núcleo de datos, auth, reportes PDF y tiempo real (SSE/FCM). Consumido por `web-admin` y `mobile`. | **Render** (`web_service`) |
-| **Web Admin** | [`web-admin/`](web-admin/) | React 19, Vite, TypeScript, TanStack Router | Feature-Sliced Design (FSD) | Gestión académica, inscripciones RUDE, calificaciones, horarios y carnets. | **Netlify** (SPA) |
+| **Backend API** | [`api/`](api/) | NestJS 11, Prisma 7, PostgreSQL, Redis, BullMQ | Modular + DDD + ABAC | Núcleo de datos, auth, reportes PDF y tiempo real (SSE/FCM). Consumido por `web-admin` y `mobile`. | **Local (PC)** (`web_service`) |
+| **Web Admin** | [`web-admin/`](web-admin/) | React 19, Vite, TypeScript, TanStack Router | Feature-Sliced Design (FSD) | Gestión académica, inscripciones RUDE, calificaciones, horarios y carnets. | **Local (PC)** (SPA) |
 | **Mobile App** | [`mobile/`](mobile/) | Flutter 3.x, Dart, Riverpod, GoRouter, Dio | Clean Architecture | Portal móvil para tutores, estudiantes y profesores (asistencia QR, notas, avisos). | App Stores (Android / iOS) |
-| **Landing Page** | [`landing/`](landing/) | Astro 5, TypeScript, Tailwind CSS | Static Site Generation (SSG) | Sitio público institucional, noticias, admisiones y proyectos. | **Netlify** (Static) |
+| **Landing Page** | [`landing/`](landing/) | Astro 5, TypeScript, Tailwind CSS | Static Site Generation (SSG) | Sitio público institucional, noticias, admisiones y proyectos. | **Local (PC)** (Static) |
 
 ---
 
@@ -56,9 +56,11 @@ El desarrollo en este repositorio sigue estrictamente el modelo **GitFlow** y la
 El monorepo cuenta con flujos automatizados en GitHub Actions:
 
 - **CI (`.github/workflows/ci.yml`)**: Validación automática de compilación, análisis estático y suites de pruebas ante cambios en `main`, `develop` o Pull Requests.
-- **API Backend**: Desplegado en **Render** mediante Deploy Hooks automáticos (`.github/workflows/deploy-render-api.yml`).
-- **Web Admin**: Desplegado en **Netlify** con configuración SPA (`.github/workflows/deploy-netlify-web-admin.yml`).
-- **Landing Page**: Desplegado en **Netlify** como sitio estático optimizado (`.github/workflows/deploy-netlify-landing.yml`).
+- **Ejecución local**: la plataforma completa corre en un PC de la institución (sin Render ni Netlify).
+  - API: `cd api && npm run start:dev` (puerto 4000, accesible desde la red en `http://<IP-del-PC>:4000/api/v1`).
+  - Web Admin: `cd web-admin && npm run dev -- --host` · Landing: `cd landing && npm run dev -- --host`.
+  - App móvil: `cd mobile && flutter run --dart-define-from-file=env/local.json` (copiar `env/local.example.json` y poner la IP del PC).
+  - Firewall de Windows: permitir el puerto TCP 4000 en la red privada para que los celulares lleguen a la API.
 
 ---
 

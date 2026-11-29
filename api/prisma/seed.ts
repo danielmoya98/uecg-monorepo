@@ -1,3 +1,4 @@
+import 'dotenv/config';
 import { Pool } from 'pg';
 import { PrismaPg } from '@prisma/adapter-pg';
 import {
@@ -128,17 +129,26 @@ async function main() {
       ]),
     },
     {
-      name: 'ADMINISTRATIVO',
-      description: 'Personal de Secretaría y Regencia (Inscripciones, RUDE, Asistencias, Pases)',
+      name: 'SECRETARIA',
+      description: 'Secretaría Académica y Kárdex (Inscripciones, RUDE, Certificados, Carnets)',
       perms: getPermIds([
         SystemPermissions.READ_ALL_DASHBOARD,
         SystemPermissions.READ_ALL_STUDENT,
         SystemPermissions.UPDATE_ALL_STUDENT,
         SystemPermissions.READ_ALL_ENROLLMENT,
         SystemPermissions.WRITE_ANY_ENROLLMENT,
+        SystemPermissions.CREATE_ANY_IDENTITY,
+        SystemPermissions.READ_ALL_GRADE,
+      ]),
+    },
+    {
+      name: 'REGENTE',
+      description: 'Regencia y Control Disciplinario (Asistencias, Atrasos, Licencias, Citaciones)',
+      perms: getPermIds([
+        SystemPermissions.READ_ALL_DASHBOARD,
+        SystemPermissions.READ_ALL_STUDENT,
         SystemPermissions.READ_ALL_ATTENDANCE,
         SystemPermissions.MANAGE_ALL_ATTENDANCE,
-        SystemPermissions.CREATE_ANY_IDENTITY,
         SystemPermissions.MANAGE_ALL_DISCIPLINE,
         SystemPermissions.READ_ALL_DISCIPLINE,
         SystemPermissions.MANAGE_ALL_CITATION,
@@ -154,6 +164,15 @@ async function main() {
         SystemPermissions.READ_OWN_ENROLLMENT,
         SystemPermissions.CREATE_OWN_ATTENDANCE,
         SystemPermissions.UPDATE_OWN_GRADE,
+        SystemPermissions.READ_OWN_TIMETABLE,
+      ]),
+    },
+    {
+      name: 'ESTUDIANTE',
+      description: 'Estudiante Regular (Consulta de Calificaciones, Boletines, Horarios)',
+      perms: getPermIds([
+        SystemPermissions.READ_OWN_STUDENT,
+        SystemPermissions.READ_OWN_GRADE,
         SystemPermissions.READ_OWN_TIMETABLE,
       ]),
     },
@@ -238,12 +257,12 @@ async function main() {
     },
   });
 
-  // 3.3 PERSONAL ADMINISTRATIVO (Secretaría & Regencia)
+  // 3.3 PERSONAL DE SECRETARÍA Y REGENCIA
   const secretariaUser = await prisma.user.upsert({
     where: { email: 'secretaria@uecg.edu.bo' },
     update: {
       password: adminHash,
-      roleId: dbRoles['ADMINISTRATIVO'].id,
+      roleId: dbRoles['SECRETARIA'].id,
       status: 'ACTIVE',
       requiresPasswordChange: false,
     },
@@ -251,7 +270,7 @@ async function main() {
       email: 'secretaria@uecg.edu.bo',
       fullName: 'Lic. Carmen Rosa Arce Daza',
       password: adminHash,
-      roleId: dbRoles['ADMINISTRATIVO'].id,
+      roleId: dbRoles['SECRETARIA'].id,
       status: 'ACTIVE',
       requiresPasswordChange: false,
       ci: encryptField('10000002'),
@@ -265,7 +284,7 @@ async function main() {
     where: { email: 'regente@uecg.edu.bo' },
     update: {
       password: adminHash,
-      roleId: dbRoles['ADMINISTRATIVO'].id,
+      roleId: dbRoles['REGENTE'].id,
       status: 'ACTIVE',
       requiresPasswordChange: false,
     },
@@ -273,7 +292,7 @@ async function main() {
       email: 'regente@uecg.edu.bo',
       fullName: 'Prof. Roberto Flores Mendez',
       password: adminHash,
-      roleId: dbRoles['ADMINISTRATIVO'].id,
+      roleId: dbRoles['REGENTE'].id,
       status: 'ACTIVE',
       requiresPasswordChange: false,
       ci: encryptField('10000003'),
@@ -352,7 +371,7 @@ async function main() {
         name: 'Unidad Educativa Colegio Che Guevara',
         directorId: directoraUser.id,
         schedulingMode: SchedulingMode.FIXED_BASE,
-        shifts: [Shift.MANANA, Shift.TARDE],
+        shifts: [Shift.MANANA],
         levels: [EducationLevel.SECUNDARIA],
         lateToleranceMinutes: 10,
         absentToleranceMinutes: 20,
@@ -378,7 +397,7 @@ async function main() {
         motto: 'Estudio, Disciplina y Superación',
         directorId: directoraUser.id,
         schedulingMode: SchedulingMode.FIXED_BASE,
-        shifts: [Shift.MANANA, Shift.TARDE],
+        shifts: [Shift.MANANA],
         levels: [EducationLevel.SECUNDARIA],
         lateToleranceMinutes: 10,
         absentToleranceMinutes: 20,

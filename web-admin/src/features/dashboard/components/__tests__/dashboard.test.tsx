@@ -69,7 +69,7 @@ describe("Dashboard Module - Presentational Widgets Tests", () => {
     it("debe renderizar las métricas globales con datos simulados", () => {
       render(<GlobalMetricsWidget stats={mockGlobalStats} isLoading={false} />);
       expect(screen.getByText("Estado del Colegio")).toBeInTheDocument();
-      expect(screen.getByText("1200")).toBeInTheDocument();
+      expect(screen.getByText("1.200")).toBeInTheDocument();
       expect(screen.getByText("60")).toBeInTheDocument();
       expect(screen.getByText("32")).toBeInTheDocument();
       expect(screen.getByText("Última Act.: 17/06/2026 09:30")).toBeInTheDocument();
@@ -82,8 +82,8 @@ describe("Dashboard Module - Presentational Widgets Tests", () => {
       expect(screen.getByText("Estado del Colegio")).toBeInTheDocument();
       expect(screen.getByText("Despacho Directivo: Notas y Plazos")).toBeInTheDocument();
       expect(screen.getByText("Supervisión del Plantel y Aulas")).toBeInTheDocument();
-      expect(screen.getByText("Prórrogas Notas")).toBeInTheDocument();
-      expect(screen.getByText("Centralizadores")).toBeInTheDocument();
+      expect(screen.getByText("Supervisión de Calificaciones")).toBeInTheDocument();
+      expect(screen.getByText("Gestión y Periodos")).toBeInTheDocument();
     });
   });
 
@@ -94,7 +94,7 @@ describe("Dashboard Module - Presentational Widgets Tests", () => {
       expect(screen.getByText("Ventanilla de Matrícula y Admisiones")).toBeInTheDocument();
       expect(screen.getByText("Padrón de Infraestructura y Cursos")).toBeInTheDocument();
       expect(screen.getByText("Estudiantes / RUDE")).toBeInTheDocument();
-      expect(screen.getAllByText("Carnets Escolares").length).toBeGreaterThanOrEqual(1);
+      expect(screen.getByText("Aulas y Cupos")).toBeInTheDocument();
     });
   });
 

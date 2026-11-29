@@ -16,7 +16,7 @@ describe('Módulo Users - Pruebas Unitarias y de Humo', () => {
         />
       )
 
-      expect(screen.getByText(/Mostrando página 1 de 5 • Total: 45 registros/i)).toBeInTheDocument()
+      expect(screen.getByText(/Mostrando página 1 de 5 • Total: 45 usuarios/i)).toBeInTheDocument()
       expect(screen.getByRole('button', { name: /Ir a la página anterior/i })).toBeDisabled()
       expect(screen.getByRole('button', { name: /Ir a la página siguiente/i })).toBeEnabled()
     })
@@ -52,7 +52,7 @@ describe('Módulo Users - Pruebas Unitarias y de Humo', () => {
         />
       )
 
-      const input = screen.getByPlaceholderText(/BUSCAR POR NOMBRE O CORREO EN EL SERVIDOR.../i)
+      const input = screen.getByPlaceholderText(/BUSCAR POR NOMBRE EN EL SERVIDOR/i)
       expect(input).toBeInTheDocument()
       expect(input).toHaveValue('Carlos')
     })
@@ -70,10 +70,26 @@ describe('Módulo Users - Pruebas Unitarias y de Humo', () => {
         />
       )
 
-      const input = screen.getByPlaceholderText(/BUSCAR POR NOMBRE O CORREO EN EL SERVIDOR.../i)
+      const input = screen.getByPlaceholderText(/BUSCAR POR NOMBRE EN EL SERVIDOR/i)
       fireEvent.change(input, { target: { value: 'Mendoza' } })
 
       expect(handleSearchChange).toHaveBeenCalledWith('Mendoza')
+    })
+
+    it('descarta números y símbolos (la búsqueda es solo por nombre)', () => {
+      const handleSearchChange = vi.fn()
+      render(
+        <UsersFilters
+          searchTerm=""
+          onSearchChange={handleSearchChange}
+          filterRole="Todos"
+          onRoleChange={() => {}}
+          viewMode="table"
+          onViewModeChange={() => {}}
+        />
+      )
+      fireEvent.change(screen.getByPlaceholderText(/BUSCAR POR NOMBRE EN EL SERVIDOR/i), { target: { value: 'Ana 123!' } })
+      expect(handleSearchChange).toHaveBeenCalledWith('Ana ')
     })
   })
 })

@@ -1,4 +1,11 @@
-import { IsNotEmpty, IsOptional, IsString, MaxLength } from 'class-validator';
+import {
+  IsArray,
+  IsNotEmpty,
+  IsOptional,
+  IsString,
+  IsUUID,
+  MaxLength,
+} from 'class-validator';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
 export class CreateRoleDto {
@@ -16,4 +23,22 @@ export class CreateRoleDto {
   @IsOptional()
   @MaxLength(255)
   description?: string;
+
+  @ApiPropertyOptional({
+    description: 'Permisos iniciales del rol (IDs del catálogo)',
+    type: [String],
+  })
+  @IsArray()
+  @IsUUID('4', { each: true })
+  @IsOptional()
+  permissionIds?: string[];
+
+  @ApiPropertyOptional({
+    description: 'Plantilla de la que se copian los permisos iniciales',
+    example: 'SECRETARIA',
+  })
+  @IsString()
+  @IsOptional()
+  @MaxLength(100)
+  templateName?: string;
 }

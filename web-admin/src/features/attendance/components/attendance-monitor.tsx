@@ -7,6 +7,7 @@ import { toast } from 'sonner'
 import { AttendanceService } from '../api/attendance.service'
 import type { ManualAttendancePayload } from '../types/attendance.types'
 import { ExceptionAttendanceDrawer } from './exception-attendance-drawer'
+import { Skeleton, IconButton } from '@/shared/ui'
 
 interface AttendanceMonitorProps {
   classroomId: string
@@ -79,39 +80,39 @@ export const AttendanceMonitor = ({
     return (
       <div className="flex flex-col gap-6 animate-in fade-in duration-300">
         {/* Skeleton Summary Bar */}
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 p-4 border border-uecg-line bg-white shadow-sm animate-pulse">
-          <div className="h-12 bg-gray-100" />
-          <div className="h-12 bg-gray-100" />
-          <div className="h-12 bg-gray-100" />
-          <div className="h-12 bg-gray-100" />
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 p-4 border border-uecg-line bg-white shadow-sm">
+          <Skeleton className="h-12" />
+          <Skeleton className="h-12" />
+          <Skeleton className="h-12" />
+          <Skeleton className="h-12" />
         </div>
 
         {/* Skeleton Table */}
-        <div className="border border-uecg-line bg-white shadow-sm overflow-hidden">
-          <table className="w-full text-left border-collapse">
+        <div className="swiss-cards border border-uecg-line bg-white shadow-sm overflow-x-auto">
+          <table className="w-full min-w-[640px] text-left border-collapse">
             <thead>
               <tr className="bg-gray-50 border-b border-uecg-line">
-                <th className="px-4 py-3 text-[10px] font-black uppercase tracking-widest text-uecg-gray border-r border-uecg-line">Estudiante</th>
-                <th className="px-4 py-3 text-[10px] font-black uppercase tracking-widest text-uecg-gray border-r border-uecg-line text-center">Hora</th>
-                <th className="px-4 py-3 text-[10px] font-black uppercase tracking-widest text-uecg-gray border-r border-uecg-line text-center">Estado</th>
-                <th className="px-4 py-3 text-[10px] font-black uppercase tracking-widest text-uecg-gray text-center">Acción Manual</th>
+                <th className="px-4 py-3 text-micro font-black uppercase tracking-widest text-uecg-gray border-r border-uecg-line">Estudiante</th>
+                <th className="px-4 py-3 text-micro font-black uppercase tracking-widest text-uecg-gray border-r border-uecg-line text-center">Hora</th>
+                <th className="px-4 py-3 text-micro font-black uppercase tracking-widest text-uecg-gray border-r border-uecg-line text-center">Estado</th>
+                <th className="px-4 py-3 text-micro font-black uppercase tracking-widest text-uecg-gray text-center">Acción Manual</th>
               </tr>
             </thead>
             <tbody>
               {Array.from({ length: 6 }).map((_, i) => (
-                <tr key={`att-sk-${i}`} className="border-b border-uecg-line animate-pulse">
+                <tr key={`att-sk-${i}`} className="border-b border-uecg-line">
                   <td className="px-4 py-3 border-r border-uecg-line">
-                    <div className="h-3.5 w-48 bg-gray-200" />
-                    <div className="h-2.5 w-24 bg-gray-100 mt-1" />
+                    <Skeleton className="h-3.5 w-48" />
+                    <Skeleton className="h-2.5 w-24 mt-1" />
                   </td>
                   <td className="px-4 py-3 border-r border-uecg-line text-center">
-                    <div className="h-3 w-16 bg-gray-100 mx-auto" />
+                    <Skeleton className="h-3 w-16 mx-auto" />
                   </td>
                   <td className="px-4 py-3 border-r border-uecg-line text-center">
-                    <div className="h-5 w-20 bg-gray-200 mx-auto" />
+                    <Skeleton className="h-5 w-20 mx-auto" />
                   </td>
                   <td className="px-4 py-3 text-center">
-                    <div className="h-7 w-32 bg-gray-100 mx-auto" />
+                    <Skeleton className="h-7 w-32 mx-auto" />
                   </td>
                 </tr>
               ))}
@@ -151,31 +152,31 @@ export const AttendanceMonitor = ({
       {/* TARJETAS DE RESUMEN */}
       <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
         <div className="border border-uecg-line bg-white p-4 text-center shadow-sm">
-          <span className="text-[10px] font-black uppercase tracking-widest text-uecg-gray">
+          <span className="text-micro font-black uppercase tracking-widest text-uecg-gray">
             Total Alumnos
           </span>
           <p className="text-2xl font-black text-uecg-dark mt-1">{summary.total}</p>
         </div>
         <div className="border border-green-200 bg-green-50/50 p-4 text-center shadow-sm">
-          <span className="text-[10px] font-black uppercase tracking-widest text-green-700">
+          <span className="text-micro font-black uppercase tracking-widest text-green-700">
             Presentes
           </span>
           <p className="text-2xl font-black text-green-700 mt-1">{summary.present}</p>
         </div>
         <div className="border border-yellow-200 bg-yellow-50/50 p-4 text-center shadow-sm">
-          <span className="text-[10px] font-black uppercase tracking-widest text-yellow-700">
+          <span className="text-micro font-black uppercase tracking-widest text-yellow-700">
             Atrasos
           </span>
           <p className="text-2xl font-black text-yellow-700 mt-1">{summary.late}</p>
         </div>
         <div className="border border-red-200 bg-red-50/50 p-4 text-center shadow-sm">
-          <span className="text-[10px] font-black uppercase tracking-widest text-red-700">
+          <span className="text-micro font-black uppercase tracking-widest text-red-700">
             Faltas
           </span>
           <p className="text-2xl font-black text-red-700 mt-1">{summary.absent}</p>
         </div>
         <div className="border border-gray-200 bg-gray-50/50 p-4 text-center shadow-sm">
-          <span className="text-[10px] font-black uppercase tracking-widest text-gray-500">
+          <span className="text-micro font-black uppercase tracking-widest text-gray-500">
             Esperando
           </span>
           <p className="text-2xl font-black text-gray-500 mt-1">{summary.pending}</p>
@@ -190,14 +191,14 @@ export const AttendanceMonitor = ({
               <Zap className="w-3.5 h-3.5 fill-amber-500 text-amber-500" />
               Toma de Asistencia Ágil
             </h3>
-            <p className="text-[10px] font-bold text-uecg-gray uppercase mt-0.5">
+            <p className="text-micro font-bold text-uecg-gray uppercase mt-0.5">
               Todos los alumnos inician como PRESENTES. Solo toque faltas o atrasos antes de enviar.
             </p>
           </div>
           <button
             type="button"
             onClick={() => setIsExceptionDrawerOpen(true)}
-            className="px-4 py-2 bg-amber-400 hover:bg-amber-500 text-uecg-dark font-black uppercase text-[11px] tracking-widest rounded-sm shadow-xs flex items-center gap-2 transition-all cursor-pointer select-none"
+            className="px-4 py-2 bg-amber-400 hover:bg-amber-500 text-uecg-dark font-black uppercase text-caption tracking-widest rounded-sm shadow-xs flex items-center gap-2 transition-all cursor-pointer select-none"
           >
             <Zap className="w-3.5 h-3.5 fill-current" />
             Marcado por Excepción (10s)
@@ -206,10 +207,10 @@ export const AttendanceMonitor = ({
       )}
 
       {/* TABLA DE ALUMNOS Y ACCIONES */}
-      <div className="bg-white border border-uecg-line overflow-hidden shadow-sm">
-        <table className="w-full text-left border-collapse">
+      <div className="swiss-cards bg-white border border-uecg-line overflow-x-auto shadow-sm">
+        <table className="w-full min-w-[640px] text-left border-collapse">
           <thead>
-            <tr className="bg-uecg-dark text-white text-[10px] font-black uppercase tracking-widest select-none">
+            <tr className="bg-uecg-dark text-white text-micro font-black uppercase tracking-widest select-none">
               <th className="p-4 border-b border-gray-700">Estudiante</th>
               <th className="p-4 border-b border-gray-700 text-center">Estado Actual</th>
               <th className="p-4 border-b border-gray-700">Hora de Registro</th>
@@ -234,7 +235,7 @@ export const AttendanceMonitor = ({
                   </td>
                   <td className="p-4 text-center">
                     <span
-                      className={`inline-flex items-center justify-center gap-1.5 px-3 py-1 text-[10px] tracking-widest border font-black ${config.classes}`}
+                      className={`inline-flex items-center justify-center gap-1.5 px-3 py-1 text-micro tracking-widest border font-black ${config.classes}`}
                     >
                       {currentStatus === 'PRESENT' && <CheckCircle2 className="w-3 h-3" />}
                       {currentStatus === 'LATE' && <Clock className="w-3 h-3" />}
@@ -242,7 +243,7 @@ export const AttendanceMonitor = ({
                       {config.label}
                     </span>
                   </td>
-                  <td className="p-4 text-uecg-gray tracking-widest text-[10px] font-mono">
+                  <td className="p-4 text-uecg-gray tracking-widest text-micro font-mono">
                     {student.timestamp
                       ? new Date(student.timestamp).toLocaleTimeString('es-BO')
                       : '--:--:--'}
@@ -251,36 +252,24 @@ export const AttendanceMonitor = ({
                   {canMarkAttendance && (
                     <td className="p-4">
                       <div className="flex items-center justify-end gap-1.5">
-                        <button
-                          type="button"
+                        <IconButton label={`Marcar a ${student.fullName} como Presente`} size="xs"
                           onClick={() => handleManualMark(student.enrollmentId, 'PRESENT')}
                           disabled={manualMutation.isPending}
-                          className="p-1.5 text-green-600 hover:bg-green-50 border border-transparent hover:border-green-200 transition-all outline-none cursor-pointer disabled:opacity-5"
-                          title="Marcar Presente"
-                          aria-label={`Marcar a ${student.fullName} como Presente`}
                         >
                           <CheckCircle2 className="w-4 h-4" />
-                        </button>
-                        <button
-                          type="button"
+                        </IconButton>
+                        <IconButton label={`Marcar a ${student.fullName} como Atrasado`} size="xs"
                           onClick={() => handleManualMark(student.enrollmentId, 'LATE')}
                           disabled={manualMutation.isPending}
-                          className="p-1.5 text-yellow-600 hover:bg-yellow-50 border border-transparent hover:border-yellow-200 transition-all outline-none cursor-pointer disabled:opacity-5"
-                          title="Marcar Atraso"
-                          aria-label={`Marcar a ${student.fullName} como Atrasado`}
                         >
                           <Clock className="w-4 h-4" />
-                        </button>
-                        <button
-                          type="button"
+                        </IconButton>
+                        <IconButton label={`Marcar a ${student.fullName} como Falta`} variant="danger" size="xs"
                           onClick={() => handleManualMark(student.enrollmentId, 'ABSENT')}
                           disabled={manualMutation.isPending}
-                          className="p-1.5 text-red-600 hover:bg-red-50 border border-transparent hover:border-red-200 transition-all outline-none cursor-pointer disabled:opacity-5"
-                          title="Marcar Falta"
-                          aria-label={`Marcar a ${student.fullName} como Falta`}
                         >
                           <XCircle className="w-4 h-4" />
-                        </button>
+                        </IconButton>
                       </div>
                     </td>
                   )}

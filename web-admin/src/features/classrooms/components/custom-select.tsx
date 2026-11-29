@@ -1,5 +1,6 @@
-import { useState, useEffect, useRef, useId } from 'react'
+import { useState, useEffect, useId, useRef } from 'react'
 import { ChevronDown } from 'lucide-react'
+import { useResetOnChange } from '@/shared/hooks/use-reset-on-change'
 
 interface Option {
   value: string
@@ -47,14 +48,14 @@ export const CustomSelect = ({
   }, [])
 
   // Sincronizar el focusedIndex con la opción seleccionada al abrir
-  useEffect(() => {
+  useResetOnChange([isOpen, value, options.map((o) => o.value)], () => {
     if (isOpen) {
       const selectedIdx = options.findIndex((o) => o.value === value)
       setFocusedIndex(selectedIdx >= 0 ? selectedIdx : 0)
     } else {
       setFocusedIndex(-1)
     }
-  }, [isOpen, value, options])
+  })
 
   // Scroll automático para mantener el elemento enfocado a la vista
   useEffect(() => {
@@ -221,7 +222,7 @@ export const CustomSelect = ({
                 }}
                 onKeyDown={(e) => handleOptionKeyDown(e, idx)}
                 onMouseEnter={() => setFocusedIndex(idx)}
-                className={`block w-full text-left px-3 py-2.5 text-[10px] font-bold uppercase tracking-widest transition-colors cursor-pointer outline-none ${
+                className={`block w-full text-left px-3 py-2.5 text-micro font-bold uppercase tracking-widest transition-colors cursor-pointer outline-none ${
                   isSelected
                     ? 'bg-uecg-blue text-white'
                     : isFocused

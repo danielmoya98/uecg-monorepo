@@ -41,7 +41,7 @@ Para lograr paridad de funcionalidad con el backend NestJS y la aplicación web 
 ## 3. Integración con el Backend Actual
 
 La integración con el backend NestJS se centraliza en:
-* **Endpoint Base**: `https://ue-cheguevara-backend-1.onrender.com/api/v1` (Render).
+* **Endpoint Base**: `http://<IP-del-PC>:4000/api/v1` (API local en la red; se define con `--dart-define-from-file=env/local.json`).
 * **Gestión de Sesión**:
   - Al hacer login/registro, NestJS devuelve un JWT que el cliente guarda en `FlutterSecureStorage` con la clave `uecg_jwt_token`.
   - El token se adjunta automáticamente a las cabeceras `Authorization: Bearer <token>` de las llamadas de Dio gracias a un interceptor en `ApiClient`.
