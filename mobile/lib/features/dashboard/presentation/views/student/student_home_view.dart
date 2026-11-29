@@ -1,3 +1,4 @@
+import 'package:uecg_app/features/dashboard/presentation/widgets/substitution_tag.dart';
 import 'package:uecg_app/features/school_route/presentation/widgets/go_to_school_card.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -237,6 +238,7 @@ class _SlotRow extends StatelessWidget {
                     overflow: TextOverflow.ellipsis,
                     style: textTheme.bodyLarge?.copyWith(fontSize: 12),
                   ),
+                if (!slot.isBreak) SubstitutionTag(slot: slot),
               ],
             ),
           ),

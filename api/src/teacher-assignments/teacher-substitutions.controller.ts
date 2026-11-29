@@ -52,6 +52,19 @@ export class TeacherSubstitutionsController {
     return this.substitutionsService.findAll(query);
   }
 
+  @Get('mine')
+  @RequirePermissions(
+    SystemPermissions.READ_OWN_TIMETABLE,
+    SystemPermissions.CREATE_OWN_ATTENDANCE,
+    SystemPermissions.MANAGE_ALL_TEACHER_ASSIGNMENT,
+  )
+  @ApiOperation({
+    summary: 'Suplencias del docente autenticado: las que cubre y las de sus materias',
+  })
+  findMine(@Req() req: any) {
+    return this.substitutionsService.findMine(req.user.userId);
+  }
+
   @Patch(':id/cancel')
   @RequirePermissions(SystemPermissions.MANAGE_ALL_TEACHER_ASSIGNMENT)
   @ApiOperation({

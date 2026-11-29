@@ -66,15 +66,18 @@ export const BlockSelector = ({
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
           {dailyBlocks.map((block) => {
             const isSelected = selectedBlock?.id === block.id
+            const covered = !isPowerUser && !!block.coveredBy
 
             return (
               <m.button
                 key={block.id}
                 type="button"
+                disabled={covered}
+                title={covered ? `Hoy dicta esta clase ${block.coveredBy} por suplencia: la asistencia la registra el suplente.` : undefined}
                 onClick={() => setSelectedBlock(block)}
                 whileHover={{ scale: 1.01 }}
                 whileTap={{ scale: 0.99 }}
-                className={`p-4 border text-left transition-all relative overflow-hidden outline-none cursor-pointer group ${
+                className={`p-4 border text-left transition-all relative overflow-hidden outline-none cursor-pointer group disabled:cursor-not-allowed disabled:opacity-60 ${
                   isSelected
                     ? 'border-uecg-blue bg-uecg-blue text-white shadow-md'
                     : 'border-uecg-line bg-white hover:border-uecg-blue hover:shadow-sm'
@@ -132,6 +135,11 @@ export const BlockSelector = ({
                         title="Clase asignada como docente suplente activo"
                       >
                         🔁 Suplencia
+                      </span>
+                    )}
+                    {covered && (
+                      <span className="text-micro font-black uppercase tracking-wider px-1.5 py-0.5 border bg-amber-50 text-amber-800 border-amber-200">
+                        🔁 La dicta {block.coveredBy}
                       </span>
                     )}
                   </div>

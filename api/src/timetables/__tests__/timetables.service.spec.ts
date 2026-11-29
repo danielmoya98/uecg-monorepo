@@ -10,6 +10,8 @@ jest.mock('@react-pdf/renderer', () => ({
   View: () => null,
 }));
 
+import { weekDates } from '../../teacher-assignments/substitution-coverage';
+import { todayInBolivia } from '../../calendar-seasons/calendar-seasons.service';
 import { Test, TestingModule } from '@nestjs/testing';
 import { TimetablesService } from '../timetables.service';
 import { PrismaService } from '../../prisma/prisma.service';
@@ -41,6 +43,9 @@ describe('TimetablesService - Pruebas Unitarias', () => {
     },
     teacherAssignment: {
       findUnique: jest.fn(),
+    },
+    teacherSubstitution: {
+      findMany: jest.fn().mockResolvedValue([]),
     },
     classroom: {
       findUnique: jest.fn(),
@@ -469,6 +474,57 @@ describe('TimetablesService - Pruebas Unitarias', () => {
           where: { teacherId: 'teacher-user-id' },
         }),
       );
+    });
+
+    describe('suplencias en el horario de la semana', () => {
+      const week = weekDates(todayInBolivia());
+      const wednesday = week.get(3)!;
+      const sub = (extra: Record<string, unknown>) => ({
+        id: 'sub-1',
+        teacherAssignmentId: 'ta-ajena',
+        startDate: wednesday,
+        endDate: wednesday,
+        ...extra,
+      });
+
+      it('el suplente ve la clase que cubre ese día (y no las de otros días)', async () => {
+        mockPrisma.user = { findUnique: jest.fn().mockResolvedValue({ id: 'sup', role: { name: 'DOCENTE' } }) };
+        mockPrisma.scheduleSlot.findMany
+          .mockResolvedValueOnce([{ id: 'propia', dayOfWeek: 1, teacherAssignmentId: 'ta-propia' }])
+          .mockResolvedValueOnce([
+            { id: 'cubre-mie', dayOfWeek: 3, teacherAssignmentId: 'ta-ajena' },
+            { id: 'otro-dia', dayOfWeek: 4, teacherAssignmentId: 'ta-ajena' },
+          ]);
+        mockPrisma.teacherSubstitution.findMany
+          .mockResolvedValueOnce([sub({ originalTeacher: { fullName: 'Titular Pérez' } })])
+          .mockResolvedValueOnce([]);
+
+        const result = await service.getMySchedule('sup');
+
+        expect(result.slots.map((s: any) => s.id)).toEqual(['propia', 'cubre-mie']);
+        expect(result.slots[1]).toEqual(
+          expect.objectContaining({
+            isSubstitution: true,
+            substitution: expect.objectContaining({ originalTeacherName: 'Titular Pérez' }),
+          }),
+        );
+      });
+
+      it('el titular y los alumnos ven quién dicta la clase cubierta', async () => {
+        mockPrisma.user = { findUnique: jest.fn().mockResolvedValue({ id: 'tit', role: { name: 'DOCENTE' } }) };
+        mockPrisma.scheduleSlot.findMany.mockResolvedValueOnce([
+          { id: 'mie', dayOfWeek: 3, teacherAssignmentId: 'ta-ajena' },
+          { id: 'jue', dayOfWeek: 4, teacherAssignmentId: 'ta-ajena' },
+        ]);
+        mockPrisma.teacherSubstitution.findMany
+          .mockResolvedValueOnce([])
+          .mockResolvedValueOnce([sub({ substituteTeacher: { fullName: 'Suplente Rojas' } })]);
+
+        const result = await service.getMySchedule('tit');
+
+        expect(result.slots[0].coveredBy).toEqual(expect.objectContaining({ substituteName: 'Suplente Rojas' }));
+        expect(result.slots[1].coveredBy).toBeUndefined();
+      });
     });
 
     it('debe obtener los slots del curso cuando el usuario es ESTUDIANTE con inscripción activa', async () => {

@@ -21,6 +21,9 @@ class AttendanceDailyBlockModel {
   final String? substituteTeacherId;
   final String? substituteTeacherName;
 
+  /// Clase propia que hoy dicta un suplente: el titular no toma lista.
+  final String? coveredBy;
+
   const AttendanceDailyBlockModel({
     required this.id,
     required this.classroomId,
@@ -41,6 +44,7 @@ class AttendanceDailyBlockModel {
     this.titularTeacherId,
     this.substituteTeacherId,
     this.substituteTeacherName,
+    this.coveredBy,
   });
 
   String get courseTitle => '${GradeFormatter.format(grade)} $section ($level)'.trim();
@@ -76,6 +80,7 @@ class AttendanceDailyBlockModel {
       titularTeacherId: json['titularTeacherId'] as String?,
       substituteTeacherId: json['substituteTeacherId'] as String?,
       substituteTeacherName: json['substituteTeacherName'] as String?,
+      coveredBy: json['coveredBy']?.toString(),
     );
   }
 

@@ -10,6 +10,12 @@ class ScheduleSlotModel {
   final String? physicalSpaceName;
   final bool isBreak;
 
+  /// Suplencia: titular al que cubre quien ve el horario (suplente).
+  final String? substituteFor;
+
+  /// Suplencia: docente que dicta esta clase en lugar del titular.
+  final String? coveredBy;
+
   const ScheduleSlotModel({
     required this.id,
     required this.dayOfWeek,
@@ -21,7 +27,16 @@ class ScheduleSlotModel {
     this.classroomSection,
     this.physicalSpaceName,
     this.isBreak = false,
+    this.substituteFor,
+    this.coveredBy,
   });
+
+  /// Texto de la etiqueta de suplencia, o `null` si la clase es normal.
+  String? get substitutionNote {
+    if (substituteFor != null && substituteFor!.isNotEmpty) return 'Suplencia: cubres a $substituteFor';
+    if (coveredBy != null && coveredBy!.isNotEmpty) return 'Suplencia: la dicta $coveredBy';
+    return null;
+  }
 
   String get timeRange => '$startTime - $endTime';
 
@@ -46,6 +61,12 @@ class ScheduleSlotModel {
       classroomSection: classroom['section'] as String? ?? json['classroomSection'] as String?,
       physicalSpaceName: space?['name'] as String? ?? json['physicalSpaceName'] as String?,
       isBreak: period['isBreak'] as bool? ?? json['isBreak'] as bool? ?? false,
+      substituteFor: (json['substitution'] as Map?)?['originalTeacherName']?.toString() ??
+          json['substituteFor']?.toString(),
+      coveredBy: (json['coveredBy'] is Map
+              ? (json['coveredBy'] as Map)['substituteName']
+              : json['coveredBy'])
+          ?.toString(),
     );
   }
 
@@ -61,6 +82,8 @@ class ScheduleSlotModel {
       'classroomSection': classroomSection,
       'physicalSpaceName': physicalSpaceName,
       'isBreak': isBreak,
+      'substituteFor': substituteFor,
+      'coveredBy': coveredBy,
     };
   }
 }

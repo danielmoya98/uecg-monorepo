@@ -208,6 +208,48 @@ describe('AttendanceService', () => {
     });
   });
 
+  describe('Suplencias en la toma de lista', () => {
+    const titular = {
+      userId: 'teacher-1',
+      email: 'titular@uecg.edu.bo',
+      role: 'DOCENTE',
+      permissions: [SystemPermissions.CREATE_OWN_ATTENDANCE],
+    };
+    const dto = {
+      classroomId: 'class-1',
+      classPeriodId: 'period-1',
+      teacherAssignmentId: 'assign-1',
+      date: '2026-06-01',
+      records: [{ enrollmentId: 'enr-1', status: AttendanceStatus.PRESENT }],
+    };
+
+    beforeEach(() => {
+      mockPrisma.trimester.findFirst.mockResolvedValue({ id: 'tri-1', isOpen: true });
+      mockPrisma.teacherAssignment.findFirst.mockResolvedValue({ id: 'assign-1' });
+      mockPrisma.attendanceJustification.findMany.mockResolvedValue([]);
+      mockPrisma.attendanceRecord.upsert.mockResolvedValue({});
+    });
+
+    it('el titular no toma lista mientras lo cubre un suplente', async () => {
+      mockPrisma.teacherSubstitution.findFirst.mockResolvedValue({
+        substituteTeacher: { fullName: 'Luis Suplente' },
+      });
+
+      await expect(service.saveBulkAttendance(dto as any, titular as any)).rejects.toThrow(
+        /a cargo de Luis Suplente por suplencia/,
+      );
+      expect(mockPrisma.$transaction).not.toHaveBeenCalled();
+    });
+
+    it('sin suplencia vigente el titular registra normalmente', async () => {
+      mockPrisma.teacherSubstitution.findFirst.mockResolvedValue(null);
+
+      await expect(service.saveBulkAttendance(dto as any, titular as any)).resolves.toEqual(
+        expect.objectContaining({ count: 1 }),
+      );
+    });
+  });
+
   describe('Temporadas del calendario', () => {
     const teacher = {
       userId: 'teacher-1',

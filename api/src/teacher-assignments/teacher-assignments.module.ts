@@ -3,8 +3,11 @@ import { TeacherAssignmentsService } from './teacher-assignments.service';
 import { TeacherAssignmentsController } from './teacher-assignments.controller';
 import { TeacherSubstitutionsService } from './teacher-substitutions.service';
 import { TeacherSubstitutionsController } from './teacher-substitutions.controller';
+import { TeacherSubstitutionsListener } from './teacher-substitutions.listener';
+import { SystemNotificationsModule } from '../system-notifications/system-notifications.module';
 
 @Module({
+  imports: [SystemNotificationsModule],
   controllers: [
     TeacherAssignmentsController,
     TeacherSubstitutionsController,
@@ -12,6 +15,7 @@ import { TeacherSubstitutionsController } from './teacher-substitutions.controll
   providers: [
     TeacherAssignmentsService,
     TeacherSubstitutionsService,
+    TeacherSubstitutionsListener,
   ],
   exports: [
     TeacherAssignmentsService,

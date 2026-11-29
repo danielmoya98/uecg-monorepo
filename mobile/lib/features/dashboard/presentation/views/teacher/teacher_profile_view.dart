@@ -12,6 +12,7 @@ import '../../../../auth/presentation/widgets/pin_setup_modal.dart';
 import '../../providers/teacher_courses_provider.dart';
 import '../../utils/grade_insights.dart';
 import '../../screens/grade_change_requests_screen.dart';
+import '../../screens/my_substitutions_screen.dart';
 
 /// Perfil del docente: datos de la cuenta, carga horaria real y seguridad.
 class TeacherProfileView extends ConsumerWidget {
@@ -116,6 +117,16 @@ class TeacherProfileView extends ConsumerWidget {
             label: 'GESTIONES ANTE DIRECCIÓN',
             content: Column(
               children: [
+                _ActionTile(
+                  key: const Key('profile-substitutions'),
+                  icon: Icons.swap_horiz_rounded,
+                  title: 'MIS SUPLENCIAS',
+                  subtitle: 'Clases que cubres y quién cubre las tuyas',
+                  onTap: () => Navigator.of(context).push(
+                    MaterialPageRoute(builder: (_) => const MySubstitutionsScreen()),
+                  ),
+                ),
+                const Divider(height: 24),
                 _ActionTile(
                   icon: Icons.event_repeat_rounded,
                   title: 'PRÓRROGA DE NOTAS',

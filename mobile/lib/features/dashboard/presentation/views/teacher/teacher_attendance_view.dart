@@ -74,8 +74,8 @@ class TeacherAttendanceView extends ConsumerWidget {
                           .syncAll();
                       sm.showSnackBar(
                         SnackBar(
-                          content: Text(
-                              'Sincronizados $count registros con éxito.'),
+                          content:
+                              Text('Sincronizados $count registros con éxito.'),
                           backgroundColor: const Color(0xFF10B981),
                         ),
                       );
@@ -159,8 +159,8 @@ class TeacherAttendanceView extends ConsumerWidget {
                   Text(
                     err.toString().replaceAll('Exception: ', ''),
                     textAlign: TextAlign.center,
-                    style:
-                        textTheme.bodyMedium?.copyWith(color: AppTheme.slateGray),
+                    style: textTheme.bodyMedium
+                        ?.copyWith(color: AppTheme.slateGray),
                   ),
                   const SizedBox(height: 16),
                   ElevatedButton(
@@ -186,8 +186,7 @@ class TeacherAttendanceView extends ConsumerWidget {
                 ),
                 child: Column(
                   children: [
-                    Icon(Icons.event_busy,
-                        size: 40, color: AppTheme.slateGray),
+                    Icon(Icons.event_busy, size: 40, color: AppTheme.slateGray),
                     const SizedBox(height: 12),
                     Text(
                       'SIN CLASES PROGRAMADAS HOY',
@@ -265,11 +264,11 @@ class TeacherAttendanceView extends ConsumerWidget {
                                             .withValues(alpha: 0.35)),
                                   ),
                                   child: Text(
-                                    '🔁 Relevo: ${block.titularTeacherName ?? "Titular"}',
-                                    style: const TextStyle(
+                                    '🔁 Suplencia: cubres a ${block.titularTeacherName ?? (block.teacherName.isEmpty ? "el titular" : block.teacherName)}',
+                                    style: TextStyle(
                                       fontSize: 10,
                                       fontWeight: FontWeight.bold,
-                                      color: Color(0xFFB45309),
+                                      color: AppTheme.warning,
                                     ),
                                   ),
                                 ),
@@ -277,48 +276,76 @@ class TeacherAttendanceView extends ConsumerWidget {
                           ),
                         ],
                         const SizedBox(height: 16),
-                        ElevatedButton.icon(
-                          icon: const Icon(Icons.qr_code_scanner),
-                          label: const Text('ESCANEAR CARNETS (QR)'),
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: AppTheme.swissBlue,
-                            foregroundColor: AppTheme.onBlue,
-                          ),
-                          onPressed: () => context.push(
-                            '/attendance/qr',
-                            extra: {
-                              'classPeriodId': block.firstClassPeriodId,
-                              'classPeriodIds': block.classPeriodIds,
-                              'classroomId': block.classroomId,
-                              'courseTitle':
-                                  '${block.subjectName} (${block.grade} ${block.section})',
-                            },
-                          ),
-                        ),
-                        const SizedBox(height: 12),
-                        OutlinedButton.icon(
-                          icon: const Icon(Icons.list_alt),
-                          label: const Text('REGISTRO MANUAL'),
-                          style: OutlinedButton.styleFrom(
-                            foregroundColor: AppTheme.slateGray,
-                            shape: const RoundedRectangleBorder(
-                              borderRadius: BorderRadius.zero,
+                        if (block.coveredBy != null)
+                          Container(
+                            key: const Key('block-covered'),
+                            width: double.infinity,
+                            padding: const EdgeInsets.all(12),
+                            decoration: BoxDecoration(
+                              color: AppAccent.amber.soft,
+                              borderRadius:
+                                  BorderRadius.circular(AppTheme.radiusSm),
                             ),
-                            side: BorderSide(color: AppTheme.lineGray),
+                            child: Row(
+                              children: [
+                                Icon(Icons.swap_horiz_rounded,
+                                    color: AppAccent.amber.color),
+                                const SizedBox(width: 10),
+                                Expanded(
+                                  child: Text(
+                                    'Hoy dicta esta clase ${block.coveredBy} por suplencia. La asistencia la registra el suplente.',
+                                    style: TextStyle(
+                                        fontSize: 13, color: AppTheme.inkBlack),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          )
+                        else ...[
+                          ElevatedButton.icon(
+                            icon: const Icon(Icons.qr_code_scanner),
+                            label: const Text('ESCANEAR CARNETS (QR)'),
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: AppTheme.swissBlue,
+                              foregroundColor: AppTheme.onBlue,
+                            ),
+                            onPressed: () => context.push(
+                              '/attendance/qr',
+                              extra: {
+                                'classPeriodId': block.firstClassPeriodId,
+                                'classPeriodIds': block.classPeriodIds,
+                                'classroomId': block.classroomId,
+                                'courseTitle':
+                                    '${block.subjectName} (${block.grade} ${block.section})',
+                              },
+                            ),
                           ),
-                          onPressed: () => context.push(
-                            '/attendance/manual',
-                            extra: {
-                              'classroomId': block.classroomId,
-                              'classPeriodId': block.firstClassPeriodId,
-                              'classPeriodIds': block.classPeriodIds,
-                              'courseTitle':
-                                  '${block.subjectName} (${block.grade} ${block.section})',
-                              'date': today,
-                              'teacherAssignmentId': block.teacherAssignmentId,
-                            },
+                          const SizedBox(height: 12),
+                          OutlinedButton.icon(
+                            icon: const Icon(Icons.list_alt),
+                            label: const Text('REGISTRO MANUAL'),
+                            style: OutlinedButton.styleFrom(
+                              foregroundColor: AppTheme.slateGray,
+                              shape: const RoundedRectangleBorder(
+                                borderRadius: BorderRadius.zero,
+                              ),
+                              side: BorderSide(color: AppTheme.lineGray),
+                            ),
+                            onPressed: () => context.push(
+                              '/attendance/manual',
+                              extra: {
+                                'classroomId': block.classroomId,
+                                'classPeriodId': block.firstClassPeriodId,
+                                'classPeriodIds': block.classPeriodIds,
+                                'courseTitle':
+                                    '${block.subjectName} (${block.grade} ${block.section})',
+                                'date': today,
+                                'teacherAssignmentId':
+                                    block.teacherAssignmentId,
+                              },
+                            ),
                           ),
-                        ),
+                        ],
                       ],
                     ),
                   ),

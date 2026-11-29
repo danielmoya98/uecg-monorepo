@@ -6,7 +6,8 @@ import {
 } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { CreateScheduleSlotDto } from './dto/create-schedule-slot.dto';
-import { Shift } from '../../prisma/generated/client';
+import { Shift, SubstitutionStatus } from '../../prisma/generated/client';
+import { coveringOn, weekDates } from '../teacher-assignments/substitution-coverage';
 import { Response } from 'express';
 import { InjectQueue } from '@nestjs/bullmq';
 import { Queue } from 'bullmq';
@@ -361,11 +362,99 @@ export class TimetablesService {
         };
       });
     const result: any = { ...schedule, seasons: day.all() };
+    await this.annotateSubstitutions(result, userId);
     if (Array.isArray(result.slots)) result.slots = withTimes(result.slots);
     if (Array.isArray(result.children)) {
       result.children = result.children.map((c: any) => ({ ...c, slots: withTimes(c.slots) }));
     }
     return result;
+  }
+
+  /**
+   * Suplencias en el horario de esta semana:
+   * - el suplente ve las clases que cubre (`isSubstitution`);
+   * - el titular, estudiantes y tutores ven quién dicta la clase (`coveredBy`).
+   */
+  private async annotateSubstitutions(result: any, userId: string) {
+    const week = weekDates(todayInBolivia());
+    const weekStart = week.get(1)!;
+    const weekEnd = week.get(7)!;
+    const overlap = {
+      status: SubstitutionStatus.ACTIVE,
+      startDate: { lte: weekEnd },
+      endDate: { gte: weekStart },
+    };
+
+    if (result.role === 'DOCENTE' && Array.isArray(result.slots)) {
+      const mine = await this.prisma.teacherSubstitution.findMany({
+        where: { ...overlap, substituteTeacherId: userId },
+        include: { originalTeacher: { select: { fullName: true } } },
+      });
+      if (mine.length > 0) {
+        const extra = await this.prisma.scheduleSlot.findMany({
+          where: { teacherAssignmentId: { in: mine.map((s) => s.teacherAssignmentId) } },
+          include: {
+            classPeriod: true,
+            classroom: true,
+            teacherAssignment: {
+              include: { subject: true, teacher: { select: { id: true, fullName: true } } },
+            },
+            physicalSpace: true,
+          },
+        });
+        for (const slot of extra) {
+          const sub = coveringOn(mine, slot.teacherAssignmentId!, week.get(slot.dayOfWeek));
+          if (!sub) continue;
+          result.slots.push({
+            ...slot,
+            isSubstitution: true,
+            substitution: {
+              id: sub.id,
+              originalTeacherName: sub.originalTeacher.fullName,
+              startDate: sub.startDate,
+              endDate: sub.endDate,
+            },
+          });
+        }
+        result.slots.sort(
+          (a: any, b: any) =>
+            a.dayOfWeek - b.dayOfWeek || (a.classPeriod?.order ?? 0) - (b.classPeriod?.order ?? 0),
+        );
+      }
+    }
+
+    const groups: any[][] = [
+      ...(Array.isArray(result.slots) ? [result.slots] : []),
+      ...(Array.isArray(result.children) ? result.children.map((c: any) => c.slots ?? []) : []),
+    ];
+    const ids = [
+      ...new Set(
+        groups.flat().filter((s) => !s.isSubstitution && s.teacherAssignmentId).map((s) => s.teacherAssignmentId),
+      ),
+    ];
+    if (ids.length === 0) return;
+    const covering = await this.prisma.teacherSubstitution.findMany({
+      where: { ...overlap, teacherAssignmentId: { in: ids } },
+      include: { substituteTeacher: { select: { fullName: true } } },
+    });
+    if (covering.length === 0) return;
+    for (const slots of groups) {
+      for (let i = 0; i < slots.length; i++) {
+        const slot = slots[i];
+        if (slot.isSubstitution) continue;
+        const sub = coveringOn(covering, slot.teacherAssignmentId, week.get(slot.dayOfWeek));
+        if (sub) {
+          slots[i] = {
+            ...slot,
+            coveredBy: {
+              substituteName: sub.substituteTeacher.fullName,
+              startDate: sub.startDate,
+              endDate: sub.endDate,
+            },
+          };
+        }
+      }
+    }
   }
 
   private async loadMySchedule(userId: string) {

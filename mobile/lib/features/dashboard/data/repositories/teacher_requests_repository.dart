@@ -2,6 +2,7 @@ import 'package:dio/dio.dart';
 import 'package:uecg_app/core/network/api_client.dart';
 import 'package:uecg_app/core/network/api_error.dart';
 import '../models/grade_extension_request_model.dart';
+import '../models/teacher_substitution_model.dart';
 
 /// Gestiones del docente ante Dirección: prórrogas de notas e incidentes.
 ///
@@ -26,6 +27,21 @@ class TeacherRequestsRepository {
           .toList();
     } on DioException catch (e) {
       throw Exception(apiErrorMessage(e, 'No se pudieron cargar tus solicitudes'));
+    }
+  }
+
+  /// Suplencias que el docente cubre y las de sus materias (`GET /teacher-substitutions/mine`).
+  Future<List<TeacherSubstitutionModel>> listMySubstitutions() async {
+    try {
+      final response = await _dio.get('/teacher-substitutions/mine');
+      final data = _data(response.data);
+      final list = data is List ? data : const [];
+      return list
+          .whereType<Map>()
+          .map((e) => TeacherSubstitutionModel.fromJson(Map<String, dynamic>.from(e)))
+          .toList();
+    } on DioException catch (e) {
+      throw Exception(apiErrorMessage(e, 'No se pudieron cargar tus suplencias'));
     }
   }
 
