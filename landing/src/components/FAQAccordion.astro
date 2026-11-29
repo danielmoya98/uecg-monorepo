@@ -1,5 +1,5 @@
 ---
-// src/components/FAQAccordion.astro
+import SectionHead from './SectionHead.astro';
 const faqs = [
     { question: "¿Cuál es el costo de la mensualidad?", answer: "Las pensiones para la gestión 2026 tienen un costo base de Bs. 850 para nivel inicial y Bs. 950 para primaria/secundaria. Existen descuentos por pago anual anticipado." },
     { question: "¿Cuentan con servicio de transporte escolar?", answer: "Sí, disponemos de una flota de 5 buses monitoreados por GPS que cubren las 4 zonas principales de la ciudad (Norte, Sur, Este y Centro)." },
@@ -9,71 +9,31 @@ const faqs = [
 ];
 ---
 
-<section class="py-16 md:py-24 bg-white border-t border-gray-100">
-    <div class="container mx-auto px-6 max-w-4xl">
+<section class="bg-ivory py-28 lg:py-44">
+    <div class="mx-auto max-w-400 px-6 lg:px-12">
+        <SectionHead eyebrow="Soporte" title="Preguntas" accent="frecuentes">
+            Resolvemos tus dudas principales sobre el proceso de admisión y la vida escolar.
+        </SectionHead>
 
-        <div class="flex flex-col md:flex-row justify-between items-start md:items-end mb-12 md:mb-16 pb-6 md:pb-8 border-b-2 border-gray-900">
-            <div class="w-full md:w-auto mb-4 md:mb-0">
-                <span class="text-[#000089] font-bold uppercase tracking-widest text-[10px] md:text-xs mb-2 block">Soporte</span>
-                <h2 class="text-3xl md:text-4xl font-black text-gray-900 leading-none tracking-tight">
-                    Preguntas <br>Frecuentes
-                </h2>
-            </div>
-
-            <div class="w-full md:w-auto flex justify-start md:justify-end">
-                <p class="text-left md:text-right text-gray-500 max-w-xs text-sm font-medium border-l-2 border-gray-200 pl-4 md:pl-0 md:border-l-0 md:border-r-2 md:pr-4">
-                    Resolvemos tus dudas principales sobre el proceso de admisión y vida escolar.
-                </p>
-            </div>
-        </div>
-
-        <div class="border-t border-gray-200">
-            {faqs.map((faq, index) => (
-                    <details class="group border-b border-gray-200 open:bg-gray-50 transition-colors duration-300">
-                        <summary class="flex items-start gap-4 md:gap-6 cursor-pointer p-5 md:p-8 list-none select-none">
-
-                        <span class="text-[10px] md:text-xs font-bold text-gray-400 mt-1 md:mt-1.5 tabular-nums group-hover:text-[#000089] transition-colors shrink-0">
-                            0{index + 1}
-                        </span>
-
-                            <div class="flex-1 pr-2 md:pr-8">
-                            <span class="text-lg md:text-xl font-bold text-gray-900 group-hover:text-[#000089] transition-colors block leading-tight">
-                                {faq.question}
-                            </span>
-                            </div>
-
-                            <span class="shrink-0 text-gray-400 group-hover:text-[#000089] transition-all duration-300 group-open:rotate-45 group-open:text-[#000089] mt-0.5">
-                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="md:w-6 md:h-6">
-                                <path d="M12 5V19M5 12H19" stroke-linecap="square" stroke-linejoin="miter"/>
-                            </svg>
-                        </span>
-                        </summary>
-
-                        <div class="px-5 md:px-8 pb-6 md:pb-8 pl-[2.5rem] md:pl-[4.5rem] text-gray-600 leading-relaxed text-sm md:text-lg animate-fade-in max-w-2xl">
-                            {faq.answer}
-                        </div>
-                    </details>
+        <div class="border-t border-ink/15">
+            {faqs.map((f, i) => (
+                <details data-reveal style={`--d:${i}`} class="faq group border-b border-ink/15">
+                    <summary class="flex items-center gap-6 lg:gap-12 py-8 cursor-pointer list-none">
+                        <span class="display text-2xl outline-text-dark w-12 shrink-0 tabular-nums">0{i + 1}</span>
+                        <span class="flex-1 text-xl lg:text-3xl font-extrabold tracking-tight group-hover:text-royal group-open:text-royal transition-colors">{f.question}</span>
+                        <span class="grid place-items-center w-12 h-12 rounded-full border border-ink/20 text-2xl leading-none transition-all duration-500 ease-expo group-open:rotate-45 group-open:bg-crimson group-open:border-crimson group-open:text-white">+</span>
+                    </summary>
+                    <div class="faq-body grid">
+                        <div class="overflow-hidden"><p class="pl-18 lg:pl-24 pb-8 pr-16 max-w-3xl text-ink/65 text-lg leading-relaxed">{f.answer}</p></div>
+                    </div>
+                </details>
             ))}
         </div>
-
     </div>
 </section>
 
-<style>
-    /* Eliminar el triángulo por defecto de details */
-    details > summary {
-        list-style: none;
-    }
-    details > summary::-webkit-details-marker {
-        display: none;
-    }
-
-    .animate-fade-in {
-        animation: slideDown 0.3s ease-out forwards;
-    }
-
-    @keyframes slideDown {
-        from { opacity: 0; transform: translateY(-10px); }
-        to { opacity: 1; transform: translateY(0); }
-    }
+<style is:global>
+    details.faq > summary::-webkit-details-marker { display: none; }
+    details.faq[open] .faq-body { animation: faqOpen .6s cubic-bezier(.16,1,.3,1); }
+    @keyframes faqOpen { from { opacity: 0; transform: translateY(-12px); } to { opacity: 1; transform: none; } }
 </style>

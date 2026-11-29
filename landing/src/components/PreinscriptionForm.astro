@@ -1,143 +1,73 @@
 ---
 // src/components/PreinscriptionForm.astro
+const input = "peer w-full bg-transparent border-b border-ink/20 pt-7 pb-2 text-lg outline-none transition-colors focus:border-royal placeholder-transparent";
+const label = "absolute left-0 top-1 text-[10px] font-bold uppercase tracking-[0.2em] text-ink/50 transition-all duration-300 pointer-events-none peer-placeholder-shown:top-6 peer-placeholder-shown:text-sm peer-placeholder-shown:tracking-normal peer-placeholder-shown:normal-case peer-placeholder-shown:font-medium peer-focus:top-1 peer-focus:text-[10px] peer-focus:font-bold peer-focus:uppercase peer-focus:tracking-[0.2em] peer-focus:text-royal";
 ---
-<section id="postular" class="bg-white border-t border-gray-900">
 
-    <div class="grid lg:grid-cols-2 min-h-[800px]">
+<section id="postular" class="relative bg-ivory">
+    <div class="mx-auto max-w-400 grid lg:grid-cols-12">
 
-        <div class="bg-[#000089] text-white p-12 lg:p-24 flex flex-col justify-between relative overflow-hidden">
-
-            <div class="absolute top-0 right-0 p-12 opacity-10 pointer-events-none">
-                <svg width="200" height="200" viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg">
-                    <path d="M0 0H200V200H0V0Z" stroke="white" stroke-width="2"/>
-                    <path d="M200 0L0 200" stroke="white" stroke-width="2"/>
-                </svg>
+        <div class="lg:col-span-5 relative bg-royal text-white overflow-hidden grain p-8 lg:p-16 flex flex-col justify-between min-h-120">
+            <div class="absolute inset-0 gridlines pointer-events-none"></div>
+            <div class="blob b1 opacity-40! w-96! h-96!"></div>
+            <div class="relative z-2">
+                <div class="eyebrow text-white/70 mb-8" data-reveal>Gestión 2026</div>
+                <h2 data-split class="display text-[clamp(2.6rem,5vw,5rem)] uppercase">Camino a la <span class="serif-i normal-case text-crimson">excelencia</span></h2>
+                <p data-reveal style="--d:4" class="mt-8 text-white/70 text-lg leading-relaxed max-w-md">Agenda una entrevista familiar hoy mismo. Buscamos estudiantes curiosos, críticos y comprometidos.</p>
             </div>
-
-            <div class="relative z-10">
-                <span class="inline-block border border-white/30 px-4 py-1 mb-8 text-xs font-bold uppercase tracking-[0.2em]">
-                    Gestión 2026
-                </span>
-
-                <h2 class="text-5xl lg:text-7xl font-black leading-none mb-8 tracking-tighter">
-                    CAMINO A LA <br>EXCELENCIA
-                </h2>
-
-                <p class="text-xl text-blue-100 font-medium max-w-md leading-relaxed border-l-2 border-blue-400 pl-6">
-                    Agenda una entrevista familiar hoy mismo. Buscamos estudiantes curiosos, críticos y comprometidos.
-                </p>
-            </div>
-
-            <div class="mt-16 relative z-10">
-                <div class="flex items-baseline gap-2">
-                    <span class="text-6xl font-black tracking-tighter">98%</span>
-                    <span class="text-sm font-bold uppercase tracking-widest text-blue-300">Aprobación</span>
-                </div>
-                <p class="text-sm text-blue-200 mt-2">De satisfacción en encuestas a padres de familia.</p>
+            <div class="relative z-2 mt-16 border-t border-white/20 pt-8" data-reveal style="--d:5">
+                <div class="display text-8xl"><span data-count="98" class="tabular-nums">0</span><span class="text-crimson">%</span></div>
+                <div class="mt-3 text-[10px] font-bold uppercase tracking-[0.3em] text-white/60">Aprobación</div>
+                <p class="text-white/60 mt-2">De satisfacción en encuestas a padres de familia.</p>
             </div>
         </div>
 
-        <div class="bg-white p-12 lg:p-24 flex flex-col justify-center">
-
-            <div class="mb-12">
-                <span class="text-gray-400 font-bold uppercase tracking-widest text-xs mb-2 block">Paso 01</span>
-                <h3 class="text-3xl font-bold text-gray-900 uppercase tracking-tight">Datos del Postulante</h3>
+        <div class="lg:col-span-7 p-8 lg:p-20">
+            <div data-reveal class="mb-12">
+                <span class="eyebrow text-crimson">Paso 01</span>
+                <h3 class="display text-4xl lg:text-5xl uppercase mt-4">Datos del postulante</h3>
             </div>
 
-            <form class="space-y-12">
-
-                <div class="space-y-8">
-                    <div class="group relative">
-                        <input
-                                type="text"
-                                id="tutor"
-                                required
-                                class="peer w-full border-b-2 border-gray-200 py-4 text-xl font-bold text-gray-900 focus:outline-none focus:border-[#000089] bg-transparent placeholder-transparent transition-colors"
-                                placeholder="Nombre del Tutor"
-                        />
-                        <label for="tutor" class="absolute left-0 -top-3.5 text-xs font-bold text-gray-400 uppercase tracking-widest transition-all peer-placeholder-shown:text-base peer-placeholder-shown:text-gray-400 peer-placeholder-shown:top-4 peer-focus:-top-3.5 peer-focus:text-gray-900 peer-focus:text-xs">
-                            Nombre del Padre o Tutor
-                        </label>
-                    </div>
-
-                    <div class="grid md:grid-cols-2 gap-8">
-                        <div class="group relative">
-                            <input
-                                    type="tel"
-                                    id="phone"
-                                    required
-                                    class="peer w-full border-b-2 border-gray-200 py-4 text-xl font-bold text-gray-900 focus:outline-none focus:border-[#000089] bg-transparent placeholder-transparent transition-colors tabular-nums"
-                                    placeholder="Celular"
-                            />
-                            <label for="phone" class="absolute left-0 -top-3.5 text-xs font-bold text-gray-400 uppercase tracking-widest transition-all peer-placeholder-shown:text-base peer-placeholder-shown:text-gray-400 peer-placeholder-shown:top-4 peer-focus:-top-3.5 peer-focus:text-gray-900 peer-focus:text-xs">
-                                WhatsApp / Celular
-                            </label>
-                        </div>
-                        <div class="group relative">
-                            <input
-                                    type="email"
-                                    id="email"
-                                    required
-                                    class="peer w-full border-b-2 border-gray-200 py-4 text-xl font-bold text-gray-900 focus:outline-none focus:border-[#000089] bg-transparent placeholder-transparent transition-colors"
-                                    placeholder="Email"
-                            />
-                            <label for="email" class="absolute left-0 -top-3.5 text-xs font-bold text-gray-400 uppercase tracking-widest transition-all peer-placeholder-shown:text-base peer-placeholder-shown:text-gray-400 peer-placeholder-shown:top-4 peer-focus:-top-3.5 peer-focus:text-gray-900 peer-focus:text-xs">
-                                Correo Electrónico
-                            </label>
-                        </div>
+            <form id="preinscription-form" class="space-y-10">
+                <div class="space-y-8" data-reveal>
+                    <div class="relative"><input class={input} id="tutor" required placeholder=" " /><label class={label} for="tutor">Nombre del padre o tutor</label></div>
+                    <div class="grid sm:grid-cols-2 gap-8">
+                        <div class="relative"><input class={input} type="tel" id="phone" required placeholder=" " /><label class={label} for="phone">WhatsApp / Celular</label></div>
+                        <div class="relative"><input class={input} type="email" id="email" required placeholder=" " /><label class={label} for="email">Correo electrónico</label></div>
                     </div>
                 </div>
-
-                <div class="space-y-8 pt-4">
-                    <div class="group relative">
-                        <input
-                                type="text"
-                                id="student"
-                                required
-                                class="peer w-full border-b-2 border-gray-200 py-4 text-xl font-bold text-gray-900 focus:outline-none focus:border-[#000089] bg-transparent placeholder-transparent transition-colors"
-                                placeholder="Nombre del Estudiante"
-                        />
-                        <label for="student" class="absolute left-0 -top-3.5 text-xs font-bold text-gray-400 uppercase tracking-widest transition-all peer-placeholder-shown:text-base peer-placeholder-shown:text-gray-400 peer-placeholder-shown:top-4 peer-focus:-top-3.5 peer-focus:text-gray-900 peer-focus:text-xs">
-                            Nombre del Estudiante
-                        </label>
-                    </div>
-
-                    <div class="group relative">
-                        <select
-                                id="grade"
-                                class="peer w-full border-b-2 border-gray-200 py-4 text-xl font-bold text-gray-900 focus:outline-none focus:border-[#000089] bg-transparent appearance-none cursor-pointer rounded-none"
-                        >
-                            <option value="" disabled selected>Selecciona el nivel...</option>
-                            <option value="inicial">Nivel Inicial (Pre-Kinder / Kinder)</option>
-                            <option value="primaria">Nivel Primario (1º - 6º)</option>
-                            <option value="secundaria">Nivel Secundario (1º - 6º)</option>
+                <div class="grid sm:grid-cols-2 gap-8" data-reveal style="--d:2">
+                    <div class="relative"><input class={input} id="student" required placeholder=" " /><label class={label} for="student">Nombre del estudiante</label></div>
+                    <div class="relative">
+                        <select id="grade" required class="w-full bg-transparent border-b border-ink/20 pt-7 pb-2 text-lg outline-none focus:border-royal appearance-none cursor-pointer">
+                            <option value="" disabled selected>Selecciona el nivel…</option>
+                            <option value="Nivel Inicial">Nivel Inicial (Pre-Kinder / Kinder)</option>
+                            <option value="Nivel Primario">Nivel Primario (1º - 6º)</option>
+                            <option value="Nivel Secundario">Nivel Secundario (1º - 6º)</option>
                         </select>
-                        <label for="grade" class="absolute left-0 -top-3.5 text-xs font-bold text-gray-400 uppercase tracking-widest">
-                            Grado a Postular
-                        </label>
-
-                        <div class="absolute right-0 top-1/2 -translate-y-1/2 pointer-events-none text-[#000089]">
-                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-6 h-6">
-                                <path stroke-linecap="square" stroke-linejoin="miter" d="M19.5 8.25l-7.5 7.5-7.5-7.5" />
-                            </svg>
-                        </div>
+                        <label for="grade" class="absolute left-0 top-1 text-[10px] font-bold uppercase tracking-[0.2em] text-ink/50 pointer-events-none">Grado a postular</label>
+                        <span class="absolute right-0 bottom-3 pointer-events-none text-ink/50">↓</span>
                     </div>
                 </div>
-
-                <div class="pt-8">
-                    <button type="submit" class="group relative w-full overflow-hidden bg-gray-900 text-white px-8 py-6 transition-all duration-300 hover:bg-[#000089]">
-                        <span class="relative z-10 flex items-center justify-between font-bold uppercase tracking-widest text-sm">
-                            <span>Enviar Solicitud</span>
-                            <span class="group-hover:translate-x-2 transition-transform duration-300">→</span>
-                        </span>
-                    </button>
-                    <p class="text-xs text-gray-400 mt-6 text-center">
-                        * Al enviar, aceptas ser contactado por el equipo de admisiones.
-                    </p>
+                <div data-reveal style="--d:3" class="pt-4 flex flex-col sm:flex-row sm:items-center gap-6">
+                    <button type="submit" data-magnetic class="btn btn-ink"><span>Enviar solicitud</span><span class="arr">→</span></button>
+                    <p class="text-sm text-ink/50 max-w-xs">Al enviar se abrirá WhatsApp con tus datos para que el equipo de admisiones te contacte.</p>
                 </div>
-
             </form>
         </div>
-
     </div>
 </section>
+
+<script>
+    document.addEventListener('astro:page-load', () => {
+        const form = document.getElementById('preinscription-form') as HTMLFormElement | null;
+        if (!form || form.dataset.bound) return;
+        form.dataset.bound = '1';
+        form.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const v = (id: string) => (document.getElementById(id) as HTMLInputElement).value.trim();
+            const msg = `Hola, quisiera pre-inscribir a un estudiante en la U.E. Che Guevara.\n\nTutor: ${v('tutor')}\nCelular: ${v('phone')}\nCorreo: ${v('email')}\nEstudiante: ${v('student')}\nNivel: ${v('grade')}`;
+            window.open(`https://wa.me/59170000001?text=${encodeURIComponent(msg)}`, '_blank', 'noopener');
+        });
+    });
+</script>

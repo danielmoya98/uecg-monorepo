@@ -1,0 +1,19 @@
+---
+// src/components/CtaBand.astro — banda de llamada a la acción
+interface Props { title: string; accent: string; text?: string; primary?: { label: string; href: string }; secondary?: { label: string; href: string }; }
+const { title, accent, text, primary = { label: "Iniciar admisión", href: "/admisiones" }, secondary } = Astro.props;
+---
+
+<section class="relative bg-royal text-white overflow-hidden grain py-28 lg:py-44">
+    <div class="absolute inset-0 gridlines pointer-events-none"></div>
+    <div class="blob b2 opacity-30!"></div>
+    <div class="absolute -right-10 top-1/2 -translate-y-1/2 display text-[28rem] leading-none outline-text select-none pointer-events-none hidden lg:block" aria-hidden="true">CG</div>
+    <div class="relative z-10 mx-auto max-w-400 px-6 lg:px-12">
+        <h2 data-split class="display text-[clamp(2.8rem,8vw,8.5rem)] uppercase max-w-5xl">{title} <span class="serif-i normal-case text-crimson">{accent}</span></h2>
+        {text && <p data-reveal style="--d:4" class="mt-8 max-w-xl text-lg text-white/70 leading-relaxed">{text}</p>}
+        <div data-reveal style="--d:6" class="mt-12 flex flex-wrap gap-4">
+            <a href={primary.href} data-magnetic class="btn btn-red"><span>{primary.label}</span><span class="arr">→</span></a>
+            {secondary && <a href={secondary.href} data-magnetic class="btn btn-ghost"><span>{secondary.label}</span></a>}
+        </div>
+    </div>
+</section>
