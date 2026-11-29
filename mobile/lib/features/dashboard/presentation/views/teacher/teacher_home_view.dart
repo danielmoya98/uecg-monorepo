@@ -1,3 +1,4 @@
+import 'package:uecg_app/features/school_route/presentation/widgets/go_to_school_card.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -199,6 +200,7 @@ class TeacherHomeView extends ConsumerWidget {
             ),
           ),
           const SizedBox(height: 20),
+          const GoToSchoolCard(),
           SwissCard(
             index: 4,
             label: 'HORARIO DE HOY',

@@ -45,5 +45,7 @@
 	<true/>
 	<key>UIApplicationSupportsIndirectInputEvents</key>
 	<true/>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>Tu ubicación se usa para mostrarte el camino hacia el colegio.</string>
 </dict>
 </plist>

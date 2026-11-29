@@ -1,3 +1,4 @@
+import 'package:uecg_app/features/school_route/presentation/widgets/go_to_school_card.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:uecg_app/core/theme/app_theme.dart';
@@ -220,6 +221,7 @@ class ParentHomeView extends ConsumerWidget {
                 ),
               ),
               const SizedBox(height: 20),
+              const GoToSchoolCard(),
               SwissCard(
                 index: 3,
                 label: 'CLASES DE HOY · ${child.firstName.toUpperCase()}',

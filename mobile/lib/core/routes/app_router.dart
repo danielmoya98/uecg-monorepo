@@ -1,3 +1,5 @@
+import '../../features/school_route/presentation/screens/school_route_screen.dart';
+import '../../features/school_route/presentation/widgets/go_to_school_card.dart';
 import 'package:go_router/go_router.dart';
 import 'app_transitions.dart';
 import '../../features/onboarding/presentation/screens/splash_screen.dart';
@@ -93,6 +95,7 @@ class AppRouter {
           );
         },
       ),
+      GoRoute(path: GoToSchoolCard.path, pageBuilder: (context, state) => appPage(state, const SchoolRouteScreen())),
       GoRoute(path: '/scanner/web-login', pageBuilder: (context, state) => appPage(state, const WebQrScannerScreen())),
       GoRoute(
         path: '/teacher/extensions',
