@@ -19,9 +19,10 @@ Este repositorio contiene la plataforma integral de la **Unidad Educativa Colegi
    - `/web-admin`: Feature-Sliced Design (FSD) + TanStack Router + Tailwind CSS.
    - `/mobile`: Clean Architecture (Data -> Domain -> Presentation) + Flutter Riverpod.
    - `/landing`: Astro SSG (desacoplada de la API).
-6. **Despliegues**:
-   - `api` → Render (`web_service`).
-   - `web-admin` y `landing` → Netlify.
+6. **Ejecución 100 % local** (sin Render ni Netlify):
+   - `api` corre en el PC (`npm run start:dev`, puerto 4000, escucha en `0.0.0.0`) con Postgres y Redis locales.
+   - `web-admin` y `landing` se sirven con Vite/Astro en el mismo PC (`--host` para abrirlos desde la red).
+   - La app móvil se prueba en dispositivos reales contra la IP del PC: `flutter run --dart-define-from-file=env/local.json`.
 
 ---
 
