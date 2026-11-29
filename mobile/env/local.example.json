@@ -1,4 +1,4 @@
 {
-  "API_URL": "http://192.168.1.5:4000/api/v1",
-  "MAPBOX_TOKEN": "pk.tu_token_publico_de_mapbox"
+  "API_URL": "http://localhost:4000/api/v1",
+  "MAPBOX_TOKEN": "pk.eyJ1IjoibWpjMzAwNTU2NyIsImEiOiJjbXgwZnd6bXQwd3V1MzBwczk1amRpaDJjIn0.mdgXovuWQM7IE4i1nzw_4g"
 }

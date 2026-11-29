@@ -73,7 +73,7 @@ class StudentHomeView extends ConsumerWidget {
           _TodayCard(onSeeAll: () => onNavigate?.call(2)),
           _PerformanceCard(onSeeAll: () => onNavigate?.call(1)),
           const _AttendanceCard(),
-          const GoToSchoolCard(),
+          GoToSchoolCard(todaySlots: ref.watch(todayScheduleProvider).value ?? const []),
         ],
       ),
     );

@@ -1,11 +1,37 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:latlong2/latlong.dart';
 
+import '../../data/school_route_prefs.dart';
 import '../../data/school_route_repository.dart';
+import '../../domain/departure_plan.dart';
 import '../../domain/school_route_models.dart';
 
 final schoolRouteRepositoryProvider = Provider<SchoolRouteRepository>((ref) => SchoolRouteRepository());
 final locationServiceProvider = Provider<LocationService>((ref) => const LocationService());
+final schoolRoutePrefsProvider = Provider<SchoolRoutePrefs>((ref) => SchoolRoutePrefs());
+
+/// Último tiempo de viaje guardado (para "Sal a las…" en el inicio).
+final lastTravelEstimateProvider = FutureProvider<TravelEstimate?>(
+  (ref) => ref.watch(schoolRoutePrefsProvider).lastEstimate(),
+);
+
+/// Mapa satelital o de calles (se recuerda en el teléfono).
+class SatelliteNotifier extends Notifier<bool> {
+  @override
+  bool build() {
+    ref.read(schoolRoutePrefsProvider).satellite().then((v) {
+      if (ref.mounted && v != state) state = v;
+    });
+    return false;
+  }
+
+  void toggle() {
+    state = !state;
+    ref.read(schoolRoutePrefsProvider).setSatellite(state);
+  }
+}
+
+final satelliteProvider = NotifierProvider<SatelliteNotifier, bool>(SatelliteNotifier.new);
 
 class SchoolRouteState {
   const SchoolRouteState({
@@ -79,6 +105,10 @@ class SchoolRouteNotifier extends Notifier<SchoolRouteState> {
     try {
       final route = await ref.read(schoolRouteRepositoryProvider).routeTo(origin, state.mode);
       state = state.copyWith(loading: false, route: route);
+      await ref.read(schoolRoutePrefsProvider).saveEstimate(
+            TravelEstimate(mode: state.mode, seconds: route.durationSeconds.round(), savedAt: DateTime.now()),
+          );
+      if (ref.mounted) ref.invalidate(lastTravelEstimateProvider);
     } on SchoolRouteException catch (e) {
       state = state.copyWith(loading: false, error: e, clearRoute: true);
     }

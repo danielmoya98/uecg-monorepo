@@ -221,7 +221,7 @@ class ParentHomeView extends ConsumerWidget {
                 ),
               ),
               const SizedBox(height: 20),
-              const GoToSchoolCard(),
+              GoToSchoolCard(todaySlots: schedule.value ?? const [], forChild: true),
               SwissCard(
                 index: 3,
                 label: 'CLASES DE HOY · ${child.firstName.toUpperCase()}',
