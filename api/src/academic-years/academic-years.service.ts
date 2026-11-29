@@ -365,7 +365,11 @@ export class AcademicYearsService {
   // UPDATE
   // ======================================================
 
-  async update(id: string, data: UpdateAcademicYearDto) {
+  async update(id: string, input: UpdateAcademicYearDto) {
+    // El modo de calificación es inmutable: se descarta aunque llegue en el cuerpo.
+    const { gradingMode: _ignored, ...data } = input as UpdateAcademicYearDto & {
+      gradingMode?: unknown;
+    };
     const updatedYear = await this.prisma.$transaction(async (tx) => {
       // 🔒 Bloqueo transaccional contra condiciones de carrera concurrentes
       await this.acquireConcurrencyLock(tx);

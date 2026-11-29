@@ -11,7 +11,7 @@ import {
   MaxLength,
 } from 'class-validator';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { AssessmentDimension } from '../../../prisma/generated/client';
+import { AssessmentDimension, ContinuousItemKind } from '../../../prisma/generated/client';
 
 export class CreateContinuousItemDto {
   @ApiProperty({ description: 'ID de la asignación docente (materia y curso)' })
@@ -62,4 +62,18 @@ export class CreateContinuousItemDto {
   @IsDateString({}, { message: 'La fecha de la actividad debe tener formato YYYY-MM-DD' })
   @IsNotEmpty()
   activityDate: string;
+
+  @ApiPropertyOptional({
+    enum: ContinuousItemKind,
+    default: ContinuousItemKind.ACTIVITY,
+    description: 'ACTIVITY: con entrega (se avisa a los estudiantes). ASSESSMENT: valoración directa.',
+  })
+  @IsOptional()
+  @IsEnum(ContinuousItemKind, { message: 'El tipo debe ser ACTIVITY o ASSESSMENT' })
+  kind?: ContinuousItemKind;
+
+  @ApiPropertyOptional({ description: 'Fecha de entrega (YYYY-MM-DD), solo para actividades' })
+  @IsOptional()
+  @IsDateString({}, { message: 'La fecha de entrega debe tener formato YYYY-MM-DD' })
+  dueDate?: string;
 }

@@ -11,6 +11,7 @@ import {
   HttpCode,
   HttpStatus,
   Req,
+  ParseUUIDPipe,
 } from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiCookieAuth } from '@nestjs/swagger';
 import { AuthGuard } from '@nestjs/passport';
@@ -39,6 +40,31 @@ export class ContinuousAssessmentController {
   @ApiOperation({ summary: 'Crea una nueva tarea, examen o práctica evaluativa continua' })
   createItem(@Body() dto: CreateContinuousItemDto, @Req() req: any) {
     return this.continuousService.createItem(dto, req.user);
+  }
+
+  @Get('my-activities')
+  @RequirePermissions(
+    SystemPermissions.READ_OWN_GRADE,
+    SystemPermissions.READ_OWN_STUDENT,
+    SystemPermissions.MANAGE_ALL,
+  )
+  @ApiOperation({ summary: 'El estudiante consulta sus actividades y el estado de entrega' })
+  getMyActivities(@Req() req: any) {
+    return this.continuousService.getMyActivities(req.user);
+  }
+
+  @Get('student/:studentId/activities')
+  @RequirePermissions(
+    SystemPermissions.READ_OWN_GUARDIAN,
+    SystemPermissions.READ_ALL_GRADE,
+    SystemPermissions.MANAGE_ALL,
+  )
+  @ApiOperation({ summary: 'Tutor o Dirección consulta las actividades de un estudiante' })
+  getStudentActivities(
+    @Param('studentId', ParseUUIDPipe) studentId: string,
+    @Req() req: any,
+  ) {
+    return this.continuousService.getStudentActivitiesForGuardian(studentId, req.user);
   }
 
   @Get('items/assignment/:assignmentId/trimester/:trimesterId')
@@ -129,7 +155,7 @@ export class ContinuousAssessmentController {
   )
   @HttpCode(HttpStatus.OK)
   @ApiOperation({
-    summary: 'Sincroniza y consolida promedios continuos a la libreta trimestral oficial',
+    summary: 'Recalcula la planilla desde el cuaderno (la planilla ya se recalcula sola al calificar)',
   })
   syncToTrimester(
     @Body() dto: SyncContinuousDto,

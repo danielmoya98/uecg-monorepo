@@ -4,7 +4,7 @@ import { PrismaService } from '../../prisma/prisma.service';
 import { GradeExtensionsService } from '../grade-extensions.service';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { getQueueToken } from '@nestjs/bullmq';
-import { ForbiddenException, NotFoundException } from '@nestjs/common';
+import { BadRequestException, ForbiddenException, NotFoundException } from '@nestjs/common';
 import { SystemPermissions } from '../../auth/constants/permissions.constant';
 import { GradeStatus } from '../../../prisma/generated/client';
 
@@ -135,7 +135,7 @@ describe('GradesService', () => {
         permissions: [SystemPermissions.UPDATE_OWN_GRADE],
       };
 
-      mockPrisma.trimester.findUnique.mockResolvedValue({ id: 'tri-1', isOpen: true });
+      mockPrisma.trimester.findUnique.mockResolvedValue({ id: 'tri-1', isOpen: true, academicYear: { gradingMode: 'DIRECT_SHEET' } });
       mockPrisma.enrollment.findUnique.mockResolvedValue({ id: 'enr-1' });
       mockPrisma.teacherAssignment.findUnique.mockResolvedValue({
         id: 'assign-1',
@@ -165,6 +165,43 @@ describe('GradesService', () => {
       expect(mockPrisma.gradeAudit.create).toHaveBeenCalled();
     });
 
+    it('en modo cuaderno rechaza cambiar dimensiones a mano, pero acepta reenviar las mismas', async () => {
+      const teacherUser = {
+        userId: 'doc-1',
+        role: 'DOCENTE',
+        permissions: [SystemPermissions.UPDATE_OWN_GRADE],
+      };
+      mockPrisma.trimester.findUnique.mockResolvedValue({
+        id: 'tri-1',
+        isOpen: true,
+        academicYear: { gradingMode: 'PEDAGOGICAL_NOTEBOOK' },
+      });
+      mockPrisma.enrollment.findUnique.mockResolvedValue({ id: 'enr-1' });
+      mockPrisma.teacherAssignment.findUnique.mockResolvedValue({
+        id: 'assign-1',
+        teacherId: 'doc-1',
+        subject: { name: 'Matemáticas' },
+      });
+      mockPrisma.grade.findUnique.mockResolvedValue({
+        id: 'grade-1',
+        scoreSer: 8,
+        scoreSaber: 30,
+        scoreHacer: 30,
+        scoreAuto: 4,
+        recoveryScore: null,
+        status: GradeStatus.DRAFT,
+      });
+      mockPrisma.grade.upsert.mockResolvedValue({ id: 'grade-1', finalScore: 72, status: GradeStatus.DRAFT });
+
+      const base = { enrollmentId: 'enr-1', teacherAssignmentId: 'assign-1', trimesterId: 'tri-1' };
+      await expect(
+        service.upsertGrade({ ...base, scoreSaber: 40 } as any, teacherUser as any),
+      ).rejects.toThrow(BadRequestException);
+      await expect(
+        service.upsertGrade({ ...base, scoreSaber: 30, status: GradeStatus.PUBLISHED } as any, teacherUser as any),
+      ).resolves.toBeDefined();
+    });
+
     it('debe rechazar registro en trimestre cerrado si el docente no tiene prórroga activa', async () => {
       const teacherUser = {
         userId: 'doc-1',
@@ -172,7 +209,7 @@ describe('GradesService', () => {
         permissions: [SystemPermissions.UPDATE_OWN_GRADE],
       };
 
-      mockPrisma.trimester.findUnique.mockResolvedValue({ id: 'tri-1', isOpen: false });
+      mockPrisma.trimester.findUnique.mockResolvedValue({ id: 'tri-1', isOpen: false, academicYear: { gradingMode: 'DIRECT_SHEET' } });
       mockPrisma.enrollment.findUnique.mockResolvedValue({ id: 'enr-1' });
       mockPrisma.teacherAssignment.findUnique.mockResolvedValue({
         id: 'assign-1',

@@ -3801,6 +3801,7 @@ export const AcademicYearScalarFieldEnum = {
   startDate: 'startDate',
   endDate: 'endDate',
   status: 'status',
+  gradingMode: 'gradingMode',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
@@ -4199,6 +4200,8 @@ export const ContinuousAssessmentItemScalarFieldEnum = {
   description: 'description',
   maxScore: 'maxScore',
   activityDate: 'activityDate',
+  kind: 'kind',
+  dueDate: 'dueDate',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
@@ -4211,8 +4214,9 @@ export const ContinuousAssessmentScoreScalarFieldEnum = {
   itemId: 'itemId',
   enrollmentId: 'enrollmentId',
   score: 'score',
-  isExempt: 'isExempt',
+  status: 'status',
   notes: 'notes',
+  guardianNotifiedAt: 'guardianNotifiedAt',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
@@ -4700,6 +4704,20 @@ export type ListEnumAcademicStatusFieldRefInput<$PrismaModel> = FieldRefInputTyp
 
 
 /**
+ * Reference to a field of type 'GradingMode'
+ */
+export type EnumGradingModeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'GradingMode'>
+    
+
+
+/**
+ * Reference to a field of type 'GradingMode[]'
+ */
+export type ListEnumGradingModeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'GradingMode[]'>
+    
+
+
+/**
  * Reference to a field of type 'SpaceType'
  */
 export type EnumSpaceTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'SpaceType'>
@@ -4910,6 +4928,20 @@ export type ListEnumAssessmentDimensionFieldRefInput<$PrismaModel> = FieldRefInp
 
 
 /**
+ * Reference to a field of type 'ContinuousItemKind'
+ */
+export type EnumContinuousItemKindFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'ContinuousItemKind'>
+    
+
+
+/**
+ * Reference to a field of type 'ContinuousItemKind[]'
+ */
+export type ListEnumContinuousItemKindFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'ContinuousItemKind[]'>
+    
+
+
+/**
  * Reference to a field of type 'Float'
  */
 export type FloatFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Float'>
@@ -4920,6 +4952,20 @@ export type FloatFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, '
  * Reference to a field of type 'Float[]'
  */
 export type ListFloatFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Float[]'>
+    
+
+
+/**
+ * Reference to a field of type 'ContinuousScoreStatus'
+ */
+export type EnumContinuousScoreStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'ContinuousScoreStatus'>
+    
+
+
+/**
+ * Reference to a field of type 'ContinuousScoreStatus[]'
+ */
+export type ListEnumContinuousScoreStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'ContinuousScoreStatus[]'>
     
 
 
