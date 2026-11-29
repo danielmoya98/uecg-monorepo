@@ -100,6 +100,26 @@ export class AcademicYearsService {
   }
 
   private async deactivateOtherActiveYears(tx: any, excludeId?: string) {
+    // Activar una gestión clausura la anterior: debe cumplir las mismas
+    // condiciones que un cierre manual (trimestres cerrados, sin trámites).
+    const others = await tx.academicYear.findMany({
+      where: {
+        status: AcademicStatus.ACTIVE,
+        ...(excludeId ? { id: { not: excludeId } } : {}),
+      },
+      select: { id: true, year: true },
+    });
+    for (const other of others) {
+      try {
+        await this.validateCanCloseAcademicYear(tx, other.id);
+      } catch (e) {
+        const reason = e instanceof Error ? e.message : String(e);
+        throw new ConflictException(
+          `Para activar esta gestión primero debe poder clausurarse la gestión activa ${other.year}. ${reason}`,
+        );
+      }
+    }
+
     await tx.academicYear.updateMany({
       where: {
         status: AcademicStatus.ACTIVE,

@@ -6,6 +6,7 @@ import {
   ConflictException,
   Logger,
 } from '@nestjs/common';
+import { EventEmitter2 } from '@nestjs/event-emitter';
 import { PrismaService } from '../prisma/prisma.service';
 import { SystemPermissions } from '../auth/constants/permissions.constant';
 import type { AuthenticatedUser } from '../auth/interfaces/authenticated-user.interface';
@@ -23,11 +24,48 @@ import {
   AcademicStatus,
 } from '../../prisma/generated/client';
 
+/** Nota mínima de aprobación (Ley 070). */
+export const PASSING_SCORE = 51;
+
+/**
+ * Resultado legal de una materia a partir del promedio anual y, si lo hubo,
+ * del examen de recuperación de diciembre. Es la única fuente de la regla:
+ * el cálculo de promedios y el registro de diciembre la usan igual, así que
+ * recalcular nunca deshace un recuperatorio ya rendido.
+ */
+export function resolveAnnualOutcome(annualAverage: number | null, decemberScore: number | null) {
+  if (annualAverage === null) {
+    // Faltan notas de algún trimestre: no hay resultado todavía.
+    return { needsDecemberExam: false, finalAnnualScore: null, isApproved: false };
+  }
+  if (annualAverage >= PASSING_SCORE) {
+    return { needsDecemberExam: false, finalAnnualScore: annualAverage, isApproved: true };
+  }
+  if (decemberScore === null) {
+    return { needsDecemberExam: true, finalAnnualScore: annualAverage, isApproved: false };
+  }
+  const passed = decemberScore >= PASSING_SCORE;
+  return {
+    needsDecemberExam: true,
+    // Aprobado en diciembre: la definitiva es la mínima de aprobación.
+    finalAnnualScore: passed ? PASSING_SCORE : Math.max(annualAverage, decemberScore),
+    isApproved: passed,
+  };
+}
+
+export interface DictamenIssuedEvent {
+  academicYearId: string;
+  results: { enrollmentId: string; status: PromotionStatus }[];
+}
+
 @Injectable()
 export class AnnualClosureService {
   private readonly logger = new Logger(AnnualClosureService.name);
 
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly events: EventEmitter2,
+  ) {}
 
   /**
    * 1. CÁLCULO Y CONSOLIDACIÓN DE PROMEDIOS ANUALES (T1 + T2 + T3) / 3
@@ -80,6 +118,7 @@ export class AnnualClosureService {
           },
         },
         grades: true,
+        annualSubjectSummaries: { select: { subjectId: true, decemberExamScore: true } },
       },
     });
 
@@ -126,18 +165,16 @@ export class AnnualClosureService {
         const s2 = g2?.finalScore ?? null;
         const s3 = g3?.finalScore ?? null;
 
-        let annualAverage: number | null = null;
-        let needsDecemberExam = false;
-        let finalAnnualScore: number | null = null;
-        let isApproved = false;
-
-        if (s1 !== null && s2 !== null && s3 !== null) {
-          // Ley 070: Promedio anual aritmético redondeado
-          annualAverage = Math.round((s1 + s2 + s3) / 3);
-          needsDecemberExam = annualAverage < 51;
-          finalAnnualScore = annualAverage;
-          isApproved = annualAverage >= 51;
-        }
+        // Ley 070: Promedio anual aritmético redondeado (solo con los tres trimestres)
+        const annualAverage =
+          s1 !== null && s2 !== null && s3 !== null ? Math.round((s1 + s2 + s3) / 3) : null;
+        const previousDecember =
+          enrollment.annualSubjectSummaries.find((x) => x.subjectId === subjectId)
+            ?.decemberExamScore ?? null;
+        const { needsDecemberExam, finalAnnualScore, isApproved } = resolveAnnualOutcome(
+          annualAverage,
+          previousDecember,
+        );
 
         summariesToUpsert.push({
           enrollmentId: enrollment.id,
@@ -221,18 +258,29 @@ export class AnnualClosureService {
       );
     }
 
-    // En la normativa boliviana, la prueba de fin de año es aprobatoria con 51 puntos
-    const isApprovedAfterDecember = decemberScore >= 51;
-    const finalAnnualScore = isApprovedAfterDecember
-      ? 51
-      : Math.max(summary.annualAverage ?? 0, decemberScore);
+    if (summary.annualAverage === null) {
+      throw new BadRequestException(
+        `${summary.subject.name}: faltan notas de algún trimestre. Complete la planilla y recalcule los promedios antes del recuperatorio.`,
+      );
+    }
+    if (summary.annualAverage >= PASSING_SCORE) {
+      throw new BadRequestException(
+        `${summary.subject.name} ya está aprobada con ${summary.annualAverage} puntos; no corresponde examen de recuperación.`,
+      );
+    }
+
+    const { finalAnnualScore, isApproved } = resolveAnnualOutcome(
+      summary.annualAverage,
+      decemberScore,
+    );
 
     const updated = await this.prisma.annualSubjectSummary.update({
       where: { id: summary.id },
       data: {
         decemberExamScore: decemberScore,
+        needsDecemberExam: true,
         finalAnnualScore,
-        isApproved: isApprovedAfterDecember,
+        isApproved,
         registeredById: registeredById ?? summary.registeredById,
         notes: notes ?? summary.notes,
       },
@@ -261,10 +309,10 @@ export class AnnualClosureService {
       include: {
         classroom: {
           include: {
-            subjectAssignments: true,
+            subjectAssignments: { include: { subject: { select: { id: true, name: true } } } },
           },
         },
-        annualSubjectSummaries: true,
+        annualSubjectSummaries: { include: { subject: { select: { name: true } } } },
         student: true,
       },
     });
@@ -275,19 +323,50 @@ export class AnnualClosureService {
       );
     }
 
+    // Antes de dictaminar, cada materia debe tener resultado definitivo: un
+    // estudiante no puede quedar retenido por una nota que falta o por un
+    // recuperatorio que todavía no rindió.
+    const incomplete: string[] = [];
+    const pendingDecember: string[] = [];
+    for (const en of enrollments) {
+      const name = `${en.student.names} ${en.student.lastNamePaterno ?? ''}`.trim();
+      const bySubject = new Map(en.annualSubjectSummaries.map((x) => [x.subjectId, x]));
+      for (const a of en.classroom.subjectAssignments) {
+        const sm = bySubject.get(a.subjectId);
+        if (!sm || sm.annualAverage === null) {
+          incomplete.push(`${name} (${a.subject.name})`);
+        } else if (sm.needsDecemberExam && sm.decemberExamScore === null) {
+          pendingDecember.push(`${name} (${a.subject.name})`);
+        }
+      }
+    }
+    const sample = (list: string[]) =>
+      list.slice(0, 5).join(', ') + (list.length > 5 ? ` y ${list.length - 5} más` : '');
+    if (incomplete.length > 0) {
+      throw new ConflictException(
+        `No se puede emitir el dictamen: ${incomplete.length} materia(s) sin promedio anual por notas de trimestre faltantes. ` +
+          `Complete las planillas y vuelva a calcular los promedios. Ej.: ${sample(incomplete)}.`,
+      );
+    }
+    if (pendingDecember.length > 0) {
+      throw new ConflictException(
+        `No se puede emitir el dictamen: ${pendingDecember.length} recuperatorio(s) de diciembre sin nota. ` +
+          `Registre la nota (0 si no se presentó). Ej.: ${sample(pendingDecember)}.`,
+      );
+    }
+
     let promotedCount = 0;
     let retainedCount = 0;
     let graduatedCount = 0;
+    const changed: DictamenIssuedEvent['results'] = [];
 
     const updates = enrollments.map((en) => {
       const requiredSubjectsCount = en.classroom.subjectAssignments.length;
       const summaries = en.annualSubjectSummaries;
 
-      // Verificamos si tiene todas las materias aprobadas
-      const approvedCount = summaries.filter((s) => s.isApproved).length;
-      const hasFailedSubjects =
-        summaries.some((s) => !s.isApproved) ||
-        summaries.length < requiredSubjectsCount;
+      // Todas las materias tienen resultado (validado arriba): ¿alguna reprobada?
+      const failed = summaries.filter((s) => !s.isApproved);
+      const hasFailedSubjects = failed.length > 0 || summaries.length < requiredSubjectsCount;
 
       let status: PromotionStatus = PromotionStatus.PROMOVIDO;
       let notes = 'Promovido satisfactoriamente al grado superior.';
@@ -305,10 +384,13 @@ export class AnnualClosureService {
         promotedCount++;
       } else {
         status = PromotionStatus.RETENIDO;
-        const failedCount = requiredSubjectsCount - approvedCount;
-        notes = `Retenido por registrar ${failedCount} asignatura(s) con calificación reprobatoria.`;
+        notes = `Retenido por ${failed.length} asignatura(s) reprobada(s): ${failed
+          .map((s) => s.subject.name)
+          .join(', ')}.`;
         retainedCount++;
       }
+
+      if (en.promotionStatus !== status) changed.push({ enrollmentId: en.id, status });
 
       return this.prisma.enrollment.update({
         where: { id: en.id },
@@ -321,6 +403,14 @@ export class AnnualClosureService {
     });
 
     await this.prisma.$transaction(updates);
+
+    // Aviso a estudiantes y tutores (solo si su resultado es nuevo o cambió).
+    if (changed.length > 0) {
+      this.events.emit('annual-closure.dictamen.issued', {
+        academicYearId,
+        results: changed,
+      } satisfies DictamenIssuedEvent);
+    }
 
     this.logger.log(
       `🎓 Dictamen de promoción generado: ${promotedCount} promovidos, ${retainedCount} retenidos, ${graduatedCount} egresados.`,
