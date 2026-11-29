@@ -39,6 +39,8 @@ export interface DailyBlock {
   originalStartTime?: string;
   originalEndTime?: string;
   isSubstitution?: boolean;
+  /** Clase propia que hoy dicta un suplente: el titular no toma lista. */
+  coveredBy?: string | null;
 }
 
 export interface BulkAttendanceRecord {
