@@ -203,12 +203,25 @@ describe('UsersService - Pruebas Unitarias y de Jerarquía ABAC', () => {
             address: true,
             specialty: true,
             role: { select: { name: true } },
+            student: { select: { gender: true } },
+            guardian: { select: { students: { select: { relationship: true }, take: 1 } } },
           },
         });
         expect(result.fullName).toBe('Juan Perez');
+        expect(result.gender).toBeNull(); // docente: sin género (avatar por rol)
         expect(result.ci).toBe('12345'); // Desencriptado
         expect(result.role).toBe('DOCENTE');
         expect(mockEncryption.decrypt).toHaveBeenCalledTimes(3);
+      });
+
+      it('deduce el género del tutor por su parentesco', async () => {
+        mockPrisma.user.findUnique.mockResolvedValue({
+          id: 'u2', fullName: 'Ana', role: { name: 'PADRE' }, ci: null, phone: null, address: null,
+          guardian: { students: [{ relationship: 'MADRE' }] },
+        });
+        const result = await service.getProfile('u2');
+        expect(result.gender).toBe('FEMENINO');
+        expect(result).not.toHaveProperty('guardian');
       });
 
       it('debe lanzar NotFoundException si el usuario no existe', async () => {

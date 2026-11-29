@@ -264,6 +264,7 @@ export class ContinuousAssessmentService {
       students: assignment.classroom.enrollments.map((e) => ({
         enrollmentId: e.id,
         studentId: e.student.id,
+        gender: e.student.gender,
         fullName: `${e.student.lastNamePaterno || ''} ${e.student.lastNameMaterno || ''} ${e.student.names}`.trim(),
         rude: e.student.rudeCode,
       })),
