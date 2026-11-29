@@ -1,3 +1,4 @@
+import 'package:uecg_app/features/dashboard/presentation/widgets/substitution_tag.dart';
 import 'package:uecg_app/features/school_route/presentation/widgets/go_to_school_card.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -218,12 +219,18 @@ class TeacherHomeView extends ConsumerWidget {
                               children: [
                                 SizedBox(width: 52, child: Text(s.startTime, style: textTheme.labelSmall?.copyWith(fontSize: 11))),
                                 Expanded(
-                                  child: Text(
-                                    _slotTitle(s),
-                                    style: textTheme.titleMedium?.copyWith(
-                                      fontWeight: TimeUtils.isNow(s.startTime, s.endTime) ? FontWeight.w800 : FontWeight.w600,
-                                      color: TimeUtils.isNow(s.startTime, s.endTime) ? AppTheme.swissBlue : AppTheme.inkBlack,
-                                    ),
+                                  child: Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        _slotTitle(s),
+                                        style: textTheme.titleMedium?.copyWith(
+                                          fontWeight: TimeUtils.isNow(s.startTime, s.endTime) ? FontWeight.w800 : FontWeight.w600,
+                                          color: TimeUtils.isNow(s.startTime, s.endTime) ? AppTheme.swissBlue : AppTheme.inkBlack,
+                                        ),
+                                      ),
+                                      SubstitutionTag(slot: s),
+                                    ],
                                   ),
                                 ),
                                 if (TimeUtils.isNow(s.startTime, s.endTime))

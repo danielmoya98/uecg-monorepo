@@ -1,3 +1,4 @@
+import 'package:uecg_app/features/dashboard/presentation/widgets/substitution_tag.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -352,7 +353,15 @@ class _ClassCard extends StatelessWidget {
         children: [
           Row(
             children: [
-              Expanded(child: Text(slot.subjectName, style: textTheme.titleMedium)),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(slot.subjectName, style: textTheme.titleMedium),
+                    SubstitutionTag(slot: slot),
+                  ],
+                ),
+              ),
               if (isNow)
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
