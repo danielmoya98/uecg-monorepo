@@ -4,7 +4,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner'
 import { DrawerShell, DrawerBody } from '@/shared/ui/drawer-shell'
 import { GradesService } from '../api/grades.service'
-import type { AssessmentDimension, CreateContinuousItemPayload } from '../types/grades.types'
+import type { AssessmentDimension, ContinuousItemKind, CreateContinuousItemPayload } from '../types/grades.types'
 import { Spinner, Button, DateField } from '@/shared/ui'
 import type { ApiError } from '@/shared/api/api-error'
 
@@ -43,6 +43,9 @@ const DIMENSION_CONFIG: Record<AssessmentDimension, { name: string; maxWeight: n
   },
 }
 
+/** YYYY-MM-DD en hora local. */
+const today = () => new Date().toLocaleDateString('en-CA')
+
 export const CreateContinuousItemDrawer = ({
   isOpen,
   onClose,
@@ -55,18 +58,24 @@ export const CreateContinuousItemDrawer = ({
   const [title, setTitle] = useState('')
   const [description, setDescription] = useState('')
   const [maxScore, setMaxScore] = useState<number>(100)
+  const [kind, setKind] = useState<ContinuousItemKind>('ACTIVITY')
+  const [activityDate, setActivityDate] = useState(today())
   const [dueDate, setDueDate] = useState('')
 
   const createMutation = useMutation({
     mutationFn: (payload: CreateContinuousItemPayload) => GradesService.createContinuousItem(payload),
     onSuccess: () => {
-      toast.success('Actividad de evaluación creada exitosamente')
+      toast.success(
+        kind === 'ACTIVITY' ? 'Actividad creada; se avisó a los estudiantes' : 'Valoración creada',
+      )
       queryClient.invalidateQueries({ queryKey: ['continuous-items', teacherAssignmentId, trimesterId] })
       queryClient.invalidateQueries({ queryKey: ['continuous-summary', teacherAssignmentId, trimesterId] })
       onClose()
       setTitle('')
       setDescription('')
       setMaxScore(100)
+      setKind('ACTIVITY')
+      setActivityDate(today())
       setDueDate('')
     },
     onError: (err: ApiError) => {
@@ -80,6 +89,10 @@ export const CreateContinuousItemDrawer = ({
       toast.warning('Ingrese el título de la actividad')
       return
     }
+    if (kind === 'ACTIVITY' && dueDate && dueDate < activityDate) {
+      toast.warning('La fecha de entrega no puede ser anterior a la fecha de la actividad')
+      return
+    }
 
     createMutation.mutate({
       teacherAssignmentId,
@@ -88,7 +101,9 @@ export const CreateContinuousItemDrawer = ({
       title: title.trim(),
       description: description.trim() || undefined,
       maxScore,
-      dueDate: dueDate ? new Date(dueDate).toISOString() : undefined,
+      kind,
+      activityDate,
+      dueDate: kind === 'ACTIVITY' && dueDate ? dueDate : undefined,
     })
   }
 
@@ -96,11 +111,42 @@ export const CreateContinuousItemDrawer = ({
     <DrawerShell
       isOpen={isOpen}
       onClose={onClose}
-      title="Nueva Actividad de Evaluación"
+      title="Nueva Actividad"
       kicker="CUADERNO PEDAGÓGICO"
     >
       <DrawerBody>
       <form onSubmit={handleSubmit} className="flex flex-col gap-5">
+        <fieldset>
+          <legend className="block text-micro font-black uppercase tracking-widest text-uecg-gray mb-1.5">
+            Tipo *
+          </legend>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            {(
+              [
+                ['ACTIVITY', 'Actividad con entrega', 'Tarea o trabajo. Se avisa a los estudiantes y se registra quién entregó.'],
+                ['ASSESSMENT', 'Valoración en clase', 'Examen, exposición u observación. Sin aviso a los estudiantes.'],
+              ] as const
+            ).map(([value, label, hint]) => (
+              <button
+                type="button"
+                key={value}
+                aria-pressed={kind === value}
+                onClick={() => setKind(value)}
+                className={`p-3 text-left border transition-all ${
+                  kind === value
+                    ? 'border-uecg-dark bg-uecg-dark text-white'
+                    : 'border-uecg-line bg-gray-50 text-gray-700 hover:bg-gray-100'
+                }`}
+              >
+                <span className="text-xs font-black uppercase">{label}</span>
+                <p className={`text-micro mt-1 leading-tight ${kind === value ? 'text-white/80' : 'text-gray-500'}`}>
+                  {hint}
+                </p>
+              </button>
+            ))}
+          </div>
+        </fieldset>
+
         <div>
           <label className="block text-micro font-black uppercase tracking-widest text-uecg-gray mb-1.5">
             Dimensión Evaluativa (Ley 070) *
@@ -167,16 +213,36 @@ export const CreateContinuousItemDrawer = ({
           </div>
 
           <div>
-            <label className="block text-micro font-black uppercase tracking-widest text-uecg-gray mb-1.5">
-              Fecha de Aplicación / Entrega
+            <label htmlFor="activity-date" className="block text-micro font-black uppercase tracking-widest text-uecg-gray mb-1.5">
+              {kind === 'ACTIVITY' ? 'Fecha de la actividad *' : 'Fecha de aplicación *'}
             </label>
             <DateField
-              value={dueDate}
-              onChange={(e) => setDueDate(e.target.value)}
+              id="activity-date"
+              value={activityDate}
+              onChange={(e) => setActivityDate(e.target.value)}
+              required
               className="font-bold" wrapperClassName="w-full"
             />
           </div>
         </div>
+
+        {kind === 'ACTIVITY' && (
+          <div>
+            <label htmlFor="due-date" className="block text-micro font-black uppercase tracking-widest text-uecg-gray mb-1.5">
+              Fecha de entrega
+            </label>
+            <DateField
+              id="due-date"
+              value={dueDate}
+              min={activityDate}
+              onChange={(e) => setDueDate(e.target.value)}
+              className="font-bold" wrapperClassName="w-full"
+            />
+            <span className="text-micro text-gray-400 mt-1 block">
+              Aparece en el aviso a los estudiantes. Sin subida de archivos: la entrega se registra en clase.
+            </span>
+          </div>
+        )}
 
         <div>
           <label className="block text-micro font-black uppercase tracking-widest text-uecg-gray mb-1.5">

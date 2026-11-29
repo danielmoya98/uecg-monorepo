@@ -43,6 +43,8 @@ export type ContinuousAssessmentItemMinAggregateOutputType = {
   description: string | null
   maxScore: number | null
   activityDate: Date | null
+  kind: $Enums.ContinuousItemKind | null
+  dueDate: Date | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -56,6 +58,8 @@ export type ContinuousAssessmentItemMaxAggregateOutputType = {
   description: string | null
   maxScore: number | null
   activityDate: Date | null
+  kind: $Enums.ContinuousItemKind | null
+  dueDate: Date | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -69,6 +73,8 @@ export type ContinuousAssessmentItemCountAggregateOutputType = {
   description: number
   maxScore: number
   activityDate: number
+  kind: number
+  dueDate: number
   createdAt: number
   updatedAt: number
   _all: number
@@ -92,6 +98,8 @@ export type ContinuousAssessmentItemMinAggregateInputType = {
   description?: true
   maxScore?: true
   activityDate?: true
+  kind?: true
+  dueDate?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -105,6 +113,8 @@ export type ContinuousAssessmentItemMaxAggregateInputType = {
   description?: true
   maxScore?: true
   activityDate?: true
+  kind?: true
+  dueDate?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -118,6 +128,8 @@ export type ContinuousAssessmentItemCountAggregateInputType = {
   description?: true
   maxScore?: true
   activityDate?: true
+  kind?: true
+  dueDate?: true
   createdAt?: true
   updatedAt?: true
   _all?: true
@@ -218,6 +230,8 @@ export type ContinuousAssessmentItemGroupByOutputType = {
   description: string | null
   maxScore: number
   activityDate: Date
+  kind: $Enums.ContinuousItemKind
+  dueDate: Date | null
   createdAt: Date
   updatedAt: Date
   _count: ContinuousAssessmentItemCountAggregateOutputType | null
@@ -254,6 +268,8 @@ export type ContinuousAssessmentItemWhereInput = {
   description?: Prisma.StringNullableFilter<"ContinuousAssessmentItem"> | string | null
   maxScore?: Prisma.IntFilter<"ContinuousAssessmentItem"> | number
   activityDate?: Prisma.DateTimeFilter<"ContinuousAssessmentItem"> | Date | string
+  kind?: Prisma.EnumContinuousItemKindFilter<"ContinuousAssessmentItem"> | $Enums.ContinuousItemKind
+  dueDate?: Prisma.DateTimeNullableFilter<"ContinuousAssessmentItem"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"ContinuousAssessmentItem"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"ContinuousAssessmentItem"> | Date | string
   teacherAssignment?: Prisma.XOR<Prisma.TeacherAssignmentScalarRelationFilter, Prisma.TeacherAssignmentWhereInput>
@@ -270,6 +286,8 @@ export type ContinuousAssessmentItemOrderByWithRelationInput = {
   description?: Prisma.SortOrderInput | Prisma.SortOrder
   maxScore?: Prisma.SortOrder
   activityDate?: Prisma.SortOrder
+  kind?: Prisma.SortOrder
+  dueDate?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   teacherAssignment?: Prisma.TeacherAssignmentOrderByWithRelationInput
@@ -289,6 +307,8 @@ export type ContinuousAssessmentItemWhereUniqueInput = Prisma.AtLeast<{
   description?: Prisma.StringNullableFilter<"ContinuousAssessmentItem"> | string | null
   maxScore?: Prisma.IntFilter<"ContinuousAssessmentItem"> | number
   activityDate?: Prisma.DateTimeFilter<"ContinuousAssessmentItem"> | Date | string
+  kind?: Prisma.EnumContinuousItemKindFilter<"ContinuousAssessmentItem"> | $Enums.ContinuousItemKind
+  dueDate?: Prisma.DateTimeNullableFilter<"ContinuousAssessmentItem"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"ContinuousAssessmentItem"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"ContinuousAssessmentItem"> | Date | string
   teacherAssignment?: Prisma.XOR<Prisma.TeacherAssignmentScalarRelationFilter, Prisma.TeacherAssignmentWhereInput>
@@ -305,6 +325,8 @@ export type ContinuousAssessmentItemOrderByWithAggregationInput = {
   description?: Prisma.SortOrderInput | Prisma.SortOrder
   maxScore?: Prisma.SortOrder
   activityDate?: Prisma.SortOrder
+  kind?: Prisma.SortOrder
+  dueDate?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   _count?: Prisma.ContinuousAssessmentItemCountOrderByAggregateInput
@@ -326,6 +348,8 @@ export type ContinuousAssessmentItemScalarWhereWithAggregatesInput = {
   description?: Prisma.StringNullableWithAggregatesFilter<"ContinuousAssessmentItem"> | string | null
   maxScore?: Prisma.IntWithAggregatesFilter<"ContinuousAssessmentItem"> | number
   activityDate?: Prisma.DateTimeWithAggregatesFilter<"ContinuousAssessmentItem"> | Date | string
+  kind?: Prisma.EnumContinuousItemKindWithAggregatesFilter<"ContinuousAssessmentItem"> | $Enums.ContinuousItemKind
+  dueDate?: Prisma.DateTimeNullableWithAggregatesFilter<"ContinuousAssessmentItem"> | Date | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"ContinuousAssessmentItem"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"ContinuousAssessmentItem"> | Date | string
 }
@@ -337,6 +361,8 @@ export type ContinuousAssessmentItemCreateInput = {
   description?: string | null
   maxScore?: number
   activityDate: Date | string
+  kind?: $Enums.ContinuousItemKind
+  dueDate?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   teacherAssignment: Prisma.TeacherAssignmentCreateNestedOneWithoutContinuousAssessmentItemsInput
@@ -353,6 +379,8 @@ export type ContinuousAssessmentItemUncheckedCreateInput = {
   description?: string | null
   maxScore?: number
   activityDate: Date | string
+  kind?: $Enums.ContinuousItemKind
+  dueDate?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   scores?: Prisma.ContinuousAssessmentScoreUncheckedCreateNestedManyWithoutItemInput
@@ -365,6 +393,8 @@ export type ContinuousAssessmentItemUpdateInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maxScore?: Prisma.IntFieldUpdateOperationsInput | number
   activityDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  kind?: Prisma.EnumContinuousItemKindFieldUpdateOperationsInput | $Enums.ContinuousItemKind
+  dueDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   teacherAssignment?: Prisma.TeacherAssignmentUpdateOneRequiredWithoutContinuousAssessmentItemsNestedInput
@@ -381,6 +411,8 @@ export type ContinuousAssessmentItemUncheckedUpdateInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maxScore?: Prisma.IntFieldUpdateOperationsInput | number
   activityDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  kind?: Prisma.EnumContinuousItemKindFieldUpdateOperationsInput | $Enums.ContinuousItemKind
+  dueDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   scores?: Prisma.ContinuousAssessmentScoreUncheckedUpdateManyWithoutItemNestedInput
@@ -395,6 +427,8 @@ export type ContinuousAssessmentItemCreateManyInput = {
   description?: string | null
   maxScore?: number
   activityDate: Date | string
+  kind?: $Enums.ContinuousItemKind
+  dueDate?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -406,6 +440,8 @@ export type ContinuousAssessmentItemUpdateManyMutationInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maxScore?: Prisma.IntFieldUpdateOperationsInput | number
   activityDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  kind?: Prisma.EnumContinuousItemKindFieldUpdateOperationsInput | $Enums.ContinuousItemKind
+  dueDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -419,6 +455,8 @@ export type ContinuousAssessmentItemUncheckedUpdateManyInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maxScore?: Prisma.IntFieldUpdateOperationsInput | number
   activityDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  kind?: Prisma.EnumContinuousItemKindFieldUpdateOperationsInput | $Enums.ContinuousItemKind
+  dueDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -442,6 +480,8 @@ export type ContinuousAssessmentItemCountOrderByAggregateInput = {
   description?: Prisma.SortOrder
   maxScore?: Prisma.SortOrder
   activityDate?: Prisma.SortOrder
+  kind?: Prisma.SortOrder
+  dueDate?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -459,6 +499,8 @@ export type ContinuousAssessmentItemMaxOrderByAggregateInput = {
   description?: Prisma.SortOrder
   maxScore?: Prisma.SortOrder
   activityDate?: Prisma.SortOrder
+  kind?: Prisma.SortOrder
+  dueDate?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -472,6 +514,8 @@ export type ContinuousAssessmentItemMinOrderByAggregateInput = {
   description?: Prisma.SortOrder
   maxScore?: Prisma.SortOrder
   activityDate?: Prisma.SortOrder
+  kind?: Prisma.SortOrder
+  dueDate?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -573,6 +617,10 @@ export type EnumAssessmentDimensionFieldUpdateOperationsInput = {
   set?: $Enums.AssessmentDimension
 }
 
+export type EnumContinuousItemKindFieldUpdateOperationsInput = {
+  set?: $Enums.ContinuousItemKind
+}
+
 export type ContinuousAssessmentItemCreateNestedOneWithoutScoresInput = {
   create?: Prisma.XOR<Prisma.ContinuousAssessmentItemCreateWithoutScoresInput, Prisma.ContinuousAssessmentItemUncheckedCreateWithoutScoresInput>
   connectOrCreate?: Prisma.ContinuousAssessmentItemCreateOrConnectWithoutScoresInput
@@ -594,6 +642,8 @@ export type ContinuousAssessmentItemCreateWithoutTeacherAssignmentInput = {
   description?: string | null
   maxScore?: number
   activityDate: Date | string
+  kind?: $Enums.ContinuousItemKind
+  dueDate?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   trimester: Prisma.TrimesterCreateNestedOneWithoutContinuousAssessmentItemsInput
@@ -608,6 +658,8 @@ export type ContinuousAssessmentItemUncheckedCreateWithoutTeacherAssignmentInput
   description?: string | null
   maxScore?: number
   activityDate: Date | string
+  kind?: $Enums.ContinuousItemKind
+  dueDate?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   scores?: Prisma.ContinuousAssessmentScoreUncheckedCreateNestedManyWithoutItemInput
@@ -651,6 +703,8 @@ export type ContinuousAssessmentItemScalarWhereInput = {
   description?: Prisma.StringNullableFilter<"ContinuousAssessmentItem"> | string | null
   maxScore?: Prisma.IntFilter<"ContinuousAssessmentItem"> | number
   activityDate?: Prisma.DateTimeFilter<"ContinuousAssessmentItem"> | Date | string
+  kind?: Prisma.EnumContinuousItemKindFilter<"ContinuousAssessmentItem"> | $Enums.ContinuousItemKind
+  dueDate?: Prisma.DateTimeNullableFilter<"ContinuousAssessmentItem"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"ContinuousAssessmentItem"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"ContinuousAssessmentItem"> | Date | string
 }
@@ -662,6 +716,8 @@ export type ContinuousAssessmentItemCreateWithoutTrimesterInput = {
   description?: string | null
   maxScore?: number
   activityDate: Date | string
+  kind?: $Enums.ContinuousItemKind
+  dueDate?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   teacherAssignment: Prisma.TeacherAssignmentCreateNestedOneWithoutContinuousAssessmentItemsInput
@@ -676,6 +732,8 @@ export type ContinuousAssessmentItemUncheckedCreateWithoutTrimesterInput = {
   description?: string | null
   maxScore?: number
   activityDate: Date | string
+  kind?: $Enums.ContinuousItemKind
+  dueDate?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   scores?: Prisma.ContinuousAssessmentScoreUncheckedCreateNestedManyWithoutItemInput
@@ -714,6 +772,8 @@ export type ContinuousAssessmentItemCreateWithoutScoresInput = {
   description?: string | null
   maxScore?: number
   activityDate: Date | string
+  kind?: $Enums.ContinuousItemKind
+  dueDate?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   teacherAssignment: Prisma.TeacherAssignmentCreateNestedOneWithoutContinuousAssessmentItemsInput
@@ -729,6 +789,8 @@ export type ContinuousAssessmentItemUncheckedCreateWithoutScoresInput = {
   description?: string | null
   maxScore?: number
   activityDate: Date | string
+  kind?: $Enums.ContinuousItemKind
+  dueDate?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -756,6 +818,8 @@ export type ContinuousAssessmentItemUpdateWithoutScoresInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maxScore?: Prisma.IntFieldUpdateOperationsInput | number
   activityDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  kind?: Prisma.EnumContinuousItemKindFieldUpdateOperationsInput | $Enums.ContinuousItemKind
+  dueDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   teacherAssignment?: Prisma.TeacherAssignmentUpdateOneRequiredWithoutContinuousAssessmentItemsNestedInput
@@ -771,6 +835,8 @@ export type ContinuousAssessmentItemUncheckedUpdateWithoutScoresInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maxScore?: Prisma.IntFieldUpdateOperationsInput | number
   activityDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  kind?: Prisma.EnumContinuousItemKindFieldUpdateOperationsInput | $Enums.ContinuousItemKind
+  dueDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -783,6 +849,8 @@ export type ContinuousAssessmentItemCreateManyTeacherAssignmentInput = {
   description?: string | null
   maxScore?: number
   activityDate: Date | string
+  kind?: $Enums.ContinuousItemKind
+  dueDate?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -794,6 +862,8 @@ export type ContinuousAssessmentItemUpdateWithoutTeacherAssignmentInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maxScore?: Prisma.IntFieldUpdateOperationsInput | number
   activityDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  kind?: Prisma.EnumContinuousItemKindFieldUpdateOperationsInput | $Enums.ContinuousItemKind
+  dueDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   trimester?: Prisma.TrimesterUpdateOneRequiredWithoutContinuousAssessmentItemsNestedInput
@@ -808,6 +878,8 @@ export type ContinuousAssessmentItemUncheckedUpdateWithoutTeacherAssignmentInput
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maxScore?: Prisma.IntFieldUpdateOperationsInput | number
   activityDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  kind?: Prisma.EnumContinuousItemKindFieldUpdateOperationsInput | $Enums.ContinuousItemKind
+  dueDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   scores?: Prisma.ContinuousAssessmentScoreUncheckedUpdateManyWithoutItemNestedInput
@@ -821,6 +893,8 @@ export type ContinuousAssessmentItemUncheckedUpdateManyWithoutTeacherAssignmentI
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maxScore?: Prisma.IntFieldUpdateOperationsInput | number
   activityDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  kind?: Prisma.EnumContinuousItemKindFieldUpdateOperationsInput | $Enums.ContinuousItemKind
+  dueDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -833,6 +907,8 @@ export type ContinuousAssessmentItemCreateManyTrimesterInput = {
   description?: string | null
   maxScore?: number
   activityDate: Date | string
+  kind?: $Enums.ContinuousItemKind
+  dueDate?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -844,6 +920,8 @@ export type ContinuousAssessmentItemUpdateWithoutTrimesterInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maxScore?: Prisma.IntFieldUpdateOperationsInput | number
   activityDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  kind?: Prisma.EnumContinuousItemKindFieldUpdateOperationsInput | $Enums.ContinuousItemKind
+  dueDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   teacherAssignment?: Prisma.TeacherAssignmentUpdateOneRequiredWithoutContinuousAssessmentItemsNestedInput
@@ -858,6 +936,8 @@ export type ContinuousAssessmentItemUncheckedUpdateWithoutTrimesterInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maxScore?: Prisma.IntFieldUpdateOperationsInput | number
   activityDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  kind?: Prisma.EnumContinuousItemKindFieldUpdateOperationsInput | $Enums.ContinuousItemKind
+  dueDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   scores?: Prisma.ContinuousAssessmentScoreUncheckedUpdateManyWithoutItemNestedInput
@@ -871,6 +951,8 @@ export type ContinuousAssessmentItemUncheckedUpdateManyWithoutTrimesterInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maxScore?: Prisma.IntFieldUpdateOperationsInput | number
   activityDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  kind?: Prisma.EnumContinuousItemKindFieldUpdateOperationsInput | $Enums.ContinuousItemKind
+  dueDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -915,6 +997,8 @@ export type ContinuousAssessmentItemSelect<ExtArgs extends runtime.Types.Extensi
   description?: boolean
   maxScore?: boolean
   activityDate?: boolean
+  kind?: boolean
+  dueDate?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   teacherAssignment?: boolean | Prisma.TeacherAssignmentDefaultArgs<ExtArgs>
@@ -932,6 +1016,8 @@ export type ContinuousAssessmentItemSelectCreateManyAndReturn<ExtArgs extends ru
   description?: boolean
   maxScore?: boolean
   activityDate?: boolean
+  kind?: boolean
+  dueDate?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   teacherAssignment?: boolean | Prisma.TeacherAssignmentDefaultArgs<ExtArgs>
@@ -947,6 +1033,8 @@ export type ContinuousAssessmentItemSelectUpdateManyAndReturn<ExtArgs extends ru
   description?: boolean
   maxScore?: boolean
   activityDate?: boolean
+  kind?: boolean
+  dueDate?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   teacherAssignment?: boolean | Prisma.TeacherAssignmentDefaultArgs<ExtArgs>
@@ -962,11 +1050,13 @@ export type ContinuousAssessmentItemSelectScalar = {
   description?: boolean
   maxScore?: boolean
   activityDate?: boolean
+  kind?: boolean
+  dueDate?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type ContinuousAssessmentItemOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "teacherAssignmentId" | "trimesterId" | "dimension" | "title" | "description" | "maxScore" | "activityDate" | "createdAt" | "updatedAt", ExtArgs["result"]["continuousAssessmentItem"]>
+export type ContinuousAssessmentItemOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "teacherAssignmentId" | "trimesterId" | "dimension" | "title" | "description" | "maxScore" | "activityDate" | "kind" | "dueDate" | "createdAt" | "updatedAt", ExtArgs["result"]["continuousAssessmentItem"]>
 export type ContinuousAssessmentItemInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   teacherAssignment?: boolean | Prisma.TeacherAssignmentDefaultArgs<ExtArgs>
   trimester?: boolean | Prisma.TrimesterDefaultArgs<ExtArgs>
@@ -998,6 +1088,8 @@ export type $ContinuousAssessmentItemPayload<ExtArgs extends runtime.Types.Exten
     description: string | null
     maxScore: number
     activityDate: Date
+    kind: $Enums.ContinuousItemKind
+    dueDate: Date | null
     createdAt: Date
     updatedAt: Date
   }, ExtArgs["result"]["continuousAssessmentItem"]>
@@ -1434,6 +1526,8 @@ export interface ContinuousAssessmentItemFieldRefs {
   readonly description: Prisma.FieldRef<"ContinuousAssessmentItem", 'String'>
   readonly maxScore: Prisma.FieldRef<"ContinuousAssessmentItem", 'Int'>
   readonly activityDate: Prisma.FieldRef<"ContinuousAssessmentItem", 'DateTime'>
+  readonly kind: Prisma.FieldRef<"ContinuousAssessmentItem", 'ContinuousItemKind'>
+  readonly dueDate: Prisma.FieldRef<"ContinuousAssessmentItem", 'DateTime'>
   readonly createdAt: Prisma.FieldRef<"ContinuousAssessmentItem", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"ContinuousAssessmentItem", 'DateTime'>
 }

@@ -71,6 +71,14 @@ export const SchoolGrade = {
 export type SchoolGrade = (typeof SchoolGrade)[keyof typeof SchoolGrade]
 
 
+export const GradingMode = {
+  DIRECT_SHEET: 'DIRECT_SHEET',
+  PEDAGOGICAL_NOTEBOOK: 'PEDAGOGICAL_NOTEBOOK'
+} as const
+
+export type GradingMode = (typeof GradingMode)[keyof typeof GradingMode]
+
+
 export const AcademicStatus = {
   PLANNING: 'PLANNING',
   ACTIVE: 'ACTIVE',
@@ -232,6 +240,23 @@ export const AssessmentDimension = {
 } as const
 
 export type AssessmentDimension = (typeof AssessmentDimension)[keyof typeof AssessmentDimension]
+
+
+export const ContinuousItemKind = {
+  ACTIVITY: 'ACTIVITY',
+  ASSESSMENT: 'ASSESSMENT'
+} as const
+
+export type ContinuousItemKind = (typeof ContinuousItemKind)[keyof typeof ContinuousItemKind]
+
+
+export const ContinuousScoreStatus = {
+  DELIVERED: 'DELIVERED',
+  NOT_DELIVERED: 'NOT_DELIVERED',
+  EXEMPT: 'EXEMPT'
+} as const
+
+export type ContinuousScoreStatus = (typeof ContinuousScoreStatus)[keyof typeof ContinuousScoreStatus]
 
 
 export const ExtensionStatus = {

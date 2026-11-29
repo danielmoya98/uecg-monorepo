@@ -1,4 +1,5 @@
 import {
+  BadRequestException,
   Injectable,
   NotFoundException,
   ForbiddenException,
@@ -8,7 +9,7 @@ import { PrismaService } from '../prisma/prisma.service';
 import { UpsertGradeDto } from './dto/upsert-grade.dto';
 import { CreateChangeRequestDto } from './dto/create-change-request.dto';
 import { ResolveChangeRequestDto } from './dto/resolve-change-request.dto';
-import { Prisma } from '../../prisma/generated/client';
+import { GradingMode, Prisma } from '../../prisma/generated/client';
 import { InjectQueue } from '@nestjs/bullmq';
 import { Queue } from 'bullmq';
 import { SystemPermissions } from '../auth/constants/permissions.constant';
@@ -52,6 +53,27 @@ export class GradesService {
   // ==========================================
   // 🔥 HELPER: CÁLCULO CENTRALIZADO DE NOTAS LEY 070
   // ==========================================
+  /**
+   * En modo cuaderno pedagógico las dimensiones se calculan desde las actividades:
+   * la planilla solo admite reforzamiento y estado. Se tolera reenviar el mismo valor.
+   */
+  private guardNotebookDimensions(
+    mode: GradingMode,
+    entry: Pick<UpsertGradeDto, 'scoreSer' | 'scoreSaber' | 'scoreHacer' | 'scoreAuto'>,
+    existing?: { scoreSer: number | null; scoreSaber: number | null; scoreHacer: number | null; scoreAuto: number | null } | null,
+  ) {
+    if (mode !== GradingMode.PEDAGOGICAL_NOTEBOOK) return;
+    const keys = ['scoreSer', 'scoreSaber', 'scoreHacer', 'scoreAuto'] as const;
+    const changed = keys.some(
+      (k) => entry[k] !== undefined && entry[k] !== (existing?.[k] ?? null),
+    );
+    if (changed) {
+      throw new BadRequestException(
+        'Esta gestión usa el cuaderno pedagógico: Ser, Saber, Hacer y Autoevaluación se calculan desde las actividades.',
+      );
+    }
+  }
+
   private calculateGradeScores(
     scoreSer: number | null,
     scoreSaber: number | null,
@@ -114,6 +136,7 @@ export class GradesService {
   async upsertGrade(data: UpsertGradeDto, user: AuthenticatedUser) {
     const trimester = await this.prisma.trimester.findUnique({
       where: { id: data.trimesterId },
+      include: { academicYear: { select: { gradingMode: true } } },
     });
 
     if (!trimester) throw new NotFoundException('Trimestre no encontrado');
@@ -159,6 +182,8 @@ export class GradesService {
         },
       },
     });
+
+    this.guardNotebookDimensions(trimester.academicYear.gradingMode, data, existingGrade);
 
     const currentSer =
       data.scoreSer !== undefined
@@ -293,6 +318,7 @@ export class GradesService {
   ) {
     const trimester = await this.prisma.trimester.findUnique({
       where: { id: data.trimesterId },
+      include: { academicYear: { select: { gradingMode: true } } },
     });
 
     if (!trimester) throw new NotFoundException('Trimestre no encontrado');
@@ -366,6 +392,7 @@ export class GradesService {
 
       for (const gradeItem of filteredGrades) {
         const existingGrade = gradeMap.get(gradeItem.enrollmentId);
+        this.guardNotebookDimensions(trimester.academicYear.gradingMode, gradeItem, existingGrade);
 
         const currentSer =
           gradeItem.scoreSer !== undefined

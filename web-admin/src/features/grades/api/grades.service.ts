@@ -19,7 +19,10 @@ import type {
   PreSieSubjectScore,
   PreSieConsistencyIssue,
   AssessmentDimension,
+  ContinuousItemKind,
+  ContinuousScoreStatus,
 } from '../types/grades.types'
+import type { GradingMode } from '@/features/academic-years/types/academic-years.types'
 
 interface ApiAverages {
   isConsolidated?: boolean
@@ -34,13 +37,26 @@ interface ApiContinuousItem {
   teacherAssignmentId: string
   trimesterId: string
   dimension: AssessmentDimension
+  kind?: ContinuousItemKind
   title: string
   description?: string | null
   maxScore: number
   activityDate: string
+  dueDate?: string | null
   createdAt: string
-  scores?: Array<{ id: string; enrollmentId: string; score: number; isExempt?: boolean; notes?: string | null }>
+  scores?: Array<{
+    id: string
+    enrollmentId: string
+    score: number
+    status?: Exclude<ContinuousScoreStatus, 'PENDING'>
+    isExempt?: boolean
+    notes?: string | null
+  }>
 }
+
+type ApiContinuousScore = NonNullable<ApiContinuousItem['scores']>[number]
+const scoreStatusOf = (s: ApiContinuousScore): ContinuousScoreStatus =>
+  s.status ?? (s.isExempt ? 'EXEMPT' : 'DELIVERED')
 
 interface ApiContinuousStudent {
   enrollmentId: string
@@ -57,26 +73,47 @@ const unwrap = <T,>(body: unknown): T => {
 const fetchContinuousWorkspace = async (
   teacherAssignmentId: string,
   trimesterId: string,
-): Promise<{ items: ApiContinuousItem[]; students: ApiContinuousStudent[] }> => {
+): Promise<{ items: ApiContinuousItem[]; students: ApiContinuousStudent[]; gradingMode: GradingMode }> => {
   const response = await api.get(
     `/grades/continuous/items/assignment/${teacherAssignmentId}/trimester/${trimesterId}`,
   )
-  const body = unwrap<{ items?: ApiContinuousItem[]; students?: ApiContinuousStudent[] } | null>(response.data)
-  return { items: body?.items ?? [], students: body?.students ?? [] }
+  const body = unwrap<{
+    items?: ApiContinuousItem[]
+    students?: ApiContinuousStudent[]
+    gradingMode?: GradingMode
+  } | null>(response.data)
+  return {
+    items: body?.items ?? [],
+    students: body?.students ?? [],
+    gradingMode: body?.gradingMode ?? 'DIRECT_SHEET',
+  }
 }
 
-const toItem = (i: ApiContinuousItem): ContinuousAssessmentItem => ({
-  id: i.id,
-  teacherAssignmentId: i.teacherAssignmentId,
-  trimesterId: i.trimesterId,
-  dimension: i.dimension,
-  title: i.title,
-  description: i.description,
-  maxScore: i.maxScore,
-  dueDate: i.activityDate,
-  createdAt: i.createdAt,
-  _count: { scores: i.scores?.length ?? 0 },
-})
+const toItem = (i: ApiContinuousItem, studentsCount: number): ContinuousAssessmentItem => {
+  const statusCounts: Record<ContinuousScoreStatus, number> = {
+    DELIVERED: 0,
+    NOT_DELIVERED: 0,
+    EXEMPT: 0,
+    PENDING: 0,
+  }
+  for (const sc of i.scores ?? []) statusCounts[scoreStatusOf(sc)]++
+  statusCounts.PENDING = Math.max(0, studentsCount - (i.scores?.length ?? 0))
+  return {
+    id: i.id,
+    teacherAssignmentId: i.teacherAssignmentId,
+    trimesterId: i.trimesterId,
+    dimension: i.dimension,
+    kind: i.kind ?? 'ACTIVITY',
+    title: i.title,
+    description: i.description,
+    maxScore: i.maxScore,
+    activityDate: i.activityDate,
+    dueDate: i.dueDate ?? null,
+    createdAt: i.createdAt,
+    _count: { scores: i.scores?.length ?? 0 },
+    statusCounts,
+  }
+}
 
 // Forma cruda de GET /grades/pre-sie (nombres de campo de la API, con variantes antiguas).
 type PreSieStatus = PreSieStudentRow['overallStatus']
@@ -230,17 +267,20 @@ export const GradesService = {
     trimesterId: string,
     dimension?: AssessmentDimension,
   ): Promise<ContinuousAssessmentItem[]> => {
-    const { items } = await fetchContinuousWorkspace(teacherAssignmentId, trimesterId)
-    const mapped = items.map(toItem)
+    const { items, students } = await fetchContinuousWorkspace(teacherAssignmentId, trimesterId)
+    const mapped = items.map((i) => toItem(i, students.length))
     return dimension ? mapped.filter((i) => i.dimension === dimension) : mapped
   },
 
   createContinuousItem: async (
     payload: CreateContinuousItemPayload,
   ): Promise<ContinuousAssessmentItem> => {
-    const { dueDate, ...rest } = payload
-    const activityDate = (dueDate ?? new Date().toISOString()).slice(0, 10)
-    const response = await api.post('/grades/continuous/items', { ...rest, activityDate })
+    const { activityDate, dueDate, ...rest } = payload
+    const response = await api.post('/grades/continuous/items', {
+      ...rest,
+      activityDate: (activityDate ?? new Date().toLocaleDateString('en-CA')).slice(0, 10),
+      ...(dueDate ? { dueDate: dueDate.slice(0, 10) } : {}),
+    })
     return unwrap(response.data)
   },
 
@@ -262,7 +302,7 @@ export const GradesService = {
         continuousItemId: item.id,
         enrollmentId: st.enrollmentId,
         score: saved ? saved.score : null,
-        isExempt: saved?.isExempt ?? false,
+        status: saved ? scoreStatusOf(saved) : 'PENDING',
         feedback: saved?.notes ?? null,
         enrollment: {
           id: st.enrollmentId,
@@ -274,37 +314,22 @@ export const GradesService = {
   },
 
   /**
-   * Guarda las notas. Las filas sin nota ni exención no se envían; los exentos
-   * se registran con `isExempt` y no entran en el promedio.
+   * Guarda el estado de cada estudiante: Entregó (con nota), No entregó (cuenta 0),
+   * Exento (no entra al promedio) o Pendiente (borra el registro). La API recalcula
+   * la planilla trimestral y avisa a los tutores de los "no entregó".
    */
   recordItemScores: async (
     itemId: string,
     payload: RecordContinuousScoresPayload,
   ): Promise<void> => {
-    const scores = payload.scores
-      .filter((s) => s.isExempt || (s.score !== null && s.score !== undefined))
-      .map((s) =>
-        s.isExempt
-          ? { enrollmentId: s.enrollmentId, isExempt: true, notes: s.feedback }
-          : { enrollmentId: s.enrollmentId, score: s.score as number, isExempt: false, notes: s.feedback },
-      )
+    const scores = payload.scores.map((s) => ({
+      enrollmentId: s.enrollmentId,
+      status: s.status,
+      ...(s.status === 'DELIVERED' ? { score: s.score as number } : {}),
+      ...(s.feedback ? { notes: s.feedback } : {}),
+    }))
     if (scores.length === 0) return
     await api.put(`/grades/continuous/items/${itemId}/scores`, { scores })
-  },
-
-  syncContinuousToTrimester: async (
-    teacherAssignmentId: string,
-    trimesterId: string,
-  ): Promise<{ message: string; updatedCount: number }> => {
-    const response = await api.post('/grades/continuous/sync', {
-      teacherAssignmentId,
-      trimesterId,
-    })
-    const data = unwrap<{ message?: string; count?: number; updatedCount?: number } | null>(response.data)
-    return {
-      message: data?.message ?? 'Planilla consolidada',
-      updatedCount: data?.count ?? data?.updatedCount ?? 0,
-    }
   },
 
   getContinuousSummary: async (

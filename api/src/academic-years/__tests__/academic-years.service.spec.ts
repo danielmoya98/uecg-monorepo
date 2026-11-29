@@ -9,7 +9,7 @@ import {
   BadRequestException,
   NotFoundException,
 } from "@nestjs/common";
-import { AcademicStatus } from "../../../prisma/generated/client";
+import { AcademicStatus, GradingMode } from "../../../prisma/generated/client";
 
 describe("AcademicYearsService - Pruebas Unitarias", () => {
   let service: AcademicYearsService;
@@ -89,6 +89,7 @@ describe("AcademicYearsService - Pruebas Unitarias", () => {
         startDate: new Date("2026-02-01"),
         endDate: new Date("2026-11-30"),
         status: AcademicStatus.PLANNING,
+        gradingMode: GradingMode.DIRECT_SHEET,
       };
 
       mockPrisma.academicYear.findUnique.mockResolvedValue(null);
@@ -121,6 +122,7 @@ describe("AcademicYearsService - Pruebas Unitarias", () => {
         startDate: new Date("2026-02-01"),
         endDate: new Date("2026-11-30"),
         status: AcademicStatus.PLANNING,
+        gradingMode: GradingMode.DIRECT_SHEET,
       };
 
       mockPrisma.academicYear.findUnique.mockResolvedValue({ id: "exists" });
@@ -136,6 +138,7 @@ describe("AcademicYearsService - Pruebas Unitarias", () => {
         startDate: new Date("2026-12-01"),
         endDate: new Date("2026-11-30"),
         status: AcademicStatus.PLANNING,
+        gradingMode: GradingMode.DIRECT_SHEET,
       };
 
       mockPrisma.academicYear.findUnique.mockResolvedValue(null);

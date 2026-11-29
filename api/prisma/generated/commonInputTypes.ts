@@ -294,6 +294,13 @@ export type EnumAcademicStatusFilter<$PrismaModel = never> = {
   not?: Prisma.NestedEnumAcademicStatusFilter<$PrismaModel> | $Enums.AcademicStatus
 }
 
+export type EnumGradingModeFilter<$PrismaModel = never> = {
+  equals?: $Enums.GradingMode | Prisma.EnumGradingModeFieldRefInput<$PrismaModel>
+  in?: $Enums.GradingMode[] | Prisma.ListEnumGradingModeFieldRefInput<$PrismaModel>
+  notIn?: $Enums.GradingMode[] | Prisma.ListEnumGradingModeFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumGradingModeFilter<$PrismaModel> | $Enums.GradingMode
+}
+
 export type EnumAcademicStatusWithAggregatesFilter<$PrismaModel = never> = {
   equals?: $Enums.AcademicStatus | Prisma.EnumAcademicStatusFieldRefInput<$PrismaModel>
   in?: $Enums.AcademicStatus[] | Prisma.ListEnumAcademicStatusFieldRefInput<$PrismaModel>
@@ -302,6 +309,16 @@ export type EnumAcademicStatusWithAggregatesFilter<$PrismaModel = never> = {
   _count?: Prisma.NestedIntFilter<$PrismaModel>
   _min?: Prisma.NestedEnumAcademicStatusFilter<$PrismaModel>
   _max?: Prisma.NestedEnumAcademicStatusFilter<$PrismaModel>
+}
+
+export type EnumGradingModeWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.GradingMode | Prisma.EnumGradingModeFieldRefInput<$PrismaModel>
+  in?: $Enums.GradingMode[] | Prisma.ListEnumGradingModeFieldRefInput<$PrismaModel>
+  notIn?: $Enums.GradingMode[] | Prisma.ListEnumGradingModeFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumGradingModeWithAggregatesFilter<$PrismaModel> | $Enums.GradingMode
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumGradingModeFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumGradingModeFilter<$PrismaModel>
 }
 
 export type EnumEducationLevelFilter<$PrismaModel = never> = {
@@ -698,6 +715,13 @@ export type EnumAssessmentDimensionFilter<$PrismaModel = never> = {
   not?: Prisma.NestedEnumAssessmentDimensionFilter<$PrismaModel> | $Enums.AssessmentDimension
 }
 
+export type EnumContinuousItemKindFilter<$PrismaModel = never> = {
+  equals?: $Enums.ContinuousItemKind | Prisma.EnumContinuousItemKindFieldRefInput<$PrismaModel>
+  in?: $Enums.ContinuousItemKind[] | Prisma.ListEnumContinuousItemKindFieldRefInput<$PrismaModel>
+  notIn?: $Enums.ContinuousItemKind[] | Prisma.ListEnumContinuousItemKindFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumContinuousItemKindFilter<$PrismaModel> | $Enums.ContinuousItemKind
+}
+
 export type EnumAssessmentDimensionWithAggregatesFilter<$PrismaModel = never> = {
   equals?: $Enums.AssessmentDimension | Prisma.EnumAssessmentDimensionFieldRefInput<$PrismaModel>
   in?: $Enums.AssessmentDimension[] | Prisma.ListEnumAssessmentDimensionFieldRefInput<$PrismaModel>
@@ -706,6 +730,16 @@ export type EnumAssessmentDimensionWithAggregatesFilter<$PrismaModel = never> = 
   _count?: Prisma.NestedIntFilter<$PrismaModel>
   _min?: Prisma.NestedEnumAssessmentDimensionFilter<$PrismaModel>
   _max?: Prisma.NestedEnumAssessmentDimensionFilter<$PrismaModel>
+}
+
+export type EnumContinuousItemKindWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.ContinuousItemKind | Prisma.EnumContinuousItemKindFieldRefInput<$PrismaModel>
+  in?: $Enums.ContinuousItemKind[] | Prisma.ListEnumContinuousItemKindFieldRefInput<$PrismaModel>
+  notIn?: $Enums.ContinuousItemKind[] | Prisma.ListEnumContinuousItemKindFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumContinuousItemKindWithAggregatesFilter<$PrismaModel> | $Enums.ContinuousItemKind
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumContinuousItemKindFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumContinuousItemKindFilter<$PrismaModel>
 }
 
 export type FloatFilter<$PrismaModel = never> = {
@@ -717,6 +751,13 @@ export type FloatFilter<$PrismaModel = never> = {
   gt?: number | Prisma.FloatFieldRefInput<$PrismaModel>
   gte?: number | Prisma.FloatFieldRefInput<$PrismaModel>
   not?: Prisma.NestedFloatFilter<$PrismaModel> | number
+}
+
+export type EnumContinuousScoreStatusFilter<$PrismaModel = never> = {
+  equals?: $Enums.ContinuousScoreStatus | Prisma.EnumContinuousScoreStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.ContinuousScoreStatus[] | Prisma.ListEnumContinuousScoreStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.ContinuousScoreStatus[] | Prisma.ListEnumContinuousScoreStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumContinuousScoreStatusFilter<$PrismaModel> | $Enums.ContinuousScoreStatus
 }
 
 export type FloatWithAggregatesFilter<$PrismaModel = never> = {
@@ -733,6 +774,16 @@ export type FloatWithAggregatesFilter<$PrismaModel = never> = {
   _sum?: Prisma.NestedFloatFilter<$PrismaModel>
   _min?: Prisma.NestedFloatFilter<$PrismaModel>
   _max?: Prisma.NestedFloatFilter<$PrismaModel>
+}
+
+export type EnumContinuousScoreStatusWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.ContinuousScoreStatus | Prisma.EnumContinuousScoreStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.ContinuousScoreStatus[] | Prisma.ListEnumContinuousScoreStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.ContinuousScoreStatus[] | Prisma.ListEnumContinuousScoreStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumContinuousScoreStatusWithAggregatesFilter<$PrismaModel> | $Enums.ContinuousScoreStatus
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumContinuousScoreStatusFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumContinuousScoreStatusFilter<$PrismaModel>
 }
 
 export type EnumExtensionStatusFilter<$PrismaModel = never> = {
@@ -1232,6 +1283,13 @@ export type NestedEnumAcademicStatusFilter<$PrismaModel = never> = {
   not?: Prisma.NestedEnumAcademicStatusFilter<$PrismaModel> | $Enums.AcademicStatus
 }
 
+export type NestedEnumGradingModeFilter<$PrismaModel = never> = {
+  equals?: $Enums.GradingMode | Prisma.EnumGradingModeFieldRefInput<$PrismaModel>
+  in?: $Enums.GradingMode[] | Prisma.ListEnumGradingModeFieldRefInput<$PrismaModel>
+  notIn?: $Enums.GradingMode[] | Prisma.ListEnumGradingModeFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumGradingModeFilter<$PrismaModel> | $Enums.GradingMode
+}
+
 export type NestedEnumAcademicStatusWithAggregatesFilter<$PrismaModel = never> = {
   equals?: $Enums.AcademicStatus | Prisma.EnumAcademicStatusFieldRefInput<$PrismaModel>
   in?: $Enums.AcademicStatus[] | Prisma.ListEnumAcademicStatusFieldRefInput<$PrismaModel>
@@ -1240,6 +1298,16 @@ export type NestedEnumAcademicStatusWithAggregatesFilter<$PrismaModel = never> =
   _count?: Prisma.NestedIntFilter<$PrismaModel>
   _min?: Prisma.NestedEnumAcademicStatusFilter<$PrismaModel>
   _max?: Prisma.NestedEnumAcademicStatusFilter<$PrismaModel>
+}
+
+export type NestedEnumGradingModeWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.GradingMode | Prisma.EnumGradingModeFieldRefInput<$PrismaModel>
+  in?: $Enums.GradingMode[] | Prisma.ListEnumGradingModeFieldRefInput<$PrismaModel>
+  notIn?: $Enums.GradingMode[] | Prisma.ListEnumGradingModeFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumGradingModeWithAggregatesFilter<$PrismaModel> | $Enums.GradingMode
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumGradingModeFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumGradingModeFilter<$PrismaModel>
 }
 
 export type NestedEnumEducationLevelFilter<$PrismaModel = never> = {
@@ -1582,6 +1650,13 @@ export type NestedEnumAssessmentDimensionFilter<$PrismaModel = never> = {
   not?: Prisma.NestedEnumAssessmentDimensionFilter<$PrismaModel> | $Enums.AssessmentDimension
 }
 
+export type NestedEnumContinuousItemKindFilter<$PrismaModel = never> = {
+  equals?: $Enums.ContinuousItemKind | Prisma.EnumContinuousItemKindFieldRefInput<$PrismaModel>
+  in?: $Enums.ContinuousItemKind[] | Prisma.ListEnumContinuousItemKindFieldRefInput<$PrismaModel>
+  notIn?: $Enums.ContinuousItemKind[] | Prisma.ListEnumContinuousItemKindFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumContinuousItemKindFilter<$PrismaModel> | $Enums.ContinuousItemKind
+}
+
 export type NestedEnumAssessmentDimensionWithAggregatesFilter<$PrismaModel = never> = {
   equals?: $Enums.AssessmentDimension | Prisma.EnumAssessmentDimensionFieldRefInput<$PrismaModel>
   in?: $Enums.AssessmentDimension[] | Prisma.ListEnumAssessmentDimensionFieldRefInput<$PrismaModel>
@@ -1590,6 +1665,23 @@ export type NestedEnumAssessmentDimensionWithAggregatesFilter<$PrismaModel = nev
   _count?: Prisma.NestedIntFilter<$PrismaModel>
   _min?: Prisma.NestedEnumAssessmentDimensionFilter<$PrismaModel>
   _max?: Prisma.NestedEnumAssessmentDimensionFilter<$PrismaModel>
+}
+
+export type NestedEnumContinuousItemKindWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.ContinuousItemKind | Prisma.EnumContinuousItemKindFieldRefInput<$PrismaModel>
+  in?: $Enums.ContinuousItemKind[] | Prisma.ListEnumContinuousItemKindFieldRefInput<$PrismaModel>
+  notIn?: $Enums.ContinuousItemKind[] | Prisma.ListEnumContinuousItemKindFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumContinuousItemKindWithAggregatesFilter<$PrismaModel> | $Enums.ContinuousItemKind
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumContinuousItemKindFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumContinuousItemKindFilter<$PrismaModel>
+}
+
+export type NestedEnumContinuousScoreStatusFilter<$PrismaModel = never> = {
+  equals?: $Enums.ContinuousScoreStatus | Prisma.EnumContinuousScoreStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.ContinuousScoreStatus[] | Prisma.ListEnumContinuousScoreStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.ContinuousScoreStatus[] | Prisma.ListEnumContinuousScoreStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumContinuousScoreStatusFilter<$PrismaModel> | $Enums.ContinuousScoreStatus
 }
 
 export type NestedFloatWithAggregatesFilter<$PrismaModel = never> = {
@@ -1606,6 +1698,16 @@ export type NestedFloatWithAggregatesFilter<$PrismaModel = never> = {
   _sum?: Prisma.NestedFloatFilter<$PrismaModel>
   _min?: Prisma.NestedFloatFilter<$PrismaModel>
   _max?: Prisma.NestedFloatFilter<$PrismaModel>
+}
+
+export type NestedEnumContinuousScoreStatusWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.ContinuousScoreStatus | Prisma.EnumContinuousScoreStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.ContinuousScoreStatus[] | Prisma.ListEnumContinuousScoreStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.ContinuousScoreStatus[] | Prisma.ListEnumContinuousScoreStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumContinuousScoreStatusWithAggregatesFilter<$PrismaModel> | $Enums.ContinuousScoreStatus
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumContinuousScoreStatusFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumContinuousScoreStatusFilter<$PrismaModel>
 }
 
 export type NestedEnumExtensionStatusFilter<$PrismaModel = never> = {

@@ -14,7 +14,7 @@ import {
 
 import { Transform, Type } from "class-transformer";
 
-import { AcademicStatus } from "../../../prisma/generated/client";
+import { AcademicStatus, GradingMode } from "../../../prisma/generated/client";
 
 export class CreateAcademicYearDto {
   @ApiProperty({
@@ -76,4 +76,14 @@ export class CreateAcademicYearDto {
     message: "Estado académico inválido",
   })
   status?: AcademicStatus;
+
+  @ApiProperty({
+    enum: GradingMode,
+    description:
+      "Cómo se califica: planilla directa o cuaderno pedagógico (la planilla se calcula sola). No se puede cambiar después.",
+  })
+  @IsEnum(GradingMode, {
+    message: "Elige el modo de calificación: planilla directa o cuaderno pedagógico",
+  })
+  gradingMode: GradingMode;
 }

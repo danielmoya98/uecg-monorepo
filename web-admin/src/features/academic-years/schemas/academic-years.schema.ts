@@ -7,6 +7,9 @@ export const academicYearFormSchema = z
     startDate: z.string().min(1, 'Seleccione la fecha de inicio'),
     endDate: z.string().min(1, 'Seleccione la fecha de fin'),
     status: z.enum(['PLANNING', 'ACTIVE', 'CLOSED']),
+    gradingMode: z.enum(['DIRECT_SHEET', 'PEDAGOGICAL_NOTEBOOK'], {
+      message: 'Seleccione cómo se calificará la gestión',
+    }),
   })
   .refine((data) => new Date(data.startDate) < new Date(data.endDate), {
     message: 'La fecha de inicio debe ser anterior a la fecha de fin',

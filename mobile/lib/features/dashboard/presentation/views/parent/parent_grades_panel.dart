@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../screens/student_activities_screen.dart';
 import '../../widgets/annual_report_sheet.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -88,6 +89,7 @@ class _ParentGradesPanelState extends ConsumerState<ParentGradesPanel> {
           padding: const EdgeInsets.only(bottom: 16),
           child: AnnualReportEntry(childId: widget.childId),
         ),
+        StudentActivitiesEntry(childId: widget.childId),
         Reveal(
           child: SizedBox(
             height: 44,

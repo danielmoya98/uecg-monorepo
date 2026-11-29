@@ -203,7 +203,9 @@ class _CourseDetailScreenState extends ConsumerState<CourseDetailScreen> {
     final textTheme = Theme.of(context).textTheme;
     final args = (assignmentId: course.id, trimesterId: trimester.id);
     final sheetState = ref.watch(gradeSheetProvider(args));
-    final editable = trimester.isOpen;
+    // En el cuaderno pedagógico la planilla se calcula desde las actividades.
+    final notebook = year.isNotebookMode;
+    final editable = trimester.isOpen && !notebook;
 
     return Column(
       children: [
@@ -253,7 +255,14 @@ class _CourseDetailScreenState extends ConsumerState<CourseDetailScreen> {
                   children: [
                     Reveal(child: _trimesterChips(year, trimester)),
                     const SizedBox(height: 12),
-                    if (!editable) _banner(Icons.lock_outline_rounded, 'Trimestre cerrado · solo lectura.', AppTheme.danger, AppTheme.dangerSoft),
+                    if (!trimester.isOpen) _banner(Icons.lock_outline_rounded, 'Trimestre cerrado · solo lectura.', AppTheme.danger, AppTheme.dangerSoft),
+                    if (notebook)
+                      _banner(
+                        Icons.calculate_outlined,
+                        'Calculada desde el cuaderno pedagógico: registra las entregas en Actividades.',
+                        AppTheme.swissBlue,
+                        AppTheme.surfaceTint,
+                      ),
                     if (sheet.fromCache)
                       _banner(Icons.cloud_off_rounded, 'Sin conexión · mostrando la última planilla guardada.', AppTheme.warning, AppTheme.warningSoft),
                     if (sheet.pendingEnrollmentIds.isNotEmpty)
@@ -265,14 +274,16 @@ class _CourseDetailScreenState extends ConsumerState<CourseDetailScreen> {
                       ),
                     Reveal(index: 1, child: _SummaryTile(rows: effective)),
                     const SizedBox(height: 12),
-                    _ContinuousEntry(
-                      onTap: () => Navigator.of(context).push(
-                        MaterialPageRoute(
-                          builder: (_) => ContinuousAssessmentScreen(course: course, trimester: trimester),
+                    if (notebook) ...[
+                      _ContinuousEntry(
+                        onTap: () => Navigator.of(context).push(
+                          MaterialPageRoute(
+                            builder: (_) => ContinuousAssessmentScreen(course: course, trimester: trimester),
+                          ),
                         ),
                       ),
-                    ),
-                    const SizedBox(height: 16),
+                      const SizedBox(height: 16),
+                    ],
                     if (effective.isEmpty)
                       const AppEmptyState(
                         icon: Icons.groups_outlined,
@@ -316,7 +327,7 @@ class _CourseDetailScreenState extends ConsumerState<CourseDetailScreen> {
                           pending: sheet.pendingEnrollmentIds.contains(row.enrollmentId),
                           invalidKeys: _invalid,
                           onChanged: _onScore,
-                          onRequestChange: !editable && originals[row.enrollmentId]!.gradeId != null
+                          onRequestChange: !trimester.isOpen && !notebook && originals[row.enrollmentId]!.gradeId != null
                               ? () async {
                                   final sent = await showGradeChangeRequestSheet(context, row: originals[row.enrollmentId]!);
                                   if (sent == true && context.mounted) {
@@ -422,9 +433,9 @@ class _ContinuousEntry extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('EVALUACIÓN CONTINUA', style: textTheme.labelSmall?.copyWith(color: AppTheme.swissBlue)),
+                    Text('ACTIVIDADES', style: textTheme.labelSmall?.copyWith(color: AppTheme.swissBlue)),
                     const SizedBox(height: 2),
-                    Text('Exámenes, tareas y prácticas por dimensión; sus promedios pasan a la libreta.',
+                    Text('Crea tareas y valoraciones y registra quién entregó; la planilla se calcula sola.',
                         style: textTheme.bodyLarge?.copyWith(fontSize: 12)),
                   ],
                 ),

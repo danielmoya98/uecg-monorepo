@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { BookOpen, Loader2, Save, FileSpreadsheet, NotebookPen, ShieldCheck } from 'lucide-react'
+import { BookOpen, Loader2, Save, FileSpreadsheet, NotebookPen, ShieldCheck, Calculator } from 'lucide-react'
 import { MorphIcon, SwissKbd, Skeleton, Button, Tabs } from '@/shared/ui'
 
 // Hooks SRP
@@ -101,8 +101,11 @@ export default function GradesPage() {
     )
   }
 
+  // En planilla directa no existe el cuaderno pedagógico.
+  const view: GradeViewMode = activeView === 'CONTINUOUS' && !workspace.isNotebookMode ? 'CONSOLIDATED' : activeView
+
   const showBulkSaveButton =
-    activeView === 'CONSOLIDATED' &&
+    view === 'CONSOLIDATED' &&
     workspace.selectedAssignment &&
     workspace.selectedTrimester &&
     (workspace.studentsGrades?.length ?? 0) > 0
@@ -163,11 +166,13 @@ export default function GradesPage() {
       {/* TABS DE MÓDULOS DE CALIFICACIÓN */}
       <Tabs
         aria-label="Módulos de calificación"
-        value={activeView}
-        onValueChange={(v) => setActiveView(v as typeof activeView)}
+        value={view}
+        onValueChange={(v) => setActiveView(v as GradeViewMode)}
         items={[
+          ...(workspace.isNotebookMode
+            ? [{ value: 'CONTINUOUS', label: 'Cuaderno Pedagógico', icon: <NotebookPen className="w-4 h-4" /> }]
+            : []),
           { value: 'CONSOLIDATED', label: 'Planilla Trimestral (Ley 070)', icon: <FileSpreadsheet className="w-4 h-4" /> },
-          { value: 'CONTINUOUS', label: 'Cuaderno Pedagógico (Evaluación Continua)', icon: <NotebookPen className="w-4 h-4" /> },
           { value: 'PRE_SIE', label: 'Matriz Espejo Pre-SIE (Auditoría Ministerial)', icon: <ShieldCheck className="w-4 h-4" /> },
         ]}
       />
@@ -199,8 +204,17 @@ export default function GradesPage() {
       )}
 
       {/* VISTA 1: PLANILLA TRIMESTRAL OFICIAL */}
-      {activeView === 'CONSOLIDATED' && (
+      {view === 'CONSOLIDATED' && (
         <div className="flex flex-col gap-4">
+          {workspace.isNotebookMode && (
+            <div className="flex gap-3 items-start border border-blue-200 bg-blue-50 p-3">
+              <Calculator className="w-4 h-4 text-uecg-blue shrink-0 mt-0.5" />
+              <p className="text-caption text-uecg-blue">
+                <strong>Calculada desde el cuaderno pedagógico.</strong> Ser, Saber, Hacer y Autoevaluación se
+                actualizan solos al registrar actividades; aquí solo se registra el reforzamiento y se publica.
+              </p>
+            </div>
+          )}
           {showBulkSaveButton && (
             <div className="flex justify-end">
               <Button variant="dark" size="lg"
@@ -277,6 +291,7 @@ export default function GradesPage() {
                         key={studentData.enrollmentId}
                         studentData={studentData}
                         isTrimesterOpen={workspace.canEdit}
+                        dimensionsLocked={workspace.isNotebookMode}
                         scores={
                           workspace.gradesDict[studentData.enrollmentId] || {
                             ser: '',
@@ -300,7 +315,7 @@ export default function GradesPage() {
       )}
 
       {/* VISTA 2: CUADERNO PEDAGÓGICO (EVALUACIÓN CONTINUA) */}
-      {activeView === 'CONTINUOUS' && (
+      {view === 'CONTINUOUS' && (
         <>
           {!workspace.selectedAssignment || !workspace.selectedTrimester ? (
             <div className="bg-white border border-uecg-line p-16 text-center">
@@ -323,7 +338,7 @@ export default function GradesPage() {
       )}
 
       {/* VISTA 3: MATRIZ ESPEJO PRE-SIE */}
-      {activeView === 'PRE_SIE' && (
+      {view === 'PRE_SIE' && (
         <PreSieMatrixTab
           classroomId={workspace.selectedClassroom}
           trimesterId={workspace.selectedTrimester}

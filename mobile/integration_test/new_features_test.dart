@@ -153,9 +153,10 @@ void main() {
     });
   });
 
-  group('Docente: evaluación continua', () {
+  group('Docente: modo de calificación de la gestión', () {
     late String assignmentId;
     late TeacherTrimester trimester;
+    late TeacherAcademicYear year;
     late ContinuousAssessmentRepository repo;
     String? itemId;
 
@@ -163,53 +164,58 @@ void main() {
       repo = ContinuousAssessmentRepository(dio: teacher.dio);
       final courses = await TeacherDashboardRepository(dio: teacher.dio).getAssignedCourses();
       assignmentId = courses.first.id;
-      final year = await TeacherGradesRepository(userId: teacher.userId, dio: teacher.dio).getCurrentYear();
-      trimester = year!.trimesters.firstWhere((t) => t.isOpen);
+      year = (await TeacherGradesRepository(userId: teacher.userId, dio: teacher.dio).getCurrentYear())!;
+      trimester = year.trimesters.firstWhere((t) => t.isOpen);
     });
 
     tearDownAll(() async {
       if (itemId != null) await repo.deleteItem(itemId!);
     });
 
-    test('crea una actividad, califica, ve el promedio y lo consolida en la libreta', () async {
-      final title = '${ItEnv.mark} Examen $stamp';
+    test('planilla directa: el cuaderno pedagógico no acepta actividades', () async {
+      if (year.isNotebookMode) return markTestSkipped('La gestión usa el cuaderno pedagógico');
+      await expectLater(
+        repo.createItem(
+          assignmentId: assignmentId,
+          trimesterId: trimester.id,
+          dimension: AssessmentDimension.saber,
+          title: '${ItEnv.mark} Tarea $stamp',
+          activityDate: DateTime.now(),
+        ),
+        throwsA(predicate((e) => e.toString().contains('planilla'))),
+      );
+      final mine = await ContinuousAssessmentRepository(dio: student.dio).myActivities();
+      expect(mine.isNotebookMode, isFalse);
+    });
+
+    test('cuaderno pedagógico: registrar la entrega recalcula la planilla', () async {
+      if (!year.isNotebookMode) return markTestSkipped('La gestión usa planilla directa');
+      final title = '${ItEnv.mark} Tarea $stamp';
       await repo.createItem(
         assignmentId: assignmentId,
         trimesterId: trimester.id,
         dimension: AssessmentDimension.saber,
         title: title,
         activityDate: DateTime.now(),
-        maxScore: 100,
+        dueDate: DateTime.now().add(const Duration(days: 2)),
       );
       var board = await repo.getBoard(assignmentId, trimester.id);
       final item = board.items.firstWhere((i) => i.title == title);
       itemId = item.id;
       final me = board.students.firstWhere((s) => s.studentId == child.id);
 
-      await repo.saveScores(item.id, [ContinuousScore(enrollmentId: me.enrollmentId, score: 80)]);
+      await repo.saveScores(item.id, [
+        ContinuousScore(enrollmentId: me.enrollmentId, status: ContinuousScoreStatus.delivered, score: 80),
+      ]);
       board = await repo.getBoard(assignmentId, trimester.id);
-      expect(board.items.firstWhere((i) => i.id == item.id).scoreFor(me.enrollmentId)?.score, 80);
+      expect(board.items.firstWhere((i) => i.id == item.id).scoreFor(me.enrollmentId)?.status, ContinuousScoreStatus.delivered);
 
-      final summary = await repo.getSummary(assignmentId, trimester.id);
-      final avg = summary[me.enrollmentId]!;
-      expect(avg.saber, isNotNull);
-
-      await repo.syncToTrimester(assignmentId, trimester.id);
-      final after = await repo.getSummary(assignmentId, trimester.id);
-      expect(after[me.enrollmentId]!.isConsolidated, isTrue);
-
+      final avg = (await repo.getSummary(assignmentId, trimester.id))[me.enrollmentId]!;
       final sheet = await TeacherGradesRepository(userId: teacher.userId, dio: teacher.dio).getSheet(assignmentId, trimester.id);
-      final row = sheet.rows.firstWhere((r) => r.enrollmentId == me.enrollmentId);
-      expect(row.scoreOf(GradeField.saber), avg.saber);
-    });
+      expect(sheet.rows.firstWhere((r) => r.enrollmentId == me.enrollmentId).scoreOf(GradeField.saber), avg.saber);
 
-    test('una nota fuera de rango se rechaza con un mensaje claro', () async {
-      final board = await repo.getBoard(assignmentId, trimester.id);
-      final item = board.items.firstWhere((i) => i.id == itemId);
-      await expectLater(
-        repo.saveScores(item.id, [ContinuousScore(enrollmentId: board.students.first.enrollmentId, score: 150)]),
-        throwsA(predicate((e) => !e.toString().contains('Error de validación'))),
-      );
+      final mine = await ContinuousAssessmentRepository(dio: student.dio).myActivities();
+      expect(mine.items.any((a) => a.id == item.id), isTrue);
     });
   });
 

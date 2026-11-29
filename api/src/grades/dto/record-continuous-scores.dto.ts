@@ -11,9 +11,18 @@ import {
   IsOptional,
   IsString,
   MaxLength,
+  IsIn,
 } from 'class-validator';
 import { Type } from 'class-transformer';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import { ContinuousScoreStatus } from '../../../prisma/generated/client';
+
+/** PENDING borra el registro del estudiante (vuelve a "sin marcar"). */
+export type ScoreEntryStatus = ContinuousScoreStatus | 'PENDING';
+export const SCORE_ENTRY_STATUSES: ScoreEntryStatus[] = [
+  ...Object.values(ContinuousScoreStatus),
+  'PENDING',
+];
 
 export class StudentContinuousScoreEntryDto {
   @ApiProperty({ description: 'ID de la inscripción del estudiante' })
@@ -21,14 +30,22 @@ export class StudentContinuousScoreEntryDto {
   @IsNotEmpty()
   enrollmentId: string;
 
-  @ApiProperty({ description: 'Calificación obtenida en la actividad (0 - maxScore). Opcional si el estudiante es exento.', minimum: 0, required: false })
-  @ValidateIf((o) => !o.isExempt)
+  @ApiPropertyOptional({
+    enum: SCORE_ENTRY_STATUSES,
+    description: 'DELIVERED (con nota), NOT_DELIVERED (cuenta 0), EXEMPT (no promedia) o PENDING (sin marcar)',
+  })
+  @IsOptional()
+  @IsIn(SCORE_ENTRY_STATUSES, { message: 'Estado de entrega inválido.' })
+  status?: ScoreEntryStatus;
+
+  @ApiProperty({ description: 'Nota obtenida (0 - maxScore). Solo si entregó.', minimum: 0, required: false })
+  @ValidateIf((o) => (o.status ?? (o.isExempt ? 'EXEMPT' : 'DELIVERED')) === 'DELIVERED')
   @IsNumber({}, { message: 'La nota debe ser un valor numérico.' })
   @Min(0, { message: 'La nota mínima es 0.' })
   @Max(100, { message: 'La nota no puede exceder el límite superior.' })
   score?: number;
 
-  @ApiPropertyOptional({ description: 'Estudiante exento: no entra en el promedio de la dimensión' })
+  @ApiPropertyOptional({ description: 'Obsoleto: usar status EXEMPT' })
   @IsOptional()
   @IsBoolean()
   isExempt?: boolean;

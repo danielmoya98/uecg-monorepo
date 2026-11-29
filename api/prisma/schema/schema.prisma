@@ -292,6 +292,12 @@ model Institution {
 // MÓDULO ACADÉMICO (Estructura Base)
 // ==========================================
 
+/// Cómo se calcula la planilla trimestral. Se elige al crear la gestión y no cambia.
+enum GradingMode {
+  DIRECT_SHEET         // El docente registra Ser/Saber/Hacer/Auto en la planilla
+  PEDAGOGICAL_NOTEBOOK // La planilla se calcula sola desde el cuaderno pedagógico
+}
+
 enum AcademicStatus {
   PLANNING // Gestión futura en planificación
   ACTIVE // Gestión actual en curso
@@ -306,6 +312,8 @@ model AcademicYear {
   startDate DateTime       @map("start_date") @db.Date
   endDate   DateTime       @map("end_date") @db.Date
   status    AcademicStatus @default(PLANNING)
+  /// Inmutable tras la creación (ver AcademicYearsService).
+  gradingMode GradingMode @default(DIRECT_SHEET) @map("grading_mode")
 
   classrooms Classroom[]
 
@@ -1071,6 +1079,19 @@ enum AssessmentDimension {
   AUTOEVALUACION
 }
 
+/// ACTIVITY: se entrega (notifica al estudiante). ASSESSMENT: valoración directa del docente.
+enum ContinuousItemKind {
+  ACTIVITY
+  ASSESSMENT
+}
+
+/// Sin fila = pendiente (no entra al promedio).
+enum ContinuousScoreStatus {
+  DELIVERED     // Entregó: cuenta su puntaje
+  NOT_DELIVERED // No entregó: cuenta 0
+  EXEMPT        // Exento: no entra al promedio
+}
+
 enum ExtensionStatus {
   ACTIVE
   EXPIRED
@@ -1087,6 +1108,8 @@ model ContinuousAssessmentItem {
   description         String?             @db.Text
   maxScore            Int                 @default(100) @map("max_score")
   activityDate        DateTime            @map("activity_date") @db.Date
+  kind                ContinuousItemKind  @default(ACTIVITY)
+  dueDate             DateTime?           @map("due_date") @db.Date
   createdAt           DateTime            @default(now()) @map("created_at")
   updatedAt           DateTime            @updatedAt @map("updated_at")
 
@@ -1103,9 +1126,11 @@ model ContinuousAssessmentScore {
   id           String   @id @default(uuid())
   itemId       String   @map("item_id")
   enrollmentId String   @map("enrollment_id")
-  score        Float    // Calificación obtenida (0 a maxScore)
-  isExempt     Boolean  @default(false) @map("is_exempt") // Exento: no entra en el promedio
+  score        Float    // Calificación obtenida (0 a maxScore); 0 si no entregó o exento
+  status       ContinuousScoreStatus @default(DELIVERED)
   notes        String?  @db.VarChar(255)
+  /// Momento en que se avisó al tutor del "no entregó" (evita avisos repetidos).
+  guardianNotifiedAt DateTime? @map("guardian_notified_at")
   createdAt    DateTime @default(now()) @map("created_at")
   updatedAt    DateTime @updatedAt @map("updated_at")
 

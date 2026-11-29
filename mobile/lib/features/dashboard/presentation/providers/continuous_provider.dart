@@ -20,3 +20,13 @@ final continuousSummaryProvider = FutureProvider.autoDispose.family<Map<String, 
 final myGradeChangeRequestsProvider = FutureProvider.autoDispose<List<GradeChangeRequestModel>>(
   (ref) => ref.read(continuousRepositoryProvider).myChangeRequests(),
 );
+
+/// Actividades del estudiante en sesión.
+final myActivitiesProvider = FutureProvider.autoDispose<StudentActivities>(
+  (ref) => ref.read(continuousRepositoryProvider).myActivities(),
+);
+
+/// Actividades de un hijo, para el tutor.
+final childActivitiesProvider = FutureProvider.autoDispose.family<StudentActivities, String>(
+  (ref, studentId) => ref.read(continuousRepositoryProvider).studentActivities(studentId),
+);

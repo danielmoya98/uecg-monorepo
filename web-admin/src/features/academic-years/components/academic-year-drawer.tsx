@@ -4,7 +4,7 @@ import { useForm, useWatch } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { DrawerShell } from '@/shared/ui/drawer-shell'
 import { academicYearFormSchema, type AcademicYearFormValues } from '../schemas/academic-years.schema'
-import type { AcademicYearData, AcademicYearPayload } from '../types/academic-years.types'
+import { GRADING_MODE_LABEL, type AcademicYearData, type AcademicYearPayload } from '../types/academic-years.types'
 import { Spinner, Button, DateField } from '@/shared/ui'
 
 export type DrawerMode = 'create' | 'edit' | 'delete'
@@ -38,7 +38,7 @@ export default function AcademicYearDrawer({
     formState: { errors },
   } = useForm<AcademicYearFormValues>({
     resolver: zodResolver(academicYearFormSchema),
-    defaultValues: { status: 'PLANNING' },
+    defaultValues: { status: 'PLANNING', gradingMode: 'DIRECT_SHEET' },
   })
   const watchedStatus = useWatch({ control, name: 'status' })
 
@@ -54,6 +54,7 @@ export default function AcademicYearDrawer({
         startDate: data.startDate.substring(0, 10),
         endDate: data.endDate.substring(0, 10),
         status: data.status,
+        gradingMode: data.gradingMode ?? 'DIRECT_SHEET',
       })
     } else if (isOpen && mode === 'create') {
       const currentYearValue = suggestedYear || new Date().getFullYear()
@@ -63,15 +64,19 @@ export default function AcademicYearDrawer({
         startDate: '',
         endDate: '',
         status: 'PLANNING',
+        gradingMode: 'DIRECT_SHEET',
       })
     }
   }, [isOpen, data, mode, suggestedYear, reset])
 
   const handleFormSubmit = (formData: AcademicYearFormValues) => {
+    const { gradingMode, ...rest } = formData
     const payload: AcademicYearPayload = {
-      ...formData,
+      ...rest,
       startDate: new Date(formData.startDate).toISOString(),
       endDate: new Date(formData.endDate).toISOString(),
+      // El modo solo viaja al crear; después es inmutable.
+      ...(isCreating ? { gradingMode } : {}),
     }
     onSubmit(payload)
   }
@@ -219,6 +224,51 @@ export default function AcademicYearDrawer({
                       {!isCreating && <option value="CLOSED">Cerrada (Histórico)</option>}
                     </select>
                   </div>
+
+                  <fieldset className="flex flex-col gap-1.5">
+                    <legend className="label-swiss !text-micro mb-1.5">Modo de calificación</legend>
+                    {isCreating ? (
+                      <div className="grid grid-cols-1 gap-2">
+                        {(
+                          [
+                            ['DIRECT_SHEET', 'El docente registra Ser, Saber, Hacer y Autoevaluación en la planilla trimestral.'],
+                            ['PEDAGOGICAL_NOTEBOOK', 'El docente registra actividades y entregas; la planilla se calcula sola.'],
+                          ] as const
+                        ).map(([value, hint]) => (
+                          <label
+                            key={value}
+                            className="flex gap-3 border border-uecg-line p-3 cursor-pointer has-[:checked]:border-uecg-blue has-[:checked]:bg-blue-50/60"
+                          >
+                            <input
+                              type="radio"
+                              value={value}
+                              {...register('gradingMode')}
+                              disabled={isSubmitting}
+                              className="mt-0.5 accent-uecg-blue"
+                            />
+                            <span className="flex flex-col gap-0.5">
+                              <span className="text-xs font-black uppercase tracking-widest text-uecg-text">
+                                {GRADING_MODE_LABEL[value]}
+                              </span>
+                              <span className="text-caption text-uecg-gray">{hint}</span>
+                            </span>
+                          </label>
+                        ))}
+                        <p className="text-micro font-bold text-amber-700 uppercase tracking-widest">
+                          No se puede cambiar después de crear la gestión.
+                        </p>
+                      </div>
+                    ) : (
+                      <p className="uecg-field w-full font-bold uppercase bg-gray-50 text-uecg-gray">
+                        {GRADING_MODE_LABEL[data?.gradingMode ?? 'DIRECT_SHEET']} · fijado al crear
+                      </p>
+                    )}
+                    {errors.gradingMode && (
+                      <span className="text-micro font-bold text-red-500 uppercase tracking-widest">
+                        {errors.gradingMode.message}
+                      </span>
+                    )}
+                  </fieldset>
 
                   {currentStatus === 'ACTIVE' && (
                     <div className="bg-blue-50 border border-blue-200 p-3 flex gap-3 mt-2">

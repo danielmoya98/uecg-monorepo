@@ -39,8 +39,9 @@ export type ContinuousAssessmentScoreMinAggregateOutputType = {
   itemId: string | null
   enrollmentId: string | null
   score: number | null
-  isExempt: boolean | null
+  status: $Enums.ContinuousScoreStatus | null
   notes: string | null
+  guardianNotifiedAt: Date | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -50,8 +51,9 @@ export type ContinuousAssessmentScoreMaxAggregateOutputType = {
   itemId: string | null
   enrollmentId: string | null
   score: number | null
-  isExempt: boolean | null
+  status: $Enums.ContinuousScoreStatus | null
   notes: string | null
+  guardianNotifiedAt: Date | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -61,8 +63,9 @@ export type ContinuousAssessmentScoreCountAggregateOutputType = {
   itemId: number
   enrollmentId: number
   score: number
-  isExempt: number
+  status: number
   notes: number
+  guardianNotifiedAt: number
   createdAt: number
   updatedAt: number
   _all: number
@@ -82,8 +85,9 @@ export type ContinuousAssessmentScoreMinAggregateInputType = {
   itemId?: true
   enrollmentId?: true
   score?: true
-  isExempt?: true
+  status?: true
   notes?: true
+  guardianNotifiedAt?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -93,8 +97,9 @@ export type ContinuousAssessmentScoreMaxAggregateInputType = {
   itemId?: true
   enrollmentId?: true
   score?: true
-  isExempt?: true
+  status?: true
   notes?: true
+  guardianNotifiedAt?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -104,8 +109,9 @@ export type ContinuousAssessmentScoreCountAggregateInputType = {
   itemId?: true
   enrollmentId?: true
   score?: true
-  isExempt?: true
+  status?: true
   notes?: true
+  guardianNotifiedAt?: true
   createdAt?: true
   updatedAt?: true
   _all?: true
@@ -202,8 +208,9 @@ export type ContinuousAssessmentScoreGroupByOutputType = {
   itemId: string
   enrollmentId: string
   score: number
-  isExempt: boolean
+  status: $Enums.ContinuousScoreStatus
   notes: string | null
+  guardianNotifiedAt: Date | null
   createdAt: Date
   updatedAt: Date
   _count: ContinuousAssessmentScoreCountAggregateOutputType | null
@@ -236,8 +243,9 @@ export type ContinuousAssessmentScoreWhereInput = {
   itemId?: Prisma.StringFilter<"ContinuousAssessmentScore"> | string
   enrollmentId?: Prisma.StringFilter<"ContinuousAssessmentScore"> | string
   score?: Prisma.FloatFilter<"ContinuousAssessmentScore"> | number
-  isExempt?: Prisma.BoolFilter<"ContinuousAssessmentScore"> | boolean
+  status?: Prisma.EnumContinuousScoreStatusFilter<"ContinuousAssessmentScore"> | $Enums.ContinuousScoreStatus
   notes?: Prisma.StringNullableFilter<"ContinuousAssessmentScore"> | string | null
+  guardianNotifiedAt?: Prisma.DateTimeNullableFilter<"ContinuousAssessmentScore"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"ContinuousAssessmentScore"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"ContinuousAssessmentScore"> | Date | string
   item?: Prisma.XOR<Prisma.ContinuousAssessmentItemScalarRelationFilter, Prisma.ContinuousAssessmentItemWhereInput>
@@ -249,8 +257,9 @@ export type ContinuousAssessmentScoreOrderByWithRelationInput = {
   itemId?: Prisma.SortOrder
   enrollmentId?: Prisma.SortOrder
   score?: Prisma.SortOrder
-  isExempt?: Prisma.SortOrder
+  status?: Prisma.SortOrder
   notes?: Prisma.SortOrderInput | Prisma.SortOrder
+  guardianNotifiedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   item?: Prisma.ContinuousAssessmentItemOrderByWithRelationInput
@@ -266,8 +275,9 @@ export type ContinuousAssessmentScoreWhereUniqueInput = Prisma.AtLeast<{
   itemId?: Prisma.StringFilter<"ContinuousAssessmentScore"> | string
   enrollmentId?: Prisma.StringFilter<"ContinuousAssessmentScore"> | string
   score?: Prisma.FloatFilter<"ContinuousAssessmentScore"> | number
-  isExempt?: Prisma.BoolFilter<"ContinuousAssessmentScore"> | boolean
+  status?: Prisma.EnumContinuousScoreStatusFilter<"ContinuousAssessmentScore"> | $Enums.ContinuousScoreStatus
   notes?: Prisma.StringNullableFilter<"ContinuousAssessmentScore"> | string | null
+  guardianNotifiedAt?: Prisma.DateTimeNullableFilter<"ContinuousAssessmentScore"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"ContinuousAssessmentScore"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"ContinuousAssessmentScore"> | Date | string
   item?: Prisma.XOR<Prisma.ContinuousAssessmentItemScalarRelationFilter, Prisma.ContinuousAssessmentItemWhereInput>
@@ -279,8 +289,9 @@ export type ContinuousAssessmentScoreOrderByWithAggregationInput = {
   itemId?: Prisma.SortOrder
   enrollmentId?: Prisma.SortOrder
   score?: Prisma.SortOrder
-  isExempt?: Prisma.SortOrder
+  status?: Prisma.SortOrder
   notes?: Prisma.SortOrderInput | Prisma.SortOrder
+  guardianNotifiedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   _count?: Prisma.ContinuousAssessmentScoreCountOrderByAggregateInput
@@ -298,8 +309,9 @@ export type ContinuousAssessmentScoreScalarWhereWithAggregatesInput = {
   itemId?: Prisma.StringWithAggregatesFilter<"ContinuousAssessmentScore"> | string
   enrollmentId?: Prisma.StringWithAggregatesFilter<"ContinuousAssessmentScore"> | string
   score?: Prisma.FloatWithAggregatesFilter<"ContinuousAssessmentScore"> | number
-  isExempt?: Prisma.BoolWithAggregatesFilter<"ContinuousAssessmentScore"> | boolean
+  status?: Prisma.EnumContinuousScoreStatusWithAggregatesFilter<"ContinuousAssessmentScore"> | $Enums.ContinuousScoreStatus
   notes?: Prisma.StringNullableWithAggregatesFilter<"ContinuousAssessmentScore"> | string | null
+  guardianNotifiedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"ContinuousAssessmentScore"> | Date | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"ContinuousAssessmentScore"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"ContinuousAssessmentScore"> | Date | string
 }
@@ -307,8 +319,9 @@ export type ContinuousAssessmentScoreScalarWhereWithAggregatesInput = {
 export type ContinuousAssessmentScoreCreateInput = {
   id?: string
   score: number
-  isExempt?: boolean
+  status?: $Enums.ContinuousScoreStatus
   notes?: string | null
+  guardianNotifiedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   item: Prisma.ContinuousAssessmentItemCreateNestedOneWithoutScoresInput
@@ -320,8 +333,9 @@ export type ContinuousAssessmentScoreUncheckedCreateInput = {
   itemId: string
   enrollmentId: string
   score: number
-  isExempt?: boolean
+  status?: $Enums.ContinuousScoreStatus
   notes?: string | null
+  guardianNotifiedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -329,8 +343,9 @@ export type ContinuousAssessmentScoreUncheckedCreateInput = {
 export type ContinuousAssessmentScoreUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   score?: Prisma.FloatFieldUpdateOperationsInput | number
-  isExempt?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  status?: Prisma.EnumContinuousScoreStatusFieldUpdateOperationsInput | $Enums.ContinuousScoreStatus
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  guardianNotifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   item?: Prisma.ContinuousAssessmentItemUpdateOneRequiredWithoutScoresNestedInput
@@ -342,8 +357,9 @@ export type ContinuousAssessmentScoreUncheckedUpdateInput = {
   itemId?: Prisma.StringFieldUpdateOperationsInput | string
   enrollmentId?: Prisma.StringFieldUpdateOperationsInput | string
   score?: Prisma.FloatFieldUpdateOperationsInput | number
-  isExempt?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  status?: Prisma.EnumContinuousScoreStatusFieldUpdateOperationsInput | $Enums.ContinuousScoreStatus
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  guardianNotifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -353,8 +369,9 @@ export type ContinuousAssessmentScoreCreateManyInput = {
   itemId: string
   enrollmentId: string
   score: number
-  isExempt?: boolean
+  status?: $Enums.ContinuousScoreStatus
   notes?: string | null
+  guardianNotifiedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -362,8 +379,9 @@ export type ContinuousAssessmentScoreCreateManyInput = {
 export type ContinuousAssessmentScoreUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   score?: Prisma.FloatFieldUpdateOperationsInput | number
-  isExempt?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  status?: Prisma.EnumContinuousScoreStatusFieldUpdateOperationsInput | $Enums.ContinuousScoreStatus
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  guardianNotifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -373,8 +391,9 @@ export type ContinuousAssessmentScoreUncheckedUpdateManyInput = {
   itemId?: Prisma.StringFieldUpdateOperationsInput | string
   enrollmentId?: Prisma.StringFieldUpdateOperationsInput | string
   score?: Prisma.FloatFieldUpdateOperationsInput | number
-  isExempt?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  status?: Prisma.EnumContinuousScoreStatusFieldUpdateOperationsInput | $Enums.ContinuousScoreStatus
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  guardianNotifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -399,8 +418,9 @@ export type ContinuousAssessmentScoreCountOrderByAggregateInput = {
   itemId?: Prisma.SortOrder
   enrollmentId?: Prisma.SortOrder
   score?: Prisma.SortOrder
-  isExempt?: Prisma.SortOrder
+  status?: Prisma.SortOrder
   notes?: Prisma.SortOrder
+  guardianNotifiedAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -414,8 +434,9 @@ export type ContinuousAssessmentScoreMaxOrderByAggregateInput = {
   itemId?: Prisma.SortOrder
   enrollmentId?: Prisma.SortOrder
   score?: Prisma.SortOrder
-  isExempt?: Prisma.SortOrder
+  status?: Prisma.SortOrder
   notes?: Prisma.SortOrder
+  guardianNotifiedAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -425,8 +446,9 @@ export type ContinuousAssessmentScoreMinOrderByAggregateInput = {
   itemId?: Prisma.SortOrder
   enrollmentId?: Prisma.SortOrder
   score?: Prisma.SortOrder
-  isExempt?: Prisma.SortOrder
+  status?: Prisma.SortOrder
   notes?: Prisma.SortOrder
+  guardianNotifiedAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -527,11 +549,16 @@ export type FloatFieldUpdateOperationsInput = {
   divide?: number
 }
 
+export type EnumContinuousScoreStatusFieldUpdateOperationsInput = {
+  set?: $Enums.ContinuousScoreStatus
+}
+
 export type ContinuousAssessmentScoreCreateWithoutEnrollmentInput = {
   id?: string
   score: number
-  isExempt?: boolean
+  status?: $Enums.ContinuousScoreStatus
   notes?: string | null
+  guardianNotifiedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   item: Prisma.ContinuousAssessmentItemCreateNestedOneWithoutScoresInput
@@ -541,8 +568,9 @@ export type ContinuousAssessmentScoreUncheckedCreateWithoutEnrollmentInput = {
   id?: string
   itemId: string
   score: number
-  isExempt?: boolean
+  status?: $Enums.ContinuousScoreStatus
   notes?: string | null
+  guardianNotifiedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -581,8 +609,9 @@ export type ContinuousAssessmentScoreScalarWhereInput = {
   itemId?: Prisma.StringFilter<"ContinuousAssessmentScore"> | string
   enrollmentId?: Prisma.StringFilter<"ContinuousAssessmentScore"> | string
   score?: Prisma.FloatFilter<"ContinuousAssessmentScore"> | number
-  isExempt?: Prisma.BoolFilter<"ContinuousAssessmentScore"> | boolean
+  status?: Prisma.EnumContinuousScoreStatusFilter<"ContinuousAssessmentScore"> | $Enums.ContinuousScoreStatus
   notes?: Prisma.StringNullableFilter<"ContinuousAssessmentScore"> | string | null
+  guardianNotifiedAt?: Prisma.DateTimeNullableFilter<"ContinuousAssessmentScore"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"ContinuousAssessmentScore"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"ContinuousAssessmentScore"> | Date | string
 }
@@ -590,8 +619,9 @@ export type ContinuousAssessmentScoreScalarWhereInput = {
 export type ContinuousAssessmentScoreCreateWithoutItemInput = {
   id?: string
   score: number
-  isExempt?: boolean
+  status?: $Enums.ContinuousScoreStatus
   notes?: string | null
+  guardianNotifiedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   enrollment: Prisma.EnrollmentCreateNestedOneWithoutContinuousAssessmentScoresInput
@@ -601,8 +631,9 @@ export type ContinuousAssessmentScoreUncheckedCreateWithoutItemInput = {
   id?: string
   enrollmentId: string
   score: number
-  isExempt?: boolean
+  status?: $Enums.ContinuousScoreStatus
   notes?: string | null
+  guardianNotifiedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -637,8 +668,9 @@ export type ContinuousAssessmentScoreCreateManyEnrollmentInput = {
   id?: string
   itemId: string
   score: number
-  isExempt?: boolean
+  status?: $Enums.ContinuousScoreStatus
   notes?: string | null
+  guardianNotifiedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -646,8 +678,9 @@ export type ContinuousAssessmentScoreCreateManyEnrollmentInput = {
 export type ContinuousAssessmentScoreUpdateWithoutEnrollmentInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   score?: Prisma.FloatFieldUpdateOperationsInput | number
-  isExempt?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  status?: Prisma.EnumContinuousScoreStatusFieldUpdateOperationsInput | $Enums.ContinuousScoreStatus
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  guardianNotifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   item?: Prisma.ContinuousAssessmentItemUpdateOneRequiredWithoutScoresNestedInput
@@ -657,8 +690,9 @@ export type ContinuousAssessmentScoreUncheckedUpdateWithoutEnrollmentInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   itemId?: Prisma.StringFieldUpdateOperationsInput | string
   score?: Prisma.FloatFieldUpdateOperationsInput | number
-  isExempt?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  status?: Prisma.EnumContinuousScoreStatusFieldUpdateOperationsInput | $Enums.ContinuousScoreStatus
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  guardianNotifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -667,8 +701,9 @@ export type ContinuousAssessmentScoreUncheckedUpdateManyWithoutEnrollmentInput =
   id?: Prisma.StringFieldUpdateOperationsInput | string
   itemId?: Prisma.StringFieldUpdateOperationsInput | string
   score?: Prisma.FloatFieldUpdateOperationsInput | number
-  isExempt?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  status?: Prisma.EnumContinuousScoreStatusFieldUpdateOperationsInput | $Enums.ContinuousScoreStatus
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  guardianNotifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -677,8 +712,9 @@ export type ContinuousAssessmentScoreCreateManyItemInput = {
   id?: string
   enrollmentId: string
   score: number
-  isExempt?: boolean
+  status?: $Enums.ContinuousScoreStatus
   notes?: string | null
+  guardianNotifiedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -686,8 +722,9 @@ export type ContinuousAssessmentScoreCreateManyItemInput = {
 export type ContinuousAssessmentScoreUpdateWithoutItemInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   score?: Prisma.FloatFieldUpdateOperationsInput | number
-  isExempt?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  status?: Prisma.EnumContinuousScoreStatusFieldUpdateOperationsInput | $Enums.ContinuousScoreStatus
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  guardianNotifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   enrollment?: Prisma.EnrollmentUpdateOneRequiredWithoutContinuousAssessmentScoresNestedInput
@@ -697,8 +734,9 @@ export type ContinuousAssessmentScoreUncheckedUpdateWithoutItemInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   enrollmentId?: Prisma.StringFieldUpdateOperationsInput | string
   score?: Prisma.FloatFieldUpdateOperationsInput | number
-  isExempt?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  status?: Prisma.EnumContinuousScoreStatusFieldUpdateOperationsInput | $Enums.ContinuousScoreStatus
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  guardianNotifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -707,8 +745,9 @@ export type ContinuousAssessmentScoreUncheckedUpdateManyWithoutItemInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   enrollmentId?: Prisma.StringFieldUpdateOperationsInput | string
   score?: Prisma.FloatFieldUpdateOperationsInput | number
-  isExempt?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  status?: Prisma.EnumContinuousScoreStatusFieldUpdateOperationsInput | $Enums.ContinuousScoreStatus
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  guardianNotifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -720,8 +759,9 @@ export type ContinuousAssessmentScoreSelect<ExtArgs extends runtime.Types.Extens
   itemId?: boolean
   enrollmentId?: boolean
   score?: boolean
-  isExempt?: boolean
+  status?: boolean
   notes?: boolean
+  guardianNotifiedAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   item?: boolean | Prisma.ContinuousAssessmentItemDefaultArgs<ExtArgs>
@@ -733,8 +773,9 @@ export type ContinuousAssessmentScoreSelectCreateManyAndReturn<ExtArgs extends r
   itemId?: boolean
   enrollmentId?: boolean
   score?: boolean
-  isExempt?: boolean
+  status?: boolean
   notes?: boolean
+  guardianNotifiedAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   item?: boolean | Prisma.ContinuousAssessmentItemDefaultArgs<ExtArgs>
@@ -746,8 +787,9 @@ export type ContinuousAssessmentScoreSelectUpdateManyAndReturn<ExtArgs extends r
   itemId?: boolean
   enrollmentId?: boolean
   score?: boolean
-  isExempt?: boolean
+  status?: boolean
   notes?: boolean
+  guardianNotifiedAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   item?: boolean | Prisma.ContinuousAssessmentItemDefaultArgs<ExtArgs>
@@ -759,13 +801,14 @@ export type ContinuousAssessmentScoreSelectScalar = {
   itemId?: boolean
   enrollmentId?: boolean
   score?: boolean
-  isExempt?: boolean
+  status?: boolean
   notes?: boolean
+  guardianNotifiedAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type ContinuousAssessmentScoreOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "itemId" | "enrollmentId" | "score" | "isExempt" | "notes" | "createdAt" | "updatedAt", ExtArgs["result"]["continuousAssessmentScore"]>
+export type ContinuousAssessmentScoreOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "itemId" | "enrollmentId" | "score" | "status" | "notes" | "guardianNotifiedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["continuousAssessmentScore"]>
 export type ContinuousAssessmentScoreInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   item?: boolean | Prisma.ContinuousAssessmentItemDefaultArgs<ExtArgs>
   enrollment?: boolean | Prisma.EnrollmentDefaultArgs<ExtArgs>
@@ -790,8 +833,12 @@ export type $ContinuousAssessmentScorePayload<ExtArgs extends runtime.Types.Exte
     itemId: string
     enrollmentId: string
     score: number
-    isExempt: boolean
+    status: $Enums.ContinuousScoreStatus
     notes: string | null
+    /**
+     * Momento en que se avisó al tutor del "no entregó" (evita avisos repetidos).
+     */
+    guardianNotifiedAt: Date | null
     createdAt: Date
     updatedAt: Date
   }, ExtArgs["result"]["continuousAssessmentScore"]>
@@ -1223,8 +1270,9 @@ export interface ContinuousAssessmentScoreFieldRefs {
   readonly itemId: Prisma.FieldRef<"ContinuousAssessmentScore", 'String'>
   readonly enrollmentId: Prisma.FieldRef<"ContinuousAssessmentScore", 'String'>
   readonly score: Prisma.FieldRef<"ContinuousAssessmentScore", 'Float'>
-  readonly isExempt: Prisma.FieldRef<"ContinuousAssessmentScore", 'Boolean'>
+  readonly status: Prisma.FieldRef<"ContinuousAssessmentScore", 'ContinuousScoreStatus'>
   readonly notes: Prisma.FieldRef<"ContinuousAssessmentScore", 'String'>
+  readonly guardianNotifiedAt: Prisma.FieldRef<"ContinuousAssessmentScore", 'DateTime'>
   readonly createdAt: Prisma.FieldRef<"ContinuousAssessmentScore", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"ContinuousAssessmentScore", 'DateTime'>
 }

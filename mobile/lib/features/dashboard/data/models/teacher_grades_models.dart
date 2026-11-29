@@ -81,7 +81,18 @@ class TeacherAcademicYear {
   final String name;
   final List<TeacherTrimester> trimesters;
 
-  const TeacherAcademicYear({required this.id, required this.name, required this.trimesters});
+  /// `DIRECT_SHEET` (planilla directa) o `PEDAGOGICAL_NOTEBOOK` (se calcula
+  /// desde las actividades). Se fija al crear la gestión.
+  final String gradingMode;
+
+  const TeacherAcademicYear({
+    required this.id,
+    required this.name,
+    required this.trimesters,
+    this.gradingMode = 'DIRECT_SHEET',
+  });
+
+  bool get isNotebookMode => gradingMode == 'PEDAGOGICAL_NOTEBOOK';
 
   /// Trimestre abierto; si ninguno lo está, el último con inicio ya vencido.
   TeacherTrimester? get defaultTrimester {
@@ -106,6 +117,7 @@ class TeacherAcademicYear {
       id: json['id']?.toString() ?? '',
       name: json['name']?.toString() ?? '',
       trimesters: list,
+      gradingMode: json['gradingMode']?.toString() ?? 'DIRECT_SHEET',
     );
   }
 }

@@ -32,6 +32,8 @@ class ContinuousAssessmentRepository {
     required AssessmentDimension dimension,
     required String title,
     required DateTime activityDate,
+    ContinuousItemKind kind = ContinuousItemKind.activity,
+    DateTime? dueDate,
     int maxScore = 100,
     String? description,
   }) =>
@@ -40,8 +42,10 @@ class ContinuousAssessmentRepository {
           'teacherAssignmentId': assignmentId,
           'trimesterId': trimesterId,
           'dimension': dimension.apiValue,
+          'kind': kind.apiValue,
           'title': title.trim(),
           'activityDate': _date(activityDate),
+          if (kind == ContinuousItemKind.activity && dueDate != null) 'dueDate': _date(dueDate),
           'maxScore': maxScore,
           if (description != null && description.trim().isNotEmpty) 'description': description.trim(),
         });
@@ -51,19 +55,35 @@ class ContinuousAssessmentRepository {
         await _dio.delete('/grades/continuous/items/$itemId');
       });
 
-  /// Guarda las notas de una actividad. `score: null` deja al estudiante sin nota.
+  /// Guarda el estado de cada estudiante: entregó (con nota), no entregó (cuenta 0),
+  /// exento (no entra al promedio) o pendiente (borra el registro). La API
+  /// recalcula la planilla y avisa a los tutores de los "no entregó".
   Future<void> saveScores(String itemId, List<ContinuousScore> scores) =>
-      _guard('No se pudieron guardar las notas de la actividad', () async {
+      _guard('No se pudo guardar el registro de la actividad', () async {
         await _dio.put('/grades/continuous/items/$itemId/scores', data: {
           'scores': [
             for (final s in scores)
               {
                 'enrollmentId': s.enrollmentId,
-                if (s.isExempt) 'isExempt': true else if (s.score != null) 'score': s.score,
+                'status': s.status.apiValue,
+                if (s.status == ContinuousScoreStatus.delivered && s.score != null) 'score': s.score,
                 if (s.notes != null && s.notes!.trim().isNotEmpty) 'notes': s.notes!.trim(),
               },
           ],
         });
+      });
+
+  /// Actividades del estudiante en sesión.
+  Future<StudentActivities> myActivities() => _guard('No se pudieron cargar tus actividades', () async {
+        final r = await _dio.get('/grades/continuous/my-activities');
+        return StudentActivities.fromJson(unwrapApiData(r.data));
+      });
+
+  /// Actividades de un hijo (tutor).
+  Future<StudentActivities> studentActivities(String studentId) =>
+      _guard('No se pudieron cargar las actividades', () async {
+        final r = await _dio.get('/grades/continuous/student/$studentId/activities');
+        return StudentActivities.fromJson(unwrapApiData(r.data));
       });
 
   /// Promedios por dimensión de cada estudiante (enrollmentId → promedio).
@@ -76,12 +96,6 @@ class ContinuousAssessmentRepository {
           for (final e in data.entries)
             if (e.value is Map) '${e.key}': ContinuousAverage.fromJson(Map<String, dynamic>.from(e.value as Map)),
         };
-      });
-
-  /// Lleva los promedios de las actividades a la libreta trimestral oficial.
-  Future<void> syncToTrimester(String assignmentId, String trimesterId) =>
-      _guard('No se pudieron consolidar las notas', () async {
-        await _dio.post('/grades/continuous/sync', data: {'teacherAssignmentId': assignmentId, 'trimesterId': trimesterId});
       });
 
   // ── Cambio de nota con trimestre cerrado ────────────────────────────────

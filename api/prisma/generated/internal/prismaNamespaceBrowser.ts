@@ -233,6 +233,7 @@ export const AcademicYearScalarFieldEnum = {
   startDate: 'startDate',
   endDate: 'endDate',
   status: 'status',
+  gradingMode: 'gradingMode',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
@@ -631,6 +632,8 @@ export const ContinuousAssessmentItemScalarFieldEnum = {
   description: 'description',
   maxScore: 'maxScore',
   activityDate: 'activityDate',
+  kind: 'kind',
+  dueDate: 'dueDate',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
@@ -643,8 +646,9 @@ export const ContinuousAssessmentScoreScalarFieldEnum = {
   itemId: 'itemId',
   enrollmentId: 'enrollmentId',
   score: 'score',
-  isExempt: 'isExempt',
+  status: 'status',
   notes: 'notes',
+  guardianNotifiedAt: 'guardianNotifiedAt',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const

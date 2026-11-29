@@ -4,6 +4,7 @@ import { GradesController } from './grades.controller';
 import { GradesService } from './grades.service';
 import { ContinuousAssessmentController } from './continuous-assessment.controller';
 import { ContinuousAssessmentService } from './continuous-assessment.service';
+import { ContinuousAssessmentListener } from './continuous-assessment.listener';
 import { GradeExtensionsController } from './grade-extensions.controller';
 import { GradeExtensionsService } from './grade-extensions.service';
 import { GradeExtensionRequestsController } from './grade-extension-requests.controller';
@@ -31,6 +32,7 @@ import { PrismaModule } from '../prisma/prisma.module';
   providers: [
     GradesService,
     ContinuousAssessmentService,
+    ContinuousAssessmentListener,
     GradeExtensionsService,
     GradeExtensionRequestsService,
     PreSieService,

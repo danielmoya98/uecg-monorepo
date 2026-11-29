@@ -8,7 +8,7 @@ import { ClassroomsService } from '@/features/classrooms/api/classrooms.service'
 import { TeacherAssignmentsService } from '@/features/teacher-assignments/api/teacher-assignments.service'
 import { GradesService } from '../api/grades.service'
 import type { GradeInput, BulkGradesPayload } from '../types/grades.types'
-import type { CurrentAcademicYear } from '@/features/academic-years/types/academic-years.types'
+import type { CurrentAcademicYear, GradingMode } from '@/features/academic-years/types/academic-years.types'
 
 
 export const useGradesWorkspace = () => {
@@ -106,16 +106,33 @@ export const useGradesWorkspace = () => {
     },
   })
 
+  // Modo de calificación de la gestión vigente (fijado al crearla).
+  const gradingMode: GradingMode = currentYear?.gradingMode ?? 'DIRECT_SHEET'
+  const isNotebookMode = gradingMode === 'PEDAGOGICAL_NOTEBOOK'
+
   const handleBulkSave = () => {
-    const payloadGrades = Object.entries(gradesDict).map(([enrollmentId, scores]) => ({
-      enrollmentId,
-      scoreSer: scores.ser === '' ? null : Number(scores.ser),
-      scoreSaber: scores.saber === '' ? null : Number(scores.saber),
-      scoreHacer: scores.hacer === '' ? null : Number(scores.hacer),
-      scoreAuto: scores.auto === '' ? null : Number(scores.auto),
-      recoveryScore: scores.recovery === '' ? null : Number(scores.recovery),
-      status: 'PUBLISHED',
-    }))
+    const withGrade = new Set((studentsGrades ?? []).filter((s) => s.grade).map((s) => s.enrollmentId))
+    const payloadGrades = Object.entries(gradesDict)
+      // En el cuaderno pedagógico la planilla se calcula sola: solo viajan reforzamiento y
+      // publicación, y únicamente de quienes ya tienen nota calculada.
+      .filter(([enrollmentId]) => !isNotebookMode || withGrade.has(enrollmentId))
+      .map(([enrollmentId, scores]) => ({
+        enrollmentId,
+        ...(isNotebookMode
+          ? {}
+          : {
+              scoreSer: scores.ser === '' ? null : Number(scores.ser),
+              scoreSaber: scores.saber === '' ? null : Number(scores.saber),
+              scoreHacer: scores.hacer === '' ? null : Number(scores.hacer),
+              scoreAuto: scores.auto === '' ? null : Number(scores.auto),
+            }),
+        recoveryScore: scores.recovery === '' ? null : Number(scores.recovery),
+        status: 'PUBLISHED',
+      }))
+    if (payloadGrades.length === 0) {
+      toast.info('Aún no hay notas calculadas desde el cuaderno pedagógico.')
+      return
+    }
 
     bulkSaveMutation.mutate({
       teacherAssignmentId: selectedAssignment,
@@ -166,6 +183,8 @@ export const useGradesWorkspace = () => {
   }))
 
   return {
+    gradingMode,
+    isNotebookMode,
     hasAccess,
     canManageGrades,
     selectedTrimester,
