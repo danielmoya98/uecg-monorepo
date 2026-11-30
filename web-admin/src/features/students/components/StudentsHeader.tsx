@@ -1,27 +1,23 @@
-import { GraduationCap, FileSpreadsheet, Plus, Download } from "lucide-react";
+import { GraduationCap, FileSpreadsheet, Plus } from "lucide-react";
 import { Link } from "@tanstack/react-router";
-import { PageHeader, PageHeaderButton } from "@/shared/ui/page-header";
+import { PageHeader } from "@/shared/ui/page-header";
 import { SwissKbd } from "@/shared/ui/swiss-kbd";
 import { Spinner } from '@/shared/ui'
 
 interface StudentsHeaderProps {
   currentYearName?: string;
   canCreateStudent: boolean;
-  canDownloadReports: boolean;
   isLoaded: boolean;
   isFetching: boolean;
   isPending: boolean;
-  onOpenMassiveExport: () => void;
 }
 
 export const StudentsHeader = ({
   currentYearName,
   canCreateStudent,
-  canDownloadReports,
   isLoaded,
   isFetching,
   isPending,
-  onOpenMassiveExport,
 }: StudentsHeaderProps) => {
   return (
     <div className="relative w-full">
@@ -40,17 +36,6 @@ export const StudentsHeader = ({
         title="Población Escolar"
         description="Administración integral de estudiantes, expedientes RUDE y boletines de notas (informativos)."
       >
-        {/* Botón de Reportes Masivos */}
-        {canDownloadReports && isLoaded && (
-          <PageHeaderButton
-            onClick={onOpenMassiveExport}
-            icon={Download}
-            variant="secondary"
-          >
-            Boletines por Curso
-          </PageHeaderButton>
-        )}
-
         {/* Botón para Migración por Curso (Excel) */}
         {canCreateStudent && isLoaded && (
           <Link

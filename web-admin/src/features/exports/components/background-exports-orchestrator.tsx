@@ -111,22 +111,6 @@ export function BackgroundExportsOrchestrator() {
     }
 
     // 3. LIBRETAS ESCOLARES (REPORTS)
-    const handleReportsReady = (data: { fileName: string }) => {
-      playNotificationSound()
-      downloadFileFromApi(`/reports/export/zip/download/${data.fileName}`, data.fileName)
-
-      toast.success('¡Boletines de notas listos!', {
-        id: 'reports-mass-export',
-        description: 'El paquete de boletines de notas (informativos) se ha descargado.',
-        duration: 10000,
-        action: {
-          label: 'Descargar de nuevo',
-          onClick: () =>
-            downloadFileFromApi(`/reports/export/zip/download/${data.fileName}`, data.fileName),
-        },
-      })
-    }
-
     socket.on('carnets-progress', handleCarnetsProgress)
     socket.on('carnets-failed', handleCarnetsFailed)
     socket.on('carnets-ready', handleCarnetsReady)
@@ -135,7 +119,6 @@ export function BackgroundExportsOrchestrator() {
     socket.on('export-failed', handleTimetablesFailed)
     socket.on('export-ready', handleTimetablesReady)
 
-    socket.on('export-reports-ready', handleReportsReady)
 
     return () => {
       socket.off('carnets-progress', handleCarnetsProgress)
@@ -146,7 +129,6 @@ export function BackgroundExportsOrchestrator() {
       socket.off('export-failed', handleTimetablesFailed)
       socket.off('export-ready', handleTimetablesReady)
 
-      socket.off('export-reports-ready', handleReportsReady)
     }
   }, [socket, setCarnetsExporting, setTimetablesExporting])
 
