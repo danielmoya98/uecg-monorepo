@@ -35,6 +35,9 @@ const average = (values: Array<number | null | undefined>): number | null => {
   return v.length ? Math.round(v.reduce((a, b) => a + b, 0) / v.length) : null;
 };
 
+/** PRIMER_TRIMESTRE → "Primer trimestre" */
+const trimesterLabel = (name: string) => cap(name.replace(/_/g, ' '));
+
 @Injectable()
 export class GradeSheetService {
   constructor(
@@ -228,6 +231,23 @@ export class GradeSheetService {
           g.finalScore ?? g.totalScore ?? null,
         );
       }
+      // El resumen anual solo tiene sentido con los 3 trimestres calificados:
+      // si alguno no tiene ni una nota, se rechaza en vez de imprimir columnas vacías.
+      const withGrades = new Set(
+        grades
+          .filter((g) => (g.finalScore ?? g.totalScore) !== null)
+          .map((g) => g.trimesterId),
+      );
+      const missing = trimesters.filter((t) => !withGrades.has(t.id));
+      if (trimesters.length === 0 || missing.length > 0) {
+        const names = missing.map((t) => trimesterLabel(t.name)).join(', ');
+        throw new BadRequestException(
+          trimesters.length === 0
+            ? 'La gestión no tiene trimestres configurados.'
+            : `El resumen anual necesita notas de los 3 trimestres. Sin notas registradas: ${names}.`,
+        );
+      }
+
       const summaryMap = new Map(
         summaries.map((s) => [`${s.enrollmentId}_${s.subjectId}`, s]),
       );
