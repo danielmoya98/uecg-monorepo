@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
@@ -130,8 +131,11 @@ class _PorteroScanViewState extends ConsumerState<PorteroScanView> with WidgetsB
     final mode = ref.watch(porteroScanModeProvider);
     final camera = _camera;
 
-    return Column(
-      children: [
+    // En pantallas bajas (celular chico, horizontal, letra ampliada) la cámara
+    // conserva un alto usable y la vista se desplaza en vez de desbordarse.
+    return LayoutBuilder(builder: (context, constraints) {
+      final compact = constraints.maxHeight < 560;
+      final children = <Widget>[
         Padding(
           padding: const EdgeInsets.fromLTRB(24, 16, 24, 12),
           child: SegmentedButton<PorteroScanMode>(
@@ -143,14 +147,20 @@ class _PorteroScanViewState extends ConsumerState<PorteroScanView> with WidgetsB
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppTheme.radiusSm)),
             ),
             segments: const [
-              ButtonSegment(value: PorteroScanMode.departure, icon: Icon(Icons.logout_rounded, size: 18), label: Text('SALIDA')),
-              ButtonSegment(value: PorteroScanMode.hallway, icon: Icon(Icons.manage_search_rounded, size: 18), label: Text('PASILLO')),
+              ButtonSegment(
+                  value: PorteroScanMode.departure, icon: Icon(Icons.logout_rounded, size: 18), label: Text('SALIDA')),
+              ButtonSegment(
+                  value: PorteroScanMode.hallway,
+                  icon: Icon(Icons.manage_search_rounded, size: 18),
+                  label: Text('PASILLO')),
             ],
             selected: {mode},
             onSelectionChanged: (s) => ref.read(porteroScanModeProvider.notifier).set(s.first),
           ),
         ),
-        Expanded(
+        _cameraSlot(
+          compact: compact,
+          height: math.max(240.0, constraints.maxHeight * 0.6),
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 24),
             child: ClipRRect(
@@ -179,9 +189,13 @@ class _PorteroScanViewState extends ConsumerState<PorteroScanView> with WidgetsB
                       top: 12,
                       child: Column(
                         children: [
-                          _RoundButton(icon: Icons.flash_on_rounded, tooltip: 'Linterna', onTap: () => camera.toggleTorch()),
+                          _RoundButton(
+                              icon: Icons.flash_on_rounded, tooltip: 'Linterna', onTap: () => camera.toggleTorch()),
                           const SizedBox(height: 8),
-                          _RoundButton(icon: Icons.cameraswitch_rounded, tooltip: 'Cambiar cámara', onTap: () => camera.switchCamera()),
+                          _RoundButton(
+                              icon: Icons.cameraswitch_rounded,
+                              tooltip: 'Cambiar cámara',
+                              onTap: () => camera.switchCamera()),
                         ],
                       ),
                     ),
@@ -211,9 +225,13 @@ class _PorteroScanViewState extends ConsumerState<PorteroScanView> with WidgetsB
             ],
           ),
         ),
-      ],
-    );
+      ];
+      return compact ? SingleChildScrollView(child: Column(children: children)) : Column(children: children);
+    });
   }
+
+  Widget _cameraSlot({required bool compact, required double height, required Widget child}) =>
+      compact ? SizedBox(height: height, child: child) : Expanded(child: child);
 }
 
 class _CameraUnavailable extends StatelessWidget {
@@ -226,7 +244,7 @@ class _CameraUnavailable extends StatelessWidget {
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
     return Center(
-      child: Padding(
+      child: SingleChildScrollView(
         padding: const EdgeInsets.all(24),
         child: Column(
           mainAxisSize: MainAxisSize.min,
