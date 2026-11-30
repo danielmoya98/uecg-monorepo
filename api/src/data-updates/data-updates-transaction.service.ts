@@ -78,7 +78,7 @@ export class DataUpdatesTransactionService {
           studentData[key] = converted;
           if (key === 'ci') {
             // Blind index para búsquedas y control de duplicados
-            studentData.ciHash = this.encryptionService.generateBlindIndex(value);
+            studentData.ciHash = this.encryptionService.generateCiIndex(value);
           }
         } else {
           rudeData[key] = converted;
@@ -125,7 +125,7 @@ export class DataUpdatesTransactionService {
 
       for (const tutor of data.guardians) {
         const ci = tutor.apply.ci;
-        const ciHash = this.encryptionService.generateBlindIndex(ci) as string;
+        const ciHash = this.encryptionService.generateCiIndex(ci) as string;
         const ciEnc = this.encryptionService.encrypt(ci);
 
         const fields: Record<string, unknown> = {};

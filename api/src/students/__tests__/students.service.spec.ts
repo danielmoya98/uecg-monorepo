@@ -47,7 +47,7 @@ describe('StudentsService - Pruebas Unitarias', () => {
   };
 
   const mockEncryptionService = {
-    generateBlindIndex: jest.fn((val) => `hash_${val}`),
+    generateCiIndex: jest.fn((val) => `hash_${val}`),
     encrypt: jest.fn((val) => `encrypted_${val}`),
     decrypt: jest.fn((val) => (val ? val.replace('encrypted_', '') : val)),
   };
@@ -235,7 +235,7 @@ describe('StudentsService - Pruebas Unitarias', () => {
 
       // Bloqueo de cupo de aula destino
       mockPrisma.$queryRaw.mockResolvedValue([
-        { id: 'class-1', capacity: 30, grade: 'Primero', section: 'A' },
+        { id: 'class-1', capacity: 30, grade: 'Primero', section: 'A', academic_year_id: 'year-2026' },
       ]);
       mockPrisma.enrollment.count.mockResolvedValue(10);
       mockPrisma.enrollment.findUnique.mockResolvedValue(null);

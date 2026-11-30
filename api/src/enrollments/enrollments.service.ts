@@ -1,9 +1,11 @@
 import { classifyDay, tallyDays } from '../attendance/day-status';
 import {
   BadRequestException,
+  ConflictException,
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
+import { DELETABLE_STATUSES, SEAT_STATUSES, WITHDRAWN_STATUSES } from './enrollment-rules';
 import { PrismaService } from '../prisma/prisma.service';
 import { UpdateEnrollmentDto } from './dto/update-enrollment.dto';
 import { QueryEnrollmentDto } from './dto/query-enrollment.dto';
@@ -61,7 +63,7 @@ export class EnrollmentsService {
       const occupiedSeats = await tx.enrollment.count({
         where: {
           classroomId: payload.classroomId,
-          status: { in: ['INSCRITO', 'REVISION_SIE'] },
+          status: { in: SEAT_STATUSES },
         },
       });
 
@@ -74,7 +76,7 @@ export class EnrollmentsService {
       // 2. SINCRONIZACIÓN DEL ESTUDIANTE (CON BÓVEDA DE DATOS)
       let student;
       if (payload.ci) {
-        const studentCiHash = this.encryptionService.generateBlindIndex(
+        const studentCiHash = this.encryptionService.generateCiIndex(
           payload.ci,
         ) as string;
         const studentCiEnc = this.encryptionService.encrypt(payload.ci);
@@ -117,7 +119,7 @@ export class EnrollmentsService {
       // 3. SINCRONIZACIÓN DE TUTORES (CON BÓVEDA DE DATOS)
       if (payload.guardians && payload.guardians.length > 0) {
         for (const tutor of payload.guardians) {
-          const tutorCiHash = this.encryptionService.generateBlindIndex(
+          const tutorCiHash = this.encryptionService.generateCiIndex(
             tutor.ci,
           ) as string;
           const tutorCiEnc = this.encryptionService.encrypt(tutor.ci);
@@ -222,9 +224,8 @@ export class EnrollmentsService {
     let statusFilter: any = undefined;
     if (status) statusFilter = { in: status.split(',') };
 
-    const searchHash = search
-      ? this.encryptionService.generateBlindIndex(search)
-      : null;
+    // El CI se busca por índice ciego (con y sin expedición).
+    const searchHashes = search ? this.encryptionService.ciSearchHashes(search) : [];
 
     const policyScope = this.getAbacScope(user); // 🔥 Generamos el scope aquí adentro
 
@@ -244,7 +245,7 @@ export class EnrollmentsService {
                 { lastNamePaterno: { contains: search, mode: 'insensitive' } },
                 { lastNameMaterno: { contains: search, mode: 'insensitive' } },
                 { rudeCode: { contains: search, mode: 'insensitive' } },
-                ...(searchHash ? [{ ciHash: searchHash }] : []),
+                ...(searchHashes.length ? [{ ciHash: { in: searchHashes } }] : []),
               ],
             },
           }),
@@ -717,16 +718,21 @@ export class EnrollmentsService {
     return { data: enrollment };
   }
 
-  async update(id: string, updateEnrollmentDto: UpdateEnrollmentDto) {
-    const { status, rudeCode, receivedDocuments, ...restData } =
-      updateEnrollmentDto;
+  async update(id: string, dto: UpdateEnrollmentDto, actorUserId?: string) {
+    const { status, rudeCode, receivedDocuments, classroomId } = dto;
+    const statusReason = dto.statusReason?.trim() || null;
 
     const enrollment = await this.prisma.enrollment.findUnique({
       where: { id },
-      include: { student: true },
+      include: { student: { include: { user: { select: { id: true, status: true } } } } },
     });
 
     if (!enrollment) throw new NotFoundException(`Inscripción no encontrada.`);
+
+    const statusChanges = !!status && status !== enrollment.status;
+    const leaving = statusChanges && WITHDRAWN_STATUSES.includes(status);
+    const returning =
+      statusChanges && WITHDRAWN_STATUSES.includes(enrollment.status) && SEAT_STATUSES.includes(status);
 
     if (status === 'INSCRITO') {
       const finalRudeCode = rudeCode || enrollment.student.rudeCode;
@@ -736,14 +742,58 @@ export class EnrollmentsService {
         );
       }
     }
+    if (leaving && !statusReason) {
+      throw new BadRequestException('Indica el motivo del retiro o traslado.');
+    }
+
+    const movesClassroom = !!classroomId && classroomId !== enrollment.classroomId;
 
     return await this.prisma.$transaction(async (tx) => {
+      const targetClassroomId = movesClassroom ? classroomId : enrollment.classroomId;
+
+      // Cupo: al cambiar de curso o al volver de un retiro se ocupa un lugar en el curso de destino.
+      if (movesClassroom || returning) {
+        const [target] = await tx.$queryRaw<{ id: string; capacity: number; academic_year_id: string }[]>`
+          SELECT id, capacity, academic_year_id FROM classrooms WHERE id = ${targetClassroomId} FOR UPDATE
+        `;
+        if (!target) throw new NotFoundException('El curso de destino no existe.');
+        if (target.academic_year_id !== enrollment.academicYearId) {
+          throw new BadRequestException('Solo puedes mover al estudiante a un curso de la misma gestión.');
+        }
+        const occupied = await tx.enrollment.count({
+          where: { classroomId: targetClassroomId, status: { in: SEAT_STATUSES }, id: { not: id } },
+        });
+        if (occupied >= target.capacity) {
+          throw new BadRequestException('El curso de destino ya no tiene cupos disponibles.');
+        }
+      }
+
+      // Las notas pertenecen a las materias del curso actual: mover con notas las dejaría huérfanas.
+      if (movesClassroom) {
+        const [grades, scores] = await Promise.all([
+          tx.grade.count({ where: { enrollmentId: id } }),
+          tx.continuousAssessmentScore.count({ where: { enrollmentId: id } }),
+        ]);
+        if (grades + scores > 0) {
+          throw new ConflictException(
+            'El estudiante ya tiene notas en su curso actual. Para cambiarlo de curso primero deben anularse esas notas.',
+          );
+        }
+      }
+
+      const mergedDocuments = receivedDocuments
+        ? {
+            ...((enrollment.receivedDocuments as Record<string, boolean> | null) ?? {}),
+            ...receivedDocuments,
+          }
+        : undefined;
+
       const updatedEnrollment = await tx.enrollment.update({
         where: { id },
         data: {
-          ...(status && { status }),
-          ...(receivedDocuments && { receivedDocuments }),
-          ...restData,
+          ...(statusChanges && { status, statusReason, statusChangedAt: new Date() }),
+          ...(mergedDocuments && { receivedDocuments: mergedDocuments }),
+          ...(movesClassroom && { classroomId }),
         },
         include: { student: true, classroom: true },
       });
@@ -755,11 +805,98 @@ export class EnrollmentsService {
         });
         updatedEnrollment.student.rudeCode = rudeCode;
       }
+
+      if (leaving) {
+        await this.applyWithdrawalEffects(tx, enrollment.studentId, statusReason!, actorUserId);
+      }
+      if (returning && enrollment.student.user?.status === 'INACTIVE') {
+        // Vuelve al colegio: se reactiva su cuenta; el carnet se emite de nuevo desde Identidad.
+        await tx.user.update({ where: { id: enrollment.student.user.id }, data: { status: 'ACTIVE' } });
+      }
       return updatedEnrollment;
     });
   }
 
-  remove(id: string) {
-    return `This action removes a #${id} enrollment`;
+  /**
+   * Al retirar o trasladar: se anula el carnet (y queda en su historial), se cancelan los
+   * pases de retiro vigentes y se desactiva la cuenta del estudiante cerrando sus sesiones.
+   */
+  private async applyWithdrawalEffects(
+    tx: Prisma.TransactionClient,
+    studentId: string,
+    reason: string,
+    actorUserId?: string,
+  ) {
+    const student = await tx.student.findUnique({
+      where: { id: studentId },
+      select: { hasActiveQr: true, qrTokenVersion: true, user: { select: { id: true } } },
+    });
+    if (!student) return;
+
+    if (student.hasActiveQr) {
+      await tx.student.update({
+        where: { id: studentId },
+        data: { hasActiveQr: false, qrTokenVersion: { increment: 1 } },
+      });
+      await tx.carnetIssue.create({
+        data: {
+          studentId,
+          version: student.qrTokenVersion,
+          reason: 'REVOCACION',
+          note: `Retiro del colegio: ${reason}`.slice(0, 300),
+          issuedById: actorUserId ?? null,
+        },
+      });
+    }
+
+    await tx.temporaryPickupPass.updateMany({
+      where: { studentId, status: 'ACTIVE' },
+      data: { status: 'CANCELLED' },
+    });
+
+    if (student.user) {
+      await tx.user.update({ where: { id: student.user.id }, data: { status: 'INACTIVE' } });
+      await tx.userSession.deleteMany({ where: { userId: student.user.id } });
+    }
   }
+
+  /**
+   * Borra una inscripción creada por error. Solo si sigue en trámite o fue rechazada y no
+   * tiene historial; para quien ya asistió se usa "Dar de baja" (conserva el historial).
+   */
+  async remove(id: string) {
+    const enrollment = await this.prisma.enrollment.findUnique({
+      where: { id },
+      select: {
+        id: true,
+        status: true,
+        _count: {
+          select: {
+            grades: true,
+            attendanceRecords: true,
+            continuousAssessmentScores: true,
+            attendanceJustifications: true,
+            annualSubjectSummaries: true,
+          },
+        },
+      },
+    });
+    if (!enrollment) throw new NotFoundException('Inscripción no encontrada.');
+
+    if (!DELETABLE_STATUSES.includes(enrollment.status)) {
+      throw new ConflictException(
+        'Solo se pueden borrar inscripciones en trámite o rechazadas. Para un estudiante que ya cursa, usa "Dar de baja".',
+      );
+    }
+    const history = Object.values(enrollment._count).reduce((a, b) => a + b, 0);
+    if (history > 0) {
+      throw new ConflictException(
+        'Esta inscripción ya tiene notas o asistencia registradas; no se puede borrar. Usa "Dar de baja".',
+      );
+    }
+
+    await this.prisma.enrollment.delete({ where: { id } });
+    return { message: 'Inscripción eliminada.' };
+  }
+
 }

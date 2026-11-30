@@ -30,7 +30,7 @@ describe('AuthMobileService', () => {
   };
 
   const mockEncryptionService = {
-    generateBlindIndex: jest.fn((ci) => `blind-${ci}`),
+    generateCiIndex: jest.fn((ci) => `blind-${ci}`),
   };
 
   const mockAuthTokenService = {

@@ -41,7 +41,7 @@ describe('EnrollmentsService - Pruebas Unitarias', () => {
   };
 
   const mockEncryptionService = {
-    generateBlindIndex: jest.fn((val) => `hash_${val}`),
+    generateCiIndex: jest.fn((val) => `hash_${val}`),
     encrypt: jest.fn((val) => `encrypted_${val}`),
     decrypt: jest.fn((val) => (val ? val.replace('encrypted_', '') : val)),
   };
@@ -117,7 +117,7 @@ describe('EnrollmentsService - Pruebas Unitarias', () => {
       expect(mockPrisma.enrollment.count).toHaveBeenCalledWith({
         where: {
           classroomId: 'class-1',
-          status: { in: ['INSCRITO', 'REVISION_SIE'] },
+          status: { in: ['REVISION_SIE', 'INSCRITO', 'OBSERVADO'] },
         },
       });
     });

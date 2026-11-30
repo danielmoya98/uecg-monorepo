@@ -53,7 +53,7 @@ export class DataUpdatesService {
 
   /** ¿Otro estudiante ya tiene ese C.I.? (evita el error de unicidad al fusionar) */
   private async findCiOwner(ci: string, studentId: string) {
-    const hash = this.encryption.generateBlindIndex(ci);
+    const hash = this.encryption.generateCiIndex(ci);
     if (!hash) return null;
     return this.prisma.student.findFirst({
       where: { ciHash: hash, id: { not: studentId } },

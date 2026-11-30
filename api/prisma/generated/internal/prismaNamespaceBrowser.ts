@@ -383,6 +383,8 @@ export const EnrollmentScalarFieldEnum = {
   academicYearId: 'academicYearId',
   enrollmentType: 'enrollmentType',
   status: 'status',
+  statusReason: 'statusReason',
+  statusChangedAt: 'statusChangedAt',
   date: 'date',
   receivedDocuments: 'receivedDocuments',
   rudeUpdateCount: 'rudeUpdateCount',
