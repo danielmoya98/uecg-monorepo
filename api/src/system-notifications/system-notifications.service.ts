@@ -202,17 +202,6 @@ export class SystemNotificationsService {
   // EVENT LISTENERS DEL SISTEMA (EventEmitter2)
   // ==========================================
 
-  @OnEvent('reports.massive.completed')
-  async handleReportsCompleted(payload: { userId: string; fileName: string }) {
-    await this.createNotification(payload.userId, {
-      type: SystemNotificationType.SUCCESS,
-      title: 'Libretas Ley 070 Listas',
-      message: 'El paquete de libretas escolares en formato ZIP está listo para descarga.',
-      link: '/reports',
-      metadata: { fileName: payload.fileName },
-    });
-  }
-
   @OnEvent('identity.massive.completed')
   async handleIdentityCompleted(payload: {
     userId: string;

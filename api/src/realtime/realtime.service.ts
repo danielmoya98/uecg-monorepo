@@ -82,17 +82,6 @@ export class RealtimeService {
   // EVENT LISTENERS (EventEmitter2 Integration)
   // ==========================================
 
-  @OnEvent('reports.massive.completed')
-  handleReportsCompleted(payload: { userId: string; fileName: string }): void {
-    this.sendToUser(payload.userId, {
-      type: 'export-reports-ready',
-      data: {
-        message: '¡El paquete de Libretas (Ley 070) está listo!',
-        fileName: payload.fileName,
-      },
-    });
-  }
-
   @OnEvent('identity.massive.progress')
   handleIdentityProgress(payload: {
     userId: string;

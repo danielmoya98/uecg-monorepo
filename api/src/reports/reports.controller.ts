@@ -16,7 +16,6 @@ import { GradeSheetExportDto } from './dto/grade-sheet.dto';
 import { AttendanceSheetService } from './attendance-sheet.service';
 import { AttendanceSheetExportDto } from './dto/attendance-sheet.dto';
 import { ApiTags, ApiOperation, ApiCookieAuth } from '@nestjs/swagger';
-import { MassiveBulletinsDto } from './dto/massive-bulletins.dto';
 import type { Response } from 'express';
 
 // 🔥 IMPORTACIONES ABAC
@@ -129,34 +128,4 @@ export class ReportsController {
     };
   }
 
-  @Post('bulletins/massive')
-  @RequirePermissions(SystemPermissions.READ_ALL_GRADE) // 🔥 ABAC: Bloquea a los Docentes
-  @HttpCode(HttpStatus.ACCEPTED)
-  @ApiOperation({
-    summary:
-      'Encola un trabajo en BullMQ para generar Libretas Masivas en formato ZIP',
-  })
-  async triggerMassiveBulletins(
-    @Body()
-    payload: MassiveBulletinsDto,
-    @Req() req: any,
-  ) {
-    // 🔥 Gracias al AuthGuard, req.user es 100% seguro y existe
-    const userId = req.user.userId;
-
-    // Pasamos el trabajo a la cola de BullMQ en segundo plano
-    return this.reportsService.queueMassiveBulletins({
-      ...payload,
-      userId: userId,
-    });
-  }
-
-  @Get('export/zip/download/:fileName')
-  @RequirePermissions(SystemPermissions.READ_ALL_GRADE) // 🔥 ABAC: Bloqueo de descarga para roles no autorizados
-  @ApiOperation({
-    summary: 'Descarga un ZIP de libretas ya generado por el Worker',
-  })
-  async downloadZip(@Param('fileName') fileName: string, @Res() res: Response) {
-    return this.reportsService.downloadZip(fileName, res);
-  }
 }
