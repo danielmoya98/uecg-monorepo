@@ -286,6 +286,10 @@ model Institution {
   winterScheduleEnabled      Boolean               @default(false) @map("winter_schedule_enabled")
   winterScheduleDelayMinutes Int                   @default(30)    @map("winter_schedule_delay_minutes")
 
+  // Cierre de gestión. La RM 0001/2026 y el Reglamento no contemplan examen de
+  // diciembre: queda apagado salvo instructivo distrital que lo autorice.
+  enableDecemberExam Boolean @default(false) @map("enable_december_exam")
+
   @@map("institutions")
 }
 

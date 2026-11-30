@@ -1,6 +1,7 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { AnnualClosureService, resolveAnnualOutcome } from '../annual-closure.service';
+import { InstitutionConfigService } from '../../institutions/institution-config.service';
 import { PrismaService } from '../../prisma/prisma.service';
 import { BadRequestException, ConflictException } from '@nestjs/common';
 import { EducationLevel, SchoolGrade, PromotionStatus } from '../../../prisma/generated/client';
@@ -23,6 +24,10 @@ describe('AnnualClosureService', () => {
         AnnualClosureService,
         { provide: PrismaService, useValue: mockPrisma },
         { provide: EventEmitter2, useValue: mockEvents },
+        {
+          provide: InstitutionConfigService,
+          useValue: { getOrNull: jest.fn().mockResolvedValue({ enableDecemberExam: true }) },
+        },
       ],
     }).compile();
 

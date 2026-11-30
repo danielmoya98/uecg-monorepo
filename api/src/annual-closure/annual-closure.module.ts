@@ -4,11 +4,13 @@ import { AnnualClosureController } from './annual-closure.controller';
 import { AnnualClosureService } from './annual-closure.service';
 import { AnnualClosureListener } from './annual-closure.listener';
 import { SystemNotificationsModule } from '../system-notifications/system-notifications.module';
+import { InstitutionsModule } from '../institutions/institutions.module';
+import { ClosureWizardService } from './closure-wizard.service';
 
 @Module({
-  imports: [PrismaModule, SystemNotificationsModule],
+  imports: [PrismaModule, SystemNotificationsModule, InstitutionsModule],
   controllers: [AnnualClosureController],
-  providers: [AnnualClosureService, AnnualClosureListener],
+  providers: [AnnualClosureService, AnnualClosureListener, ClosureWizardService],
   exports: [AnnualClosureService],
 })
 export class AnnualClosureModule {}

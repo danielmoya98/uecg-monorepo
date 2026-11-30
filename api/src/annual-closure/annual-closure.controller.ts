@@ -2,6 +2,7 @@ import {
   Controller,
   Get,
   Post,
+  Patch,
   Body,
   Param,
   Query,
@@ -27,13 +28,56 @@ import { CalculateAnnualAveragesDto } from './dto/calculate-annual-averages.dto'
 import { RecordDecemberExamDto } from './dto/record-december-exam.dto';
 import { GeneratePromotionDictamenDto } from './dto/generate-promotion-dictamen.dto';
 import { MigrateEnrollmentsDto } from './dto/migrate-enrollments.dto';
+import { RemindTeachersDto, UpdateClosureSettingsDto } from './dto/closure-wizard.dto';
+import { ClosureWizardService } from './closure-wizard.service';
 
 @ApiTags('Cierre de Gestión & Promoción Anual')
 @ApiCookieAuth('uecg_access_token')
 @UseGuards(AuthGuard('jwt'), PermissionsGuard)
 @Controller('annual-closure')
 export class AnnualClosureController {
-  constructor(private readonly annualClosureService: AnnualClosureService) {}
+  constructor(
+    private readonly annualClosureService: AnnualClosureService,
+    private readonly wizard: ClosureWizardService,
+  ) {}
+
+  // ===== Asistente del cierre de gestión =====
+
+  @Get('wizard')
+  @RequirePermissions(
+    SystemPermissions.READ_ALL_ANNUAL_CLOSURE,
+    SystemPermissions.MANAGE_ALL_ANNUAL_CLOSURE,
+  )
+  @ApiOperation({ summary: 'Estado del cierre de gestión: qué falta, quién lo hace y qué bloquea' })
+  @ApiQuery({ name: 'academicYearId', required: false })
+  getWizardStatus(@Query('academicYearId') academicYearId?: string) {
+    return this.wizard.getStatus(academicYearId);
+  }
+
+  @Post('wizard/remind-teachers')
+  @RequirePermissions(SystemPermissions.MANAGE_ALL_ANNUAL_CLOSURE)
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({ summary: 'Avisa a los docentes con notas pendientes (bandeja y push)' })
+  remindTeachers(@Body() dto: RemindTeachersDto) {
+    return this.wizard.remindTeachers(dto.academicYearId, dto.teacherIds);
+  }
+
+  @Get('settings')
+  @RequirePermissions(
+    SystemPermissions.READ_ALL_ANNUAL_CLOSURE,
+    SystemPermissions.MANAGE_ALL_ANNUAL_CLOSURE,
+  )
+  @ApiOperation({ summary: 'Ajustes opcionales del cierre (por defecto, la norma)' })
+  getSettings() {
+    return this.wizard.getSettings();
+  }
+
+  @Patch('settings')
+  @RequirePermissions(SystemPermissions.MANAGE_ALL_ANNUAL_CLOSURE)
+  @ApiOperation({ summary: 'Activa o desactiva los ajustes opcionales del cierre' })
+  updateSettings(@Body() dto: UpdateClosureSettingsDto) {
+    return this.wizard.updateSettings(dto);
+  }
 
   @Post('calculate-averages')
   @RequirePermissions(SystemPermissions.MANAGE_ALL_ANNUAL_CLOSURE)
