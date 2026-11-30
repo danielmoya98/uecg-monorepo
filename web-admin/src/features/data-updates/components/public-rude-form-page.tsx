@@ -16,8 +16,9 @@ import {
 import { toast } from "sonner";
 import { PublicUpdatesService } from "../api/public-updates.service";
 import { Spinner, Button, DateField } from '@/shared/ui'
-import { useDocumentTitle } from '@/shared/hooks/use-document-title'
-import { asApiError, type ApiError } from '@/shared/api/api-error'
+import { useDocumentTitle } from '@/shared/hooks/use-document-title'
+
+import { asApiError, type ApiError, apiErrorMessage } from '@/shared/api/api-error'
 import type { PublicRudeField, PublicRudeForm, RudeGuardianForm } from "../types/data-updates.types";
 import { useResetOnChange } from '@/shared/hooks/use-reset-on-change'
 
@@ -93,7 +94,7 @@ export function PublicRudeFormPage() {
       setStep(5); // Pantalla de éxito
     },
     onError: (err: ApiError) => {
-      toast.error(err.response?.data?.message || "Error al enviar la actualización.");
+      toast.error(apiErrorMessage(err, "Error al enviar la actualización."));
     },
   });
 
@@ -146,7 +147,7 @@ export function PublicRudeFormPage() {
   }
 
   if (isError) {
-    const errorMsg = asApiError(error).response?.data?.message || "El enlace no es válido o ha expirado.";
+    const errorMsg = apiErrorMessage(asApiError(error), "El enlace no es válido o ha expirado.");
     return (
       <div className="min-h-screen bg-slate-50 flex flex-col items-center justify-center p-6">
         <div className="w-full max-w-md bg-white border border-red-200 p-8 shadow-sm text-center">

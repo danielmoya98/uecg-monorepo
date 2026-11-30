@@ -7,6 +7,7 @@ import type { DailyBlock } from '../types/attendance.types'
 import { ReportIncidentDialog } from './report-incident-dialog'
 import { Spinner, Button, IconButton } from '@/shared/ui'
 import { useResetOnChange } from '@/shared/hooks/use-reset-on-change'
+import { apiErrorMessage } from '@/shared/api/api-error'
 
 type Status = 'PRESENT' | 'LATE' | 'ABSENT' | 'EXCUSED'
 
@@ -92,7 +93,7 @@ export function TeacherRollCall({ block }: { block: DailyBlock }) {
       queryClient.invalidateQueries({ queryKey: ['rollCall'] })
       queryClient.invalidateQueries({ queryKey: ['attendanceMonitor'] })
     },
-    onError: () => toast.error('No se pudo guardar la asistencia. Intenta de nuevo.'),
+    onError: (e) => toast.error(apiErrorMessage(e, 'No se pudo guardar la asistencia. Intenta de nuevo.')),
   })
 
   const setStatus = (enrollmentId: string, status: Status) => {

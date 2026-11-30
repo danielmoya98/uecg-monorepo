@@ -5,7 +5,7 @@ import { toast } from 'sonner'
 import { SwissInput } from '@/shared/ui/swiss-input'
 import { AuthService } from '../api/auth.service'
 import { Spinner, Button, IconButton } from '@/shared/ui'
-import { asApiError } from '@/shared/api/api-error'
+import { asApiError, apiErrorMessage } from '@/shared/api/api-error'
 
 interface ForgotPasswordModalProps {
   isOpen: boolean
@@ -82,7 +82,7 @@ export function ForgotPasswordModal({
       handleClose()
     } catch (caught) {
       const err = asApiError(caught);
-      const msg = err.response?.data?.message || 'Código expirado o inválido.'
+      const msg = apiErrorMessage(err, 'Código expirado o inválido.')
       toast.error(msg)
     } finally {
       setIsLoading(false)

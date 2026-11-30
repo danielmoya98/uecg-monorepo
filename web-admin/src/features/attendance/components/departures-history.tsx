@@ -20,6 +20,7 @@ import { boliviaToday } from '@/shared/utils/bolivia-date'
 import { DeparturesService } from '../api/departures.service'
 import type { DayPass, DepartureType, PassStatus } from '../types/departures.types'
 import { AnimatedNumber } from '@/shared/ui/animated-number'
+import { apiErrorMessage } from '@/shared/api/api-error'
 
 const timeOf = (iso?: string | null) =>
   iso ? new Date(iso).toLocaleTimeString('es-BO', { hour: '2-digit', minute: '2-digit', timeZone: 'America/La_Paz' }) : '—'
@@ -243,8 +244,7 @@ function PassesTable({ date }: { date: string }) {
       qc.invalidateQueries({ queryKey: ['porteria'] })
     },
     onError: (e: unknown) => {
-      const msg = (e as { response?: { data?: { error?: { message?: string } } } })?.response?.data?.error?.message
-      toast.error(msg || 'No se pudo anular el pase')
+      toast.error(apiErrorMessage(e, 'No se pudo anular el pase'))
     },
   })
 

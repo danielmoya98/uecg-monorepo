@@ -1,7 +1,9 @@
 import { useMutation } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { ProfileService } from "../api/profile.service";
+import { ProfileService } from "../api/profile.service";
+
 import type { ApiError } from '@/shared/api/api-error'
+import { apiErrorMessage } from '@/shared/api/api-error'
 
 export const useChangePassword = (onSuccessCallback?: () => void) => {
   const passwordMutation = useMutation({
@@ -15,8 +17,7 @@ export const useChangePassword = (onSuccessCallback?: () => void) => {
     },
     onError: (error: ApiError) => {
       const msg =
-        error.response?.data?.message ||
-        "La contraseña actual es incorrecta o hubo un error.";
+        apiErrorMessage(error, "La contraseña actual es incorrecta o hubo un error.");
       toast.error(typeof msg === "string" ? msg : msg[0]);
     },
   });

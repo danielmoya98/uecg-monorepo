@@ -1,23 +1,9 @@
 import { useState } from 'react'
 import { toast } from 'sonner'
 import { api } from '@/shared/api/client'
-import { asApiError } from '@/shared/api/api-error'
+import { apiErrorMessage } from '@/shared/api/api-error'
 
 export type GradeSheetType = 'TRIMESTER' | 'ANNUAL'
-
-async function readBlobError(error: unknown): Promise<string> {
-  const data = asApiError(error).response?.data
-  try {
-    if (data instanceof Blob) {
-      const json = JSON.parse(await data.text())
-      return Array.isArray(json?.message) ? json.message.join(' ') : json?.message
-    }
-    const m = data?.message
-    return Array.isArray(m) ? m.join(' ') : (m ?? '')
-  } catch {
-    return ''
-  }
-}
 
 /**
  * Descarga la sábana de notas en PDF con el formato oficial de la unidad educativa.
@@ -67,8 +53,7 @@ export function useGradeSheetExport() {
 
       toast.success('Sábana descargada.', { id: toastId })
     } catch (error) {
-      const message = await readBlobError(error)
-      toast.error(message || 'No se pudo generar la sábana en PDF.', { id: toastId })
+      toast.error(apiErrorMessage(error, 'No se pudo generar la sábana en PDF.'), { id: toastId })
     } finally {
       setIsExporting(false)
     }

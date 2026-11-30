@@ -7,6 +7,7 @@ import { AcademicYearsService } from '@/features/academic-years/api/academic-yea
 import { DisciplineService } from '@/features/discipline/api/discipline.service'
 import { Spinner, Button, IconButton } from '@/shared/ui'
 import type { ApiError } from '@/shared/api/api-error'
+import { apiErrorMessage } from '@/shared/api/api-error'
 
 const FAULTS = [
   { id: 'LEVE', label: 'Leve', hint: 'Interrumpir la clase, no traer material…' },
@@ -55,8 +56,7 @@ export function ReportIncidentDialog({ student, onClose }: Props) {
       onClose()
     },
     onError: (err: ApiError) => {
-      const m = err?.response?.data?.message
-      toast.error(Array.isArray(m) ? m.join(' ') : m || 'No se pudo registrar el reporte')
+      toast.error(apiErrorMessage(err, 'No se pudo registrar el reporte'))
     },
   })
 

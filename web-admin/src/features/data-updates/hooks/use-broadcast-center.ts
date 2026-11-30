@@ -4,8 +4,10 @@ import { toast } from "sonner";
 import { AcademicYearsService } from "@/features/academic-years/api/academic-years.service";
 import { ClassroomsService } from "@/features/classrooms/api/classrooms.service";
 import { DataUpdatesService } from "../api/data-updates.service";
-import type { BroadcastPreviewData, WhatsappTask } from "../types/data-updates.types";
+import type { BroadcastPreviewData, WhatsappTask } from "../types/data-updates.types";
+
 import type { ApiError } from '@/shared/api/api-error'
+import { apiErrorMessage } from '@/shared/api/api-error'
 
 export const useBroadcastCenter = () => {
   const [selectedClassroomId, setSelectedClassroomId] = useState("");
@@ -44,7 +46,7 @@ export const useBroadcastCenter = () => {
     },
     onError: (error: ApiError) => {
       toast.error("Error al analizar curso", {
-        description: error.response?.data?.message || "Intente nuevamente más tarde.",
+        description: apiErrorMessage(error, "Intente nuevamente más tarde."),
       });
     },
   });
@@ -66,7 +68,7 @@ export const useBroadcastCenter = () => {
     },
     onError: (error: ApiError) => {
       toast.error("Error al ejecutar difusión", {
-        description: error.response?.data?.message || "Intente nuevamente más tarde.",
+        description: apiErrorMessage(error, "Intente nuevamente más tarde."),
       });
     },
   });

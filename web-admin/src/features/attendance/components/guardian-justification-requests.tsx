@@ -4,6 +4,7 @@ import { toast } from 'sonner'
 import { AttendanceService } from '../api/attendance.service'
 import { Spinner, Button } from '@/shared/ui'
 import type { ApiError } from '@/shared/api/api-error'
+import { apiErrorMessage } from '@/shared/api/api-error'
 
 // Las fechas se guardan como medianoche UTC: se formatean en UTC para no correr el día.
 const fmtDate = (iso: string) => {
@@ -30,7 +31,7 @@ export const GuardianJustificationRequests = () => {
       queryClient.invalidateQueries({ queryKey: ['dashboard'] })
     },
     onError: (error: ApiError) => {
-      toast.error(error?.response?.data?.message || 'No se pudo resolver la solicitud.')
+      toast.error(apiErrorMessage(error, 'No se pudo resolver la solicitud.'))
       queryClient.invalidateQueries({ queryKey: ['attendance_pending_justifications'] })
     },
   })

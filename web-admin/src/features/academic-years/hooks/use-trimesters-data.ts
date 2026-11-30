@@ -2,6 +2,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner'
 import { TrimestersService } from '../api/trimesters.service'
 import type { Trimester } from '../types/academic-years.types'
+import { apiErrorMessage } from '@/shared/api/api-error'
 
 export const useTrimestersData = (academicYearId?: string, enabled = false) => {
   const queryClient = useQueryClient()
@@ -31,7 +32,7 @@ export const useTrimestersData = (academicYearId?: string, enabled = false) => {
     },
     onError: (error: unknown) => {
       const err = error as { response?: { data?: { message?: string | string[] } } }
-      const msg = err.response?.data?.message || 'Error al actualizar el trimestre'
+      const msg = apiErrorMessage(err, 'Error al actualizar el trimestre')
       toast.error(typeof msg === 'string' ? msg : msg[0])
     },
   })

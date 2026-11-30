@@ -3,9 +3,11 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner'
 import { RbacService } from '../api/rbac.service'
 import type { Role, Permission } from '../api/rbac.service'
-import { PERMISSIONS_DICT } from '../utils/permissions-dictionary'
+import { PERMISSIONS_DICT } from '../utils/permissions-dictionary'
+
 import type { ApiError } from '@/shared/api/api-error'
 import { useResetOnChange } from '@/shared/hooks/use-reset-on-change'
+import { apiErrorMessage } from '@/shared/api/api-error'
 
 export interface UIPermission {
   id: string
@@ -99,7 +101,7 @@ export const useRbacMatrix = () => {
       window.dispatchEvent(new Event('storage-update'))
     },
     onError: (error: ApiError) => {
-      const msg = error.response?.data?.message || 'Error al guardar los permisos de la matriz'
+      const msg = apiErrorMessage(error, 'Error al guardar los permisos de la matriz')
       toast.error(typeof msg === 'string' ? msg : msg[0])
     },
   })

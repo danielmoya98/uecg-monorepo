@@ -18,14 +18,17 @@ import {
   Search,
 } from 'lucide-react'
 import { toast } from 'sonner'
-import { DeparturesService } from '../api/departures.service'
+import { DeparturesService } from '../api/departures.service'
+
 import { Button } from '@/shared/ui'
 import type {
   VerifyScanResponse,
   DepartureType,
   VerifiedGuardian,
-} from '../types/departures.types'
+} from '../types/departures.types'
+
 import { logger } from '@/shared/utils/logger'
+import { apiErrorMessage } from '@/shared/api/api-error'
 
 export const GatekeeperTerminal = () => {
   const [isScanning, setIsScanning] = useState(false)
@@ -111,7 +114,7 @@ export const GatekeeperTerminal = () => {
         response?: { data?: { message?: string | string[] } }
       }
       const msg =
-        axiosError.response?.data?.message || 'Error al verificar credencial QR'
+        apiErrorMessage(axiosError, 'Error al verificar credencial QR')
       toast.error(typeof msg === 'string' ? msg : 'Error de validación de QR')
       setScanResult(null)
     } finally {
@@ -154,7 +157,7 @@ export const GatekeeperTerminal = () => {
         response?: { data?: { message?: string | string[] } }
       }
       const msg =
-        axiosError.response?.data?.message || 'No se pudo registrar la salida'
+        apiErrorMessage(axiosError, 'No se pudo registrar la salida')
       toast.error(typeof msg === 'string' ? msg : 'Error al registrar salida')
     } finally {
       setProcessingDeparture(false)

@@ -16,6 +16,7 @@ import {
 import { Spinner, Button } from '@/shared/ui'
 import type { ApiError } from '@/shared/api/api-error'
 import { useResetOnChange } from '@/shared/hooks/use-reset-on-change'
+import { apiErrorMessage } from '@/shared/api/api-error'
 
 
 interface BulkClassroomDrawerProps {
@@ -151,7 +152,7 @@ export const BulkClassroomDrawer = ({
       onClose()
     },
     onError: (error: ApiError) => {
-      const msg = error.response?.data?.message || 'Error al procesar la creación masiva'
+      const msg = apiErrorMessage(error, 'Error al procesar la creación masiva')
       toast.error(typeof msg === 'string' ? msg : msg[0])
     },
   })

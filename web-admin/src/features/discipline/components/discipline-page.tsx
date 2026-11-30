@@ -27,7 +27,7 @@ import { StudentPicker, type PickedStudent } from './student-picker'
 import { classroomLabel } from '../lib/classroom-label';
 import { Spinner, Button, DateField, Tabs } from '@/shared/ui'
 import { logger } from '@/shared/utils/logger'
-import { asApiError } from '@/shared/api/api-error'
+import { asApiError, apiErrorMessage } from '@/shared/api/api-error'
 
 interface GuardianOption {
   id: string;
@@ -211,7 +211,7 @@ export default function DisciplinePage() {
       await loadData();
     } catch (caught) {
       const err = asApiError(caught);
-      toast.error(err?.response?.data?.message || 'Error al registrar falta disciplinaria.');
+      toast.error(apiErrorMessage(err, 'Error al registrar falta disciplinaria.'));
     } finally {
       setSubmittingRecord(false);
     }
@@ -258,7 +258,7 @@ export default function DisciplinePage() {
       await loadData();
     } catch (caught) {
       const err = asApiError(caught);
-      toast.error(err?.response?.data?.message || 'Error al emitir citación digital.');
+      toast.error(apiErrorMessage(err, 'Error al emitir citación digital.'));
     } finally {
       setSubmittingCitation(false);
     }
@@ -279,7 +279,7 @@ export default function DisciplinePage() {
       await loadData();
     } catch (caught) {
       const err = asApiError(caught);
-      toast.error(err?.response?.data?.message || 'Error al redactar el acta de la citación.');
+      toast.error(apiErrorMessage(err, 'Error al redactar el acta de la citación.'));
     } finally {
       setSubmittingResolution(false);
     }

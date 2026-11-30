@@ -15,8 +15,10 @@ import {
 } from 'lucide-react'
 import { toast } from 'sonner'
 import { DeparturesService } from '../api/departures.service'
-import type { HallwayCheckResponse } from '../types/departures.types'
+import type { HallwayCheckResponse } from '../types/departures.types'
+
 import { logger } from '@/shared/utils/logger'
+import { apiErrorMessage } from '@/shared/api/api-error'
 
 export const HallwayInspector = () => {
   const [isScanning, setIsScanning] = useState(false)
@@ -59,7 +61,7 @@ export const HallwayInspector = () => {
         response?: { data?: { message?: string | string[] } }
       }
       const msg =
-        axiosError.response?.data?.message || 'Error al inspeccionar estudiante'
+        apiErrorMessage(axiosError, 'Error al inspeccionar estudiante')
       toast.error(typeof msg === 'string' ? msg : 'Error de verificación')
       setScanResult(null)
     } finally {

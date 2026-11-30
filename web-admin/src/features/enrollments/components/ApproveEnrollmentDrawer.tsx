@@ -7,6 +7,7 @@ import { DrawerShell } from "@/shared/ui/drawer-shell";
 import { EnrollmentsService } from "../api/enrollments.service";
 import { Spinner, Button } from '@/shared/ui'
 import { logger } from '@/shared/utils/logger'
+import { apiErrorMessage } from '@/shared/api/api-error'
 
 
 // DICCIONARIO OFICIAL (Intacto)
@@ -130,7 +131,7 @@ export default function ApproveEnrollmentDrawer({ isOpen, onClose, enrollment }:
     },
     onError: (error: unknown) => {
       const err = error as { response?: { data?: { message?: string | string[] } } };
-      const msg = err.response?.data?.message || "Error al procesar la inscripción";
+      const msg = apiErrorMessage(err, "Error al procesar la inscripción");
       toast.error(typeof msg === "string" ? msg : msg[0]);
     },
   });

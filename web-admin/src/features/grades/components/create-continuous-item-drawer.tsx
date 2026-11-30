@@ -7,6 +7,7 @@ import { GradesService } from '../api/grades.service'
 import type { AssessmentDimension, ContinuousItemKind, CreateContinuousItemPayload } from '../types/grades.types'
 import { Spinner, Button, DateField } from '@/shared/ui'
 import type { ApiError } from '@/shared/api/api-error'
+import { apiErrorMessage } from '@/shared/api/api-error'
 
 interface CreateContinuousItemDrawerProps {
   isOpen: boolean
@@ -79,7 +80,7 @@ export const CreateContinuousItemDrawer = ({
       setDueDate('')
     },
     onError: (err: ApiError) => {
-      toast.error(err.response?.data?.message || 'Error al crear la actividad de evaluación')
+      toast.error(apiErrorMessage(err, 'Error al crear la actividad de evaluación'))
     },
   })
 

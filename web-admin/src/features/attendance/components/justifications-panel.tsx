@@ -10,6 +10,7 @@ import { AttendanceService } from '../api/attendance.service'
 import { GuardianJustificationRequests } from './guardian-justification-requests'
 import { EnrollmentsService } from '@/features/enrollments/api/enrollments.service'
 import type { AttendanceRecord } from '../types/attendance.types'
+import { apiErrorMessage } from '@/shared/api/api-error'
 
 
 interface Enrollment {
@@ -92,7 +93,7 @@ export const JustificationsPanel = () => {
       setRecordToJustify(null)
       setJustificationText('')
     },
-    onError: () => toast.error('No se pudo procesar la justificación'),
+    onError: (e) => toast.error(apiErrorMessage(e, 'No se pudo procesar la justificación')),
   })
 
   // Escuchar tecla Escape para cerrar el Drawer

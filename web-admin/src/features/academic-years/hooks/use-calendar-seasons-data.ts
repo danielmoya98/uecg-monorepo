@@ -2,10 +2,11 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner'
 import { CalendarSeasonsService } from '../api/calendar-seasons.service'
 import type { CalendarSeasonPayload, SeasonNotice } from '../types/academic-years.types'
+import { apiErrorMessage } from '@/shared/api/api-error'
 
 export const errorMessage = (error: unknown, fallback: string) => {
   const err = error as { response?: { data?: { message?: string | string[]; error?: { message?: string } } } }
-  const msg = err.response?.data?.error?.message ?? err.response?.data?.message ?? fallback
+  const msg = apiErrorMessage(err, fallback)
   return typeof msg === 'string' ? msg : msg[0]
 }
 

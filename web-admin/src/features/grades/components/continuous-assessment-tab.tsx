@@ -10,6 +10,7 @@ import { Spinner, confirm, Button } from '@/shared/ui'
 import { statusLabel } from '../utils/continuous-status'
 
 import type { ApiError } from '@/shared/api/api-error'
+import { apiErrorMessage } from '@/shared/api/api-error'
 
 interface ContinuousAssessmentTabProps {
   teacherAssignmentId: string
@@ -67,7 +68,7 @@ export const ContinuousAssessmentTab = ({
       queryClient.invalidateQueries({ queryKey: ['grades', teacherAssignmentId, trimesterId] })
     },
     onError: (err: ApiError) => {
-      toast.error(err.response?.data?.message || 'Error al eliminar actividad')
+      toast.error(apiErrorMessage(err, 'Error al eliminar actividad'))
     },
   })
 

@@ -1,11 +1,13 @@
 import { useState } from "react";
 import { useMutation } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { StudentsService } from "../api/students.service";
+import { StudentsService } from "../api/students.service";
+
 import type { ApiError } from '@/shared/api/api-error'
 import { buildXlsx } from "@/shared/utils/xlsx-writer";
 import { downloadBlob } from "@/shared/utils/download";
 import { IMPORT_COLUMNS, IMPORT_EXTENSIONS, IMPORT_MAX_BYTES, type ImportResult } from "../constants/import-template";
+import { apiErrorMessage } from '@/shared/api/api-error'
 
 interface UseExcelEngineProps {
   currentYearId?: string;
@@ -54,7 +56,7 @@ export const useExcelEngine = ({ currentYearId, selectedClassroomId, globalStatu
       setIsPreviewDrawerOpen(false);
     },
     onError: (error: ApiError) => {
-      const msg = error.response?.data?.message || "Ocurrió un error al procesar el archivo Excel";
+      const msg = apiErrorMessage(error, "Ocurrió un error al procesar el archivo Excel");
       toast.error(typeof msg === "string" ? msg : msg[0]);
     },
   });

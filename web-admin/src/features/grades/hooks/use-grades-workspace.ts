@@ -9,6 +9,7 @@ import { TeacherAssignmentsService } from '@/features/teacher-assignments/api/te
 import { GradesService } from '../api/grades.service'
 import type { GradeInput, BulkGradesPayload } from '../types/grades.types'
 import type { CurrentAcademicYear, GradingMode } from '@/features/academic-years/types/academic-years.types'
+import { apiErrorMessage } from '@/shared/api/api-error'
 
 
 export const useGradesWorkspace = () => {
@@ -102,7 +103,7 @@ export const useGradesWorkspace = () => {
     },
     onError: (error: unknown) => {
       const err = error as { response?: { data?: { message?: string } } }
-      toast.error(err.response?.data?.message || 'Error al guardar la planilla.')
+      toast.error(apiErrorMessage(err, 'Error al guardar la planilla.'))
     },
   })
 

@@ -1,5 +1,6 @@
 import axios, { type InternalAxiosRequestConfig } from 'axios'
 import { SLOW_MS, isNetworkFailure, useConnection } from './connection.store'
+import { apiErrorMessage, parseBlobErrorBody } from './api-error'
 
 export const api = axios.create({
   baseURL:
@@ -144,6 +145,28 @@ api.interceptors.response.use(
       }
     }
 
-    return Promise.reject(error)
+    return Promise.reject(await normalizeError(error))
   },
 )
+
+/**
+ * Deja el error listo para mostrarlo: el mensaje claro de la API (o el de conexión,
+ * permisos, etc.) queda en `error.message` y en `response.data.message`, que es donde
+ * lo leen muchas pantallas. Así nunca llega al usuario un texto técnico de axios.
+ */
+async function normalizeError(error: unknown): Promise<unknown> {
+  const e = error as { name?: string; code?: string; message?: string; response?: { data?: unknown } }
+  if (!e || typeof e !== 'object' || e.code === 'ERR_CANCELED' || e.name === 'CanceledError') return error
+  await parseBlobErrorBody(error)
+  const friendly = apiErrorMessage(error, '')
+  if (friendly) {
+    e.message = friendly
+    const data = e.response?.data
+    // Un 500 genérico no pisa el texto propio de cada pantalla (su `fallback`).
+    const generic = friendly.startsWith('Ocurrió un problema interno')
+    if (!generic && data && typeof data === 'object') (data as { message?: unknown }).message = friendly
+  } else {
+    e.message = 'No se pudo completar la operación.'
+  }
+  return error
+}

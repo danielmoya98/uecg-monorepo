@@ -12,6 +12,7 @@ import type {
 } from '../types/classrooms.types'
 import type { ApiError } from '@/shared/api/api-error'
 import { useResetOnChange } from '@/shared/hooks/use-reset-on-change'
+import { apiErrorMessage } from '@/shared/api/api-error'
 
 export type ClassroomDrawerMode = 'create' | 'edit' | 'delete'
 
@@ -101,7 +102,7 @@ export const useClassroomsData = () => {
       closeDrawer()
     },
     onError: (error: ApiError) => {
-      const msg = error.response?.data?.message || 'Error al registrar el curso'
+      const msg = apiErrorMessage(error, 'Error al registrar el curso')
       toast.error(typeof msg === 'string' ? msg : msg[0])
     },
   })
@@ -115,7 +116,7 @@ export const useClassroomsData = () => {
       closeDrawer()
     },
     onError: (error: ApiError) => {
-      const msg = error.response?.data?.message || 'Error al actualizar el curso'
+      const msg = apiErrorMessage(error, 'Error al actualizar el curso')
       toast.error(typeof msg === 'string' ? msg : msg[0])
     },
   })
@@ -128,7 +129,7 @@ export const useClassroomsData = () => {
       closeDrawer()
     },
     onError: (error: ApiError) => {
-      const msg = error.response?.data?.message || 'Error al eliminar el curso'
+      const msg = apiErrorMessage(error, 'Error al eliminar el curso')
       toast.error(typeof msg === 'string' ? msg : msg[0])
     },
   })
@@ -145,7 +146,7 @@ export const useClassroomsData = () => {
       closeBulkDrawer()
     },
     onError: (error: ApiError) => {
-      const msg = error.response?.data?.message || 'Error al realizar la creación masiva'
+      const msg = apiErrorMessage(error, 'Error al realizar la creación masiva')
       toast.error(typeof msg === 'string' ? msg : msg[0])
     },
   })

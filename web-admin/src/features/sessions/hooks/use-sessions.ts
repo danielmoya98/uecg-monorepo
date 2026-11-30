@@ -5,10 +5,11 @@ import { useDebounce } from '@/shared/hooks/use-debounce'
 import { SessionsService } from '../api/sessions.service'
 import type { SessionFilters } from '../types/sessions.types'
 import { useResetOnChange } from '@/shared/hooks/use-reset-on-change'
+import { apiErrorMessage } from '@/shared/api/api-error'
 
 const errorMessage = (error: unknown, fallback: string) => {
   const err = error as { response?: { data?: { message?: string | string[]; error?: { message?: string | string[] } } } }
-  const raw = err.response?.data?.error?.message ?? err.response?.data?.message ?? fallback
+  const raw = apiErrorMessage(err, fallback)
   return Array.isArray(raw) ? raw[0] : raw
 }
 

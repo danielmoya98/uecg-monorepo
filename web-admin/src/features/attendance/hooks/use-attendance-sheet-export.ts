@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { toast } from 'sonner'
 import { api } from '@/shared/api/client'
-import { asApiError } from '@/shared/api/api-error'
+import { apiErrorMessage } from '@/shared/api/api-error'
 
 export type AttendanceRangeType = 'DAY' | 'WEEK' | 'MONTH' | 'RANGE'
 
@@ -17,20 +17,6 @@ export interface AttendanceSheetParams {
 export interface AttendanceExportOptions {
   scope: 'ALL' | 'OWN'
   classrooms: Array<{ id: string; label: string; level: string; shift: string }>
-}
-
-async function readBlobError(error: unknown): Promise<string> {
-  const data = asApiError(error).response?.data
-  try {
-    if (data instanceof Blob) {
-      const json = JSON.parse(await data.text())
-      return Array.isArray(json?.message) ? json.message.join(' ') : json?.message
-    }
-    const m = data?.message
-    return Array.isArray(m) ? m.join(' ') : (m ?? '')
-  } catch {
-    return ''
-  }
 }
 
 export function useAttendanceExportOptions(enabled: boolean) {
@@ -76,8 +62,7 @@ export function useAttendanceSheetExport() {
       toast.success('Planilla descargada.', { id: toastId })
       return true
     } catch (error) {
-      const message = await readBlobError(error)
-      toast.error(message || 'No se pudo generar la planilla en PDF.', { id: toastId })
+      toast.error(apiErrorMessage(error, 'No se pudo generar la planilla en PDF.'), { id: toastId })
       return false
     } finally {
       setIsExporting(false)

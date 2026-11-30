@@ -10,6 +10,7 @@ import { physicalSpaceSchema, type PhysicalSpaceFormValues } from '../schemas/ph
 import type { PhysicalSpace, PhysicalSpacePayload } from '../types/physical-spaces.types'
 import { Spinner, Button } from '@/shared/ui'
 import type { ApiError } from '@/shared/api/api-error'
+import { apiErrorMessage } from '@/shared/api/api-error'
 
 
 interface Option {
@@ -163,7 +164,7 @@ export default function PhysicalSpaceDrawer({ isOpen, onClose, mode, data }: Phy
       onClose()
     },
     onError: (error: ApiError) => {
-      const msg = error.response?.data?.message || 'Ocurrió un error al procesar la solicitud'
+      const msg = apiErrorMessage(error, 'Ocurrió un error al procesar la solicitud')
       toast.error(typeof msg === 'string' ? msg : msg[0])
     },
   })

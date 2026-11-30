@@ -17,9 +17,11 @@ import StepIdentity from "@/features/students/components/public-form/steps/StepI
 import StepAddressSocio from "@/features/students/components/public-form/steps/StepAddressSocio";
 import StepGuardians from "@/features/students/components/public-form/steps/StepGuardians";
 import StepAcademic from "@/features/students/components/public-form/steps/StepAcademic";
-import { Spinner, Button } from '@/shared/ui'
+import { Spinner, Button } from '@/shared/ui'
+
 import { logger } from '@/shared/utils/logger'
 import type { ApiError } from '@/shared/api/api-error'
+import { apiErrorMessage } from '@/shared/api/api-error'
 
 const STEPS = [
   {
@@ -82,7 +84,7 @@ export default function AdminEnrollmentForm() {
     mutationFn: (data: RudePayload) => StudentsService.registerPublicRude(currentYear!.id, data),
     onSuccess: () => setIsSuccess(true),
     onError: (error: ApiError) => {
-      const msg = error.response?.data?.message || "Ocurrió un error al registrar en ventanilla";
+      const msg = apiErrorMessage(error, "Ocurrió un error al registrar en ventanilla");
       toast.error(typeof msg === "string" ? msg : msg[0]);
     },
   });

@@ -16,6 +16,7 @@ import StepGuardians from "./steps/StepGuardians";
 import StepAcademic from "./steps/StepAcademic";
 import { Button } from '@/shared/ui'
 import type { ApiError } from '@/shared/api/api-error'
+import { apiErrorMessage } from '@/shared/api/api-error'
 
 const STEPS = [
   {
@@ -59,7 +60,7 @@ export default function PublicEnrollmentForm({ academicYearId }: { academicYearI
     mutationFn: (data: RudeFormValues) => StudentsService.registerPublicRude(academicYearId, data),
     onSuccess: () => setIsSuccess(true),
     onError: (error: ApiError) => {
-      const msg = error.response?.data?.message || "Ocurrió un error en la inscripción";
+      const msg = apiErrorMessage(error, "Ocurrió un error en la inscripción");
       toast.error(typeof msg === "string" ? msg : msg[0]);
     },
   });
