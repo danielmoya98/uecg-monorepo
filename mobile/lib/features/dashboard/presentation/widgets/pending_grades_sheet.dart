@@ -66,7 +66,7 @@ class PendingGradesSheet extends ConsumerWidget {
               const EmptyLine(icon: Icons.check_circle_outline_rounded, text: 'Todo está sincronizado.')
             else
               ConstrainedBox(
-                constraints: BoxConstraints(maxHeight: MediaQuery.of(context).size.height * 0.45),
+                constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * 0.45),
                 child: ListView(
                   shrinkWrap: true,
                   children: [

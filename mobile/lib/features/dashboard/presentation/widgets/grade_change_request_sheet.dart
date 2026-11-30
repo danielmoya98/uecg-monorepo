@@ -91,7 +91,7 @@ class _GradeChangeRequestSheetState extends ConsumerState<GradeChangeRequestShee
       color: AppTheme.pureWhite,
       shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(AppTheme.radiusLg))),
       child: Padding(
-        padding: EdgeInsets.fromLTRB(24, 20, 24, 24 + MediaQuery.of(context).viewInsets.bottom),
+        padding: EdgeInsets.fromLTRB(24, 20, 24, 24 + MediaQuery.viewInsetsOf(context).bottom),
         child: SingleChildScrollView(
           child: Column(
             key: const Key('grade-change-sheet'),

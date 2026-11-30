@@ -265,7 +265,7 @@ class _NewExtensionRequestSheetState extends ConsumerState<NewExtensionRequestSh
     final selectedTrimester = _trimesterId ?? defaultTrimester?.id;
 
     return Padding(
-      padding: EdgeInsets.only(bottom: MediaQuery.of(context).viewInsets.bottom),
+      padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
       child: Container(
         decoration: BoxDecoration(
           color: AppTheme.pureWhite,

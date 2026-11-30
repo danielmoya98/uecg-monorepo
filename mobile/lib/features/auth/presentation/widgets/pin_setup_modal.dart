@@ -89,7 +89,7 @@ class _PinSetupModalState extends ConsumerState<PinSetupModal> {
         left: 20,
         right: 20,
         top: 24,
-        bottom: MediaQuery.of(context).viewInsets.bottom + 24,
+        bottom: MediaQuery.viewInsetsOf(context).bottom + 24,
       ),
       decoration: BoxDecoration(
         color: AppTheme.pureWhite,
