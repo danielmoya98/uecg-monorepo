@@ -435,8 +435,17 @@ export class EnrollmentsService {
       });
     }
 
+    // I. Código SIE para el RUDE impreso: sale de la configuración, no del código fuente.
+    const institution = await this.prisma.institution.findFirst({
+      select: { rueCode: true, name: true },
+    });
+
     return {
-      data: { ...enrollment, siblings: Array.from(siblingsMap.values()) },
+      data: {
+        ...enrollment,
+        siblings: Array.from(siblingsMap.values()),
+        institution,
+      },
     };
   }
 

@@ -98,6 +98,7 @@ export class StudentsService {
             learningDisabilityStatus: data.learningDisabilityStatus,
             learningDisabilityTypes: data.learningDisabilityTypes || [],
             learningSupportLocation: data.learningSupportLocation || [],
+            learningSupportOther: data.learningSupportOther,
             hasExtraordinaryTalent: data.hasExtraordinaryTalent ?? false,
             talentType: data.talentType,
             talentSpecifics: data.talentSpecifics || [],
@@ -171,6 +172,13 @@ export class StudentsService {
           });
         }
 
+        // 5.4 parentesco y 5.5 fecha de registro dependen del vínculo, no de la persona.
+        const linkExtras = {
+          kinship: guardianData.kinship || null,
+          registeredAt: guardianData.registeredAt
+            ? new Date(guardianData.registeredAt)
+            : null,
+        };
         await tx.studentGuardian.upsert({
           where: {
             studentId_guardianId: {
@@ -178,11 +186,12 @@ export class StudentsService {
               guardianId: guardian.id,
             },
           },
-          update: { relationship: guardianData.relationship },
+          update: { relationship: guardianData.relationship, ...linkExtras },
           create: {
             studentId: student.id,
             guardianId: guardian.id,
             relationship: guardianData.relationship,
+            ...linkExtras,
           },
         });
       }
