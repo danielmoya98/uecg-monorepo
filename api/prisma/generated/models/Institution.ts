@@ -68,6 +68,7 @@ export type InstitutionMinAggregateOutputType = {
   notificationFrequency: $Enums.NotificationFrequency | null
   winterScheduleEnabled: boolean | null
   winterScheduleDelayMinutes: number | null
+  enableDecemberExam: boolean | null
 }
 
 export type InstitutionMaxAggregateOutputType = {
@@ -96,6 +97,7 @@ export type InstitutionMaxAggregateOutputType = {
   notificationFrequency: $Enums.NotificationFrequency | null
   winterScheduleEnabled: boolean | null
   winterScheduleDelayMinutes: number | null
+  enableDecemberExam: boolean | null
 }
 
 export type InstitutionCountAggregateOutputType = {
@@ -127,6 +129,7 @@ export type InstitutionCountAggregateOutputType = {
   notificationFrequency: number
   winterScheduleEnabled: number
   winterScheduleDelayMinutes: number
+  enableDecemberExam: number
   _all: number
 }
 
@@ -173,6 +176,7 @@ export type InstitutionMinAggregateInputType = {
   notificationFrequency?: true
   winterScheduleEnabled?: true
   winterScheduleDelayMinutes?: true
+  enableDecemberExam?: true
 }
 
 export type InstitutionMaxAggregateInputType = {
@@ -201,6 +205,7 @@ export type InstitutionMaxAggregateInputType = {
   notificationFrequency?: true
   winterScheduleEnabled?: true
   winterScheduleDelayMinutes?: true
+  enableDecemberExam?: true
 }
 
 export type InstitutionCountAggregateInputType = {
@@ -232,6 +237,7 @@ export type InstitutionCountAggregateInputType = {
   notificationFrequency?: true
   winterScheduleEnabled?: true
   winterScheduleDelayMinutes?: true
+  enableDecemberExam?: true
   _all?: true
 }
 
@@ -350,6 +356,7 @@ export type InstitutionGroupByOutputType = {
   notificationFrequency: $Enums.NotificationFrequency
   winterScheduleEnabled: boolean
   winterScheduleDelayMinutes: number
+  enableDecemberExam: boolean
   _count: InstitutionCountAggregateOutputType | null
   _avg: InstitutionAvgAggregateOutputType | null
   _sum: InstitutionSumAggregateOutputType | null
@@ -404,6 +411,7 @@ export type InstitutionWhereInput = {
   notificationFrequency?: Prisma.EnumNotificationFrequencyFilter<"Institution"> | $Enums.NotificationFrequency
   winterScheduleEnabled?: Prisma.BoolFilter<"Institution"> | boolean
   winterScheduleDelayMinutes?: Prisma.IntFilter<"Institution"> | number
+  enableDecemberExam?: Prisma.BoolFilter<"Institution"> | boolean
   director?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
   staff?: Prisma.UserListRelationFilter
 }
@@ -437,6 +445,7 @@ export type InstitutionOrderByWithRelationInput = {
   notificationFrequency?: Prisma.SortOrder
   winterScheduleEnabled?: Prisma.SortOrder
   winterScheduleDelayMinutes?: Prisma.SortOrder
+  enableDecemberExam?: Prisma.SortOrder
   director?: Prisma.UserOrderByWithRelationInput
   staff?: Prisma.UserOrderByRelationAggregateInput
 }
@@ -473,6 +482,7 @@ export type InstitutionWhereUniqueInput = Prisma.AtLeast<{
   notificationFrequency?: Prisma.EnumNotificationFrequencyFilter<"Institution"> | $Enums.NotificationFrequency
   winterScheduleEnabled?: Prisma.BoolFilter<"Institution"> | boolean
   winterScheduleDelayMinutes?: Prisma.IntFilter<"Institution"> | number
+  enableDecemberExam?: Prisma.BoolFilter<"Institution"> | boolean
   director?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
   staff?: Prisma.UserListRelationFilter
 }, "id" | "rueCode" | "directorId">
@@ -506,6 +516,7 @@ export type InstitutionOrderByWithAggregationInput = {
   notificationFrequency?: Prisma.SortOrder
   winterScheduleEnabled?: Prisma.SortOrder
   winterScheduleDelayMinutes?: Prisma.SortOrder
+  enableDecemberExam?: Prisma.SortOrder
   _count?: Prisma.InstitutionCountOrderByAggregateInput
   _avg?: Prisma.InstitutionAvgOrderByAggregateInput
   _max?: Prisma.InstitutionMaxOrderByAggregateInput
@@ -545,6 +556,7 @@ export type InstitutionScalarWhereWithAggregatesInput = {
   notificationFrequency?: Prisma.EnumNotificationFrequencyWithAggregatesFilter<"Institution"> | $Enums.NotificationFrequency
   winterScheduleEnabled?: Prisma.BoolWithAggregatesFilter<"Institution"> | boolean
   winterScheduleDelayMinutes?: Prisma.IntWithAggregatesFilter<"Institution"> | number
+  enableDecemberExam?: Prisma.BoolWithAggregatesFilter<"Institution"> | boolean
 }
 
 export type InstitutionCreateInput = {
@@ -575,6 +587,7 @@ export type InstitutionCreateInput = {
   notificationFrequency?: $Enums.NotificationFrequency
   winterScheduleEnabled?: boolean
   winterScheduleDelayMinutes?: number
+  enableDecemberExam?: boolean
   director?: Prisma.UserCreateNestedOneWithoutDirectedInstitutionInput
   staff?: Prisma.UserCreateNestedManyWithoutInstitutionInput
 }
@@ -608,6 +621,7 @@ export type InstitutionUncheckedCreateInput = {
   notificationFrequency?: $Enums.NotificationFrequency
   winterScheduleEnabled?: boolean
   winterScheduleDelayMinutes?: number
+  enableDecemberExam?: boolean
   staff?: Prisma.UserUncheckedCreateNestedManyWithoutInstitutionInput
 }
 
@@ -639,6 +653,7 @@ export type InstitutionUpdateInput = {
   notificationFrequency?: Prisma.EnumNotificationFrequencyFieldUpdateOperationsInput | $Enums.NotificationFrequency
   winterScheduleEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   winterScheduleDelayMinutes?: Prisma.IntFieldUpdateOperationsInput | number
+  enableDecemberExam?: Prisma.BoolFieldUpdateOperationsInput | boolean
   director?: Prisma.UserUpdateOneWithoutDirectedInstitutionNestedInput
   staff?: Prisma.UserUpdateManyWithoutInstitutionNestedInput
 }
@@ -672,6 +687,7 @@ export type InstitutionUncheckedUpdateInput = {
   notificationFrequency?: Prisma.EnumNotificationFrequencyFieldUpdateOperationsInput | $Enums.NotificationFrequency
   winterScheduleEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   winterScheduleDelayMinutes?: Prisma.IntFieldUpdateOperationsInput | number
+  enableDecemberExam?: Prisma.BoolFieldUpdateOperationsInput | boolean
   staff?: Prisma.UserUncheckedUpdateManyWithoutInstitutionNestedInput
 }
 
@@ -704,6 +720,7 @@ export type InstitutionCreateManyInput = {
   notificationFrequency?: $Enums.NotificationFrequency
   winterScheduleEnabled?: boolean
   winterScheduleDelayMinutes?: number
+  enableDecemberExam?: boolean
 }
 
 export type InstitutionUpdateManyMutationInput = {
@@ -734,6 +751,7 @@ export type InstitutionUpdateManyMutationInput = {
   notificationFrequency?: Prisma.EnumNotificationFrequencyFieldUpdateOperationsInput | $Enums.NotificationFrequency
   winterScheduleEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   winterScheduleDelayMinutes?: Prisma.IntFieldUpdateOperationsInput | number
+  enableDecemberExam?: Prisma.BoolFieldUpdateOperationsInput | boolean
 }
 
 export type InstitutionUncheckedUpdateManyInput = {
@@ -765,6 +783,7 @@ export type InstitutionUncheckedUpdateManyInput = {
   notificationFrequency?: Prisma.EnumNotificationFrequencyFieldUpdateOperationsInput | $Enums.NotificationFrequency
   winterScheduleEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   winterScheduleDelayMinutes?: Prisma.IntFieldUpdateOperationsInput | number
+  enableDecemberExam?: Prisma.BoolFieldUpdateOperationsInput | boolean
 }
 
 export type InstitutionNullableScalarRelationFilter = {
@@ -825,6 +844,7 @@ export type InstitutionCountOrderByAggregateInput = {
   notificationFrequency?: Prisma.SortOrder
   winterScheduleEnabled?: Prisma.SortOrder
   winterScheduleDelayMinutes?: Prisma.SortOrder
+  enableDecemberExam?: Prisma.SortOrder
 }
 
 export type InstitutionAvgOrderByAggregateInput = {
@@ -861,6 +881,7 @@ export type InstitutionMaxOrderByAggregateInput = {
   notificationFrequency?: Prisma.SortOrder
   winterScheduleEnabled?: Prisma.SortOrder
   winterScheduleDelayMinutes?: Prisma.SortOrder
+  enableDecemberExam?: Prisma.SortOrder
 }
 
 export type InstitutionMinOrderByAggregateInput = {
@@ -889,6 +910,7 @@ export type InstitutionMinOrderByAggregateInput = {
   notificationFrequency?: Prisma.SortOrder
   winterScheduleEnabled?: Prisma.SortOrder
   winterScheduleDelayMinutes?: Prisma.SortOrder
+  enableDecemberExam?: Prisma.SortOrder
 }
 
 export type InstitutionSumOrderByAggregateInput = {
@@ -1026,6 +1048,7 @@ export type InstitutionCreateWithoutStaffInput = {
   notificationFrequency?: $Enums.NotificationFrequency
   winterScheduleEnabled?: boolean
   winterScheduleDelayMinutes?: number
+  enableDecemberExam?: boolean
   director?: Prisma.UserCreateNestedOneWithoutDirectedInstitutionInput
 }
 
@@ -1058,6 +1081,7 @@ export type InstitutionUncheckedCreateWithoutStaffInput = {
   notificationFrequency?: $Enums.NotificationFrequency
   winterScheduleEnabled?: boolean
   winterScheduleDelayMinutes?: number
+  enableDecemberExam?: boolean
 }
 
 export type InstitutionCreateOrConnectWithoutStaffInput = {
@@ -1093,6 +1117,7 @@ export type InstitutionCreateWithoutDirectorInput = {
   notificationFrequency?: $Enums.NotificationFrequency
   winterScheduleEnabled?: boolean
   winterScheduleDelayMinutes?: number
+  enableDecemberExam?: boolean
   staff?: Prisma.UserCreateNestedManyWithoutInstitutionInput
 }
 
@@ -1124,6 +1149,7 @@ export type InstitutionUncheckedCreateWithoutDirectorInput = {
   notificationFrequency?: $Enums.NotificationFrequency
   winterScheduleEnabled?: boolean
   winterScheduleDelayMinutes?: number
+  enableDecemberExam?: boolean
   staff?: Prisma.UserUncheckedCreateNestedManyWithoutInstitutionInput
 }
 
@@ -1171,6 +1197,7 @@ export type InstitutionUpdateWithoutStaffInput = {
   notificationFrequency?: Prisma.EnumNotificationFrequencyFieldUpdateOperationsInput | $Enums.NotificationFrequency
   winterScheduleEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   winterScheduleDelayMinutes?: Prisma.IntFieldUpdateOperationsInput | number
+  enableDecemberExam?: Prisma.BoolFieldUpdateOperationsInput | boolean
   director?: Prisma.UserUpdateOneWithoutDirectedInstitutionNestedInput
 }
 
@@ -1203,6 +1230,7 @@ export type InstitutionUncheckedUpdateWithoutStaffInput = {
   notificationFrequency?: Prisma.EnumNotificationFrequencyFieldUpdateOperationsInput | $Enums.NotificationFrequency
   winterScheduleEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   winterScheduleDelayMinutes?: Prisma.IntFieldUpdateOperationsInput | number
+  enableDecemberExam?: Prisma.BoolFieldUpdateOperationsInput | boolean
 }
 
 export type InstitutionUpsertWithoutDirectorInput = {
@@ -1244,6 +1272,7 @@ export type InstitutionUpdateWithoutDirectorInput = {
   notificationFrequency?: Prisma.EnumNotificationFrequencyFieldUpdateOperationsInput | $Enums.NotificationFrequency
   winterScheduleEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   winterScheduleDelayMinutes?: Prisma.IntFieldUpdateOperationsInput | number
+  enableDecemberExam?: Prisma.BoolFieldUpdateOperationsInput | boolean
   staff?: Prisma.UserUpdateManyWithoutInstitutionNestedInput
 }
 
@@ -1275,6 +1304,7 @@ export type InstitutionUncheckedUpdateWithoutDirectorInput = {
   notificationFrequency?: Prisma.EnumNotificationFrequencyFieldUpdateOperationsInput | $Enums.NotificationFrequency
   winterScheduleEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   winterScheduleDelayMinutes?: Prisma.IntFieldUpdateOperationsInput | number
+  enableDecemberExam?: Prisma.BoolFieldUpdateOperationsInput | boolean
   staff?: Prisma.UserUncheckedUpdateManyWithoutInstitutionNestedInput
 }
 
@@ -1338,6 +1368,7 @@ export type InstitutionSelect<ExtArgs extends runtime.Types.Extensions.InternalA
   notificationFrequency?: boolean
   winterScheduleEnabled?: boolean
   winterScheduleDelayMinutes?: boolean
+  enableDecemberExam?: boolean
   director?: boolean | Prisma.Institution$directorArgs<ExtArgs>
   staff?: boolean | Prisma.Institution$staffArgs<ExtArgs>
   _count?: boolean | Prisma.InstitutionCountOutputTypeDefaultArgs<ExtArgs>
@@ -1372,6 +1403,7 @@ export type InstitutionSelectCreateManyAndReturn<ExtArgs extends runtime.Types.E
   notificationFrequency?: boolean
   winterScheduleEnabled?: boolean
   winterScheduleDelayMinutes?: boolean
+  enableDecemberExam?: boolean
   director?: boolean | Prisma.Institution$directorArgs<ExtArgs>
 }, ExtArgs["result"]["institution"]>
 
@@ -1404,6 +1436,7 @@ export type InstitutionSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.E
   notificationFrequency?: boolean
   winterScheduleEnabled?: boolean
   winterScheduleDelayMinutes?: boolean
+  enableDecemberExam?: boolean
   director?: boolean | Prisma.Institution$directorArgs<ExtArgs>
 }, ExtArgs["result"]["institution"]>
 
@@ -1436,9 +1469,10 @@ export type InstitutionSelectScalar = {
   notificationFrequency?: boolean
   winterScheduleEnabled?: boolean
   winterScheduleDelayMinutes?: boolean
+  enableDecemberExam?: boolean
 }
 
-export type InstitutionOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "rueCode" | "name" | "dependencyType" | "department" | "municipality" | "district" | "address" | "phone" | "email" | "foundedYear" | "motto" | "shifts" | "levels" | "directorId" | "createdAt" | "updatedAt" | "schedulingMode" | "enableDigitalRudeUpdates" | "maxRudeUpdatesPerYear" | "activeNotificationChannels" | "enableQrAttendance" | "enableBiometricAttendance" | "lateToleranceMinutes" | "absentToleranceMinutes" | "notificationFrequency" | "winterScheduleEnabled" | "winterScheduleDelayMinutes", ExtArgs["result"]["institution"]>
+export type InstitutionOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "rueCode" | "name" | "dependencyType" | "department" | "municipality" | "district" | "address" | "phone" | "email" | "foundedYear" | "motto" | "shifts" | "levels" | "directorId" | "createdAt" | "updatedAt" | "schedulingMode" | "enableDigitalRudeUpdates" | "maxRudeUpdatesPerYear" | "activeNotificationChannels" | "enableQrAttendance" | "enableBiometricAttendance" | "lateToleranceMinutes" | "absentToleranceMinutes" | "notificationFrequency" | "winterScheduleEnabled" | "winterScheduleDelayMinutes" | "enableDecemberExam", ExtArgs["result"]["institution"]>
 export type InstitutionInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   director?: boolean | Prisma.Institution$directorArgs<ExtArgs>
   staff?: boolean | Prisma.Institution$staffArgs<ExtArgs>
@@ -1486,6 +1520,7 @@ export type $InstitutionPayload<ExtArgs extends runtime.Types.Extensions.Interna
     notificationFrequency: $Enums.NotificationFrequency
     winterScheduleEnabled: boolean
     winterScheduleDelayMinutes: number
+    enableDecemberExam: boolean
   }, ExtArgs["result"]["institution"]>
   composites: {}
 }
@@ -1939,6 +1974,7 @@ export interface InstitutionFieldRefs {
   readonly notificationFrequency: Prisma.FieldRef<"Institution", 'NotificationFrequency'>
   readonly winterScheduleEnabled: Prisma.FieldRef<"Institution", 'Boolean'>
   readonly winterScheduleDelayMinutes: Prisma.FieldRef<"Institution", 'Int'>
+  readonly enableDecemberExam: Prisma.FieldRef<"Institution", 'Boolean'>
 }
     
 

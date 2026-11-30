@@ -468,6 +468,13 @@ export type EnumPromotionStatusFilter<$PrismaModel = never> = {
   not?: Prisma.NestedEnumPromotionStatusFilter<$PrismaModel> | $Enums.PromotionStatus
 }
 
+export type EnumContinuityStatusFilter<$PrismaModel = never> = {
+  equals?: $Enums.ContinuityStatus | Prisma.EnumContinuityStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.ContinuityStatus[] | Prisma.ListEnumContinuityStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.ContinuityStatus[] | Prisma.ListEnumContinuityStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumContinuityStatusFilter<$PrismaModel> | $Enums.ContinuityStatus
+}
+
 export type EnumEnrollmentTypeWithAggregatesFilter<$PrismaModel = never> = {
   equals?: $Enums.EnrollmentType | Prisma.EnumEnrollmentTypeFieldRefInput<$PrismaModel>
   in?: $Enums.EnrollmentType[] | Prisma.ListEnumEnrollmentTypeFieldRefInput<$PrismaModel>
@@ -523,6 +530,16 @@ export type EnumPromotionStatusWithAggregatesFilter<$PrismaModel = never> = {
   _count?: Prisma.NestedIntFilter<$PrismaModel>
   _min?: Prisma.NestedEnumPromotionStatusFilter<$PrismaModel>
   _max?: Prisma.NestedEnumPromotionStatusFilter<$PrismaModel>
+}
+
+export type EnumContinuityStatusWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.ContinuityStatus | Prisma.EnumContinuityStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.ContinuityStatus[] | Prisma.ListEnumContinuityStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.ContinuityStatus[] | Prisma.ListEnumContinuityStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumContinuityStatusWithAggregatesFilter<$PrismaModel> | $Enums.ContinuityStatus
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumContinuityStatusFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumContinuityStatusFilter<$PrismaModel>
 }
 
 export type BoolNullableFilter<$PrismaModel = never> = {
@@ -1450,6 +1467,13 @@ export type NestedEnumPromotionStatusFilter<$PrismaModel = never> = {
   not?: Prisma.NestedEnumPromotionStatusFilter<$PrismaModel> | $Enums.PromotionStatus
 }
 
+export type NestedEnumContinuityStatusFilter<$PrismaModel = never> = {
+  equals?: $Enums.ContinuityStatus | Prisma.EnumContinuityStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.ContinuityStatus[] | Prisma.ListEnumContinuityStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.ContinuityStatus[] | Prisma.ListEnumContinuityStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumContinuityStatusFilter<$PrismaModel> | $Enums.ContinuityStatus
+}
+
 export type NestedEnumEnrollmentTypeWithAggregatesFilter<$PrismaModel = never> = {
   equals?: $Enums.EnrollmentType | Prisma.EnumEnrollmentTypeFieldRefInput<$PrismaModel>
   in?: $Enums.EnrollmentType[] | Prisma.ListEnumEnrollmentTypeFieldRefInput<$PrismaModel>
@@ -1502,6 +1526,16 @@ export type NestedEnumPromotionStatusWithAggregatesFilter<$PrismaModel = never> 
   _count?: Prisma.NestedIntFilter<$PrismaModel>
   _min?: Prisma.NestedEnumPromotionStatusFilter<$PrismaModel>
   _max?: Prisma.NestedEnumPromotionStatusFilter<$PrismaModel>
+}
+
+export type NestedEnumContinuityStatusWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.ContinuityStatus | Prisma.EnumContinuityStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.ContinuityStatus[] | Prisma.ListEnumContinuityStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.ContinuityStatus[] | Prisma.ListEnumContinuityStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumContinuityStatusWithAggregatesFilter<$PrismaModel> | $Enums.ContinuityStatus
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumContinuityStatusFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumContinuityStatusFilter<$PrismaModel>
 }
 
 export type NestedBoolNullableFilter<$PrismaModel = never> = {

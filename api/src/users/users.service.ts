@@ -17,6 +17,7 @@ import { EncryptionService } from '../common/services/encryption.service'; // ðŸ
 import { AuthenticatedUser } from '../auth/interfaces/authenticated-user.interface';
 import { SystemPermissions } from '../auth/constants/permissions.constant';
 import { EventEmitter2 } from '@nestjs/event-emitter';
+import { getAccountStanding } from '../common/account-standing';
 
 @Injectable()
 export class UsersService {
@@ -98,9 +99,13 @@ export class UsersService {
       student?.gender ??
       (relationship === 'MADRE' ? 'FEMENINO' : relationship === 'PADRE' ? 'MASCULINO' : null);
 
+    // Egresados y tutores sin hijos inscritos: la app pasa a solo lectura.
+    const standing = await getAccountStanding(this.prisma, user.id, user.role?.name ?? '');
+
     // ðŸ”¥ Desencriptamos los datos antes de enviarlos al front
     return {
       ...rest,
+      ...standing,
       gender,
       role: user.role?.name,
       ci: this.encryptionService.decrypt(user.ci),

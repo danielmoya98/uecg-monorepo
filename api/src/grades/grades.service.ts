@@ -16,6 +16,7 @@ import { SystemPermissions } from '../auth/constants/permissions.constant';
 import { AuthenticatedUser } from '../auth/interfaces/authenticated-user.interface';
 import { GradeExtensionsService } from './grade-extensions.service';
 import { EventEmitter2 } from '@nestjs/event-emitter';
+import { reportYearId } from '../common/account-standing';
 
 @Injectable()
 export class GradesService {
@@ -886,8 +887,10 @@ export class GradesService {
    * Generador estructurado del reporte de calificaciones
    */
   private async buildStudentGradesReport(studentId: string) {
-    const activeYear = await this.prisma.academicYear.findFirst({
-      where: { status: 'ACTIVE' },
+    // La gestión vigente; para un egresado, la última que cursó (solo consulta).
+    const yearId = await reportYearId(this.prisma, studentId);
+    const activeYear = yearId && await this.prisma.academicYear.findUnique({
+      where: { id: yearId },
       include: {
         trimesters: {
           orderBy: { order: 'asc' },

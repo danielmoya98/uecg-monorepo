@@ -8,6 +8,7 @@ import {
   NoticeClassroomTarget,
 } from './dto/broadcast-notice.dto';
 import { SystemNotificationType } from '../../prisma/generated/client';
+import { CURRENT_ENROLLMENT, activeMemberWhere } from '../common/account-standing';
 
 /** Tope de destinatarios por envío, para evitar un disparo masivo accidental. */
 const MAX_RECIPIENTS = 3000;
@@ -59,19 +60,20 @@ export class NoticeBroadcastsService {
       if (unknown.length > 0) {
         throw new BadRequestException(`Rol inexistente: ${unknown.join(', ')}`);
       }
-      const users = await this.prisma.user.findMany({
-        where: { role: { name: { in: roles } }, status: 'ACTIVE' },
-        select: { id: true, role: { select: { name: true } } },
-      });
+      // Egresados y tutores sin hijos inscritos ya no reciben avisos nuevos.
       for (const role of roles) {
-        add(`Rol ${role}`, users.filter((u) => u.role.name === role).map((u) => u.id));
+        const users = await this.prisma.user.findMany({
+          where: { role: { name: role }, status: 'ACTIVE', ...activeMemberWhere(role) },
+          select: { id: true },
+        });
+        add(`Rol ${role}`, users.map((u) => u.id));
       }
     }
 
     if (classroomIds.length > 0) {
       const activeEnrollment = {
         classroomId: { in: classroomIds },
-        academicYear: { status: 'ACTIVE' as const },
+        ...CURRENT_ENROLLMENT,
       };
       if (targets.includes('PADRE')) {
         const users = await this.prisma.user.findMany({

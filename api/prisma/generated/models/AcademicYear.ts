@@ -42,6 +42,7 @@ export type AcademicYearMinAggregateOutputType = {
   endDate: Date | null
   status: $Enums.AcademicStatus | null
   gradingMode: $Enums.GradingMode | null
+  continuityConfirmedAt: Date | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -54,6 +55,7 @@ export type AcademicYearMaxAggregateOutputType = {
   endDate: Date | null
   status: $Enums.AcademicStatus | null
   gradingMode: $Enums.GradingMode | null
+  continuityConfirmedAt: Date | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -66,6 +68,7 @@ export type AcademicYearCountAggregateOutputType = {
   endDate: number
   status: number
   gradingMode: number
+  continuityConfirmedAt: number
   createdAt: number
   updatedAt: number
   _all: number
@@ -88,6 +91,7 @@ export type AcademicYearMinAggregateInputType = {
   endDate?: true
   status?: true
   gradingMode?: true
+  continuityConfirmedAt?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -100,6 +104,7 @@ export type AcademicYearMaxAggregateInputType = {
   endDate?: true
   status?: true
   gradingMode?: true
+  continuityConfirmedAt?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -112,6 +117,7 @@ export type AcademicYearCountAggregateInputType = {
   endDate?: true
   status?: true
   gradingMode?: true
+  continuityConfirmedAt?: true
   createdAt?: true
   updatedAt?: true
   _all?: true
@@ -211,6 +217,7 @@ export type AcademicYearGroupByOutputType = {
   endDate: Date
   status: $Enums.AcademicStatus
   gradingMode: $Enums.GradingMode
+  continuityConfirmedAt: Date | null
   createdAt: Date
   updatedAt: Date
   _count: AcademicYearCountAggregateOutputType | null
@@ -246,6 +253,7 @@ export type AcademicYearWhereInput = {
   endDate?: Prisma.DateTimeFilter<"AcademicYear"> | Date | string
   status?: Prisma.EnumAcademicStatusFilter<"AcademicYear"> | $Enums.AcademicStatus
   gradingMode?: Prisma.EnumGradingModeFilter<"AcademicYear"> | $Enums.GradingMode
+  continuityConfirmedAt?: Prisma.DateTimeNullableFilter<"AcademicYear"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"AcademicYear"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"AcademicYear"> | Date | string
   classrooms?: Prisma.ClassroomListRelationFilter
@@ -265,6 +273,7 @@ export type AcademicYearOrderByWithRelationInput = {
   endDate?: Prisma.SortOrder
   status?: Prisma.SortOrder
   gradingMode?: Prisma.SortOrder
+  continuityConfirmedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   classrooms?: Prisma.ClassroomOrderByRelationAggregateInput
@@ -287,6 +296,7 @@ export type AcademicYearWhereUniqueInput = Prisma.AtLeast<{
   endDate?: Prisma.DateTimeFilter<"AcademicYear"> | Date | string
   status?: Prisma.EnumAcademicStatusFilter<"AcademicYear"> | $Enums.AcademicStatus
   gradingMode?: Prisma.EnumGradingModeFilter<"AcademicYear"> | $Enums.GradingMode
+  continuityConfirmedAt?: Prisma.DateTimeNullableFilter<"AcademicYear"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"AcademicYear"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"AcademicYear"> | Date | string
   classrooms?: Prisma.ClassroomListRelationFilter
@@ -306,6 +316,7 @@ export type AcademicYearOrderByWithAggregationInput = {
   endDate?: Prisma.SortOrder
   status?: Prisma.SortOrder
   gradingMode?: Prisma.SortOrder
+  continuityConfirmedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   _count?: Prisma.AcademicYearCountOrderByAggregateInput
@@ -326,6 +337,7 @@ export type AcademicYearScalarWhereWithAggregatesInput = {
   endDate?: Prisma.DateTimeWithAggregatesFilter<"AcademicYear"> | Date | string
   status?: Prisma.EnumAcademicStatusWithAggregatesFilter<"AcademicYear"> | $Enums.AcademicStatus
   gradingMode?: Prisma.EnumGradingModeWithAggregatesFilter<"AcademicYear"> | $Enums.GradingMode
+  continuityConfirmedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"AcademicYear"> | Date | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"AcademicYear"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"AcademicYear"> | Date | string
 }
@@ -338,6 +350,7 @@ export type AcademicYearCreateInput = {
   endDate: Date | string
   status?: $Enums.AcademicStatus
   gradingMode?: $Enums.GradingMode
+  continuityConfirmedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   classrooms?: Prisma.ClassroomCreateNestedManyWithoutAcademicYearInput
@@ -357,6 +370,7 @@ export type AcademicYearUncheckedCreateInput = {
   endDate: Date | string
   status?: $Enums.AcademicStatus
   gradingMode?: $Enums.GradingMode
+  continuityConfirmedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   classrooms?: Prisma.ClassroomUncheckedCreateNestedManyWithoutAcademicYearInput
@@ -376,6 +390,7 @@ export type AcademicYearUpdateInput = {
   endDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   status?: Prisma.EnumAcademicStatusFieldUpdateOperationsInput | $Enums.AcademicStatus
   gradingMode?: Prisma.EnumGradingModeFieldUpdateOperationsInput | $Enums.GradingMode
+  continuityConfirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   classrooms?: Prisma.ClassroomUpdateManyWithoutAcademicYearNestedInput
@@ -395,6 +410,7 @@ export type AcademicYearUncheckedUpdateInput = {
   endDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   status?: Prisma.EnumAcademicStatusFieldUpdateOperationsInput | $Enums.AcademicStatus
   gradingMode?: Prisma.EnumGradingModeFieldUpdateOperationsInput | $Enums.GradingMode
+  continuityConfirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   classrooms?: Prisma.ClassroomUncheckedUpdateManyWithoutAcademicYearNestedInput
@@ -414,6 +430,7 @@ export type AcademicYearCreateManyInput = {
   endDate: Date | string
   status?: $Enums.AcademicStatus
   gradingMode?: $Enums.GradingMode
+  continuityConfirmedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -426,6 +443,7 @@ export type AcademicYearUpdateManyMutationInput = {
   endDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   status?: Prisma.EnumAcademicStatusFieldUpdateOperationsInput | $Enums.AcademicStatus
   gradingMode?: Prisma.EnumGradingModeFieldUpdateOperationsInput | $Enums.GradingMode
+  continuityConfirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -438,6 +456,7 @@ export type AcademicYearUncheckedUpdateManyInput = {
   endDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   status?: Prisma.EnumAcademicStatusFieldUpdateOperationsInput | $Enums.AcademicStatus
   gradingMode?: Prisma.EnumGradingModeFieldUpdateOperationsInput | $Enums.GradingMode
+  continuityConfirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -450,6 +469,7 @@ export type AcademicYearCountOrderByAggregateInput = {
   endDate?: Prisma.SortOrder
   status?: Prisma.SortOrder
   gradingMode?: Prisma.SortOrder
+  continuityConfirmedAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -466,6 +486,7 @@ export type AcademicYearMaxOrderByAggregateInput = {
   endDate?: Prisma.SortOrder
   status?: Prisma.SortOrder
   gradingMode?: Prisma.SortOrder
+  continuityConfirmedAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -478,6 +499,7 @@ export type AcademicYearMinOrderByAggregateInput = {
   endDate?: Prisma.SortOrder
   status?: Prisma.SortOrder
   gradingMode?: Prisma.SortOrder
+  continuityConfirmedAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -612,6 +634,7 @@ export type AcademicYearCreateWithoutClassroomsInput = {
   endDate: Date | string
   status?: $Enums.AcademicStatus
   gradingMode?: $Enums.GradingMode
+  continuityConfirmedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   enrollments?: Prisma.EnrollmentCreateNestedManyWithoutAcademicYearInput
@@ -630,6 +653,7 @@ export type AcademicYearUncheckedCreateWithoutClassroomsInput = {
   endDate: Date | string
   status?: $Enums.AcademicStatus
   gradingMode?: $Enums.GradingMode
+  continuityConfirmedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   enrollments?: Prisma.EnrollmentUncheckedCreateNestedManyWithoutAcademicYearInput
@@ -664,6 +688,7 @@ export type AcademicYearUpdateWithoutClassroomsInput = {
   endDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   status?: Prisma.EnumAcademicStatusFieldUpdateOperationsInput | $Enums.AcademicStatus
   gradingMode?: Prisma.EnumGradingModeFieldUpdateOperationsInput | $Enums.GradingMode
+  continuityConfirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   enrollments?: Prisma.EnrollmentUpdateManyWithoutAcademicYearNestedInput
@@ -682,6 +707,7 @@ export type AcademicYearUncheckedUpdateWithoutClassroomsInput = {
   endDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   status?: Prisma.EnumAcademicStatusFieldUpdateOperationsInput | $Enums.AcademicStatus
   gradingMode?: Prisma.EnumGradingModeFieldUpdateOperationsInput | $Enums.GradingMode
+  continuityConfirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   enrollments?: Prisma.EnrollmentUncheckedUpdateManyWithoutAcademicYearNestedInput
@@ -700,6 +726,7 @@ export type AcademicYearCreateWithoutEnrollmentsInput = {
   endDate: Date | string
   status?: $Enums.AcademicStatus
   gradingMode?: $Enums.GradingMode
+  continuityConfirmedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   classrooms?: Prisma.ClassroomCreateNestedManyWithoutAcademicYearInput
@@ -718,6 +745,7 @@ export type AcademicYearUncheckedCreateWithoutEnrollmentsInput = {
   endDate: Date | string
   status?: $Enums.AcademicStatus
   gradingMode?: $Enums.GradingMode
+  continuityConfirmedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   classrooms?: Prisma.ClassroomUncheckedCreateNestedManyWithoutAcademicYearInput
@@ -752,6 +780,7 @@ export type AcademicYearUpdateWithoutEnrollmentsInput = {
   endDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   status?: Prisma.EnumAcademicStatusFieldUpdateOperationsInput | $Enums.AcademicStatus
   gradingMode?: Prisma.EnumGradingModeFieldUpdateOperationsInput | $Enums.GradingMode
+  continuityConfirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   classrooms?: Prisma.ClassroomUpdateManyWithoutAcademicYearNestedInput
@@ -770,6 +799,7 @@ export type AcademicYearUncheckedUpdateWithoutEnrollmentsInput = {
   endDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   status?: Prisma.EnumAcademicStatusFieldUpdateOperationsInput | $Enums.AcademicStatus
   gradingMode?: Prisma.EnumGradingModeFieldUpdateOperationsInput | $Enums.GradingMode
+  continuityConfirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   classrooms?: Prisma.ClassroomUncheckedUpdateManyWithoutAcademicYearNestedInput
@@ -788,6 +818,7 @@ export type AcademicYearCreateWithoutHolidaysInput = {
   endDate: Date | string
   status?: $Enums.AcademicStatus
   gradingMode?: $Enums.GradingMode
+  continuityConfirmedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   classrooms?: Prisma.ClassroomCreateNestedManyWithoutAcademicYearInput
@@ -806,6 +837,7 @@ export type AcademicYearUncheckedCreateWithoutHolidaysInput = {
   endDate: Date | string
   status?: $Enums.AcademicStatus
   gradingMode?: $Enums.GradingMode
+  continuityConfirmedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   classrooms?: Prisma.ClassroomUncheckedCreateNestedManyWithoutAcademicYearInput
@@ -840,6 +872,7 @@ export type AcademicYearUpdateWithoutHolidaysInput = {
   endDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   status?: Prisma.EnumAcademicStatusFieldUpdateOperationsInput | $Enums.AcademicStatus
   gradingMode?: Prisma.EnumGradingModeFieldUpdateOperationsInput | $Enums.GradingMode
+  continuityConfirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   classrooms?: Prisma.ClassroomUpdateManyWithoutAcademicYearNestedInput
@@ -858,6 +891,7 @@ export type AcademicYearUncheckedUpdateWithoutHolidaysInput = {
   endDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   status?: Prisma.EnumAcademicStatusFieldUpdateOperationsInput | $Enums.AcademicStatus
   gradingMode?: Prisma.EnumGradingModeFieldUpdateOperationsInput | $Enums.GradingMode
+  continuityConfirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   classrooms?: Prisma.ClassroomUncheckedUpdateManyWithoutAcademicYearNestedInput
@@ -876,6 +910,7 @@ export type AcademicYearCreateWithoutTrimestersInput = {
   endDate: Date | string
   status?: $Enums.AcademicStatus
   gradingMode?: $Enums.GradingMode
+  continuityConfirmedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   classrooms?: Prisma.ClassroomCreateNestedManyWithoutAcademicYearInput
@@ -894,6 +929,7 @@ export type AcademicYearUncheckedCreateWithoutTrimestersInput = {
   endDate: Date | string
   status?: $Enums.AcademicStatus
   gradingMode?: $Enums.GradingMode
+  continuityConfirmedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   classrooms?: Prisma.ClassroomUncheckedCreateNestedManyWithoutAcademicYearInput
@@ -928,6 +964,7 @@ export type AcademicYearUpdateWithoutTrimestersInput = {
   endDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   status?: Prisma.EnumAcademicStatusFieldUpdateOperationsInput | $Enums.AcademicStatus
   gradingMode?: Prisma.EnumGradingModeFieldUpdateOperationsInput | $Enums.GradingMode
+  continuityConfirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   classrooms?: Prisma.ClassroomUpdateManyWithoutAcademicYearNestedInput
@@ -946,6 +983,7 @@ export type AcademicYearUncheckedUpdateWithoutTrimestersInput = {
   endDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   status?: Prisma.EnumAcademicStatusFieldUpdateOperationsInput | $Enums.AcademicStatus
   gradingMode?: Prisma.EnumGradingModeFieldUpdateOperationsInput | $Enums.GradingMode
+  continuityConfirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   classrooms?: Prisma.ClassroomUncheckedUpdateManyWithoutAcademicYearNestedInput
@@ -964,6 +1002,7 @@ export type AcademicYearCreateWithoutDisciplinaryRecordsInput = {
   endDate: Date | string
   status?: $Enums.AcademicStatus
   gradingMode?: $Enums.GradingMode
+  continuityConfirmedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   classrooms?: Prisma.ClassroomCreateNestedManyWithoutAcademicYearInput
@@ -982,6 +1021,7 @@ export type AcademicYearUncheckedCreateWithoutDisciplinaryRecordsInput = {
   endDate: Date | string
   status?: $Enums.AcademicStatus
   gradingMode?: $Enums.GradingMode
+  continuityConfirmedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   classrooms?: Prisma.ClassroomUncheckedCreateNestedManyWithoutAcademicYearInput
@@ -1016,6 +1056,7 @@ export type AcademicYearUpdateWithoutDisciplinaryRecordsInput = {
   endDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   status?: Prisma.EnumAcademicStatusFieldUpdateOperationsInput | $Enums.AcademicStatus
   gradingMode?: Prisma.EnumGradingModeFieldUpdateOperationsInput | $Enums.GradingMode
+  continuityConfirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   classrooms?: Prisma.ClassroomUpdateManyWithoutAcademicYearNestedInput
@@ -1034,6 +1075,7 @@ export type AcademicYearUncheckedUpdateWithoutDisciplinaryRecordsInput = {
   endDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   status?: Prisma.EnumAcademicStatusFieldUpdateOperationsInput | $Enums.AcademicStatus
   gradingMode?: Prisma.EnumGradingModeFieldUpdateOperationsInput | $Enums.GradingMode
+  continuityConfirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   classrooms?: Prisma.ClassroomUncheckedUpdateManyWithoutAcademicYearNestedInput
@@ -1052,6 +1094,7 @@ export type AcademicYearCreateWithoutCalendarSeasonsInput = {
   endDate: Date | string
   status?: $Enums.AcademicStatus
   gradingMode?: $Enums.GradingMode
+  continuityConfirmedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   classrooms?: Prisma.ClassroomCreateNestedManyWithoutAcademicYearInput
@@ -1070,6 +1113,7 @@ export type AcademicYearUncheckedCreateWithoutCalendarSeasonsInput = {
   endDate: Date | string
   status?: $Enums.AcademicStatus
   gradingMode?: $Enums.GradingMode
+  continuityConfirmedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   classrooms?: Prisma.ClassroomUncheckedCreateNestedManyWithoutAcademicYearInput
@@ -1104,6 +1148,7 @@ export type AcademicYearUpdateWithoutCalendarSeasonsInput = {
   endDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   status?: Prisma.EnumAcademicStatusFieldUpdateOperationsInput | $Enums.AcademicStatus
   gradingMode?: Prisma.EnumGradingModeFieldUpdateOperationsInput | $Enums.GradingMode
+  continuityConfirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   classrooms?: Prisma.ClassroomUpdateManyWithoutAcademicYearNestedInput
@@ -1122,6 +1167,7 @@ export type AcademicYearUncheckedUpdateWithoutCalendarSeasonsInput = {
   endDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   status?: Prisma.EnumAcademicStatusFieldUpdateOperationsInput | $Enums.AcademicStatus
   gradingMode?: Prisma.EnumGradingModeFieldUpdateOperationsInput | $Enums.GradingMode
+  continuityConfirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   classrooms?: Prisma.ClassroomUncheckedUpdateManyWithoutAcademicYearNestedInput
@@ -1140,6 +1186,7 @@ export type AcademicYearCreateWithoutCalendarSeasonChangesInput = {
   endDate: Date | string
   status?: $Enums.AcademicStatus
   gradingMode?: $Enums.GradingMode
+  continuityConfirmedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   classrooms?: Prisma.ClassroomCreateNestedManyWithoutAcademicYearInput
@@ -1158,6 +1205,7 @@ export type AcademicYearUncheckedCreateWithoutCalendarSeasonChangesInput = {
   endDate: Date | string
   status?: $Enums.AcademicStatus
   gradingMode?: $Enums.GradingMode
+  continuityConfirmedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   classrooms?: Prisma.ClassroomUncheckedCreateNestedManyWithoutAcademicYearInput
@@ -1192,6 +1240,7 @@ export type AcademicYearUpdateWithoutCalendarSeasonChangesInput = {
   endDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   status?: Prisma.EnumAcademicStatusFieldUpdateOperationsInput | $Enums.AcademicStatus
   gradingMode?: Prisma.EnumGradingModeFieldUpdateOperationsInput | $Enums.GradingMode
+  continuityConfirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   classrooms?: Prisma.ClassroomUpdateManyWithoutAcademicYearNestedInput
@@ -1210,6 +1259,7 @@ export type AcademicYearUncheckedUpdateWithoutCalendarSeasonChangesInput = {
   endDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   status?: Prisma.EnumAcademicStatusFieldUpdateOperationsInput | $Enums.AcademicStatus
   gradingMode?: Prisma.EnumGradingModeFieldUpdateOperationsInput | $Enums.GradingMode
+  continuityConfirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   classrooms?: Prisma.ClassroomUncheckedUpdateManyWithoutAcademicYearNestedInput
@@ -1313,6 +1363,7 @@ export type AcademicYearSelect<ExtArgs extends runtime.Types.Extensions.Internal
   endDate?: boolean
   status?: boolean
   gradingMode?: boolean
+  continuityConfirmedAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   classrooms?: boolean | Prisma.AcademicYear$classroomsArgs<ExtArgs>
@@ -1333,6 +1384,7 @@ export type AcademicYearSelectCreateManyAndReturn<ExtArgs extends runtime.Types.
   endDate?: boolean
   status?: boolean
   gradingMode?: boolean
+  continuityConfirmedAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }, ExtArgs["result"]["academicYear"]>
@@ -1345,6 +1397,7 @@ export type AcademicYearSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.
   endDate?: boolean
   status?: boolean
   gradingMode?: boolean
+  continuityConfirmedAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }, ExtArgs["result"]["academicYear"]>
@@ -1357,11 +1410,12 @@ export type AcademicYearSelectScalar = {
   endDate?: boolean
   status?: boolean
   gradingMode?: boolean
+  continuityConfirmedAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type AcademicYearOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "year" | "name" | "startDate" | "endDate" | "status" | "gradingMode" | "createdAt" | "updatedAt", ExtArgs["result"]["academicYear"]>
+export type AcademicYearOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "year" | "name" | "startDate" | "endDate" | "status" | "gradingMode" | "continuityConfirmedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["academicYear"]>
 export type AcademicYearInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   classrooms?: boolean | Prisma.AcademicYear$classroomsArgs<ExtArgs>
   enrollments?: boolean | Prisma.AcademicYear$enrollmentsArgs<ExtArgs>
@@ -1397,6 +1451,10 @@ export type $AcademicYearPayload<ExtArgs extends runtime.Types.Extensions.Intern
      * Inmutable tras la creación (ver AcademicYearsService).
      */
     gradingMode: $Enums.GradingMode
+    /**
+     * Cierre: cuándo Dirección confirmó quién continúa la gestión siguiente.
+     */
+    continuityConfirmedAt: Date | null
     createdAt: Date
     updatedAt: Date
   }, ExtArgs["result"]["academicYear"]>
@@ -1836,6 +1894,7 @@ export interface AcademicYearFieldRefs {
   readonly endDate: Prisma.FieldRef<"AcademicYear", 'DateTime'>
   readonly status: Prisma.FieldRef<"AcademicYear", 'AcademicStatus'>
   readonly gradingMode: Prisma.FieldRef<"AcademicYear", 'GradingMode'>
+  readonly continuityConfirmedAt: Prisma.FieldRef<"AcademicYear", 'DateTime'>
   readonly createdAt: Prisma.FieldRef<"AcademicYear", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"AcademicYear", 'DateTime'>
 }

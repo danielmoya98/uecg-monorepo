@@ -221,7 +221,8 @@ export const InstitutionScalarFieldEnum = {
   absentToleranceMinutes: 'absentToleranceMinutes',
   notificationFrequency: 'notificationFrequency',
   winterScheduleEnabled: 'winterScheduleEnabled',
-  winterScheduleDelayMinutes: 'winterScheduleDelayMinutes'
+  winterScheduleDelayMinutes: 'winterScheduleDelayMinutes',
+  enableDecemberExam: 'enableDecemberExam'
 } as const
 
 export type InstitutionScalarFieldEnum = (typeof InstitutionScalarFieldEnum)[keyof typeof InstitutionScalarFieldEnum]
@@ -235,6 +236,7 @@ export const AcademicYearScalarFieldEnum = {
   endDate: 'endDate',
   status: 'status',
   gradingMode: 'gradingMode',
+  continuityConfirmedAt: 'continuityConfirmedAt',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
@@ -392,7 +394,10 @@ export const EnrollmentScalarFieldEnum = {
   promotionStatus: 'promotionStatus',
   promotedClassroomId: 'promotedClassroomId',
   promotionDate: 'promotionDate',
-  promotionNotes: 'promotionNotes'
+  promotionNotes: 'promotionNotes',
+  continuity: 'continuity',
+  continuityReason: 'continuityReason',
+  sourceEnrollmentId: 'sourceEnrollmentId'
 } as const
 
 export type EnrollmentScalarFieldEnum = (typeof EnrollmentScalarFieldEnum)[keyof typeof EnrollmentScalarFieldEnum]

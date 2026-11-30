@@ -503,6 +503,7 @@ export class AuthController {
     summary: 'Retorna el perfil del usuario autenticado',
   })
   async getMe(@CurrentUser() user: AuthenticatedUser) {
+    const standing = await this.authService.getAccountStanding(user.userId, user.role);
     return {
       status: 'SUCCESS',
       user: {
@@ -510,6 +511,7 @@ export class AuthController {
         email: user.email,
         role: user.role,
         permissions: user.permissions,
+        ...standing,
       },
     };
   }

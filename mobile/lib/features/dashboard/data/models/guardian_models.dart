@@ -9,6 +9,9 @@ class GuardianChildModel {
   final String? level; // INICIAL | PRIMARIA | SECUNDARIA
   final bool allowsAutonomousDeparture;
 
+  /// Inscrito en la gestión vigente. Si no (egresó o no continuó), solo consulta.
+  final bool enrolled;
+
   /// MASCULINO | FEMENINO (para el avatar).
   final String? gender;
 
@@ -19,6 +22,7 @@ class GuardianChildModel {
     required this.course,
     this.level,
     this.allowsAutonomousDeparture = false,
+    this.enrolled = true,
     this.gender,
   });
 
@@ -32,7 +36,7 @@ class GuardianChildModel {
   }
 
   /// El retiro autónomo solo aplica a secundaria.
-  bool get canToggleAutonomousDeparture => level == 'SECUNDARIA';
+  bool get canToggleAutonomousDeparture => enrolled && level == 'SECUNDARIA';
 
   GuardianChildModel copyWith({bool? allowsAutonomousDeparture}) => GuardianChildModel(
         id: id,
@@ -41,6 +45,7 @@ class GuardianChildModel {
         course: course,
         level: level,
         allowsAutonomousDeparture: allowsAutonomousDeparture ?? this.allowsAutonomousDeparture,
+        enrolled: enrolled,
         gender: gender,
       );
 
@@ -52,6 +57,7 @@ class GuardianChildModel {
       course: json['course']?.toString() ?? 'Sin asignar',
       level: json['level'] as String?,
       allowsAutonomousDeparture: json['allowsAutonomousDeparture'] as bool? ?? false,
+      enrolled: json['enrolled'] as bool? ?? true,
       gender: json['gender']?.toString(),
     );
   }

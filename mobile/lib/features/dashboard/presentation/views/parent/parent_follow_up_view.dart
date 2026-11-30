@@ -25,7 +25,7 @@ class ParentFollowUpView extends ConsumerWidget {
       builder: (context, _, child) {
         final panels = <Widget>[
           ParentGradesPanel(key: ValueKey('g-${child.id}'), childId: child.id),
-          ParentAttendancePanel(key: ValueKey('a-${child.id}'), childId: child.id),
+          ParentAttendancePanel(key: ValueKey('a-${child.id}'), childId: child.id, enrolled: child.enrolled),
           ParentDisciplinePanel(key: ValueKey('d-${child.id}'), childId: child.id),
           ParentSchedulePanel(key: ValueKey('s-${child.id}'), childId: child.id),
         ];

@@ -10,6 +10,7 @@ describe('AuthController', () => {
   let authService: AuthService;
 
   const mockAuthService = {
+    getAccountStanding: jest.fn().mockResolvedValue({ readOnly: false, readOnlyReason: null }),
     login: jest.fn(),
     refreshTokens: jest.fn(),
     setupNewPassword: jest.fn(),
@@ -178,6 +179,8 @@ describe('AuthController', () => {
           email: 'docente@uecg.edu.bo',
           role: 'DOCENTE',
           permissions: ['read:own:Student'],
+          readOnly: false,
+          readOnlyReason: null,
         },
       });
     });

@@ -20,6 +20,7 @@ import 'package:uecg_app/features/dashboard/presentation/widgets/child_gate.dart
 import 'package:uecg_app/features/notifications/presentation/providers/notifications_provider.dart';
 import 'package:uecg_app/features/calendar/presentation/widgets/season_banner.dart';
 import 'package:uecg_app/features/calendar/presentation/providers/calendar_provider.dart';
+import 'package:uecg_app/core/widgets/read_only_banner.dart';
 
 /// Faltas sin justificar en el mes a partir de las cuales se muestra la alerta.
 const int _absenceAlertThreshold = 3;
@@ -86,6 +87,9 @@ class ParentHomeView extends ConsumerWidget {
                 title: firstName.isEmpty ? 'TUTOR' : firstName.toUpperCase(),
               ),
               const SizedBox(height: 16),
+              ReadOnlyBanner.fromUser(ref.watch(authProvider.select((s) => s.user))),
+              if (!child.enrolled && ref.watch(authProvider.select((s) => s.user?['readOnly'])) != true)
+                ReadOnlyBanner(message: '${child.firstName} ya no está inscrito en la gestión vigente: puedes ver sus notas y boletines anteriores.'),
               const SeasonBanner(),
               if (pendingCitations > 0) ...[
                 Reveal(

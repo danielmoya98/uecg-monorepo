@@ -19,6 +19,7 @@ import { RecordDepartureDto } from './dto/record-departure.dto';
 import { RecordHallwayCheckDto } from './dto/record-hallway-check.dto';
 import { SystemNotificationsService } from '../system-notifications/system-notifications.service';
 import { EncryptionService } from '../common/services/encryption.service';
+import { assertStudentEnrolled } from '../common/account-standing';
 
 @Injectable()
 export class DeparturesService {
@@ -443,6 +444,7 @@ export class DeparturesService {
     if (!relation) {
       throw new ForbiddenException('No tiene potestad de tutor sobre el estudiante seleccionado.');
     }
+    await assertStudentEnrolled(this.prisma, dto.studentId);
 
     // 2. Generar token único firmado HMAC
     const rawPayload = `temp_pass_${dto.studentId}_${Date.now()}_${crypto.randomBytes(4).toString('hex')}`;
@@ -578,6 +580,7 @@ export class DeparturesService {
           'No tienes permiso para modificar el retiro autónomo de este estudiante.',
         );
       }
+      await assertStudentEnrolled(this.prisma, studentId);
     }
 
     const student = await this.prisma.student.findUnique({

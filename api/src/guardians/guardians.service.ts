@@ -8,6 +8,7 @@ import { EncryptionService } from '../common/services/encryption.service'; // 馃
 import { AttendanceService } from '../attendance/attendance.service';
 import { DisciplineService } from '../discipline/discipline.service';
 import { CreateJustificationRequestDto } from './dto/create-justification-request.dto';
+import { CURRENT_ENROLLMENT } from '../common/account-standing';
 
 @Injectable()
 export class GuardiansService {
@@ -108,9 +109,7 @@ export class GuardiansService {
                   include: {
                     // Traemos solo la inscripci贸n del a帽o activo para saber su curso actual
                     enrollments: {
-                      where: {
-                        academicYear: { status: 'ACTIVE' },
-                      },
+                      where: CURRENT_ENROLLMENT,
                       include: { classroom: true },
                       orderBy: { date: 'desc' },
                       take: 1,
@@ -156,6 +155,8 @@ export class GuardiansService {
         allowsAutonomousDeparture: student.allowsAutonomousDeparture ?? false,
         gender: student.gender,
         relationship: pivot.relationship,
+        // Sin inscripci贸n vigente (egres贸 o no continu贸): solo consulta.
+        enrolled: !!currentEnrollment,
         ci: decryptedCi, // 馃敟 Env铆amos el dato limpio
       };
     });
@@ -173,6 +174,7 @@ export class GuardiansService {
         // PADRE / MADRE / TUTOR: la app lo usa para el avatar del tutor.
         relationship: user.guardian.students[0]?.relationship ?? null,
         students: studentsMapped,
+        readOnly: studentsMapped.length > 0 && studentsMapped.every((s) => !s.enrolled),
       },
     };
   }

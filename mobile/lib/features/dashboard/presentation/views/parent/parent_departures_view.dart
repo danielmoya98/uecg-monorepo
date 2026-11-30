@@ -14,6 +14,7 @@ import 'package:uecg_app/features/dashboard/presentation/utils/time_utils.dart';
 import 'package:uecg_app/features/dashboard/presentation/widgets/attendance_widgets.dart';
 import 'package:uecg_app/features/dashboard/presentation/widgets/child_gate.dart';
 import 'package:uecg_app/features/dashboard/presentation/widgets/temporary_pass_dialog.dart';
+import 'package:uecg_app/core/widgets/read_only_banner.dart';
 
 /// Salidas: pases temporales de retiro y retiro autónomo (secundaria).
 class ParentDeparturesView extends ConsumerWidget {
@@ -25,7 +26,9 @@ class ParentDeparturesView extends ConsumerWidget {
       builder: (context, ref, child) {
         final passes = ref.watch(childPassesProvider(child.id));
         final textTheme = Theme.of(context).textTheme;
-        final children = ref.watch(guardianProfileProvider).value?.children ?? const <GuardianChildModel>[];
+        final children = (ref.watch(guardianProfileProvider).value?.children ?? const <GuardianChildModel>[])
+            .where((c) => c.enrolled)
+            .toList();
 
         return RefreshIndicator(
           color: AppTheme.swissBlue,
@@ -34,37 +37,44 @@ class ParentDeparturesView extends ConsumerWidget {
             physics: const AlwaysScrollableScrollPhysics(),
             padding: const EdgeInsets.fromLTRB(24, 16, 24, 32),
             children: [
-              SwissCard(
-                index: 0,
-                label: 'RETIRO SEGURO',
-                content: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      '¿Alguien más recogerá a ${child.firstName}? Genera un pase digital con QR que portería validará con su carnet y C.I.',
-                      style: textTheme.bodyLarge?.copyWith(fontSize: 13),
-                    ),
-                    const SizedBox(height: 14),
-                    SizedBox(
-                      width: double.infinity,
-                      child: ElevatedButton.icon(
-                        icon: const Icon(Icons.qr_code_2_rounded, size: 18),
-                        label: const Text('GENERAR PASE TEMPORAL'),
-                        onPressed: () => showDialog<void>(
-                          context: context,
-                          builder: (_) => TemporaryPassDialog(
-                            students: [
-                              for (final c in children)
-                                {'id': c.id, 'firstName': c.firstName, 'lastName': c.lastName},
-                            ],
-                            onPassCreated: () => ref.invalidate(childPassesProvider(child.id)),
+              if (!child.enrolled)
+                ReadOnlyBanner(
+                  message:
+                      '${child.firstName} no está inscrito en la gestión vigente: ya no se generan pases de retiro. '
+                      'Puedes ver su historial.',
+                )
+              else
+                SwissCard(
+                  index: 0,
+                  label: 'RETIRO SEGURO',
+                  content: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        '¿Alguien más recogerá a ${child.firstName}? Genera un pase digital con QR que portería validará con su carnet y C.I.',
+                        style: textTheme.bodyLarge?.copyWith(fontSize: 13),
+                      ),
+                      const SizedBox(height: 14),
+                      SizedBox(
+                        width: double.infinity,
+                        child: ElevatedButton.icon(
+                          icon: const Icon(Icons.qr_code_2_rounded, size: 18),
+                          label: const Text('GENERAR PASE TEMPORAL'),
+                          onPressed: () => showDialog<void>(
+                            context: context,
+                            builder: (_) => TemporaryPassDialog(
+                              students: [
+                                for (final c in children)
+                                  {'id': c.id, 'firstName': c.firstName, 'lastName': c.lastName},
+                              ],
+                              onPassCreated: () => ref.invalidate(childPassesProvider(child.id)),
+                            ),
                           ),
                         ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
-              ),
               if (child.canToggleAutonomousDeparture)
                 SwissCard(
                   index: 1,

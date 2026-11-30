@@ -61,6 +61,14 @@ export default function AdminEnrollmentForm() {
     queryFn: AcademicYearsService.getCurrent,
   });
 
+  // Durante el cierre se puede inscribir a alumnos nuevos en la gestión siguiente (en planificación).
+  const { data: planningYears = [] } = useQuery({
+    queryKey: ["academicYears", "planning"],
+    queryFn: async () => (await AcademicYearsService.getAll(1, 20, "")).data.filter((y) => y.status === "PLANNING"),
+  });
+  const [targetYearId, setTargetYearId] = useState<string | null>(null);
+  const yearId = targetYearId ?? currentYear?.id;
+
   const methods = useForm<RudeFormValues>({
     resolver: zodResolver(rudeSchema),
     defaultValues: {
@@ -81,7 +89,7 @@ export default function AdminEnrollmentForm() {
   }, [errors]);
 
   const mutation = useMutation({
-    mutationFn: (data: RudePayload) => StudentsService.registerPublicRude(currentYear!.id, data),
+    mutationFn: (data: RudePayload) => StudentsService.registerPublicRude(yearId!, data),
     onSuccess: () => setIsSuccess(true),
     onError: (error: ApiError) => {
       const msg = apiErrorMessage(error, "Ocurrió un error al registrar en ventanilla");
@@ -160,6 +168,25 @@ export default function AdminEnrollmentForm() {
         ))}
       </div>
 
+      {planningYears.length > 0 && (
+        <div className="flex flex-wrap items-center gap-2 px-8 pt-6">
+          <span className="text-micro font-black uppercase tracking-widest text-uecg-secondary">Inscribir en la gestión</span>
+          {[{ id: currentYear.id, label: `${currentYear.year} (vigente)` }, ...planningYears.map((y) => ({ id: y.id, label: `${y.year} (próxima)` }))].map((y) => (
+            <button
+              key={y.id}
+              type="button"
+              onClick={() => {
+                setTargetYearId(y.id === currentYear.id ? null : y.id);
+                methods.setValue("classroomId", "");
+              }}
+              className={`px-3 py-1.5 border text-caption font-black ${yearId === y.id ? "bg-uecg-blue text-white border-uecg-blue" : "border-uecg-line text-uecg-text hover:bg-uecg-surface"}`}
+            >
+              {y.label}
+            </button>
+          ))}
+        </div>
+      )}
+
       <FormProvider {...methods}>
         <form
           // 🔥 SE AÑADE EL MANEJADOR ONERROR AQUÍ
@@ -177,7 +204,7 @@ export default function AdminEnrollmentForm() {
             {currentStep === 2 && <StepAddressSocio />}
             {currentStep === 3 && <StepGuardians />}
             {/* Se inyecta la gestión silenciosamente al paso académico */}
-            {currentStep === 4 && <StepAcademic academicYearId={currentYear.id} />}
+            {currentStep === 4 && <StepAcademic academicYearId={yearId!} />}
           </div>
 
           <div className="mt-10 pt-6 border-t border-uecg-line flex justify-between">

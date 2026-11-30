@@ -8,6 +8,7 @@ import {
 } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { PrismaService } from '../prisma/prisma.service';
+import { InstitutionConfigService } from '../institutions/institution-config.service';
 import { SystemPermissions } from '../auth/constants/permissions.constant';
 import type { AuthenticatedUser } from '../auth/interfaces/authenticated-user.interface';
 import { isGuardianOfStudent, isOwnStudent } from '../common/helpers/student-access.helper';
@@ -23,6 +24,7 @@ import {
   SchoolGrade,
   AcademicStatus,
 } from '../../prisma/generated/client';
+import { reportYearId } from '../common/account-standing';
 
 /** Nota mínima de aprobación (Ley 070). */
 export const PASSING_SCORE = 51;
@@ -65,7 +67,14 @@ export class AnnualClosureService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly events: EventEmitter2,
+    private readonly institutionConfig: InstitutionConfigService,
   ) {}
+
+  /** Examen de diciembre: fuera de la norma 2026, solo con instructivo distrital. */
+  private async decemberExamEnabled() {
+    const inst = await this.institutionConfig.getOrNull();
+    return inst?.enableDecemberExam ?? false;
+  }
 
   /**
    * 1. CÁLCULO Y CONSOLIDACIÓN DE PROMEDIOS ANUALES (T1 + T2 + T3) / 3
@@ -235,6 +244,13 @@ export class AnnualClosureService {
   async recordDecemberExam(dto: RecordDecemberExamDto, registeredById?: string) {
     const { enrollmentId, subjectId, decemberScore, notes } = dto;
 
+    if (!(await this.decemberExamEnabled())) {
+      throw new BadRequestException(
+        'El examen de diciembre está desactivado: la RM 0001/2026 y el Reglamento no lo contemplan. ' +
+          'Actívelo en los ajustes del cierre solo si un instructivo distrital lo autoriza.',
+      );
+    }
+
     const summary = await this.prisma.annualSubjectSummary.findUnique({
       where: {
         enrollmentId_subjectId: {
@@ -348,7 +364,7 @@ export class AnnualClosureService {
           `Complete las planillas y vuelva a calcular los promedios. Ej.: ${sample(incomplete)}.`,
       );
     }
-    if (pendingDecember.length > 0) {
+    if (pendingDecember.length > 0 && (await this.decemberExamEnabled())) {
       throw new ConflictException(
         `No se puede emitir el dictamen: ${pendingDecember.length} recuperatorio(s) de diciembre sin nota. ` +
           `Registre la nota (0 si no se presentó). Ej.: ${sample(pendingDecember)}.`,
@@ -817,13 +833,12 @@ export class AnnualClosureService {
     let yearId = academicYearId;
 
     if (!yearId) {
-      const activeYear = await this.prisma.academicYear.findFirst({
-        where: { status: AcademicStatus.ACTIVE },
-      });
-      if (!activeYear) {
+      // La gestión vigente; para un egresado, la última que cursó.
+      const found = await reportYearId(this.prisma, studentId);
+      if (!found) {
         throw new NotFoundException('No hay una gestión escolar activa.');
       }
-      yearId = activeYear.id;
+      yearId = found;
     }
 
     const enrollment = await this.prisma.enrollment.findFirst({
