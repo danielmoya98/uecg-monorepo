@@ -80,7 +80,10 @@ function build(
   };
   const notifications: any = { createNotification: jest.fn().mockResolvedValue({}) };
   const config: any = { get: jest.fn().mockResolvedValue({ id: 'i1', enableDecemberExam: overrides.enableDecemberExam ?? false }) };
-  return { service: new ClosureWizardService(prisma, notifications, config), notifications };
+  const rollover: any = {
+    summary: jest.fn().mockResolvedValue({ total: 2, leaves: 0, moved: 0, eligible: 2, missingCourses: 0, emptyCourses: 0 }),
+  };
+  return { service: new ClosureWizardService(prisma, notifications, config, rollover), notifications };
 }
 
 describe('ClosureWizardService', () => {

@@ -2,6 +2,7 @@ import { BadRequestException, Injectable, NotFoundException } from '@nestjs/comm
 import { PrismaService } from '../prisma/prisma.service';
 import { SystemNotificationsService } from '../system-notifications/system-notifications.service';
 import { InstitutionConfigService } from '../institutions/institution-config.service';
+import { ClosureRolloverService } from './closure-rollover.service';
 import {
   AcademicStatus,
   EnrollmentStatus,
@@ -69,6 +70,7 @@ export class ClosureWizardService {
     private readonly prisma: PrismaService,
     private readonly notifications: SystemNotificationsService,
     private readonly institutionConfig: InstitutionConfigService,
+    private readonly rollover: ClosureRolloverService,
   ) {}
 
   private async resolveYear(academicYearId?: string) {
@@ -277,7 +279,15 @@ export class ClosureWizardService {
       }),
       this.prisma.academicYear.findUnique({
         where: { year: year.year + 1 },
-        select: { id: true, year: true, status: true, startDate: true, endDate: true, _count: { select: { classrooms: true } } },
+        select: {
+          id: true,
+          year: true,
+          status: true,
+          startDate: true,
+          endDate: true,
+          continuityConfirmedAt: true,
+          _count: { select: { classrooms: true } },
+        },
       }),
       this.prisma.notification.findMany({
         where: { metadata: { path: ['kind'], equals: CLOSURE_REMINDER } },
@@ -459,15 +469,62 @@ export class ClosureWizardService {
         : `Todavía no existe. Se crea en planificación: no afecta a ${year.year} hasta que se active.`,
     });
 
-    // 9 a 12: siguientes etapas del asistente
-    for (const [id, title, who] of [
-      ['continuity', 'Quién continúa', 'Dirección'],
-      ['projection', `Cursos y paralelos ${year.year + 1}`, 'Dirección'],
-      ['migration', 'Paso de curso', 'Dirección'],
-      ['activate', `Activar ${year.year + 1} y cerrar ${year.year}`, 'Dirección'],
-    ] as const) {
-      steps.push({ id, title, who, status: 'soon', summary: 'Se habilita en la siguiente etapa del asistente.' });
-    }
+    // 9. Quién continúa
+    const dictamenDone = steps.find((x) => x.id === 'dictamen')!.status === 'done';
+    const r = await this.rollover.summary(year, nextYear, dictamenDone);
+    const confirmed = !!year.continuityConfirmedAt;
+    steps.push({
+      id: 'continuity',
+      title: 'Quién continúa',
+      status: confirmed ? 'done' : 'todo',
+      who: 'Dirección',
+      summary:
+        (confirmed ? 'Lista confirmada: ' : 'Revisa la lista y confírmala: ') +
+        `${r.total - r.leaves} continúan y ${r.leaves} no continúan en ${year.year + 1}. ` +
+        (confirmed ? '' : 'La inscripción se renueva sola; marca solo a quienes se van.'),
+    });
+
+    // 10. Cursos y paralelos de la gestión siguiente
+    const projectionBlockers: string[] = [];
+    if (!nextYear) projectionBlockers.push(`Primero crea la gestión ${year.year + 1}.`);
+    if (!confirmed) projectionBlockers.push('Primero confirma quién continúa.');
+    if (!dictamenDone) projectionBlockers.push('Los cursos se calculan con el dictamen emitido.');
+    steps.push({
+      id: 'projection',
+      title: `Cursos y paralelos ${year.year + 1}`,
+      status: projectionBlockers.length ? 'blocked' : r.missingCourses === 0 ? 'done' : 'todo',
+      who: 'Dirección',
+      blockers: projectionBlockers.length ? projectionBlockers : undefined,
+      summary: !nextYear
+        ? 'El asistente propone los paralelos según quién pasa y quién repite; Dirección los aprueba.'
+        : r.missingCourses === 0
+          ? `Todos los cursos de ${year.year + 1} están creados` + (r.emptyCourses ? `; ${r.emptyCourses} esperan inscripciones nuevas.` : '.')
+          : `Faltan crear ${r.missingCourses} curso(s) en ${year.year + 1}.` + (r.emptyCourses ? ` ${r.emptyCourses} quedarán vacíos.` : ''),
+    });
+
+    // 11. Paso de curso
+    const migrationBlocked = projectionBlockers.length > 0 || r.missingCourses > 0;
+    const remaining = Math.max(0, r.eligible - r.moved);
+    steps.push({
+      id: 'migration',
+      title: 'Paso de curso',
+      status: migrationBlocked ? 'blocked' : remaining === 0 && r.moved > 0 ? 'done' : 'todo',
+      who: 'Dirección',
+      blockers: migrationBlocked ? ['Primero deben estar creados los cursos de la gestión siguiente.'] : undefined,
+      summary:
+        r.moved > 0
+          ? `${r.moved} estudiante(s) ya están inscritos en ${year.year + 1}` + (remaining ? `; faltan ${remaining}.` : '.')
+          : `${r.eligible} estudiante(s) pasarán a ${year.year + 1} (promovidos al grado siguiente, retenidos al mismo).`,
+    });
+
+    // 12. Activar la gestión siguiente
+    steps.push({
+      id: 'activate',
+      title: `Activar ${year.year + 1} y cerrar ${year.year}`,
+      who: 'Dirección',
+      status: 'soon',
+      summary: 'Se habilita en la siguiente etapa del asistente.',
+    });
 
     return {
       academicYear: {

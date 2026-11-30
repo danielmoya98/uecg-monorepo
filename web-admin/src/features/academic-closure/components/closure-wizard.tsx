@@ -28,6 +28,7 @@ import { TrimestersService } from '@/features/academic-years/api/trimesters.serv
 import { AcademicYearsService } from '@/features/academic-years/api/academic-years.service'
 import { ClosureWizardService } from '../api/closure-wizard.service'
 import { AcademicClosureService } from '../api/academic-closure.service'
+import { ContinuityStep, MigrationStep, ProjectionStep } from './closure-rollover-steps'
 import type {
   ClosureWizardStatus,
   WizardStep,
@@ -289,6 +290,9 @@ function StepDetail({ step, data, onChanged }: { step: WizardStep; data: Closure
           />
         )}
         {step.id === 'next-year' && <NextYearStep data={data} onChanged={onChanged} />}
+        {step.id === 'continuity' && <ContinuityStep />}
+        {step.id === 'projection' && data.nextYear && <ProjectionStep step={step} />}
+        {step.id === 'migration' && <MigrationStep step={step} />}
       </div>
     </section>
   )

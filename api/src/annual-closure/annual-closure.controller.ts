@@ -28,8 +28,15 @@ import { CalculateAnnualAveragesDto } from './dto/calculate-annual-averages.dto'
 import { RecordDecemberExamDto } from './dto/record-december-exam.dto';
 import { GeneratePromotionDictamenDto } from './dto/generate-promotion-dictamen.dto';
 import { MigrateEnrollmentsDto } from './dto/migrate-enrollments.dto';
-import { RemindTeachersDto, UpdateClosureSettingsDto } from './dto/closure-wizard.dto';
+import {
+  ApplyProjectionDto,
+  ClosureYearDto,
+  RemindTeachersDto,
+  SetContinuityDto,
+  UpdateClosureSettingsDto,
+} from './dto/closure-wizard.dto';
 import { ClosureWizardService } from './closure-wizard.service';
+import { ClosureRolloverService } from './closure-rollover.service';
 
 @ApiTags('Cierre de Gestión & Promoción Anual')
 @ApiCookieAuth('uecg_access_token')
@@ -39,6 +46,7 @@ export class AnnualClosureController {
   constructor(
     private readonly annualClosureService: AnnualClosureService,
     private readonly wizard: ClosureWizardService,
+    private readonly rollover: ClosureRolloverService,
   ) {}
 
   // ===== Asistente del cierre de gestión =====
@@ -60,6 +68,78 @@ export class AnnualClosureController {
   @ApiOperation({ summary: 'Avisa a los docentes con notas pendientes (bandeja y push)' })
   remindTeachers(@Body() dto: RemindTeachersDto) {
     return this.wizard.remindTeachers(dto.academicYearId, dto.teacherIds);
+  }
+
+  @Get('wizard/continuity')
+  @RequirePermissions(
+    SystemPermissions.READ_ALL_ANNUAL_CLOSURE,
+    SystemPermissions.MANAGE_ALL_ANNUAL_CLOSURE,
+  )
+  @ApiOperation({ summary: 'Inscritos y si continúan la gestión siguiente' })
+  @ApiQuery({ name: 'academicYearId', required: false })
+  getContinuity(@Query('academicYearId') academicYearId?: string) {
+    return this.rollover.getContinuity(academicYearId);
+  }
+
+  @Patch('wizard/continuity')
+  @RequirePermissions(SystemPermissions.MANAGE_ALL_ANNUAL_CLOSURE)
+  @ApiOperation({ summary: 'Marca quién continúa y quién no (con motivo)' })
+  setContinuity(@Body() dto: SetContinuityDto) {
+    return this.rollover.setContinuity(dto.academicYearId, dto.items);
+  }
+
+  @Post('wizard/continuity/confirm')
+  @RequirePermissions(SystemPermissions.MANAGE_ALL_ANNUAL_CLOSURE)
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({ summary: 'Dirección confirma la lista de continuidad' })
+  confirmContinuity(@Body() dto: ClosureYearDto) {
+    return this.rollover.confirmContinuity(dto.academicYearId);
+  }
+
+  @Get('wizard/projection')
+  @RequirePermissions(
+    SystemPermissions.READ_ALL_ANNUAL_CLOSURE,
+    SystemPermissions.MANAGE_ALL_ANNUAL_CLOSURE,
+  )
+  @ApiOperation({ summary: 'Cursos y paralelos sugeridos para la gestión siguiente' })
+  @ApiQuery({ name: 'academicYearId', required: false })
+  getProjection(@Query('academicYearId') academicYearId?: string) {
+    return this.rollover.getProjection(academicYearId);
+  }
+
+  @Post('wizard/projection/apply')
+  @RequirePermissions(SystemPermissions.MANAGE_ALL_ANNUAL_CLOSURE)
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({ summary: 'Crea los paralelos aprobados por Dirección (nunca borra)' })
+  applyProjection(@Body() dto: ApplyProjectionDto) {
+    return this.rollover.applyProjection(dto.academicYearId, dto.courses);
+  }
+
+  @Get('wizard/rollover')
+  @RequirePermissions(
+    SystemPermissions.READ_ALL_ANNUAL_CLOSURE,
+    SystemPermissions.MANAGE_ALL_ANNUAL_CLOSURE,
+  )
+  @ApiOperation({ summary: 'Vista previa del paso de curso' })
+  @ApiQuery({ name: 'academicYearId', required: false })
+  previewRollover(@Query('academicYearId') academicYearId?: string) {
+    return this.rollover.previewRollover(academicYearId);
+  }
+
+  @Post('wizard/rollover')
+  @RequirePermissions(SystemPermissions.MANAGE_ALL_ANNUAL_CLOSURE)
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({ summary: 'Inscribe a los estudiantes en la gestión siguiente' })
+  executeRollover(@Body() dto: ClosureYearDto) {
+    return this.rollover.executeRollover(dto.academicYearId);
+  }
+
+  @Post('wizard/rollover/undo')
+  @RequirePermissions(SystemPermissions.MANAGE_ALL_ANNUAL_CLOSURE)
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({ summary: 'Deshace el paso de curso (sin notas ni asistencia en la gestión nueva)' })
+  undoRollover(@Body() dto: ClosureYearDto) {
+    return this.rollover.undoRollover(dto.academicYearId);
   }
 
   @Get('settings')

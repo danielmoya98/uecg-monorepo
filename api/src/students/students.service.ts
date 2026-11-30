@@ -30,13 +30,24 @@ export class StudentsService {
     return await this.prisma.$transaction(async (tx) => {
       // 1. BLOQUEO DE FILA PARA EVITAR CONDICIÓN DE CARRERA
       const classroomLock = await tx.$queryRaw<any[]>`
-        SELECT id, capacity, grade, section FROM classrooms WHERE id = ${data.classroomId} FOR UPDATE
+        SELECT c.id, c.capacity, c.grade, c.section, c.academic_year_id, y.status AS year_status, y.year
+        FROM classrooms c JOIN academic_years y ON y.id = c.academic_year_id
+        WHERE c.id = ${data.classroomId} FOR UPDATE OF c
       `;
 
       if (!classroomLock || classroomLock.length === 0) {
         throw new BadRequestException('El curso no existe');
       }
       const classroom = classroomLock[0];
+      // Se puede inscribir en la gestión activa o en la siguiente (en
+      // planificación, durante el cierre), nunca en una cerrada ni con un
+      // curso de otra gestión.
+      if (classroom.academic_year_id !== data.academicYearId) {
+        throw new BadRequestException('El curso elegido no pertenece a la gestión de la inscripción.');
+      }
+      if (classroom.year_status === 'CLOSED') {
+        throw new BadRequestException(`La gestión ${classroom.year} está cerrada: no admite inscripciones.`);
+      }
 
       const occupiedSeats = await tx.enrollment.count({
         where: {

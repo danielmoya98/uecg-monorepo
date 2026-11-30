@@ -79,3 +79,70 @@ export interface ClosureWizardStatus {
   }
   lastReminderAt: string | null
 }
+
+// ---- Continuidad, proyección y paso de curso ----
+
+export type ContinuityStatus = 'CONTINUES' | 'LEAVES'
+export type PromotionOutcome = 'PENDING' | 'PROMOVIDO' | 'RETENIDO' | 'EGRESADO'
+
+export interface ContinuityStudent {
+  enrollmentId: string
+  name: string
+  classroomId: string
+  classroom: string
+  level: string
+  grade: string
+  promotionStatus: PromotionOutcome
+  continuity: ContinuityStatus
+  reason: string | null
+  movedToNextYear: boolean
+}
+
+export interface ContinuityList {
+  academicYear: { id: string; year: number }
+  nextYear: { id: string; year: number; status: string } | null
+  confirmedAt: string | null
+  leaves: number
+  continues: number
+  students: ContinuityStudent[]
+}
+
+export interface ProjectionCourse {
+  key: string
+  level: string
+  grade: string
+  shift: string
+  label: string
+  promoted: number
+  retained: number
+  pendingDictamen: number
+  newEnrollments: number
+  total: number
+  capacityPerSection: number
+  proposedSections: number
+  existing: { id: string; section: string; capacity: number; enrolled: number }[]
+  empty: boolean
+  warnings: string[]
+}
+
+export interface Projection {
+  academicYear: { id: string; year: number }
+  nextYear: { id: string; year: number; status: string } | null
+  provisional: boolean
+  graduates: number
+  leaving: number
+  courses: ProjectionCourse[]
+}
+
+export interface RolloverPreview {
+  nextYear: { id: string; year: number; status: string }
+  continuityConfirmed: boolean
+  moves: { sourceEnrollmentId: string; name: string; outcome: PromotionOutcome; from: string; toClassroomId: string; to: string; overCapacity: boolean }[]
+  unassigned: { enrollmentId: string; name: string; from: string; reason: string }[]
+  graduates: { enrollmentId: string; name: string; from: string }[]
+  leaving: { enrollmentId: string; name: string; from: string; reason: string | null }[]
+  pending: { enrollmentId: string; name: string; from: string }[]
+  alreadyMoved: number
+  destinations: { classroomId: string; label: string; before: number; incoming: number; capacity: number }[]
+  overCapacity: string[]
+}
