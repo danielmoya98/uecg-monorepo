@@ -21,8 +21,9 @@ void main() {
     await tester.pumpWidget(const ProviderScope(child: UECGApp()));
     expect(find.byType(UECGApp), findsOneWidget);
 
-    // Secuencia completa del splash (800 + 400 + 400 ms) y transición de ruta.
-    for (var i = 0; i < 30; i++) {
+    // Secuencia completa del splash (trazo 2200 + pausa 250 + salida 450 ms)
+    // y transición de ruta.
+    for (var i = 0; i < 40; i++) {
       await tester.pump(const Duration(milliseconds: 100));
     }
     await tester.pump(const Duration(seconds: 1));

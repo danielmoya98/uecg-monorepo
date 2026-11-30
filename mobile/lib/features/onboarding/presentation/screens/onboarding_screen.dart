@@ -20,20 +20,17 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     {
       "label": "EXPLORAR",
       "title": "ESTUDIANTES Y TUTORES",
-      "body":
-          "Acceso directo a calificaciones, horarios y comunicados oficiales de la institución educativa.",
+      "body": "Acceso directo a calificaciones, horarios y comunicados oficiales de la institución educativa.",
     },
     {
       "label": "DESCUBRIR",
       "title": "PLANTEL DOCENTE",
-      "body":
-          "Gestión académica objetiva. Registro de asistencia y evaluación continua en tiempo real.",
+      "body": "Gestión académica objetiva. Registro de asistencia y evaluación continua en tiempo real.",
     },
     {
       "label": "CREAR",
       "title": "ADMINISTRACIÓN",
-      "body":
-          "Control centralizado de la unidad educativa. Monitoreo de métricas y gestión de usuarios.",
+      "body": "Control centralizado de la unidad educativa. Monitoreo de métricas y gestión de usuarios.",
     },
   ];
 
@@ -67,8 +64,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
               height: screenWidth * 0.9,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                border: Border.all(
-                    color: AppTheme.lineGray.withValues(alpha: 0.5), width: 2),
+                border: Border.all(color: AppTheme.lineGray.withValues(alpha: 0.5), width: 2),
               ),
             ),
           ),
@@ -79,17 +75,14 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
               children: [
                 // Indicador superior minimalista
                 Padding(
-                  padding: const EdgeInsets.symmetric(
-                      horizontal: 32.0, vertical: 16.0),
+                  padding: const EdgeInsets.symmetric(horizontal: 32.0, vertical: 16.0),
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       Text('U.E.C.G.',
-                          style: textTheme.labelSmall?.copyWith(
-                              letterSpacing: 4.0, color: AppTheme.inkBlack)),
+                          style: textTheme.labelSmall?.copyWith(letterSpacing: 4.0, color: AppTheme.inkBlack)),
                       Text('0${_currentPage + 1} / 0${_pages.length}',
-                          style: textTheme.labelSmall
-                              ?.copyWith(color: AppTheme.slateGray)),
+                          style: textTheme.labelSmall?.copyWith(color: AppTheme.slateGray)),
                     ],
                   ),
                 ),
@@ -99,8 +92,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                   child: PageView.builder(
                     controller: _pageController,
                     physics: const BouncingScrollPhysics(),
-                    onPageChanged: (index) =>
-                        setState(() => _currentPage = index),
+                    onPageChanged: (index) => setState(() => _currentPage = index),
                     itemCount: _pages.length,
                     itemBuilder: (context, index) {
                       return Padding(
@@ -128,21 +120,15 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                             // 📝 TIPOGRAFÍA CENTRADA
                             Text(
                               _pages[index]["label"]!,
-                              style: textTheme.labelSmall?.copyWith(
-                                  color: AppTheme.swissBlue,
-                                  letterSpacing: 3.0),
-                            )
-                                .animate(key: ValueKey('label_$index'))
-                                .fade(duration: 400.ms)
-                                .slideY(begin: 0.5),
+                              style: textTheme.labelSmall?.copyWith(color: AppTheme.swissBlue, letterSpacing: 3.0),
+                            ).animate(key: ValueKey('label_$index')).fade(duration: 400.ms).slideY(begin: 0.5),
 
                             const SizedBox(height: 16),
 
                             Text(
                               _pages[index]["title"]!,
                               textAlign: TextAlign.center,
-                              style: textTheme.displayLarge
-                                  ?.copyWith(fontSize: 28, height: 1.1),
+                              style: textTheme.displayLarge?.copyWith(fontSize: 28, height: 1.1),
                             )
                                 .animate(key: ValueKey('title_$index'))
                                 .fade(delay: 100.ms, duration: 400.ms)
@@ -154,9 +140,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                               _pages[index]["body"]!,
                               textAlign: TextAlign.center,
                               style: textTheme.bodyLarge?.copyWith(height: 1.5),
-                            )
-                                .animate(key: ValueKey('body_$index'))
-                                .fade(delay: 200.ms, duration: 400.ms),
+                            ).animate(key: ValueKey('body_$index')).fade(delay: 200.ms, duration: 400.ms),
                           ],
                         ),
                       );
@@ -178,19 +162,15 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                               style: ElevatedButton.styleFrom(
                                 backgroundColor: AppTheme.swissBlue,
                                 foregroundColor: AppTheme.onBlue,
-                                padding:
-                                    const EdgeInsets.symmetric(vertical: 24),
-                                shape: const RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.zero),
+                                padding: const EdgeInsets.symmetric(vertical: 24),
+                                shape: const RoundedRectangleBorder(borderRadius: BorderRadius.zero),
                               ),
                               onPressed: () async {
                                 await SecureStorageService.setOnboardingSeen(true);
                                 if (context.mounted) context.go('/welcome');
                               },
                               child: const Text('INGRESAR AL SISTEMA',
-                                  style: TextStyle(
-                                      letterSpacing: 2.0,
-                                      fontWeight: FontWeight.bold)),
+                                  style: TextStyle(letterSpacing: 2.0, fontWeight: FontWeight.bold)),
                             ),
                           )
                         // CONTROLES DE NAVEGACIÓN
@@ -203,18 +183,13 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                                   await SecureStorageService.setOnboardingSeen(true);
                                   if (context.mounted) context.go('/welcome');
                                 },
-                                style: TextButton.styleFrom(
-                                    foregroundColor: AppTheme.slateGray),
-                                child: Text('SALTAR',
-                                    style: textTheme.labelSmall
-                                        ?.copyWith(color: AppTheme.slateGray)),
+                                style: TextButton.styleFrom(foregroundColor: AppTheme.slateGray),
+                                child: Text('SALTAR', style: textTheme.labelSmall?.copyWith(color: AppTheme.slateGray)),
                               ),
                               GestureDetector(
                                 onTap: () {
                                   _pageController.nextPage(
-                                      duration:
-                                          const Duration(milliseconds: 500),
-                                      curve: Curves.easeOutQuart);
+                                      duration: const Duration(milliseconds: 500), curve: Curves.easeOutQuart);
                                 },
                                 child: Container(
                                   width: 56,
@@ -223,8 +198,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                                     color: AppTheme.inkBlack,
                                     shape: BoxShape.circle,
                                   ),
-                                  child: const Icon(Icons.arrow_forward,
-                                      color: AppTheme.onBlue),
+                                  child: const Icon(Icons.arrow_forward, color: AppTheme.onBlue),
                                 ),
                               ),
                             ],

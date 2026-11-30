@@ -1,65 +1,136 @@
-import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
-import 'package:flutter_svg/flutter_svg.dart'; // <-- Paquete clave para SVG
-import 'package:flutter_animate/flutter_animate.dart'; // <-- Paquete clave para animaciones pro
-import '../../../../core/routes/role_routes.dart';
-import '../../../../core/theme/app_theme.dart';
-import '../../../../core/services/secure_storage_service.dart';
-import '../../../auth/presentation/providers/auth_provider.dart';
+import 'dart:async';
 
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart' show rootBundle;
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_svg/flutter_svg.dart';
+import 'package:go_router/go_router.dart';
+
+import '../../../../core/motion/app_motion.dart';
+import '../../../../core/routes/role_routes.dart';
+import '../../../../core/services/secure_storage_service.dart';
+import '../../../../core/theme/app_theme.dart';
+import '../../../auth/presentation/providers/auth_provider.dart';
+import '../widgets/logo_geometry.dart';
+import '../widgets/logo_stroke_painter.dart';
+
+/// Splash institucional.
+///
+/// Secuencia (~2,9 s en total):
+/// 1. El emblema se **dibuja trazo a trazo** (path drawing) con un punto de luz
+///    en la punta de la pluma, mientras sube el pie institucional.
+/// 2. El trazo se **rellena** y aparece un halo suave; las siglas se asientan
+///    cerrando su espaciado.
+/// 3. Breve pausa y **salida**: el emblema avanza hacia el usuario y se
+///    disuelve mientras el azul se funde con el fondo de la siguiente pantalla.
+///
+/// La sesión se resuelve en paralelo; si tarda, el halo «respira» hasta que
+/// responda (tope 4 s). Con «reducir animaciones» se muestra el logo fijo.
 class SplashScreen extends ConsumerStatefulWidget {
   const SplashScreen({super.key});
+
+  static const logoAsset = 'assets/lg.svg';
+  static const introDuration = Duration(milliseconds: 2200);
+  static const hold = Duration(milliseconds: 250);
+  static const exitDuration = Duration(milliseconds: 450);
 
   @override
   ConsumerState<SplashScreen> createState() => _SplashScreenState();
 }
 
-class _SplashScreenState extends ConsumerState<SplashScreen> {
-  // Variables de control de estado para las animaciones matemáticas
-  bool _isDotCenter = false;
-  bool _isScaleTheCircle = false;
-  bool _hideLogoAndText = false;
+class _SplashScreenState extends ConsumerState<SplashScreen> with TickerProviderStateMixin {
+  late final AnimationController _intro = AnimationController(vsync: this, duration: SplashScreen.introDuration);
+  late final AnimationController _exit = AnimationController(vsync: this, duration: SplashScreen.exitDuration);
+  late final AnimationController _breath =
+      AnimationController(vsync: this, duration: const Duration(milliseconds: 1400));
+
+  LogoGeometry? _logo;
+  bool _logoFailed = false;
+  bool _started = false;
+
+  // ── Línea de tiempo de la entrada (fracciones de introDuration) ──────────
+  late final _draw = _interval(0.00, 0.64, Curves.easeInOutCubic);
+  late final _fill = _interval(0.56, 0.80, Curves.easeOutCubic);
+  late final _glow = _interval(0.60, 0.92, Curves.easeOut);
+  late final _footer = _interval(0.18, 0.55, AppMotion.enter);
+  late final _rule = _interval(0.32, 0.70, AppMotion.emphasized);
+  late final _title = _interval(0.66, 1.00, AppMotion.enter);
+
+  Animation<double> _interval(double begin, double end, Curve curve) =>
+      CurvedAnimation(parent: _intro, curve: Interval(begin, end, curve: curve));
 
   @override
   void initState() {
     super.initState();
-    // Iniciamos la secuencia de animación automáticamente
-    _startAnimationSequence();
+    _loadLogo();
   }
 
-  Future<void> _startAnimationSequence() async {
-    // 1. Entrada escalonada del logo
-    await Future.delayed(const Duration(milliseconds: 800));
-    if (!mounted) return;
-
-    // 2. VIAJE DEL PUNTO AL CENTRO
-    setState(() => _isDotCenter = true);
-    await Future.delayed(const Duration(milliseconds: 400));
-    if (!mounted) return;
-
-    // 3. DETONACIÓN DE LA EXPLOSIÓN BLANCA
-    setState(() {
-      _hideLogoAndText = true;
-      _isScaleTheCircle = true;
-    });
-    await Future.delayed(const Duration(milliseconds: 400));
-    if (!mounted) return;
-
-    // 4. ESPERAR A QUE SE RESUELVA LA SESIÓN (máx. 4 s) Y NAVEGAR
-    await _waitForAuthResolution();
-    if (!mounted) return;
-    _checkAuthAndNavigate();
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_started) return;
+    _started = true;
+    // Se espera al primer frame para conocer el ajuste de accesibilidad.
+    WidgetsBinding.instance.addPostFrameCallback((_) => _run());
   }
+
+  Future<void> _loadLogo() async {
+    try {
+      final svg = await rootBundle.loadString(SplashScreen.logoAsset);
+      final logo = LogoGeometry.fromSvg(svg);
+      if (mounted) setState(() => _logo = logo);
+    } catch (_) {
+      // Si el SVG no se puede trazar, se usa el logo relleno con un fundido.
+      if (mounted) setState(() => _logoFailed = true);
+    }
+  }
+
+  Future<void> _run() async {
+    if (!mounted) return;
+    final reduced = AppMotion.reduced(context);
+
+    if (reduced) {
+      _intro.value = 1;
+      await Future.wait([
+        Future<void>.delayed(const Duration(milliseconds: 700)),
+        _waitForAuthResolution(),
+      ]);
+      if (mounted) _checkAuthAndNavigate();
+      return;
+    }
+
+    // El trazo arranca cuando el logo está listo (normalmente < 1 frame). Con
+    // tope: si el asset tarda, sigue con el logo relleno.
+    final logoDeadline = DateTime.now().add(const Duration(milliseconds: 600));
+    while (mounted && _logo == null && !_logoFailed && DateTime.now().isBefore(logoDeadline)) {
+      await Future<void>.delayed(const Duration(milliseconds: 16));
+    }
+    if (!mounted) return;
+    if (_logo == null) setState(() => _logoFailed = true);
+
+    final auth = _waitForAuthResolution();
+    await _intro.forward();
+    await Future<void>.delayed(SplashScreen.hold);
+    if (!mounted) return;
+
+    // Si la sesión aún no responde, el halo respira mientras tanto.
+    if (_isChecking) unawaited(_breath.repeat(reverse: true));
+    await auth;
+    if (!mounted) return;
+    _breath.stop();
+
+    await _exit.forward();
+    if (mounted) _checkAuthAndNavigate();
+  }
+
+  bool get _isChecking => ref.read(authProvider).status == AuthStatus.checking;
 
   /// Si hay token pero el perfil aún no responde, el estado sigue en `checking`.
   /// Se espera (con tope) para no mandar al usuario a /welcome por error.
   Future<void> _waitForAuthResolution() async {
     final deadline = DateTime.now().add(const Duration(seconds: 4));
-    while (mounted &&
-        ref.read(authProvider).status == AuthStatus.checking &&
-        DateTime.now().isBefore(deadline)) {
-      await Future.delayed(const Duration(milliseconds: 100));
+    while (mounted && _isChecking && DateTime.now().isBefore(deadline)) {
+      await Future<void>.delayed(const Duration(milliseconds: 100));
     }
   }
 
@@ -73,117 +144,185 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
 
     final hasSeenOnboarding = await SecureStorageService.hasSeenOnboarding();
     if (!mounted) return;
-    if (hasSeenOnboarding) {
-      context.go('/welcome');
-    } else {
-      context.go('/onboarding');
-    }
+    context.go(hasSeenOnboarding ? '/welcome' : '/onboarding');
+  }
+
+  @override
+  void dispose() {
+    _intro.dispose();
+    _exit.dispose();
+    _breath.dispose();
+    super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    // Obtenemos el tamaño de la pantalla para cálculos matemáticos precisos
-    final screenHeight = MediaQuery.of(context).size.height;
+    final blue = AppTheme.swissBlue;
+    final next = AppTheme.pureWhite;
 
-    return Scaffold(
-      backgroundColor: AppTheme.swissBlue,
-      body: SizedBox(
-        height: double.infinity,
-        width: double.infinity,
-        child: Stack(
-          clipBehavior: Clip.none,
-          alignment: Alignment.center,
-          children: [
-            // ========================================================
-            // 1. EL CÍRCULO DE EXPLOSIÓN BLANCA (FONDO REVEAL)
-            // ========================================================
-            Center(
-              child: AnimatedScale(
-                duration: const Duration(milliseconds: 600),
-                curve: const Cubic(0.58, -0.30, 0.365, 1),
-                // 🔥 SOLUCIÓN: Empieza con escala CERO o está invisible.
-                // Usamos 15 para asegurar llenado completo en pantallas largas.
-                scale: _isScaleTheCircle ? 15 : 0.0,
-                child: Container(
-                  width: 96,
-                  height: 96,
-                  decoration: BoxDecoration(
-                    color: AppTheme.pureWhite,
-                    shape: BoxShape.circle,
+    return AnimatedBuilder(
+      animation: Listenable.merge([_intro, _exit, _breath]),
+      builder: (context, _) {
+        final exit = Curves.easeInCubic.transform(_exit.value);
+        final fade = 1 - exit;
+        // El azul se funde con el fondo de la pantalla siguiente.
+        Color bg(Color c) => Color.lerp(c, next, exit)!;
+
+        return Scaffold(
+          backgroundColor: bg(blue),
+          body: DecoratedBox(
+            decoration: BoxDecoration(
+              gradient: RadialGradient(
+                center: const Alignment(0, -0.18),
+                radius: 1.05,
+                colors: [
+                  bg(Color.lerp(blue, Colors.white, 0.10)!),
+                  bg(blue),
+                  bg(Color.lerp(blue, Colors.black, 0.28)!),
+                ],
+                stops: const [0, 0.55, 1],
+              ),
+            ),
+            child: SafeArea(
+              child: Column(
+                children: [
+                  const Spacer(flex: 5),
+                  Opacity(
+                    opacity: fade,
+                    child: Transform.scale(
+                      scale: 1 + 0.12 * exit,
+                      child: _Emblem(
+                        logo: _logo,
+                        logoFailed: _logoFailed,
+                        draw: _draw.value,
+                        fill: _fill.value,
+                        glow: _glow.value * (1 - 0.35 * _breath.value),
+                        title: _title.value,
+                      ),
+                    ),
                   ),
-                ),
-              ),
-            ),
-
-            // ========================================================
-            // 2. EL ENSAMBLE DEL EMBLEMA (Logo + Tipografía)
-            // ========================================================
-            Center(
-              child: AnimatedOpacity(
-                duration: const Duration(milliseconds: 200),
-                opacity: _hideLogoAndText ? 0.0 : 1.0,
-                // Englobamos el SVG y el Texto para animar su entrada juntos
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    // El Logo SVG (Pintado de blanco puro)
-                    SvgPicture.asset(
-                      'assets/lg.svg',
-                      width: 170, // Espacio negativo equilibrado
-                      // 🔥 Esto pinta tu SVG azul de color blanco puro para contrastar
-                      colorFilter: const ColorFilter.mode(
-                          AppTheme.onBlue, BlendMode.srcIn),
+                  const Spacer(flex: 6),
+                  Opacity(
+                    opacity: _footer.value * fade,
+                    child: Transform.translate(
+                      offset: Offset(0, 14 * (1 - _footer.value) + 10 * exit),
+                      child: _Footer(rule: _rule.value),
                     ),
-                    const SizedBox(height: 32),
-
-                    // 🚀 Tensión Tipográfica Extrema (Pedestal moderno)
-                    Text(
-                      'U.E.C.G.',
-                      style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                            color: AppTheme.onBlue,
-                            letterSpacing:
-                                16.0, // Espaciado extremo premium institucional
-                            fontWeight: FontWeight.w900, // Peso pesado
-                            fontSize: 10, // Pequeño y preciso
-                          ),
-                    ),
-                  ],
-                )
-                    // 🚀 ENTRADA ESCALONADA (Declarativa con flutter_animate)
-                    .animate()
-                    .fade(duration: 1000.ms, curve: Curves.easeInCirc)
-                    .slideY(
-                        begin: 0.1,
-                        duration: 1200.ms,
-                        curve: Curves
-                            .easeOutQuart), // Flota sutilmente hacia arriba
+                  ),
+                  const SizedBox(height: 28),
+                ],
               ),
             ),
+          ),
+        );
+      },
+    );
+  }
+}
 
-            // ========================================================
-            // 3. EL PUNTO VIAJERO (Geometric Storytelling en eje vertical)
-            // ========================================================
-            AnimatedPositioned(
-              duration: const Duration(milliseconds: 500),
-              curve:
-                  const Cubic(.47, -1.26, .36, 1), // Efecto "tirachinas" suizo
-              // Cálculo matemático: Mitad de pantalla - radio del punto - desplazamiento vertical
-              // 🔥 SOLUCIÓN: El punto ya no está a la izquierda. Está abajo. alineado matemáticamente.
-              top: (screenHeight / 2) -
-                  12 -
-                  (_isDotCenter ? 0 : -250), // Empieza 250px abajo del centro
-              child: Container(
-                width: 24,
-                height: 24,
-                decoration: BoxDecoration(
-                  color: AppTheme.pureWhite,
-                  shape: BoxShape.circle,
-                ),
-              ),
-            ),
-          ],
+class _Emblem extends StatelessWidget {
+  const _Emblem({
+    required this.logo,
+    required this.logoFailed,
+    required this.draw,
+    required this.fill,
+    required this.glow,
+    required this.title,
+  });
+
+  final LogoGeometry? logo;
+  final bool logoFailed;
+  final double draw, fill, glow, title;
+
+  @override
+  Widget build(BuildContext context) {
+    const color = AppTheme.onBlue;
+    final Widget mark;
+    if (logo != null) {
+      mark = CustomPaint(
+        size: const Size(196, 144),
+        painter: LogoStrokePainter(
+          geometry: logo!,
+          draw: draw,
+          fill: fill,
+          glow: glow,
+          color: color,
         ),
-      ),
+      );
+    } else {
+      mark = SizedBox(
+        width: 196,
+        height: 144,
+        child: Opacity(
+          opacity: logoFailed ? fill : 0,
+          child: SvgPicture.asset(
+            SplashScreen.logoAsset,
+            colorFilter: const ColorFilter.mode(color, BlendMode.srcIn),
+          ),
+        ),
+      );
+    }
+
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Semantics(label: 'Logo de la Unidad Educativa', image: true, child: mark),
+        const SizedBox(height: 30),
+        Opacity(
+          opacity: title,
+          child: Text(
+            'U.E.C.G.',
+            style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                  color: color,
+                  // Las siglas llegan abiertas y se asientan.
+                  letterSpacing: 26 - 10 * title,
+                  fontWeight: FontWeight.w900,
+                  fontSize: 11,
+                ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _Footer extends StatelessWidget {
+  const _Footer({required this.rule});
+
+  final double rule;
+
+  @override
+  Widget build(BuildContext context) {
+    final base = Theme.of(context).textTheme.labelSmall;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Container(
+          width: 36 * rule,
+          height: 1.5,
+          margin: const EdgeInsets.only(bottom: 14),
+          color: AppTheme.onBlue.withValues(alpha: 0.55),
+        ),
+        Text(
+          'UNIDAD EDUCATIVA',
+          style: base?.copyWith(
+            color: AppTheme.onBlue.withValues(alpha: 0.62),
+            fontSize: 10,
+            fontWeight: FontWeight.w500,
+            letterSpacing: 4.2,
+          ),
+        ),
+        const SizedBox(height: 5),
+        Text(
+          'ERNESTO CHE GUEVARA',
+          style: base?.copyWith(
+            color: AppTheme.onBlue,
+            fontSize: 13,
+            fontWeight: FontWeight.w800,
+            letterSpacing: 2.6,
+          ),
+        ),
+      ],
     );
   }
 }

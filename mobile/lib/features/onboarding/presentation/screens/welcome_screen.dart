@@ -25,14 +25,10 @@ class WelcomeScreen extends StatelessWidget {
               child: SvgPicture.asset(
                 'assets/lg.svg',
                 width: screenWidth * 1.2,
-                colorFilter:
-                    ColorFilter.mode(AppTheme.inkBlack, BlendMode.srcIn),
+                colorFilter: ColorFilter.mode(AppTheme.inkBlack, BlendMode.srcIn),
               ),
             ),
-          )
-              .animate()
-              .fade(duration: 1500.ms)
-              .scaleXY(begin: 1.1, end: 1.0, curve: Curves.easeOutQuart),
+          ).animate().fade(duration: 1500.ms).scaleXY(begin: 1.1, end: 1.0, curve: Curves.easeOutQuart),
 
           // 2. CONTENIDO PRINCIPAL
           SafeArea(
@@ -41,8 +37,7 @@ class WelcomeScreen extends StatelessWidget {
               children: [
                 Expanded(
                   child: Padding(
-                    padding: const EdgeInsets.symmetric(
-                        horizontal: 32.0, vertical: 48.0),
+                    padding: const EdgeInsets.symmetric(horizontal: 32.0, vertical: 48.0),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       mainAxisAlignment: MainAxisAlignment.center,
@@ -52,22 +47,17 @@ class WelcomeScreen extends StatelessWidget {
                             .fade(duration: 500.ms)
                             .slideY(begin: 0.5, curve: Curves.easeOutQuart),
                         const SizedBox(height: 16),
-                        Text('ACCESO AL\nSISTEMA',
-                                style: textTheme.displayLarge)
+                        Text('ACCESO AL\nSISTEMA', style: textTheme.displayLarge)
                             .animate()
                             .fade(delay: 100.ms, duration: 600.ms)
                             .slideY(begin: 0.2, curve: Curves.easeOutQuart),
                         const SizedBox(height: 32),
 
                         // 🔥 Acento Suizo
-                        Container(
-                                width: 64, height: 4, color: AppTheme.swissBlue)
+                        Container(width: 64, height: 4, color: AppTheme.swissBlue)
                             .animate()
                             .fade(delay: 200.ms)
-                            .scaleX(
-                                alignment: Alignment.centerLeft,
-                                duration: 600.ms,
-                                curve: Curves.easeOutExpo),
+                            .scaleX(alignment: Alignment.centerLeft, duration: 600.ms, curve: Curves.easeOutExpo),
 
                         const SizedBox(height: 32),
                         Text(
@@ -81,8 +71,7 @@ class WelcomeScreen extends StatelessWidget {
 
                 // 3. BOTONES FLOTANTES
                 Padding(
-                  padding: const EdgeInsets.only(
-                      left: 32.0, right: 32.0, bottom: 48.0),
+                  padding: const EdgeInsets.only(left: 32.0, right: 32.0, bottom: 48.0),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
@@ -91,37 +80,24 @@ class WelcomeScreen extends StatelessWidget {
                           backgroundColor: AppTheme.swissBlue,
                           foregroundColor: AppTheme.onBlue,
                           padding: const EdgeInsets.symmetric(vertical: 20),
-                          shape: const RoundedRectangleBorder(
-                              borderRadius: BorderRadius.zero),
+                          shape: const RoundedRectangleBorder(borderRadius: BorderRadius.zero),
                         ),
                         onPressed: () => context.push('/login'),
                         child: const Text('INICIAR SESIÓN',
-                            style: TextStyle(
-                                letterSpacing: 1.5,
-                                fontWeight: FontWeight.bold)),
-                      )
-                          .animate()
-                          .fade(delay: 400.ms)
-                          .slideY(begin: 0.3, curve: Curves.easeOutQuart),
+                            style: TextStyle(letterSpacing: 1.5, fontWeight: FontWeight.bold)),
+                      ).animate().fade(delay: 400.ms).slideY(begin: 0.3, curve: Curves.easeOutQuart),
                       const SizedBox(height: 16),
                       OutlinedButton(
                         style: OutlinedButton.styleFrom(
                           foregroundColor: AppTheme.inkBlack,
-                          side: BorderSide(
-                              color: AppTheme.inkBlack, width: 1.5),
+                          side: BorderSide(color: AppTheme.inkBlack, width: 1.5),
                           padding: const EdgeInsets.symmetric(vertical: 20),
-                          shape: const RoundedRectangleBorder(
-                              borderRadius: BorderRadius.zero),
+                          shape: const RoundedRectangleBorder(borderRadius: BorderRadius.zero),
                         ),
                         onPressed: () => context.push('/register'),
                         child: const Text('CREAR MI CUENTA',
-                            style: TextStyle(
-                                letterSpacing: 1.5,
-                                fontWeight: FontWeight.bold)),
-                      )
-                          .animate()
-                          .fade(delay: 500.ms)
-                          .slideY(begin: 0.3, curve: Curves.easeOutQuart),
+                            style: TextStyle(letterSpacing: 1.5, fontWeight: FontWeight.bold)),
+                      ).animate().fade(delay: 500.ms).slideY(begin: 0.3, curve: Curves.easeOutQuart),
                     ],
                   ),
                 ),
