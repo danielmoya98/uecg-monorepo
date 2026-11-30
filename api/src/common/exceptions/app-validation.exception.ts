@@ -10,9 +10,12 @@ export interface ValidationErrorDetail {
 export class AppValidationException extends AppException {
   constructor(validationErrors: ValidationError[]) {
     const details = AppValidationException.formatErrors(validationErrors);
+    // El mensaje principal es el primer problema concreto ("La contraseña es
+    // obligatoria"); el resto sigue en `details` para marcar cada campo.
+    const first = details.find((d) => d.errors.length > 0)?.errors[0];
     super(
       'VALIDATION_ERROR',
-      'Error de validación en la petición',
+      first ?? 'Revisa los datos del formulario.',
       HttpStatus.BAD_REQUEST,
       details,
     );

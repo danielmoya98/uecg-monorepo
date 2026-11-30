@@ -152,7 +152,8 @@ export class TimetablesProcessor extends WorkerHost {
       this.eventEmitter.emit('timetables.massive.failed', {
         userId,
         academicYearId,
-        message: err?.message || 'Error inesperado generando el lote de horarios.',
+        // El detalle técnico queda en el log; al usuario solo un texto claro.
+        message: 'No se pudo generar el lote de horarios. Intenta de nuevo; si se repite, avisa a soporte.',
       });
     }
   }

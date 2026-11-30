@@ -170,7 +170,8 @@ export class IdentityProcessor extends WorkerHost {
       this.eventEmitter.emit('identity.massive.failed', {
         userId,
         academicYearId,
-        message: err?.message || 'Error inesperado generando el lote de carnets.',
+        // El detalle técnico queda en el log; al usuario solo un texto claro.
+        message: 'No se pudo generar el lote de carnets. Intenta de nuevo; si se repite, avisa a soporte.',
       });
     }
   }
