@@ -101,8 +101,8 @@ class _SplashScreenState extends ConsumerState<SplashScreen> with TickerProvider
 
     // El trazo arranca cuando el logo está listo (normalmente < 1 frame). Con
     // tope: si el asset tarda, sigue con el logo relleno.
-    final logoDeadline = DateTime.now().add(const Duration(milliseconds: 600));
-    while (mounted && _logo == null && !_logoFailed && DateTime.now().isBefore(logoDeadline)) {
+    // Tope por intentos (~600 ms), no por reloj de pared.
+    for (var i = 0; i < 38 && mounted && _logo == null && !_logoFailed; i++) {
       await Future<void>.delayed(const Duration(milliseconds: 16));
     }
     if (!mounted) return;
@@ -170,21 +170,22 @@ class _SplashScreenState extends ConsumerState<SplashScreen> with TickerProvider
 
         return Scaffold(
           backgroundColor: bg(blue),
-          body: DecoratedBox(
+          // Ocupa toda la pantalla: sin esto la columna se encoge al ancho del pie.
+          body: Container(
+            width: double.infinity,
+            height: double.infinity,
+            // El azul es el mismo del splash anterior (swissBlue); solo hay un
+            // brillo muy leve detrás del emblema, los bordes no cambian de tono.
             decoration: BoxDecoration(
               gradient: RadialGradient(
-                center: const Alignment(0, -0.18),
-                radius: 1.05,
-                colors: [
-                  bg(Color.lerp(blue, Colors.white, 0.10)!),
-                  bg(blue),
-                  bg(Color.lerp(blue, Colors.black, 0.28)!),
-                ],
-                stops: const [0, 0.55, 1],
+                center: const Alignment(0, -0.12),
+                radius: 0.75,
+                colors: [bg(Color.lerp(blue, Colors.white, 0.07)!), bg(blue)],
               ),
             ),
             child: SafeArea(
               child: Column(
+                crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
                   const Spacer(flex: 5),
                   Opacity(
