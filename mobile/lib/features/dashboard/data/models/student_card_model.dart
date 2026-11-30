@@ -1,5 +1,7 @@
 /// Carnet digital del estudiante (`GET /identity/my-card`).
 class StudentCardModel {
+  /// ACTIVE · REVOKED (anulado/repuesto) · NOT_ISSUED · NOT_ENROLLED (sin inscripción vigente).
+  final String status;
   final bool isActive;
   final String? token; // token firmado para dibujar el QR
   final String fullName;
@@ -11,6 +13,7 @@ class StudentCardModel {
   final String? academicYearName;
 
   const StudentCardModel({
+    this.status = 'ACTIVE',
     required this.isActive,
     this.token,
     required this.fullName,
@@ -22,7 +25,24 @@ class StudentCardModel {
     this.academicYearName,
   });
 
-  bool get hasQr => isActive && token != null && token!.isNotEmpty;
+  bool get hasQr => status == 'ACTIVE' && isActive && token != null && token!.isNotEmpty;
+
+  bool get isRevoked => status == 'REVOKED';
+
+  /// Explica por qué no hay QR (o cómo usarlo) sin términos técnicos.
+  String get statusMessage {
+    if (hasQr) return 'Presenta este código en el acceso del colegio. Es personal e intransferible.';
+    switch (status) {
+      case 'REVOKED':
+        return 'Tu carnet fue anulado (por pérdida, reposición o a pedido de Dirección). '
+            'Si te entregaron uno nuevo, desliza hacia abajo para actualizar; si no, acércate a Dirección.';
+      case 'NOT_ENROLLED':
+        return 'No tienes una inscripción vigente en esta gestión, por eso tu carnet no está habilitado. '
+            'Consulta en Dirección.';
+      default:
+        return 'Tu carnet digital aún no está activado. Solicítalo en Dirección.';
+    }
+  }
 
   static const _grades = {
     'PRIMERO': '1°',
@@ -59,8 +79,10 @@ class StudentCardModel {
     final year = json['academicYear'] is Map
         ? Map<String, dynamic>.from(json['academicYear'] as Map)
         : <String, dynamic>{};
+    final isActive = json['isActive'] as bool? ?? false;
     return StudentCardModel(
-      isActive: json['isActive'] as bool? ?? false,
+      status: json['status'] as String? ?? (isActive ? 'ACTIVE' : 'NOT_ISSUED'),
+      isActive: isActive,
       token: json['token'] as String?,
       fullName: student['fullName']?.toString() ?? 'Estudiante',
       rudeCode: student['rudeCode'] as String?,
