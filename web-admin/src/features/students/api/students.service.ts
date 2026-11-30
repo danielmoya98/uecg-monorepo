@@ -43,6 +43,7 @@ export const StudentsService = {
             learningDisabilityStatus: data.learningDisabilityStatus,
             learningDisabilityTypes: data.learningDisabilityTypes || [],
             learningSupportLocation: data.learningSupportLocation || [],
+            learningSupportOther: data.learningSupportOther || undefined,
             hasExtraordinaryTalent: data.hasExtraordinaryTalent,
             talentType: data.talentType,
             talentSpecifics: data.talentSpecifics || [],
@@ -50,7 +51,12 @@ export const StudentsService = {
             talentModality: data.talentModality || [],
 
             // --- 2. DATOS DE LOS TUTORES (Tabla Guardian) ---
-            guardians: data.guardians,
+            // Vacíos fuera: la API valida registeredAt como fecha.
+            guardians: data.guardians.map((g) => ({
+                ...g,
+                kinship: g.kinship || undefined,
+                registeredAt: g.registeredAt || undefined,
+            })),
 
             // --- 3. DATOS SOCIOECONÓMICOS (Tabla RudeRecord) ---
             rudeData: {
@@ -93,6 +99,7 @@ export const StudentsService = {
                 didWork: data.didWork,
                 workedMonths: data.workedMonths || [],
                 workType: data.workType,
+                workTypeOther: data.workTypeOther || undefined,
                 workShift: data.workShift || [],
                 workFrequency: data.workFrequency,
                 gotPaid: data.gotPaid,
@@ -100,13 +107,16 @@ export const StudentsService = {
                 // Transporte
                 transportType: data.transportType,
                 transportTime: data.transportTime,
+                transportOther: data.transportOther || undefined,
 
                 // Abandono
                 abandonedLastYear: data.abandonedLastYear,
                 abandonReasons: data.abandonReasons || [],
+                abandonOther: data.abandonOther || undefined,
 
                 // Con quién vive
                 livesWith: data.livesWith,
+                fosterCenterName: data.fosterCenterName || undefined,
             },
         };
 

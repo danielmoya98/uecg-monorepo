@@ -348,6 +348,7 @@ export const StudentScalarFieldEnum = {
   learningDisabilityStatus: 'learningDisabilityStatus',
   learningDisabilityTypes: 'learningDisabilityTypes',
   learningSupportLocation: 'learningSupportLocation',
+  learningSupportOther: 'learningSupportOther',
   hasExtraordinaryTalent: 'hasExtraordinaryTalent',
   talentType: 'talentType',
   talentSpecifics: 'talentSpecifics',
@@ -423,7 +424,9 @@ export const StudentGuardianScalarFieldEnum = {
   guardianId: 'guardianId',
   relationship: 'relationship',
   canPickUp: 'canPickUp',
-  pickupNotes: 'pickupNotes'
+  pickupNotes: 'pickupNotes',
+  kinship: 'kinship',
+  registeredAt: 'registeredAt'
 } as const
 
 export type StudentGuardianScalarFieldEnum = (typeof StudentGuardianScalarFieldEnum)[keyof typeof StudentGuardianScalarFieldEnum]
@@ -463,11 +466,15 @@ export const RudeRecordScalarFieldEnum = {
   workFrequency: 'workFrequency',
   gotPaid: 'gotPaid',
   workedMonths: 'workedMonths',
+  workTypeOther: 'workTypeOther',
   transportType: 'transportType',
   transportTime: 'transportTime',
+  transportOther: 'transportOther',
   abandonedLastYear: 'abandonedLastYear',
   abandonReasons: 'abandonReasons',
-  livesWith: 'livesWith'
+  abandonOther: 'abandonOther',
+  livesWith: 'livesWith',
+  fosterCenterName: 'fosterCenterName'
 } as const
 
 export type RudeRecordScalarFieldEnum = (typeof RudeRecordScalarFieldEnum)[keyof typeof RudeRecordScalarFieldEnum]

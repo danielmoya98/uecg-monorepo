@@ -64,6 +64,14 @@ export interface EnrollmentGuardian {
   expedition?: string | null;
   educationLevel?: string;
   livesWithStudent?: boolean;
+  complement?: string | null;
+  language?: string | null;
+  birthDate?: string | null;
+  institution?: string | null;
+  /** 5.4 Parentesco del tutor(a). */
+  kinship?: string | null;
+  /** 5.5 Fecha de registro del tutor(a) extraordinario(a). */
+  registeredAt?: string | null;
 }
 
 /** Estudiante dentro del detalle de inscripción (GET /enrollments/:id). */
@@ -100,6 +108,10 @@ export interface EnrollmentStudentDetail {
   disabilityOrigin?: string | null;
   learningDisabilityStatus?: string;
   learningDisabilityTypes?: string[];
+  learningSupportLocation?: string[];
+  learningSupportOther?: string | null;
+  talentSpecifics?: string[];
+  talentModality?: string[];
   guardians?: EnrollmentGuardian[];
 }
 
@@ -132,11 +144,18 @@ export interface RudeRecordDetail {
   didWork?: string | null;
   workType?: string | null;
   workedMonths?: string[];
+  workTypeOther?: string | null;
+  workShift?: string[];
+  workFrequency?: string | null;
+  gotPaid?: string | null;
   transportType?: string | null;
   transportTime?: string | null;
+  transportOther?: string | null;
   abandonedLastYear?: boolean | null;
   abandonReasons?: string[];
+  abandonOther?: string | null;
   livesWith?: string | null;
+  fosterCenterName?: string | null;
 }
 
 export interface EnrollmentDetails {
@@ -149,4 +168,6 @@ export interface EnrollmentDetails {
   /** Nombre antiguo de la ficha (se tolera). */
   rudeData?: RudeRecordDetail | null;
   siblings?: Sibling[];
+  /** Institución configurada (I. Código SIE). */
+  institution?: { rueCode: string; name: string } | null;
 }

@@ -51,10 +51,15 @@ export const EnrollmentsService = {
     // Extraemos el guardian de la tabla pivote y lo ponemos al mismo nivel
     // que la relación (relationship) para que el PDF lo lea directo.
     if (rawData?.student?.guardians) {
-      const flattenedGuardians = rawData.student.guardians.map((pivot: { relationship: string; guardian: Record<string, unknown> }) => ({
-        relationship: pivot.relationship,
-        ...pivot.guardian, // Desestructuramos todos los datos (ci, names, etc.)
-      }));
+      const flattenedGuardians = rawData.student.guardians.map(
+        (pivot: { relationship: string; kinship?: string | null; registeredAt?: string | null; guardian: Record<string, unknown> }) => ({
+          ...pivot.guardian, // Desestructuramos todos los datos (ci, names, etc.)
+          relationship: pivot.relationship,
+          // 5.4 parentesco y 5.5 fecha de registro viven en el vínculo.
+          kinship: pivot.kinship ?? null,
+          registeredAt: pivot.registeredAt ?? null,
+        }),
+      );
 
       // Reemplazamos el arreglo complejo por el aplanado
       rawData.student.guardians = flattenedGuardians;

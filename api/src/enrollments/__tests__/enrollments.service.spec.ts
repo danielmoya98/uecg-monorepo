@@ -12,6 +12,11 @@ describe('EnrollmentsService - Pruebas Unitarias', () => {
   const mockPrisma = {
     $transaction: jest.fn((cb) => cb(mockPrisma)),
     $queryRaw: jest.fn(),
+    institution: {
+      findFirst: jest
+        .fn()
+        .mockResolvedValue({ rueCode: '80730145', name: 'UECG' }),
+    },
     enrollment: {
       count: jest.fn(),
       create: jest.fn(),
@@ -353,6 +358,7 @@ describe('EnrollmentsService - Pruebas Unitarias', () => {
       expect(result.data.id).toBe('enroll-1');
       expect(result.data.student.ci).toBe('123'); // Decrypted
       expect(result.data.siblings.length).toBe(1);
+      expect(result.data.institution).toEqual({ rueCode: '80730145', name: 'UECG' });
       expect(result.data.siblings[0]).toEqual({
         id: 'student-sibling',
         names: 'Luis Lopez Perez',

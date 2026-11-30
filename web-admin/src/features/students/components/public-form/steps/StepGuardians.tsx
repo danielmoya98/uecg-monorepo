@@ -69,6 +69,13 @@ export default function StepGuardians() {
                 {errors.livesWith && (
                     <p className="text-micro font-bold text-red-500 uppercase mt-1">{errors.livesWith.message}</p>
                 )}
+                {livesWith === "CENTRO_ACOGIDA" && (
+                    <input
+                        {...register("fosterCenterName")}
+                        className="uecg-field w-full uppercase font-bold mt-3"
+                        placeholder="NOMBRE DEL CENTRO DE ACOGIDA"
+                    />
+                )}
             </div>
 
             {/* AVISO SI VIVE SOLO */}
@@ -260,9 +267,30 @@ export default function StepGuardians() {
                                 )}
                             </div>
 
+                            {/* 5.4 Parentesco del tutor(a) */}
+                            {watch(`guardians.${index}.relationship`) === "TUTOR" && (
+                                <div className="flex flex-col gap-1.5 md:col-span-6">
+                                    <label className="label-swiss !mb-0 !text-micro">
+                                        ¿Cuál es su parentesco con el estudiante?
+                                    </label>
+                                    <input
+                                        {...register(`guardians.${index}.kinship` as const)}
+                                        className="uecg-field w-full font-bold uppercase"
+                                        placeholder="EJ: ABUELA, TÍO, HERMANO"
+                                    />
+                                </div>
+                            )}
+
                             {/* Solo para Tutor Extraordinario (5.5) */}
                             {watch(`guardians.${index}.relationship`) === "TUTOR_EXTRAORDINARIO" && (
                                 <>
+                                    <div className="flex flex-col gap-1.5 md:col-span-6 pt-4 border-t border-uecg-line">
+                                        <label className="label-swiss !mb-0 !text-micro">Fecha de registro</label>
+                                        <DateField
+                                            {...register(`guardians.${index}.registeredAt` as const)}
+                                            className="font-bold uppercase" wrapperClassName="w-full"
+                                        />
+                                    </div>
                                     <div className="flex flex-col gap-1.5 md:col-span-6 pt-4 border-t border-uecg-line">
                                         <label className="label-swiss !mb-0 !text-micro">
                                             Cargo Actual en la Institución

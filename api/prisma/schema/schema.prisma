@@ -546,6 +546,8 @@ model Student {
   learningDisabilityStatus String   @default("NO")
   learningDisabilityTypes  String[]
   learningSupportLocation  String[]
+  /// 2.10.2 "Otra institución (especifique)".
+  learningSupportOther     String?  @map("learning_support_other")
 
   // 2.11 Talento Extraordinario
   hasExtraordinaryTalent Boolean  @default(false)
@@ -674,6 +676,10 @@ model StudentGuardian {
   relationship String // PADRE, MADRE, TUTOR
   canPickUp    Boolean @default(true) @map("can_pick_up")
   pickupNotes  String? @map("pickup_notes")
+  /// 5.4 Parentesco del tutor(a) con el estudiante (tío, abuela...).
+  kinship      String?
+  /// 5.5 Fecha de registro del tutor(a) extraordinario(a).
+  registeredAt DateTime? @map("registered_at")
 
   student  Student  @relation(fields: [studentId], references: [id], onDelete: Cascade)
   guardian Guardian @relation(fields: [guardianId], references: [id], onDelete: Cascade)
@@ -729,17 +735,22 @@ model RudeRecord {
   workFrequency String?
   gotPaid       String?
   workedMonths  String[]
+  workTypeOther String?  @map("work_type_other")
 
   // IV. 4.6 Transporte
   transportType String?
   transportTime String?
+  transportOther String? @map("transport_other")
 
   // IV. 4.7 Abandono
   abandonedLastYear Boolean?
   abandonReasons    String[]
+  abandonOther      String?  @map("abandon_other")
 
   // V. 5.1 Vive Habitualmente Con
   livesWith String?
+  /// 5.1 Nombre del centro de acogida (tutela extraordinaria).
+  fosterCenterName String? @map("foster_center_name")
 
   enrollment Enrollment @relation(fields: [enrollmentId], references: [id], onDelete: Cascade)
 }

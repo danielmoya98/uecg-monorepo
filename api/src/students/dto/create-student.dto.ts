@@ -97,6 +97,16 @@ export class GuardianDto {
   @IsString()
   @IsOptional()
   institution?: string;
+
+  @ApiPropertyOptional({ description: '5.4 Parentesco del tutor(a) con el estudiante', example: 'TIO' })
+  @IsString()
+  @IsOptional()
+  kinship?: string;
+
+  @ApiPropertyOptional({ description: '5.5 Fecha de registro del tutor(a) extraordinario(a)', example: '2026-01-15' })
+  @IsDateString()
+  @IsOptional()
+  registeredAt?: string;
 }
 
 export class RudeDataDto {
@@ -359,6 +369,11 @@ export class RudeDataDto {
   @IsOptional()
   abandonReasons?: string[];
 
+  @ApiPropertyOptional({ description: '4.7.2 Otra razón de abandono (especifique)', example: '' })
+  @IsString()
+  @IsOptional()
+  abandonOther?: string;
+
   // Con quién vive
   @ApiProperty({
     description: 'Con quién vive habitualmente',
@@ -367,6 +382,21 @@ export class RudeDataDto {
   @IsString()
   @IsNotEmpty()
   livesWith: string;
+
+  @ApiPropertyOptional({ description: '5.1 Nombre del centro de acogida', example: '' })
+  @IsString()
+  @IsOptional()
+  fosterCenterName?: string;
+
+  @ApiPropertyOptional({ description: '4.5.2 Otro trabajo (especifique)', example: '' })
+  @IsString()
+  @IsOptional()
+  workTypeOther?: string;
+
+  @ApiPropertyOptional({ description: '4.6.1 Otro medio de transporte (especifique)', example: '' })
+  @IsString()
+  @IsOptional()
+  transportOther?: string;
 }
 
 export class CreateFullRudeDto {
@@ -593,6 +623,11 @@ export class CreateFullRudeDto {
   @IsString({ each: true })
   @IsOptional()
   learningSupportLocation?: string[];
+
+  @ApiPropertyOptional({ description: '2.10.2 Otra institución de apoyo (especifique)', example: '' })
+  @IsString()
+  @IsOptional()
+  learningSupportOther?: string;
 
   @ApiPropertyOptional({
     description: '¿Tiene talento extraordinario?',

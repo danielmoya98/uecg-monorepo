@@ -1,5 +1,6 @@
 import { useFormContext } from "react-hook-form";
 import type { RudeFormValues } from "@/features/students/api/student.schema";
+import { ABANDON_REASONS, NATIONS, WORK_TYPES } from "@/features/students/lib/rude-catalog";
 
 export default function StepAddressSocio() {
     // 🔥 Se añadió 'watch' al hook para controlar la visualización de los nuevos bloques
@@ -194,19 +195,18 @@ export default function StepAddressSocio() {
                     </div>
                     <div className="flex flex-col gap-1.5">
                         <label className="label-swiss !mb-0 !text-micro">
-                            4.1.3 Nación/Pueblo Indígena (Opcional)
+                            4.1.3 Nación o Pueblo Indígena Originario Campesino o Afroboliviano
                         </label>
                         <select
                             {...register("culturalIdentity")}
                             className="uecg-field w-full uppercase font-bold cursor-pointer"
                         >
-                            <option value="">Ninguno</option>
-                            <option value="AYMARA">Aymara</option>
-                            <option value="QUECHUA">Quechua</option>
-                            <option value="GUARANI">Guaraní</option>
-                            <option value="AFROBOLIVIANO">Afroboliviano</option>
-                            <option value="CHIQUITANO">Chiquitano</option>
-                            <option value="OTRO">Otro Pueblo Originario</option>
+                            <option value="">Seleccione...</option>
+                            {NATIONS.map((n) => (
+                                <option key={n.value} value={n.value}>
+                                    {n.label}
+                                </option>
+                            ))}
                         </select>
                     </div>
                 </div>
@@ -492,29 +492,21 @@ export default function StepAddressSocio() {
                             <div>
                                 <label className="label-swiss !mb-2 !text-micro">4.5.2 ¿En qué actividad?</label>
                                 <div className="flex flex-col gap-1.5">
-                                    <label className="flex items-center gap-2 text-micro font-bold uppercase">
-                                        <input type="radio" value="AGRICULTURA" {...register("workType")} /> Agricultura
-                                        / Ganadería
-                                    </label>
-                                    <label className="flex items-center gap-2 text-micro font-bold uppercase">
-                                        <input type="radio" value="COMERCIO" {...register("workType")} /> Vendedor /
-                                        Comercio
-                                    </label>
-                                    <label className="flex items-center gap-2 text-micro font-bold uppercase">
-                                        <input type="radio" value="CONSTRUCCION" {...register("workType")} />{" "}
-                                        Construcción
-                                    </label>
-                                    <label className="flex items-center gap-2 text-micro font-bold uppercase">
-                                        <input type="radio" value="HOGAR" {...register("workType")} /> Trabajador del
-                                        hogar / Niñero
-                                    </label>
-                                    <label className="flex items-center gap-2 text-micro font-bold uppercase">
-                                        <input type="radio" value="TRANSPORTE" {...register("workType")} /> Transporte /
-                                        Mecánica
-                                    </label>
-                                    <label className="flex items-center gap-2 text-micro font-bold uppercase">
-                                        <input type="radio" value="OTRO" {...register("workType")} /> Otro trabajo
-                                    </label>
+                                    {WORK_TYPES.map((w) => (
+                                        <label
+                                            key={w.value}
+                                            className="flex items-center gap-2 text-micro font-bold uppercase"
+                                        >
+                                            <input type="radio" value={w.value} {...register("workType")} /> {w.label}
+                                        </label>
+                                    ))}
+                                    {watch("workType") === "OTRO" && (
+                                        <input
+                                            {...register("workTypeOther")}
+                                            className="uecg-field w-full uppercase font-bold"
+                                            placeholder="ESPECIFIQUE EL TRABAJO"
+                                        />
+                                    )}
                                 </div>
                                 {errors.workType && (
                                     <p className="text-micro font-bold text-red-500 uppercase mt-1">
@@ -550,6 +542,7 @@ export default function StepAddressSocio() {
                                         <option value="FINES_SEMANA">Fines de semana</option>
                                         <option value="DIAS_HABILES">Días hábiles</option>
                                         <option value="VACACIONES">En Vacaciones</option>
+                                        <option value="DIAS_FESTIVOS">Días festivos</option>
                                         <option value="EVENTUAL">Eventual / Esporádico</option>
                                     </select>
                                 </div>
@@ -592,8 +585,15 @@ export default function StepAddressSocio() {
                             <option value="A_PIE">A pie</option>
                             <option value="VEHICULO">En vehículo de transporte terrestre</option>
                             <option value="FLUVIAL">Fluvial</option>
-                            <option value="OTRO">Otro</option>
+                            <option value="OTRO">Otro (especifique)</option>
                         </select>
+                        {watch("transportType") === "OTRO" && (
+                            <input
+                                {...register("transportOther")}
+                                className="uecg-field w-full uppercase font-bold mt-2"
+                                placeholder="ESPECIFIQUE EL MEDIO DE TRANSPORTE"
+                            />
+                        )}
                         {errors.transportType && (
                             <p className="text-micro font-bold text-red-500 uppercase">
                                 {errors.transportType.message}
@@ -650,30 +650,22 @@ export default function StepAddressSocio() {
                                 4.7.2 Razones de abandono (Puede marcar varias):
                             </label>
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
-                                <label className="flex items-center gap-2 text-micro font-bold uppercase">
-                                    <input type="checkbox" value="TRABAJO" {...register("abandonReasons")} /> Trabajo /
-                                    Ayuda a padres
-                                </label>
-                                <label className="flex items-center gap-2 text-micro font-bold uppercase">
-                                    <input type="checkbox" value="SALUD" {...register("abandonReasons")} /> Enfermedad /
-                                    Accidente
-                                </label>
-                                <label className="flex items-center gap-2 text-micro font-bold uppercase">
-                                    <input type="checkbox" value="DINERO" {...register("abandonReasons")} /> Falta de
-                                    dinero
-                                </label>
-                                <label className="flex items-center gap-2 text-micro font-bold uppercase">
-                                    <input type="checkbox" value="VIAJE" {...register("abandonReasons")} /> Viaje o
-                                    traslado
-                                </label>
-                                <label className="flex items-center gap-2 text-micro font-bold uppercase">
-                                    <input type="checkbox" value="EMBARAZO" {...register("abandonReasons")} /> Embarazo
-                                    / Paternidad
-                                </label>
-                                <label className="flex items-center gap-2 text-micro font-bold uppercase">
-                                    <input type="checkbox" value="OTRA" {...register("abandonReasons")} /> Otra razón
-                                </label>
+                                {ABANDON_REASONS.map((r) => (
+                                    <label
+                                        key={r.value}
+                                        className="flex items-center gap-2 text-micro font-bold uppercase"
+                                    >
+                                        <input type="checkbox" value={r.value} {...register("abandonReasons")} /> {r.label}
+                                    </label>
+                                ))}
                             </div>
+                            {(watch("abandonReasons") ?? []).includes("OTRA") && (
+                                <input
+                                    {...register("abandonOther")}
+                                    className="uecg-field w-full uppercase font-bold mt-2"
+                                    placeholder="ESPECIFIQUE LA RAZÓN"
+                                />
+                            )}
                             {errors.abandonReasons && (
                                 <p className="text-micro font-bold text-red-500 uppercase mt-1">
                                     {errors.abandonReasons.message}
