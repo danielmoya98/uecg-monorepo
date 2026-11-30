@@ -48,12 +48,17 @@ class LogoStrokePainter extends CustomPainter {
     // En unidades del SVG: 1 px de pantalla = 1 / scale.
     final px = 1 / scale;
 
+    // Halo con un degradado radial (un solo círculo): mucho más barato que un
+    // desenfoque de la silueta en cada frame en teléfonos de gama baja.
     if (glow > 0) {
-      canvas.drawPath(
-        geometry.path,
+      final r = math.max(b.width, b.height) * 0.62;
+      canvas.drawCircle(
+        b.center,
+        r,
         Paint()
-          ..color = color.withValues(alpha: 0.28 * glow)
-          ..maskFilter = MaskFilter.blur(BlurStyle.normal, 18 * px),
+          ..shader = RadialGradient(
+            colors: [color.withValues(alpha: 0.30 * glow), color.withValues(alpha: 0)],
+          ).createShader(Rect.fromCircle(center: b.center, radius: r)),
       );
     }
 
@@ -69,21 +74,27 @@ class LogoStrokePainter extends CustomPainter {
         ..strokeCap = StrokeCap.round
         ..strokeJoin = StrokeJoin.round
         ..color = color.withValues(alpha: 0.95 * strokeAlpha);
-      final spark = Paint()
-        ..color = color.withValues(alpha: strokeAlpha)
-        ..maskFilter = MaskFilter.blur(BlurStyle.normal, 2.5 * px);
+      // Punta de la pluma: núcleo + aura translúcida (sin desenfoque).
+      final sparkCore = Paint()..color = color.withValues(alpha: strokeAlpha);
+      final sparkAura = Paint()..color = color.withValues(alpha: 0.22 * strokeAlpha);
 
       final contours = geometry.contours;
       for (var i = 0; i < contours.length; i++) {
         final delay = contours.length == 1 ? 0.0 : _stagger * i / (contours.length - 1);
         final t = ((draw - delay) / (1 - _stagger)).clamp(0.0, 1.0);
         if (t == 0) continue;
+        if (t == 1) {
+          canvas.drawPath(geometry.fullContours[i], stroke);
+          continue;
+        }
         final c = contours[i];
         final end = c.length * Curves.easeInOutSine.transform(t);
         canvas.drawPath(c.extractPath(0, end), stroke);
-        if (t < 1) {
-          final tip = c.getTangentForOffset(end)?.position;
-          if (tip != null) canvas.drawCircle(tip, 2.6 * px, spark);
+        final tip = c.getTangentForOffset(end)?.position;
+        if (tip != null) {
+          canvas
+            ..drawCircle(tip, 4.5 * px, sparkAura)
+            ..drawCircle(tip, 1.8 * px, sparkCore);
         }
       }
     }

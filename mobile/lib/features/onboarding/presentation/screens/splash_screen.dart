@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart' show rootBundle;
@@ -160,6 +161,13 @@ class _SplashScreenState extends ConsumerState<SplashScreen> with TickerProvider
     final blue = AppTheme.swissBlue;
     final next = AppTheme.pureWhite;
 
+    // Escala respecto al teléfono de referencia (393 dp de ancho), con límites
+    // para pantallas muy chicas y tablets; en pantallas bajas (horizontal) el
+    // emblema se limita por la altura para que nada se desborde.
+    final screen = MediaQuery.sizeOf(context);
+    final unit = (screen.shortestSide / 393).clamp(0.8, 1.5);
+    final logoWidth = math.min(196 * unit, screen.height * 0.26 / _Emblem.aspect);
+
     return AnimatedBuilder(
       animation: Listenable.merge([_intro, _exit, _breath]),
       builder: (context, _) {
@@ -168,50 +176,57 @@ class _SplashScreenState extends ConsumerState<SplashScreen> with TickerProvider
         // El azul se funde con el fondo de la pantalla siguiente.
         Color bg(Color c) => Color.lerp(c, next, exit)!;
 
-        return Scaffold(
-          backgroundColor: bg(blue),
-          // Ocupa toda la pantalla: sin esto la columna se encoge al ancho del pie.
-          body: Container(
-            width: double.infinity,
-            height: double.infinity,
-            // El azul es el mismo del splash anterior (swissBlue); solo hay un
-            // brillo muy leve detrás del emblema, los bordes no cambian de tono.
-            decoration: BoxDecoration(
-              gradient: RadialGradient(
-                center: const Alignment(0, -0.12),
-                radius: 0.75,
-                colors: [bg(Color.lerp(blue, Colors.white, 0.07)!), bg(blue)],
+        // La tipografía ya escala con la pantalla; el ajuste de texto del sistema
+        // se acota para que el splash mantenga su composición.
+        return MediaQuery.withClampedTextScaling(
+          maxScaleFactor: 1.15,
+          child: Scaffold(
+            backgroundColor: bg(blue),
+            // Ocupa toda la pantalla: sin esto la columna se encoge al ancho del pie.
+            body: Container(
+              width: double.infinity,
+              height: double.infinity,
+              // El azul es el mismo del splash anterior (swissBlue); solo hay un
+              // brillo muy leve detrás del emblema, los bordes no cambian de tono.
+              decoration: BoxDecoration(
+                gradient: RadialGradient(
+                  center: const Alignment(0, -0.12),
+                  radius: 0.75,
+                  colors: [bg(Color.lerp(blue, Colors.white, 0.07)!), bg(blue)],
+                ),
               ),
-            ),
-            child: SafeArea(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.center,
-                children: [
-                  const Spacer(flex: 5),
-                  Opacity(
-                    opacity: fade,
-                    child: Transform.scale(
-                      scale: 1 + 0.12 * exit,
-                      child: _Emblem(
-                        logo: _logo,
-                        logoFailed: _logoFailed,
-                        draw: _draw.value,
-                        fill: _fill.value,
-                        glow: _glow.value * (1 - 0.35 * _breath.value),
-                        title: _title.value,
+              child: SafeArea(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  children: [
+                    const Spacer(flex: 5),
+                    Opacity(
+                      opacity: fade,
+                      child: Transform.scale(
+                        scale: 1 + 0.12 * exit,
+                        child: _Emblem(
+                          width: logoWidth,
+                          unit: unit,
+                          logo: _logo,
+                          logoFailed: _logoFailed,
+                          draw: _draw.value,
+                          fill: _fill.value,
+                          glow: _glow.value * (1 - 0.35 * _breath.value),
+                          title: _title.value,
+                        ),
                       ),
                     ),
-                  ),
-                  const Spacer(flex: 6),
-                  Opacity(
-                    opacity: _footer.value * fade,
-                    child: Transform.translate(
-                      offset: Offset(0, 14 * (1 - _footer.value) + 10 * exit),
-                      child: _Footer(rule: _rule.value),
+                    const Spacer(flex: 6),
+                    Opacity(
+                      opacity: _footer.value * fade,
+                      child: Transform.translate(
+                        offset: Offset(0, 14 * (1 - _footer.value) + 10 * exit),
+                        child: _Footer(rule: _rule.value, unit: unit),
+                      ),
                     ),
-                  ),
-                  const SizedBox(height: 28),
-                ],
+                    const SizedBox(height: 28),
+                  ],
+                ),
               ),
             ),
           ),
@@ -223,6 +238,8 @@ class _SplashScreenState extends ConsumerState<SplashScreen> with TickerProvider
 
 class _Emblem extends StatelessWidget {
   const _Emblem({
+    required this.width,
+    required this.unit,
     required this.logo,
     required this.logoFailed,
     required this.draw,
@@ -233,27 +250,33 @@ class _Emblem extends StatelessWidget {
 
   final LogoGeometry? logo;
   final bool logoFailed;
-  final double draw, fill, glow, title;
+  final double width, unit, draw, fill, glow, title;
+
+  /// Alto / ancho del área del logo.
+  static const aspect = 144 / 196;
 
   @override
   Widget build(BuildContext context) {
     const color = AppTheme.onBlue;
     final Widget mark;
     if (logo != null) {
-      mark = CustomPaint(
-        size: const Size(196, 144),
-        painter: LogoStrokePainter(
-          geometry: logo!,
-          draw: draw,
-          fill: fill,
-          glow: glow,
-          color: color,
+      // Capa propia: el trazo se repinta sin arrastrar al resto de la pantalla.
+      mark = RepaintBoundary(
+        child: CustomPaint(
+          size: Size(width, width * aspect),
+          painter: LogoStrokePainter(
+            geometry: logo!,
+            draw: draw,
+            fill: fill,
+            glow: glow,
+            color: color,
+          ),
         ),
       );
     } else {
       mark = SizedBox(
-        width: 196,
-        height: 144,
+        width: width,
+        height: width * aspect,
         child: Opacity(
           opacity: logoFailed ? fill : 0,
           child: SvgPicture.asset(
@@ -268,7 +291,7 @@ class _Emblem extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         Semantics(label: 'Logo de la Unidad Educativa', image: true, child: mark),
-        const SizedBox(height: 30),
+        SizedBox(height: 30 * unit),
         Opacity(
           opacity: title,
           child: Text(
@@ -276,9 +299,9 @@ class _Emblem extends StatelessWidget {
             style: Theme.of(context).textTheme.labelSmall?.copyWith(
                   color: color,
                   // Las siglas llegan abiertas y se asientan.
-                  letterSpacing: 26 - 10 * title,
+                  letterSpacing: (26 - 10 * title) * unit,
                   fontWeight: FontWeight.w900,
-                  fontSize: 11,
+                  fontSize: 11 * unit,
                 ),
           ),
         ),
@@ -288,42 +311,49 @@ class _Emblem extends StatelessWidget {
 }
 
 class _Footer extends StatelessWidget {
-  const _Footer({required this.rule});
+  const _Footer({required this.rule, required this.unit});
 
-  final double rule;
+  final double rule, unit;
 
   @override
   Widget build(BuildContext context) {
     final base = Theme.of(context).textTheme.labelSmall;
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Container(
-          width: 36 * rule,
-          height: 1.5,
-          margin: const EdgeInsets.only(bottom: 14),
-          color: AppTheme.onBlue.withValues(alpha: 0.55),
+    // Nunca se desborda: en pantallas angostas o con texto ampliado se reduce.
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 24),
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              width: 36 * unit * rule,
+              height: 1.5,
+              margin: EdgeInsets.only(bottom: 14 * unit),
+              color: AppTheme.onBlue.withValues(alpha: 0.55),
+            ),
+            Text(
+              'UNIDAD EDUCATIVA',
+              style: base?.copyWith(
+                color: AppTheme.onBlue.withValues(alpha: 0.62),
+                fontSize: 10 * unit,
+                fontWeight: FontWeight.w500,
+                letterSpacing: 4.2 * unit,
+              ),
+            ),
+            SizedBox(height: 5 * unit),
+            Text(
+              'ERNESTO CHE GUEVARA',
+              style: base?.copyWith(
+                color: AppTheme.onBlue,
+                fontSize: 13 * unit,
+                fontWeight: FontWeight.w800,
+                letterSpacing: 2.6 * unit,
+              ),
+            ),
+          ],
         ),
-        Text(
-          'UNIDAD EDUCATIVA',
-          style: base?.copyWith(
-            color: AppTheme.onBlue.withValues(alpha: 0.62),
-            fontSize: 10,
-            fontWeight: FontWeight.w500,
-            letterSpacing: 4.2,
-          ),
-        ),
-        const SizedBox(height: 5),
-        Text(
-          'ERNESTO CHE GUEVARA',
-          style: base?.copyWith(
-            color: AppTheme.onBlue,
-            fontSize: 13,
-            fontWeight: FontWeight.w800,
-            letterSpacing: 2.6,
-          ),
-        ),
-      ],
+      ),
     );
   }
 }
