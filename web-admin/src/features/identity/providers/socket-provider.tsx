@@ -22,7 +22,6 @@ const EVENT_TYPES = [
   'carnets-ready',
   'carnets-progress',
   'carnets-failed',
-  'export-reports-ready',
   'export-ready',
   'export-progress',
   'export-failed',

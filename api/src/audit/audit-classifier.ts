@@ -135,7 +135,6 @@ const RULES: Rule[] = [
   ['POST', /\/identity\/export\//, 'SECRETARÍA', 'QR_EXPORT', 'Exportó credenciales en lote'],
   ['POST', /\/reports\/grade-sheet$/, 'CALIFICACIONES', 'GRADE_SHEET_EXPORT', 'Exportó una sábana de notas en PDF'],
   ['POST', /\/reports\/attendance-sheet$/, 'ASISTENCIA', 'ATTENDANCE_SHEET_EXPORT', 'Exportó una planilla de asistencia en PDF'],
-  ['POST', /\/reports\/bulletins/, 'SECRETARÍA', 'BULLETINS_EXPORT', 'Generó libretas en lote'],
 
   // ── Disciplina ────────────────────────────────────────
   ['POST', /\/discipline\/records$/, 'DISCIPLINA', 'DISCIPLINE_RECORD', 'Registró una falta disciplinaria'],

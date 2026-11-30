@@ -101,28 +101,22 @@ describe('Módulo Students - Pruebas Unitarias y de Humo', () => {
   })
 
   describe('StudentsHeader', () => {
-    it('debe renderizar el título correctamente y los botones de acción', () => {
-      const handleOpenMassiveExport = vi.fn()
+    it('debe renderizar el título y ya no ofrece boletines por curso', () => {
       render(
         <StudentsHeader
           currentYearName="2026"
           canCreateStudent={true}
-          canDownloadReports={true}
           isLoaded={true}
           isFetching={false}
           isPending={false}
-          onOpenMassiveExport={handleOpenMassiveExport}
         />
       )
 
       expect(screen.getByText('Población Escolar')).toBeInTheDocument()
       expect(screen.getByText('GESTIÓN 2026')).toBeInTheDocument()
       
-      const massiveBtn = screen.getByRole('button', { name: /Boletines por Curso/i })
-      expect(massiveBtn).toBeInTheDocument()
-      
-      fireEvent.click(massiveBtn)
-      expect(handleOpenMassiveExport).toHaveBeenCalledTimes(1)
+      // Los boletines se consultan en la app móvil: no hay exportación por curso.
+      expect(screen.queryByRole('button', { name: /Boletines por Curso/i })).toBeNull()
     })
   })
 })

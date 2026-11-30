@@ -21,7 +21,6 @@ import StudentActionDrawer from "./StudentActionDrawer";
 import StudentCarnetDrawer from "./StudentCarnetDrawer";
 import GuardianLinksDrawer from "./GuardianLinksDrawer";
 import AnnualReportDrawer from "./AnnualReportDrawer";
-import { MassiveBulletinsDrawer, useReportsExport } from "@/features/reports";
 import { logger } from '@/shared/utils/logger'
 import type { StudentRow } from '../types/student-row'
 import { studentsPagePermissions } from '../lib/students-permissions'
@@ -31,7 +30,7 @@ export default function StudentsPage() {
   const { can } = useRouteContext({ from: "/_authenticated" });
   // El docente consulta a sus estudiantes; no emite credenciales, no gestiona
   // fólder/notificaciones ni da de baja (eso es de Secretaría y Dirección).
-  const { canCreateStudent, canDownloadReports, capabilities } = studentsPagePermissions(can);
+  const { canCreateStudent, capabilities } = studentsPagePermissions(can);
 
   // 2. Inyección de Estado y Consultas (TanStack Query)
   const {
@@ -58,13 +57,11 @@ export default function StudentsPage() {
 
   // Estados visuales locales
   const [viewMode, setViewMode] = useState<"table" | "grid">("table");
-  const [isMassiveExportOpen, setIsMassiveExportOpen] = useState(false);
   const [guardiansTarget, setGuardiansTarget] = useState<StudentRow | null>(null);
   const [annualTarget, setAnnualTarget] = useState<StudentRow | null>(null);
   const canManageGuardianLinks = can("manage:all", "GuardianLink") || can("manage:all", "all");
   const canReadAnnualReport =
     can("read:all", "AnnualClosure") || can("manage:all", "AnnualClosure") || can("manage:all", "all");
-  const { isExporting, setIsExporting } = useReportsExport();
 
   // 3. Orquestador de drawers
   const {
@@ -165,11 +162,9 @@ export default function StudentsPage() {
 
         currentYearName={currentYear?.year?.toString()}
         canCreateStudent={canCreateStudent}
-        canDownloadReports={canDownloadReports}
         isLoaded={true}
         isFetching={isFetching}
-        isPending={isPending || isExporting}
-        onOpenMassiveExport={() => setIsMassiveExportOpen(true)}
+        isPending={isPending}
       />
 
       <StudentsFilters
@@ -274,14 +269,6 @@ export default function StudentsPage() {
         enrollment={guardiansTarget}
       />
 
-      <MassiveBulletinsDrawer
-        isOpen={isMassiveExportOpen}
-        onClose={() => setIsMassiveExportOpen(false)}
-        academicYearId={currentYear?.id || ""}
-        allowedLevels={allowedLevels}
-        availableClassrooms={availableClassrooms}
-        onStartExport={() => setIsExporting(true)}
-      />
     </div>
   );
 }

@@ -1,18 +1,13 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
-import { InjectQueue } from '@nestjs/bullmq';
-import { Queue } from 'bullmq';
 import { PrismaService } from '../prisma/prisma.service';
 import { InstitutionConfigService } from '../institutions/institution-config.service';
-import type { Response } from 'express';
 import { qualitativeOf } from '../common/helpers/qualitative-scale';
-import { sendExportZip } from '../common/helpers/export-file';
 
 @Injectable()
 export class ReportsService {
   constructor(
     private prisma: PrismaService,
     private institutionConfig: InstitutionConfigService,
-    @InjectQueue('reports-queue') private reportsQueue: Queue, // Inyectamos BullMQ
   ) {}
 
   // 1. Obtener Datos Estructurados para una Sola Libreta
@@ -136,32 +131,6 @@ export class ReportsService {
       classroom: enrollment.classroom,
       campos: camposArray,
     };
-  }
-  // 2. Encolar la petición masiva (Se ejecutará en segundo plano)
-
-  async queueMassiveBulletins(payload: {
-    academicYearId: string;
-    classroomId?: string;
-    level?: string; // 🔥 NUEVO
-    userId: string;
-  }) {
-    const job = await this.reportsQueue.add('generate-massive-bulletins', {
-      academicYearId: payload.academicYearId,
-      classroomId: payload.classroomId,
-      level: payload.level, // Pasamos el nivel a la cola
-      userId: payload.userId,
-    });
-
-    return {
-      success: true,
-      message: 'La generación masiva ha comenzado en segundo plano.',
-      jobId: job.id,
-    };
-  }
-
-  // 3. Descargar el archivo ZIP generado por el Worker
-  async downloadZip(fileName: string, res: Response) {
-    sendExportZip(fileName, res);
   }
 
 }
