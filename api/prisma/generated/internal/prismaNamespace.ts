@@ -3863,7 +3863,8 @@ export const InstitutionScalarFieldEnum = {
   absentToleranceMinutes: 'absentToleranceMinutes',
   notificationFrequency: 'notificationFrequency',
   winterScheduleEnabled: 'winterScheduleEnabled',
-  winterScheduleDelayMinutes: 'winterScheduleDelayMinutes'
+  winterScheduleDelayMinutes: 'winterScheduleDelayMinutes',
+  enableDecemberExam: 'enableDecemberExam'
 } as const
 
 export type InstitutionScalarFieldEnum = (typeof InstitutionScalarFieldEnum)[keyof typeof InstitutionScalarFieldEnum]
