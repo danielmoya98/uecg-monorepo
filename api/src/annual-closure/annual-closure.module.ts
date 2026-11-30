@@ -7,9 +7,10 @@ import { SystemNotificationsModule } from '../system-notifications/system-notifi
 import { InstitutionsModule } from '../institutions/institutions.module';
 import { ClosureWizardService } from './closure-wizard.service';
 import { ClosureRolloverService } from './closure-rollover.service';
+import { AcademicYearsModule } from '../academic-years/academic-years.module';
 
 @Module({
-  imports: [PrismaModule, SystemNotificationsModule, InstitutionsModule],
+  imports: [PrismaModule, SystemNotificationsModule, InstitutionsModule, AcademicYearsModule],
   controllers: [AnnualClosureController],
   providers: [AnnualClosureService, AnnualClosureListener, ClosureWizardService, ClosureRolloverService],
   exports: [AnnualClosureService],

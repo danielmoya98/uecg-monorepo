@@ -2,7 +2,8 @@ import { BadRequestException, Injectable, NotFoundException } from '@nestjs/comm
 import { PrismaService } from '../prisma/prisma.service';
 import { SystemNotificationsService } from '../system-notifications/system-notifications.service';
 import { InstitutionConfigService } from '../institutions/institution-config.service';
-import { ClosureRolloverService } from './closure-rollover.service';
+import { ClosureRolloverService, closureYearId } from './closure-rollover.service';
+import { AcademicYearsService } from '../academic-years/academic-years.service';
 import {
   AcademicStatus,
   EnrollmentStatus,
@@ -48,6 +49,12 @@ const studentName = (s: { names: string; lastNamePaterno: string | null; lastNam
 
 const CLOSURE_REMINDER = 'closure-grade-reminder';
 
+/** Pasos que deben estar listos para activar la gestión siguiente. */
+const REQUIRED_STEPS = [
+  'grades', 'requests', 'close-trimester', 'averages', 'december', 'dictamen',
+  'next-year', 'continuity', 'projection', 'migration',
+];
+
 export interface PendingItem {
   assignmentId: string;
   classroom: string;
@@ -71,18 +78,17 @@ export class ClosureWizardService {
     private readonly notifications: SystemNotificationsService,
     private readonly institutionConfig: InstitutionConfigService,
     private readonly rollover: ClosureRolloverService,
+    private readonly academicYears: AcademicYearsService,
   ) {}
 
   private async resolveYear(academicYearId?: string) {
-    const year = academicYearId
+    const id = await closureYearId(this.prisma, academicYearId);
+    const year = id
       ? await this.prisma.academicYear.findUnique({
-          where: { id: academicYearId },
+          where: { id },
           include: { trimesters: { orderBy: { order: 'asc' } } },
         })
-      : await this.prisma.academicYear.findFirst({
-          where: { status: AcademicStatus.ACTIVE },
-          include: { trimesters: { orderBy: { order: 'asc' } } },
-        });
+      : null;
     if (!year) throw new NotFoundException('No hay una gestión escolar activa para cerrar.');
     return year;
   }
@@ -517,13 +523,24 @@ export class ClosureWizardService {
           : `${r.eligible} estudiante(s) pasarán a ${year.year + 1} (promovidos al grado siguiente, retenidos al mismo).`,
     });
 
-    // 12. Activar la gestión siguiente
+    // 12. Activar la gestión siguiente y cerrar la actual
+    const closed = year.status === AcademicStatus.CLOSED && nextYear?.status === AcademicStatus.ACTIVE;
+    const pendingSteps = steps.filter((x) => REQUIRED_STEPS.includes(x.id) && x.status !== 'done' && x.status !== 'off');
+    const withoutTeachers = nextYear
+      ? await this.prisma.classroom.count({ where: { academicYearId: nextYear.id, subjectAssignments: { none: {} } } })
+      : 0;
     steps.push({
       id: 'activate',
       title: `Activar ${year.year + 1} y cerrar ${year.year}`,
       who: 'Dirección',
-      status: 'soon',
-      summary: 'Se habilita en la siguiente etapa del asistente.',
+      status: closed ? 'done' : pendingSteps.length ? 'blocked' : 'todo',
+      blockers: closed || !pendingSteps.length ? undefined : pendingSteps.map((x) => `Falta: ${x.title}.`),
+      summary: closed
+        ? `Gestión ${year.year} cerrada. ${year.year + 1} es la gestión vigente.`
+        : `Al activar ${year.year + 1}, ${year.year} queda cerrada: solo consulta. ` +
+          'Egresados y tutores sin hijos inscritos pasan a solo lectura en la app.' +
+          (irregular.length ? ` ${irregular.length} estudiante(s) sin regularizar se quedan en ${year.year}.` : '') +
+          (withoutTeachers ? ` ${withoutTeachers} curso(s) de ${year.year + 1} aún no tienen docentes (Carga Horaria).` : ''),
     });
 
     return {
@@ -597,5 +614,23 @@ export class ClosureWizardService {
     }
 
     return { notified: targets.length, teachers: targets.map((t) => ({ teacherId: t.teacherId, name: t.name, missing: t.missing })) };
+  }
+
+  // ===========================================================
+  // ACTIVAR LA GESTIÓN SIGUIENTE
+  // ===========================================================
+
+  /**
+   * Último paso: activa la gestión siguiente, lo que cierra la actual (con las
+   * validaciones de siempre: trimestres cerrados y sin trámites pendientes).
+   */
+  async activateNextYear(academicYearId?: string) {
+    const status = await this.getStatus(academicYearId);
+    const step = status.steps.find((x) => x.id === 'activate')!;
+    if (step.status === 'done') throw new BadRequestException('La gestión siguiente ya está activa.');
+    if (step.status !== 'todo') throw new BadRequestException(step.blockers?.join(' ') || 'Faltan pasos del cierre.');
+    const next = status.nextYear!;
+    await this.academicYears.update(next.id, { status: AcademicStatus.ACTIVE });
+    return { message: `La gestión ${next.year} está activa y ${status.academicYear.year} quedó cerrada.` };
   }
 }

@@ -293,6 +293,16 @@ function StepDetail({ step, data, onChanged }: { step: WizardStep; data: Closure
         {step.id === 'continuity' && <ContinuityStep />}
         {step.id === 'projection' && data.nextYear && <ProjectionStep step={step} />}
         {step.id === 'migration' && <MigrationStep step={step} />}
+        {step.id === 'activate' && step.status === 'todo' && (
+          <ActionButton
+            icon={<CheckCircle2 className="w-4 h-4" />}
+            label={`Activar ${data.academicYear.year + 1}`}
+            confirmTitle={`¿Activar ${data.academicYear.year + 1} y cerrar ${data.academicYear.year}?`}
+            confirmText={`${data.academicYear.year} queda cerrada y solo se podrá consultar. La app pasa a mostrar ${data.academicYear.year + 1}; egresados y tutores sin hijos inscritos quedan en solo lectura. No se puede deshacer desde el asistente.`}
+            run={() => ClosureWizardService.activateNextYear()}
+            onDone={onChanged}
+          />
+        )}
       </div>
     </section>
   )

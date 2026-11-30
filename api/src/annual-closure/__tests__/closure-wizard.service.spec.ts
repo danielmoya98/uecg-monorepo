@@ -18,6 +18,8 @@ function build(
     averagesAt?: Date;
     promotionDate?: Date;
     closed?: boolean;
+    nextYear?: any;
+    rollover?: any;
   } = {},
 ) {
   const enrollments = overrides.enrollments ?? [
@@ -31,14 +33,18 @@ function build(
     { enrollmentId: 'e2', teacherAssignmentId: 'a1', trimesterId: 't2', status: 'PUBLISHED', finalScore: 55 },
     { enrollmentId: 'e1', teacherAssignmentId: 'a1', trimesterId: 't3', status: 'DRAFT', finalScore: 80 },
   ];
+  const year26 = {
+    id: 'y26', year: 2026, status: 'ACTIVE', startDate: d('2026-02-02'), endDate: d('2026-12-11'), continuityConfirmedAt: null,
+    trimesters: overrides.closed ? trimesters.map((t) => ({ ...t, isOpen: false })) : trimesters,
+  };
   const prisma: any = {
     academicYear: {
-      findFirst: jest.fn().mockResolvedValue({
-        id: 'y26', year: 2026, status: 'ACTIVE', startDate: d('2026-02-02'), endDate: d('2026-12-11'),
-        trimesters: overrides.closed ? trimesters.map((t) => ({ ...t, isOpen: false })) : trimesters,
-      }),
-      findUnique: jest.fn().mockResolvedValue(null),
+      findFirst: jest.fn().mockResolvedValue(year26),
+      findUnique: jest.fn().mockImplementation(({ where }: any) =>
+        Promise.resolve(where.id === 'y26' ? year26 : where.year === 2027 ? (overrides.nextYear ?? null) : null),
+      ),
     },
+    classroom: { count: jest.fn().mockResolvedValue(0) },
     teacherAssignment: {
       findMany: jest.fn().mockResolvedValue([
         {
@@ -81,9 +87,12 @@ function build(
   const notifications: any = { createNotification: jest.fn().mockResolvedValue({}) };
   const config: any = { get: jest.fn().mockResolvedValue({ id: 'i1', enableDecemberExam: overrides.enableDecemberExam ?? false }) };
   const rollover: any = {
-    summary: jest.fn().mockResolvedValue({ total: 2, leaves: 0, moved: 0, eligible: 2, missingCourses: 0, emptyCourses: 0 }),
+    summary: jest.fn().mockResolvedValue(
+      overrides.rollover ?? { total: 2, leaves: 0, moved: 0, eligible: 2, missingCourses: 0, emptyCourses: 0 },
+    ),
   };
-  return { service: new ClosureWizardService(prisma, notifications, config, rollover), notifications };
+  const academicYears: any = { update: jest.fn().mockResolvedValue({}) };
+  return { service: new ClosureWizardService(prisma, notifications, config, rollover, academicYears), notifications, academicYears };
 }
 
 describe('ClosureWizardService', () => {
@@ -161,5 +170,23 @@ describe('ClosureWizardService', () => {
     expect(steps.averages.status).toBe('todo');
     expect(steps.averages.summary).toContain('vuelve a calcular');
     expect(steps.dictamen.status).toBe('todo');
+  });
+
+  it('activa la gestión siguiente solo con todos los pasos listos', async () => {
+    const summaries = [
+      { annualAverage: 70, isApproved: true, needsDecemberExam: false, decemberExamScore: null },
+      { annualAverage: 65, isApproved: true, needsDecemberExam: false, decemberExamScore: null },
+    ];
+    const grades = ['t1', 't2', 't3'].flatMap((t) =>
+      ['e1', 'e2'].map((e) => ({ enrollmentId: e, teacherAssignmentId: 'a1', trimesterId: t, status: 'LOCKED', finalScore: 70 })),
+    );
+    const base = {
+      closed: true, grades, summaries, averagesAt: d('2026-12-05'), promotionDate: d('2026-12-06'),
+      nextYear: { id: 'y27', year: 2027, status: 'PLANNING', startDate: d('2027-02-01'), endDate: d('2027-12-10'), _count: { classrooms: 12 } },
+    };
+    // Falta una prórroga por responder: bloqueado.
+    const blocked = build(base);
+    await expect(blocked.service.activateNextYear()).rejects.toThrow('Solicitudes');
+    expect(blocked.academicYears.update).not.toHaveBeenCalled();
   });
 });

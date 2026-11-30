@@ -62,6 +62,25 @@ const sortTargets = <T extends { level: EducationLevel; grade: SchoolGrade; shif
   LEVEL_ORDER.indexOf(a.level) - LEVEL_ORDER.indexOf(b.level) ||
   GRADES.indexOf(a.grade) - GRADES.indexOf(b.grade);
 
+/**
+ * Gestión que muestra el asistente: la activa; pero si la activa todavía no
+ * empezó y la anterior ya se cerró, el cierre recién terminado (así la
+ * directora ve el resultado hasta que arranquen las clases).
+ */
+export async function closureYearId(prisma: PrismaService, academicYearId?: string): Promise<string | null> {
+  if (academicYearId) return academicYearId;
+  const active = await prisma.academicYear.findFirst({
+    where: { status: AcademicStatus.ACTIVE },
+    select: { id: true, year: true, startDate: true },
+  });
+  if (!active) return null;
+  if (active.startDate > new Date()) {
+    const prev = await prisma.academicYear.findUnique({ where: { year: active.year - 1 }, select: { id: true, status: true } });
+    if (prev?.status === AcademicStatus.CLOSED) return prev.id;
+  }
+  return active.id;
+}
+
 type Year = { id: string; year: number; status: AcademicStatus; continuityConfirmedAt: Date | null };
 
 @Injectable()
@@ -70,9 +89,8 @@ export class ClosureRolloverService {
 
   private async years(academicYearId?: string) {
     const select = { id: true, year: true, status: true, continuityConfirmedAt: true } as const;
-    const year: Year | null = academicYearId
-      ? await this.prisma.academicYear.findUnique({ where: { id: academicYearId }, select })
-      : await this.prisma.academicYear.findFirst({ where: { status: AcademicStatus.ACTIVE }, select });
+    const id = await closureYearId(this.prisma, academicYearId);
+    const year: Year | null = id ? await this.prisma.academicYear.findUnique({ where: { id }, select }) : null;
     if (!year) throw new NotFoundException('No hay una gestión escolar activa para cerrar.');
     const next: Year | null = await this.prisma.academicYear.findUnique({ where: { year: year.year + 1 }, select });
     return { year, next };

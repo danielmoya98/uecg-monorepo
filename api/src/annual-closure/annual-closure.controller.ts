@@ -142,6 +142,14 @@ export class AnnualClosureController {
     return this.rollover.undoRollover(dto.academicYearId);
   }
 
+  @Post('wizard/activate')
+  @RequirePermissions(SystemPermissions.MANAGE_ALL_ANNUAL_CLOSURE)
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({ summary: 'Activa la gestión siguiente y cierra la actual (último paso del cierre)' })
+  activateNextYear(@Body() dto: ClosureYearDto) {
+    return this.wizard.activateNextYear(dto.academicYearId);
+  }
+
   @Get('settings')
   @RequirePermissions(
     SystemPermissions.READ_ALL_ANNUAL_CLOSURE,

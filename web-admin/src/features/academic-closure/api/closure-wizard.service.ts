@@ -40,4 +40,7 @@ export const ClosureWizardService = {
   executeRollover: async () => unwrap<{ moved: number; message: string }>(await api.post('/annual-closure/wizard/rollover', {})),
 
   undoRollover: async () => unwrap<{ removed: number; message: string }>(await api.post('/annual-closure/wizard/rollover/undo', {})),
+
+  activateNextYear: async () =>
+    unwrap<{ message: string }>(await api.post('/annual-closure/wizard/activate', {})),
 }

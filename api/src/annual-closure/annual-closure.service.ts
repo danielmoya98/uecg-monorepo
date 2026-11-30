@@ -24,6 +24,7 @@ import {
   SchoolGrade,
   AcademicStatus,
 } from '../../prisma/generated/client';
+import { reportYearId } from '../common/account-standing';
 
 /** Nota mínima de aprobación (Ley 070). */
 export const PASSING_SCORE = 51;
@@ -832,13 +833,12 @@ export class AnnualClosureService {
     let yearId = academicYearId;
 
     if (!yearId) {
-      const activeYear = await this.prisma.academicYear.findFirst({
-        where: { status: AcademicStatus.ACTIVE },
-      });
-      if (!activeYear) {
+      // La gestión vigente; para un egresado, la última que cursó.
+      const found = await reportYearId(this.prisma, studentId);
+      if (!found) {
         throw new NotFoundException('No hay una gestión escolar activa.');
       }
-      yearId = activeYear.id;
+      yearId = found;
     }
 
     const enrollment = await this.prisma.enrollment.findFirst({
