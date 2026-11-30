@@ -1,6 +1,14 @@
 import { useFormContext } from "react-hook-form";
 import type { RudeFormValues } from "@/features/students/api/student.schema";
 import { DateField } from '@/shared/ui'
+import {
+    DISABILITY_TYPES,
+    FOREIGN_DOCUMENTS,
+    TALENT_MODALITY_DIRECT,
+    TALENT_MODALITY_INDIRECT,
+    TALENT_SPECIFICS,
+    degreesFor,
+} from "@/features/students/lib/rude-catalog";
 
 export default function StepIdentity() {
     const {
@@ -18,6 +26,8 @@ export default function StepIdentity() {
     const learningStatus = watch("learningDisabilityStatus");
     const hasTalent = watch("hasExtraordinaryTalent");
     const talentType = watch("talentType");
+    const disabilityType = watch("disabilityType");
+    const supportLocations = watch("learningSupportLocation") ?? [];
 
     return (
         <div className="animate-in fade-in slide-in-from-right-4 duration-300">
@@ -117,11 +127,20 @@ export default function StepIdentity() {
                 )}
 
                 <div className="flex flex-col gap-1.5 md:col-span-3">
-                    <label className="label-swiss !mb-0 !text-micro">Provincia / Localidad</label>
+                    <label className="label-swiss !mb-0 !text-micro">Provincia</label>
                     <input
                         {...register("birthProvince")}
                         className="uecg-field w-full uppercase font-bold"
-                        placeholder="EJ: OROPEZA, SUCRE"
+                        placeholder="EJ: OROPEZA"
+                    />
+                </div>
+
+                <div className="flex flex-col gap-1.5 md:col-span-3">
+                    <label className="label-swiss !mb-0 !text-micro">Localidad</label>
+                    <input
+                        {...register("birthLocality")}
+                        className="uecg-field w-full uppercase font-bold"
+                        placeholder="EJ: SUCRE"
                     />
                 </div>
 
@@ -196,8 +215,13 @@ export default function StepIdentity() {
                         className="uecg-field w-full uppercase font-bold cursor-pointer"
                     >
                         <option value="CI">CÉDULA IDENTIDAD (CI)</option>
-                        <option value="PASAPORTE">PASAPORTE</option>
-                        <option value="DNI">DNI (EXTRANJERO)</option>
+                        <optgroup label="2.5.1 Solo para extranjeros">
+                            {FOREIGN_DOCUMENTS.map((d) => (
+                                <option key={d.value} value={d.value}>
+                                    {d.label.toUpperCase()}
+                                </option>
+                            ))}
+                        </optgroup>
                     </select>
                 </div>
 
@@ -330,12 +354,11 @@ export default function StepIdentity() {
           aria-invalid={!!errors.disabilityType}
                                 >
                                     <option value="">-- SELECCIONE TIPO --</option>
-                                    <option value="AUDITIVA">AUDITIVA</option>
-                                    <option value="VISUAL">VISUAL (Ceguera / Baja Visión)</option>
-                                    <option value="INTELECTUAL">INTELECTUAL</option>
-                                    <option value="FISICA_MOTORA">FÍSICA-MOTORA</option>
-                                    <option value="MENTAL_PSIQUICA">MENTAL O PSÍQUICA</option>
-                                    <option value="MULTIPLE">MÚLTIPLE</option>
+                                    {DISABILITY_TYPES.map((t) => (
+                                        <option key={t.value} value={t.value}>
+                                            {t.label.toUpperCase()}
+                                        </option>
+                                    ))}
                                 </select>
                                 {errors.disabilityType && (
                                     <p className="text-micro font-bold text-red-500 uppercase">
@@ -349,10 +372,11 @@ export default function StepIdentity() {
                                     className="uecg-field w-full md:w-1/2 font-bold uppercase cursor-pointer"
                                 >
                                     <option value="">-- SELECCIONE GRADO --</option>
-                                    <option value="LEVE">LEVE</option>
-                                    <option value="MODERADO">MODERADO</option>
-                                    <option value="GRAVE">GRAVE</option>
-                                    <option value="MUY_GRAVE">MUY GRAVE</option>
+                                    {degreesFor(disabilityType).map((d) => (
+                                        <option key={d.value} value={d.value}>
+                                            {d.label.toUpperCase()}
+                                        </option>
+                                    ))}
                                 </select>
                             </div>
                         </div>
@@ -483,6 +507,13 @@ export default function StepIdentity() {
                                     <input type="checkbox" value="OTRA" {...register("learningSupportLocation")} /> Otra
                                     Institución
                                 </label>
+                                {supportLocations.includes("OTRA") && (
+                                    <input
+                                        {...register("learningSupportOther")}
+                                        className="uecg-field w-full uppercase font-bold"
+                                        placeholder="ESPECIFIQUE LA INSTITUCIÓN"
+                                    />
+                                )}
                                 <label className="flex items-center gap-2 text-micro font-bold uppercase">
                                     <input type="checkbox" value="NINGUNO" {...register("learningSupportLocation")} />{" "}
                                     No recibe apoyo
@@ -539,34 +570,15 @@ export default function StepIdentity() {
 
                                 {talentType === "ESPECIFICO" && (
                                     <div className="ml-4 pl-4 border-l-2 border-uecg-blue flex flex-col gap-2 animate-in fade-in">
-                                        <label className="flex items-center gap-2 text-micro font-bold uppercase">
-                                            <input type="checkbox" value="ARTISTICO" {...register("talentSpecifics")} />{" "}
-                                            Artístico
-                                        </label>
-                                        <label className="flex items-center gap-2 text-micro font-bold uppercase">
-                                            <input
-                                                type="checkbox"
-                                                value="HUMANISTICO"
-                                                {...register("talentSpecifics")}
-                                            />{" "}
-                                            Humanístico
-                                        </label>
-                                        <label className="flex items-center gap-2 text-micro font-bold uppercase">
-                                            <input type="checkbox" value="MUSICAL" {...register("talentSpecifics")} />{" "}
-                                            Musical
-                                        </label>
-                                        <label className="flex items-center gap-2 text-micro font-bold uppercase">
-                                            <input type="checkbox" value="DEPORTIVO" {...register("talentSpecifics")} />{" "}
-                                            Deportivo
-                                        </label>
-                                        <label className="flex items-center gap-2 text-micro font-bold uppercase">
-                                            <input
-                                                type="checkbox"
-                                                value="CIENTIFICO"
-                                                {...register("talentSpecifics")}
-                                            />{" "}
-                                            Científico Tecnológico
-                                        </label>
+                                        {TALENT_SPECIFICS.map((t) => (
+                                            <label
+                                                key={t.value}
+                                                className="flex items-center gap-2 text-micro font-bold uppercase"
+                                            >
+                                                <input type="checkbox" value={t.value} {...register("talentSpecifics")} />{" "}
+                                                {t.label}
+                                            </label>
+                                        ))}
                                     </div>
                                 )}
                             </div>
@@ -591,24 +603,27 @@ export default function StepIdentity() {
 
                                 <div className="flex flex-col gap-2">
                                     <label className="label-swiss !mb-0 !text-micro">
-                                        2.11.2 Modalidad de Atención (Especial)
+                                        2.11.2 Modalidad educativa del Centro de Educación Especial
                                     </label>
-                                    <label className="flex items-center gap-2 text-micro font-bold uppercase">
-                                        <input type="checkbox" value="TUTORIA_EXTRA" {...register("talentModality")} />{" "}
-                                        Tutorías extracurriculares
-                                    </label>
-                                    <label className="flex items-center gap-2 text-micro font-bold uppercase">
-                                        <input
-                                            type="checkbox"
-                                            value="ADAPTACION_CURRICULAR"
-                                            {...register("talentModality")}
-                                        />{" "}
-                                        Adaptaciones curriculares
-                                    </label>
-                                    <label className="flex items-center gap-2 text-micro font-bold uppercase">
-                                        <input type="checkbox" value="ACELERACION" {...register("talentModality")} />{" "}
-                                        Aceleración educativa
-                                    </label>
+                                    {[
+                                        { title: "Modalidad directa", items: TALENT_MODALITY_DIRECT },
+                                        { title: "Modalidad indirecta", items: TALENT_MODALITY_INDIRECT },
+                                    ].map((group) => (
+                                        <div key={group.title} className="flex flex-col gap-1.5">
+                                            <span className="text-micro font-black uppercase text-gray-500">
+                                                {group.title}
+                                            </span>
+                                            {group.items.map((m) => (
+                                                <label
+                                                    key={m.value}
+                                                    className="flex items-center gap-2 text-micro font-bold uppercase"
+                                                >
+                                                    <input type="checkbox" value={m.value} {...register("talentModality")} />{" "}
+                                                    {m.label}
+                                                </label>
+                                            ))}
+                                        </div>
+                                    ))}
                                 </div>
                             </div>
                         </div>

@@ -56,6 +56,7 @@ export const rudeSchema = z
     learningDisabilityStatus: z.enum(["DIAGNOSTICO", "INFORME", "SIN_DIAGNOSTICO", "NO"]).default("NO"),
     learningDisabilityTypes: optionalArray,
     learningSupportLocation: optionalArray,
+    learningSupportOther: optionalString,
 
     // --- TALENTO ---
     hasExtraordinaryTalent: z.boolean().default(false),
@@ -99,18 +100,22 @@ export const rudeSchema = z
     didWork: z.string().default("NO"),
     workedMonths: optionalArray,
     workType: optionalString,
+    workTypeOther: optionalString,
     workShift: optionalArray,
     workFrequency: optionalString,
     gotPaid: optionalString,
 
     transportType: requiredString,
     transportTime: requiredString,
+    transportOther: optionalString,
 
     abandonedLastYear: z.boolean().default(false),
     abandonReasons: optionalArray,
+    abandonOther: optionalString,
 
     // --- VIVE CON ---
     livesWith: requiredString,
+    fosterCenterName: optionalString,
 
     // --- TUTORES ---
     guardians: z
@@ -130,6 +135,8 @@ export const rudeSchema = z
           phone: requiredString,
           jobTitle: optionalString,
           institution: optionalString,
+          kinship: optionalString,
+          registeredAt: optionalString,
         })
       )
       .min(1, "Debe registrar al menos un tutor"),
