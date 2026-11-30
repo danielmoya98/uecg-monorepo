@@ -24,19 +24,14 @@ import AnnualReportDrawer from "./AnnualReportDrawer";
 import { MassiveBulletinsDrawer, useReportsExport } from "@/features/reports";
 import { logger } from '@/shared/utils/logger'
 import type { StudentRow } from '../types/student-row'
+import { studentsPagePermissions } from '../lib/students-permissions'
 
 export default function StudentsPage() {
   // 1. Permisos ABAC síncronos desde TanStack Router Context
   const { can } = useRouteContext({ from: "/_authenticated" });
-  const canCreateStudent = can("create:any", "Student") || can("manage:all", "all");
-  const canDownloadReports = can("read:any", "Grade") || can("manage:all", "all");
   // El docente consulta a sus estudiantes; no emite credenciales, no gestiona
   // fólder/notificaciones ni da de baja (eso es de Secretaría y Dirección).
-  const capabilities = {
-    identity: can("create:any", "Identity") || can("manage:all", "all"),
-    manage: can("write:any", "Enrollment") || can("manage:all", "all"),
-    bulletin: canDownloadReports,
-  };
+  const { canCreateStudent, canDownloadReports, capabilities } = studentsPagePermissions(can);
 
   // 2. Inyección de Estado y Consultas (TanStack Query)
   const {
