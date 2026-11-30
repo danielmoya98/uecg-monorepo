@@ -6,7 +6,6 @@ import { AuthService } from '../../auth.service';
 import { PrismaService } from '../../../prisma/prisma.service';
 import { AuthTokenService } from '../auth-token.service';
 import { AuthPasswordService } from '../auth-password.service';
-import { AuthRecoveryService } from '../auth-recovery.service';
 import { AuthMobileService } from '../auth-mobile.service';
 import { EncryptionService } from '../../../common/services/encryption.service';
 
@@ -68,10 +67,6 @@ describe('AuthService', () => {
     setupNewPassword: jest.fn(),
   };
 
-  const mockAuthRecoveryService = {
-    requestPasswordReset: jest.fn(),
-    resetPasswordWithCode: jest.fn(),
-  };
 
   const mockAuthMobileService = {
     registerGuardian: jest.fn(),
@@ -87,7 +82,6 @@ describe('AuthService', () => {
         { provide: EventEmitter2, useValue: mockEventEmitter },
         { provide: AuthTokenService, useValue: mockAuthTokenService },
         { provide: AuthPasswordService, useValue: mockAuthPasswordService },
-        { provide: AuthRecoveryService, useValue: mockAuthRecoveryService },
         { provide: AuthMobileService, useValue: mockAuthMobileService },
         { provide: EncryptionService, useValue: mockEncryptionService },
         { provide: CACHE_MANAGER, useValue: mockCacheManager },

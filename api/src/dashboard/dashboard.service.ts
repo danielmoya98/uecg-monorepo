@@ -373,7 +373,6 @@ export class DashboardService {
     const integrations = {
       // Estado real: que existan las variables no garantiza que Firebase haya arrancado.
       firebase: this.firebase?.isReady ?? false,
-      smtp: !!(process.env.SMTP_HOST && process.env.SMTP_USER),
       encryptionKeyDedicated: !!process.env.ENCRYPTION_KEY,
     };
 
@@ -390,10 +389,11 @@ export class DashboardService {
         message: 'Firebase no está configurado: los avisos push no llegarán a los celulares.',
       });
     }
-    if (!integrations.smtp) {
+    if (/\/\/(localhost|127\.0\.0\.1)(:|\/|$)/.test(process.env.FRONTEND_URL || 'http://localhost')) {
       alerts.push({
         type: 'info',
-        message: 'El correo (SMTP) no está configurado: no se enviarán códigos de recuperación.',
+        message:
+          'Los enlaces RUDE (WhatsApp y push) apuntan a "localhost": los tutores no podrán abrirlos desde su celular. Configura FRONTEND_URL con la IP del PC.',
       });
     }
     if (process.env.NODE_ENV === 'production' && !integrations.encryptionKeyDedicated) {

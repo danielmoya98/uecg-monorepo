@@ -1,5 +1,6 @@
 import { Megaphone, AlertTriangle } from "lucide-react";
-import { DrawerShell } from "@/shared/ui/drawer-shell";
+import { DrawerShell } from "@/shared/ui/drawer-shell";
+
 import { Button } from '@/shared/ui'
 
 interface BroadcastHelpDrawerProps {
@@ -27,9 +28,9 @@ export const BroadcastHelpDrawer = ({ isOpen, onClose }: BroadcastHelpDrawerProp
             </h3>
             <p className="text-xs text-uecg-text font-medium leading-relaxed uppercase tracking-wider">
               Utiliza la <strong className="text-uecg-blue dark:text-blue-400 font-black">Cascada Inteligente</strong>.
-              Primero intentará enviar una notificación silenciosa a la App del padre. Si falla, buscará
-              su Email. Si no tiene correo, preparará un chat de WhatsApp para que la secretaria lo envíe
-              de forma manual al final del proceso.
+              Primero intentará enviar una notificación a la App del tutor. Si no tiene la app, preparará
+              un mensaje de WhatsApp con el enlace para que Dirección o Secretaría lo envíe de forma
+              manual al final del proceso (no se envía nada sin que tú lo decidas).
             </p>
           </div>
 
@@ -39,7 +40,7 @@ export const BroadcastHelpDrawer = ({ isOpen, onClose }: BroadcastHelpDrawerProp
             </h3>
             <p className="text-xs text-red-900/80 dark:text-red-300 font-medium leading-relaxed uppercase tracking-wider">
               Envía un mensaje masivo a todos los dispositivos móviles registrados en la base de datos del
-              colegio. <strong className="text-red-600 dark:text-red-400 font-black">Omite WhatsApp y Correo</strong> para
+              colegio. <strong className="text-red-600 dark:text-red-400 font-black">Omite WhatsApp</strong> para
               evitar baneos por SPAM. Diseñado para usarse solo al inicio de la gestión o en emergencias.
             </p>
           </div>

@@ -1,5 +1,11 @@
-import { IsNotEmpty, IsString, MinLength, IsEmail } from 'class-validator';
-import { ApiProperty } from '@nestjs/swagger';
+import {
+  IsNotEmpty,
+  IsString,
+  MinLength,
+  IsEmail,
+  IsOptional,
+} from 'class-validator';
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
 export class RegisterGuardianDto {
   @ApiProperty({
@@ -15,11 +21,11 @@ export class RegisterGuardianDto {
   @MinLength(6, { message: 'La contraseña debe tener al menos 6 caracteres' })
   password: string;
 
-  @ApiProperty({
+  @ApiPropertyOptional({
     description:
-      'Correo personal (Gmail, Hotmail, etc) para recuperar la cuenta',
+      'Correo personal de contacto (opcional). Ya no se usa para recuperar la cuenta: la clave la restablece Dirección.',
   })
+  @IsOptional()
   @IsEmail({}, { message: 'Debe ser un correo electrónico válido' })
-  @IsNotEmpty()
-  recoveryEmail: string;
+  recoveryEmail?: string;
 }

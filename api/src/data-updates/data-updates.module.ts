@@ -5,7 +5,6 @@ import { BullModule } from '@nestjs/bullmq';
 
 import { PrismaModule } from '../prisma/prisma.module';
 import { FirebaseModule } from '../firebase/firebase.module';
-import { MailModule } from '../mail/mail.module';
 import { MailQueueModule } from '../queues/mail/mail.queue.module';
 import { InstitutionsModule } from '../institutions/institutions.module';
 
@@ -20,7 +19,6 @@ import { DataUpdatesListener } from './data-updates.listener';
   imports: [
     PrismaModule,
     InstitutionsModule,
-    MailModule,
     MailQueueModule,
     FirebaseModule,
     ConfigModule,

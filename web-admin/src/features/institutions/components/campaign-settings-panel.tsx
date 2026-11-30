@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 import { useForm, type Resolver, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { ShieldCheck, Save, Smartphone, MessageCircle, Mail, Power } from 'lucide-react';
+import { ShieldCheck, Save, Smartphone, MessageCircle, Power } from 'lucide-react';
 import {
   campaignSettingsSchema,
   type CampaignSettingsFormValues,
@@ -126,7 +126,7 @@ export default function CampaignSettingsPanel({
             <span className="text-caption font-black uppercase text-uecg-dark border-b border-uecg-line pb-2 mb-2 block">
               Canales de Difusión Permitidos
             </span>
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
               <button
                 type="button"
                 disabled={isSubmitting}
@@ -146,22 +146,6 @@ export default function CampaignSettingsPanel({
               <button
                 type="button"
                 disabled={isSubmitting}
-                onClick={() => toggleChannel('EMAIL')}
-                className={`border p-4 flex flex-col items-center justify-center gap-2 transition-colors outline-none cursor-pointer disabled:opacity-50 ${
-                  channels.includes('EMAIL')
-                    ? 'border-orange-500 bg-orange-50 text-orange-700 shadow-sm'
-                    : 'border-gray-200 bg-gray-50 text-gray-400 hover:border-gray-300'
-                }`}
-              >
-                <Mail className="w-5 h-5" />
-                <span className="text-micro font-black uppercase tracking-widest text-center">
-                  E-Mail
-                </span>
-              </button>
-
-              <button
-                type="button"
-                disabled={isSubmitting}
                 onClick={() => toggleChannel('WHATSAPP')}
                 className={`border p-4 flex flex-col items-center justify-center gap-2 transition-colors outline-none cursor-pointer disabled:opacity-50 ${
                   channels.includes('WHATSAPP')
@@ -171,10 +155,14 @@ export default function CampaignSettingsPanel({
               >
                 <MessageCircle className="w-5 h-5" />
                 <span className="text-micro font-black uppercase tracking-widest text-center">
-                  WhatsApp
+                  WhatsApp (manual)
                 </span>
               </button>
             </div>
+            <p className="text-caption text-uecg-gray leading-relaxed">
+              WhatsApp no envía nada solo: la plataforma prepara el mensaje con el enlace y quien lanza la
+              campaña (Dirección o Secretaría) decide si lo envía desde su WhatsApp.
+            </p>
             {errors.activeNotificationChannels && (
               <p className="text-micro text-red-500 font-bold uppercase mt-1">
                 {errors.activeNotificationChannels.message}

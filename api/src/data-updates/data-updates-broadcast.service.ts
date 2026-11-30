@@ -20,7 +20,6 @@ export interface OmnichannelDeliveryResult {
   enrollmentId: string;
   studentName: string;
   pushSent: boolean;
-  emailSent: boolean;
   whatsappLink: string | null;
   isUnreachable: boolean;
 }
@@ -131,7 +130,6 @@ export class DataUpdatesBroadcastService {
 
     const guardians = enrollment.student.guardians || [];
     let pushSent = false;
-    let emailSent = false;
     let whatsappLink: string | null = null;
     let isUnreachable = true;
 
@@ -144,7 +142,6 @@ export class DataUpdatesBroadcastService {
       const profile = {
         guardianId: g.guardian.id,
         fcmTokens: guardianFcmTokens,
-        email: g.guardian.user?.email || g.guardian.user?.recoveryEmail || null,
         // Cifrado en BD: el enlace de WhatsApp necesita el número real.
         phone: this.encryption.decrypt(g.guardian.phone) || null,
       };
@@ -169,15 +166,6 @@ export class DataUpdatesBroadcastService {
         pushSent = true;
       }
 
-      if (resolution.sendEmail && resolution.targetEmail && !emailSent) {
-        await this.mailQueueService.enqueueRudeUpdateEmail({
-          to: resolution.targetEmail,
-          studentName,
-          updateUrl,
-        });
-        emailSent = true;
-      }
-
       if (resolution.whatsappLink && !whatsappLink) {
         whatsappLink = resolution.whatsappLink;
       }
@@ -191,9 +179,8 @@ export class DataUpdatesBroadcastService {
       enrollmentId: enrollment.id,
       studentName,
       pushSent,
-      emailSent,
       whatsappLink,
-      isUnreachable: !pushSent && !emailSent && !whatsappLink,
+      isUnreachable: !pushSent && !whatsappLink,
     };
   }
 
@@ -298,7 +285,6 @@ export class DataUpdatesBroadcastService {
       stats: {
         total: enrollments.length,
         pushesSent: results.filter((r) => r.pushSent).length,
-        emailsSent: results.filter((r) => r.emailSent).length,
         pendingWhatsApp,
         unreachable: results.filter((r) => r.isUnreachable).length,
       },
@@ -351,7 +337,6 @@ export class DataUpdatesBroadcastService {
     }
 
     let pushCount = 0;
-    let emailCount = 0;
     let whatsappCount = 0;
     let unreachableCount = 0;
 
@@ -367,9 +352,8 @@ export class DataUpdatesBroadcastService {
         const profile = {
           guardianId: g.guardian.id,
           fcmTokens: guardianFcmTokens,
-          email: g.guardian.user?.email || g.guardian.user?.recoveryEmail || null,
           // Cifrado en BD: el enlace de WhatsApp necesita el número real.
-        phone: this.encryption.decrypt(g.guardian.phone) || null,
+          phone: this.encryption.decrypt(g.guardian.phone) || null,
         };
 
         const resolution = this.channelResolver.resolveChannels(
@@ -381,10 +365,6 @@ export class DataUpdatesBroadcastService {
 
         if (resolution.sendPush) {
           pushCount++;
-          studentHandled = true;
-          break;
-        } else if (resolution.sendEmail) {
-          emailCount++;
           studentHandled = true;
           break;
         } else if (resolution.whatsappLink) {
@@ -404,7 +384,6 @@ export class DataUpdatesBroadcastService {
       channelsActive: channels,
       projection: {
         push: pushCount,
-        email: emailCount,
         whatsapp: whatsappCount,
         unreachable: unreachableCount,
       },

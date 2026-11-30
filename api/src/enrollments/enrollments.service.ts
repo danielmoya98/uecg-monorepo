@@ -303,19 +303,12 @@ export class EnrollmentsService {
 
     const data = rawData.map((enrollment) => {
       let hasApp = false,
-        hasEmail = false,
         hasPhone = false;
-      let targetEmail: string | null = null,
-        targetPhone: string | null = null;
+      let targetPhone: string | null = null;
 
       if (enrollment.student.guardians) {
         enrollment.student.guardians.forEach((g) => {
           if (g.guardian.user?.sessions?.length) hasApp = true;
-          if (g.guardian.user?.email || g.guardian.user?.recoveryEmail) {
-            hasEmail = true;
-            targetEmail =
-              g.guardian.user?.email || g.guardian.user?.recoveryEmail || null;
-          }
           if (g.guardian.phone) {
             hasPhone = true;
             targetPhone = this.encryptionService.decrypt(g.guardian.phone);
@@ -331,8 +324,6 @@ export class EnrollmentsService {
         student: studentClean,
         contactStatus: {
           hasApp,
-          hasEmail,
-          targetEmail: seesSensitive ? targetEmail : null,
           hasPhone,
           targetPhone: seesSensitive ? targetPhone : null,
         },
