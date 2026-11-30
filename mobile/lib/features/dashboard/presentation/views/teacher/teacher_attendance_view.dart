@@ -15,10 +15,17 @@ class TeacherAttendanceView extends ConsumerWidget {
     final scheduleAsync = ref.watch(teacherDailyScheduleProvider(today));
     final pendingOfflineCount = ref.watch(offlineSyncProvider);
     final isOffline = ref.watch(isOfflineProvider);
+    final rejected = ref.watch(rejectedOfflineProvider);
 
     return ListView(
       padding: const EdgeInsets.all(24.0),
       children: [
+        if (rejected.isNotEmpty)
+          _RejectedOfflineBanner(
+            key: const Key('offline-rejected-banner'),
+            messages: rejected,
+            onDismiss: () => ref.read(offlineSyncProvider.notifier).dismissRejected(),
+          ),
         if (isOffline || pendingOfflineCount > 0)
           Container(
             margin: const EdgeInsets.only(bottom: 16.0),
@@ -69,14 +76,15 @@ class TeacherAttendanceView extends ConsumerWidget {
                     ),
                     onPressed: () async {
                       final sm = ScaffoldMessenger.of(context);
-                      final count = await ref
+                      final result = await ref
                           .read(offlineSyncProvider.notifier)
                           .syncAll();
                       sm.showSnackBar(
                         SnackBar(
-                          content:
-                              Text('Sincronizados $count registros con éxito.'),
-                          backgroundColor: const Color(0xFF10B981),
+                          content: Text(offlineSyncMessage(result)),
+                          backgroundColor: result.rejected.isEmpty
+                              ? const Color(0xFF10B981)
+                              : AppTheme.warning,
                         ),
                       );
                     },
@@ -355,6 +363,53 @@ class TeacherAttendanceView extends ConsumerWidget {
           },
         ),
       ],
+    );
+  }
+}
+
+/// Registros guardados sin conexión que el servidor no aceptó: se explican y no se reintentan.
+class _RejectedOfflineBanner extends StatelessWidget {
+  const _RejectedOfflineBanner({super.key, required this.messages, required this.onDismiss});
+
+  final List<String> messages;
+  final VoidCallback onDismiss;
+
+  @override
+  Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+    return Container(
+      margin: const EdgeInsets.only(bottom: 16.0),
+      padding: const EdgeInsets.all(12.0),
+      decoration: BoxDecoration(
+        color: AppTheme.dangerSoft,
+        border: Border.all(color: AppTheme.danger),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            '${messages.length} REGISTRO(S) SIN CONEXIÓN NO SE PUDIERON SUBIR',
+            style: textTheme.labelSmall?.copyWith(color: AppTheme.danger, fontWeight: FontWeight.w800),
+          ),
+          const SizedBox(height: 6),
+          for (final m in messages.take(5))
+            Padding(
+              padding: const EdgeInsets.only(bottom: 4),
+              child: Text('• $m', style: textTheme.bodyMedium?.copyWith(fontSize: 12)),
+            ),
+          if (messages.length > 5)
+            Text('…y ${messages.length - 5} más.', style: textTheme.bodyMedium?.copyWith(fontSize: 12)),
+          const SizedBox(height: 4),
+          Text(
+            'Vuelve a marcar esa asistencia o consulta en Dirección.',
+            style: textTheme.bodyMedium?.copyWith(fontSize: 12),
+          ),
+          Align(
+            alignment: Alignment.centerRight,
+            child: TextButton(onPressed: onDismiss, child: const Text('ENTENDIDO')),
+          ),
+        ],
+      ),
     );
   }
 }

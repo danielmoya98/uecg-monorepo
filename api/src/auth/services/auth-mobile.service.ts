@@ -27,7 +27,7 @@ export class AuthMobileService {
   ) {}
 
   async registerGuardian(dto: RegisterGuardianDto) {
-    const ciHash = this.encryptionService.generateBlindIndex(dto.ci);
+    const ciHash = this.encryptionService.generateCiIndex(dto.ci);
 
     const guardian = await this.prisma.guardian.findUnique({
       where: {
@@ -125,7 +125,7 @@ export class AuthMobileService {
     const rangeStart = new Date(baseDate.getTime() - 24 * 60 * 60 * 1000);
     const rangeEnd = new Date(baseDate.getTime() + 48 * 60 * 60 * 1000);
 
-    const ciHash = this.encryptionService.generateBlindIndex(dto.ci);
+    const ciHash = this.encryptionService.generateCiIndex(dto.ci);
 
     const student = await this.prisma.student.findFirst({
       where: {

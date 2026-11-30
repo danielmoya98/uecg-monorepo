@@ -1,3 +1,4 @@
+import { SEAT_STATUSES } from '../enrollments/enrollment-rules';
 import {
   Injectable,
   BadRequestException,
@@ -50,7 +51,7 @@ export class StudentsService {
       // 2. CREAR O BUSCAR AL ESTUDIANTE (BÚSQUEDA SEGURA)
       let student;
       if (data.ci && data.ci.trim() !== '') {
-        const studentCiHash = this.encryptionService.generateBlindIndex(
+        const studentCiHash = this.encryptionService.generateCiIndex(
           data.ci,
         ) as string;
         student = await tx.student.findUnique({
@@ -63,7 +64,7 @@ export class StudentsService {
           data: {
             // 🔥 Guardamos encriptado y con Hash
             ciHash: data.ci
-              ? this.encryptionService.generateBlindIndex(data.ci)
+              ? this.encryptionService.generateCiIndex(data.ci)
               : undefined,
             ci: data.ci ? this.encryptionService.encrypt(data.ci) : undefined,
 
@@ -128,7 +129,7 @@ export class StudentsService {
       for (const guardianData of data.guardians) {
         let guardian;
         if (guardianData.ci) {
-          const tutorCiHash = this.encryptionService.generateBlindIndex(
+          const tutorCiHash = this.encryptionService.generateCiIndex(
             guardianData.ci,
           ) as string;
           guardian = await tx.guardian.findUnique({
@@ -141,7 +142,7 @@ export class StudentsService {
             data: {
               // 🔥 Guardamos encriptado y con Hash
               ciHash: guardianData.ci
-                ? this.encryptionService.generateBlindIndex(guardianData.ci)
+                ? this.encryptionService.generateCiIndex(guardianData.ci)
                 : undefined,
               ci: guardianData.ci
                 ? this.encryptionService.encrypt(guardianData.ci)
@@ -262,7 +263,7 @@ export class StudentsService {
 
         await this.prisma.$transaction(async (tx) => {
           // --- A. MANEJO DEL ESTUDIANTE (BÚSQUEDA SEGURA) ---
-          const studentCiHash = this.encryptionService.generateBlindIndex(
+          const studentCiHash = this.encryptionService.generateCiIndex(
             ciEstudiante,
           ) as string;
           let student = await tx.student.findUnique({
@@ -301,7 +302,7 @@ export class StudentsService {
           }
 
           // --- B. MANEJO DEL TUTOR Y HERMANOS (BÚSQUEDA SEGURA) ---
-          const tutorCiHash = this.encryptionService.generateBlindIndex(
+          const tutorCiHash = this.encryptionService.generateCiIndex(
             ciTutor,
           ) as string;
           let guardian = await tx.guardian.findUnique({
@@ -349,17 +350,20 @@ export class StudentsService {
 
           // --- C. CUPOS EN TIEMPO REAL CON BLOQUEO ---
           const classroomLock = await tx.$queryRaw<any[]>`
-            SELECT id, capacity, grade, section FROM classrooms WHERE id = ${classroomId} FOR UPDATE
+            SELECT id, capacity, grade, section, academic_year_id FROM classrooms WHERE id = ${classroomId} FOR UPDATE
           `;
           if (!classroomLock || classroomLock.length === 0) {
             throw new Error(`El curso destino no existe.`);
           }
           const classroom = classroomLock[0];
+          if (classroom.academic_year_id !== academicYearId) {
+            throw new Error('El curso destino no pertenece a la gestión elegida.');
+          }
 
           const occupiedSeats = await tx.enrollment.count({
             where: {
               classroomId: classroomId,
-              status: { in: ['INSCRITO', 'REVISION_SIE', 'OBSERVADO'] },
+              status: { in: SEAT_STATUSES },
             },
           });
 

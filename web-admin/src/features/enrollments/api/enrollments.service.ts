@@ -102,8 +102,8 @@ export const EnrollmentsService = {
   },
 
   // 🔥 NUEVO: Mutación genérica para cambiar estados (Usada para Dar de Baja)
-  updateStatus: async (id: string, status: string): Promise<void> => {
-    const response = await api.patch(`/enrollments/${id}`, { status });
+  updateStatus: async (id: string, status: string, statusReason?: string): Promise<void> => {
+    const response = await api.patch(`/enrollments/${id}`, { status, ...(statusReason ? { statusReason } : {}) });
     return response.data.data !== undefined ? response.data.data : response.data;
   },
 

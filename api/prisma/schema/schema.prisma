@@ -610,6 +610,9 @@ model Enrollment {
 
   enrollmentType EnrollmentType
   status         EnrollmentStatus @default(REVISION_SIE)
+  /// Motivo del último cambio de estado (obligatorio al retirar o trasladar).
+  statusReason    String?   @map("status_reason")
+  statusChangedAt DateTime? @map("status_changed_at")
 
   date DateTime @default(now())
 

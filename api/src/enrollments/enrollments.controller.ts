@@ -99,8 +99,9 @@ export class EnrollmentsController {
   update(
     @Param('id') id: string,
     @Body() updateEnrollmentDto: UpdateEnrollmentDto,
+    @CurrentUser() user: AuthenticatedUser,
   ) {
-    return this.enrollmentsService.update(id, updateEnrollmentDto);
+    return this.enrollmentsService.update(id, updateEnrollmentDto, user?.userId);
   }
 
   @Delete(':id')

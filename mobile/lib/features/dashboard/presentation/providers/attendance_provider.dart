@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/legacy.dart';
 import '../../data/models/attendance_block_model.dart';
 import '../../data/repositories/attendance_repository.dart';
+import '../../../auth/presentation/providers/current_user_provider.dart';
 
 /// Stream provider de estado de conectividad de red
 final connectivityStreamProvider =
@@ -22,7 +23,8 @@ final isOfflineProvider = Provider<bool>((ref) {
 });
 
 final attendanceRepositoryProvider = Provider<AttendanceRepository>((ref) {
-  return AttendanceRepository();
+  // Cola offline y caché por usuario (ver AttendanceRepository).
+  return AttendanceRepository(userId: ref.watch(currentUserIdProvider));
 });
 
 /// Obtiene la fecha local en formato YYYY-MM-DD
@@ -80,29 +82,54 @@ final classroomAttendanceProvider = FutureProvider.family<
   );
 });
 
+/// Registros offline que el servidor rechazó (se muestran hasta que el docente los descarte).
+final rejectedOfflineProvider = StateProvider<List<String>>((ref) => const []);
+
+/// Texto del aviso tras sincronizar (para SnackBar).
+String offlineSyncMessage(OfflineSyncResult r) {
+  final parts = <String>[];
+  if (r.synced > 0) parts.add('Se subieron ${r.synced} registro(s).');
+  if (r.rejected.isNotEmpty) parts.add('${r.rejected.length} fue(ron) rechazado(s) por el servidor.');
+  if (r.pending > 0) parts.add('${r.pending} quedan pendientes.');
+  return parts.isEmpty ? 'No había registros pendientes.' : parts.join(' ');
+}
+
 /// Notifier para monitorear y sincronizar elementos offline pendientes
 class OfflineSyncNotifier extends StateNotifier<int> {
   final AttendanceRepository _repository;
+  final void Function(List<String>) _onRejected;
 
-  OfflineSyncNotifier(this._repository) : super(0) {
+  OfflineSyncNotifier(this._repository, this._onRejected) : super(0) {
     refreshCount();
   }
 
   Future<void> refreshCount() async {
-    state = await _repository.getPendingOfflineCount();
+    final count = await _repository.getPendingOfflineCount();
+    final rejected = await _repository.getRejected();
+    if (!mounted) return;
+    state = count;
+    _onRejected(rejected);
   }
 
-  Future<int> syncAll() async {
-    final synced = await _repository.syncOfflineQueue();
+  Future<OfflineSyncResult> syncAll() async {
+    final result = await _repository.syncOfflineQueue();
     await refreshCount();
-    return synced;
+    return result;
+  }
+
+  Future<void> dismissRejected() async {
+    await _repository.clearRejected();
+    _onRejected(const []);
   }
 }
 
 final offlineSyncProvider =
     StateNotifierProvider<OfflineSyncNotifier, int>((ref) {
   final repo = ref.watch(attendanceRepositoryProvider);
-  final notifier = OfflineSyncNotifier(repo);
+  final notifier = OfflineSyncNotifier(
+    repo,
+    (list) => ref.read(rejectedOfflineProvider.notifier).state = list,
+  );
 
   // Auto-sincronización idempotente al recuperar conexión a internet
   ref.listen(connectivityStreamProvider, (previous, next) {

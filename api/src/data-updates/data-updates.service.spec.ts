@@ -15,7 +15,7 @@ describe('DataUpdatesService - Pruebas Unitarias', () => {
 
   const mockEncryption = {
     decrypt: jest.fn((v: string | null) => v),
-    generateBlindIndex: jest.fn((v: string | null) => (v ? `hash-${v}` : null)),
+    generateCiIndex: jest.fn((v: string | null) => (v ? `hash-${v}` : null)),
   };
 
   const mockPrisma = {

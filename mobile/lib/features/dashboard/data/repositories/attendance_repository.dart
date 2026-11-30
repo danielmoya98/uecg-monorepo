@@ -6,16 +6,39 @@ import '../../../../core/network/api_error.dart';
 import '../models/attendance_block_model.dart';
 import '../models/institution_model.dart';
 
+/// Resultado de subir la cola offline.
+class OfflineSyncResult {
+  final int synced;
+  final int pending;
+
+  /// Registros que el servidor rechazó (sin permiso, fecha cerrada…): no se reintentan.
+  final List<String> rejected;
+
+  const OfflineSyncResult({this.synced = 0, this.pending = 0, this.rejected = const []});
+}
+
 class AttendanceRepository {
   final Dio _dio;
-  static const String _offlineQueueKey = 'uecg_offline_attendance_queue';
 
-  AttendanceRepository({Dio? dio}) : _dio = dio ?? ApiClient.dio;
+  /// La cola y la caché son de cada usuario: si otro docente inicia sesión en el mismo
+  /// teléfono, no envía (ni ve) la asistencia que marcó el anterior.
+  final String? _userId;
+
+  /// Clave antigua, sin usuario (versiones previas de la app).
+  static const String legacyQueueKey = 'uecg_offline_attendance_queue';
+
+  AttendanceRepository({Dio? dio, String? userId})
+      : _dio = dio ?? ApiClient.dio,
+        _userId = userId;
+
+  String get _scope => _userId == null ? '' : '${_userId}_';
+  String get _offlineQueueKey => _userId == null ? legacyQueueKey : '${legacyQueueKey}_$_userId';
+  String get _rejectedKey => 'uecg_offline_attendance_rejected_$_scope';
 
   /// Obtiene los bloques de horario del día para el docente con caché offline
   Future<List<AttendanceDailyBlockModel>> getDailySchedule(String date) async {
     final prefs = await SharedPreferences.getInstance();
-    final cacheKey = 'uecg_cache_schedule_$date';
+    final cacheKey = 'uecg_cache_schedule_$_scope$date';
 
     try {
       final response = await _dio.get('/attendance/schedule', queryParameters: {
@@ -67,7 +90,7 @@ class AttendanceRepository {
     required String date,
   }) async {
     final prefs = await SharedPreferences.getInstance();
-    final cacheKey = 'uecg_cache_classroom_${classroomId}_${classPeriodId}_$date';
+    final cacheKey = 'uecg_cache_classroom_$_scope${classroomId}_${classPeriodId}_$date';
 
     try {
       final response =
@@ -141,7 +164,7 @@ class AttendanceRepository {
     final prefs = await SharedPreferences.getInstance();
     for (final periodId in payload.classPeriodIds) {
       final cacheKey =
-          'uecg_cache_classroom_${payload.classroomId}_${periodId}_${payload.date}';
+          'uecg_cache_classroom_$_scope${payload.classroomId}_${periodId}_${payload.date}';
       final cached = prefs.getString(cacheKey);
       if (cached != null) {
         final list = (jsonDecode(cached) as List).cast<Map<String, dynamic>>();
@@ -201,34 +224,82 @@ class AttendanceRepository {
     await prefs.setStringList(_offlineQueueKey, currentQueue);
   }
 
+  /// La cola antigua no sabía de quién era: se adopta una vez por el usuario actual.
+  /// Si no le corresponde, el servidor la rechaza y queda como "rechazada" (no se reintenta).
+  Future<void> _adoptLegacyQueue(SharedPreferences prefs) async {
+    if (_userId == null) return;
+    final legacy = prefs.getStringList(legacyQueueKey);
+    if (legacy == null || legacy.isEmpty) return;
+    final mine = prefs.getStringList(_offlineQueueKey) ?? [];
+    await prefs.setStringList(_offlineQueueKey, [...legacy, ...mine]);
+    await prefs.remove(legacyQueueKey);
+  }
+
   /// Retorna la cantidad de elementos pendientes de sincronizar
   Future<int> getPendingOfflineCount() async {
     final prefs = await SharedPreferences.getInstance();
+    await _adoptLegacyQueue(prefs);
     final currentQueue = prefs.getStringList(_offlineQueueKey) ?? [];
     return currentQueue.length;
   }
 
-  /// Sincroniza todos los registros pendientes con el backend
-  Future<int> syncOfflineQueue() async {
+  /// Rechazos guardados para mostrarlos al docente hasta que los descarte.
+  Future<List<String>> getRejected() async {
     final prefs = await SharedPreferences.getInstance();
+    return prefs.getStringList(_rejectedKey) ?? [];
+  }
+
+  Future<void> clearRejected() async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.remove(_rejectedKey);
+  }
+
+  /// ¿El error es definitivo (el servidor respondió que no) y no tiene sentido reintentar?
+  static bool isPermanentRejection(Object error) {
+    if (error is! DioException) return false;
+    final code = error.response?.statusCode;
+    if (code == null) return false;
+    // 401: sesión vencida (se reintenta tras volver a entrar); 408/429: transitorios.
+    return code >= 400 && code < 500 && code != 401 && code != 408 && code != 429;
+  }
+
+  static String _describe(BulkAttendancePayload p) => 'Asistencia del ${p.date}';
+
+  /// Sincroniza los registros pendientes. Los rechazados por el servidor salen de la cola
+  /// y se guardan con su motivo; los fallos de conexión o del servidor se reintentan.
+  Future<OfflineSyncResult> syncOfflineQueue() async {
+    final prefs = await SharedPreferences.getInstance();
+    await _adoptLegacyQueue(prefs);
     final queue = prefs.getStringList(_offlineQueueKey) ?? [];
-    if (queue.isEmpty) return 0;
+    if (queue.isEmpty) return const OfflineSyncResult();
 
     int syncedCount = 0;
     final remainingQueue = <String>[];
+    final rejected = <String>[];
 
     for (final rawJson in queue) {
+      BulkAttendancePayload? payload;
       try {
         final map = jsonDecode(rawJson) as Map<String, dynamic>;
-        final payload = BulkAttendancePayload.fromJson(map);
+        payload = BulkAttendancePayload.fromJson(map);
         await _dio.post('/attendance/bulk', data: payload.toJson());
         syncedCount++;
       } catch (e) {
-        remainingQueue.add(rawJson);
+        if (payload == null) {
+          rejected.add('Un registro guardado estaba dañado y se descartó.');
+        } else if (isPermanentRejection(e)) {
+          rejected.add('${_describe(payload)}: ${apiErrorMessage(e, 'el servidor no la aceptó')}');
+        } else {
+          remainingQueue.add(rawJson);
+        }
       }
     }
 
     await prefs.setStringList(_offlineQueueKey, remainingQueue);
-    return syncedCount;
+    if (rejected.isNotEmpty) {
+      final previous = prefs.getStringList(_rejectedKey) ?? [];
+      await prefs.setStringList(_rejectedKey, [...previous, ...rejected]);
+    }
+    return OfflineSyncResult(synced: syncedCount, pending: remainingQueue.length, rejected: rejected);
   }
 }

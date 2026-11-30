@@ -41,6 +41,8 @@ export type EnrollmentMinAggregateOutputType = {
   academicYearId: string | null
   enrollmentType: $Enums.EnrollmentType | null
   status: $Enums.EnrollmentStatus | null
+  statusReason: string | null
+  statusChangedAt: Date | null
   date: Date | null
   rudeUpdateCount: number | null
   promotionStatus: $Enums.PromotionStatus | null
@@ -56,6 +58,8 @@ export type EnrollmentMaxAggregateOutputType = {
   academicYearId: string | null
   enrollmentType: $Enums.EnrollmentType | null
   status: $Enums.EnrollmentStatus | null
+  statusReason: string | null
+  statusChangedAt: Date | null
   date: Date | null
   rudeUpdateCount: number | null
   promotionStatus: $Enums.PromotionStatus | null
@@ -71,6 +75,8 @@ export type EnrollmentCountAggregateOutputType = {
   academicYearId: number
   enrollmentType: number
   status: number
+  statusReason: number
+  statusChangedAt: number
   date: number
   receivedDocuments: number
   rudeUpdateCount: number
@@ -97,6 +103,8 @@ export type EnrollmentMinAggregateInputType = {
   academicYearId?: true
   enrollmentType?: true
   status?: true
+  statusReason?: true
+  statusChangedAt?: true
   date?: true
   rudeUpdateCount?: true
   promotionStatus?: true
@@ -112,6 +120,8 @@ export type EnrollmentMaxAggregateInputType = {
   academicYearId?: true
   enrollmentType?: true
   status?: true
+  statusReason?: true
+  statusChangedAt?: true
   date?: true
   rudeUpdateCount?: true
   promotionStatus?: true
@@ -127,6 +137,8 @@ export type EnrollmentCountAggregateInputType = {
   academicYearId?: true
   enrollmentType?: true
   status?: true
+  statusReason?: true
+  statusChangedAt?: true
   date?: true
   receivedDocuments?: true
   rudeUpdateCount?: true
@@ -230,6 +242,8 @@ export type EnrollmentGroupByOutputType = {
   academicYearId: string
   enrollmentType: $Enums.EnrollmentType
   status: $Enums.EnrollmentStatus
+  statusReason: string | null
+  statusChangedAt: Date | null
   date: Date
   receivedDocuments: runtime.JsonValue | null
   rudeUpdateCount: number
@@ -269,6 +283,8 @@ export type EnrollmentWhereInput = {
   academicYearId?: Prisma.StringFilter<"Enrollment"> | string
   enrollmentType?: Prisma.EnumEnrollmentTypeFilter<"Enrollment"> | $Enums.EnrollmentType
   status?: Prisma.EnumEnrollmentStatusFilter<"Enrollment"> | $Enums.EnrollmentStatus
+  statusReason?: Prisma.StringNullableFilter<"Enrollment"> | string | null
+  statusChangedAt?: Prisma.DateTimeNullableFilter<"Enrollment"> | Date | string | null
   date?: Prisma.DateTimeFilter<"Enrollment"> | Date | string
   receivedDocuments?: Prisma.JsonNullableFilter<"Enrollment">
   rudeUpdateCount?: Prisma.IntFilter<"Enrollment"> | number
@@ -295,6 +311,8 @@ export type EnrollmentOrderByWithRelationInput = {
   academicYearId?: Prisma.SortOrder
   enrollmentType?: Prisma.SortOrder
   status?: Prisma.SortOrder
+  statusReason?: Prisma.SortOrderInput | Prisma.SortOrder
+  statusChangedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   date?: Prisma.SortOrder
   receivedDocuments?: Prisma.SortOrderInput | Prisma.SortOrder
   rudeUpdateCount?: Prisma.SortOrder
@@ -325,6 +343,8 @@ export type EnrollmentWhereUniqueInput = Prisma.AtLeast<{
   academicYearId?: Prisma.StringFilter<"Enrollment"> | string
   enrollmentType?: Prisma.EnumEnrollmentTypeFilter<"Enrollment"> | $Enums.EnrollmentType
   status?: Prisma.EnumEnrollmentStatusFilter<"Enrollment"> | $Enums.EnrollmentStatus
+  statusReason?: Prisma.StringNullableFilter<"Enrollment"> | string | null
+  statusChangedAt?: Prisma.DateTimeNullableFilter<"Enrollment"> | Date | string | null
   date?: Prisma.DateTimeFilter<"Enrollment"> | Date | string
   receivedDocuments?: Prisma.JsonNullableFilter<"Enrollment">
   rudeUpdateCount?: Prisma.IntFilter<"Enrollment"> | number
@@ -351,6 +371,8 @@ export type EnrollmentOrderByWithAggregationInput = {
   academicYearId?: Prisma.SortOrder
   enrollmentType?: Prisma.SortOrder
   status?: Prisma.SortOrder
+  statusReason?: Prisma.SortOrderInput | Prisma.SortOrder
+  statusChangedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   date?: Prisma.SortOrder
   receivedDocuments?: Prisma.SortOrderInput | Prisma.SortOrder
   rudeUpdateCount?: Prisma.SortOrder
@@ -375,6 +397,8 @@ export type EnrollmentScalarWhereWithAggregatesInput = {
   academicYearId?: Prisma.StringWithAggregatesFilter<"Enrollment"> | string
   enrollmentType?: Prisma.EnumEnrollmentTypeWithAggregatesFilter<"Enrollment"> | $Enums.EnrollmentType
   status?: Prisma.EnumEnrollmentStatusWithAggregatesFilter<"Enrollment"> | $Enums.EnrollmentStatus
+  statusReason?: Prisma.StringNullableWithAggregatesFilter<"Enrollment"> | string | null
+  statusChangedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Enrollment"> | Date | string | null
   date?: Prisma.DateTimeWithAggregatesFilter<"Enrollment"> | Date | string
   receivedDocuments?: Prisma.JsonNullableWithAggregatesFilter<"Enrollment">
   rudeUpdateCount?: Prisma.IntWithAggregatesFilter<"Enrollment"> | number
@@ -388,6 +412,8 @@ export type EnrollmentCreateInput = {
   id?: string
   enrollmentType: $Enums.EnrollmentType
   status?: $Enums.EnrollmentStatus
+  statusReason?: string | null
+  statusChangedAt?: Date | string | null
   date?: Date | string
   receivedDocuments?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   rudeUpdateCount?: number
@@ -414,6 +440,8 @@ export type EnrollmentUncheckedCreateInput = {
   academicYearId: string
   enrollmentType: $Enums.EnrollmentType
   status?: $Enums.EnrollmentStatus
+  statusReason?: string | null
+  statusChangedAt?: Date | string | null
   date?: Date | string
   receivedDocuments?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   rudeUpdateCount?: number
@@ -434,6 +462,8 @@ export type EnrollmentUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   enrollmentType?: Prisma.EnumEnrollmentTypeFieldUpdateOperationsInput | $Enums.EnrollmentType
   status?: Prisma.EnumEnrollmentStatusFieldUpdateOperationsInput | $Enums.EnrollmentStatus
+  statusReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  statusChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   date?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   receivedDocuments?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   rudeUpdateCount?: Prisma.IntFieldUpdateOperationsInput | number
@@ -460,6 +490,8 @@ export type EnrollmentUncheckedUpdateInput = {
   academicYearId?: Prisma.StringFieldUpdateOperationsInput | string
   enrollmentType?: Prisma.EnumEnrollmentTypeFieldUpdateOperationsInput | $Enums.EnrollmentType
   status?: Prisma.EnumEnrollmentStatusFieldUpdateOperationsInput | $Enums.EnrollmentStatus
+  statusReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  statusChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   date?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   receivedDocuments?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   rudeUpdateCount?: Prisma.IntFieldUpdateOperationsInput | number
@@ -483,6 +515,8 @@ export type EnrollmentCreateManyInput = {
   academicYearId: string
   enrollmentType: $Enums.EnrollmentType
   status?: $Enums.EnrollmentStatus
+  statusReason?: string | null
+  statusChangedAt?: Date | string | null
   date?: Date | string
   receivedDocuments?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   rudeUpdateCount?: number
@@ -496,6 +530,8 @@ export type EnrollmentUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   enrollmentType?: Prisma.EnumEnrollmentTypeFieldUpdateOperationsInput | $Enums.EnrollmentType
   status?: Prisma.EnumEnrollmentStatusFieldUpdateOperationsInput | $Enums.EnrollmentStatus
+  statusReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  statusChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   date?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   receivedDocuments?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   rudeUpdateCount?: Prisma.IntFieldUpdateOperationsInput | number
@@ -512,6 +548,8 @@ export type EnrollmentUncheckedUpdateManyInput = {
   academicYearId?: Prisma.StringFieldUpdateOperationsInput | string
   enrollmentType?: Prisma.EnumEnrollmentTypeFieldUpdateOperationsInput | $Enums.EnrollmentType
   status?: Prisma.EnumEnrollmentStatusFieldUpdateOperationsInput | $Enums.EnrollmentStatus
+  statusReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  statusChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   date?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   receivedDocuments?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   rudeUpdateCount?: Prisma.IntFieldUpdateOperationsInput | number
@@ -543,6 +581,8 @@ export type EnrollmentCountOrderByAggregateInput = {
   academicYearId?: Prisma.SortOrder
   enrollmentType?: Prisma.SortOrder
   status?: Prisma.SortOrder
+  statusReason?: Prisma.SortOrder
+  statusChangedAt?: Prisma.SortOrder
   date?: Prisma.SortOrder
   receivedDocuments?: Prisma.SortOrder
   rudeUpdateCount?: Prisma.SortOrder
@@ -563,6 +603,8 @@ export type EnrollmentMaxOrderByAggregateInput = {
   academicYearId?: Prisma.SortOrder
   enrollmentType?: Prisma.SortOrder
   status?: Prisma.SortOrder
+  statusReason?: Prisma.SortOrder
+  statusChangedAt?: Prisma.SortOrder
   date?: Prisma.SortOrder
   rudeUpdateCount?: Prisma.SortOrder
   promotionStatus?: Prisma.SortOrder
@@ -578,6 +620,8 @@ export type EnrollmentMinOrderByAggregateInput = {
   academicYearId?: Prisma.SortOrder
   enrollmentType?: Prisma.SortOrder
   status?: Prisma.SortOrder
+  statusReason?: Prisma.SortOrder
+  statusChangedAt?: Prisma.SortOrder
   date?: Prisma.SortOrder
   rudeUpdateCount?: Prisma.SortOrder
   promotionStatus?: Prisma.SortOrder
@@ -835,6 +879,8 @@ export type EnrollmentCreateWithoutAcademicYearInput = {
   id?: string
   enrollmentType: $Enums.EnrollmentType
   status?: $Enums.EnrollmentStatus
+  statusReason?: string | null
+  statusChangedAt?: Date | string | null
   date?: Date | string
   receivedDocuments?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   rudeUpdateCount?: number
@@ -859,6 +905,8 @@ export type EnrollmentUncheckedCreateWithoutAcademicYearInput = {
   classroomId: string
   enrollmentType: $Enums.EnrollmentType
   status?: $Enums.EnrollmentStatus
+  statusReason?: string | null
+  statusChangedAt?: Date | string | null
   date?: Date | string
   receivedDocuments?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   rudeUpdateCount?: number
@@ -911,6 +959,8 @@ export type EnrollmentScalarWhereInput = {
   academicYearId?: Prisma.StringFilter<"Enrollment"> | string
   enrollmentType?: Prisma.EnumEnrollmentTypeFilter<"Enrollment"> | $Enums.EnrollmentType
   status?: Prisma.EnumEnrollmentStatusFilter<"Enrollment"> | $Enums.EnrollmentStatus
+  statusReason?: Prisma.StringNullableFilter<"Enrollment"> | string | null
+  statusChangedAt?: Prisma.DateTimeNullableFilter<"Enrollment"> | Date | string | null
   date?: Prisma.DateTimeFilter<"Enrollment"> | Date | string
   receivedDocuments?: Prisma.JsonNullableFilter<"Enrollment">
   rudeUpdateCount?: Prisma.IntFilter<"Enrollment"> | number
@@ -924,6 +974,8 @@ export type EnrollmentCreateWithoutClassroomInput = {
   id?: string
   enrollmentType: $Enums.EnrollmentType
   status?: $Enums.EnrollmentStatus
+  statusReason?: string | null
+  statusChangedAt?: Date | string | null
   date?: Date | string
   receivedDocuments?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   rudeUpdateCount?: number
@@ -948,6 +1000,8 @@ export type EnrollmentUncheckedCreateWithoutClassroomInput = {
   academicYearId: string
   enrollmentType: $Enums.EnrollmentType
   status?: $Enums.EnrollmentStatus
+  statusReason?: string | null
+  statusChangedAt?: Date | string | null
   date?: Date | string
   receivedDocuments?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   rudeUpdateCount?: number
@@ -994,6 +1048,8 @@ export type EnrollmentCreateWithoutStudentInput = {
   id?: string
   enrollmentType: $Enums.EnrollmentType
   status?: $Enums.EnrollmentStatus
+  statusReason?: string | null
+  statusChangedAt?: Date | string | null
   date?: Date | string
   receivedDocuments?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   rudeUpdateCount?: number
@@ -1018,6 +1074,8 @@ export type EnrollmentUncheckedCreateWithoutStudentInput = {
   academicYearId: string
   enrollmentType: $Enums.EnrollmentType
   status?: $Enums.EnrollmentStatus
+  statusReason?: string | null
+  statusChangedAt?: Date | string | null
   date?: Date | string
   receivedDocuments?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   rudeUpdateCount?: number
@@ -1064,6 +1122,8 @@ export type EnrollmentCreateWithoutRudeRecordInput = {
   id?: string
   enrollmentType: $Enums.EnrollmentType
   status?: $Enums.EnrollmentStatus
+  statusReason?: string | null
+  statusChangedAt?: Date | string | null
   date?: Date | string
   receivedDocuments?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   rudeUpdateCount?: number
@@ -1089,6 +1149,8 @@ export type EnrollmentUncheckedCreateWithoutRudeRecordInput = {
   academicYearId: string
   enrollmentType: $Enums.EnrollmentType
   status?: $Enums.EnrollmentStatus
+  statusReason?: string | null
+  statusChangedAt?: Date | string | null
   date?: Date | string
   receivedDocuments?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   rudeUpdateCount?: number
@@ -1124,6 +1186,8 @@ export type EnrollmentUpdateWithoutRudeRecordInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   enrollmentType?: Prisma.EnumEnrollmentTypeFieldUpdateOperationsInput | $Enums.EnrollmentType
   status?: Prisma.EnumEnrollmentStatusFieldUpdateOperationsInput | $Enums.EnrollmentStatus
+  statusReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  statusChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   date?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   receivedDocuments?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   rudeUpdateCount?: Prisma.IntFieldUpdateOperationsInput | number
@@ -1149,6 +1213,8 @@ export type EnrollmentUncheckedUpdateWithoutRudeRecordInput = {
   academicYearId?: Prisma.StringFieldUpdateOperationsInput | string
   enrollmentType?: Prisma.EnumEnrollmentTypeFieldUpdateOperationsInput | $Enums.EnrollmentType
   status?: Prisma.EnumEnrollmentStatusFieldUpdateOperationsInput | $Enums.EnrollmentStatus
+  statusReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  statusChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   date?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   receivedDocuments?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   rudeUpdateCount?: Prisma.IntFieldUpdateOperationsInput | number
@@ -1168,6 +1234,8 @@ export type EnrollmentCreateWithoutUpdateRequestsInput = {
   id?: string
   enrollmentType: $Enums.EnrollmentType
   status?: $Enums.EnrollmentStatus
+  statusReason?: string | null
+  statusChangedAt?: Date | string | null
   date?: Date | string
   receivedDocuments?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   rudeUpdateCount?: number
@@ -1193,6 +1261,8 @@ export type EnrollmentUncheckedCreateWithoutUpdateRequestsInput = {
   academicYearId: string
   enrollmentType: $Enums.EnrollmentType
   status?: $Enums.EnrollmentStatus
+  statusReason?: string | null
+  statusChangedAt?: Date | string | null
   date?: Date | string
   receivedDocuments?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   rudeUpdateCount?: number
@@ -1228,6 +1298,8 @@ export type EnrollmentUpdateWithoutUpdateRequestsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   enrollmentType?: Prisma.EnumEnrollmentTypeFieldUpdateOperationsInput | $Enums.EnrollmentType
   status?: Prisma.EnumEnrollmentStatusFieldUpdateOperationsInput | $Enums.EnrollmentStatus
+  statusReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  statusChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   date?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   receivedDocuments?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   rudeUpdateCount?: Prisma.IntFieldUpdateOperationsInput | number
@@ -1253,6 +1325,8 @@ export type EnrollmentUncheckedUpdateWithoutUpdateRequestsInput = {
   academicYearId?: Prisma.StringFieldUpdateOperationsInput | string
   enrollmentType?: Prisma.EnumEnrollmentTypeFieldUpdateOperationsInput | $Enums.EnrollmentType
   status?: Prisma.EnumEnrollmentStatusFieldUpdateOperationsInput | $Enums.EnrollmentStatus
+  statusReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  statusChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   date?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   receivedDocuments?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   rudeUpdateCount?: Prisma.IntFieldUpdateOperationsInput | number
@@ -1272,6 +1346,8 @@ export type EnrollmentCreateWithoutAttendanceRecordsInput = {
   id?: string
   enrollmentType: $Enums.EnrollmentType
   status?: $Enums.EnrollmentStatus
+  statusReason?: string | null
+  statusChangedAt?: Date | string | null
   date?: Date | string
   receivedDocuments?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   rudeUpdateCount?: number
@@ -1297,6 +1373,8 @@ export type EnrollmentUncheckedCreateWithoutAttendanceRecordsInput = {
   academicYearId: string
   enrollmentType: $Enums.EnrollmentType
   status?: $Enums.EnrollmentStatus
+  statusReason?: string | null
+  statusChangedAt?: Date | string | null
   date?: Date | string
   receivedDocuments?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   rudeUpdateCount?: number
@@ -1332,6 +1410,8 @@ export type EnrollmentUpdateWithoutAttendanceRecordsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   enrollmentType?: Prisma.EnumEnrollmentTypeFieldUpdateOperationsInput | $Enums.EnrollmentType
   status?: Prisma.EnumEnrollmentStatusFieldUpdateOperationsInput | $Enums.EnrollmentStatus
+  statusReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  statusChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   date?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   receivedDocuments?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   rudeUpdateCount?: Prisma.IntFieldUpdateOperationsInput | number
@@ -1357,6 +1437,8 @@ export type EnrollmentUncheckedUpdateWithoutAttendanceRecordsInput = {
   academicYearId?: Prisma.StringFieldUpdateOperationsInput | string
   enrollmentType?: Prisma.EnumEnrollmentTypeFieldUpdateOperationsInput | $Enums.EnrollmentType
   status?: Prisma.EnumEnrollmentStatusFieldUpdateOperationsInput | $Enums.EnrollmentStatus
+  statusReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  statusChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   date?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   receivedDocuments?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   rudeUpdateCount?: Prisma.IntFieldUpdateOperationsInput | number
@@ -1376,6 +1458,8 @@ export type EnrollmentCreateWithoutAttendanceJustificationsInput = {
   id?: string
   enrollmentType: $Enums.EnrollmentType
   status?: $Enums.EnrollmentStatus
+  statusReason?: string | null
+  statusChangedAt?: Date | string | null
   date?: Date | string
   receivedDocuments?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   rudeUpdateCount?: number
@@ -1401,6 +1485,8 @@ export type EnrollmentUncheckedCreateWithoutAttendanceJustificationsInput = {
   academicYearId: string
   enrollmentType: $Enums.EnrollmentType
   status?: $Enums.EnrollmentStatus
+  statusReason?: string | null
+  statusChangedAt?: Date | string | null
   date?: Date | string
   receivedDocuments?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   rudeUpdateCount?: number
@@ -1436,6 +1522,8 @@ export type EnrollmentUpdateWithoutAttendanceJustificationsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   enrollmentType?: Prisma.EnumEnrollmentTypeFieldUpdateOperationsInput | $Enums.EnrollmentType
   status?: Prisma.EnumEnrollmentStatusFieldUpdateOperationsInput | $Enums.EnrollmentStatus
+  statusReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  statusChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   date?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   receivedDocuments?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   rudeUpdateCount?: Prisma.IntFieldUpdateOperationsInput | number
@@ -1461,6 +1549,8 @@ export type EnrollmentUncheckedUpdateWithoutAttendanceJustificationsInput = {
   academicYearId?: Prisma.StringFieldUpdateOperationsInput | string
   enrollmentType?: Prisma.EnumEnrollmentTypeFieldUpdateOperationsInput | $Enums.EnrollmentType
   status?: Prisma.EnumEnrollmentStatusFieldUpdateOperationsInput | $Enums.EnrollmentStatus
+  statusReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  statusChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   date?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   receivedDocuments?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   rudeUpdateCount?: Prisma.IntFieldUpdateOperationsInput | number
@@ -1480,6 +1570,8 @@ export type EnrollmentCreateWithoutGradesInput = {
   id?: string
   enrollmentType: $Enums.EnrollmentType
   status?: $Enums.EnrollmentStatus
+  statusReason?: string | null
+  statusChangedAt?: Date | string | null
   date?: Date | string
   receivedDocuments?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   rudeUpdateCount?: number
@@ -1505,6 +1597,8 @@ export type EnrollmentUncheckedCreateWithoutGradesInput = {
   academicYearId: string
   enrollmentType: $Enums.EnrollmentType
   status?: $Enums.EnrollmentStatus
+  statusReason?: string | null
+  statusChangedAt?: Date | string | null
   date?: Date | string
   receivedDocuments?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   rudeUpdateCount?: number
@@ -1540,6 +1634,8 @@ export type EnrollmentUpdateWithoutGradesInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   enrollmentType?: Prisma.EnumEnrollmentTypeFieldUpdateOperationsInput | $Enums.EnrollmentType
   status?: Prisma.EnumEnrollmentStatusFieldUpdateOperationsInput | $Enums.EnrollmentStatus
+  statusReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  statusChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   date?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   receivedDocuments?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   rudeUpdateCount?: Prisma.IntFieldUpdateOperationsInput | number
@@ -1565,6 +1661,8 @@ export type EnrollmentUncheckedUpdateWithoutGradesInput = {
   academicYearId?: Prisma.StringFieldUpdateOperationsInput | string
   enrollmentType?: Prisma.EnumEnrollmentTypeFieldUpdateOperationsInput | $Enums.EnrollmentType
   status?: Prisma.EnumEnrollmentStatusFieldUpdateOperationsInput | $Enums.EnrollmentStatus
+  statusReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  statusChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   date?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   receivedDocuments?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   rudeUpdateCount?: Prisma.IntFieldUpdateOperationsInput | number
@@ -1584,6 +1682,8 @@ export type EnrollmentCreateWithoutContinuousAssessmentScoresInput = {
   id?: string
   enrollmentType: $Enums.EnrollmentType
   status?: $Enums.EnrollmentStatus
+  statusReason?: string | null
+  statusChangedAt?: Date | string | null
   date?: Date | string
   receivedDocuments?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   rudeUpdateCount?: number
@@ -1609,6 +1709,8 @@ export type EnrollmentUncheckedCreateWithoutContinuousAssessmentScoresInput = {
   academicYearId: string
   enrollmentType: $Enums.EnrollmentType
   status?: $Enums.EnrollmentStatus
+  statusReason?: string | null
+  statusChangedAt?: Date | string | null
   date?: Date | string
   receivedDocuments?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   rudeUpdateCount?: number
@@ -1644,6 +1746,8 @@ export type EnrollmentUpdateWithoutContinuousAssessmentScoresInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   enrollmentType?: Prisma.EnumEnrollmentTypeFieldUpdateOperationsInput | $Enums.EnrollmentType
   status?: Prisma.EnumEnrollmentStatusFieldUpdateOperationsInput | $Enums.EnrollmentStatus
+  statusReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  statusChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   date?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   receivedDocuments?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   rudeUpdateCount?: Prisma.IntFieldUpdateOperationsInput | number
@@ -1669,6 +1773,8 @@ export type EnrollmentUncheckedUpdateWithoutContinuousAssessmentScoresInput = {
   academicYearId?: Prisma.StringFieldUpdateOperationsInput | string
   enrollmentType?: Prisma.EnumEnrollmentTypeFieldUpdateOperationsInput | $Enums.EnrollmentType
   status?: Prisma.EnumEnrollmentStatusFieldUpdateOperationsInput | $Enums.EnrollmentStatus
+  statusReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  statusChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   date?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   receivedDocuments?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   rudeUpdateCount?: Prisma.IntFieldUpdateOperationsInput | number
@@ -1688,6 +1794,8 @@ export type EnrollmentCreateWithoutAnnualSubjectSummariesInput = {
   id?: string
   enrollmentType: $Enums.EnrollmentType
   status?: $Enums.EnrollmentStatus
+  statusReason?: string | null
+  statusChangedAt?: Date | string | null
   date?: Date | string
   receivedDocuments?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   rudeUpdateCount?: number
@@ -1713,6 +1821,8 @@ export type EnrollmentUncheckedCreateWithoutAnnualSubjectSummariesInput = {
   academicYearId: string
   enrollmentType: $Enums.EnrollmentType
   status?: $Enums.EnrollmentStatus
+  statusReason?: string | null
+  statusChangedAt?: Date | string | null
   date?: Date | string
   receivedDocuments?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   rudeUpdateCount?: number
@@ -1748,6 +1858,8 @@ export type EnrollmentUpdateWithoutAnnualSubjectSummariesInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   enrollmentType?: Prisma.EnumEnrollmentTypeFieldUpdateOperationsInput | $Enums.EnrollmentType
   status?: Prisma.EnumEnrollmentStatusFieldUpdateOperationsInput | $Enums.EnrollmentStatus
+  statusReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  statusChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   date?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   receivedDocuments?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   rudeUpdateCount?: Prisma.IntFieldUpdateOperationsInput | number
@@ -1773,6 +1885,8 @@ export type EnrollmentUncheckedUpdateWithoutAnnualSubjectSummariesInput = {
   academicYearId?: Prisma.StringFieldUpdateOperationsInput | string
   enrollmentType?: Prisma.EnumEnrollmentTypeFieldUpdateOperationsInput | $Enums.EnrollmentType
   status?: Prisma.EnumEnrollmentStatusFieldUpdateOperationsInput | $Enums.EnrollmentStatus
+  statusReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  statusChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   date?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   receivedDocuments?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   rudeUpdateCount?: Prisma.IntFieldUpdateOperationsInput | number
@@ -1794,6 +1908,8 @@ export type EnrollmentCreateManyAcademicYearInput = {
   classroomId: string
   enrollmentType: $Enums.EnrollmentType
   status?: $Enums.EnrollmentStatus
+  statusReason?: string | null
+  statusChangedAt?: Date | string | null
   date?: Date | string
   receivedDocuments?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   rudeUpdateCount?: number
@@ -1807,6 +1923,8 @@ export type EnrollmentUpdateWithoutAcademicYearInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   enrollmentType?: Prisma.EnumEnrollmentTypeFieldUpdateOperationsInput | $Enums.EnrollmentType
   status?: Prisma.EnumEnrollmentStatusFieldUpdateOperationsInput | $Enums.EnrollmentStatus
+  statusReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  statusChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   date?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   receivedDocuments?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   rudeUpdateCount?: Prisma.IntFieldUpdateOperationsInput | number
@@ -1831,6 +1949,8 @@ export type EnrollmentUncheckedUpdateWithoutAcademicYearInput = {
   classroomId?: Prisma.StringFieldUpdateOperationsInput | string
   enrollmentType?: Prisma.EnumEnrollmentTypeFieldUpdateOperationsInput | $Enums.EnrollmentType
   status?: Prisma.EnumEnrollmentStatusFieldUpdateOperationsInput | $Enums.EnrollmentStatus
+  statusReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  statusChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   date?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   receivedDocuments?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   rudeUpdateCount?: Prisma.IntFieldUpdateOperationsInput | number
@@ -1853,6 +1973,8 @@ export type EnrollmentUncheckedUpdateManyWithoutAcademicYearInput = {
   classroomId?: Prisma.StringFieldUpdateOperationsInput | string
   enrollmentType?: Prisma.EnumEnrollmentTypeFieldUpdateOperationsInput | $Enums.EnrollmentType
   status?: Prisma.EnumEnrollmentStatusFieldUpdateOperationsInput | $Enums.EnrollmentStatus
+  statusReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  statusChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   date?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   receivedDocuments?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   rudeUpdateCount?: Prisma.IntFieldUpdateOperationsInput | number
@@ -1868,6 +1990,8 @@ export type EnrollmentCreateManyClassroomInput = {
   academicYearId: string
   enrollmentType: $Enums.EnrollmentType
   status?: $Enums.EnrollmentStatus
+  statusReason?: string | null
+  statusChangedAt?: Date | string | null
   date?: Date | string
   receivedDocuments?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   rudeUpdateCount?: number
@@ -1881,6 +2005,8 @@ export type EnrollmentUpdateWithoutClassroomInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   enrollmentType?: Prisma.EnumEnrollmentTypeFieldUpdateOperationsInput | $Enums.EnrollmentType
   status?: Prisma.EnumEnrollmentStatusFieldUpdateOperationsInput | $Enums.EnrollmentStatus
+  statusReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  statusChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   date?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   receivedDocuments?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   rudeUpdateCount?: Prisma.IntFieldUpdateOperationsInput | number
@@ -1905,6 +2031,8 @@ export type EnrollmentUncheckedUpdateWithoutClassroomInput = {
   academicYearId?: Prisma.StringFieldUpdateOperationsInput | string
   enrollmentType?: Prisma.EnumEnrollmentTypeFieldUpdateOperationsInput | $Enums.EnrollmentType
   status?: Prisma.EnumEnrollmentStatusFieldUpdateOperationsInput | $Enums.EnrollmentStatus
+  statusReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  statusChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   date?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   receivedDocuments?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   rudeUpdateCount?: Prisma.IntFieldUpdateOperationsInput | number
@@ -1927,6 +2055,8 @@ export type EnrollmentUncheckedUpdateManyWithoutClassroomInput = {
   academicYearId?: Prisma.StringFieldUpdateOperationsInput | string
   enrollmentType?: Prisma.EnumEnrollmentTypeFieldUpdateOperationsInput | $Enums.EnrollmentType
   status?: Prisma.EnumEnrollmentStatusFieldUpdateOperationsInput | $Enums.EnrollmentStatus
+  statusReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  statusChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   date?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   receivedDocuments?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   rudeUpdateCount?: Prisma.IntFieldUpdateOperationsInput | number
@@ -1942,6 +2072,8 @@ export type EnrollmentCreateManyStudentInput = {
   academicYearId: string
   enrollmentType: $Enums.EnrollmentType
   status?: $Enums.EnrollmentStatus
+  statusReason?: string | null
+  statusChangedAt?: Date | string | null
   date?: Date | string
   receivedDocuments?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   rudeUpdateCount?: number
@@ -1955,6 +2087,8 @@ export type EnrollmentUpdateWithoutStudentInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   enrollmentType?: Prisma.EnumEnrollmentTypeFieldUpdateOperationsInput | $Enums.EnrollmentType
   status?: Prisma.EnumEnrollmentStatusFieldUpdateOperationsInput | $Enums.EnrollmentStatus
+  statusReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  statusChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   date?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   receivedDocuments?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   rudeUpdateCount?: Prisma.IntFieldUpdateOperationsInput | number
@@ -1979,6 +2113,8 @@ export type EnrollmentUncheckedUpdateWithoutStudentInput = {
   academicYearId?: Prisma.StringFieldUpdateOperationsInput | string
   enrollmentType?: Prisma.EnumEnrollmentTypeFieldUpdateOperationsInput | $Enums.EnrollmentType
   status?: Prisma.EnumEnrollmentStatusFieldUpdateOperationsInput | $Enums.EnrollmentStatus
+  statusReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  statusChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   date?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   receivedDocuments?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   rudeUpdateCount?: Prisma.IntFieldUpdateOperationsInput | number
@@ -2001,6 +2137,8 @@ export type EnrollmentUncheckedUpdateManyWithoutStudentInput = {
   academicYearId?: Prisma.StringFieldUpdateOperationsInput | string
   enrollmentType?: Prisma.EnumEnrollmentTypeFieldUpdateOperationsInput | $Enums.EnrollmentType
   status?: Prisma.EnumEnrollmentStatusFieldUpdateOperationsInput | $Enums.EnrollmentStatus
+  statusReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  statusChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   date?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   receivedDocuments?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   rudeUpdateCount?: Prisma.IntFieldUpdateOperationsInput | number
@@ -2093,6 +2231,8 @@ export type EnrollmentSelect<ExtArgs extends runtime.Types.Extensions.InternalAr
   academicYearId?: boolean
   enrollmentType?: boolean
   status?: boolean
+  statusReason?: boolean
+  statusChangedAt?: boolean
   date?: boolean
   receivedDocuments?: boolean
   rudeUpdateCount?: boolean
@@ -2120,6 +2260,8 @@ export type EnrollmentSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Ex
   academicYearId?: boolean
   enrollmentType?: boolean
   status?: boolean
+  statusReason?: boolean
+  statusChangedAt?: boolean
   date?: boolean
   receivedDocuments?: boolean
   rudeUpdateCount?: boolean
@@ -2139,6 +2281,8 @@ export type EnrollmentSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Ex
   academicYearId?: boolean
   enrollmentType?: boolean
   status?: boolean
+  statusReason?: boolean
+  statusChangedAt?: boolean
   date?: boolean
   receivedDocuments?: boolean
   rudeUpdateCount?: boolean
@@ -2158,6 +2302,8 @@ export type EnrollmentSelectScalar = {
   academicYearId?: boolean
   enrollmentType?: boolean
   status?: boolean
+  statusReason?: boolean
+  statusChangedAt?: boolean
   date?: boolean
   receivedDocuments?: boolean
   rudeUpdateCount?: boolean
@@ -2167,7 +2313,7 @@ export type EnrollmentSelectScalar = {
   promotionNotes?: boolean
 }
 
-export type EnrollmentOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "studentId" | "classroomId" | "academicYearId" | "enrollmentType" | "status" | "date" | "receivedDocuments" | "rudeUpdateCount" | "promotionStatus" | "promotedClassroomId" | "promotionDate" | "promotionNotes", ExtArgs["result"]["enrollment"]>
+export type EnrollmentOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "studentId" | "classroomId" | "academicYearId" | "enrollmentType" | "status" | "statusReason" | "statusChangedAt" | "date" | "receivedDocuments" | "rudeUpdateCount" | "promotionStatus" | "promotedClassroomId" | "promotionDate" | "promotionNotes", ExtArgs["result"]["enrollment"]>
 export type EnrollmentInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   student?: boolean | Prisma.StudentDefaultArgs<ExtArgs>
   classroom?: boolean | Prisma.ClassroomDefaultArgs<ExtArgs>
@@ -2213,6 +2359,11 @@ export type $EnrollmentPayload<ExtArgs extends runtime.Types.Extensions.Internal
     academicYearId: string
     enrollmentType: $Enums.EnrollmentType
     status: $Enums.EnrollmentStatus
+    /**
+     * Motivo del último cambio de estado (obligatorio al retirar o trasladar).
+     */
+    statusReason: string | null
+    statusChangedAt: Date | null
     date: Date
     receivedDocuments: runtime.JsonValue | null
     rudeUpdateCount: number
@@ -2659,6 +2810,8 @@ export interface EnrollmentFieldRefs {
   readonly academicYearId: Prisma.FieldRef<"Enrollment", 'String'>
   readonly enrollmentType: Prisma.FieldRef<"Enrollment", 'EnrollmentType'>
   readonly status: Prisma.FieldRef<"Enrollment", 'EnrollmentStatus'>
+  readonly statusReason: Prisma.FieldRef<"Enrollment", 'String'>
+  readonly statusChangedAt: Prisma.FieldRef<"Enrollment", 'DateTime'>
   readonly date: Prisma.FieldRef<"Enrollment", 'DateTime'>
   readonly receivedDocuments: Prisma.FieldRef<"Enrollment", 'Json'>
   readonly rudeUpdateCount: Prisma.FieldRef<"Enrollment", 'Int'>
