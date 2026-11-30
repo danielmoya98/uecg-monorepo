@@ -158,11 +158,11 @@ class AuthRepository {
   }
 
   // 2. REGISTRO PADRE / TUTOR
-  Future<Map<String, dynamic>> registerGuardian(String ci, String email, String password) async {
+  Future<Map<String, dynamic>> registerGuardian(String ci, String password) async {
     try {
       final response = await _dio.post(
         '/auth/register-guardian',
-        data: {'ci': ci, 'recoveryEmail': email, 'password': password},
+        data: {'ci': ci, 'password': password},
       );
       final data = response.data['data'] ?? response.data;
 
@@ -196,11 +196,11 @@ class AuthRepository {
   }
 
   // 3. REGISTRO ESTUDIANTE
-  Future<Map<String, dynamic>> registerStudent(String ci, String birthDate, String email, String password) async {
+  Future<Map<String, dynamic>> registerStudent(String ci, String birthDate, String password) async {
     try {
       final response = await _dio.post(
         '/auth/register-student',
-        data: {'ci': ci, 'birthDate': birthDate, 'recoveryEmail': email, 'password': password},
+        data: {'ci': ci, 'birthDate': birthDate, 'password': password},
       );
       final data = response.data['data'] ?? response.data;
 
@@ -247,19 +247,6 @@ class AuthRepository {
         e.type == DioExceptionType.receiveTimeout;
     if (!hasBody && !isNetwork && e.response?.statusCode != 429) return null;
     return apiErrorMessage(e);
-  }
-
-  // 4. RECUPERAR CONTRASEÑA (Paso 1)
-  Future<void> forgotPassword(String identifier) async {
-    await _dio.post('/auth/forgot-password', data: {'identifier': identifier});
-  }
-
-  // 5. CAMBIAR CONTRASEÑA (Paso 2)
-  Future<void> resetPassword(String identifier, String code, String newPassword) async {
-    await _dio.post(
-      '/auth/reset-password',
-      data: {'identifier': identifier, 'code': code, 'newPassword': newPassword},
-    );
   }
 
   // 6. AUTORIZAR QR WEB LOGIN (Estilo WhatsApp Web)

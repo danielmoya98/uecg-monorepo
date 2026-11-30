@@ -47,11 +47,7 @@ class AppRouter {
         path: '/forgot-password',
         pageBuilder: (context, state) => appPage(
           state,
-          ForgotPasswordScreen(
-            initialCode: state.uri.queryParameters['code'],
-            initialIdentifier: state.uri.queryParameters['email'] ??
-                state.uri.queryParameters['identifier'],
-          ),
+          const ForgotPasswordScreen(),
         ),
       ),
 

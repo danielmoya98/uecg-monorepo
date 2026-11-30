@@ -17,7 +17,6 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
   int _selectedRoleIndex = 0;
   final _ciCtrl = TextEditingController();
   final _birthDateCtrl = TextEditingController();
-  final _emailCtrl = TextEditingController();
   final _passwordCtrl = TextEditingController();
   bool _isLoading = false;
 
@@ -33,7 +32,6 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
   void dispose() {
     _ciCtrl.dispose();
     _birthDateCtrl.dispose();
-    _emailCtrl.dispose();
     _passwordCtrl.dispose();
     super.dispose();
   }
@@ -44,10 +42,9 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
         ? await ref.read(authProvider.notifier).registerStudent(
             _ciCtrl.text.trim(),
             _birthDateCtrl.text.trim(),
-            _emailCtrl.text.trim(),
             _passwordCtrl.text)
         : await ref.read(authProvider.notifier).registerGuardian(
-            _ciCtrl.text.trim(), _emailCtrl.text.trim(), _passwordCtrl.text);
+            _ciCtrl.text.trim(), _passwordCtrl.text);
 
     setState(() => _isLoading = false);
 
@@ -153,12 +150,6 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                     .fade(delay: 350.ms)
                     .slideX(begin: 0.05),
               ],
-              const SizedBox(height: 24),
-              _buildSwissTextField(
-                      'CORREO PERSONAL (RECUPERACIÓN)', _emailCtrl, false)
-                  .animate()
-                  .fade(delay: 400.ms)
-                  .slideX(begin: 0.05),
               const SizedBox(height: 24),
               _buildSwissTextField('NUEVA CONTRASEÑA', _passwordCtrl, true)
                   .animate()

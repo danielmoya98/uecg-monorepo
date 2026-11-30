@@ -226,9 +226,9 @@ class Auth extends _$Auth {
   }
 
   // REGISTRO PADRE / TUTOR
-  Future<bool> registerGuardian(String ci, String email, String password) async {
+  Future<bool> registerGuardian(String ci, String password) async {
     try {
-      final user = await _repository.registerGuardian(ci, email, password);
+      final user = await _repository.registerGuardian(ci, password);
       await SecureStorageService.setOnboardingSeen(true);
       state = state.copyWith(
         status: AuthStatus.authenticated,
@@ -244,9 +244,9 @@ class Auth extends _$Auth {
   }
 
   // REGISTRO ESTUDIANTE
-  Future<bool> registerStudent(String ci, String birthDate, String email, String password) async {
+  Future<bool> registerStudent(String ci, String birthDate, String password) async {
     try {
-      final user = await _repository.registerStudent(ci, birthDate, email, password);
+      final user = await _repository.registerStudent(ci, birthDate, password);
       await SecureStorageService.setOnboardingSeen(true);
       state = state.copyWith(
         status: AuthStatus.authenticated,
@@ -257,29 +257,6 @@ class Auth extends _$Auth {
     } catch (e) {
       final errorMsg = e.toString().replaceAll('Exception: ', '');
       state = state.copyWith(errorMessage: errorMsg);
-      return false;
-    }
-  }
-
-  // RECUPERACIÓN DE CONTRASEÑA
-  Future<bool> forgotPassword(String identifier) async {
-    try {
-      await _repository.forgotPassword(identifier);
-      return true;
-    } catch (e) {
-      state = state.copyWith(
-        errorMessage: 'No se pudo enviar el código. Verifique su dato.',
-      );
-      return false;
-    }
-  }
-
-  Future<bool> resetPassword(String identifier, String code, String newPassword) async {
-    try {
-      await _repository.resetPassword(identifier, code, newPassword);
-      return true;
-    } catch (e) {
-      state = state.copyWith(errorMessage: 'Código inválido o expirado.');
       return false;
     }
   }
