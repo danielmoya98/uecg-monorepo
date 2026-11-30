@@ -20,27 +20,26 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     {
       "label": "EXPLORAR",
       "title": "ESTUDIANTES Y TUTORES",
-      "body":
-          "Acceso directo a calificaciones, horarios y comunicados oficiales de la institución educativa.",
+      "body": "Acceso directo a calificaciones, horarios y comunicados oficiales de la institución educativa.",
     },
     {
       "label": "DESCUBRIR",
       "title": "PLANTEL DOCENTE",
-      "body":
-          "Gestión académica objetiva. Registro de asistencia y evaluación continua en tiempo real.",
+      "body": "Gestión académica objetiva. Registro de asistencia y evaluación continua en tiempo real.",
     },
     {
       "label": "CREAR",
       "title": "ADMINISTRACIÓN",
-      "body":
-          "Control centralizado de la unidad educativa. Monitoreo de métricas y gestión de usuarios.",
+      "body": "Control centralizado de la unidad educativa. Monitoreo de métricas y gestión de usuarios.",
     },
   ];
 
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
-    final screenWidth = MediaQuery.of(context).size.width;
+    final screen = MediaQuery.sizeOf(context);
+    final screenWidth = screen.width;
+    final barPadding = screen.height >= 700 ? 32.0 : 20.0;
 
     return Scaffold(
       backgroundColor: AppTheme.pureWhite,
@@ -67,8 +66,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
               height: screenWidth * 0.9,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                border: Border.all(
-                    color: AppTheme.lineGray.withValues(alpha: 0.5), width: 2),
+                border: Border.all(color: AppTheme.lineGray.withValues(alpha: 0.5), width: 2),
               ),
             ),
           ),
@@ -79,17 +77,21 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
               children: [
                 // Indicador superior minimalista
                 Padding(
-                  padding: const EdgeInsets.symmetric(
-                      horizontal: 32.0, vertical: 16.0),
+                  padding: const EdgeInsets.symmetric(horizontal: 32.0, vertical: 16.0),
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Text('U.E.C.G.',
-                          style: textTheme.labelSmall?.copyWith(
-                              letterSpacing: 4.0, color: AppTheme.inkBlack)),
+                      Flexible(
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          alignment: Alignment.centerLeft,
+                          child: Text('U.E.C.G.',
+                              style: textTheme.labelSmall?.copyWith(letterSpacing: 4.0, color: AppTheme.inkBlack)),
+                        ),
+                      ),
+                      const SizedBox(width: 16),
                       Text('0${_currentPage + 1} / 0${_pages.length}',
-                          style: textTheme.labelSmall
-                              ?.copyWith(color: AppTheme.slateGray)),
+                          style: textTheme.labelSmall?.copyWith(color: AppTheme.slateGray)),
                     ],
                   ),
                 ),
@@ -99,66 +101,69 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                   child: PageView.builder(
                     controller: _pageController,
                     physics: const BouncingScrollPhysics(),
-                    onPageChanged: (index) =>
-                        setState(() => _currentPage = index),
+                    onPageChanged: (index) => setState(() => _currentPage = index),
                     itemCount: _pages.length,
                     itemBuilder: (context, index) {
-                      return Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 40.0),
-                        child: Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            // 🚀 TUS ILUSTRACIONES SVG ANIMADAS
-                            // La ilustración se reduce en pantallas bajas
-                            // (teléfonos pequeños, horizontal) para no desbordar.
-                            Flexible(
-                              child: FittedBox(
-                                fit: BoxFit.scaleDown,
-                                child: SizedBox(
-                                  height: 280,
-                                  width: 280,
-                                  child: Center(
-                                    child: _buildAbstractArt(index),
+                      // La ilustración se mide con el alto disponible y, si el
+                      // texto no entra (celular chico, horizontal o letra
+                      // ampliada), la página se desplaza en vez de desbordarse.
+                      return LayoutBuilder(
+                        builder: (context, constraints) {
+                          final art = (constraints.maxHeight * 0.42).clamp(96.0, 280.0);
+                          return SingleChildScrollView(
+                            padding: const EdgeInsets.symmetric(horizontal: 40.0),
+                            child: ConstrainedBox(
+                              constraints: BoxConstraints(minHeight: constraints.maxHeight),
+                              child: Column(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  // 🚀 TUS ILUSTRACIONES SVG ANIMADAS
+                                  SizedBox(
+                                    height: art,
+                                    width: art,
+                                    child: FittedBox(
+                                      fit: BoxFit.scaleDown,
+                                      child: SizedBox(
+                                        height: 280,
+                                        width: 280,
+                                        child: Center(
+                                          child: _buildAbstractArt(index),
+                                        ),
+                                      ),
+                                    ),
                                   ),
-                                ),
+                                  SizedBox(height: art < 200 ? 20 : 32),
+
+                                  // 📝 TIPOGRAFÍA CENTRADA
+                                  Text(
+                                    _pages[index]["label"]!,
+                                    style:
+                                        textTheme.labelSmall?.copyWith(color: AppTheme.swissBlue, letterSpacing: 3.0),
+                                  ).animate(key: ValueKey('label_$index')).fade(duration: 400.ms).slideY(begin: 0.5),
+
+                                  const SizedBox(height: 16),
+
+                                  Text(
+                                    _pages[index]["title"]!,
+                                    textAlign: TextAlign.center,
+                                    style: textTheme.displayLarge?.copyWith(fontSize: 28, height: 1.1),
+                                  )
+                                      .animate(key: ValueKey('title_$index'))
+                                      .fade(delay: 100.ms, duration: 400.ms)
+                                      .slideY(begin: 0.2),
+
+                                  const SizedBox(height: 24),
+
+                                  Text(
+                                    _pages[index]["body"]!,
+                                    textAlign: TextAlign.center,
+                                    style: textTheme.bodyLarge?.copyWith(height: 1.5),
+                                  ).animate(key: ValueKey('body_$index')).fade(delay: 200.ms, duration: 400.ms),
+                                ],
                               ),
                             ),
-                            const SizedBox(height: 32),
-
-                            // 📝 TIPOGRAFÍA CENTRADA
-                            Text(
-                              _pages[index]["label"]!,
-                              style: textTheme.labelSmall?.copyWith(
-                                  color: AppTheme.swissBlue,
-                                  letterSpacing: 3.0),
-                            )
-                                .animate(key: ValueKey('label_$index'))
-                                .fade(duration: 400.ms)
-                                .slideY(begin: 0.5),
-
-                            const SizedBox(height: 16),
-
-                            Text(
-                              _pages[index]["title"]!,
-                              textAlign: TextAlign.center,
-                              style: textTheme.displayLarge
-                                  ?.copyWith(fontSize: 28, height: 1.1),
-                            )
-                                .animate(key: ValueKey('title_$index'))
-                                .fade(delay: 100.ms, duration: 400.ms)
-                                .slideY(begin: 0.2),
-
-                            const SizedBox(height: 24),
-
-                            Text(
-                              _pages[index]["body"]!,
-                              textAlign: TextAlign.center,
-                              style: textTheme.bodyLarge?.copyWith(height: 1.5),
-                            )
-                                .animate(key: ValueKey('body_$index'))
-                                .fade(delay: 200.ms, duration: 400.ms),
-                          ],
-                        ),
+                          );
+                        },
                       );
                     },
                   ),
@@ -166,7 +171,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
 
                 // 3. BARRA DE NAVEGACIÓN INFERIOR
                 Padding(
-                  padding: const EdgeInsets.all(32.0),
+                  padding: EdgeInsets.all(barPadding),
                   child: AnimatedSwitcher(
                     duration: const Duration(milliseconds: 300),
                     child: _currentPage == _pages.length - 1
@@ -178,19 +183,15 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                               style: ElevatedButton.styleFrom(
                                 backgroundColor: AppTheme.swissBlue,
                                 foregroundColor: AppTheme.onBlue,
-                                padding:
-                                    const EdgeInsets.symmetric(vertical: 24),
-                                shape: const RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.zero),
+                                padding: const EdgeInsets.symmetric(vertical: 24),
+                                shape: const RoundedRectangleBorder(borderRadius: BorderRadius.zero),
                               ),
                               onPressed: () async {
                                 await SecureStorageService.setOnboardingSeen(true);
                                 if (context.mounted) context.go('/welcome');
                               },
                               child: const Text('INGRESAR AL SISTEMA',
-                                  style: TextStyle(
-                                      letterSpacing: 2.0,
-                                      fontWeight: FontWeight.bold)),
+                                  style: TextStyle(letterSpacing: 2.0, fontWeight: FontWeight.bold)),
                             ),
                           )
                         // CONTROLES DE NAVEGACIÓN
@@ -203,18 +204,13 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                                   await SecureStorageService.setOnboardingSeen(true);
                                   if (context.mounted) context.go('/welcome');
                                 },
-                                style: TextButton.styleFrom(
-                                    foregroundColor: AppTheme.slateGray),
-                                child: Text('SALTAR',
-                                    style: textTheme.labelSmall
-                                        ?.copyWith(color: AppTheme.slateGray)),
+                                style: TextButton.styleFrom(foregroundColor: AppTheme.slateGray),
+                                child: Text('SALTAR', style: textTheme.labelSmall?.copyWith(color: AppTheme.slateGray)),
                               ),
                               GestureDetector(
                                 onTap: () {
                                   _pageController.nextPage(
-                                      duration:
-                                          const Duration(milliseconds: 500),
-                                      curve: Curves.easeOutQuart);
+                                      duration: const Duration(milliseconds: 500), curve: Curves.easeOutQuart);
                                 },
                                 child: Container(
                                   width: 56,
@@ -223,8 +219,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                                     color: AppTheme.inkBlack,
                                     shape: BoxShape.circle,
                                   ),
-                                  child: const Icon(Icons.arrow_forward,
-                                      color: AppTheme.onBlue),
+                                  child: const Icon(Icons.arrow_forward, color: AppTheme.onBlue),
                                 ),
                               ),
                             ],

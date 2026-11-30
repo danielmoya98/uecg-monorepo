@@ -86,7 +86,7 @@ class _ReportIncidentSheetState extends ConsumerState<ReportIncidentSheet> {
     final year = ref.watch(teacherYearProvider);
 
     return Padding(
-      padding: EdgeInsets.only(bottom: MediaQuery.of(context).viewInsets.bottom),
+      padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
       child: Container(
         decoration: BoxDecoration(
           color: AppTheme.pureWhite,

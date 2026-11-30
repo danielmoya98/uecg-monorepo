@@ -43,9 +43,7 @@ class TeacherAttendanceView extends ConsumerWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        isOffline
-                            ? 'MODO FUERA DE LÍNEA ACTIVO'
-                            : 'SINCRONIZACIÓN PENDIENTE',
+                        isOffline ? 'MODO FUERA DE LÍNEA ACTIVO' : 'SINCRONIZACIÓN PENDIENTE',
                         style: TextStyle(
                           fontSize: 11,
                           fontWeight: FontWeight.bold,
@@ -71,26 +69,19 @@ class TeacherAttendanceView extends ConsumerWidget {
                       backgroundColor: AppTheme.warning,
                       foregroundColor: Colors.white,
                       elevation: 0,
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 10, vertical: 6),
+                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                     ),
                     onPressed: () async {
                       final sm = ScaffoldMessenger.of(context);
-                      final result = await ref
-                          .read(offlineSyncProvider.notifier)
-                          .syncAll();
+                      final result = await ref.read(offlineSyncProvider.notifier).syncAll();
                       sm.showSnackBar(
                         SnackBar(
                           content: Text(offlineSyncMessage(result)),
-                          backgroundColor: result.rejected.isEmpty
-                              ? const Color(0xFF10B981)
-                              : AppTheme.warning,
+                          backgroundColor: result.rejected.isEmpty ? const Color(0xFF10B981) : AppTheme.warning,
                         ),
                       );
                     },
-                    child: const Text('SUBIR',
-                        style: TextStyle(
-                            fontSize: 10, fontWeight: FontWeight.bold)),
+                    child: const Text('SUBIR', style: TextStyle(fontSize: 10, fontWeight: FontWeight.bold)),
                   ),
               ],
             ),
@@ -98,19 +89,22 @@ class TeacherAttendanceView extends ConsumerWidget {
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text('CONTROL DE ASISTENCIA', style: textTheme.labelSmall),
-                const SizedBox(height: 4),
-                Text(
-                  'HOY: $today',
-                  style: textTheme.bodyMedium?.copyWith(
-                    color: AppTheme.slateGray,
-                    fontWeight: FontWeight.bold,
+            // Ocupa lo que deja el chip; en pantallas angostas el texto baja de línea.
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text('CONTROL DE ASISTENCIA', style: textTheme.labelSmall),
+                  const SizedBox(height: 4),
+                  Text(
+                    'HOY: $today',
+                    style: textTheme.bodyMedium?.copyWith(
+                      color: AppTheme.slateGray,
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
             if (pendingOfflineCount > 0)
               ActionChip(
@@ -126,8 +120,7 @@ class TeacherAttendanceView extends ConsumerWidget {
                 ),
                 onPressed: () async {
                   final scaffoldMessenger = ScaffoldMessenger.of(context);
-                  final synced =
-                      await ref.read(offlineSyncProvider.notifier).syncAll();
+                  final synced = await ref.read(offlineSyncProvider.notifier).syncAll();
                   scaffoldMessenger.showSnackBar(
                     SnackBar(
                       content: Text('Sincronizados $synced registros offline.'),
@@ -155,20 +148,17 @@ class TeacherAttendanceView extends ConsumerWidget {
               ),
               child: Column(
                 children: [
-                  const Icon(Icons.warning_amber_rounded,
-                      size: 36, color: Colors.red),
+                  const Icon(Icons.warning_amber_rounded, size: 36, color: Colors.red),
                   const SizedBox(height: 12),
                   Text(
                     'No se pudo cargar el horario del día.',
-                    style: textTheme.labelSmall
-                        ?.copyWith(color: AppTheme.inkBlack),
+                    style: textTheme.labelSmall?.copyWith(color: AppTheme.inkBlack),
                   ),
                   const SizedBox(height: 4),
                   Text(
                     err.toString().replaceAll('Exception: ', ''),
                     textAlign: TextAlign.center,
-                    style: textTheme.bodyMedium
-                        ?.copyWith(color: AppTheme.slateGray),
+                    style: textTheme.bodyMedium?.copyWith(color: AppTheme.slateGray),
                   ),
                   const SizedBox(height: 16),
                   ElevatedButton(
@@ -176,8 +166,7 @@ class TeacherAttendanceView extends ConsumerWidget {
                       backgroundColor: AppTheme.swissBlue,
                       foregroundColor: AppTheme.onBlue,
                     ),
-                    onPressed: () =>
-                        ref.refresh(teacherDailyScheduleProvider(today)),
+                    onPressed: () => ref.refresh(teacherDailyScheduleProvider(today)),
                     child: const Text('REINTENTAR'),
                   ),
                 ],
@@ -198,15 +187,13 @@ class TeacherAttendanceView extends ConsumerWidget {
                     const SizedBox(height: 12),
                     Text(
                       'SIN CLASES PROGRAMADAS HOY',
-                      style: textTheme.labelSmall
-                          ?.copyWith(color: AppTheme.inkBlack),
+                      style: textTheme.labelSmall?.copyWith(color: AppTheme.inkBlack),
                     ),
                     const SizedBox(height: 6),
                     Text(
                       'No tienes carga horaria asignada para el día de hoy.',
                       textAlign: TextAlign.center,
-                      style: textTheme.bodyMedium
-                          ?.copyWith(color: AppTheme.slateGray),
+                      style: textTheme.bodyMedium?.copyWith(color: AppTheme.slateGray),
                     ),
                   ],
                 ),
@@ -240,15 +227,11 @@ class TeacherAttendanceView extends ConsumerWidget {
                             children: [
                               if (block.isWinterSchedule)
                                 Container(
-                                  padding: const EdgeInsets.symmetric(
-                                      horizontal: 6, vertical: 2),
+                                  padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                                   decoration: BoxDecoration(
-                                    color: const Color(0xFF0284C7)
-                                        .withValues(alpha: 0.12),
+                                    color: const Color(0xFF0284C7).withValues(alpha: 0.12),
                                     borderRadius: BorderRadius.circular(2),
-                                    border: Border.all(
-                                        color: const Color(0xFF0284C7)
-                                            .withValues(alpha: 0.35)),
+                                    border: Border.all(color: const Color(0xFF0284C7).withValues(alpha: 0.35)),
                                   ),
                                   child: Text(
                                     '❄️ Horario de invierno',
@@ -261,15 +244,11 @@ class TeacherAttendanceView extends ConsumerWidget {
                                 ),
                               if (block.isSubstitution)
                                 Container(
-                                  padding: const EdgeInsets.symmetric(
-                                      horizontal: 6, vertical: 2),
+                                  padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                                   decoration: BoxDecoration(
-                                    color: AppTheme.warning
-                                        .withValues(alpha: 0.12),
+                                    color: AppTheme.warning.withValues(alpha: 0.12),
                                     borderRadius: BorderRadius.circular(2),
-                                    border: Border.all(
-                                        color: AppTheme.warning
-                                            .withValues(alpha: 0.35)),
+                                    border: Border.all(color: AppTheme.warning.withValues(alpha: 0.35)),
                                   ),
                                   child: Text(
                                     '🔁 Suplencia: cubres a ${block.titularTeacherName ?? (block.teacherName.isEmpty ? "el titular" : block.teacherName)}',
@@ -291,19 +270,16 @@ class TeacherAttendanceView extends ConsumerWidget {
                             padding: const EdgeInsets.all(12),
                             decoration: BoxDecoration(
                               color: AppAccent.amber.soft,
-                              borderRadius:
-                                  BorderRadius.circular(AppTheme.radiusSm),
+                              borderRadius: BorderRadius.circular(AppTheme.radiusSm),
                             ),
                             child: Row(
                               children: [
-                                Icon(Icons.swap_horiz_rounded,
-                                    color: AppAccent.amber.color),
+                                Icon(Icons.swap_horiz_rounded, color: AppAccent.amber.color),
                                 const SizedBox(width: 10),
                                 Expanded(
                                   child: Text(
                                     'Hoy dicta esta clase ${block.coveredBy} por suplencia. La asistencia la registra el suplente.',
-                                    style: TextStyle(
-                                        fontSize: 13, color: AppTheme.inkBlack),
+                                    style: TextStyle(fontSize: 13, color: AppTheme.inkBlack),
                                   ),
                                 ),
                               ],
@@ -323,8 +299,7 @@ class TeacherAttendanceView extends ConsumerWidget {
                                 'classPeriodId': block.firstClassPeriodId,
                                 'classPeriodIds': block.classPeriodIds,
                                 'classroomId': block.classroomId,
-                                'courseTitle':
-                                    '${block.subjectName} (${block.grade} ${block.section})',
+                                'courseTitle': '${block.subjectName} (${block.grade} ${block.section})',
                               },
                             ),
                           ),
@@ -345,11 +320,9 @@ class TeacherAttendanceView extends ConsumerWidget {
                                 'classroomId': block.classroomId,
                                 'classPeriodId': block.firstClassPeriodId,
                                 'classPeriodIds': block.classPeriodIds,
-                                'courseTitle':
-                                    '${block.subjectName} (${block.grade} ${block.section})',
+                                'courseTitle': '${block.subjectName} (${block.grade} ${block.section})',
                                 'date': today,
-                                'teacherAssignmentId':
-                                    block.teacherAssignmentId,
+                                'teacherAssignmentId': block.teacherAssignmentId,
                               },
                             ),
                           ),

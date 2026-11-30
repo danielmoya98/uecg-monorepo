@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_animate/flutter_animate.dart';
 import 'app_theme.dart';
 
 class SwissBackground extends StatelessWidget {
@@ -11,12 +10,15 @@ class SwissBackground extends StatelessWidget {
   Widget build(BuildContext context) {
     return Stack(
       children: [
-        // 1. Capa geométrica animada (Rotación infinita ultra lenta)
+        // 1. Capa geométrica fija. Antes giraba sin parar (una vuelta cada 2
+        // min): con opacidad del 2 % el giro no se percibía, pero obligaba a
+        // redibujar la pantalla completa —con el formulario encima— 60 veces por
+        // segundo mientras el usuario escribía, gastando batería y causando
+        // tirones en teléfonos de gama baja.
         Positioned.fill(
-          child: CustomPaint(
-            painter: _SwissGeometryPainter(),
-          ).animate(onPlay: (controller) => controller.repeat()).rotate(
-              duration: 120.seconds, begin: 0, end: 1), // 2 minutos por vuelta
+          child: RepaintBoundary(
+            child: CustomPaint(painter: _SwissGeometryPainter(ink: AppTheme.inkBlack, blue: AppTheme.swissBlue)),
+          ),
         ),
 
         // 2. Línea de retícula estática
@@ -30,23 +32,28 @@ class SwissBackground extends StatelessWidget {
           ),
         ),
 
-        // 3. Tu contenido UI principal
-        child,
+        // 3. Contenido (capa propia: sus animaciones no repintan el fondo).
+        RepaintBoundary(child: child),
       ],
     );
   }
 }
 
 class _SwissGeometryPainter extends CustomPainter {
+  const _SwissGeometryPainter({required this.ink, required this.blue});
+
+  final Color ink;
+  final Color blue;
+
   @override
   void paint(Canvas canvas, Size size) {
     final strokePaint = Paint()
-      ..color = AppTheme.inkBlack.withValues(alpha: 0.02) // Opacidad mínima
+      ..color = ink.withValues(alpha: 0.02) // Opacidad mínima
       ..style = PaintingStyle.stroke
       ..strokeWidth = 2.0;
 
     final fillPaint = Paint()
-      ..color = AppTheme.swissBlue.withValues(alpha: 0.015)
+      ..color = blue.withValues(alpha: 0.015)
       ..style = PaintingStyle.fill;
 
     // Círculo masivo descentrado (Eje de rotación)
@@ -56,12 +63,12 @@ class _SwissGeometryPainter extends CustomPainter {
 
     // Cuadrado abstracto inferior
     canvas.drawRect(
-      Rect.fromLTWH(-size.width * 0.2, size.height * 0.7, size.width * 0.6,
-          size.width * 0.6),
+      Rect.fromLTWH(-size.width * 0.2, size.height * 0.7, size.width * 0.6, size.width * 0.6),
       fillPaint,
     );
   }
 
   @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+  // Solo se repinta si cambia el tema (claro/oscuro).
+  bool shouldRepaint(_SwissGeometryPainter old) => old.ink != ink || old.blue != blue;
 }

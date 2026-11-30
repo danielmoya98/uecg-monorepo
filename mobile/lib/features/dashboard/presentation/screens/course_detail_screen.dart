@@ -249,10 +249,15 @@ class _CourseDetailScreenState extends ConsumerState<CourseDetailScreen> {
                   ref.invalidate(gradeSheetProvider(args));
                   await ref.read(gradeSheetProvider(args).future);
                 },
-                child: ListView(
+                // Cabecera fija + filas diferidas: con 40 estudiantes, cada nota
+                // escrita (setState) reconstruye solo las tarjetas visibles.
+                child: CustomScrollView(
                   physics: const AlwaysScrollableScrollPhysics(),
                   keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-                  padding: const EdgeInsets.fromLTRB(24, 16, 24, 24),
+                  slivers: [
+                    SliverPadding(
+                      padding: const EdgeInsets.fromLTRB(24, 16, 24, 0),
+                      sliver: SliverList.list(
                   children: [
                     Reveal(child: _trimesterChips(year, trimester)),
                     const SizedBox(height: 12),
@@ -318,13 +323,28 @@ class _CourseDetailScreenState extends ConsumerState<CourseDetailScreen> {
                           padding: const EdgeInsets.symmetric(vertical: 24),
                           child: Center(child: Text('Sin resultados para "$_query".', style: textTheme.bodyLarge)),
                         ),
-                      for (final row in visible)
-                        _StudentGradeCard(
-                          key: ValueKey('${trimester.id}-${row.enrollmentId}'),
+                    ],
+                  ],
+                      ),
+                    ),
+                    SliverPadding(
+                      padding: const EdgeInsets.fromLTRB(24, 0, 24, 24),
+                      sliver: SliverList.builder(
+                        itemCount: effective.isEmpty ? 0 : visible.length,
+                        itemBuilder: (context, i) {
+                          final row = visible[i];
+                          final prefix = '${row.enrollmentId}|';
+                          final edited = _edits[row.enrollmentId]?.isNotEmpty ?? false;
+                          // Una fila con cambios o con un valor inválido no se
+                          // descarta al salir de pantalla (conserva lo escrito).
+                          return _KeepAliveWhen(
+                            key: ValueKey('${trimester.id}-${row.enrollmentId}'),
+                            keep: edited || _invalid.any((k) => k.startsWith(prefix)),
+                            child: _StudentGradeCard(
                           row: row,
                           original: originals[row.enrollmentId]!,
                           enabled: editable && !row.isLocked,
-                          edited: _edits[row.enrollmentId]?.isNotEmpty ?? false,
+                          edited: edited,
                           pending: sheet.pendingEnrollmentIds.contains(row.enrollmentId),
                           invalidKeys: _invalid,
                           onChanged: _onScore,
@@ -339,8 +359,11 @@ class _CourseDetailScreenState extends ConsumerState<CourseDetailScreen> {
                                   }
                                 }
                               : null,
-                        ),
-                    ],
+                            ),
+                          );
+                        },
+                      ),
+                    ),
                   ],
                 ),
               );
@@ -501,7 +524,6 @@ class _SummaryTile extends StatelessWidget {
 
 class _StudentGradeCard extends StatelessWidget {
   const _StudentGradeCard({
-    super.key,
     required this.row,
     required this.original,
     required this.enabled,
@@ -755,5 +777,33 @@ class _SaveBar extends StatelessWidget {
         ),
       ),
     );
+  }
+}
+
+/// Mantiene vivo un elemento de una lista diferida mientras [keep] sea `true`.
+class _KeepAliveWhen extends StatefulWidget {
+  const _KeepAliveWhen({super.key, required this.keep, required this.child});
+
+  final bool keep;
+  final Widget child;
+
+  @override
+  State<_KeepAliveWhen> createState() => _KeepAliveWhenState();
+}
+
+class _KeepAliveWhenState extends State<_KeepAliveWhen> with AutomaticKeepAliveClientMixin {
+  @override
+  bool get wantKeepAlive => widget.keep;
+
+  @override
+  void didUpdateWidget(covariant _KeepAliveWhen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.keep != widget.keep) updateKeepAlive();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    super.build(context);
+    return widget.child;
   }
 }

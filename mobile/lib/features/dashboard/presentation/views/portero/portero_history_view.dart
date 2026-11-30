@@ -81,8 +81,12 @@ class _PorteroHistoryViewState extends ConsumerState<PorteroHistoryView> {
                       children: [
                         Icon(Icons.calendar_today_outlined, size: 16, color: AppTheme.swissBlue),
                         const SizedBox(width: 8),
-                        Text(PorteroFormat.dayLabel(day),
-                            style: textTheme.labelSmall?.copyWith(color: AppTheme.inkBlack, fontSize: 11.5)),
+                        Flexible(
+                          child: Text(PorteroFormat.dayLabel(day),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: textTheme.labelSmall?.copyWith(color: AppTheme.inkBlack, fontSize: 11.5)),
+                        ),
                       ],
                     ),
                   ),
@@ -177,8 +181,9 @@ class _PorteroHistoryViewState extends ConsumerState<PorteroHistoryView> {
                   ],
                 ),
                 data: (state) {
-                  final items =
-                      state.items.where((r) => (_type == null || r.type == _type) && r.matches(_searchCtrl.text)).toList();
+                  final items = state.items
+                      .where((r) => (_type == null || r.type == _type) && r.matches(_searchCtrl.text))
+                      .toList();
                   final filtering = _type != null || _searchCtrl.text.trim().isNotEmpty;
                   if (state.items.isEmpty) {
                     return ListView(
@@ -346,7 +351,8 @@ class _HallwayList extends ConsumerWidget {
                           width: 52,
                           child: Text(
                             PorteroFormat.time(r.timestamp),
-                            style: textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800, color: AppTheme.inkBlack),
+                            style:
+                                textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800, color: AppTheme.inkBlack),
                           ),
                         ),
                         Expanded(
@@ -354,7 +360,8 @@ class _HallwayList extends ConsumerWidget {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(PorteroFormat.titleCase(r.studentName),
-                                  style: textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700, color: AppTheme.inkBlack)),
+                                  style: textTheme.titleMedium
+                                      ?.copyWith(fontWeight: FontWeight.w700, color: AppTheme.inkBlack)),
                               Text(r.classroom, style: textTheme.bodyLarge?.copyWith(fontSize: 12)),
                               if (r.hadClass)
                                 Text('Debía estar en ${r.expectedSubject}',

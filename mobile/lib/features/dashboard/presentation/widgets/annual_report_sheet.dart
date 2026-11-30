@@ -72,7 +72,7 @@ class AnnualReportSheet extends ConsumerWidget {
       ),
       clipBehavior: Clip.antiAlias,
       child: ConstrainedBox(
-        constraints: BoxConstraints(maxHeight: MediaQuery.of(context).size.height * 0.9),
+        constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * 0.9),
         child: async.when(
           loading: () => const Padding(
             padding: EdgeInsets.all(24),

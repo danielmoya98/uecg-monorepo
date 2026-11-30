@@ -107,31 +107,31 @@ class StudentScheduleView extends ConsumerWidget {
             data: (all) => weekMode
                 ? ScheduleWeekGrid(slots: all, todayWeekday: now.weekday)
                 : AnimatedSwitcher(
-              duration: AppMotion.scaled(context, AppMotion.base),
-              switchInCurve: AppMotion.enter,
-              child: KeyedSubtree(
-                key: ValueKey(selectedDay),
-                child: daySlots.isEmpty
-                    ? const AppEmptyState(
-                        icon: Icons.event_available_outlined,
-                        title: 'SIN CLASES ESTE DÍA',
-                        message: 'No hay clases programadas para el día seleccionado.',
-                      )
-                    : Column(
-                        children: [
-                          for (var i = 0; i < daySlots.length; i++)
-                            Reveal(
-                              index: i.clamp(0, 8).toInt(),
-                              child: _TimelineRow(
-                                slot: daySlots[i],
-                                isLast: i == daySlots.length - 1,
-                                highlightNow: isTodaySelected,
-                              ),
+                    duration: AppMotion.scaled(context, AppMotion.base),
+                    switchInCurve: AppMotion.enter,
+                    child: KeyedSubtree(
+                      key: ValueKey(selectedDay),
+                      child: daySlots.isEmpty
+                          ? const AppEmptyState(
+                              icon: Icons.event_available_outlined,
+                              title: 'SIN CLASES ESTE DÍA',
+                              message: 'No hay clases programadas para el día seleccionado.',
+                            )
+                          : Column(
+                              children: [
+                                for (var i = 0; i < daySlots.length; i++)
+                                  Reveal(
+                                    index: i.clamp(0, 8).toInt(),
+                                    child: _TimelineRow(
+                                      slot: daySlots[i],
+                                      isLast: i == daySlots.length - 1,
+                                      highlightNow: isTodaySelected,
+                                    ),
+                                  ),
+                              ],
                             ),
-                        ],
-                      ),
-              ),
-            ),
+                    ),
+                  ),
           ),
         ],
       ),
@@ -209,40 +209,43 @@ class _DaySelector extends StatelessWidget {
                       child: InkWell(
                         borderRadius: BorderRadius.circular(AppTheme.radiusMd - 4),
                         onTap: () => onSelected(day.id),
-                        child: Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            Text(
-                              day.label,
-                              style: textTheme.labelSmall?.copyWith(
-                                fontSize: 9.5,
-                                letterSpacing: 1,
-                                color: selected
-                                    ? AppTheme.onBlue.withValues(alpha: 0.8)
-                                    : AppTheme.slateGray,
+                        // La franja tiene alto fijo: con letra ampliada el día
+                        // se reduce en lugar de desbordarse.
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Text(
+                                day.label,
+                                style: textTheme.labelSmall?.copyWith(
+                                  fontSize: 9.5,
+                                  letterSpacing: 1,
+                                  color: selected ? AppTheme.onBlue.withValues(alpha: 0.8) : AppTheme.slateGray,
+                                ),
                               ),
-                            ),
-                            const SizedBox(height: 3),
-                            Text(
-                              '${date.day}',
-                              style: textTheme.titleMedium?.copyWith(
-                                fontSize: 17,
-                                fontWeight: FontWeight.w800,
-                                color: selected ? AppTheme.onBlue : AppTheme.inkBlack,
+                              const SizedBox(height: 3),
+                              Text(
+                                '${date.day}',
+                                style: textTheme.titleMedium?.copyWith(
+                                  fontSize: 17,
+                                  fontWeight: FontWeight.w800,
+                                  color: selected ? AppTheme.onBlue : AppTheme.inkBlack,
+                                ),
                               ),
-                            ),
-                            const SizedBox(height: 3),
-                            Container(
-                              width: 5,
-                              height: 5,
-                              decoration: BoxDecoration(
-                                shape: BoxShape.circle,
-                                color: isToday
-                                    ? (selected ? AppTheme.onBlue : AppTheme.swissBlue)
-                                    : Colors.transparent,
+                              const SizedBox(height: 3),
+                              Container(
+                                width: 5,
+                                height: 5,
+                                decoration: BoxDecoration(
+                                  shape: BoxShape.circle,
+                                  color:
+                                      isToday ? (selected ? AppTheme.onBlue : AppTheme.swissBlue) : Colors.transparent,
+                                ),
                               ),
-                            ),
-                          ],
+                            ],
+                          ),
                         ),
                       ),
                     );
@@ -306,16 +309,13 @@ class _TimelineRow extends StatelessWidget {
                   height: isNow ? 12 : 9,
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
-                    color: slot.isBreak
-                        ? AppTheme.slateGray.withValues(alpha: 0.4)
-                        : AppTheme.swissBlue,
+                    color: slot.isBreak ? AppTheme.slateGray.withValues(alpha: 0.4) : AppTheme.swissBlue,
                     boxShadow: isNow
                         ? [BoxShadow(color: AppTheme.swissBlue.withValues(alpha: 0.35), blurRadius: 8, spreadRadius: 3)]
                         : null,
                   ),
                 ),
-                if (!isLast)
-                  Expanded(child: Container(width: 1.5, color: AppTheme.lineGray)),
+                if (!isLast) Expanded(child: Container(width: 1.5, color: AppTheme.lineGray)),
               ],
             ),
           ),
@@ -583,9 +583,7 @@ class _GridCell extends StatelessWidget {
                     ? AppTheme.surfaceTint
                     : (isToday ? AppTheme.swissBlue.withValues(alpha: 0.1) : AppTheme.surfaceTint),
                 borderRadius: BorderRadius.circular(AppTheme.radiusSm),
-                border: isToday && !isBreak
-                    ? Border.all(color: AppTheme.swissBlue.withValues(alpha: 0.35))
-                    : null,
+                border: isToday && !isBreak ? Border.all(color: AppTheme.swissBlue.withValues(alpha: 0.35)) : null,
               ),
               alignment: Alignment.centerLeft,
               child: Text(

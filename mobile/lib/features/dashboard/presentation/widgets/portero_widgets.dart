@@ -264,10 +264,10 @@ class PorteroSheetFrame extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final bottom = MediaQuery.of(context).viewInsets.bottom;
+    final bottom = MediaQuery.viewInsetsOf(context).bottom;
     // Material (no Container con color) para que ListTile/InkWell pinten su efecto táctil.
     return ConstrainedBox(
-      constraints: BoxConstraints(maxHeight: MediaQuery.of(context).size.height * 0.9),
+      constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * 0.9),
       child: Material(
         color: AppTheme.pureWhite,
         shape: const RoundedRectangleBorder(
