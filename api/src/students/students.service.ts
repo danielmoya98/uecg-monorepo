@@ -8,6 +8,15 @@ import { PrismaService } from '../prisma/prisma.service';
 import { CreateFullRudeDto } from './dto/create-student.dto';
 import { EnrollmentStatus } from '../../prisma/generated/client';
 import * as xlsx from 'xlsx';
+import {
+  IMPORT_STATUSES,
+  normalizeRudeCode,
+  parseBirthDate,
+  parseEnrollmentType,
+  parseGender,
+  parseRelationship,
+  resolveImportStatus,
+} from './excel-row';
 import { EncryptionService } from '../common/services/encryption.service'; // 🔥 IMPORTADO
 
 @Injectable()
@@ -59,6 +68,47 @@ export class StudentsService {
         });
       }
 
+      // Datos del RUDE (sección II). Son los mismos al crear y al reinscribir:
+      // en una reinscripción la secretaria corrige el expediente existente.
+      const studentFields = {
+        complement: data.complement,
+        expedition: data.expedition,
+        documentType: data.documentType,
+        names: data.names,
+        lastNamePaterno: data.lastNamePaterno,
+        lastNameMaterno: data.lastNameMaterno,
+        birthDate: new Date(data.birthDate),
+        gender: data.gender,
+        birthCountry: data.birthCountry,
+        birthDepartment: data.birthDepartment,
+        birthProvince: data.birthProvince,
+        birthLocality: data.birthLocality,
+
+        // Los certificados quedan listos para Fase 2 estricta si decides encriptarlos aquí
+        certOficialia: data.certOficialia,
+        certLibro: data.certLibro,
+        certPartida: data.certPartida,
+        certFolio: data.certFolio,
+
+        hasDisability: data.hasDisability ?? false,
+        disabilityRegistry: data.disabilityRegistry,
+        disabilityCode: data.disabilityCode,
+        disabilityType: data.disabilityType,
+        disabilityDegree: data.disabilityDegree,
+        disabilityOrigin: data.disabilityOrigin,
+        hasAutism: data.hasAutism ?? false,
+        autismType: data.autismType,
+        learningDisabilityStatus: data.learningDisabilityStatus,
+        learningDisabilityTypes: data.learningDisabilityTypes || [],
+        learningSupportLocation: data.learningSupportLocation || [],
+        learningSupportOther: data.learningSupportOther,
+        hasExtraordinaryTalent: data.hasExtraordinaryTalent ?? false,
+        talentType: data.talentType,
+        talentSpecifics: data.talentSpecifics || [],
+        talentIQ: data.talentIQ,
+        talentModality: data.talentModality || [],
+      };
+
       if (!student) {
         student = await tx.student.create({
           data: {
@@ -67,45 +117,17 @@ export class StudentsService {
               ? this.encryptionService.generateCiIndex(data.ci)
               : undefined,
             ci: data.ci ? this.encryptionService.encrypt(data.ci) : undefined,
-
-            complement: data.complement,
-            expedition: data.expedition,
-            documentType: data.documentType,
-            names: data.names,
-            lastNamePaterno: data.lastNamePaterno,
-            lastNameMaterno: data.lastNameMaterno,
-            birthDate: new Date(data.birthDate),
-            gender: data.gender,
-            birthCountry: data.birthCountry,
-            birthDepartment: data.birthDepartment,
-            birthProvince: data.birthProvince,
-            birthLocality: data.birthLocality,
-
-            // Los certificados quedan listos para Fase 2 estricta si decides encriptarlos aquí
-            certOficialia: data.certOficialia,
-            certLibro: data.certLibro,
-            certPartida: data.certPartida,
-            certFolio: data.certFolio,
-
-            hasDisability: data.hasDisability ?? false,
-            disabilityRegistry: data.disabilityRegistry,
-            disabilityCode: data.disabilityCode,
-            disabilityType: data.disabilityType,
-            disabilityDegree: data.disabilityDegree,
-            disabilityOrigin: data.disabilityOrigin,
-            hasAutism: data.hasAutism ?? false,
-            autismType: data.autismType,
-            learningDisabilityStatus: data.learningDisabilityStatus,
-            learningDisabilityTypes: data.learningDisabilityTypes || [],
-            learningSupportLocation: data.learningSupportLocation || [],
-            learningSupportOther: data.learningSupportOther,
-            hasExtraordinaryTalent: data.hasExtraordinaryTalent ?? false,
-            talentType: data.talentType,
-            talentSpecifics: data.talentSpecifics || [],
-            talentIQ: data.talentIQ,
-            talentModality: data.talentModality || [],
-
+            ...studentFields,
             rudeCode: data.rudeCode,
+          },
+        });
+      } else {
+        student = await tx.student.update({
+          where: { id: student.id },
+          data: {
+            // El formulario llega en blanco: lo no escrito no borra lo que ya había.
+            ...withoutBlanks(studentFields),
+            rudeCode: data.rudeCode || student.rudeCode,
           },
         });
       }
@@ -138,6 +160,28 @@ export class StudentsService {
           });
         }
 
+        const guardianFields = {
+          complement: guardianData.complement,
+          expedition: guardianData.expedition,
+          names: guardianData.names,
+          lastNamePaterno: guardianData.lastNamePaterno,
+          lastNameMaterno: guardianData.lastNameMaterno,
+
+          // 🔥 Teléfono encriptado
+          phone: guardianData.phone
+            ? this.encryptionService.encrypt(guardianData.phone)
+            : undefined,
+
+          language: guardianData.language,
+          occupation: guardianData.occupation,
+          educationLevel: guardianData.educationLevel,
+          birthDate: guardianData.birthDate
+            ? new Date(guardianData.birthDate)
+            : undefined,
+          jobTitle: guardianData.jobTitle,
+          institution: guardianData.institution,
+        };
+
         if (!guardian) {
           guardian = await tx.guardian.create({
             data: {
@@ -148,27 +192,14 @@ export class StudentsService {
               ci: guardianData.ci
                 ? this.encryptionService.encrypt(guardianData.ci)
                 : undefined,
-
-              complement: guardianData.complement,
-              expedition: guardianData.expedition,
-              names: guardianData.names,
-              lastNamePaterno: guardianData.lastNamePaterno,
-              lastNameMaterno: guardianData.lastNameMaterno,
-
-              // 🔥 Teléfono encriptado
-              phone: guardianData.phone
-                ? this.encryptionService.encrypt(guardianData.phone)
-                : undefined,
-
-              language: guardianData.language,
-              occupation: guardianData.occupation,
-              educationLevel: guardianData.educationLevel,
-              birthDate: guardianData.birthDate
-                ? new Date(guardianData.birthDate)
-                : null,
-              jobTitle: guardianData.jobTitle,
-              institution: guardianData.institution,
+              ...guardianFields,
             },
+          });
+        } else {
+          // Tutor ya registrado (otro hijo o gestión anterior): se actualiza con lo declarado.
+          guardian = await tx.guardian.update({
+            where: { id: guardian.id },
+            data: withoutBlanks(guardianFields),
           });
         }
 
@@ -236,7 +267,23 @@ export class StudentsService {
     if (!classroomId)
       throw new BadRequestException('Debe seleccionar un curso destino');
 
-    const workbook = xlsx.read(file.buffer, { type: 'buffer' });
+    const requestedStatus = String(globalStatus ?? '')
+      .trim()
+      .toUpperCase();
+    if (
+      requestedStatus &&
+      !(IMPORT_STATUSES as string[]).includes(requestedStatus)
+    ) {
+      throw new BadRequestException(
+        'El estado del lote debe ser REVISION_SIE o INSCRITO.',
+      );
+    }
+
+    // cellDates: las fechas llegan como fecha y no como número de serie.
+    const workbook = xlsx.read(file.buffer, {
+      type: 'buffer',
+      cellDates: true,
+    });
     const sheetName = workbook.SheetNames[0];
     const sheet = workbook.Sheets[sheetName];
     const data = xlsx.utils.sheet_to_json(sheet);
@@ -256,7 +303,6 @@ export class StudentsService {
           ? String(rowData.CI_Estudiante).trim()
           : null;
         const nombres = rowData.Nombres ? String(rowData.Nombres).trim() : null;
-        const rudeCode = rowData.RUDE ? String(rowData.RUDE).trim() : null;
         const ciTutor = rowData.CI_Tutor
           ? String(rowData.CI_Tutor).trim()
           : null;
@@ -269,6 +315,16 @@ export class StudentsService {
             'Faltan datos obligatorios para el Kardex (Nombres, CI_Estudiante, CI_Tutor o Nombres_Tutor)',
           );
         }
+
+        // Datos que el RUDE necesita bien escritos: si no se entienden, la fila se rechaza.
+        const rudeCode = normalizeRudeCode(rowData.RUDE);
+        const birthDate = parseBirthDate(rowData.Fecha_Nacimiento);
+        const gender = parseGender(rowData.Genero);
+        const enrollmentType = parseEnrollmentType(rowData.Tipo_Inscripcion);
+        const { relationship, kinship } = parseRelationship(rowData.Parentesco);
+        const rawPhone = rowData.Celular_Tutor
+          ? String(rowData.Celular_Tutor).trim()
+          : null;
 
         await this.prisma.$transaction(async (tx) => {
           // --- A. MANEJO DEL ESTUDIANTE (BÚSQUEDA SEGURA) ---
@@ -294,12 +350,8 @@ export class StudentsService {
                 lastNameMaterno: rowData.Apellido_Materno
                   ? String(rowData.Apellido_Materno).toUpperCase()
                   : null,
-                birthDate: rowData.Fecha_Nacimiento
-                  ? new Date(rowData.Fecha_Nacimiento)
-                  : new Date(),
-                gender: String(rowData.Genero).toUpperCase().startsWith('M')
-                  ? 'MASCULINO'
-                  : 'FEMENINO',
+                birthDate,
+                gender,
                 rudeCode: rudeCode,
               },
             });
@@ -319,10 +371,6 @@ export class StudentsService {
           });
 
           if (!guardian) {
-            const rawPhone = rowData.Celular_Tutor
-              ? String(rowData.Celular_Tutor)
-              : null;
-
             guardian = await tx.guardian.create({
               data: {
                 // 🔥 Guardamos encriptado y con Hash
@@ -340,6 +388,12 @@ export class StudentsService {
                   : null,
               },
             });
+          } else if (rawPhone) {
+            // Tutor ya registrado: el celular del Excel es el contacto vigente.
+            guardian = await tx.guardian.update({
+              where: { id: guardian.id },
+              data: { phone: this.encryptionService.encrypt(rawPhone) },
+            });
           }
 
           await tx.studentGuardian.upsert({
@@ -353,7 +407,8 @@ export class StudentsService {
             create: {
               studentId: student.id,
               guardianId: guardian.id,
-              relationship: rowData.Parentesco || 'TUTOR',
+              relationship,
+              kinship,
             },
           });
 
@@ -366,7 +421,9 @@ export class StudentsService {
           }
           const classroom = classroomLock[0];
           if (classroom.academic_year_id !== academicYearId) {
-            throw new Error('El curso destino no pertenece a la gestión elegida.');
+            throw new Error(
+              'El curso destino no pertenece a la gestión elegida.',
+            );
           }
 
           const occupiedSeats = await tx.enrollment.count({
@@ -396,19 +453,16 @@ export class StudentsService {
             throw new Error(`El estudiante ya está inscrito en esta gestión.`);
 
           // --- E. INSCRIPCIÓN ---
-          let finalStatus = globalStatus || rowData.Estado || 'REVISION_SIE';
-
-          if (!rudeCode) {
-            finalStatus = 'REVISION_SIE';
-          }
+          // INSCRITO solo con código RUDE (ya figura en el SIE); lo demás, a revisión.
+          const finalStatus = resolveImportStatus(requestedStatus, rudeCode);
 
           const enrollment = await tx.enrollment.create({
             data: {
               studentId: student.id,
               classroomId: classroomId,
               academicYearId: academicYearId,
-              enrollmentType: rowData.Tipo_Inscripcion || 'NUEVO',
-              status: finalStatus as any,
+              enrollmentType,
+              status: finalStatus,
             },
           });
 
@@ -428,8 +482,25 @@ export class StudentsService {
       message: 'Procesamiento de Excel finalizado',
       totalRowsProcessed: data.length,
       successCount,
+      /** El Excel solo trae datos básicos: la ficha RUDE se completa con el enlace de actualización. */
+      pendingRudeCount: successCount,
       errorCount,
       errors,
     };
   }
+}
+
+/**
+ * Quita textos vacíos, null y undefined: al actualizar un expediente existente
+ * solo se escribe lo que se declaró. Casillas (booleanos) y listas sí se aplican.
+ */
+function withoutBlanks<T extends Record<string, unknown>>(data: T): Partial<T> {
+  return Object.fromEntries(
+    Object.entries(data).filter(
+      ([, v]) =>
+        v !== undefined &&
+        v !== null &&
+        !(typeof v === 'string' && v.trim() === ''),
+    ),
+  ) as Partial<T>;
 }

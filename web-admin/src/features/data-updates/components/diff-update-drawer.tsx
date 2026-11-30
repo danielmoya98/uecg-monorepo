@@ -11,6 +11,8 @@ import {
   UserPlus,
   AlertTriangle,
   RefreshCw,
+  HeartPulse,
+  Briefcase,
 } from "lucide-react";
 import { toast } from "sonner";
 import { useMutation, useQueryClient, useQuery } from "@tanstack/react-query";
@@ -24,6 +26,9 @@ const SECTION_ICONS: Record<string, React.ReactNode> = {
   identity: <User className="w-4 h-4 text-uecg-blue" />,
   address: <MapPin className="w-4 h-4 text-uecg-blue" />,
   services: <Home className="w-4 h-4 text-uecg-blue" />,
+  special: <HeartPulse className="w-4 h-4 text-uecg-blue" />,
+  work: <Briefcase className="w-4 h-4 text-uecg-blue" />,
+  family: <Users className="w-4 h-4 text-uecg-blue" />,
 };
 
 

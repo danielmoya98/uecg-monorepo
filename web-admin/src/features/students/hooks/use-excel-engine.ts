@@ -49,6 +49,7 @@ export const useExcelEngine = ({ currentYearId, selectedClassroomId, globalStatu
         successCount: response.successCount ?? 0,
         errorCount: response.errorCount ?? 0,
         errors: response.errors ?? [],
+        pendingRudeCount: response.pendingRudeCount ?? 0,
       };
       if (result.errorCount > 0) toast.warning(`Importación con ${result.errorCount} fila(s) rechazada(s). Revise el detalle.`);
       else toast.success("¡Importación de estudiantes completada!");

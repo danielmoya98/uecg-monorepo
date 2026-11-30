@@ -1,9 +1,17 @@
 import { useFormContext, useFieldArray } from "react-hook-form";
 import { Plus, Trash2, ShieldAlert } from "lucide-react";
-import type { RudeFormValues } from "@/features/students/api/student.schema";
+import type { RudeFormValues } from "@/features/students/api/student.schema";
 import { Button, DateField, IconButton } from '@/shared/ui'
 
-export default function StepGuardians() {
+interface StepGuardiansProps {
+    /**
+     * En la actualización RUDE los tutores vienen del expediente: cambiar «vive con»
+     * no debe borrarlos; solo se precargan filas si aún no hay ninguno.
+     */
+    keepGuardiansOnLivesWithChange?: boolean;
+}
+
+export default function StepGuardians({ keepGuardiansOnLivesWithChange = false }: StepGuardiansProps = {}) {
     const {
         register,
         watch,
@@ -19,6 +27,7 @@ export default function StepGuardians() {
     // Función para pre-llenar los formularios en un solo renderizado sin colgar la UI
     const handleLivesWithChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
         const val = e.target.value;
+        if (keepGuardiansOnLivesWithChange && fields.length > 0) return;
 
         if (val === "PADRE_Y_MADRE") {
             replace([

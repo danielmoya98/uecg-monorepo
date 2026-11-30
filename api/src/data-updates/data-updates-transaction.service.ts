@@ -5,6 +5,7 @@ import { Prisma } from '../../prisma/generated/client';
 import {
   FIELD_BY_KEY,
   GUARDIAN_FIELDS,
+  GUARDIAN_LINK_KEYS,
   guardianKey,
   toDbValue,
   type FieldChange,
@@ -130,7 +131,7 @@ export class DataUpdatesTransactionService {
 
         const fields: Record<string, unknown> = {};
         for (const def of GUARDIAN_FIELDS) {
-          if (def.key === 'relationship') continue; // vive en StudentGuardian
+          if (GUARDIAN_LINK_KEYS.has(def.key)) continue; // vive en StudentGuardian
           const value = tutor.apply[def.key];
           if (!value) continue;
           const converted = toDbValue(def.kind, value) as string;
@@ -150,10 +151,14 @@ export class DataUpdatesTransactionService {
             });
 
         const relationship = tutor.apply.relationship || undefined;
+        const linkData: Record<string, unknown> = {};
+        if (relationship) linkData.relationship = relationship;
+        if (tutor.apply.kinship) linkData.kinship = toDbValue('text', tutor.apply.kinship);
+        if (tutor.apply.registeredAt) linkData.registeredAt = toDbValue('date', tutor.apply.registeredAt);
         await tx.studentGuardian.upsert({
           where: { studentId_guardianId: { studentId, guardianId: guardian.id } },
-          update: relationship ? { relationship } : {},
-          create: { studentId, guardianId: guardian.id, relationship: relationship || 'TUTOR' },
+          update: linkData,
+          create: { studentId, guardianId: guardian.id, ...linkData, relationship: relationship || 'TUTOR' },
         });
       }
 

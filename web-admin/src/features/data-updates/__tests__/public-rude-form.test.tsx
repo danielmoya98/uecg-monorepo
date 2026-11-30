@@ -69,7 +69,7 @@ describe('PublicRudeFormPage', () => {
     expect(toast.info).toHaveBeenCalledWith(expect.stringMatching(/no modificaste/i))
   })
 
-  it('con un cambio envía el formulario sin filas de tutor vacías', async () => {
+  it('con un cambio envía solo ese campo (sin tutores si no cambiaron)', async () => {
     setup()
     fireEvent.change(await screen.findByDisplayValue('JUAN'), { target: { value: 'JUAN CARLOS' } })
     goToLastStep()
@@ -77,8 +77,7 @@ describe('PublicRudeFormPage', () => {
     await waitFor(() => expect(submitUpdate).toHaveBeenCalledTimes(1))
     const [token, data] = submitUpdate.mock.calls[0]
     expect(token).toBe('tk-1')
-    expect(data).toMatchObject({ names: 'JUAN CARLOS', street: 'AV. BOLIVAR' })
-    expect(data.guardians).toHaveLength(1)
+    expect(data).toEqual({ names: 'JUAN CARLOS' })
     await waitFor(() => expect(toast.success).toHaveBeenCalledWith('Se enviaron 1 cambio a revisión.'))
   })
 })

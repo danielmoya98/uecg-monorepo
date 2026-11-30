@@ -7,8 +7,15 @@
  * El diff se calcula SIEMPRE en el servidor contra el expediente descifrado.
  */
 
-export type FieldKind = 'text' | 'id' | 'date' | 'gender' | 'bool';
-export type SectionKey = 'identity' | 'address' | 'services';
+/** `list` = selección múltiple (String[] en la BD; en el formulario, valores separados por coma). */
+export type FieldKind = 'text' | 'id' | 'date' | 'gender' | 'bool' | 'list';
+export type SectionKey =
+  | 'identity'
+  | 'special'
+  | 'address'
+  | 'services'
+  | 'work'
+  | 'family';
 
 export interface FieldDef {
   key: string;
@@ -22,35 +29,197 @@ export interface FieldDef {
 
 export const SECTION_TITLES: Record<SectionKey | 'guardians', string> = {
   identity: 'Identidad y nacimiento',
+  special: 'Discapacidad, aprendizaje y talento',
   address: 'Residencia y contacto',
-  services: 'Idioma y servicios básicos',
+  services: 'Idioma, salud y servicios',
+  work: 'Trabajo, transporte y abandono',
+  family: 'Con quién vive',
   guardians: 'Tutores',
 };
 
+/** Orden en que el revisor ve las secciones (el mismo del formulario RUDE). */
+export const SECTION_ORDER: SectionKey[] = [
+  'identity',
+  'special',
+  'address',
+  'services',
+  'work',
+  'family',
+];
+
+const f = (
+  key: string,
+  label: string,
+  section: SectionKey,
+  entity: FieldDef['entity'],
+  kind: FieldKind,
+  encrypted?: boolean,
+): FieldDef => ({
+  key,
+  label,
+  section,
+  entity,
+  kind,
+  ...(encrypted ? { encrypted } : {}),
+});
+
+/** Todo el RUDE (R.M. 0684/2025) que la familia puede declarar; el código RUDE y el curso no. */
 export const FIELDS: FieldDef[] = [
-  { key: 'names', label: 'Nombres', section: 'identity', entity: 'student', kind: 'text' },
-  { key: 'lastNamePaterno', label: 'Apellido paterno', section: 'identity', entity: 'student', kind: 'text' },
-  { key: 'lastNameMaterno', label: 'Apellido materno', section: 'identity', entity: 'student', kind: 'text' },
-  { key: 'ci', label: 'Cédula de identidad', section: 'identity', entity: 'student', kind: 'id', encrypted: true },
-  { key: 'complement', label: 'Complemento', section: 'identity', entity: 'student', kind: 'id' },
-  { key: 'birthDate', label: 'Fecha de nacimiento', section: 'identity', entity: 'student', kind: 'date' },
-  { key: 'gender', label: 'Género', section: 'identity', entity: 'student', kind: 'gender' },
-  { key: 'birthDepartment', label: 'Departamento de nacimiento', section: 'identity', entity: 'student', kind: 'text' },
+  // II. Datos del estudiante
+  f('names', 'Nombres', 'identity', 'student', 'text'),
+  f('lastNamePaterno', 'Apellido paterno', 'identity', 'student', 'text'),
+  f('lastNameMaterno', 'Apellido materno', 'identity', 'student', 'text'),
+  f('documentType', 'Tipo de documento', 'identity', 'student', 'text'),
+  f('ci', 'Cédula de identidad', 'identity', 'student', 'id', true),
+  f('complement', 'Complemento', 'identity', 'student', 'id'),
+  f('expedition', 'Expedido', 'identity', 'student', 'id'),
+  f('birthDate', 'Fecha de nacimiento', 'identity', 'student', 'date'),
+  f('gender', 'Género', 'identity', 'student', 'gender'),
+  f('birthCountry', 'País de nacimiento', 'identity', 'student', 'text'),
+  f(
+    'birthDepartment',
+    'Departamento de nacimiento',
+    'identity',
+    'student',
+    'text',
+  ),
+  f('birthProvince', 'Provincia de nacimiento', 'identity', 'student', 'text'),
+  f('birthLocality', 'Localidad de nacimiento', 'identity', 'student', 'text'),
+  f('certOficialia', 'Certificado: Oficialía', 'identity', 'student', 'id'),
+  f('certLibro', 'Certificado: Libro', 'identity', 'student', 'id'),
+  f('certPartida', 'Certificado: Partida', 'identity', 'student', 'id'),
+  f('certFolio', 'Certificado: Folio', 'identity', 'student', 'id'),
 
-  { key: 'department', label: 'Departamento', section: 'address', entity: 'rude', kind: 'text' },
-  { key: 'province', label: 'Provincia', section: 'address', entity: 'rude', kind: 'text' },
-  { key: 'municipality', label: 'Municipio', section: 'address', entity: 'rude', kind: 'text' },
-  { key: 'zone', label: 'Zona / Villa', section: 'address', entity: 'rude', kind: 'text' },
-  { key: 'street', label: 'Avenida / Calle', section: 'address', entity: 'rude', kind: 'text', encrypted: true },
-  { key: 'houseNumber', label: 'Nro. de vivienda', section: 'address', entity: 'rude', kind: 'id' },
-  { key: 'cellphone', label: 'Celular', section: 'address', entity: 'rude', kind: 'id', encrypted: true },
-  { key: 'phone', label: 'Teléfono fijo', section: 'address', entity: 'rude', kind: 'id', encrypted: true },
+  f('hasDisability', 'Presenta discapacidad', 'special', 'student', 'bool'),
+  f(
+    'disabilityRegistry',
+    'Carnet de discapacidad (registro)',
+    'special',
+    'student',
+    'text',
+  ),
+  f(
+    'disabilityCode',
+    'N° de carnet de discapacidad',
+    'special',
+    'student',
+    'id',
+  ),
+  f('disabilityType', 'Tipo de discapacidad', 'special', 'student', 'text'),
+  f('disabilityDegree', 'Grado de discapacidad', 'special', 'student', 'text'),
+  f(
+    'disabilityOrigin',
+    'Origen de la discapacidad',
+    'special',
+    'student',
+    'text',
+  ),
+  f('hasAutism', 'Diagnóstico TEA', 'special', 'student', 'bool'),
+  f('autismType', 'Tipo de TEA', 'special', 'student', 'text'),
+  f(
+    'learningDisabilityStatus',
+    'Dificultades de aprendizaje',
+    'special',
+    'student',
+    'text',
+  ),
+  f(
+    'learningDisabilityTypes',
+    'Tipo de dificultad de aprendizaje',
+    'special',
+    'student',
+    'list',
+  ),
+  f(
+    'learningSupportLocation',
+    'Lugar de apoyo educativo',
+    'special',
+    'student',
+    'list',
+  ),
+  f(
+    'learningSupportOther',
+    'Otra institución de apoyo',
+    'special',
+    'student',
+    'text',
+  ),
+  f(
+    'hasExtraordinaryTalent',
+    'Talento extraordinario',
+    'special',
+    'student',
+    'bool',
+  ),
+  f('talentType', 'Tipo de talento', 'special', 'student', 'text'),
+  f('talentSpecifics', 'Talento específico', 'special', 'student', 'list'),
+  f('talentIQ', 'Coeficiente intelectual', 'special', 'student', 'id'),
+  f('talentModality', 'Modalidad de atención', 'special', 'student', 'list'),
 
-  { key: 'nativeLanguage', label: 'Idioma materno', section: 'services', entity: 'rude', kind: 'text' },
-  { key: 'culturalIdentity', label: 'Identidad cultural', section: 'services', entity: 'rude', kind: 'text' },
-  { key: 'water', label: 'Agua potable', section: 'services', entity: 'rude', kind: 'bool' },
-  { key: 'electricity', label: 'Energía eléctrica', section: 'services', entity: 'rude', kind: 'bool' },
-  { key: 'sewage', label: 'Alcantarillado', section: 'services', entity: 'rude', kind: 'bool' },
+  // III. Dirección
+  f('department', 'Departamento', 'address', 'rude', 'text'),
+  f('province', 'Provincia', 'address', 'rude', 'text'),
+  f('municipality', 'Municipio', 'address', 'rude', 'text'),
+  f('locality', 'Localidad / Comunidad', 'address', 'rude', 'text'),
+  f('zone', 'Zona / Villa', 'address', 'rude', 'text'),
+  f('street', 'Avenida / Calle', 'address', 'rude', 'text', true),
+  f('houseNumber', 'Nro. de vivienda', 'address', 'rude', 'id'),
+  f('cellphone', 'Celular', 'address', 'rude', 'id', true),
+  f('phone', 'Teléfono fijo', 'address', 'rude', 'id', true),
+
+  // IV. 4.1 a 4.4
+  f('nativeLanguage', 'Idioma de la niñez', 'services', 'rude', 'text'),
+  f('frequentLanguages', 'Idiomas frecuentes', 'services', 'rude', 'list'),
+  f(
+    'culturalIdentity',
+    'Autoidentificación cultural',
+    'services',
+    'rude',
+    'text',
+  ),
+  f(
+    'nearestHealthCenter',
+    'Centro de salud en la zona',
+    'services',
+    'rude',
+    'bool',
+  ),
+  f('healthCareLocations', 'Dónde se atendió', 'services', 'rude', 'list'),
+  f(
+    'healthCenterVisits',
+    'Veces que fue al centro de salud',
+    'services',
+    'rude',
+    'text',
+  ),
+  f('healthInsurance', 'Seguro de salud', 'services', 'rude', 'bool'),
+  f('water', 'Agua potable', 'services', 'rude', 'bool'),
+  f('bathroom', 'Baño', 'services', 'rude', 'bool'),
+  f('sewage', 'Alcantarillado', 'services', 'rude', 'bool'),
+  f('electricity', 'Energía eléctrica', 'services', 'rude', 'bool'),
+  f('garbage', 'Recojo de basura', 'services', 'rude', 'bool'),
+  f('housingType', 'Tipo de vivienda', 'services', 'rude', 'text'),
+  f('internetAccess', 'Acceso a internet', 'services', 'rude', 'list'),
+  f('internetFrequency', 'Frecuencia de internet', 'services', 'rude', 'text'),
+
+  // IV. 4.5 a 4.7
+  f('didWork', 'Trabajó la gestión pasada', 'work', 'rude', 'text'),
+  f('workedMonths', 'Meses trabajados', 'work', 'rude', 'list'),
+  f('workType', 'Actividad laboral', 'work', 'rude', 'text'),
+  f('workTypeOther', 'Otro trabajo', 'work', 'rude', 'text'),
+  f('workShift', 'Turnos de trabajo', 'work', 'rude', 'list'),
+  f('workFrequency', 'Frecuencia de trabajo', 'work', 'rude', 'text'),
+  f('gotPaid', 'Recibió pago', 'work', 'rude', 'text'),
+  f('transportType', 'Medio de transporte', 'work', 'rude', 'text'),
+  f('transportOther', 'Otro medio de transporte', 'work', 'rude', 'text'),
+  f('transportTime', 'Tiempo de traslado', 'work', 'rude', 'text'),
+  f('abandonedLastYear', 'Abandonó el año pasado', 'work', 'rude', 'bool'),
+  f('abandonReasons', 'Razones de abandono', 'work', 'rude', 'list'),
+  f('abandonOther', 'Otra razón de abandono', 'work', 'rude', 'text'),
+
+  // V. 5.1
+  f('livesWith', 'Vive habitualmente con', 'family', 'rude', 'text'),
+  f('fosterCenterName', 'Centro de acogida', 'family', 'rude', 'text'),
 ];
 
 export const FIELD_BY_KEY = new Map(FIELDS.map((f) => [f.key, f]));
@@ -63,13 +232,29 @@ export interface GuardianFieldDef {
 }
 
 export const GUARDIAN_FIELDS: GuardianFieldDef[] = [
-  { key: 'relationship', label: 'Parentesco', kind: 'text' },
+  { key: 'relationship', label: 'Rol', kind: 'text' },
+  { key: 'kinship', label: 'Parentesco', kind: 'text' },
   { key: 'names', label: 'Nombres', kind: 'text' },
   { key: 'lastNamePaterno', label: 'Apellido paterno', kind: 'text' },
   { key: 'lastNameMaterno', label: 'Apellido materno', kind: 'text' },
+  { key: 'complement', label: 'Complemento', kind: 'id' },
+  { key: 'expedition', label: 'Expedido', kind: 'id' },
   { key: 'phone', label: 'Celular', kind: 'id', encrypted: true },
+  { key: 'language', label: 'Idioma frecuente', kind: 'text' },
   { key: 'occupation', label: 'Ocupación', kind: 'text' },
+  { key: 'educationLevel', label: 'Grado de instrucción', kind: 'text' },
+  { key: 'birthDate', label: 'Fecha de nacimiento', kind: 'date' },
+  { key: 'jobTitle', label: 'Cargo', kind: 'text' },
+  { key: 'institution', label: 'Institución', kind: 'text' },
+  { key: 'registeredAt', label: 'Fecha de registro', kind: 'date' },
 ];
+
+/** Campos que viven en el vínculo estudiante–tutor (StudentGuardian), no en la persona. */
+export const GUARDIAN_LINK_KEYS = new Set([
+  'relationship',
+  'kinship',
+  'registeredAt',
+]);
 
 type Decryptor = { decrypt(value: string | null): string | null };
 
@@ -81,13 +266,23 @@ type Decryptor = { decrypt(value: string | null): string | null };
 export function toFormValue(kind: FieldKind, raw: unknown): string {
   if (raw === null || raw === undefined) return '';
   switch (kind) {
+    case 'list':
+      return splitList(raw).join(', ');
     case 'date': {
       const d = raw instanceof Date ? raw : new Date(String(raw));
-      return Number.isNaN(d.getTime()) ? String(raw).slice(0, 10) : d.toISOString().slice(0, 10);
+      return Number.isNaN(d.getTime())
+        ? String(raw).slice(0, 10)
+        : d.toISOString().slice(0, 10);
     }
     case 'bool':
-      if (raw === true || raw === 'true' || String(raw).toUpperCase() === 'SI') return 'SI';
-      if (raw === false || raw === 'false' || String(raw).toUpperCase() === 'NO') return 'NO';
+      if (raw === true || raw === 'true' || String(raw).toUpperCase() === 'SI')
+        return 'SI';
+      if (
+        raw === false ||
+        raw === 'false' ||
+        String(raw).toUpperCase() === 'NO'
+      )
+        return 'NO';
       return '';
     case 'gender': {
       const v = String(raw).trim().toUpperCase();
@@ -104,6 +299,11 @@ export function toFormValue(kind: FieldKind, raw: unknown): string {
 export function canon(kind: FieldKind, value: unknown): string {
   const v = toFormValue(kind, value);
   if (kind === 'id') return v.replace(/\s+/g, '').toUpperCase();
+  if (kind === 'list')
+    return splitList(v)
+      .map((x) => x.toUpperCase())
+      .sort()
+      .join(',');
   if (kind === 'date' || kind === 'bool' || kind === 'gender') return v;
   return v.replace(/\s+/g, ' ').toUpperCase();
 }
@@ -117,7 +317,10 @@ export function displayValue(kind: FieldKind, value: unknown): string | null {
 }
 
 /** Valor listo para guardar en la BD (sin cifrar). */
-export function toDbValue(kind: FieldKind, value: string): string | boolean | Date {
+export function toDbValue(
+  kind: FieldKind,
+  value: string,
+): string | boolean | Date | string[] {
   switch (kind) {
     case 'bool':
       return toFormValue('bool', value) === 'SI';
@@ -127,28 +330,33 @@ export function toDbValue(kind: FieldKind, value: string): string | boolean | Da
       return toFormValue('gender', value);
     case 'id':
       return value.trim().replace(/\s+/g, ' ');
+    case 'list':
+      return splitList(value) as unknown as string;
     default:
       return value.trim();
   }
 }
 
+/** Lista desde un arreglo o desde texto separado por comas, sin vacíos. */
+export function splitList(raw: unknown): string[] {
+  const items = Array.isArray(raw) ? raw : String(raw ?? '').split(',');
+  return items.map((x) => String(x ?? '').trim()).filter(Boolean);
+}
+
 export function guardianKey(ci: unknown): string {
-  return String(ci ?? '').replace(/[^0-9A-Za-z]/g, '').toUpperCase();
+  return String(ci ?? '')
+    .replace(/[^0-9A-Za-z]/g, '')
+    .toUpperCase();
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Instantánea del expediente actual (descifrada)
 // ─────────────────────────────────────────────────────────────────────────────
 
-export interface GuardianSnapshot {
-  relationship: string;
-  names: string;
-  lastNamePaterno: string;
-  lastNameMaterno: string;
+export type GuardianSnapshot = Record<string, string> & {
   ci: string;
-  phone: string;
-  occupation: string;
-}
+  relationship: string;
+};
 
 export interface CurrentSnapshot {
   fields: Record<string, string>;
@@ -168,19 +376,24 @@ export function buildCurrentSnapshot(
     fields[def.key] = toFormValue(def.kind, raw);
   }
 
-  const guardians: GuardianSnapshot[] = (student?.guardians ?? []).map((link: any) => {
-    const g = link.guardian ?? {};
-    const dec = (v: string | null | undefined) => (v ? enc.decrypt(String(v)) ?? '' : '');
-    return {
-      relationship: toFormValue('text', link.relationship),
-      names: toFormValue('text', g.names),
-      lastNamePaterno: toFormValue('text', g.lastNamePaterno),
-      lastNameMaterno: toFormValue('text', g.lastNameMaterno),
-      ci: toFormValue('id', dec(g.ci)),
-      phone: toFormValue('id', dec(g.phone)),
-      occupation: toFormValue('text', g.occupation),
-    };
-  });
+  const guardians: GuardianSnapshot[] = (student?.guardians ?? []).map(
+    (link: any) => {
+      const g = link.guardian ?? {};
+      const dec = (v: string | null | undefined) =>
+        v ? (enc.decrypt(String(v)) ?? '') : '';
+      const snap: GuardianSnapshot = {
+        ci: toFormValue('id', dec(g.ci)),
+        relationship: '',
+      };
+      for (const def of GUARDIAN_FIELDS) {
+        const raw = GUARDIAN_LINK_KEYS.has(def.key)
+          ? link[def.key]
+          : g[def.key];
+        snap[def.key] = toFormValue(def.kind, def.encrypted ? dec(raw) : raw);
+      }
+      return snap;
+    },
+  );
 
   return { fields, guardians };
 }
@@ -202,7 +415,12 @@ export interface GuardianChange {
   ci: string;
   name: string;
   relationship: string;
-  changes: Array<{ key: string; label: string; from: string | null; to: string | null }>;
+  changes: Array<{
+    key: string;
+    label: string;
+    from: string | null;
+    to: string | null;
+  }>;
   /** Datos a aplicar: nuevo = completo; existente = solo lo modificado (+ ci). */
   apply: Record<string, string>;
 }
@@ -230,14 +448,30 @@ const PHONE_REGEX = /^[0-9+\-\s()]{6,20}$/;
  *  - Los tutores se emparejan por C.I.; un C.I. nuevo es un tutor nuevo y el
  *    anterior no se elimina.
  */
-export function computeDiff(current: CurrentSnapshot, proposed: any): DiffResult {
-  const result: DiffResult = { changes: [], patch: {}, guardians: [], total: 0, errors: [] };
+export function computeDiff(
+  current: CurrentSnapshot,
+  proposed: any,
+): DiffResult {
+  const result: DiffResult = {
+    changes: [],
+    patch: {},
+    guardians: [],
+    total: 0,
+    errors: [],
+  };
   const src = proposed && typeof proposed === 'object' ? proposed : {};
 
   for (const def of FIELDS) {
     const rawProposed = src[def.key];
     if (rawProposed === undefined || rawProposed === null) continue;
-    if (typeof rawProposed !== 'string' && typeof rawProposed !== 'boolean' && typeof rawProposed !== 'number') continue;
+    const isList = def.kind === 'list' && Array.isArray(rawProposed);
+    if (
+      !isList &&
+      typeof rawProposed !== 'string' &&
+      typeof rawProposed !== 'boolean' &&
+      typeof rawProposed !== 'number'
+    )
+      continue;
 
     const proposedForm = toFormValue(def.kind, rawProposed);
     const currentForm = current.fields[def.key] ?? '';
@@ -250,7 +484,10 @@ export function computeDiff(current: CurrentSnapshot, proposed: any): DiffResult
     // Validaciones de formato
     if (def.kind === 'date') {
       const d = new Date(`${proposedForm}T00:00:00.000Z`);
-      if (!/^\d{4}-\d{2}-\d{2}$/.test(proposedForm) || Number.isNaN(d.getTime())) {
+      if (
+        !/^\d{4}-\d{2}-\d{2}$/.test(proposedForm) ||
+        Number.isNaN(d.getTime())
+      ) {
         result.errors.push(`La fecha de nacimiento no es válida.`);
         continue;
       }
@@ -263,11 +500,17 @@ export function computeDiff(current: CurrentSnapshot, proposed: any): DiffResult
       result.errors.push('El C.I. del estudiante no tiene un formato válido.');
       continue;
     }
-    if ((def.key === 'cellphone' || def.key === 'phone') && !PHONE_REGEX.test(proposedForm)) {
+    if (
+      (def.key === 'cellphone' || def.key === 'phone') &&
+      !PHONE_REGEX.test(proposedForm)
+    ) {
       result.errors.push(`El campo "${def.label}" no tiene un formato válido.`);
       continue;
     }
-    if (def.kind === 'gender' && !['MASCULINO', 'FEMENINO'].includes(proposedCanon)) {
+    if (
+      def.kind === 'gender' &&
+      !['MASCULINO', 'FEMENINO'].includes(proposedCanon)
+    ) {
       result.errors.push('El género indicado no es válido.');
       continue;
     }
@@ -280,7 +523,13 @@ export function computeDiff(current: CurrentSnapshot, proposed: any): DiffResult
       from: displayValue(def.kind, currentForm),
       to: displayValue(def.kind, proposedForm),
     });
-    result.patch[def.key] = def.kind === 'gender' ? proposedCanon : proposedForm.trim();
+    result.patch[def.key] =
+      def.kind === 'gender' ? proposedCanon : proposedForm.trim();
+    // Los valores de catálogo (selects) se guardan en mayúsculas, como en la inscripción.
+    if (def.kind === 'list')
+      result.patch[def.key] = splitList(proposedForm)
+        .map((x) => x.toUpperCase())
+        .join(', ');
   }
 
   // ── Tutores ────────────────────────────────────────────────────────────────
@@ -290,24 +539,45 @@ export function computeDiff(current: CurrentSnapshot, proposed: any): DiffResult
   for (const raw of list) {
     if (!raw || typeof raw !== 'object') continue;
     const g: Record<string, string> = {};
-    for (const key of ['relationship', 'names', 'lastNamePaterno', 'lastNameMaterno', 'ci', 'phone', 'occupation']) {
+    for (const key of ['ci', ...GUARDIAN_FIELDS.map((d) => d.key)]) {
       g[key] = typeof raw[key] === 'string' ? raw[key].trim() : '';
     }
 
-    const isBlank = Object.values(g).every((v) => !v || v === 'PADRE' || v === 'MADRE');
+    const isBlank = Object.values(g).every(
+      (v) => !v || ['PADRE', 'MADRE', 'TUTOR'].includes(v),
+    );
     if (isBlank) continue; // fila vacía de la plantilla
 
-    const label = `${g.names} ${g.lastNamePaterno}`.trim() || 'Tutor sin nombre';
+    const label =
+      `${g.names} ${g.lastNamePaterno}`.trim() || 'Tutor sin nombre';
     if (!g.ci) {
       result.errors.push(`El tutor "${label}" necesita su C.I.`);
       continue;
     }
     if (!CI_REGEX.test(g.ci.replace(/\s+/g, ''))) {
-      result.errors.push(`El C.I. del tutor "${label}" no tiene un formato válido.`);
+      result.errors.push(
+        `El C.I. del tutor "${label}" no tiene un formato válido.`,
+      );
       continue;
     }
     if (g.phone && !PHONE_REGEX.test(g.phone)) {
-      result.errors.push(`El celular del tutor "${label}" no tiene un formato válido.`);
+      result.errors.push(
+        `El celular del tutor "${label}" no tiene un formato válido.`,
+      );
+      continue;
+    }
+
+    const badDate = (['birthDate', 'registeredAt'] as const).find((k) => {
+      if (!g[k]) return false;
+      const d = new Date(`${toFormValue('date', g[k])}T00:00:00.000Z`);
+      return (
+        Number.isNaN(d.getTime()) ||
+        d.getTime() > Date.now() ||
+        d.getUTCFullYear() < 1900
+      );
+    });
+    if (badDate) {
+      result.errors.push(`Una fecha del tutor "${label}" no es válida.`);
       continue;
     }
 
@@ -326,14 +596,28 @@ export function computeDiff(current: CurrentSnapshot, proposed: any): DiffResult
         continue;
       }
       const apply: Record<string, string> = { ci: g.ci };
-      const changes: GuardianChange['changes'] = [{ key: 'ci', label: 'C.I.', from: null, to: g.ci }];
+      const changes: GuardianChange['changes'] = [
+        { key: 'ci', label: 'C.I.', from: null, to: g.ci },
+      ];
       for (const def of GUARDIAN_FIELDS) {
         if (g[def.key]) {
           apply[def.key] = g[def.key];
-          changes.push({ key: def.key, label: def.label, from: null, to: displayValue(def.kind, g[def.key]) });
+          changes.push({
+            key: def.key,
+            label: def.label,
+            from: null,
+            to: displayValue(def.kind, g[def.key]),
+          });
         }
       }
-      result.guardians.push({ kind: 'added', ci: g.ci, name: label, relationship: g.relationship || 'TUTOR', changes, apply });
+      result.guardians.push({
+        kind: 'added',
+        ci: g.ci,
+        name: label,
+        relationship: g.relationship || 'TUTOR',
+        changes,
+        apply,
+      });
       continue;
     }
 
@@ -341,11 +625,16 @@ export function computeDiff(current: CurrentSnapshot, proposed: any): DiffResult
     const changes: GuardianChange['changes'] = [];
     for (const def of GUARDIAN_FIELDS) {
       const next = g[def.key];
-      const prev = (existing as any)[def.key] as string;
+      const prev = existing[def.key] ?? '';
       if (!next) continue; // no se puede vaciar
       if (canon(def.kind, next) === canon(def.kind, prev)) continue;
       apply[def.key] = next;
-      changes.push({ key: def.key, label: def.label, from: displayValue(def.kind, prev), to: displayValue(def.kind, next) });
+      changes.push({
+        key: def.key,
+        label: def.label,
+        from: displayValue(def.kind, prev),
+        to: displayValue(def.kind, next),
+      });
     }
     if (changes.length > 0) {
       result.guardians.push({
@@ -359,7 +648,12 @@ export function computeDiff(current: CurrentSnapshot, proposed: any): DiffResult
     }
   }
 
-  result.total = result.changes.length + result.guardians.reduce((n, g) => n + (g.kind === 'added' ? 1 : g.changes.length), 0);
+  result.total =
+    result.changes.length +
+    result.guardians.reduce(
+      (n, g) => n + (g.kind === 'added' ? 1 : g.changes.length),
+      0,
+    );
   return result;
 }
 
