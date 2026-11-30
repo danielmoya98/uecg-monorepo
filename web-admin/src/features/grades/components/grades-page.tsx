@@ -246,7 +246,7 @@ export default function GradesPage() {
             ) : workspace.isGradesLoading ? (
               <GradesTableSkeleton />
             ) : (
-              <div className="overflow-auto custom-scrollbar flex-1 max-h-[calc(100vh-320px)]">
+              <div className="isolate overflow-auto custom-scrollbar flex-1 max-h-[calc(100vh-320px)]">
                 <table className="w-full text-left border-collapse min-w-[800px]">
                   <caption className="sr-only">
                     Planilla de notas académicas del curso seleccionado
