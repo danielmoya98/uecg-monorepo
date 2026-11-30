@@ -1,6 +1,6 @@
 import { LazyMotion, MotionConfig } from 'framer-motion'
 import { ErrorBoundary } from 'react-error-boundary'
-import { Toaster } from 'sonner'
+import { Toaster, toast } from 'sonner'
 import { QueryProvider } from './providers/query-provider'
 import { ThemeProvider, useTheme } from './providers/theme-provider'
 import { AppRouter } from './router/router'
@@ -8,8 +8,12 @@ import { ConfirmDialogHost, TooltipProvider } from '@/shared/ui'
 import { SuccessCheck } from '@/shared/ui/success-check'
 import { ConnectionBanner } from '@/shared/ui/connection-banner'
 import { ErrorScreen } from '@/shared/ui/route-error'
+import { installToastSounds } from '@/shared/lib/ui-sounds'
 
 /** El motor de animación se descarga aparte (no infla el bundle inicial). */
+// Cada tipo de aviso (éxito, error, advertencia, info) suena distinto; se puede silenciar en Apariencia.
+installToastSounds(toast)
+
 const loadMotionFeatures = () => import('./providers/motion-features').then((mod) => mod.default)
 
 /** Notificaciones con los tokens del tema (claro u oscuro). */

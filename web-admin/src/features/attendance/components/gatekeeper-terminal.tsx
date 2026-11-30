@@ -29,6 +29,7 @@ import type {
 
 import { logger } from '@/shared/utils/logger'
 import { apiErrorMessage } from '@/shared/api/api-error'
+import { markUiSoundPlayed } from '@/shared/lib/ui-sounds'
 
 export const GatekeeperTerminal = () => {
   const [isScanning, setIsScanning] = useState(false)
@@ -43,6 +44,8 @@ export const GatekeeperTerminal = () => {
   const cooldownRef = useRef(false)
 
   const playBeep = (type: 'success' | 'warning' | 'error') => {
+    // El pitido del escáner ya avisa: el toast que lo acompaña no suena encima.
+    markUiSoundPlayed()
     try {
       const AudioCtx =
         window.AudioContext ||
