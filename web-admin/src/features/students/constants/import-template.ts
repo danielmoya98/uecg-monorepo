@@ -15,11 +15,15 @@ export const IMPORT_COLUMNS: ImportColumn[] = [
   { key: 'Apellido_Paterno', label: 'Apellido paterno', required: false, example: 'PEREZ' },
   { key: 'Apellido_Materno', label: 'Apellido materno', required: false, example: 'MAMANI' },
   { key: 'CI_Estudiante', label: 'C.I. del estudiante', required: true, example: '12345678' },
-  { key: 'Fecha_Nacimiento', label: 'Fecha de nacimiento', required: false, example: '2012-05-18', hint: 'AAAA-MM-DD' },
-  { key: 'Genero', label: 'Género', required: false, example: 'MASCULINO', hint: 'MASCULINO o FEMENINO' },
-  { key: 'RUDE', label: 'Código RUDE', required: false, example: '' , hint: 'Si ya lo tiene' },
+  { key: 'Fecha_Nacimiento', label: 'Fecha de nacimiento', required: true, example: '18/05/2012', hint: 'DD/MM/AAAA o AAAA-MM-DD' },
+  { key: 'Genero', label: 'Género', required: true, example: 'MASCULINO', hint: 'MASCULINO o FEMENINO' },
+  { key: 'RUDE', label: 'Código RUDE', required: false, example: '', hint: 'Si ya figura en el SIE (sin espacios)' },
+  { key: 'Tipo_Inscripcion', label: 'Tipo de inscripción', required: false, example: 'NUEVO', hint: 'NUEVO, ANTIGUO, TRASPASO o EXTRANJERO' },
   { key: 'CI_Tutor', label: 'C.I. del tutor', required: true, example: '4567890' },
-  { key: 'Nombres_Tutor', label: 'Nombre completo del tutor', required: true, example: 'MARIA MAMANI' },
+  { key: 'Nombres_Tutor', label: 'Nombres del tutor', required: true, example: 'MARIA' },
+  { key: 'Paterno_Tutor', label: 'Apellido paterno del tutor', required: false, example: 'MAMANI' },
+  { key: 'Celular_Tutor', label: 'Celular del tutor', required: false, example: '71234567' },
+  { key: 'Parentesco', label: 'Parentesco', required: false, example: 'MADRE', hint: 'PADRE, MADRE o el parentesco del tutor (ABUELA, TÍO…)' },
 ]
 
 /** Formatos que acepta la API (el .csv no se admite). */
@@ -31,4 +35,6 @@ export interface ImportResult {
   successCount: number
   errorCount: number
   errors: string[]
+  /** Importados cuya ficha RUDE (secciones III a V) aún está vacía. */
+  pendingRudeCount?: number
 }

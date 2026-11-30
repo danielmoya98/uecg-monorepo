@@ -57,6 +57,9 @@ export const ImportConfigPanel = ({
             Inscrito Oficial
           </label>
         </div>
+        <p className="text-micro font-bold text-uecg-gray uppercase tracking-widest leading-relaxed">
+          «Inscrito oficial» es solo para listas exportadas del SIE: las filas sin código RUDE entran igual en Revisión SIE.
+        </p>
       </div>
 
       {/* Paso 2: Seleccionar Curso de Destino */}

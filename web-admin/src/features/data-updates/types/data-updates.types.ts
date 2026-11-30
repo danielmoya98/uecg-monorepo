@@ -112,41 +112,34 @@ export interface Classroom {
 
 export interface RudeGuardianForm {
   relationship: string
-  names?: string
-  lastNamePaterno?: string
-  lastNameMaterno?: string
-  ci?: string
-  phone?: string
-  occupation?: string
-}
-
-/** Campos editables del expediente (todos texto; los selects envían su valor tal cual). */
-export interface PublicRudeForm {
+  kinship?: string
   names?: string
   lastNamePaterno?: string
   lastNameMaterno?: string
   ci?: string
   complement?: string
-  birthDate?: string
-  birthDepartment?: string
-  gender?: string
-  department?: string
-  province?: string
-  municipality?: string
-  zone?: string
-  street?: string
-  houseNumber?: string
+  expedition?: string
   phone?: string
-  cellphone?: string
-  nativeLanguage?: string
-  culturalIdentity?: string
-  water?: string
-  electricity?: string
-  sewage?: string
-  guardians: RudeGuardianForm[]
+  language?: string
+  occupation?: string
+  educationLevel?: string
+  birthDate?: string
+  jobTitle?: string
+  institution?: string
+  registeredAt?: string
 }
 
-export type PublicRudeField = Exclude<keyof PublicRudeForm, 'guardians'>
+/**
+ * Expediente RUDE completo (secciones II a V) tal como lo envía/recibe la API:
+ * texto, «SI»/«NO» en las casillas y listas (arreglo o separadas por coma).
+ * Las claves coinciden con `FIELDS` de data-updates.mapper (API).
+ */
+export type PublicRudeForm = {
+  [field: string]: string | string[] | RudeGuardianForm[] | undefined
+} & {
+  /** Solo se envía si la familia cambió algún tutor. */
+  guardians?: RudeGuardianForm[]
+}
 
 /** GET /data-updates/public/verify/:token */
 export interface PublicRudeVerifyResponse {

@@ -1,5 +1,5 @@
 import { useState, useRef } from "react";
-import { FileSpreadsheet, Upload, Trash2, Eye, CheckCircle2, AlertCircle, ArrowRight } from "lucide-react";
+import { FileSpreadsheet, Upload, Trash2, Eye, CheckCircle2, AlertCircle, ArrowRight } from "lucide-react";
 import { Button, IconButton } from '@/shared/ui'
 import type { ImportResult } from "../constants/import-template";
 
@@ -92,9 +92,16 @@ export const ImportDropzone = ({
             <h3 className="text-micro font-black uppercase tracking-widest text-uecg-gray">Resultado</h3>
             <p className="text-xs font-bold text-uecg-text leading-relaxed">
               {uploadResult.successCount > 0
-                ? `${uploadResult.successCount} estudiante(s) quedaron inscritos en el curso destino. Puede verlos en Población escolar.`
+                ? `${uploadResult.successCount} estudiante(s) quedaron registrados en el curso destino. Puede verlos en Población escolar.`
                 : "Ningún estudiante se inscribió con este archivo."}
             </p>
+            {(uploadResult.pendingRudeCount ?? 0) > 0 && (
+              <p className="text-xs font-bold text-amber-700 leading-relaxed">
+                El Excel solo trae datos básicos: la ficha RUDE de {uploadResult.pendingRudeCount} estudiante(s) está
+                incompleta. Envíe el enlace de actualización desde Actualización de datos para que las familias la
+                completen. Quienes no traían código RUDE quedaron en Revisión SIE.
+              </p>
+            )}
             {uploadResult.errorCount > 0 && (
               <p className="text-xs font-bold text-red-700 leading-relaxed">
                 Corrija las filas rechazadas (detalle abajo) y vuelva a subir solo esas filas.
