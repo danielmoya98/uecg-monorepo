@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { Fragment, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { Download, AlertTriangle, CheckCircle2, XCircle, FileSpreadsheet, Eye } from 'lucide-react'
 import { toast } from 'sonner'
@@ -6,6 +6,17 @@ import { GradesService } from '../api/grades.service'
 import { DrawerShell, DrawerBody } from '@/shared/ui/drawer-shell'
 import type { PreSieMatrixResponse } from '../types/grades.types'
 import { Spinner, Button } from '@/shared/ui'
+
+// Columnas fijas a la izquierda: anchos exactos (contenido + p-2) para que los
+// desplazamientos `left` coincidan y nada se solape al desplazar en horizontal.
+const STICKY_NO = 'sticky left-0 p-2'
+const STICKY_RUDE = 'sticky left-10 p-2'
+const STICKY_NAME = 'sticky left-[10.5rem] p-2 shadow-[2px_0_0_0_rgba(0,0,0,0.08)]'
+const W_NO = 'w-6'
+const W_RUDE = 'w-28'
+const W_NAME = 'w-52'
+// Fondo opaco por fila: las columnas fijas deben tapar lo que pasa por debajo.
+const rowBg = (idx: number) => (idx % 2 === 0 ? 'bg-white' : 'bg-gray-50')
 
 interface PreSieMatrixTabProps {
   classroomId: string
@@ -335,14 +346,14 @@ export const PreSieMatrixTab = ({ classroomId, trimesterId }: PreSieMatrixTabPro
           <table className="w-full text-left border-collapse text-xs">
             <thead className="sticky top-0 bg-uecg-dark text-white text-micro font-black uppercase tracking-widest z-20">
               <tr>
-                <th className="p-2.5 border-r border-white/20 w-10 text-center sticky left-0 bg-uecg-dark z-30">
-                  N°
+                <th className={`${STICKY_NO} border-r border-white/20 text-center bg-uecg-dark z-30`}>
+                  <div className={W_NO}>N°</div>
                 </th>
-                <th className="p-2.5 border-r border-white/20 w-28 sticky left-10 bg-uecg-dark z-30">
-                  RUDE
+                <th className={`${STICKY_RUDE} border-r border-white/20 bg-uecg-dark z-30`}>
+                  <div className={W_RUDE}>RUDE</div>
                 </th>
-                <th className="p-2.5 border-r border-white/20 min-w-[200px] sticky left-38 bg-uecg-dark z-30">
-                  Estudiante
+                <th className={`${STICKY_NAME} border-r border-white/20 bg-uecg-dark z-30`}>
+                  <div className={W_NAME}>Estudiante</div>
                 </th>
 
                 {/* Subject Group Headers */}
@@ -362,12 +373,12 @@ export const PreSieMatrixTab = ({ classroomId, trimesterId }: PreSieMatrixTabPro
               </tr>
 
               <tr className="bg-black/30 text-micro text-gray-300">
-                <th className="p-1 border-r border-white/10 sticky left-0 bg-uecg-dark z-30" />
-                <th className="p-1 border-r border-white/10 sticky left-10 bg-uecg-dark z-30" />
-                <th className="p-1 border-r border-white/10 sticky left-38 bg-uecg-dark z-30" />
+                <th className={`${STICKY_NO} border-r border-white/10 bg-uecg-dark z-30`} />
+                <th className={`${STICKY_RUDE} border-r border-white/10 bg-uecg-dark z-30`} />
+                <th className={`${STICKY_NAME} border-r border-white/10 bg-uecg-dark z-30`} />
 
                 {subjects.map((sub) => (
-                  <tr key={`cols-${sub.id}`} className="contents">
+                  <Fragment key={`cols-${sub.id}`}>
                     <th className="p-1 text-center border-r border-white/10 w-9">SER</th>
                     <th className="p-1 text-center border-r border-white/10 w-9">SAB</th>
                     <th className="p-1 text-center border-r border-white/10 w-9">HAC</th>
@@ -377,7 +388,7 @@ export const PreSieMatrixTab = ({ classroomId, trimesterId }: PreSieMatrixTabPro
                     <th className="p-1 text-center border-r border-white/20 w-10 text-white font-black bg-blue-900/60">
                       FIN
                     </th>
-                  </tr>
+                  </Fragment>
                 ))}
                 <th className="p-1 text-center bg-uecg-dark" />
               </tr>
@@ -387,18 +398,20 @@ export const PreSieMatrixTab = ({ classroomId, trimesterId }: PreSieMatrixTabPro
               {students.map((st, idx) => (
                 <tr
                   key={st.enrollmentId}
-                  className={`border-b border-uecg-line font-black tabular-nums transition-colors hover:bg-blue-50/20 ${
-                    idx % 2 === 0 ? 'bg-white' : 'bg-gray-50/40'
-                  }`}
+                  className={`border-b border-uecg-line font-black tabular-nums transition-colors hover:bg-blue-50/20 ${rowBg(idx)}`}
                 >
-                  <td className="p-2 text-center border-r border-uecg-line text-gray-400 sticky left-0 bg-inherit z-10 text-caption">
-                    {idx + 1}
+                  <td className={`${STICKY_NO} text-center border-r border-uecg-line text-gray-400 ${rowBg(idx)} z-10 text-caption`}>
+                    <div className={W_NO}>{idx + 1}</div>
                   </td>
-                  <td className="p-2 border-r border-uecg-line text-gray-600 font-mono text-micro sticky left-10 bg-inherit z-10 truncate max-w-[110px]">
-                    {st.rudeCode || '-'}
+                  <td className={`${STICKY_RUDE} border-r border-uecg-line text-gray-600 font-mono text-micro ${rowBg(idx)} z-10`}>
+                    <div className={`${W_RUDE} truncate`} title={st.rudeCode || undefined}>
+                      {st.rudeCode || '-'}
+                    </div>
                   </td>
-                  <td className="p-2 border-r border-uecg-line text-uecg-dark uppercase text-caption sticky left-38 bg-inherit z-10 truncate max-w-[200px]">
-                    {st.fullName}
+                  <td className={`${STICKY_NAME} border-r border-uecg-line text-uecg-dark uppercase text-caption ${rowBg(idx)} z-10`}>
+                    <div className={`${W_NAME} truncate`} title={st.fullName}>
+                      {st.fullName}
+                    </div>
                   </td>
 
                   {subjects.map((sub) => {
@@ -418,7 +431,7 @@ export const PreSieMatrixTab = ({ classroomId, trimesterId }: PreSieMatrixTabPro
                     const isFailing = sc.finalScore !== null && sc.finalScore < 51
 
                     return (
-                      <tr key={`scores-${sub.assignmentId}`} className="contents">
+                      <Fragment key={`scores-${sub.assignmentId}`}>
                         <td className="p-1 text-center border-r border-uecg-line text-gray-700 text-caption">
                           {sc.scoreSer ?? '-'}
                         </td>
@@ -444,7 +457,7 @@ export const PreSieMatrixTab = ({ classroomId, trimesterId }: PreSieMatrixTabPro
                         >
                           {sc.finalScore ?? '-'}
                         </td>
-                      </tr>
+                      </Fragment>
                     )
                   })}
 
