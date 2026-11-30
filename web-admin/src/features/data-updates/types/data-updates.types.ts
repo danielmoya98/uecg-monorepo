@@ -75,7 +75,6 @@ export interface DataUpdateDiff {
 
 export interface BroadcastProjection {
   push: number;
-  email: number;
   whatsapp: number;
   unreachable: number;
 }

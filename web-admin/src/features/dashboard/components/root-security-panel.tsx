@@ -100,7 +100,6 @@ export default function RootSecurityPanel({ stats }: Props) {
           <div className="mt-3 flex flex-wrap items-center gap-2">
             <span className="flex items-center gap-1 text-micro font-black uppercase tracking-widest text-uecg-gray"><Plug className="w-3 h-3" /> Integraciones</span>
             <Pill ok={!!integrations?.firebase} label="Firebase" />
-            <Pill ok={!!integrations?.smtp} label="Correo" />
             <Pill ok={!!integrations?.encryptionKeyDedicated} label="Clave PII" />
           </div>
         </div>

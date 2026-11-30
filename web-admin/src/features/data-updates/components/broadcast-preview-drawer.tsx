@@ -1,4 +1,4 @@
-import { ShieldCheck, Smartphone, Mail, MessageCircle, AlertCircle, Play } from "lucide-react";
+import { ShieldCheck, Smartphone, MessageCircle, AlertCircle, Play } from "lucide-react";
 import { DrawerShell } from "@/shared/ui/drawer-shell";
 import type { BroadcastPreviewData } from "../types/data-updates.types";
 import { Spinner, Button } from '@/shared/ui'
@@ -65,18 +65,6 @@ export const BroadcastPreviewDrawer = ({
               </div>
               <span className="text-xl font-black text-uecg-blue dark:text-blue-400">
                 {previewData.projection?.push ?? 0}
-              </span>
-            </div>
-
-            <div className="flex items-center justify-between border border-orange-200 dark:border-orange-900/40 bg-orange-50/50 dark:bg-orange-950/20 p-4 hover:border-orange-400 transition-colors duration-200">
-              <div className="flex items-center gap-3">
-                <Mail className="w-5 h-5 text-orange-600 dark:text-orange-400" />
-                <span className="text-micro font-black uppercase tracking-widest text-uecg-dark dark:text-uecg-text">
-                  Correos (Email)
-                </span>
-              </div>
-              <span className="text-xl font-black text-orange-600 dark:text-orange-400">
-                {previewData.projection?.email ?? 0}
               </span>
             </div>
 

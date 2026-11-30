@@ -37,7 +37,7 @@ export default function StudentActionDrawer({
         icon: <Bell className="w-5 h-5 text-white" />,
         headerVariant: "blue" as const,
         message: `Está a punto de enviar una notificación de alerta RUDE al apoderado registrado de:`,
-        warning: "Se enviará una alerta automática (SMS / Correo / WhatsApp) solicitando la actualización urgente de datos socioeconómicos.",
+        warning: "Se enviará un aviso a la app del tutor. Si no tiene la app, se preparará un mensaje de WhatsApp con el enlace RUDE para que lo envíes desde tu WhatsApp.",
         confirmBtn: "Enviar Notificación",
       };
     }

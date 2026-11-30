@@ -74,7 +74,6 @@ export interface RootCommunications {
 
 export interface RootIntegrations {
   firebase: boolean
-  smtp: boolean
   encryptionKeyDedicated: boolean
 }
 

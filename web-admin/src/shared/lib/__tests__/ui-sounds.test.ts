@@ -73,10 +73,10 @@ describe('playUiSound', () => {
 describe('installToastSounds', () => {
   it('cada toast suena según su tipo y sigue devolviendo su id', () => {
     const toast = {
-      success: vi.fn(() => 1),
-      error: vi.fn(() => 2),
-      warning: vi.fn(() => 3),
-      info: vi.fn(() => 4),
+      success: vi.fn<(...args: unknown[]) => number>(() => 1),
+      error: vi.fn<(...args: unknown[]) => number>(() => 2),
+      warning: vi.fn<(...args: unknown[]) => number>(() => 3),
+      info: vi.fn<(...args: unknown[]) => number>(() => 4),
     }
     installToastSounds(toast)
     installToastSounds(toast) // idempotente: no suena dos veces

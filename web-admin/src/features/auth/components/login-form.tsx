@@ -25,7 +25,6 @@ export function LoginForm() {
   const {
     register,
     handleSubmit,
-    setValue,
     formState: { errors },
   } = useForm<LoginFormValues>({
     resolver: zodResolver(loginSchema),
@@ -202,10 +201,6 @@ export function LoginForm() {
       <ForgotPasswordModal
         isOpen={isForgotPasswordOpen}
         onClose={() => setIsForgotPasswordOpen(false)}
-        onSuccess={(recoveredEmail) => {
-          setValue('email', recoveredEmail)
-          setValue('password', '')
-        }}
       />
     </div>
   )
