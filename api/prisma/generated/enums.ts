@@ -108,6 +108,14 @@ export const EnrollmentStatus = {
 export type EnrollmentStatus = (typeof EnrollmentStatus)[keyof typeof EnrollmentStatus]
 
 
+export const ContinuityStatus = {
+  CONTINUES: 'CONTINUES',
+  LEAVES: 'LEAVES'
+} as const
+
+export type ContinuityStatus = (typeof ContinuityStatus)[keyof typeof ContinuityStatus]
+
+
 export const EnrollmentType = {
   NUEVO: 'NUEVO',
   ANTIGUO: 'ANTIGUO',

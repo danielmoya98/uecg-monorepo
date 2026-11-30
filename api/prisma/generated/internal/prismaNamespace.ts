@@ -3878,6 +3878,7 @@ export const AcademicYearScalarFieldEnum = {
   endDate: 'endDate',
   status: 'status',
   gradingMode: 'gradingMode',
+  continuityConfirmedAt: 'continuityConfirmedAt',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
@@ -4035,7 +4036,10 @@ export const EnrollmentScalarFieldEnum = {
   promotionStatus: 'promotionStatus',
   promotedClassroomId: 'promotedClassroomId',
   promotionDate: 'promotionDate',
-  promotionNotes: 'promotionNotes'
+  promotionNotes: 'promotionNotes',
+  continuity: 'continuity',
+  continuityReason: 'continuityReason',
+  sourceEnrollmentId: 'sourceEnrollmentId'
 } as const
 
 export type EnrollmentScalarFieldEnum = (typeof EnrollmentScalarFieldEnum)[keyof typeof EnrollmentScalarFieldEnum]
@@ -4924,6 +4928,20 @@ export type EnumPromotionStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$
  * Reference to a field of type 'PromotionStatus[]'
  */
 export type ListEnumPromotionStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'PromotionStatus[]'>
+    
+
+
+/**
+ * Reference to a field of type 'ContinuityStatus'
+ */
+export type EnumContinuityStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'ContinuityStatus'>
+    
+
+
+/**
+ * Reference to a field of type 'ContinuityStatus[]'
+ */
+export type ListEnumContinuityStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'ContinuityStatus[]'>
     
 
 
