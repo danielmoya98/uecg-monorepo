@@ -8,6 +8,7 @@ import { AttendanceService } from '../api/attendance.service'
 import type { ManualAttendancePayload } from '../types/attendance.types'
 import { ExceptionAttendanceDrawer } from './exception-attendance-drawer'
 import { Skeleton, IconButton } from '@/shared/ui'
+import { apiErrorMessage } from '@/shared/api/api-error'
 
 interface AttendanceMonitorProps {
   classroomId: string
@@ -61,7 +62,7 @@ export const AttendanceMonitor = ({
       toast.success(`Asistencia marcada como ${spanishStatus}`)
       queryClient.invalidateQueries({ queryKey: ['attendanceMonitor'] })
     },
-    onError: () => toast.error('Error al registrar asistencia manual'),
+    onError: (e) => toast.error(apiErrorMessage(e, 'No se pudo registrar la asistencia manual')),
   })
 
   const handleManualMark = (

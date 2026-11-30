@@ -8,6 +8,7 @@ import type { BulkAttendancePayload } from '../types/attendance.types';
 import { Spinner, Button } from '@/shared/ui'
 import type { ApiError } from '@/shared/api/api-error'
 import { useResetOnChange } from '@/shared/hooks/use-reset-on-change'
+import { apiErrorMessage } from '@/shared/api/api-error'
 
 interface StudentAttendanceItem {
   enrollmentId: string;
@@ -91,7 +92,7 @@ export const ExceptionAttendanceDrawer = ({
       onClose();
     },
     onError: (err: ApiError) => {
-      const msg = err?.response?.data?.message || 'Error al guardar asistencia del curso';
+      const msg = apiErrorMessage(err, 'Error al guardar asistencia del curso');
       toast.error(msg);
     },
   });

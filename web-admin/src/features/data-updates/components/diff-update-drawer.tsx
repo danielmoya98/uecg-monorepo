@@ -18,7 +18,7 @@ import { DrawerShell } from "@/shared/ui/drawer-shell";
 import { DataUpdatesService } from "../api/data-updates.service";
 import type { DataUpdateRequest, DiffFieldChange, DataUpdateDiff } from "../types/data-updates.types";
 import { Spinner, Button } from '@/shared/ui'
-import { asApiError, type ApiError } from '@/shared/api/api-error'
+import { asApiError, type ApiError, apiErrorMessage } from '@/shared/api/api-error'
 
 const SECTION_ICONS: Record<string, React.ReactNode> = {
   identity: <User className="w-4 h-4 text-uecg-blue" />,
@@ -90,7 +90,7 @@ export const DiffUpdateDrawer = ({ isOpen, onClose, request, onSuccess, canManag
       onClose();
     },
     onError: (error: ApiError) => {
-      toast.error(error.response?.data?.message || "Error al aprobar");
+      toast.error(apiErrorMessage(error, "Error al aprobar"));
       // El expediente o la solicitud pudieron cambiar: se vuelve a calcular.
       queryClient.invalidateQueries({ queryKey: ["data_update_diff", request?.id] });
     },
@@ -106,7 +106,7 @@ export const DiffUpdateDrawer = ({ isOpen, onClose, request, onSuccess, canManag
       onSuccess();
       onClose();
     },
-    onError: (error: ApiError) => toast.error(error.response?.data?.message || "Error al archivar"),
+    onError: (error: ApiError) => toast.error(apiErrorMessage(error, "Error al archivar")),
   });
 
   const isSubmitting = approveMutation.isPending || rejectMutation.isPending;
@@ -188,8 +188,7 @@ export const DiffUpdateDrawer = ({ isOpen, onClose, request, onSuccess, canManag
                 No se pudo cargar la solicitud
               </h3>
               <p className="text-micro font-bold text-red-700/80 uppercase tracking-widest leading-relaxed max-w-xs">
-                {asApiError(diffError).response?.data?.message ||
-                  "Es posible que ya haya sido procesada o que el estudiante ya no exista."}
+                {apiErrorMessage(asApiError(diffError), "Es posible que ya haya sido procesada o que el estudiante ya no exista.")}
               </p>
               <Button variant="danger-outline"
                 onClick={() => refetch()} className="mt-2"

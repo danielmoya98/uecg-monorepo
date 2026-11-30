@@ -4,6 +4,7 @@ import { toast } from 'sonner';
 import { useSocket } from '@/features/identity/providers/socket-provider';
 import { InstitutionsService } from '../api/institutions.service';
 import type { AttendanceSettingsPayload } from '../types/institutions.types';
+import { apiErrorMessage } from '@/shared/api/api-error'
 
 export const useAttendanceSettings = () => {
   const queryClient = useQueryClient();
@@ -32,7 +33,7 @@ export const useAttendanceSettings = () => {
       queryClient.invalidateQueries({ queryKey: ['attendanceSettings'] });
     },
     onError: (error) => {
-      toast.error(error.message || 'Error al actualizar las reglas de asistencia.');
+      toast.error(apiErrorMessage(error, 'No se pudieron guardar las reglas de asistencia.'));
     },
   });
 

@@ -4,6 +4,7 @@ import { toast } from 'sonner'
 import { TimetablesService } from '../api/timetables.service'
 import { TeacherAssignmentsService } from '@/features/teacher-assignments/api/teacher-assignments.service'
 import type { CreateSlotPayload } from '../types/timetables.types'
+import { apiErrorMessage } from '@/shared/api/api-error'
 
 interface UseTimetablesDataParams {
   classroomId: string
@@ -43,9 +44,7 @@ export function useTimetablesData({ classroomId, shift, canManage }: UseTimetabl
       queryClient.invalidateQueries({ queryKey: ['schedule', classroomId] })
     },
     onError: (error: AxiosError<{ message?: string | string[] }>) => {
-      const apiMessage = error.response?.data?.message
-      const displayMsg = typeof apiMessage === 'string' ? apiMessage : apiMessage?.[0] || 'Conflicto de disponibilidad'
-      toast.error(displayMsg)
+      toast.error(apiErrorMessage(error, 'Conflicto de disponibilidad'))
     },
   })
 
@@ -57,9 +56,7 @@ export function useTimetablesData({ classroomId, shift, canManage }: UseTimetabl
       toast.success('Materia removida del horario.')
     },
     onError: (error: AxiosError<{ message?: string | string[] }>) => {
-      const apiMessage = error.response?.data?.message
-      const displayMsg = typeof apiMessage === 'string' ? apiMessage : apiMessage?.[0] || 'Error al remover bloque'
-      toast.error(displayMsg)
+      toast.error(apiErrorMessage(error, 'Error al remover bloque'))
     },
   })
 
@@ -72,9 +69,7 @@ export function useTimetablesData({ classroomId, shift, canManage }: UseTimetabl
       toast.success('Aula reasignada exitosamente.')
     },
     onError: (error: AxiosError<{ message?: string | string[] }>) => {
-      const apiMessage = error.response?.data?.message
-      const displayMsg = typeof apiMessage === 'string' ? apiMessage : apiMessage?.[0] || 'Error al reasignar aula'
-      toast.error(displayMsg)
+      toast.error(apiErrorMessage(error, 'Error al reasignar aula'))
     },
   })
 

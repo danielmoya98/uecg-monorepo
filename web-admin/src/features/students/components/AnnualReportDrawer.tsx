@@ -3,6 +3,7 @@ import { Award } from 'lucide-react'
 import { DrawerShell, DrawerBody } from '@/shared/ui/drawer-shell'
 import { api } from '@/shared/api/client'
 import { Spinner, Badge, type BadgeTone } from '@/shared/ui'
+import { apiErrorMessage } from '@/shared/api/api-error'
 
 interface AnnualSubject {
   subjectId: string
@@ -77,8 +78,7 @@ export default function AnnualReportDrawer({ isOpen, onClose, enrollment }: Prop
           </div>
         ) : q.isError ? (
           <p className="text-sm text-red-700">
-            {(q.error as { response?: { data?: { error?: { message?: string } } } })?.response?.data?.error?.message ||
-              'No se pudo cargar el boletín anual.'}
+            {apiErrorMessage(q.error, 'No se pudo cargar el boletín anual.')}
           </p>
         ) : r ? (
           <div className="flex flex-col gap-5">

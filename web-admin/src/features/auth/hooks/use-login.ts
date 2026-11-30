@@ -5,6 +5,7 @@ import type { AxiosError } from 'axios'
 import { queryClient } from '@/app/providers/query-client'
 import { AuthService } from '../api/auth.service'
 import type { AuthUser, LoginPayload, LoginResponse } from '../types/auth.types'
+import { apiErrorMessage } from '@/shared/api/api-error'
 
 // Roles cuyo acceso es exclusivamente la app móvil.
 const MOBILE_ONLY_ROLES = ['PADRE', 'ESTUDIANTE', 'PORTERO']
@@ -54,7 +55,7 @@ export function useLogin() {
     },
 
     onError: (error) => {
-      const message = error.response?.data?.message ?? 'Credenciales inválidas'
+      const message = apiErrorMessage(error, 'Credenciales inválidas')
       toast.error(Array.isArray(message) ? message[0] : message)
     },
   })

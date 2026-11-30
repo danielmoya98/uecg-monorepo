@@ -4,6 +4,7 @@ import { useMutation } from '@tanstack/react-query'
 import { AxiosError } from 'axios'
 import { AuthService } from '../api/auth.service'
 import type { LoginResponse } from '../types/auth.types'
+import { apiErrorMessage } from '@/shared/api/api-error'
 
 interface ApiError {
   message?: string | string[]
@@ -48,8 +49,7 @@ export function useSetupPassword() {
       error: AxiosError<ApiError>,
     ) => {
       const message =
-        error.response?.data?.message ??
-        'Error al actualizar contraseña'
+        apiErrorMessage(error, 'Error al actualizar contraseña')
 
       toast.error(
         Array.isArray(message)

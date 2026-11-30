@@ -3,8 +3,10 @@ import { CheckCircle2, XCircle, User, BookOpenText } from 'lucide-react'
 import { toast } from 'sonner'
 import { DrawerShell } from '@/shared/ui/drawer-shell'
 import { GradesService } from '../api/grades.service'
-import { prompt, Spinner, Button } from '@/shared/ui'
+import { prompt, Spinner, Button } from '@/shared/ui'
+
 import type { ApiError } from '@/shared/api/api-error'
+import { apiErrorMessage } from '@/shared/api/api-error'
 
 interface ChangeRequestsDrawerProps {
   isOpen: boolean
@@ -75,7 +77,7 @@ export default function ChangeRequestsDrawer({ isOpen, onClose }: ChangeRequests
     },
     onError: (err: ApiError) => {
       toast.error('ERROR AL PROCESAR LA SOLICITUD', {
-        description: err.response?.data?.message || err.message,
+        description: apiErrorMessage(err, 'Intenta de nuevo en un momento.'),
       })
     },
   })

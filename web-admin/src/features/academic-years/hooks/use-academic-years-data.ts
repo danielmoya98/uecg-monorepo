@@ -4,6 +4,7 @@ import { toast } from 'sonner'
 import { AcademicYearsService, type AcademicYearsResponse } from '@/features/academic-years/api/academic-years.service'
 import { useDebounce } from '@/shared/hooks/use-debounce'
 import type { AcademicYearPayload } from '../types/academic-years.types'
+import { apiErrorMessage } from '@/shared/api/api-error'
 
 export const useAcademicYearsData = () => {
   const queryClient = useQueryClient()
@@ -44,7 +45,7 @@ export const useAcademicYearsData = () => {
     },
     onError: (error: unknown) => {
       const err = error as { response?: { data?: { message?: string | string[] } } }
-      const msg = err.response?.data?.message || 'Error al actualizar estado'
+      const msg = apiErrorMessage(err, 'Error al actualizar estado')
       toast.error(typeof msg === 'string' ? msg : msg[0])
     },
   })
@@ -63,7 +64,7 @@ export const useAcademicYearsData = () => {
     },
     onError: (error: unknown) => {
       const err = error as { response?: { data?: { message?: string | string[] } } }
-      const msg = err.response?.data?.message || 'Ocurrió un error en el servidor'
+      const msg = apiErrorMessage(err, 'Ocurrió un error en el servidor')
       toast.error(typeof msg === 'string' ? msg : msg[0])
     },
   })
@@ -79,7 +80,7 @@ export const useAcademicYearsData = () => {
     },
     onError: (error: unknown) => {
       const err = error as { response?: { data?: { message?: string | string[] } } }
-      const msg = err.response?.data?.message || 'No se pudo eliminar'
+      const msg = apiErrorMessage(err, 'No se pudo eliminar')
       toast.error(typeof msg === 'string' ? msg : msg[0])
     },
   })

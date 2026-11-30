@@ -2,10 +2,11 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner'
 import { HolidaysService } from '../api/holidays.service'
 import type { HolidayPayload } from '../types/academic-years.types'
+import { apiErrorMessage } from '@/shared/api/api-error'
 
 const errorMessage = (error: unknown, fallback: string) => {
   const err = error as { response?: { data?: { message?: string | string[]; error?: { message?: string } } } }
-  const msg = err.response?.data?.error?.message ?? err.response?.data?.message ?? fallback
+  const msg = apiErrorMessage(err, fallback)
   return typeof msg === 'string' ? msg : msg[0]
 }
 

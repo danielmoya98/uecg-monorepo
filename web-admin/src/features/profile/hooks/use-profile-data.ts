@@ -4,6 +4,7 @@ import { ProfileService } from "../api/profile.service";
 import type { UserProfile, UpdateProfilePayload } from "../api/profile.service";
 import { useAuthStore } from "@/features/auth/store/auth.store";
 import type { ApiError } from '@/shared/api/api-error'
+import { apiErrorMessage } from '@/shared/api/api-error'
 
 export const useProfileData = () => {
   const queryClient = useQueryClient();
@@ -42,7 +43,7 @@ export const useProfileData = () => {
     },
     onError: (error: ApiError) => {
       const msg =
-        error.response?.data?.message || "Error al actualizar perfil";
+        apiErrorMessage(error, "Error al actualizar perfil");
       toast.error(typeof msg === "string" ? msg : msg[0]);
     },
   });

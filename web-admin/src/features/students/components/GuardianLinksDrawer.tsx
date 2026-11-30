@@ -6,6 +6,7 @@ import { DrawerShell, DrawerBody } from '@/shared/ui/drawer-shell'
 import { GuardianLinksService, type GuardianLink } from '../api/guardian-links.service'
 import { confirm, Spinner, Badge, Button } from '@/shared/ui'
 import type { StudentRow } from '../types/student-row'
+import { apiErrorMessage } from '@/shared/api/api-error'
 
 interface Props {
   isOpen: boolean
@@ -17,7 +18,7 @@ const RELATIONSHIPS = ['PADRE', 'MADRE', 'TUTOR'] as const
 
 const errorMessage = (error: unknown, fallback: string) => {
   const err = error as { response?: { data?: { message?: string | string[]; error?: { message?: string | string[] } } } }
-  const raw = err.response?.data?.error?.message ?? err.response?.data?.message ?? fallback
+  const raw = apiErrorMessage(err, fallback)
   return Array.isArray(raw) ? raw[0] : raw
 }
 

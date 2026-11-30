@@ -9,6 +9,7 @@ import type { CreateGradeExtensionPayload, GradeExtensionRequest, GradeSubmissio
 import { Spinner, confirm, Button, Tabs } from '@/shared/ui'
 import type { ApiError } from '@/shared/api/api-error'
 import type { User } from '@/features/users/types/users.types'
+import { apiErrorMessage } from '@/shared/api/api-error'
 
 interface GradeExtensionsDrawerProps {
   isOpen: boolean
@@ -51,7 +52,7 @@ export const GradeExtensionsDrawer = ({
       queryClient.invalidateQueries({ queryKey: ['grade-extension-requests'] })
       queryClient.invalidateQueries({ queryKey: ['grade-submission-extensions'] })
     },
-    onError: (err: ApiError) => toast.error(err.response?.data?.message || 'No se pudo aprobar'),
+    onError: (err: ApiError) => toast.error(apiErrorMessage(err, 'No se pudo aprobar')),
   })
 
   const rejectMutation = useMutation({
@@ -62,7 +63,7 @@ export const GradeExtensionsDrawer = ({
       setRejectNote('')
       queryClient.invalidateQueries({ queryKey: ['grade-extension-requests'] })
     },
-    onError: (err: ApiError) => toast.error(err.response?.data?.message || 'No se pudo rechazar'),
+    onError: (err: ApiError) => toast.error(apiErrorMessage(err, 'No se pudo rechazar')),
   })
 
   // 1. Query: Extensions list
@@ -92,7 +93,7 @@ export const GradeExtensionsDrawer = ({
       setReason('')
     },
     onError: (err: ApiError) => {
-      toast.error(err.response?.data?.message || 'Error al autorizar la prórroga')
+      toast.error(apiErrorMessage(err, 'Error al autorizar la prórroga'))
     },
   })
 
@@ -105,7 +106,7 @@ export const GradeExtensionsDrawer = ({
       queryClient.invalidateQueries({ queryKey: ['grades'] })
     },
     onError: (err: ApiError) => {
-      toast.error(err.response?.data?.message || 'Error al revocar la prórroga')
+      toast.error(apiErrorMessage(err, 'Error al revocar la prórroga'))
     },
   })
 

@@ -3,9 +3,11 @@ import type { Html5Qrcode } from 'html5-qrcode'
 import { loadHtml5Qrcode } from '../lib/load-qr-scanner'
 import { ScanLine, UserCheck, Play, Square } from 'lucide-react'
 import { toast } from 'sonner'
-import { AttendanceService } from '../api/attendance.service'
+import { AttendanceService } from '../api/attendance.service'
+
 import { Button } from '@/shared/ui'
 import { logger } from '@/shared/utils/logger'
+import { apiErrorMessage } from '@/shared/api/api-error'
 
 interface QRScannerProps {
   classPeriodIds: string[]
@@ -120,9 +122,7 @@ export const QRScanner = ({
       onResult?.()
     } catch (error: unknown) {
       playBeep('error')
-      const axiosError = error as { response?: { data?: { message?: string | string[] } } }
-      const raw = axiosError.response?.data?.message
-      const msg = Array.isArray(raw) ? raw.join(', ') : raw || 'No se pudo leer esta credencial QR'
+      const msg = apiErrorMessage(error, 'No se pudo leer esta credencial QR')
       toast.error(msg)
       push({ name: 'Lectura rechazada', status: 'EXCEPCIÓN', time, kind: 'error', detail: msg })
     }

@@ -4,6 +4,7 @@ import { toast } from 'sonner';
 import { useSocket } from '@/features/identity/providers/socket-provider';
 import { InstitutionsService } from '../api/institutions.service';
 import type { CampaignSettingsPayload } from '../types/institutions.types';
+import { apiErrorMessage } from '@/shared/api/api-error'
 
 export const useCampaignSettings = () => {
   const queryClient = useQueryClient();
@@ -32,7 +33,7 @@ export const useCampaignSettings = () => {
       queryClient.invalidateQueries({ queryKey: ['campaignSettings'] });
     },
     onError: (error) => {
-      toast.error(error.message || 'Error al actualizar la configuración de campaña.');
+      toast.error(apiErrorMessage(error, 'No se pudo guardar la configuración de campaña.'));
     },
   });
 

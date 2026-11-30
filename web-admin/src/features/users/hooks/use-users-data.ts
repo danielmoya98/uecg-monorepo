@@ -7,6 +7,7 @@ import { UsersService } from '../api/users.service'
 import type { User, CreateUserPayload, UpdateUserPayload } from '../types/users.types'
 import type { ApiError } from '@/shared/api/api-error'
 import { useResetOnChange } from '@/shared/hooks/use-reset-on-change'
+import { apiErrorMessage } from '@/shared/api/api-error'
 
 export type DrawerMode = 'create' | 'edit' | 'delete' | 'reset' | 'reactivate'
 
@@ -82,7 +83,7 @@ export const useUsersData = () => {
       queryClient.invalidateQueries({ queryKey: ['users'] })
     },
     onError: (error: ApiError) => {
-      const msg = error.response?.data?.message || 'Error al crear el usuario'
+      const msg = apiErrorMessage(error, 'Error al crear el usuario')
       toast.error(typeof msg === 'string' ? msg : msg[0])
     },
   })
@@ -96,7 +97,7 @@ export const useUsersData = () => {
       closeDrawer()
     },
     onError: (error: ApiError) => {
-      const msg = error.response?.data?.message || 'Error al actualizar perfil'
+      const msg = apiErrorMessage(error, 'Error al actualizar perfil')
       toast.error(typeof msg === 'string' ? msg : msg[0])
     },
   })
@@ -115,7 +116,7 @@ export const useUsersData = () => {
     },
     onError: (error: ApiError, _v, ctx) => {
       ctx?.rollback()
-      const msg = error.response?.data?.message || 'Error al desactivar usuario'
+      const msg = apiErrorMessage(error, 'Error al desactivar usuario')
       toast.error(typeof msg === 'string' ? msg : msg[0])
     },
     onSettled: () => queryClient.invalidateQueries({ queryKey: ['users'] }),
@@ -131,7 +132,7 @@ export const useUsersData = () => {
     },
     onError: (error: ApiError, _v, ctx) => {
       ctx?.rollback()
-      const msg = error.response?.data?.message || 'Error al reactivar usuario'
+      const msg = apiErrorMessage(error, 'Error al reactivar usuario')
       toast.error(typeof msg === 'string' ? msg : msg[0])
     },
     onSettled: () => queryClient.invalidateQueries({ queryKey: ['users'] }),
@@ -149,7 +150,7 @@ export const useUsersData = () => {
       queryClient.invalidateQueries({ queryKey: ['users'] })
     },
     onError: (error: ApiError) => {
-      const msg = error.response?.data?.message || 'Error al restaurar clave'
+      const msg = apiErrorMessage(error, 'Error al restaurar clave')
       toast.error(typeof msg === 'string' ? msg : msg[0])
     },
   })

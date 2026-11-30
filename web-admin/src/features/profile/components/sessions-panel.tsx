@@ -3,6 +3,7 @@ import { Laptop, Smartphone, Shield, LogOut, CheckCircle2 } from "lucide-react";
 import { toast } from "sonner";
 import { ProfileService, type UserSessionItem } from "../api/profile.service";
 import { Spinner, IconButton } from '@/shared/ui'
+import { apiErrorMessage } from '@/shared/api/api-error'
 
 export function SessionsPanel() {
   const queryClient = useQueryClient();
@@ -18,8 +19,8 @@ export function SessionsPanel() {
       toast.success("Sesión revocada exitosamente");
       queryClient.invalidateQueries({ queryKey: ["user-sessions"] });
     },
-    onError: () => {
-      toast.error("Error al revocar la sesión");
+    onError: (e) => {
+      toast.error(apiErrorMessage(e, "No se pudo revocar la sesión"));
     },
   });
 
@@ -29,8 +30,8 @@ export function SessionsPanel() {
       toast.success("Todas las demás sesiones han sido cerradas");
       queryClient.invalidateQueries({ queryKey: ["user-sessions"] });
     },
-    onError: () => {
-      toast.error("Error al cerrar otras sesiones");
+    onError: (e) => {
+      toast.error(apiErrorMessage(e, "No se pudieron cerrar las otras sesiones"));
     },
   });
 

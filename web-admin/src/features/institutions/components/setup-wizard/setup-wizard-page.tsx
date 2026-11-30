@@ -20,7 +20,7 @@ import { Spinner, Button } from '@/shared/ui'
 import { useDocumentTitle } from '@/shared/hooks/use-document-title'
 
 import { logger } from '@/shared/utils/logger'
-import { asApiError } from '@/shared/api/api-error'
+import { apiErrorMessage } from '@/shared/api/api-error'
 
 const STEPS = [
   {
@@ -355,10 +355,8 @@ export default function SetupWizardPage() {
       // Disparar descarga automática del PDF
       await handleDownloadPdf(credentialData);
     } catch (caught) {
-      const err = asApiError(caught);
-      const msg = err.response?.data?.message || err.message || 'Error al inicializar el colegio';
       toast.error('ERROR DE INICIALIZACIÓN', {
-        description: typeof msg === 'string' ? msg : msg[0],
+        description: apiErrorMessage(caught, 'No se pudo inicializar el colegio.'),
       });
     } finally {
       setIsSubmitting(false);

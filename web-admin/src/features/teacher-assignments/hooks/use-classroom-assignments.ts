@@ -6,8 +6,10 @@ import type { Classroom } from '@/features/classrooms/types/classrooms.types'
 import type {
   CreateTeacherAssignmentPayload,
   CloneTeacherAssignmentsPayload,
-} from '../types/teacher-assignments.types'
+} from '../types/teacher-assignments.types'
+
 import type { ApiError } from '@/shared/api/api-error'
+import { apiErrorMessage } from '@/shared/api/api-error'
 
 export const useClassroomAssignments = (classroom: Classroom | null, canManage: boolean) => {
   const queryClient = useQueryClient()
@@ -46,7 +48,7 @@ export const useClassroomAssignments = (classroom: Classroom | null, canManage: 
       queryClient.invalidateQueries({ queryKey: ['assignments', classroom?.id] })
     },
     onError: (error: ApiError) => {
-      const msg = error.response?.data?.message || 'Error al asignar.'
+      const msg = apiErrorMessage(error, 'Error al asignar.')
       toast.error(typeof msg === 'string' ? msg : msg[0])
     },
   })
@@ -59,7 +61,7 @@ export const useClassroomAssignments = (classroom: Classroom | null, canManage: 
       queryClient.invalidateQueries({ queryKey: ['assignments', classroom?.id] })
     },
     onError: (error: ApiError) => {
-      const msg = error.response?.data?.message || 'No se pudo eliminar la asignación.'
+      const msg = apiErrorMessage(error, 'No se pudo eliminar la asignación.')
       toast.error(typeof msg === 'string' ? msg : msg[0])
     },
   })
@@ -73,7 +75,7 @@ export const useClassroomAssignments = (classroom: Classroom | null, canManage: 
       queryClient.invalidateQueries({ queryKey: ['assignments', classroom?.id] })
     },
     onError: (error: ApiError) => {
-      const msg = error.response?.data?.message || 'Error al reasignar el docente.'
+      const msg = apiErrorMessage(error, 'Error al reasignar el docente.')
       toast.error(typeof msg === 'string' ? msg : msg[0])
     },
   })
@@ -87,7 +89,7 @@ export const useClassroomAssignments = (classroom: Classroom | null, canManage: 
       queryClient.invalidateQueries({ queryKey: ['assignments'] })
     },
     onError: (error: ApiError) => {
-      const msg = error.response?.data?.message || 'Error al clonar la carga horaria.'
+      const msg = apiErrorMessage(error, 'Error al clonar la carga horaria.')
       toast.error(typeof msg === 'string' ? msg : msg[0])
     },
   })

@@ -5,10 +5,12 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { DrawerShell } from "@/shared/ui/drawer-shell";
 import { EnrollmentsService } from "@/features/enrollments/api/enrollments.service";
-import { Spinner, Button } from '@/shared/ui'
+import { Spinner, Button } from '@/shared/ui'
+
 import type { ApiError } from '@/shared/api/api-error'
 import type { StudentRow } from '../types/student-row'
 import { useResetOnChange } from '@/shared/hooks/use-reset-on-change'
+import { apiErrorMessage } from '@/shared/api/api-error'
 
 interface WithdrawStudentDrawerProps {
   isOpen: boolean;
@@ -41,7 +43,7 @@ export default function WithdrawStudentDrawer({ isOpen, onClose, enrollment }: W
       onClose();
     },
     onError: (error: ApiError) => {
-      const msg = error.response?.data?.message || "Error al retirar al estudiante";
+      const msg = apiErrorMessage(error, "Error al retirar al estudiante");
       toast.error(typeof msg === "string" ? msg : msg[0]);
     },
   });

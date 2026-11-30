@@ -8,6 +8,7 @@ import { InstitutionsService } from '@/features/institutions/api/institutions.se
 import type { Subject, SubjectPayload } from '../types/subjects.types'
 import type { ApiError } from '@/shared/api/api-error'
 import { useResetOnChange } from '@/shared/hooks/use-reset-on-change'
+import { apiErrorMessage } from '@/shared/api/api-error'
 
 export type DrawerMode = 'create' | 'edit' | 'delete'
 
@@ -96,7 +97,7 @@ export const useSubjectsData = () => {
       closeDrawer()
     },
     onError: (error: ApiError) => {
-      const msg = error.response?.data?.message || 'Error al crear la materia'
+      const msg = apiErrorMessage(error, 'Error al crear la materia')
       toast.error(typeof msg === 'string' ? msg : msg[0])
     },
   })
@@ -110,7 +111,7 @@ export const useSubjectsData = () => {
       closeDrawer()
     },
     onError: (error: ApiError) => {
-      const msg = error.response?.data?.message || 'Error al actualizar la materia'
+      const msg = apiErrorMessage(error, 'Error al actualizar la materia')
       toast.error(typeof msg === 'string' ? msg : msg[0])
     },
   })
@@ -132,7 +133,7 @@ export const useSubjectsData = () => {
     onError: (error: ApiError, _vars, ctx) => {
       ctx?.rollback?.()
       const msg =
-        error.response?.data?.message || 'Error al cambiar estado de la materia'
+        apiErrorMessage(error, 'Error al cambiar estado de la materia')
       toast.error(typeof msg === 'string' ? msg : msg[0])
     },
     onSettled: () => queryClient.invalidateQueries({ queryKey: ['subjects'] }),
@@ -146,7 +147,7 @@ export const useSubjectsData = () => {
       closeDrawer()
     },
     onError: (error: ApiError) => {
-      const msg = error.response?.data?.message || 'No se pudo eliminar la materia'
+      const msg = apiErrorMessage(error, 'No se pudo eliminar la materia')
       toast.error(typeof msg === 'string' ? msg : msg[0])
     },
   })

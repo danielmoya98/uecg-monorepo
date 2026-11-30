@@ -2,14 +2,9 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner'
 import { NoticesService } from '../api/notices.service'
 import type { NoticeAudience, NoticePayload } from '../types/notices.types'
+import { apiErrorMessage } from '@/shared/api/api-error'
 
-export const errorMessage = (error: unknown, fallback: string) => {
-  const err = error as {
-    response?: { data?: { message?: string | string[]; error?: { message?: string | string[] } } }
-  }
-  const raw = err.response?.data?.error?.message ?? err.response?.data?.message ?? fallback
-  return Array.isArray(raw) ? raw[0] : raw
-}
+export const errorMessage = (error: unknown, fallback: string) => apiErrorMessage(error, fallback)
 
 export const useAudienceOptions = () =>
   useQuery({ queryKey: ['notice-audiences'], queryFn: NoticesService.getAudiences, staleTime: 60_000 })

@@ -7,6 +7,7 @@ import { TeacherSubstitutionsService } from '../api/substitutions.service';
 import type { TeacherAssignment } from '../types/teacher-assignments.types';
 import { Spinner, Button, DateField, IconButton } from '@/shared/ui'
 import type { ApiError } from '@/shared/api/api-error'
+import { apiErrorMessage } from '@/shared/api/api-error'
 
 export interface TeacherUserItem {
   id: string;
@@ -60,7 +61,7 @@ export const CreateSubstitutionDrawer = ({
       onSuccess?.();
     },
     onError: (err: ApiError) => {
-      const msg = err?.response?.data?.message || 'Error al registrar suplencia';
+      const msg = apiErrorMessage(err, 'Error al registrar suplencia');
       toast.error(msg);
     },
   });
@@ -73,7 +74,7 @@ export const CreateSubstitutionDrawer = ({
       onSuccess?.();
     },
     onError: (err: ApiError) => {
-      const msg = err?.response?.data?.message || 'Error al cancelar suplencia';
+      const msg = apiErrorMessage(err, 'Error al cancelar suplencia');
       toast.error(msg);
     },
   });

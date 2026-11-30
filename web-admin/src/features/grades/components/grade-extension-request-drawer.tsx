@@ -7,6 +7,7 @@ import { GradesService } from '../api/grades.service'
 import type { ExtensionRequestStatus } from '../types/grades.types'
 import { Spinner, Button } from '@/shared/ui'
 import type { ApiError } from '@/shared/api/api-error'
+import { apiErrorMessage } from '@/shared/api/api-error'
 
 interface Props {
   isOpen: boolean
@@ -63,8 +64,7 @@ export function GradeExtensionRequestDrawer({
       queryClient.invalidateQueries({ queryKey: ['my-extension-requests'] })
     },
     onError: (err: ApiError) => {
-      const m = err?.response?.data?.message
-      toast.error(Array.isArray(m) ? m.join(' ') : m || 'No se pudo enviar la solicitud')
+      toast.error(apiErrorMessage(err, 'No se pudo enviar la solicitud'))
     },
   })
 
@@ -74,7 +74,7 @@ export function GradeExtensionRequestDrawer({
       toast.success('Solicitud retirada')
       queryClient.invalidateQueries({ queryKey: ['my-extension-requests'] })
     },
-    onError: () => toast.error('No se pudo retirar la solicitud'),
+    onError: (e) => toast.error(apiErrorMessage(e, 'No se pudo retirar la solicitud')),
   })
 
   const canSend = !!trimesterId && reason.trim().length >= 10 && !createMutation.isPending

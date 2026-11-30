@@ -16,7 +16,7 @@ import { SwissEmptyState } from '@/shared/ui/swiss-empty-state';
 import { DrawerShell, DrawerHeader } from '@/shared/ui/drawer-shell';
 import { Spinner, confirm, Button, Tabs } from '@/shared/ui'
 import { logger } from '@/shared/utils/logger'
-import { asApiError } from '@/shared/api/api-error'
+import { asApiError, apiErrorMessage } from '@/shared/api/api-error'
 import type { Classroom } from '@/features/classrooms/types/classrooms.types'
 import type { AcademicYearData } from '@/features/academic-years/types/academic-years.types'
 
@@ -126,7 +126,7 @@ export default function AcademicClosurePage() {
     } catch (caught) {
       const err = asApiError(caught);
       toast.error(
-        err?.response?.data?.message || 'Error al calcular promedios anuales.'
+        apiErrorMessage(err, 'Error al calcular promedios anuales.')
       );
     } finally {
       setCalculating(false);
@@ -153,8 +153,7 @@ export default function AcademicClosurePage() {
     } catch (caught) {
       const err = asApiError(caught);
       toast.error(
-        err?.response?.data?.message ||
-          'Error al registrar examen de recuperación.'
+        apiErrorMessage(err, 'Error al registrar examen de recuperación.')
       );
     } finally {
       setSubmittingRecovery(false);
@@ -177,8 +176,7 @@ export default function AcademicClosurePage() {
     } catch (caught) {
       const err = asApiError(caught);
       toast.error(
-        err?.response?.data?.message ||
-          'Error al generar dictamen de promoción.'
+        apiErrorMessage(err, 'Error al generar dictamen de promoción.')
       );
     } finally {
       setDictaminating(false);
@@ -215,7 +213,7 @@ export default function AcademicClosurePage() {
       toast.success(`Migración completada con éxito: ${res.totalMigrated} estudiantes matriculados.`);
     } catch (caught) {
       const err = asApiError(caught);
-      toast.error(err?.response?.data?.message || 'Error en la migración de matrículas.');
+      toast.error(apiErrorMessage(err, 'Error en la migración de matrículas.'));
     } finally {
       setMigrating(false);
     }

@@ -15,6 +15,7 @@ import { PROTECTED_ROLES } from '../constants/protected-roles'
 import { confirm, Button } from '@/shared/ui'
 import type { ApiError } from '@/shared/api/api-error'
 import { useResetOnChange } from '@/shared/hooks/use-reset-on-change'
+import { apiErrorMessage } from '@/shared/api/api-error'
 
 export type RoleDrawerMode = 'create' | 'edit_permissions' | 'delete'
 
@@ -180,7 +181,7 @@ export default function RoleDrawer({
       onClose()
     },
     onError: (error: ApiError) => {
-      const msg = error.response?.data?.message || 'Error al procesar la operación'
+      const msg = apiErrorMessage(error, 'Error al procesar la operación')
       toast.error(typeof msg === 'string' ? msg : msg[0])
     },
   })
@@ -207,7 +208,7 @@ export default function RoleDrawer({
       onClose()
     },
     onError: (error: ApiError) => {
-      const msg = error.response?.data?.message || 'No se pudo restablecer el rol'
+      const msg = apiErrorMessage(error, 'No se pudo restablecer el rol')
       toast.error(typeof msg === 'string' ? msg : msg[0])
     },
   })

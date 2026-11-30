@@ -14,6 +14,7 @@ import { Spinner, Button } from '@/shared/ui'
 import type { ApiError } from '@/shared/api/api-error'
 import { useResetOnChange } from '@/shared/hooks/use-reset-on-change'
 import { statusLabel } from '../utils/continuous-status'
+import { apiErrorMessage } from '@/shared/api/api-error'
 
 interface RecordContinuousScoresModalProps {
   isOpen: boolean
@@ -89,7 +90,7 @@ export const RecordContinuousScoresModal = ({
       onClose()
     },
     onError: (err: ApiError) => {
-      toast.error(err.response?.data?.message || 'Error al guardar el registro')
+      toast.error(apiErrorMessage(err, 'Error al guardar el registro'))
     },
   })
 

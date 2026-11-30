@@ -1,9 +1,10 @@
 import { useState } from "react";
 import { toast } from "sonner";
 import { EnrollmentsService } from "../api/enrollments.service";
-import { confirm } from '@/shared/ui'
+import { confirm } from '@/shared/ui'
+
 import { logger } from '@/shared/utils/logger'
-import { asApiError } from '@/shared/api/api-error'
+import { asApiError, apiErrorMessage } from '@/shared/api/api-error'
 import type { EnrollmentRow } from "../types/enrollments.types";
 
 export const useEnrollmentActions = (canManageEnrollments: boolean, refetch: () => void) => {
@@ -35,7 +36,7 @@ export const useEnrollmentActions = (canManageEnrollments: boolean, refetch: () 
       refetch();
     } catch (caught) {
       const error = asApiError(caught);
-      const msg = error.response?.data?.message || "Error al rechazar la inscripción";
+      const msg = apiErrorMessage(error, "Error al rechazar la inscripción");
       toast.error(typeof msg === "string" ? msg : msg[0]);
     }
   };
@@ -69,7 +70,7 @@ export const useEnrollmentActions = (canManageEnrollments: boolean, refetch: () 
     } catch (caught) {
       const error = asApiError(caught);
       logger.error(error);
-      const msg = error.response?.data?.message || "Error al generar el documento RUDE";
+      const msg = apiErrorMessage(error, "Error al generar el documento RUDE");
       toast.error(typeof msg === "string" ? msg : msg[0], { id: "pdf-toast" });
     } finally {
       setGeneratingPdfId(null);
