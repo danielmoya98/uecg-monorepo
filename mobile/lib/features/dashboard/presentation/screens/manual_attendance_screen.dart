@@ -261,15 +261,16 @@ class _ManualAttendanceScreenState
                       if (!isOffline && pendingOfflineCount > 0)
                         GestureDetector(
                           onTap: () async {
-                            final synced = await ref
+                            final result = await ref
                                 .read(offlineSyncProvider.notifier)
                                 .syncAll();
                             if (context.mounted) {
                               ScaffoldMessenger.of(context).showSnackBar(
                                 SnackBar(
-                                  content: Text(
-                                      'Sincronizados $synced registros offline.'),
-                                  backgroundColor: Colors.green.shade700,
+                                  content: Text(offlineSyncMessage(result)),
+                                  backgroundColor: result.rejected.isEmpty
+                                      ? Colors.green.shade700
+                                      : AppTheme.warning,
                                 ),
                               );
                             }
