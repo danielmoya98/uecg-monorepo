@@ -15,9 +15,12 @@ import 'package:uecg_app/features/dashboard/presentation/widgets/justification_r
 
 /// Asistencia del hijo por mes + solicitudes de justificación.
 class ParentAttendancePanel extends ConsumerWidget {
-  const ParentAttendancePanel({super.key, required this.childId});
+  const ParentAttendancePanel({super.key, required this.childId, this.enrolled = true});
 
   final String childId;
+
+  /// Sin inscripción vigente no se piden justificaciones (solo consulta).
+  final bool enrolled;
 
   static const int _maxMonthsBack = 11;
 
@@ -77,11 +80,13 @@ class ParentAttendancePanel extends ConsumerWidget {
                 data: (summary) => AttendanceSummaryBody(
                   summary: summary,
                   isCurrent: isCurrent,
-                  onJustify: (incident) => showJustificationRequestSheet(
-                    context,
-                    childId,
-                    initialDate: incident.parsedDate,
-                  ),
+                  onJustify: !enrolled
+                      ? null
+                      : (incident) => showJustificationRequestSheet(
+                            context,
+                            childId,
+                            initialDate: incident.parsedDate,
+                          ),
                 ),
               ),
             ),
@@ -90,11 +95,12 @@ class ParentAttendancePanel extends ConsumerWidget {
           Row(
             children: [
               Expanded(child: Text('JUSTIFICACIONES', style: textTheme.labelSmall)),
-              TextButton.icon(
-                onPressed: () => showJustificationRequestSheet(context, childId),
-                icon: const Icon(Icons.add_rounded, size: 18),
-                label: Text('SOLICITAR', style: textTheme.labelSmall?.copyWith(color: AppTheme.swissBlue)),
-              ),
+              if (enrolled)
+                TextButton.icon(
+                  onPressed: () => showJustificationRequestSheet(context, childId),
+                  icon: const Icon(Icons.add_rounded, size: 18),
+                  label: Text('SOLICITAR', style: textTheme.labelSmall?.copyWith(color: AppTheme.swissBlue)),
+                ),
             ],
           ),
           const SizedBox(height: 8),

@@ -20,6 +20,7 @@ import { RegisterGuardianDto } from './dto/register-guardian.dto';
 import { RegisterStudentDto } from './dto/register-student.dto';
 import { StudentQrLoginDto } from './dto/student-qr-login.dto';
 import { SetupInitialDirectorDto } from './dto/setup-initial-director.dto';
+import { getAccountStanding } from '../common/account-standing';
 
 @Injectable()
 export class AuthService {
@@ -823,5 +824,9 @@ export class AuthService {
       institution: result.institution,
     };
   }
-}
 
+  /** Solo lectura para egresados y tutores sin hijos inscritos (app móvil). */
+  getAccountStanding(userId: string, role: string) {
+    return getAccountStanding(this.prisma, userId, role);
+  }
+}

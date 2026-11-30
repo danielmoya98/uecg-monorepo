@@ -22,6 +22,8 @@ describe('UsersService - Pruebas Unitarias y de Jerarquía ABAC', () => {
   let service: UsersService;
 
   const mockPrisma = {
+    studentGuardian: { count: jest.fn().mockResolvedValue(1) },
+    student: { findFirst: jest.fn().mockResolvedValue(null) },
     user: {
       findUnique: jest.fn(),
       update: jest.fn(),

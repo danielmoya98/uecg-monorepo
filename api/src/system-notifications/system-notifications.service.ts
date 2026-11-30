@@ -5,6 +5,7 @@ import { RealtimeService } from '../realtime/realtime.service';
 import { FirebaseService } from '../firebase/firebase.service';
 import { CreateSystemNotificationDto } from './dto/create-system-notification.dto';
 import { SystemNotificationType } from '../../prisma/generated/client';
+import { activeMemberWhere } from '../common/account-standing';
 
 @Injectable()
 export class SystemNotificationsService {
@@ -144,6 +145,7 @@ export class SystemNotificationsService {
       where: {
         role: { name: roleName },
         status: 'ACTIVE',
+        ...activeMemberWhere(roleName),
       },
       select: { id: true },
     });
