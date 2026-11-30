@@ -53,10 +53,14 @@ export type RudeRecordMinAggregateOutputType = {
   workType: string | null
   workFrequency: string | null
   gotPaid: string | null
+  workTypeOther: string | null
   transportType: string | null
   transportTime: string | null
+  transportOther: string | null
   abandonedLastYear: boolean | null
+  abandonOther: string | null
   livesWith: string | null
+  fosterCenterName: string | null
 }
 
 export type RudeRecordMaxAggregateOutputType = {
@@ -88,10 +92,14 @@ export type RudeRecordMaxAggregateOutputType = {
   workType: string | null
   workFrequency: string | null
   gotPaid: string | null
+  workTypeOther: string | null
   transportType: string | null
   transportTime: string | null
+  transportOther: string | null
   abandonedLastYear: boolean | null
+  abandonOther: string | null
   livesWith: string | null
+  fosterCenterName: string | null
 }
 
 export type RudeRecordCountAggregateOutputType = {
@@ -128,11 +136,15 @@ export type RudeRecordCountAggregateOutputType = {
   workFrequency: number
   gotPaid: number
   workedMonths: number
+  workTypeOther: number
   transportType: number
   transportTime: number
+  transportOther: number
   abandonedLastYear: number
   abandonReasons: number
+  abandonOther: number
   livesWith: number
+  fosterCenterName: number
   _all: number
 }
 
@@ -166,10 +178,14 @@ export type RudeRecordMinAggregateInputType = {
   workType?: true
   workFrequency?: true
   gotPaid?: true
+  workTypeOther?: true
   transportType?: true
   transportTime?: true
+  transportOther?: true
   abandonedLastYear?: true
+  abandonOther?: true
   livesWith?: true
+  fosterCenterName?: true
 }
 
 export type RudeRecordMaxAggregateInputType = {
@@ -201,10 +217,14 @@ export type RudeRecordMaxAggregateInputType = {
   workType?: true
   workFrequency?: true
   gotPaid?: true
+  workTypeOther?: true
   transportType?: true
   transportTime?: true
+  transportOther?: true
   abandonedLastYear?: true
+  abandonOther?: true
   livesWith?: true
+  fosterCenterName?: true
 }
 
 export type RudeRecordCountAggregateInputType = {
@@ -241,11 +261,15 @@ export type RudeRecordCountAggregateInputType = {
   workFrequency?: true
   gotPaid?: true
   workedMonths?: true
+  workTypeOther?: true
   transportType?: true
   transportTime?: true
+  transportOther?: true
   abandonedLastYear?: true
   abandonReasons?: true
+  abandonOther?: true
   livesWith?: true
+  fosterCenterName?: true
   _all?: true
 }
 
@@ -355,11 +379,15 @@ export type RudeRecordGroupByOutputType = {
   workFrequency: string | null
   gotPaid: string | null
   workedMonths: string[]
+  workTypeOther: string | null
   transportType: string | null
   transportTime: string | null
+  transportOther: string | null
   abandonedLastYear: boolean | null
   abandonReasons: string[]
+  abandonOther: string | null
   livesWith: string | null
+  fosterCenterName: string | null
   _count: RudeRecordCountAggregateOutputType | null
   _min: RudeRecordMinAggregateOutputType | null
   _max: RudeRecordMaxAggregateOutputType | null
@@ -417,11 +445,15 @@ export type RudeRecordWhereInput = {
   workFrequency?: Prisma.StringNullableFilter<"RudeRecord"> | string | null
   gotPaid?: Prisma.StringNullableFilter<"RudeRecord"> | string | null
   workedMonths?: Prisma.StringNullableListFilter<"RudeRecord">
+  workTypeOther?: Prisma.StringNullableFilter<"RudeRecord"> | string | null
   transportType?: Prisma.StringNullableFilter<"RudeRecord"> | string | null
   transportTime?: Prisma.StringNullableFilter<"RudeRecord"> | string | null
+  transportOther?: Prisma.StringNullableFilter<"RudeRecord"> | string | null
   abandonedLastYear?: Prisma.BoolNullableFilter<"RudeRecord"> | boolean | null
   abandonReasons?: Prisma.StringNullableListFilter<"RudeRecord">
+  abandonOther?: Prisma.StringNullableFilter<"RudeRecord"> | string | null
   livesWith?: Prisma.StringNullableFilter<"RudeRecord"> | string | null
+  fosterCenterName?: Prisma.StringNullableFilter<"RudeRecord"> | string | null
   enrollment?: Prisma.XOR<Prisma.EnrollmentScalarRelationFilter, Prisma.EnrollmentWhereInput>
 }
 
@@ -459,11 +491,15 @@ export type RudeRecordOrderByWithRelationInput = {
   workFrequency?: Prisma.SortOrderInput | Prisma.SortOrder
   gotPaid?: Prisma.SortOrderInput | Prisma.SortOrder
   workedMonths?: Prisma.SortOrder
+  workTypeOther?: Prisma.SortOrderInput | Prisma.SortOrder
   transportType?: Prisma.SortOrderInput | Prisma.SortOrder
   transportTime?: Prisma.SortOrderInput | Prisma.SortOrder
+  transportOther?: Prisma.SortOrderInput | Prisma.SortOrder
   abandonedLastYear?: Prisma.SortOrderInput | Prisma.SortOrder
   abandonReasons?: Prisma.SortOrder
+  abandonOther?: Prisma.SortOrderInput | Prisma.SortOrder
   livesWith?: Prisma.SortOrderInput | Prisma.SortOrder
+  fosterCenterName?: Prisma.SortOrderInput | Prisma.SortOrder
   enrollment?: Prisma.EnrollmentOrderByWithRelationInput
 }
 
@@ -504,11 +540,15 @@ export type RudeRecordWhereUniqueInput = Prisma.AtLeast<{
   workFrequency?: Prisma.StringNullableFilter<"RudeRecord"> | string | null
   gotPaid?: Prisma.StringNullableFilter<"RudeRecord"> | string | null
   workedMonths?: Prisma.StringNullableListFilter<"RudeRecord">
+  workTypeOther?: Prisma.StringNullableFilter<"RudeRecord"> | string | null
   transportType?: Prisma.StringNullableFilter<"RudeRecord"> | string | null
   transportTime?: Prisma.StringNullableFilter<"RudeRecord"> | string | null
+  transportOther?: Prisma.StringNullableFilter<"RudeRecord"> | string | null
   abandonedLastYear?: Prisma.BoolNullableFilter<"RudeRecord"> | boolean | null
   abandonReasons?: Prisma.StringNullableListFilter<"RudeRecord">
+  abandonOther?: Prisma.StringNullableFilter<"RudeRecord"> | string | null
   livesWith?: Prisma.StringNullableFilter<"RudeRecord"> | string | null
+  fosterCenterName?: Prisma.StringNullableFilter<"RudeRecord"> | string | null
   enrollment?: Prisma.XOR<Prisma.EnrollmentScalarRelationFilter, Prisma.EnrollmentWhereInput>
 }, "id" | "enrollmentId">
 
@@ -546,11 +586,15 @@ export type RudeRecordOrderByWithAggregationInput = {
   workFrequency?: Prisma.SortOrderInput | Prisma.SortOrder
   gotPaid?: Prisma.SortOrderInput | Prisma.SortOrder
   workedMonths?: Prisma.SortOrder
+  workTypeOther?: Prisma.SortOrderInput | Prisma.SortOrder
   transportType?: Prisma.SortOrderInput | Prisma.SortOrder
   transportTime?: Prisma.SortOrderInput | Prisma.SortOrder
+  transportOther?: Prisma.SortOrderInput | Prisma.SortOrder
   abandonedLastYear?: Prisma.SortOrderInput | Prisma.SortOrder
   abandonReasons?: Prisma.SortOrder
+  abandonOther?: Prisma.SortOrderInput | Prisma.SortOrder
   livesWith?: Prisma.SortOrderInput | Prisma.SortOrder
+  fosterCenterName?: Prisma.SortOrderInput | Prisma.SortOrder
   _count?: Prisma.RudeRecordCountOrderByAggregateInput
   _max?: Prisma.RudeRecordMaxOrderByAggregateInput
   _min?: Prisma.RudeRecordMinOrderByAggregateInput
@@ -593,11 +637,15 @@ export type RudeRecordScalarWhereWithAggregatesInput = {
   workFrequency?: Prisma.StringNullableWithAggregatesFilter<"RudeRecord"> | string | null
   gotPaid?: Prisma.StringNullableWithAggregatesFilter<"RudeRecord"> | string | null
   workedMonths?: Prisma.StringNullableListFilter<"RudeRecord">
+  workTypeOther?: Prisma.StringNullableWithAggregatesFilter<"RudeRecord"> | string | null
   transportType?: Prisma.StringNullableWithAggregatesFilter<"RudeRecord"> | string | null
   transportTime?: Prisma.StringNullableWithAggregatesFilter<"RudeRecord"> | string | null
+  transportOther?: Prisma.StringNullableWithAggregatesFilter<"RudeRecord"> | string | null
   abandonedLastYear?: Prisma.BoolNullableWithAggregatesFilter<"RudeRecord"> | boolean | null
   abandonReasons?: Prisma.StringNullableListFilter<"RudeRecord">
+  abandonOther?: Prisma.StringNullableWithAggregatesFilter<"RudeRecord"> | string | null
   livesWith?: Prisma.StringNullableWithAggregatesFilter<"RudeRecord"> | string | null
+  fosterCenterName?: Prisma.StringNullableWithAggregatesFilter<"RudeRecord"> | string | null
 }
 
 export type RudeRecordCreateInput = {
@@ -633,11 +681,15 @@ export type RudeRecordCreateInput = {
   workFrequency?: string | null
   gotPaid?: string | null
   workedMonths?: Prisma.RudeRecordCreateworkedMonthsInput | string[]
+  workTypeOther?: string | null
   transportType?: string | null
   transportTime?: string | null
+  transportOther?: string | null
   abandonedLastYear?: boolean | null
   abandonReasons?: Prisma.RudeRecordCreateabandonReasonsInput | string[]
+  abandonOther?: string | null
   livesWith?: string | null
+  fosterCenterName?: string | null
   enrollment: Prisma.EnrollmentCreateNestedOneWithoutRudeRecordInput
 }
 
@@ -675,11 +727,15 @@ export type RudeRecordUncheckedCreateInput = {
   workFrequency?: string | null
   gotPaid?: string | null
   workedMonths?: Prisma.RudeRecordCreateworkedMonthsInput | string[]
+  workTypeOther?: string | null
   transportType?: string | null
   transportTime?: string | null
+  transportOther?: string | null
   abandonedLastYear?: boolean | null
   abandonReasons?: Prisma.RudeRecordCreateabandonReasonsInput | string[]
+  abandonOther?: string | null
   livesWith?: string | null
+  fosterCenterName?: string | null
 }
 
 export type RudeRecordUpdateInput = {
@@ -715,11 +771,15 @@ export type RudeRecordUpdateInput = {
   workFrequency?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   gotPaid?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   workedMonths?: Prisma.RudeRecordUpdateworkedMonthsInput | string[]
+  workTypeOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   transportType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   transportTime?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  transportOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   abandonedLastYear?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   abandonReasons?: Prisma.RudeRecordUpdateabandonReasonsInput | string[]
+  abandonOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   livesWith?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fosterCenterName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   enrollment?: Prisma.EnrollmentUpdateOneRequiredWithoutRudeRecordNestedInput
 }
 
@@ -757,11 +817,15 @@ export type RudeRecordUncheckedUpdateInput = {
   workFrequency?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   gotPaid?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   workedMonths?: Prisma.RudeRecordUpdateworkedMonthsInput | string[]
+  workTypeOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   transportType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   transportTime?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  transportOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   abandonedLastYear?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   abandonReasons?: Prisma.RudeRecordUpdateabandonReasonsInput | string[]
+  abandonOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   livesWith?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fosterCenterName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type RudeRecordCreateManyInput = {
@@ -798,11 +862,15 @@ export type RudeRecordCreateManyInput = {
   workFrequency?: string | null
   gotPaid?: string | null
   workedMonths?: Prisma.RudeRecordCreateworkedMonthsInput | string[]
+  workTypeOther?: string | null
   transportType?: string | null
   transportTime?: string | null
+  transportOther?: string | null
   abandonedLastYear?: boolean | null
   abandonReasons?: Prisma.RudeRecordCreateabandonReasonsInput | string[]
+  abandonOther?: string | null
   livesWith?: string | null
+  fosterCenterName?: string | null
 }
 
 export type RudeRecordUpdateManyMutationInput = {
@@ -838,11 +906,15 @@ export type RudeRecordUpdateManyMutationInput = {
   workFrequency?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   gotPaid?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   workedMonths?: Prisma.RudeRecordUpdateworkedMonthsInput | string[]
+  workTypeOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   transportType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   transportTime?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  transportOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   abandonedLastYear?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   abandonReasons?: Prisma.RudeRecordUpdateabandonReasonsInput | string[]
+  abandonOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   livesWith?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fosterCenterName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type RudeRecordUncheckedUpdateManyInput = {
@@ -879,11 +951,15 @@ export type RudeRecordUncheckedUpdateManyInput = {
   workFrequency?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   gotPaid?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   workedMonths?: Prisma.RudeRecordUpdateworkedMonthsInput | string[]
+  workTypeOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   transportType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   transportTime?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  transportOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   abandonedLastYear?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   abandonReasons?: Prisma.RudeRecordUpdateabandonReasonsInput | string[]
+  abandonOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   livesWith?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fosterCenterName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type RudeRecordNullableScalarRelationFilter = {
@@ -925,11 +1001,15 @@ export type RudeRecordCountOrderByAggregateInput = {
   workFrequency?: Prisma.SortOrder
   gotPaid?: Prisma.SortOrder
   workedMonths?: Prisma.SortOrder
+  workTypeOther?: Prisma.SortOrder
   transportType?: Prisma.SortOrder
   transportTime?: Prisma.SortOrder
+  transportOther?: Prisma.SortOrder
   abandonedLastYear?: Prisma.SortOrder
   abandonReasons?: Prisma.SortOrder
+  abandonOther?: Prisma.SortOrder
   livesWith?: Prisma.SortOrder
+  fosterCenterName?: Prisma.SortOrder
 }
 
 export type RudeRecordMaxOrderByAggregateInput = {
@@ -961,10 +1041,14 @@ export type RudeRecordMaxOrderByAggregateInput = {
   workType?: Prisma.SortOrder
   workFrequency?: Prisma.SortOrder
   gotPaid?: Prisma.SortOrder
+  workTypeOther?: Prisma.SortOrder
   transportType?: Prisma.SortOrder
   transportTime?: Prisma.SortOrder
+  transportOther?: Prisma.SortOrder
   abandonedLastYear?: Prisma.SortOrder
+  abandonOther?: Prisma.SortOrder
   livesWith?: Prisma.SortOrder
+  fosterCenterName?: Prisma.SortOrder
 }
 
 export type RudeRecordMinOrderByAggregateInput = {
@@ -996,10 +1080,14 @@ export type RudeRecordMinOrderByAggregateInput = {
   workType?: Prisma.SortOrder
   workFrequency?: Prisma.SortOrder
   gotPaid?: Prisma.SortOrder
+  workTypeOther?: Prisma.SortOrder
   transportType?: Prisma.SortOrder
   transportTime?: Prisma.SortOrder
+  transportOther?: Prisma.SortOrder
   abandonedLastYear?: Prisma.SortOrder
+  abandonOther?: Prisma.SortOrder
   livesWith?: Prisma.SortOrder
+  fosterCenterName?: Prisma.SortOrder
 }
 
 export type RudeRecordCreateNestedOneWithoutEnrollmentInput = {
@@ -1125,11 +1213,15 @@ export type RudeRecordCreateWithoutEnrollmentInput = {
   workFrequency?: string | null
   gotPaid?: string | null
   workedMonths?: Prisma.RudeRecordCreateworkedMonthsInput | string[]
+  workTypeOther?: string | null
   transportType?: string | null
   transportTime?: string | null
+  transportOther?: string | null
   abandonedLastYear?: boolean | null
   abandonReasons?: Prisma.RudeRecordCreateabandonReasonsInput | string[]
+  abandonOther?: string | null
   livesWith?: string | null
+  fosterCenterName?: string | null
 }
 
 export type RudeRecordUncheckedCreateWithoutEnrollmentInput = {
@@ -1165,11 +1257,15 @@ export type RudeRecordUncheckedCreateWithoutEnrollmentInput = {
   workFrequency?: string | null
   gotPaid?: string | null
   workedMonths?: Prisma.RudeRecordCreateworkedMonthsInput | string[]
+  workTypeOther?: string | null
   transportType?: string | null
   transportTime?: string | null
+  transportOther?: string | null
   abandonedLastYear?: boolean | null
   abandonReasons?: Prisma.RudeRecordCreateabandonReasonsInput | string[]
+  abandonOther?: string | null
   livesWith?: string | null
+  fosterCenterName?: string | null
 }
 
 export type RudeRecordCreateOrConnectWithoutEnrollmentInput = {
@@ -1221,11 +1317,15 @@ export type RudeRecordUpdateWithoutEnrollmentInput = {
   workFrequency?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   gotPaid?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   workedMonths?: Prisma.RudeRecordUpdateworkedMonthsInput | string[]
+  workTypeOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   transportType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   transportTime?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  transportOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   abandonedLastYear?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   abandonReasons?: Prisma.RudeRecordUpdateabandonReasonsInput | string[]
+  abandonOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   livesWith?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fosterCenterName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type RudeRecordUncheckedUpdateWithoutEnrollmentInput = {
@@ -1261,11 +1361,15 @@ export type RudeRecordUncheckedUpdateWithoutEnrollmentInput = {
   workFrequency?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   gotPaid?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   workedMonths?: Prisma.RudeRecordUpdateworkedMonthsInput | string[]
+  workTypeOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   transportType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   transportTime?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  transportOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   abandonedLastYear?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   abandonReasons?: Prisma.RudeRecordUpdateabandonReasonsInput | string[]
+  abandonOther?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   livesWith?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fosterCenterName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 
@@ -1304,11 +1408,15 @@ export type RudeRecordSelect<ExtArgs extends runtime.Types.Extensions.InternalAr
   workFrequency?: boolean
   gotPaid?: boolean
   workedMonths?: boolean
+  workTypeOther?: boolean
   transportType?: boolean
   transportTime?: boolean
+  transportOther?: boolean
   abandonedLastYear?: boolean
   abandonReasons?: boolean
+  abandonOther?: boolean
   livesWith?: boolean
+  fosterCenterName?: boolean
   enrollment?: boolean | Prisma.EnrollmentDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["rudeRecord"]>
 
@@ -1346,11 +1454,15 @@ export type RudeRecordSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Ex
   workFrequency?: boolean
   gotPaid?: boolean
   workedMonths?: boolean
+  workTypeOther?: boolean
   transportType?: boolean
   transportTime?: boolean
+  transportOther?: boolean
   abandonedLastYear?: boolean
   abandonReasons?: boolean
+  abandonOther?: boolean
   livesWith?: boolean
+  fosterCenterName?: boolean
   enrollment?: boolean | Prisma.EnrollmentDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["rudeRecord"]>
 
@@ -1388,11 +1500,15 @@ export type RudeRecordSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Ex
   workFrequency?: boolean
   gotPaid?: boolean
   workedMonths?: boolean
+  workTypeOther?: boolean
   transportType?: boolean
   transportTime?: boolean
+  transportOther?: boolean
   abandonedLastYear?: boolean
   abandonReasons?: boolean
+  abandonOther?: boolean
   livesWith?: boolean
+  fosterCenterName?: boolean
   enrollment?: boolean | Prisma.EnrollmentDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["rudeRecord"]>
 
@@ -1430,14 +1546,18 @@ export type RudeRecordSelectScalar = {
   workFrequency?: boolean
   gotPaid?: boolean
   workedMonths?: boolean
+  workTypeOther?: boolean
   transportType?: boolean
   transportTime?: boolean
+  transportOther?: boolean
   abandonedLastYear?: boolean
   abandonReasons?: boolean
+  abandonOther?: boolean
   livesWith?: boolean
+  fosterCenterName?: boolean
 }
 
-export type RudeRecordOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "enrollmentId" | "department" | "province" | "municipality" | "locality" | "zone" | "street" | "houseNumber" | "phone" | "cellphone" | "nativeLanguage" | "frequentLanguages" | "culturalIdentity" | "medicalVisits" | "nearestHealthCenter" | "healthCareLocations" | "healthCenterVisits" | "healthInsurance" | "water" | "bathroom" | "sewage" | "electricity" | "garbage" | "housingType" | "internetAccess" | "internetFrequency" | "didWork" | "workType" | "workShift" | "workFrequency" | "gotPaid" | "workedMonths" | "transportType" | "transportTime" | "abandonedLastYear" | "abandonReasons" | "livesWith", ExtArgs["result"]["rudeRecord"]>
+export type RudeRecordOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "enrollmentId" | "department" | "province" | "municipality" | "locality" | "zone" | "street" | "houseNumber" | "phone" | "cellphone" | "nativeLanguage" | "frequentLanguages" | "culturalIdentity" | "medicalVisits" | "nearestHealthCenter" | "healthCareLocations" | "healthCenterVisits" | "healthInsurance" | "water" | "bathroom" | "sewage" | "electricity" | "garbage" | "housingType" | "internetAccess" | "internetFrequency" | "didWork" | "workType" | "workShift" | "workFrequency" | "gotPaid" | "workedMonths" | "workTypeOther" | "transportType" | "transportTime" | "transportOther" | "abandonedLastYear" | "abandonReasons" | "abandonOther" | "livesWith" | "fosterCenterName", ExtArgs["result"]["rudeRecord"]>
 export type RudeRecordInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   enrollment?: boolean | Prisma.EnrollmentDefaultArgs<ExtArgs>
 }
@@ -1487,11 +1607,18 @@ export type $RudeRecordPayload<ExtArgs extends runtime.Types.Extensions.Internal
     workFrequency: string | null
     gotPaid: string | null
     workedMonths: string[]
+    workTypeOther: string | null
     transportType: string | null
     transportTime: string | null
+    transportOther: string | null
     abandonedLastYear: boolean | null
     abandonReasons: string[]
+    abandonOther: string | null
     livesWith: string | null
+    /**
+     * 5.1 Nombre del centro de acogida (tutela extraordinaria).
+     */
+    fosterCenterName: string | null
   }, ExtArgs["result"]["rudeRecord"]>
   composites: {}
 }
@@ -1949,11 +2076,15 @@ export interface RudeRecordFieldRefs {
   readonly workFrequency: Prisma.FieldRef<"RudeRecord", 'String'>
   readonly gotPaid: Prisma.FieldRef<"RudeRecord", 'String'>
   readonly workedMonths: Prisma.FieldRef<"RudeRecord", 'String[]'>
+  readonly workTypeOther: Prisma.FieldRef<"RudeRecord", 'String'>
   readonly transportType: Prisma.FieldRef<"RudeRecord", 'String'>
   readonly transportTime: Prisma.FieldRef<"RudeRecord", 'String'>
+  readonly transportOther: Prisma.FieldRef<"RudeRecord", 'String'>
   readonly abandonedLastYear: Prisma.FieldRef<"RudeRecord", 'Boolean'>
   readonly abandonReasons: Prisma.FieldRef<"RudeRecord", 'String[]'>
+  readonly abandonOther: Prisma.FieldRef<"RudeRecord", 'String'>
   readonly livesWith: Prisma.FieldRef<"RudeRecord", 'String'>
+  readonly fosterCenterName: Prisma.FieldRef<"RudeRecord", 'String'>
 }
     
 
