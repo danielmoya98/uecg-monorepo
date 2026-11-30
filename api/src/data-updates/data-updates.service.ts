@@ -14,12 +14,12 @@ import { Prisma } from '../../prisma/generated/client';
 import { InstitutionConfigService } from '../institutions/institution-config.service';
 import { EncryptionService } from '../common/services/encryption.service';
 import {
+  SECTION_ORDER,
   SECTION_TITLES,
   buildCurrentSnapshot,
   computeDiff,
   toStoredPatch,
   type DiffResult,
-  type SectionKey,
 } from './data-updates.mapper';
 
 @Injectable()
@@ -281,8 +281,7 @@ export class DataUpdatesService {
       }
     }
 
-    const order: SectionKey[] = ['identity', 'address', 'services'];
-    const sections = order
+    const sections = SECTION_ORDER
       .map((key) => ({
         key,
         title: SECTION_TITLES[key],

@@ -113,8 +113,32 @@ describe('data-updates.mapper', () => {
     });
 
     it('ignora campos fuera del catálogo y tipos raros', () => {
-      const diff = computeDiff(snapshot(), { ciHash: 'x', hasDisability: true, zone: { a: 1 } });
+      const diff = computeDiff(snapshot(), { ciHash: 'x', rudeCode: '123', zone: { a: 1 } });
       expect(diff.total).toBe(0);
+    });
+
+    it('cubre todo el RUDE: casillas, listas y textos "especifique"', () => {
+      const diff = computeDiff(snapshot(), {
+        hasDisability: true,
+        disabilityType: 'VISUAL',
+        abandonReasons: ['viaje', 'OTRA'],
+        abandonOther: 'cambio de domicilio',
+        frequentLanguages: 'castellano, quechua',
+      });
+      expect(diff.patch).toMatchObject({
+        hasDisability: 'SI',
+        disabilityType: 'VISUAL',
+        abandonReasons: 'VIAJE, OTRA',
+        abandonOther: 'cambio de domicilio',
+        frequentLanguages: 'CASTELLANO, QUECHUA',
+      });
+      expect(diff.changes.find((c) => c.key === 'hasDisability')?.section).toBe('special');
+    });
+
+    it('una lista en otro orden no cuenta como cambio', () => {
+      const current = snapshot();
+      current.fields.internetAccess = 'VIVIENDA, CELULAR';
+      expect(computeDiff(current, { internetAccess: ['CELULAR', 'VIVIENDA'] }).total).toBe(0);
     });
 
     describe('tutores', () => {
