@@ -406,6 +406,23 @@ export type EnumGenderWithAggregatesFilter<$PrismaModel = never> = {
   _max?: Prisma.NestedEnumGenderFilter<$PrismaModel>
 }
 
+export type EnumCarnetIssueReasonFilter<$PrismaModel = never> = {
+  equals?: $Enums.CarnetIssueReason | Prisma.EnumCarnetIssueReasonFieldRefInput<$PrismaModel>
+  in?: $Enums.CarnetIssueReason[] | Prisma.ListEnumCarnetIssueReasonFieldRefInput<$PrismaModel>
+  notIn?: $Enums.CarnetIssueReason[] | Prisma.ListEnumCarnetIssueReasonFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumCarnetIssueReasonFilter<$PrismaModel> | $Enums.CarnetIssueReason
+}
+
+export type EnumCarnetIssueReasonWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.CarnetIssueReason | Prisma.EnumCarnetIssueReasonFieldRefInput<$PrismaModel>
+  in?: $Enums.CarnetIssueReason[] | Prisma.ListEnumCarnetIssueReasonFieldRefInput<$PrismaModel>
+  notIn?: $Enums.CarnetIssueReason[] | Prisma.ListEnumCarnetIssueReasonFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumCarnetIssueReasonWithAggregatesFilter<$PrismaModel> | $Enums.CarnetIssueReason
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumCarnetIssueReasonFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumCarnetIssueReasonFilter<$PrismaModel>
+}
+
 export type EnumEnrollmentTypeFilter<$PrismaModel = never> = {
   equals?: $Enums.EnrollmentType | Prisma.EnumEnrollmentTypeFieldRefInput<$PrismaModel>
   in?: $Enums.EnrollmentType[] | Prisma.ListEnumEnrollmentTypeFieldRefInput<$PrismaModel>
@@ -1393,6 +1410,23 @@ export type NestedEnumGenderWithAggregatesFilter<$PrismaModel = never> = {
   _count?: Prisma.NestedIntFilter<$PrismaModel>
   _min?: Prisma.NestedEnumGenderFilter<$PrismaModel>
   _max?: Prisma.NestedEnumGenderFilter<$PrismaModel>
+}
+
+export type NestedEnumCarnetIssueReasonFilter<$PrismaModel = never> = {
+  equals?: $Enums.CarnetIssueReason | Prisma.EnumCarnetIssueReasonFieldRefInput<$PrismaModel>
+  in?: $Enums.CarnetIssueReason[] | Prisma.ListEnumCarnetIssueReasonFieldRefInput<$PrismaModel>
+  notIn?: $Enums.CarnetIssueReason[] | Prisma.ListEnumCarnetIssueReasonFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumCarnetIssueReasonFilter<$PrismaModel> | $Enums.CarnetIssueReason
+}
+
+export type NestedEnumCarnetIssueReasonWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.CarnetIssueReason | Prisma.EnumCarnetIssueReasonFieldRefInput<$PrismaModel>
+  in?: $Enums.CarnetIssueReason[] | Prisma.ListEnumCarnetIssueReasonFieldRefInput<$PrismaModel>
+  notIn?: $Enums.CarnetIssueReason[] | Prisma.ListEnumCarnetIssueReasonFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumCarnetIssueReasonWithAggregatesFilter<$PrismaModel> | $Enums.CarnetIssueReason
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumCarnetIssueReasonFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumCarnetIssueReasonFilter<$PrismaModel>
 }
 
 export type NestedEnumEnrollmentTypeFilter<$PrismaModel = never> = {

@@ -388,6 +388,7 @@ export type UserWhereInput = {
   grantedGradeExtensions?: Prisma.GradeSubmissionExtensionListRelationFilter
   receivedGradeExtensions?: Prisma.GradeSubmissionExtensionListRelationFilter
   verifiedTemporaryPasses?: Prisma.TemporaryPickupPassListRelationFilter
+  carnetIssues?: Prisma.CarnetIssueListRelationFilter
   verifiedDepartures?: Prisma.StudentDepartureListRelationFilter
   inspectorHallwayChecks?: Prisma.HallwayCheckLogListRelationFilter
   reportedDisciplinaryRecords?: Prisma.DisciplinaryRecordListRelationFilter
@@ -447,6 +448,7 @@ export type UserOrderByWithRelationInput = {
   grantedGradeExtensions?: Prisma.GradeSubmissionExtensionOrderByRelationAggregateInput
   receivedGradeExtensions?: Prisma.GradeSubmissionExtensionOrderByRelationAggregateInput
   verifiedTemporaryPasses?: Prisma.TemporaryPickupPassOrderByRelationAggregateInput
+  carnetIssues?: Prisma.CarnetIssueOrderByRelationAggregateInput
   verifiedDepartures?: Prisma.StudentDepartureOrderByRelationAggregateInput
   inspectorHallwayChecks?: Prisma.HallwayCheckLogOrderByRelationAggregateInput
   reportedDisciplinaryRecords?: Prisma.DisciplinaryRecordOrderByRelationAggregateInput
@@ -509,6 +511,7 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   grantedGradeExtensions?: Prisma.GradeSubmissionExtensionListRelationFilter
   receivedGradeExtensions?: Prisma.GradeSubmissionExtensionListRelationFilter
   verifiedTemporaryPasses?: Prisma.TemporaryPickupPassListRelationFilter
+  carnetIssues?: Prisma.CarnetIssueListRelationFilter
   verifiedDepartures?: Prisma.StudentDepartureListRelationFilter
   inspectorHallwayChecks?: Prisma.HallwayCheckLogListRelationFilter
   reportedDisciplinaryRecords?: Prisma.DisciplinaryRecordListRelationFilter
@@ -626,6 +629,7 @@ export type UserCreateInput = {
   grantedGradeExtensions?: Prisma.GradeSubmissionExtensionCreateNestedManyWithoutGrantedByInput
   receivedGradeExtensions?: Prisma.GradeSubmissionExtensionCreateNestedManyWithoutTeacherInput
   verifiedTemporaryPasses?: Prisma.TemporaryPickupPassCreateNestedManyWithoutVerifiedByInput
+  carnetIssues?: Prisma.CarnetIssueCreateNestedManyWithoutIssuedByInput
   verifiedDepartures?: Prisma.StudentDepartureCreateNestedManyWithoutVerifiedByInput
   inspectorHallwayChecks?: Prisma.HallwayCheckLogCreateNestedManyWithoutInspectorInput
   reportedDisciplinaryRecords?: Prisma.DisciplinaryRecordCreateNestedManyWithoutReportedByInput
@@ -681,6 +685,7 @@ export type UserUncheckedCreateInput = {
   grantedGradeExtensions?: Prisma.GradeSubmissionExtensionUncheckedCreateNestedManyWithoutGrantedByInput
   receivedGradeExtensions?: Prisma.GradeSubmissionExtensionUncheckedCreateNestedManyWithoutTeacherInput
   verifiedTemporaryPasses?: Prisma.TemporaryPickupPassUncheckedCreateNestedManyWithoutVerifiedByInput
+  carnetIssues?: Prisma.CarnetIssueUncheckedCreateNestedManyWithoutIssuedByInput
   verifiedDepartures?: Prisma.StudentDepartureUncheckedCreateNestedManyWithoutVerifiedByInput
   inspectorHallwayChecks?: Prisma.HallwayCheckLogUncheckedCreateNestedManyWithoutInspectorInput
   reportedDisciplinaryRecords?: Prisma.DisciplinaryRecordUncheckedCreateNestedManyWithoutReportedByInput
@@ -736,6 +741,7 @@ export type UserUpdateInput = {
   grantedGradeExtensions?: Prisma.GradeSubmissionExtensionUpdateManyWithoutGrantedByNestedInput
   receivedGradeExtensions?: Prisma.GradeSubmissionExtensionUpdateManyWithoutTeacherNestedInput
   verifiedTemporaryPasses?: Prisma.TemporaryPickupPassUpdateManyWithoutVerifiedByNestedInput
+  carnetIssues?: Prisma.CarnetIssueUpdateManyWithoutIssuedByNestedInput
   verifiedDepartures?: Prisma.StudentDepartureUpdateManyWithoutVerifiedByNestedInput
   inspectorHallwayChecks?: Prisma.HallwayCheckLogUpdateManyWithoutInspectorNestedInput
   reportedDisciplinaryRecords?: Prisma.DisciplinaryRecordUpdateManyWithoutReportedByNestedInput
@@ -791,6 +797,7 @@ export type UserUncheckedUpdateInput = {
   grantedGradeExtensions?: Prisma.GradeSubmissionExtensionUncheckedUpdateManyWithoutGrantedByNestedInput
   receivedGradeExtensions?: Prisma.GradeSubmissionExtensionUncheckedUpdateManyWithoutTeacherNestedInput
   verifiedTemporaryPasses?: Prisma.TemporaryPickupPassUncheckedUpdateManyWithoutVerifiedByNestedInput
+  carnetIssues?: Prisma.CarnetIssueUncheckedUpdateManyWithoutIssuedByNestedInput
   verifiedDepartures?: Prisma.StudentDepartureUncheckedUpdateManyWithoutVerifiedByNestedInput
   inspectorHallwayChecks?: Prisma.HallwayCheckLogUncheckedUpdateManyWithoutInspectorNestedInput
   reportedDisciplinaryRecords?: Prisma.DisciplinaryRecordUncheckedUpdateManyWithoutReportedByNestedInput
@@ -1193,6 +1200,22 @@ export type UserUncheckedUpdateOneWithoutStudentNestedInput = {
   delete?: Prisma.UserWhereInput | boolean
   connect?: Prisma.UserWhereUniqueInput
   update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutStudentInput, Prisma.UserUpdateWithoutStudentInput>, Prisma.UserUncheckedUpdateWithoutStudentInput>
+}
+
+export type UserCreateNestedOneWithoutCarnetIssuesInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutCarnetIssuesInput, Prisma.UserUncheckedCreateWithoutCarnetIssuesInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutCarnetIssuesInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneWithoutCarnetIssuesNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutCarnetIssuesInput, Prisma.UserUncheckedCreateWithoutCarnetIssuesInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutCarnetIssuesInput
+  upsert?: Prisma.UserUpsertWithoutCarnetIssuesInput
+  disconnect?: Prisma.UserWhereInput | boolean
+  delete?: Prisma.UserWhereInput | boolean
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutCarnetIssuesInput, Prisma.UserUpdateWithoutCarnetIssuesInput>, Prisma.UserUncheckedUpdateWithoutCarnetIssuesInput>
 }
 
 export type UserCreateNestedOneWithoutGuardianInput = {
@@ -1603,6 +1626,7 @@ export type UserCreateWithoutRoleInput = {
   grantedGradeExtensions?: Prisma.GradeSubmissionExtensionCreateNestedManyWithoutGrantedByInput
   receivedGradeExtensions?: Prisma.GradeSubmissionExtensionCreateNestedManyWithoutTeacherInput
   verifiedTemporaryPasses?: Prisma.TemporaryPickupPassCreateNestedManyWithoutVerifiedByInput
+  carnetIssues?: Prisma.CarnetIssueCreateNestedManyWithoutIssuedByInput
   verifiedDepartures?: Prisma.StudentDepartureCreateNestedManyWithoutVerifiedByInput
   inspectorHallwayChecks?: Prisma.HallwayCheckLogCreateNestedManyWithoutInspectorInput
   reportedDisciplinaryRecords?: Prisma.DisciplinaryRecordCreateNestedManyWithoutReportedByInput
@@ -1657,6 +1681,7 @@ export type UserUncheckedCreateWithoutRoleInput = {
   grantedGradeExtensions?: Prisma.GradeSubmissionExtensionUncheckedCreateNestedManyWithoutGrantedByInput
   receivedGradeExtensions?: Prisma.GradeSubmissionExtensionUncheckedCreateNestedManyWithoutTeacherInput
   verifiedTemporaryPasses?: Prisma.TemporaryPickupPassUncheckedCreateNestedManyWithoutVerifiedByInput
+  carnetIssues?: Prisma.CarnetIssueUncheckedCreateNestedManyWithoutIssuedByInput
   verifiedDepartures?: Prisma.StudentDepartureUncheckedCreateNestedManyWithoutVerifiedByInput
   inspectorHallwayChecks?: Prisma.HallwayCheckLogUncheckedCreateNestedManyWithoutInspectorInput
   reportedDisciplinaryRecords?: Prisma.DisciplinaryRecordUncheckedCreateNestedManyWithoutReportedByInput
@@ -1768,6 +1793,7 @@ export type UserCreateWithoutSessionsInput = {
   grantedGradeExtensions?: Prisma.GradeSubmissionExtensionCreateNestedManyWithoutGrantedByInput
   receivedGradeExtensions?: Prisma.GradeSubmissionExtensionCreateNestedManyWithoutTeacherInput
   verifiedTemporaryPasses?: Prisma.TemporaryPickupPassCreateNestedManyWithoutVerifiedByInput
+  carnetIssues?: Prisma.CarnetIssueCreateNestedManyWithoutIssuedByInput
   verifiedDepartures?: Prisma.StudentDepartureCreateNestedManyWithoutVerifiedByInput
   inspectorHallwayChecks?: Prisma.HallwayCheckLogCreateNestedManyWithoutInspectorInput
   reportedDisciplinaryRecords?: Prisma.DisciplinaryRecordCreateNestedManyWithoutReportedByInput
@@ -1822,6 +1848,7 @@ export type UserUncheckedCreateWithoutSessionsInput = {
   grantedGradeExtensions?: Prisma.GradeSubmissionExtensionUncheckedCreateNestedManyWithoutGrantedByInput
   receivedGradeExtensions?: Prisma.GradeSubmissionExtensionUncheckedCreateNestedManyWithoutTeacherInput
   verifiedTemporaryPasses?: Prisma.TemporaryPickupPassUncheckedCreateNestedManyWithoutVerifiedByInput
+  carnetIssues?: Prisma.CarnetIssueUncheckedCreateNestedManyWithoutIssuedByInput
   verifiedDepartures?: Prisma.StudentDepartureUncheckedCreateNestedManyWithoutVerifiedByInput
   inspectorHallwayChecks?: Prisma.HallwayCheckLogUncheckedCreateNestedManyWithoutInspectorInput
   reportedDisciplinaryRecords?: Prisma.DisciplinaryRecordUncheckedCreateNestedManyWithoutReportedByInput
@@ -1892,6 +1919,7 @@ export type UserUpdateWithoutSessionsInput = {
   grantedGradeExtensions?: Prisma.GradeSubmissionExtensionUpdateManyWithoutGrantedByNestedInput
   receivedGradeExtensions?: Prisma.GradeSubmissionExtensionUpdateManyWithoutTeacherNestedInput
   verifiedTemporaryPasses?: Prisma.TemporaryPickupPassUpdateManyWithoutVerifiedByNestedInput
+  carnetIssues?: Prisma.CarnetIssueUpdateManyWithoutIssuedByNestedInput
   verifiedDepartures?: Prisma.StudentDepartureUpdateManyWithoutVerifiedByNestedInput
   inspectorHallwayChecks?: Prisma.HallwayCheckLogUpdateManyWithoutInspectorNestedInput
   reportedDisciplinaryRecords?: Prisma.DisciplinaryRecordUpdateManyWithoutReportedByNestedInput
@@ -1946,6 +1974,7 @@ export type UserUncheckedUpdateWithoutSessionsInput = {
   grantedGradeExtensions?: Prisma.GradeSubmissionExtensionUncheckedUpdateManyWithoutGrantedByNestedInput
   receivedGradeExtensions?: Prisma.GradeSubmissionExtensionUncheckedUpdateManyWithoutTeacherNestedInput
   verifiedTemporaryPasses?: Prisma.TemporaryPickupPassUncheckedUpdateManyWithoutVerifiedByNestedInput
+  carnetIssues?: Prisma.CarnetIssueUncheckedUpdateManyWithoutIssuedByNestedInput
   verifiedDepartures?: Prisma.StudentDepartureUncheckedUpdateManyWithoutVerifiedByNestedInput
   inspectorHallwayChecks?: Prisma.HallwayCheckLogUncheckedUpdateManyWithoutInspectorNestedInput
   reportedDisciplinaryRecords?: Prisma.DisciplinaryRecordUncheckedUpdateManyWithoutReportedByNestedInput
@@ -1999,6 +2028,7 @@ export type UserCreateWithoutDirectedInstitutionInput = {
   grantedGradeExtensions?: Prisma.GradeSubmissionExtensionCreateNestedManyWithoutGrantedByInput
   receivedGradeExtensions?: Prisma.GradeSubmissionExtensionCreateNestedManyWithoutTeacherInput
   verifiedTemporaryPasses?: Prisma.TemporaryPickupPassCreateNestedManyWithoutVerifiedByInput
+  carnetIssues?: Prisma.CarnetIssueCreateNestedManyWithoutIssuedByInput
   verifiedDepartures?: Prisma.StudentDepartureCreateNestedManyWithoutVerifiedByInput
   inspectorHallwayChecks?: Prisma.HallwayCheckLogCreateNestedManyWithoutInspectorInput
   reportedDisciplinaryRecords?: Prisma.DisciplinaryRecordCreateNestedManyWithoutReportedByInput
@@ -2053,6 +2083,7 @@ export type UserUncheckedCreateWithoutDirectedInstitutionInput = {
   grantedGradeExtensions?: Prisma.GradeSubmissionExtensionUncheckedCreateNestedManyWithoutGrantedByInput
   receivedGradeExtensions?: Prisma.GradeSubmissionExtensionUncheckedCreateNestedManyWithoutTeacherInput
   verifiedTemporaryPasses?: Prisma.TemporaryPickupPassUncheckedCreateNestedManyWithoutVerifiedByInput
+  carnetIssues?: Prisma.CarnetIssueUncheckedCreateNestedManyWithoutIssuedByInput
   verifiedDepartures?: Prisma.StudentDepartureUncheckedCreateNestedManyWithoutVerifiedByInput
   inspectorHallwayChecks?: Prisma.HallwayCheckLogUncheckedCreateNestedManyWithoutInspectorInput
   reportedDisciplinaryRecords?: Prisma.DisciplinaryRecordUncheckedCreateNestedManyWithoutReportedByInput
@@ -2112,6 +2143,7 @@ export type UserCreateWithoutInstitutionInput = {
   grantedGradeExtensions?: Prisma.GradeSubmissionExtensionCreateNestedManyWithoutGrantedByInput
   receivedGradeExtensions?: Prisma.GradeSubmissionExtensionCreateNestedManyWithoutTeacherInput
   verifiedTemporaryPasses?: Prisma.TemporaryPickupPassCreateNestedManyWithoutVerifiedByInput
+  carnetIssues?: Prisma.CarnetIssueCreateNestedManyWithoutIssuedByInput
   verifiedDepartures?: Prisma.StudentDepartureCreateNestedManyWithoutVerifiedByInput
   inspectorHallwayChecks?: Prisma.HallwayCheckLogCreateNestedManyWithoutInspectorInput
   reportedDisciplinaryRecords?: Prisma.DisciplinaryRecordCreateNestedManyWithoutReportedByInput
@@ -2166,6 +2198,7 @@ export type UserUncheckedCreateWithoutInstitutionInput = {
   grantedGradeExtensions?: Prisma.GradeSubmissionExtensionUncheckedCreateNestedManyWithoutGrantedByInput
   receivedGradeExtensions?: Prisma.GradeSubmissionExtensionUncheckedCreateNestedManyWithoutTeacherInput
   verifiedTemporaryPasses?: Prisma.TemporaryPickupPassUncheckedCreateNestedManyWithoutVerifiedByInput
+  carnetIssues?: Prisma.CarnetIssueUncheckedCreateNestedManyWithoutIssuedByInput
   verifiedDepartures?: Prisma.StudentDepartureUncheckedCreateNestedManyWithoutVerifiedByInput
   inspectorHallwayChecks?: Prisma.HallwayCheckLogUncheckedCreateNestedManyWithoutInspectorInput
   reportedDisciplinaryRecords?: Prisma.DisciplinaryRecordUncheckedCreateNestedManyWithoutReportedByInput
@@ -2241,6 +2274,7 @@ export type UserUpdateWithoutDirectedInstitutionInput = {
   grantedGradeExtensions?: Prisma.GradeSubmissionExtensionUpdateManyWithoutGrantedByNestedInput
   receivedGradeExtensions?: Prisma.GradeSubmissionExtensionUpdateManyWithoutTeacherNestedInput
   verifiedTemporaryPasses?: Prisma.TemporaryPickupPassUpdateManyWithoutVerifiedByNestedInput
+  carnetIssues?: Prisma.CarnetIssueUpdateManyWithoutIssuedByNestedInput
   verifiedDepartures?: Prisma.StudentDepartureUpdateManyWithoutVerifiedByNestedInput
   inspectorHallwayChecks?: Prisma.HallwayCheckLogUpdateManyWithoutInspectorNestedInput
   reportedDisciplinaryRecords?: Prisma.DisciplinaryRecordUpdateManyWithoutReportedByNestedInput
@@ -2295,6 +2329,7 @@ export type UserUncheckedUpdateWithoutDirectedInstitutionInput = {
   grantedGradeExtensions?: Prisma.GradeSubmissionExtensionUncheckedUpdateManyWithoutGrantedByNestedInput
   receivedGradeExtensions?: Prisma.GradeSubmissionExtensionUncheckedUpdateManyWithoutTeacherNestedInput
   verifiedTemporaryPasses?: Prisma.TemporaryPickupPassUncheckedUpdateManyWithoutVerifiedByNestedInput
+  carnetIssues?: Prisma.CarnetIssueUncheckedUpdateManyWithoutIssuedByNestedInput
   verifiedDepartures?: Prisma.StudentDepartureUncheckedUpdateManyWithoutVerifiedByNestedInput
   inspectorHallwayChecks?: Prisma.HallwayCheckLogUncheckedUpdateManyWithoutInspectorNestedInput
   reportedDisciplinaryRecords?: Prisma.DisciplinaryRecordUncheckedUpdateManyWithoutReportedByNestedInput
@@ -2365,6 +2400,7 @@ export type UserCreateWithoutClassroomsInput = {
   grantedGradeExtensions?: Prisma.GradeSubmissionExtensionCreateNestedManyWithoutGrantedByInput
   receivedGradeExtensions?: Prisma.GradeSubmissionExtensionCreateNestedManyWithoutTeacherInput
   verifiedTemporaryPasses?: Prisma.TemporaryPickupPassCreateNestedManyWithoutVerifiedByInput
+  carnetIssues?: Prisma.CarnetIssueCreateNestedManyWithoutIssuedByInput
   verifiedDepartures?: Prisma.StudentDepartureCreateNestedManyWithoutVerifiedByInput
   inspectorHallwayChecks?: Prisma.HallwayCheckLogCreateNestedManyWithoutInspectorInput
   reportedDisciplinaryRecords?: Prisma.DisciplinaryRecordCreateNestedManyWithoutReportedByInput
@@ -2419,6 +2455,7 @@ export type UserUncheckedCreateWithoutClassroomsInput = {
   grantedGradeExtensions?: Prisma.GradeSubmissionExtensionUncheckedCreateNestedManyWithoutGrantedByInput
   receivedGradeExtensions?: Prisma.GradeSubmissionExtensionUncheckedCreateNestedManyWithoutTeacherInput
   verifiedTemporaryPasses?: Prisma.TemporaryPickupPassUncheckedCreateNestedManyWithoutVerifiedByInput
+  carnetIssues?: Prisma.CarnetIssueUncheckedCreateNestedManyWithoutIssuedByInput
   verifiedDepartures?: Prisma.StudentDepartureUncheckedCreateNestedManyWithoutVerifiedByInput
   inspectorHallwayChecks?: Prisma.HallwayCheckLogUncheckedCreateNestedManyWithoutInspectorInput
   reportedDisciplinaryRecords?: Prisma.DisciplinaryRecordUncheckedCreateNestedManyWithoutReportedByInput
@@ -2489,6 +2526,7 @@ export type UserUpdateWithoutClassroomsInput = {
   grantedGradeExtensions?: Prisma.GradeSubmissionExtensionUpdateManyWithoutGrantedByNestedInput
   receivedGradeExtensions?: Prisma.GradeSubmissionExtensionUpdateManyWithoutTeacherNestedInput
   verifiedTemporaryPasses?: Prisma.TemporaryPickupPassUpdateManyWithoutVerifiedByNestedInput
+  carnetIssues?: Prisma.CarnetIssueUpdateManyWithoutIssuedByNestedInput
   verifiedDepartures?: Prisma.StudentDepartureUpdateManyWithoutVerifiedByNestedInput
   inspectorHallwayChecks?: Prisma.HallwayCheckLogUpdateManyWithoutInspectorNestedInput
   reportedDisciplinaryRecords?: Prisma.DisciplinaryRecordUpdateManyWithoutReportedByNestedInput
@@ -2543,6 +2581,7 @@ export type UserUncheckedUpdateWithoutClassroomsInput = {
   grantedGradeExtensions?: Prisma.GradeSubmissionExtensionUncheckedUpdateManyWithoutGrantedByNestedInput
   receivedGradeExtensions?: Prisma.GradeSubmissionExtensionUncheckedUpdateManyWithoutTeacherNestedInput
   verifiedTemporaryPasses?: Prisma.TemporaryPickupPassUncheckedUpdateManyWithoutVerifiedByNestedInput
+  carnetIssues?: Prisma.CarnetIssueUncheckedUpdateManyWithoutIssuedByNestedInput
   verifiedDepartures?: Prisma.StudentDepartureUncheckedUpdateManyWithoutVerifiedByNestedInput
   inspectorHallwayChecks?: Prisma.HallwayCheckLogUncheckedUpdateManyWithoutInspectorNestedInput
   reportedDisciplinaryRecords?: Prisma.DisciplinaryRecordUncheckedUpdateManyWithoutReportedByNestedInput
@@ -2597,6 +2636,7 @@ export type UserCreateWithoutTeacherAssignmentsInput = {
   grantedGradeExtensions?: Prisma.GradeSubmissionExtensionCreateNestedManyWithoutGrantedByInput
   receivedGradeExtensions?: Prisma.GradeSubmissionExtensionCreateNestedManyWithoutTeacherInput
   verifiedTemporaryPasses?: Prisma.TemporaryPickupPassCreateNestedManyWithoutVerifiedByInput
+  carnetIssues?: Prisma.CarnetIssueCreateNestedManyWithoutIssuedByInput
   verifiedDepartures?: Prisma.StudentDepartureCreateNestedManyWithoutVerifiedByInput
   inspectorHallwayChecks?: Prisma.HallwayCheckLogCreateNestedManyWithoutInspectorInput
   reportedDisciplinaryRecords?: Prisma.DisciplinaryRecordCreateNestedManyWithoutReportedByInput
@@ -2651,6 +2691,7 @@ export type UserUncheckedCreateWithoutTeacherAssignmentsInput = {
   grantedGradeExtensions?: Prisma.GradeSubmissionExtensionUncheckedCreateNestedManyWithoutGrantedByInput
   receivedGradeExtensions?: Prisma.GradeSubmissionExtensionUncheckedCreateNestedManyWithoutTeacherInput
   verifiedTemporaryPasses?: Prisma.TemporaryPickupPassUncheckedCreateNestedManyWithoutVerifiedByInput
+  carnetIssues?: Prisma.CarnetIssueUncheckedCreateNestedManyWithoutIssuedByInput
   verifiedDepartures?: Prisma.StudentDepartureUncheckedCreateNestedManyWithoutVerifiedByInput
   inspectorHallwayChecks?: Prisma.HallwayCheckLogUncheckedCreateNestedManyWithoutInspectorInput
   reportedDisciplinaryRecords?: Prisma.DisciplinaryRecordUncheckedCreateNestedManyWithoutReportedByInput
@@ -2721,6 +2762,7 @@ export type UserUpdateWithoutTeacherAssignmentsInput = {
   grantedGradeExtensions?: Prisma.GradeSubmissionExtensionUpdateManyWithoutGrantedByNestedInput
   receivedGradeExtensions?: Prisma.GradeSubmissionExtensionUpdateManyWithoutTeacherNestedInput
   verifiedTemporaryPasses?: Prisma.TemporaryPickupPassUpdateManyWithoutVerifiedByNestedInput
+  carnetIssues?: Prisma.CarnetIssueUpdateManyWithoutIssuedByNestedInput
   verifiedDepartures?: Prisma.StudentDepartureUpdateManyWithoutVerifiedByNestedInput
   inspectorHallwayChecks?: Prisma.HallwayCheckLogUpdateManyWithoutInspectorNestedInput
   reportedDisciplinaryRecords?: Prisma.DisciplinaryRecordUpdateManyWithoutReportedByNestedInput
@@ -2775,6 +2817,7 @@ export type UserUncheckedUpdateWithoutTeacherAssignmentsInput = {
   grantedGradeExtensions?: Prisma.GradeSubmissionExtensionUncheckedUpdateManyWithoutGrantedByNestedInput
   receivedGradeExtensions?: Prisma.GradeSubmissionExtensionUncheckedUpdateManyWithoutTeacherNestedInput
   verifiedTemporaryPasses?: Prisma.TemporaryPickupPassUncheckedUpdateManyWithoutVerifiedByNestedInput
+  carnetIssues?: Prisma.CarnetIssueUncheckedUpdateManyWithoutIssuedByNestedInput
   verifiedDepartures?: Prisma.StudentDepartureUncheckedUpdateManyWithoutVerifiedByNestedInput
   inspectorHallwayChecks?: Prisma.HallwayCheckLogUncheckedUpdateManyWithoutInspectorNestedInput
   reportedDisciplinaryRecords?: Prisma.DisciplinaryRecordUncheckedUpdateManyWithoutReportedByNestedInput
@@ -2829,6 +2872,7 @@ export type UserCreateWithoutScheduleSlotsInput = {
   grantedGradeExtensions?: Prisma.GradeSubmissionExtensionCreateNestedManyWithoutGrantedByInput
   receivedGradeExtensions?: Prisma.GradeSubmissionExtensionCreateNestedManyWithoutTeacherInput
   verifiedTemporaryPasses?: Prisma.TemporaryPickupPassCreateNestedManyWithoutVerifiedByInput
+  carnetIssues?: Prisma.CarnetIssueCreateNestedManyWithoutIssuedByInput
   verifiedDepartures?: Prisma.StudentDepartureCreateNestedManyWithoutVerifiedByInput
   inspectorHallwayChecks?: Prisma.HallwayCheckLogCreateNestedManyWithoutInspectorInput
   reportedDisciplinaryRecords?: Prisma.DisciplinaryRecordCreateNestedManyWithoutReportedByInput
@@ -2883,6 +2927,7 @@ export type UserUncheckedCreateWithoutScheduleSlotsInput = {
   grantedGradeExtensions?: Prisma.GradeSubmissionExtensionUncheckedCreateNestedManyWithoutGrantedByInput
   receivedGradeExtensions?: Prisma.GradeSubmissionExtensionUncheckedCreateNestedManyWithoutTeacherInput
   verifiedTemporaryPasses?: Prisma.TemporaryPickupPassUncheckedCreateNestedManyWithoutVerifiedByInput
+  carnetIssues?: Prisma.CarnetIssueUncheckedCreateNestedManyWithoutIssuedByInput
   verifiedDepartures?: Prisma.StudentDepartureUncheckedCreateNestedManyWithoutVerifiedByInput
   inspectorHallwayChecks?: Prisma.HallwayCheckLogUncheckedCreateNestedManyWithoutInspectorInput
   reportedDisciplinaryRecords?: Prisma.DisciplinaryRecordUncheckedCreateNestedManyWithoutReportedByInput
@@ -2953,6 +2998,7 @@ export type UserUpdateWithoutScheduleSlotsInput = {
   grantedGradeExtensions?: Prisma.GradeSubmissionExtensionUpdateManyWithoutGrantedByNestedInput
   receivedGradeExtensions?: Prisma.GradeSubmissionExtensionUpdateManyWithoutTeacherNestedInput
   verifiedTemporaryPasses?: Prisma.TemporaryPickupPassUpdateManyWithoutVerifiedByNestedInput
+  carnetIssues?: Prisma.CarnetIssueUpdateManyWithoutIssuedByNestedInput
   verifiedDepartures?: Prisma.StudentDepartureUpdateManyWithoutVerifiedByNestedInput
   inspectorHallwayChecks?: Prisma.HallwayCheckLogUpdateManyWithoutInspectorNestedInput
   reportedDisciplinaryRecords?: Prisma.DisciplinaryRecordUpdateManyWithoutReportedByNestedInput
@@ -3007,6 +3053,7 @@ export type UserUncheckedUpdateWithoutScheduleSlotsInput = {
   grantedGradeExtensions?: Prisma.GradeSubmissionExtensionUncheckedUpdateManyWithoutGrantedByNestedInput
   receivedGradeExtensions?: Prisma.GradeSubmissionExtensionUncheckedUpdateManyWithoutTeacherNestedInput
   verifiedTemporaryPasses?: Prisma.TemporaryPickupPassUncheckedUpdateManyWithoutVerifiedByNestedInput
+  carnetIssues?: Prisma.CarnetIssueUncheckedUpdateManyWithoutIssuedByNestedInput
   verifiedDepartures?: Prisma.StudentDepartureUncheckedUpdateManyWithoutVerifiedByNestedInput
   inspectorHallwayChecks?: Prisma.HallwayCheckLogUncheckedUpdateManyWithoutInspectorNestedInput
   reportedDisciplinaryRecords?: Prisma.DisciplinaryRecordUncheckedUpdateManyWithoutReportedByNestedInput
@@ -3061,6 +3108,7 @@ export type UserCreateWithoutStudentInput = {
   grantedGradeExtensions?: Prisma.GradeSubmissionExtensionCreateNestedManyWithoutGrantedByInput
   receivedGradeExtensions?: Prisma.GradeSubmissionExtensionCreateNestedManyWithoutTeacherInput
   verifiedTemporaryPasses?: Prisma.TemporaryPickupPassCreateNestedManyWithoutVerifiedByInput
+  carnetIssues?: Prisma.CarnetIssueCreateNestedManyWithoutIssuedByInput
   verifiedDepartures?: Prisma.StudentDepartureCreateNestedManyWithoutVerifiedByInput
   inspectorHallwayChecks?: Prisma.HallwayCheckLogCreateNestedManyWithoutInspectorInput
   reportedDisciplinaryRecords?: Prisma.DisciplinaryRecordCreateNestedManyWithoutReportedByInput
@@ -3115,6 +3163,7 @@ export type UserUncheckedCreateWithoutStudentInput = {
   grantedGradeExtensions?: Prisma.GradeSubmissionExtensionUncheckedCreateNestedManyWithoutGrantedByInput
   receivedGradeExtensions?: Prisma.GradeSubmissionExtensionUncheckedCreateNestedManyWithoutTeacherInput
   verifiedTemporaryPasses?: Prisma.TemporaryPickupPassUncheckedCreateNestedManyWithoutVerifiedByInput
+  carnetIssues?: Prisma.CarnetIssueUncheckedCreateNestedManyWithoutIssuedByInput
   verifiedDepartures?: Prisma.StudentDepartureUncheckedCreateNestedManyWithoutVerifiedByInput
   inspectorHallwayChecks?: Prisma.HallwayCheckLogUncheckedCreateNestedManyWithoutInspectorInput
   reportedDisciplinaryRecords?: Prisma.DisciplinaryRecordUncheckedCreateNestedManyWithoutReportedByInput
@@ -3185,6 +3234,7 @@ export type UserUpdateWithoutStudentInput = {
   grantedGradeExtensions?: Prisma.GradeSubmissionExtensionUpdateManyWithoutGrantedByNestedInput
   receivedGradeExtensions?: Prisma.GradeSubmissionExtensionUpdateManyWithoutTeacherNestedInput
   verifiedTemporaryPasses?: Prisma.TemporaryPickupPassUpdateManyWithoutVerifiedByNestedInput
+  carnetIssues?: Prisma.CarnetIssueUpdateManyWithoutIssuedByNestedInput
   verifiedDepartures?: Prisma.StudentDepartureUpdateManyWithoutVerifiedByNestedInput
   inspectorHallwayChecks?: Prisma.HallwayCheckLogUpdateManyWithoutInspectorNestedInput
   reportedDisciplinaryRecords?: Prisma.DisciplinaryRecordUpdateManyWithoutReportedByNestedInput
@@ -3221,6 +3271,243 @@ export type UserUncheckedUpdateWithoutStudentInput = {
   specialty?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   institutionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   guardianId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  recoveryEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  resetCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  resetCodeExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  resetCodeAttempts?: Prisma.IntFieldUpdateOperationsInput | number
+  failedLoginAttempts?: Prisma.IntFieldUpdateOperationsInput | number
+  lockoutUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  directedInstitution?: Prisma.InstitutionUncheckedUpdateOneWithoutDirectorNestedInput
+  classrooms?: Prisma.ClassroomUncheckedUpdateManyWithoutAdvisorNestedInput
+  teacherAssignments?: Prisma.TeacherAssignmentUncheckedUpdateManyWithoutTeacherNestedInput
+  scheduleSlots?: Prisma.ScheduleSlotUncheckedUpdateManyWithoutTeacherNestedInput
+  attendancesMarked?: Prisma.AttendanceRecordUncheckedUpdateManyWithoutMarkerNestedInput
+  approvedJustifications?: Prisma.AttendanceJustificationUncheckedUpdateManyWithoutApprovedByNestedInput
+  originalSubstitutions?: Prisma.TeacherSubstitutionUncheckedUpdateManyWithoutOriginalTeacherNestedInput
+  assignedSubstitutions?: Prisma.TeacherSubstitutionUncheckedUpdateManyWithoutSubstituteTeacherNestedInput
+  createdSubstitutions?: Prisma.TeacherSubstitutionUncheckedUpdateManyWithoutCreatedByNestedInput
+  grantedGradeExtensions?: Prisma.GradeSubmissionExtensionUncheckedUpdateManyWithoutGrantedByNestedInput
+  receivedGradeExtensions?: Prisma.GradeSubmissionExtensionUncheckedUpdateManyWithoutTeacherNestedInput
+  verifiedTemporaryPasses?: Prisma.TemporaryPickupPassUncheckedUpdateManyWithoutVerifiedByNestedInput
+  carnetIssues?: Prisma.CarnetIssueUncheckedUpdateManyWithoutIssuedByNestedInput
+  verifiedDepartures?: Prisma.StudentDepartureUncheckedUpdateManyWithoutVerifiedByNestedInput
+  inspectorHallwayChecks?: Prisma.HallwayCheckLogUncheckedUpdateManyWithoutInspectorNestedInput
+  reportedDisciplinaryRecords?: Prisma.DisciplinaryRecordUncheckedUpdateManyWithoutReportedByNestedInput
+  issuedCitations?: Prisma.ParentCitationUncheckedUpdateManyWithoutIssuedByNestedInput
+  grades?: Prisma.GradeUncheckedUpdateManyWithoutModifierNestedInput
+  gradeAudits?: Prisma.GradeAuditUncheckedUpdateManyWithoutChangerNestedInput
+  auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutUserNestedInput
+  sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
+  reviewedDataUpdates?: Prisma.DataUpdateRequestUncheckedUpdateManyWithoutReviewedByNestedInput
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
+  noticeBroadcasts?: Prisma.NoticeBroadcastUncheckedUpdateManyWithoutSenderNestedInput
+  calendarSeasonsCreated?: Prisma.CalendarSeasonUncheckedUpdateManyWithoutCreatedByNestedInput
+  calendarSeasonsUpdated?: Prisma.CalendarSeasonUncheckedUpdateManyWithoutUpdatedByNestedInput
+  calendarSeasonChanges?: Prisma.CalendarSeasonChangeUncheckedUpdateManyWithoutUserNestedInput
+  gradeExtensionRequests?: Prisma.GradeExtensionRequestUncheckedUpdateManyWithoutTeacherNestedInput
+  resolvedExtensionRequests?: Prisma.GradeExtensionRequestUncheckedUpdateManyWithoutResolvedByNestedInput
+}
+
+export type UserCreateWithoutCarnetIssuesInput = {
+  id?: string
+  email: string
+  password: string
+  fullName: string
+  status?: $Enums.UserStatus
+  requiresPasswordChange?: boolean
+  lastLoginAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  ci?: string | null
+  ciHash?: string | null
+  phone?: string | null
+  address?: string | null
+  specialty?: string | null
+  recoveryEmail?: string | null
+  resetCode?: string | null
+  resetCodeExpiresAt?: Date | string | null
+  resetCodeAttempts?: number
+  failedLoginAttempts?: number
+  lockoutUntil?: Date | string | null
+  role: Prisma.RoleCreateNestedOneWithoutUsersInput
+  institution?: Prisma.InstitutionCreateNestedOneWithoutStaffInput
+  directedInstitution?: Prisma.InstitutionCreateNestedOneWithoutDirectorInput
+  classrooms?: Prisma.ClassroomCreateNestedManyWithoutAdvisorInput
+  teacherAssignments?: Prisma.TeacherAssignmentCreateNestedManyWithoutTeacherInput
+  scheduleSlots?: Prisma.ScheduleSlotCreateNestedManyWithoutTeacherInput
+  guardian?: Prisma.GuardianCreateNestedOneWithoutUserInput
+  student?: Prisma.StudentCreateNestedOneWithoutUserInput
+  attendancesMarked?: Prisma.AttendanceRecordCreateNestedManyWithoutMarkerInput
+  approvedJustifications?: Prisma.AttendanceJustificationCreateNestedManyWithoutApprovedByInput
+  originalSubstitutions?: Prisma.TeacherSubstitutionCreateNestedManyWithoutOriginalTeacherInput
+  assignedSubstitutions?: Prisma.TeacherSubstitutionCreateNestedManyWithoutSubstituteTeacherInput
+  createdSubstitutions?: Prisma.TeacherSubstitutionCreateNestedManyWithoutCreatedByInput
+  grantedGradeExtensions?: Prisma.GradeSubmissionExtensionCreateNestedManyWithoutGrantedByInput
+  receivedGradeExtensions?: Prisma.GradeSubmissionExtensionCreateNestedManyWithoutTeacherInput
+  verifiedTemporaryPasses?: Prisma.TemporaryPickupPassCreateNestedManyWithoutVerifiedByInput
+  verifiedDepartures?: Prisma.StudentDepartureCreateNestedManyWithoutVerifiedByInput
+  inspectorHallwayChecks?: Prisma.HallwayCheckLogCreateNestedManyWithoutInspectorInput
+  reportedDisciplinaryRecords?: Prisma.DisciplinaryRecordCreateNestedManyWithoutReportedByInput
+  issuedCitations?: Prisma.ParentCitationCreateNestedManyWithoutIssuedByInput
+  grades?: Prisma.GradeCreateNestedManyWithoutModifierInput
+  gradeAudits?: Prisma.GradeAuditCreateNestedManyWithoutChangerInput
+  auditLogs?: Prisma.AuditLogCreateNestedManyWithoutUserInput
+  sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
+  reviewedDataUpdates?: Prisma.DataUpdateRequestCreateNestedManyWithoutReviewedByInput
+  notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
+  noticeBroadcasts?: Prisma.NoticeBroadcastCreateNestedManyWithoutSenderInput
+  calendarSeasonsCreated?: Prisma.CalendarSeasonCreateNestedManyWithoutCreatedByInput
+  calendarSeasonsUpdated?: Prisma.CalendarSeasonCreateNestedManyWithoutUpdatedByInput
+  calendarSeasonChanges?: Prisma.CalendarSeasonChangeCreateNestedManyWithoutUserInput
+  gradeExtensionRequests?: Prisma.GradeExtensionRequestCreateNestedManyWithoutTeacherInput
+  resolvedExtensionRequests?: Prisma.GradeExtensionRequestCreateNestedManyWithoutResolvedByInput
+}
+
+export type UserUncheckedCreateWithoutCarnetIssuesInput = {
+  id?: string
+  email: string
+  password: string
+  fullName: string
+  roleId: string
+  status?: $Enums.UserStatus
+  requiresPasswordChange?: boolean
+  lastLoginAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  ci?: string | null
+  ciHash?: string | null
+  phone?: string | null
+  address?: string | null
+  specialty?: string | null
+  institutionId?: string | null
+  guardianId?: string | null
+  studentId?: string | null
+  recoveryEmail?: string | null
+  resetCode?: string | null
+  resetCodeExpiresAt?: Date | string | null
+  resetCodeAttempts?: number
+  failedLoginAttempts?: number
+  lockoutUntil?: Date | string | null
+  directedInstitution?: Prisma.InstitutionUncheckedCreateNestedOneWithoutDirectorInput
+  classrooms?: Prisma.ClassroomUncheckedCreateNestedManyWithoutAdvisorInput
+  teacherAssignments?: Prisma.TeacherAssignmentUncheckedCreateNestedManyWithoutTeacherInput
+  scheduleSlots?: Prisma.ScheduleSlotUncheckedCreateNestedManyWithoutTeacherInput
+  attendancesMarked?: Prisma.AttendanceRecordUncheckedCreateNestedManyWithoutMarkerInput
+  approvedJustifications?: Prisma.AttendanceJustificationUncheckedCreateNestedManyWithoutApprovedByInput
+  originalSubstitutions?: Prisma.TeacherSubstitutionUncheckedCreateNestedManyWithoutOriginalTeacherInput
+  assignedSubstitutions?: Prisma.TeacherSubstitutionUncheckedCreateNestedManyWithoutSubstituteTeacherInput
+  createdSubstitutions?: Prisma.TeacherSubstitutionUncheckedCreateNestedManyWithoutCreatedByInput
+  grantedGradeExtensions?: Prisma.GradeSubmissionExtensionUncheckedCreateNestedManyWithoutGrantedByInput
+  receivedGradeExtensions?: Prisma.GradeSubmissionExtensionUncheckedCreateNestedManyWithoutTeacherInput
+  verifiedTemporaryPasses?: Prisma.TemporaryPickupPassUncheckedCreateNestedManyWithoutVerifiedByInput
+  verifiedDepartures?: Prisma.StudentDepartureUncheckedCreateNestedManyWithoutVerifiedByInput
+  inspectorHallwayChecks?: Prisma.HallwayCheckLogUncheckedCreateNestedManyWithoutInspectorInput
+  reportedDisciplinaryRecords?: Prisma.DisciplinaryRecordUncheckedCreateNestedManyWithoutReportedByInput
+  issuedCitations?: Prisma.ParentCitationUncheckedCreateNestedManyWithoutIssuedByInput
+  grades?: Prisma.GradeUncheckedCreateNestedManyWithoutModifierInput
+  gradeAudits?: Prisma.GradeAuditUncheckedCreateNestedManyWithoutChangerInput
+  auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutUserInput
+  sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
+  reviewedDataUpdates?: Prisma.DataUpdateRequestUncheckedCreateNestedManyWithoutReviewedByInput
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
+  noticeBroadcasts?: Prisma.NoticeBroadcastUncheckedCreateNestedManyWithoutSenderInput
+  calendarSeasonsCreated?: Prisma.CalendarSeasonUncheckedCreateNestedManyWithoutCreatedByInput
+  calendarSeasonsUpdated?: Prisma.CalendarSeasonUncheckedCreateNestedManyWithoutUpdatedByInput
+  calendarSeasonChanges?: Prisma.CalendarSeasonChangeUncheckedCreateNestedManyWithoutUserInput
+  gradeExtensionRequests?: Prisma.GradeExtensionRequestUncheckedCreateNestedManyWithoutTeacherInput
+  resolvedExtensionRequests?: Prisma.GradeExtensionRequestUncheckedCreateNestedManyWithoutResolvedByInput
+}
+
+export type UserCreateOrConnectWithoutCarnetIssuesInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutCarnetIssuesInput, Prisma.UserUncheckedCreateWithoutCarnetIssuesInput>
+}
+
+export type UserUpsertWithoutCarnetIssuesInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutCarnetIssuesInput, Prisma.UserUncheckedUpdateWithoutCarnetIssuesInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutCarnetIssuesInput, Prisma.UserUncheckedCreateWithoutCarnetIssuesInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutCarnetIssuesInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutCarnetIssuesInput, Prisma.UserUncheckedUpdateWithoutCarnetIssuesInput>
+}
+
+export type UserUpdateWithoutCarnetIssuesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  password?: Prisma.StringFieldUpdateOperationsInput | string
+  fullName?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  requiresPasswordChange?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  ci?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ciHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  specialty?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  recoveryEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  resetCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  resetCodeExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  resetCodeAttempts?: Prisma.IntFieldUpdateOperationsInput | number
+  failedLoginAttempts?: Prisma.IntFieldUpdateOperationsInput | number
+  lockoutUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  role?: Prisma.RoleUpdateOneRequiredWithoutUsersNestedInput
+  institution?: Prisma.InstitutionUpdateOneWithoutStaffNestedInput
+  directedInstitution?: Prisma.InstitutionUpdateOneWithoutDirectorNestedInput
+  classrooms?: Prisma.ClassroomUpdateManyWithoutAdvisorNestedInput
+  teacherAssignments?: Prisma.TeacherAssignmentUpdateManyWithoutTeacherNestedInput
+  scheduleSlots?: Prisma.ScheduleSlotUpdateManyWithoutTeacherNestedInput
+  guardian?: Prisma.GuardianUpdateOneWithoutUserNestedInput
+  student?: Prisma.StudentUpdateOneWithoutUserNestedInput
+  attendancesMarked?: Prisma.AttendanceRecordUpdateManyWithoutMarkerNestedInput
+  approvedJustifications?: Prisma.AttendanceJustificationUpdateManyWithoutApprovedByNestedInput
+  originalSubstitutions?: Prisma.TeacherSubstitutionUpdateManyWithoutOriginalTeacherNestedInput
+  assignedSubstitutions?: Prisma.TeacherSubstitutionUpdateManyWithoutSubstituteTeacherNestedInput
+  createdSubstitutions?: Prisma.TeacherSubstitutionUpdateManyWithoutCreatedByNestedInput
+  grantedGradeExtensions?: Prisma.GradeSubmissionExtensionUpdateManyWithoutGrantedByNestedInput
+  receivedGradeExtensions?: Prisma.GradeSubmissionExtensionUpdateManyWithoutTeacherNestedInput
+  verifiedTemporaryPasses?: Prisma.TemporaryPickupPassUpdateManyWithoutVerifiedByNestedInput
+  verifiedDepartures?: Prisma.StudentDepartureUpdateManyWithoutVerifiedByNestedInput
+  inspectorHallwayChecks?: Prisma.HallwayCheckLogUpdateManyWithoutInspectorNestedInput
+  reportedDisciplinaryRecords?: Prisma.DisciplinaryRecordUpdateManyWithoutReportedByNestedInput
+  issuedCitations?: Prisma.ParentCitationUpdateManyWithoutIssuedByNestedInput
+  grades?: Prisma.GradeUpdateManyWithoutModifierNestedInput
+  gradeAudits?: Prisma.GradeAuditUpdateManyWithoutChangerNestedInput
+  auditLogs?: Prisma.AuditLogUpdateManyWithoutUserNestedInput
+  sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
+  reviewedDataUpdates?: Prisma.DataUpdateRequestUpdateManyWithoutReviewedByNestedInput
+  notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
+  noticeBroadcasts?: Prisma.NoticeBroadcastUpdateManyWithoutSenderNestedInput
+  calendarSeasonsCreated?: Prisma.CalendarSeasonUpdateManyWithoutCreatedByNestedInput
+  calendarSeasonsUpdated?: Prisma.CalendarSeasonUpdateManyWithoutUpdatedByNestedInput
+  calendarSeasonChanges?: Prisma.CalendarSeasonChangeUpdateManyWithoutUserNestedInput
+  gradeExtensionRequests?: Prisma.GradeExtensionRequestUpdateManyWithoutTeacherNestedInput
+  resolvedExtensionRequests?: Prisma.GradeExtensionRequestUpdateManyWithoutResolvedByNestedInput
+}
+
+export type UserUncheckedUpdateWithoutCarnetIssuesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  password?: Prisma.StringFieldUpdateOperationsInput | string
+  fullName?: Prisma.StringFieldUpdateOperationsInput | string
+  roleId?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  requiresPasswordChange?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  ci?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ciHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  specialty?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  institutionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  guardianId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  studentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   recoveryEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   resetCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   resetCodeExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -3293,6 +3580,7 @@ export type UserCreateWithoutGuardianInput = {
   grantedGradeExtensions?: Prisma.GradeSubmissionExtensionCreateNestedManyWithoutGrantedByInput
   receivedGradeExtensions?: Prisma.GradeSubmissionExtensionCreateNestedManyWithoutTeacherInput
   verifiedTemporaryPasses?: Prisma.TemporaryPickupPassCreateNestedManyWithoutVerifiedByInput
+  carnetIssues?: Prisma.CarnetIssueCreateNestedManyWithoutIssuedByInput
   verifiedDepartures?: Prisma.StudentDepartureCreateNestedManyWithoutVerifiedByInput
   inspectorHallwayChecks?: Prisma.HallwayCheckLogCreateNestedManyWithoutInspectorInput
   reportedDisciplinaryRecords?: Prisma.DisciplinaryRecordCreateNestedManyWithoutReportedByInput
@@ -3347,6 +3635,7 @@ export type UserUncheckedCreateWithoutGuardianInput = {
   grantedGradeExtensions?: Prisma.GradeSubmissionExtensionUncheckedCreateNestedManyWithoutGrantedByInput
   receivedGradeExtensions?: Prisma.GradeSubmissionExtensionUncheckedCreateNestedManyWithoutTeacherInput
   verifiedTemporaryPasses?: Prisma.TemporaryPickupPassUncheckedCreateNestedManyWithoutVerifiedByInput
+  carnetIssues?: Prisma.CarnetIssueUncheckedCreateNestedManyWithoutIssuedByInput
   verifiedDepartures?: Prisma.StudentDepartureUncheckedCreateNestedManyWithoutVerifiedByInput
   inspectorHallwayChecks?: Prisma.HallwayCheckLogUncheckedCreateNestedManyWithoutInspectorInput
   reportedDisciplinaryRecords?: Prisma.DisciplinaryRecordUncheckedCreateNestedManyWithoutReportedByInput
@@ -3417,6 +3706,7 @@ export type UserUpdateWithoutGuardianInput = {
   grantedGradeExtensions?: Prisma.GradeSubmissionExtensionUpdateManyWithoutGrantedByNestedInput
   receivedGradeExtensions?: Prisma.GradeSubmissionExtensionUpdateManyWithoutTeacherNestedInput
   verifiedTemporaryPasses?: Prisma.TemporaryPickupPassUpdateManyWithoutVerifiedByNestedInput
+  carnetIssues?: Prisma.CarnetIssueUpdateManyWithoutIssuedByNestedInput
   verifiedDepartures?: Prisma.StudentDepartureUpdateManyWithoutVerifiedByNestedInput
   inspectorHallwayChecks?: Prisma.HallwayCheckLogUpdateManyWithoutInspectorNestedInput
   reportedDisciplinaryRecords?: Prisma.DisciplinaryRecordUpdateManyWithoutReportedByNestedInput
@@ -3471,6 +3761,7 @@ export type UserUncheckedUpdateWithoutGuardianInput = {
   grantedGradeExtensions?: Prisma.GradeSubmissionExtensionUncheckedUpdateManyWithoutGrantedByNestedInput
   receivedGradeExtensions?: Prisma.GradeSubmissionExtensionUncheckedUpdateManyWithoutTeacherNestedInput
   verifiedTemporaryPasses?: Prisma.TemporaryPickupPassUncheckedUpdateManyWithoutVerifiedByNestedInput
+  carnetIssues?: Prisma.CarnetIssueUncheckedUpdateManyWithoutIssuedByNestedInput
   verifiedDepartures?: Prisma.StudentDepartureUncheckedUpdateManyWithoutVerifiedByNestedInput
   inspectorHallwayChecks?: Prisma.HallwayCheckLogUncheckedUpdateManyWithoutInspectorNestedInput
   reportedDisciplinaryRecords?: Prisma.DisciplinaryRecordUncheckedUpdateManyWithoutReportedByNestedInput
@@ -3526,6 +3817,7 @@ export type UserCreateWithoutReviewedDataUpdatesInput = {
   grantedGradeExtensions?: Prisma.GradeSubmissionExtensionCreateNestedManyWithoutGrantedByInput
   receivedGradeExtensions?: Prisma.GradeSubmissionExtensionCreateNestedManyWithoutTeacherInput
   verifiedTemporaryPasses?: Prisma.TemporaryPickupPassCreateNestedManyWithoutVerifiedByInput
+  carnetIssues?: Prisma.CarnetIssueCreateNestedManyWithoutIssuedByInput
   verifiedDepartures?: Prisma.StudentDepartureCreateNestedManyWithoutVerifiedByInput
   inspectorHallwayChecks?: Prisma.HallwayCheckLogCreateNestedManyWithoutInspectorInput
   reportedDisciplinaryRecords?: Prisma.DisciplinaryRecordCreateNestedManyWithoutReportedByInput
@@ -3580,6 +3872,7 @@ export type UserUncheckedCreateWithoutReviewedDataUpdatesInput = {
   grantedGradeExtensions?: Prisma.GradeSubmissionExtensionUncheckedCreateNestedManyWithoutGrantedByInput
   receivedGradeExtensions?: Prisma.GradeSubmissionExtensionUncheckedCreateNestedManyWithoutTeacherInput
   verifiedTemporaryPasses?: Prisma.TemporaryPickupPassUncheckedCreateNestedManyWithoutVerifiedByInput
+  carnetIssues?: Prisma.CarnetIssueUncheckedCreateNestedManyWithoutIssuedByInput
   verifiedDepartures?: Prisma.StudentDepartureUncheckedCreateNestedManyWithoutVerifiedByInput
   inspectorHallwayChecks?: Prisma.HallwayCheckLogUncheckedCreateNestedManyWithoutInspectorInput
   reportedDisciplinaryRecords?: Prisma.DisciplinaryRecordUncheckedCreateNestedManyWithoutReportedByInput
@@ -3650,6 +3943,7 @@ export type UserUpdateWithoutReviewedDataUpdatesInput = {
   grantedGradeExtensions?: Prisma.GradeSubmissionExtensionUpdateManyWithoutGrantedByNestedInput
   receivedGradeExtensions?: Prisma.GradeSubmissionExtensionUpdateManyWithoutTeacherNestedInput
   verifiedTemporaryPasses?: Prisma.TemporaryPickupPassUpdateManyWithoutVerifiedByNestedInput
+  carnetIssues?: Prisma.CarnetIssueUpdateManyWithoutIssuedByNestedInput
   verifiedDepartures?: Prisma.StudentDepartureUpdateManyWithoutVerifiedByNestedInput
   inspectorHallwayChecks?: Prisma.HallwayCheckLogUpdateManyWithoutInspectorNestedInput
   reportedDisciplinaryRecords?: Prisma.DisciplinaryRecordUpdateManyWithoutReportedByNestedInput
@@ -3704,6 +3998,7 @@ export type UserUncheckedUpdateWithoutReviewedDataUpdatesInput = {
   grantedGradeExtensions?: Prisma.GradeSubmissionExtensionUncheckedUpdateManyWithoutGrantedByNestedInput
   receivedGradeExtensions?: Prisma.GradeSubmissionExtensionUncheckedUpdateManyWithoutTeacherNestedInput
   verifiedTemporaryPasses?: Prisma.TemporaryPickupPassUncheckedUpdateManyWithoutVerifiedByNestedInput
+  carnetIssues?: Prisma.CarnetIssueUncheckedUpdateManyWithoutIssuedByNestedInput
   verifiedDepartures?: Prisma.StudentDepartureUncheckedUpdateManyWithoutVerifiedByNestedInput
   inspectorHallwayChecks?: Prisma.HallwayCheckLogUncheckedUpdateManyWithoutInspectorNestedInput
   reportedDisciplinaryRecords?: Prisma.DisciplinaryRecordUncheckedUpdateManyWithoutReportedByNestedInput
@@ -3757,6 +4052,7 @@ export type UserCreateWithoutAttendancesMarkedInput = {
   grantedGradeExtensions?: Prisma.GradeSubmissionExtensionCreateNestedManyWithoutGrantedByInput
   receivedGradeExtensions?: Prisma.GradeSubmissionExtensionCreateNestedManyWithoutTeacherInput
   verifiedTemporaryPasses?: Prisma.TemporaryPickupPassCreateNestedManyWithoutVerifiedByInput
+  carnetIssues?: Prisma.CarnetIssueCreateNestedManyWithoutIssuedByInput
   verifiedDepartures?: Prisma.StudentDepartureCreateNestedManyWithoutVerifiedByInput
   inspectorHallwayChecks?: Prisma.HallwayCheckLogCreateNestedManyWithoutInspectorInput
   reportedDisciplinaryRecords?: Prisma.DisciplinaryRecordCreateNestedManyWithoutReportedByInput
@@ -3811,6 +4107,7 @@ export type UserUncheckedCreateWithoutAttendancesMarkedInput = {
   grantedGradeExtensions?: Prisma.GradeSubmissionExtensionUncheckedCreateNestedManyWithoutGrantedByInput
   receivedGradeExtensions?: Prisma.GradeSubmissionExtensionUncheckedCreateNestedManyWithoutTeacherInput
   verifiedTemporaryPasses?: Prisma.TemporaryPickupPassUncheckedCreateNestedManyWithoutVerifiedByInput
+  carnetIssues?: Prisma.CarnetIssueUncheckedCreateNestedManyWithoutIssuedByInput
   verifiedDepartures?: Prisma.StudentDepartureUncheckedCreateNestedManyWithoutVerifiedByInput
   inspectorHallwayChecks?: Prisma.HallwayCheckLogUncheckedCreateNestedManyWithoutInspectorInput
   reportedDisciplinaryRecords?: Prisma.DisciplinaryRecordUncheckedCreateNestedManyWithoutReportedByInput
@@ -3881,6 +4178,7 @@ export type UserUpdateWithoutAttendancesMarkedInput = {
   grantedGradeExtensions?: Prisma.GradeSubmissionExtensionUpdateManyWithoutGrantedByNestedInput
   receivedGradeExtensions?: Prisma.GradeSubmissionExtensionUpdateManyWithoutTeacherNestedInput
   verifiedTemporaryPasses?: Prisma.TemporaryPickupPassUpdateManyWithoutVerifiedByNestedInput
+  carnetIssues?: Prisma.CarnetIssueUpdateManyWithoutIssuedByNestedInput
   verifiedDepartures?: Prisma.StudentDepartureUpdateManyWithoutVerifiedByNestedInput
   inspectorHallwayChecks?: Prisma.HallwayCheckLogUpdateManyWithoutInspectorNestedInput
   reportedDisciplinaryRecords?: Prisma.DisciplinaryRecordUpdateManyWithoutReportedByNestedInput
@@ -3935,6 +4233,7 @@ export type UserUncheckedUpdateWithoutAttendancesMarkedInput = {
   grantedGradeExtensions?: Prisma.GradeSubmissionExtensionUncheckedUpdateManyWithoutGrantedByNestedInput
   receivedGradeExtensions?: Prisma.GradeSubmissionExtensionUncheckedUpdateManyWithoutTeacherNestedInput
   verifiedTemporaryPasses?: Prisma.TemporaryPickupPassUncheckedUpdateManyWithoutVerifiedByNestedInput
+  carnetIssues?: Prisma.CarnetIssueUncheckedUpdateManyWithoutIssuedByNestedInput
   verifiedDepartures?: Prisma.StudentDepartureUncheckedUpdateManyWithoutVerifiedByNestedInput
   inspectorHallwayChecks?: Prisma.HallwayCheckLogUncheckedUpdateManyWithoutInspectorNestedInput
   reportedDisciplinaryRecords?: Prisma.DisciplinaryRecordUncheckedUpdateManyWithoutReportedByNestedInput
@@ -3989,6 +4288,7 @@ export type UserCreateWithoutApprovedJustificationsInput = {
   grantedGradeExtensions?: Prisma.GradeSubmissionExtensionCreateNestedManyWithoutGrantedByInput
   receivedGradeExtensions?: Prisma.GradeSubmissionExtensionCreateNestedManyWithoutTeacherInput
   verifiedTemporaryPasses?: Prisma.TemporaryPickupPassCreateNestedManyWithoutVerifiedByInput
+  carnetIssues?: Prisma.CarnetIssueCreateNestedManyWithoutIssuedByInput
   verifiedDepartures?: Prisma.StudentDepartureCreateNestedManyWithoutVerifiedByInput
   inspectorHallwayChecks?: Prisma.HallwayCheckLogCreateNestedManyWithoutInspectorInput
   reportedDisciplinaryRecords?: Prisma.DisciplinaryRecordCreateNestedManyWithoutReportedByInput
@@ -4043,6 +4343,7 @@ export type UserUncheckedCreateWithoutApprovedJustificationsInput = {
   grantedGradeExtensions?: Prisma.GradeSubmissionExtensionUncheckedCreateNestedManyWithoutGrantedByInput
   receivedGradeExtensions?: Prisma.GradeSubmissionExtensionUncheckedCreateNestedManyWithoutTeacherInput
   verifiedTemporaryPasses?: Prisma.TemporaryPickupPassUncheckedCreateNestedManyWithoutVerifiedByInput
+  carnetIssues?: Prisma.CarnetIssueUncheckedCreateNestedManyWithoutIssuedByInput
   verifiedDepartures?: Prisma.StudentDepartureUncheckedCreateNestedManyWithoutVerifiedByInput
   inspectorHallwayChecks?: Prisma.HallwayCheckLogUncheckedCreateNestedManyWithoutInspectorInput
   reportedDisciplinaryRecords?: Prisma.DisciplinaryRecordUncheckedCreateNestedManyWithoutReportedByInput
@@ -4113,6 +4414,7 @@ export type UserUpdateWithoutApprovedJustificationsInput = {
   grantedGradeExtensions?: Prisma.GradeSubmissionExtensionUpdateManyWithoutGrantedByNestedInput
   receivedGradeExtensions?: Prisma.GradeSubmissionExtensionUpdateManyWithoutTeacherNestedInput
   verifiedTemporaryPasses?: Prisma.TemporaryPickupPassUpdateManyWithoutVerifiedByNestedInput
+  carnetIssues?: Prisma.CarnetIssueUpdateManyWithoutIssuedByNestedInput
   verifiedDepartures?: Prisma.StudentDepartureUpdateManyWithoutVerifiedByNestedInput
   inspectorHallwayChecks?: Prisma.HallwayCheckLogUpdateManyWithoutInspectorNestedInput
   reportedDisciplinaryRecords?: Prisma.DisciplinaryRecordUpdateManyWithoutReportedByNestedInput
@@ -4167,6 +4469,7 @@ export type UserUncheckedUpdateWithoutApprovedJustificationsInput = {
   grantedGradeExtensions?: Prisma.GradeSubmissionExtensionUncheckedUpdateManyWithoutGrantedByNestedInput
   receivedGradeExtensions?: Prisma.GradeSubmissionExtensionUncheckedUpdateManyWithoutTeacherNestedInput
   verifiedTemporaryPasses?: Prisma.TemporaryPickupPassUncheckedUpdateManyWithoutVerifiedByNestedInput
+  carnetIssues?: Prisma.CarnetIssueUncheckedUpdateManyWithoutIssuedByNestedInput
   verifiedDepartures?: Prisma.StudentDepartureUncheckedUpdateManyWithoutVerifiedByNestedInput
   inspectorHallwayChecks?: Prisma.HallwayCheckLogUncheckedUpdateManyWithoutInspectorNestedInput
   reportedDisciplinaryRecords?: Prisma.DisciplinaryRecordUncheckedUpdateManyWithoutReportedByNestedInput
@@ -4221,6 +4524,7 @@ export type UserCreateWithoutOriginalSubstitutionsInput = {
   grantedGradeExtensions?: Prisma.GradeSubmissionExtensionCreateNestedManyWithoutGrantedByInput
   receivedGradeExtensions?: Prisma.GradeSubmissionExtensionCreateNestedManyWithoutTeacherInput
   verifiedTemporaryPasses?: Prisma.TemporaryPickupPassCreateNestedManyWithoutVerifiedByInput
+  carnetIssues?: Prisma.CarnetIssueCreateNestedManyWithoutIssuedByInput
   verifiedDepartures?: Prisma.StudentDepartureCreateNestedManyWithoutVerifiedByInput
   inspectorHallwayChecks?: Prisma.HallwayCheckLogCreateNestedManyWithoutInspectorInput
   reportedDisciplinaryRecords?: Prisma.DisciplinaryRecordCreateNestedManyWithoutReportedByInput
@@ -4275,6 +4579,7 @@ export type UserUncheckedCreateWithoutOriginalSubstitutionsInput = {
   grantedGradeExtensions?: Prisma.GradeSubmissionExtensionUncheckedCreateNestedManyWithoutGrantedByInput
   receivedGradeExtensions?: Prisma.GradeSubmissionExtensionUncheckedCreateNestedManyWithoutTeacherInput
   verifiedTemporaryPasses?: Prisma.TemporaryPickupPassUncheckedCreateNestedManyWithoutVerifiedByInput
+  carnetIssues?: Prisma.CarnetIssueUncheckedCreateNestedManyWithoutIssuedByInput
   verifiedDepartures?: Prisma.StudentDepartureUncheckedCreateNestedManyWithoutVerifiedByInput
   inspectorHallwayChecks?: Prisma.HallwayCheckLogUncheckedCreateNestedManyWithoutInspectorInput
   reportedDisciplinaryRecords?: Prisma.DisciplinaryRecordUncheckedCreateNestedManyWithoutReportedByInput
@@ -4334,6 +4639,7 @@ export type UserCreateWithoutAssignedSubstitutionsInput = {
   grantedGradeExtensions?: Prisma.GradeSubmissionExtensionCreateNestedManyWithoutGrantedByInput
   receivedGradeExtensions?: Prisma.GradeSubmissionExtensionCreateNestedManyWithoutTeacherInput
   verifiedTemporaryPasses?: Prisma.TemporaryPickupPassCreateNestedManyWithoutVerifiedByInput
+  carnetIssues?: Prisma.CarnetIssueCreateNestedManyWithoutIssuedByInput
   verifiedDepartures?: Prisma.StudentDepartureCreateNestedManyWithoutVerifiedByInput
   inspectorHallwayChecks?: Prisma.HallwayCheckLogCreateNestedManyWithoutInspectorInput
   reportedDisciplinaryRecords?: Prisma.DisciplinaryRecordCreateNestedManyWithoutReportedByInput
@@ -4388,6 +4694,7 @@ export type UserUncheckedCreateWithoutAssignedSubstitutionsInput = {
   grantedGradeExtensions?: Prisma.GradeSubmissionExtensionUncheckedCreateNestedManyWithoutGrantedByInput
   receivedGradeExtensions?: Prisma.GradeSubmissionExtensionUncheckedCreateNestedManyWithoutTeacherInput
   verifiedTemporaryPasses?: Prisma.TemporaryPickupPassUncheckedCreateNestedManyWithoutVerifiedByInput
+  carnetIssues?: Prisma.CarnetIssueUncheckedCreateNestedManyWithoutIssuedByInput
   verifiedDepartures?: Prisma.StudentDepartureUncheckedCreateNestedManyWithoutVerifiedByInput
   inspectorHallwayChecks?: Prisma.HallwayCheckLogUncheckedCreateNestedManyWithoutInspectorInput
   reportedDisciplinaryRecords?: Prisma.DisciplinaryRecordUncheckedCreateNestedManyWithoutReportedByInput
@@ -4447,6 +4754,7 @@ export type UserCreateWithoutCreatedSubstitutionsInput = {
   grantedGradeExtensions?: Prisma.GradeSubmissionExtensionCreateNestedManyWithoutGrantedByInput
   receivedGradeExtensions?: Prisma.GradeSubmissionExtensionCreateNestedManyWithoutTeacherInput
   verifiedTemporaryPasses?: Prisma.TemporaryPickupPassCreateNestedManyWithoutVerifiedByInput
+  carnetIssues?: Prisma.CarnetIssueCreateNestedManyWithoutIssuedByInput
   verifiedDepartures?: Prisma.StudentDepartureCreateNestedManyWithoutVerifiedByInput
   inspectorHallwayChecks?: Prisma.HallwayCheckLogCreateNestedManyWithoutInspectorInput
   reportedDisciplinaryRecords?: Prisma.DisciplinaryRecordCreateNestedManyWithoutReportedByInput
@@ -4501,6 +4809,7 @@ export type UserUncheckedCreateWithoutCreatedSubstitutionsInput = {
   grantedGradeExtensions?: Prisma.GradeSubmissionExtensionUncheckedCreateNestedManyWithoutGrantedByInput
   receivedGradeExtensions?: Prisma.GradeSubmissionExtensionUncheckedCreateNestedManyWithoutTeacherInput
   verifiedTemporaryPasses?: Prisma.TemporaryPickupPassUncheckedCreateNestedManyWithoutVerifiedByInput
+  carnetIssues?: Prisma.CarnetIssueUncheckedCreateNestedManyWithoutIssuedByInput
   verifiedDepartures?: Prisma.StudentDepartureUncheckedCreateNestedManyWithoutVerifiedByInput
   inspectorHallwayChecks?: Prisma.HallwayCheckLogUncheckedCreateNestedManyWithoutInspectorInput
   reportedDisciplinaryRecords?: Prisma.DisciplinaryRecordUncheckedCreateNestedManyWithoutReportedByInput
@@ -4571,6 +4880,7 @@ export type UserUpdateWithoutOriginalSubstitutionsInput = {
   grantedGradeExtensions?: Prisma.GradeSubmissionExtensionUpdateManyWithoutGrantedByNestedInput
   receivedGradeExtensions?: Prisma.GradeSubmissionExtensionUpdateManyWithoutTeacherNestedInput
   verifiedTemporaryPasses?: Prisma.TemporaryPickupPassUpdateManyWithoutVerifiedByNestedInput
+  carnetIssues?: Prisma.CarnetIssueUpdateManyWithoutIssuedByNestedInput
   verifiedDepartures?: Prisma.StudentDepartureUpdateManyWithoutVerifiedByNestedInput
   inspectorHallwayChecks?: Prisma.HallwayCheckLogUpdateManyWithoutInspectorNestedInput
   reportedDisciplinaryRecords?: Prisma.DisciplinaryRecordUpdateManyWithoutReportedByNestedInput
@@ -4625,6 +4935,7 @@ export type UserUncheckedUpdateWithoutOriginalSubstitutionsInput = {
   grantedGradeExtensions?: Prisma.GradeSubmissionExtensionUncheckedUpdateManyWithoutGrantedByNestedInput
   receivedGradeExtensions?: Prisma.GradeSubmissionExtensionUncheckedUpdateManyWithoutTeacherNestedInput
   verifiedTemporaryPasses?: Prisma.TemporaryPickupPassUncheckedUpdateManyWithoutVerifiedByNestedInput
+  carnetIssues?: Prisma.CarnetIssueUncheckedUpdateManyWithoutIssuedByNestedInput
   verifiedDepartures?: Prisma.StudentDepartureUncheckedUpdateManyWithoutVerifiedByNestedInput
   inspectorHallwayChecks?: Prisma.HallwayCheckLogUncheckedUpdateManyWithoutInspectorNestedInput
   reportedDisciplinaryRecords?: Prisma.DisciplinaryRecordUncheckedUpdateManyWithoutReportedByNestedInput
@@ -4690,6 +5001,7 @@ export type UserUpdateWithoutAssignedSubstitutionsInput = {
   grantedGradeExtensions?: Prisma.GradeSubmissionExtensionUpdateManyWithoutGrantedByNestedInput
   receivedGradeExtensions?: Prisma.GradeSubmissionExtensionUpdateManyWithoutTeacherNestedInput
   verifiedTemporaryPasses?: Prisma.TemporaryPickupPassUpdateManyWithoutVerifiedByNestedInput
+  carnetIssues?: Prisma.CarnetIssueUpdateManyWithoutIssuedByNestedInput
   verifiedDepartures?: Prisma.StudentDepartureUpdateManyWithoutVerifiedByNestedInput
   inspectorHallwayChecks?: Prisma.HallwayCheckLogUpdateManyWithoutInspectorNestedInput
   reportedDisciplinaryRecords?: Prisma.DisciplinaryRecordUpdateManyWithoutReportedByNestedInput
@@ -4744,6 +5056,7 @@ export type UserUncheckedUpdateWithoutAssignedSubstitutionsInput = {
   grantedGradeExtensions?: Prisma.GradeSubmissionExtensionUncheckedUpdateManyWithoutGrantedByNestedInput
   receivedGradeExtensions?: Prisma.GradeSubmissionExtensionUncheckedUpdateManyWithoutTeacherNestedInput
   verifiedTemporaryPasses?: Prisma.TemporaryPickupPassUncheckedUpdateManyWithoutVerifiedByNestedInput
+  carnetIssues?: Prisma.CarnetIssueUncheckedUpdateManyWithoutIssuedByNestedInput
   verifiedDepartures?: Prisma.StudentDepartureUncheckedUpdateManyWithoutVerifiedByNestedInput
   inspectorHallwayChecks?: Prisma.HallwayCheckLogUncheckedUpdateManyWithoutInspectorNestedInput
   reportedDisciplinaryRecords?: Prisma.DisciplinaryRecordUncheckedUpdateManyWithoutReportedByNestedInput
@@ -4809,6 +5122,7 @@ export type UserUpdateWithoutCreatedSubstitutionsInput = {
   grantedGradeExtensions?: Prisma.GradeSubmissionExtensionUpdateManyWithoutGrantedByNestedInput
   receivedGradeExtensions?: Prisma.GradeSubmissionExtensionUpdateManyWithoutTeacherNestedInput
   verifiedTemporaryPasses?: Prisma.TemporaryPickupPassUpdateManyWithoutVerifiedByNestedInput
+  carnetIssues?: Prisma.CarnetIssueUpdateManyWithoutIssuedByNestedInput
   verifiedDepartures?: Prisma.StudentDepartureUpdateManyWithoutVerifiedByNestedInput
   inspectorHallwayChecks?: Prisma.HallwayCheckLogUpdateManyWithoutInspectorNestedInput
   reportedDisciplinaryRecords?: Prisma.DisciplinaryRecordUpdateManyWithoutReportedByNestedInput
@@ -4863,6 +5177,7 @@ export type UserUncheckedUpdateWithoutCreatedSubstitutionsInput = {
   grantedGradeExtensions?: Prisma.GradeSubmissionExtensionUncheckedUpdateManyWithoutGrantedByNestedInput
   receivedGradeExtensions?: Prisma.GradeSubmissionExtensionUncheckedUpdateManyWithoutTeacherNestedInput
   verifiedTemporaryPasses?: Prisma.TemporaryPickupPassUncheckedUpdateManyWithoutVerifiedByNestedInput
+  carnetIssues?: Prisma.CarnetIssueUncheckedUpdateManyWithoutIssuedByNestedInput
   verifiedDepartures?: Prisma.StudentDepartureUncheckedUpdateManyWithoutVerifiedByNestedInput
   inspectorHallwayChecks?: Prisma.HallwayCheckLogUncheckedUpdateManyWithoutInspectorNestedInput
   reportedDisciplinaryRecords?: Prisma.DisciplinaryRecordUncheckedUpdateManyWithoutReportedByNestedInput
@@ -4918,6 +5233,7 @@ export type UserCreateWithoutGradesInput = {
   grantedGradeExtensions?: Prisma.GradeSubmissionExtensionCreateNestedManyWithoutGrantedByInput
   receivedGradeExtensions?: Prisma.GradeSubmissionExtensionCreateNestedManyWithoutTeacherInput
   verifiedTemporaryPasses?: Prisma.TemporaryPickupPassCreateNestedManyWithoutVerifiedByInput
+  carnetIssues?: Prisma.CarnetIssueCreateNestedManyWithoutIssuedByInput
   verifiedDepartures?: Prisma.StudentDepartureCreateNestedManyWithoutVerifiedByInput
   inspectorHallwayChecks?: Prisma.HallwayCheckLogCreateNestedManyWithoutInspectorInput
   reportedDisciplinaryRecords?: Prisma.DisciplinaryRecordCreateNestedManyWithoutReportedByInput
@@ -4972,6 +5288,7 @@ export type UserUncheckedCreateWithoutGradesInput = {
   grantedGradeExtensions?: Prisma.GradeSubmissionExtensionUncheckedCreateNestedManyWithoutGrantedByInput
   receivedGradeExtensions?: Prisma.GradeSubmissionExtensionUncheckedCreateNestedManyWithoutTeacherInput
   verifiedTemporaryPasses?: Prisma.TemporaryPickupPassUncheckedCreateNestedManyWithoutVerifiedByInput
+  carnetIssues?: Prisma.CarnetIssueUncheckedCreateNestedManyWithoutIssuedByInput
   verifiedDepartures?: Prisma.StudentDepartureUncheckedCreateNestedManyWithoutVerifiedByInput
   inspectorHallwayChecks?: Prisma.HallwayCheckLogUncheckedCreateNestedManyWithoutInspectorInput
   reportedDisciplinaryRecords?: Prisma.DisciplinaryRecordUncheckedCreateNestedManyWithoutReportedByInput
@@ -5042,6 +5359,7 @@ export type UserUpdateWithoutGradesInput = {
   grantedGradeExtensions?: Prisma.GradeSubmissionExtensionUpdateManyWithoutGrantedByNestedInput
   receivedGradeExtensions?: Prisma.GradeSubmissionExtensionUpdateManyWithoutTeacherNestedInput
   verifiedTemporaryPasses?: Prisma.TemporaryPickupPassUpdateManyWithoutVerifiedByNestedInput
+  carnetIssues?: Prisma.CarnetIssueUpdateManyWithoutIssuedByNestedInput
   verifiedDepartures?: Prisma.StudentDepartureUpdateManyWithoutVerifiedByNestedInput
   inspectorHallwayChecks?: Prisma.HallwayCheckLogUpdateManyWithoutInspectorNestedInput
   reportedDisciplinaryRecords?: Prisma.DisciplinaryRecordUpdateManyWithoutReportedByNestedInput
@@ -5096,6 +5414,7 @@ export type UserUncheckedUpdateWithoutGradesInput = {
   grantedGradeExtensions?: Prisma.GradeSubmissionExtensionUncheckedUpdateManyWithoutGrantedByNestedInput
   receivedGradeExtensions?: Prisma.GradeSubmissionExtensionUncheckedUpdateManyWithoutTeacherNestedInput
   verifiedTemporaryPasses?: Prisma.TemporaryPickupPassUncheckedUpdateManyWithoutVerifiedByNestedInput
+  carnetIssues?: Prisma.CarnetIssueUncheckedUpdateManyWithoutIssuedByNestedInput
   verifiedDepartures?: Prisma.StudentDepartureUncheckedUpdateManyWithoutVerifiedByNestedInput
   inspectorHallwayChecks?: Prisma.HallwayCheckLogUncheckedUpdateManyWithoutInspectorNestedInput
   reportedDisciplinaryRecords?: Prisma.DisciplinaryRecordUncheckedUpdateManyWithoutReportedByNestedInput
@@ -5150,6 +5469,7 @@ export type UserCreateWithoutGradeAuditsInput = {
   grantedGradeExtensions?: Prisma.GradeSubmissionExtensionCreateNestedManyWithoutGrantedByInput
   receivedGradeExtensions?: Prisma.GradeSubmissionExtensionCreateNestedManyWithoutTeacherInput
   verifiedTemporaryPasses?: Prisma.TemporaryPickupPassCreateNestedManyWithoutVerifiedByInput
+  carnetIssues?: Prisma.CarnetIssueCreateNestedManyWithoutIssuedByInput
   verifiedDepartures?: Prisma.StudentDepartureCreateNestedManyWithoutVerifiedByInput
   inspectorHallwayChecks?: Prisma.HallwayCheckLogCreateNestedManyWithoutInspectorInput
   reportedDisciplinaryRecords?: Prisma.DisciplinaryRecordCreateNestedManyWithoutReportedByInput
@@ -5204,6 +5524,7 @@ export type UserUncheckedCreateWithoutGradeAuditsInput = {
   grantedGradeExtensions?: Prisma.GradeSubmissionExtensionUncheckedCreateNestedManyWithoutGrantedByInput
   receivedGradeExtensions?: Prisma.GradeSubmissionExtensionUncheckedCreateNestedManyWithoutTeacherInput
   verifiedTemporaryPasses?: Prisma.TemporaryPickupPassUncheckedCreateNestedManyWithoutVerifiedByInput
+  carnetIssues?: Prisma.CarnetIssueUncheckedCreateNestedManyWithoutIssuedByInput
   verifiedDepartures?: Prisma.StudentDepartureUncheckedCreateNestedManyWithoutVerifiedByInput
   inspectorHallwayChecks?: Prisma.HallwayCheckLogUncheckedCreateNestedManyWithoutInspectorInput
   reportedDisciplinaryRecords?: Prisma.DisciplinaryRecordUncheckedCreateNestedManyWithoutReportedByInput
@@ -5274,6 +5595,7 @@ export type UserUpdateWithoutGradeAuditsInput = {
   grantedGradeExtensions?: Prisma.GradeSubmissionExtensionUpdateManyWithoutGrantedByNestedInput
   receivedGradeExtensions?: Prisma.GradeSubmissionExtensionUpdateManyWithoutTeacherNestedInput
   verifiedTemporaryPasses?: Prisma.TemporaryPickupPassUpdateManyWithoutVerifiedByNestedInput
+  carnetIssues?: Prisma.CarnetIssueUpdateManyWithoutIssuedByNestedInput
   verifiedDepartures?: Prisma.StudentDepartureUpdateManyWithoutVerifiedByNestedInput
   inspectorHallwayChecks?: Prisma.HallwayCheckLogUpdateManyWithoutInspectorNestedInput
   reportedDisciplinaryRecords?: Prisma.DisciplinaryRecordUpdateManyWithoutReportedByNestedInput
@@ -5328,6 +5650,7 @@ export type UserUncheckedUpdateWithoutGradeAuditsInput = {
   grantedGradeExtensions?: Prisma.GradeSubmissionExtensionUncheckedUpdateManyWithoutGrantedByNestedInput
   receivedGradeExtensions?: Prisma.GradeSubmissionExtensionUncheckedUpdateManyWithoutTeacherNestedInput
   verifiedTemporaryPasses?: Prisma.TemporaryPickupPassUncheckedUpdateManyWithoutVerifiedByNestedInput
+  carnetIssues?: Prisma.CarnetIssueUncheckedUpdateManyWithoutIssuedByNestedInput
   verifiedDepartures?: Prisma.StudentDepartureUncheckedUpdateManyWithoutVerifiedByNestedInput
   inspectorHallwayChecks?: Prisma.HallwayCheckLogUncheckedUpdateManyWithoutInspectorNestedInput
   reportedDisciplinaryRecords?: Prisma.DisciplinaryRecordUncheckedUpdateManyWithoutReportedByNestedInput
@@ -5381,6 +5704,7 @@ export type UserCreateWithoutReceivedGradeExtensionsInput = {
   createdSubstitutions?: Prisma.TeacherSubstitutionCreateNestedManyWithoutCreatedByInput
   grantedGradeExtensions?: Prisma.GradeSubmissionExtensionCreateNestedManyWithoutGrantedByInput
   verifiedTemporaryPasses?: Prisma.TemporaryPickupPassCreateNestedManyWithoutVerifiedByInput
+  carnetIssues?: Prisma.CarnetIssueCreateNestedManyWithoutIssuedByInput
   verifiedDepartures?: Prisma.StudentDepartureCreateNestedManyWithoutVerifiedByInput
   inspectorHallwayChecks?: Prisma.HallwayCheckLogCreateNestedManyWithoutInspectorInput
   reportedDisciplinaryRecords?: Prisma.DisciplinaryRecordCreateNestedManyWithoutReportedByInput
@@ -5435,6 +5759,7 @@ export type UserUncheckedCreateWithoutReceivedGradeExtensionsInput = {
   createdSubstitutions?: Prisma.TeacherSubstitutionUncheckedCreateNestedManyWithoutCreatedByInput
   grantedGradeExtensions?: Prisma.GradeSubmissionExtensionUncheckedCreateNestedManyWithoutGrantedByInput
   verifiedTemporaryPasses?: Prisma.TemporaryPickupPassUncheckedCreateNestedManyWithoutVerifiedByInput
+  carnetIssues?: Prisma.CarnetIssueUncheckedCreateNestedManyWithoutIssuedByInput
   verifiedDepartures?: Prisma.StudentDepartureUncheckedCreateNestedManyWithoutVerifiedByInput
   inspectorHallwayChecks?: Prisma.HallwayCheckLogUncheckedCreateNestedManyWithoutInspectorInput
   reportedDisciplinaryRecords?: Prisma.DisciplinaryRecordUncheckedCreateNestedManyWithoutReportedByInput
@@ -5494,6 +5819,7 @@ export type UserCreateWithoutGrantedGradeExtensionsInput = {
   createdSubstitutions?: Prisma.TeacherSubstitutionCreateNestedManyWithoutCreatedByInput
   receivedGradeExtensions?: Prisma.GradeSubmissionExtensionCreateNestedManyWithoutTeacherInput
   verifiedTemporaryPasses?: Prisma.TemporaryPickupPassCreateNestedManyWithoutVerifiedByInput
+  carnetIssues?: Prisma.CarnetIssueCreateNestedManyWithoutIssuedByInput
   verifiedDepartures?: Prisma.StudentDepartureCreateNestedManyWithoutVerifiedByInput
   inspectorHallwayChecks?: Prisma.HallwayCheckLogCreateNestedManyWithoutInspectorInput
   reportedDisciplinaryRecords?: Prisma.DisciplinaryRecordCreateNestedManyWithoutReportedByInput
@@ -5548,6 +5874,7 @@ export type UserUncheckedCreateWithoutGrantedGradeExtensionsInput = {
   createdSubstitutions?: Prisma.TeacherSubstitutionUncheckedCreateNestedManyWithoutCreatedByInput
   receivedGradeExtensions?: Prisma.GradeSubmissionExtensionUncheckedCreateNestedManyWithoutTeacherInput
   verifiedTemporaryPasses?: Prisma.TemporaryPickupPassUncheckedCreateNestedManyWithoutVerifiedByInput
+  carnetIssues?: Prisma.CarnetIssueUncheckedCreateNestedManyWithoutIssuedByInput
   verifiedDepartures?: Prisma.StudentDepartureUncheckedCreateNestedManyWithoutVerifiedByInput
   inspectorHallwayChecks?: Prisma.HallwayCheckLogUncheckedCreateNestedManyWithoutInspectorInput
   reportedDisciplinaryRecords?: Prisma.DisciplinaryRecordUncheckedCreateNestedManyWithoutReportedByInput
@@ -5618,6 +5945,7 @@ export type UserUpdateWithoutReceivedGradeExtensionsInput = {
   createdSubstitutions?: Prisma.TeacherSubstitutionUpdateManyWithoutCreatedByNestedInput
   grantedGradeExtensions?: Prisma.GradeSubmissionExtensionUpdateManyWithoutGrantedByNestedInput
   verifiedTemporaryPasses?: Prisma.TemporaryPickupPassUpdateManyWithoutVerifiedByNestedInput
+  carnetIssues?: Prisma.CarnetIssueUpdateManyWithoutIssuedByNestedInput
   verifiedDepartures?: Prisma.StudentDepartureUpdateManyWithoutVerifiedByNestedInput
   inspectorHallwayChecks?: Prisma.HallwayCheckLogUpdateManyWithoutInspectorNestedInput
   reportedDisciplinaryRecords?: Prisma.DisciplinaryRecordUpdateManyWithoutReportedByNestedInput
@@ -5672,6 +6000,7 @@ export type UserUncheckedUpdateWithoutReceivedGradeExtensionsInput = {
   createdSubstitutions?: Prisma.TeacherSubstitutionUncheckedUpdateManyWithoutCreatedByNestedInput
   grantedGradeExtensions?: Prisma.GradeSubmissionExtensionUncheckedUpdateManyWithoutGrantedByNestedInput
   verifiedTemporaryPasses?: Prisma.TemporaryPickupPassUncheckedUpdateManyWithoutVerifiedByNestedInput
+  carnetIssues?: Prisma.CarnetIssueUncheckedUpdateManyWithoutIssuedByNestedInput
   verifiedDepartures?: Prisma.StudentDepartureUncheckedUpdateManyWithoutVerifiedByNestedInput
   inspectorHallwayChecks?: Prisma.HallwayCheckLogUncheckedUpdateManyWithoutInspectorNestedInput
   reportedDisciplinaryRecords?: Prisma.DisciplinaryRecordUncheckedUpdateManyWithoutReportedByNestedInput
@@ -5737,6 +6066,7 @@ export type UserUpdateWithoutGrantedGradeExtensionsInput = {
   createdSubstitutions?: Prisma.TeacherSubstitutionUpdateManyWithoutCreatedByNestedInput
   receivedGradeExtensions?: Prisma.GradeSubmissionExtensionUpdateManyWithoutTeacherNestedInput
   verifiedTemporaryPasses?: Prisma.TemporaryPickupPassUpdateManyWithoutVerifiedByNestedInput
+  carnetIssues?: Prisma.CarnetIssueUpdateManyWithoutIssuedByNestedInput
   verifiedDepartures?: Prisma.StudentDepartureUpdateManyWithoutVerifiedByNestedInput
   inspectorHallwayChecks?: Prisma.HallwayCheckLogUpdateManyWithoutInspectorNestedInput
   reportedDisciplinaryRecords?: Prisma.DisciplinaryRecordUpdateManyWithoutReportedByNestedInput
@@ -5791,6 +6121,7 @@ export type UserUncheckedUpdateWithoutGrantedGradeExtensionsInput = {
   createdSubstitutions?: Prisma.TeacherSubstitutionUncheckedUpdateManyWithoutCreatedByNestedInput
   receivedGradeExtensions?: Prisma.GradeSubmissionExtensionUncheckedUpdateManyWithoutTeacherNestedInput
   verifiedTemporaryPasses?: Prisma.TemporaryPickupPassUncheckedUpdateManyWithoutVerifiedByNestedInput
+  carnetIssues?: Prisma.CarnetIssueUncheckedUpdateManyWithoutIssuedByNestedInput
   verifiedDepartures?: Prisma.StudentDepartureUncheckedUpdateManyWithoutVerifiedByNestedInput
   inspectorHallwayChecks?: Prisma.HallwayCheckLogUncheckedUpdateManyWithoutInspectorNestedInput
   reportedDisciplinaryRecords?: Prisma.DisciplinaryRecordUncheckedUpdateManyWithoutReportedByNestedInput
@@ -5846,6 +6177,7 @@ export type UserCreateWithoutAuditLogsInput = {
   grantedGradeExtensions?: Prisma.GradeSubmissionExtensionCreateNestedManyWithoutGrantedByInput
   receivedGradeExtensions?: Prisma.GradeSubmissionExtensionCreateNestedManyWithoutTeacherInput
   verifiedTemporaryPasses?: Prisma.TemporaryPickupPassCreateNestedManyWithoutVerifiedByInput
+  carnetIssues?: Prisma.CarnetIssueCreateNestedManyWithoutIssuedByInput
   verifiedDepartures?: Prisma.StudentDepartureCreateNestedManyWithoutVerifiedByInput
   inspectorHallwayChecks?: Prisma.HallwayCheckLogCreateNestedManyWithoutInspectorInput
   reportedDisciplinaryRecords?: Prisma.DisciplinaryRecordCreateNestedManyWithoutReportedByInput
@@ -5900,6 +6232,7 @@ export type UserUncheckedCreateWithoutAuditLogsInput = {
   grantedGradeExtensions?: Prisma.GradeSubmissionExtensionUncheckedCreateNestedManyWithoutGrantedByInput
   receivedGradeExtensions?: Prisma.GradeSubmissionExtensionUncheckedCreateNestedManyWithoutTeacherInput
   verifiedTemporaryPasses?: Prisma.TemporaryPickupPassUncheckedCreateNestedManyWithoutVerifiedByInput
+  carnetIssues?: Prisma.CarnetIssueUncheckedCreateNestedManyWithoutIssuedByInput
   verifiedDepartures?: Prisma.StudentDepartureUncheckedCreateNestedManyWithoutVerifiedByInput
   inspectorHallwayChecks?: Prisma.HallwayCheckLogUncheckedCreateNestedManyWithoutInspectorInput
   reportedDisciplinaryRecords?: Prisma.DisciplinaryRecordUncheckedCreateNestedManyWithoutReportedByInput
@@ -5970,6 +6303,7 @@ export type UserUpdateWithoutAuditLogsInput = {
   grantedGradeExtensions?: Prisma.GradeSubmissionExtensionUpdateManyWithoutGrantedByNestedInput
   receivedGradeExtensions?: Prisma.GradeSubmissionExtensionUpdateManyWithoutTeacherNestedInput
   verifiedTemporaryPasses?: Prisma.TemporaryPickupPassUpdateManyWithoutVerifiedByNestedInput
+  carnetIssues?: Prisma.CarnetIssueUpdateManyWithoutIssuedByNestedInput
   verifiedDepartures?: Prisma.StudentDepartureUpdateManyWithoutVerifiedByNestedInput
   inspectorHallwayChecks?: Prisma.HallwayCheckLogUpdateManyWithoutInspectorNestedInput
   reportedDisciplinaryRecords?: Prisma.DisciplinaryRecordUpdateManyWithoutReportedByNestedInput
@@ -6024,6 +6358,7 @@ export type UserUncheckedUpdateWithoutAuditLogsInput = {
   grantedGradeExtensions?: Prisma.GradeSubmissionExtensionUncheckedUpdateManyWithoutGrantedByNestedInput
   receivedGradeExtensions?: Prisma.GradeSubmissionExtensionUncheckedUpdateManyWithoutTeacherNestedInput
   verifiedTemporaryPasses?: Prisma.TemporaryPickupPassUncheckedUpdateManyWithoutVerifiedByNestedInput
+  carnetIssues?: Prisma.CarnetIssueUncheckedUpdateManyWithoutIssuedByNestedInput
   verifiedDepartures?: Prisma.StudentDepartureUncheckedUpdateManyWithoutVerifiedByNestedInput
   inspectorHallwayChecks?: Prisma.HallwayCheckLogUncheckedUpdateManyWithoutInspectorNestedInput
   reportedDisciplinaryRecords?: Prisma.DisciplinaryRecordUncheckedUpdateManyWithoutReportedByNestedInput
@@ -6077,6 +6412,7 @@ export type UserCreateWithoutVerifiedTemporaryPassesInput = {
   createdSubstitutions?: Prisma.TeacherSubstitutionCreateNestedManyWithoutCreatedByInput
   grantedGradeExtensions?: Prisma.GradeSubmissionExtensionCreateNestedManyWithoutGrantedByInput
   receivedGradeExtensions?: Prisma.GradeSubmissionExtensionCreateNestedManyWithoutTeacherInput
+  carnetIssues?: Prisma.CarnetIssueCreateNestedManyWithoutIssuedByInput
   verifiedDepartures?: Prisma.StudentDepartureCreateNestedManyWithoutVerifiedByInput
   inspectorHallwayChecks?: Prisma.HallwayCheckLogCreateNestedManyWithoutInspectorInput
   reportedDisciplinaryRecords?: Prisma.DisciplinaryRecordCreateNestedManyWithoutReportedByInput
@@ -6131,6 +6467,7 @@ export type UserUncheckedCreateWithoutVerifiedTemporaryPassesInput = {
   createdSubstitutions?: Prisma.TeacherSubstitutionUncheckedCreateNestedManyWithoutCreatedByInput
   grantedGradeExtensions?: Prisma.GradeSubmissionExtensionUncheckedCreateNestedManyWithoutGrantedByInput
   receivedGradeExtensions?: Prisma.GradeSubmissionExtensionUncheckedCreateNestedManyWithoutTeacherInput
+  carnetIssues?: Prisma.CarnetIssueUncheckedCreateNestedManyWithoutIssuedByInput
   verifiedDepartures?: Prisma.StudentDepartureUncheckedCreateNestedManyWithoutVerifiedByInput
   inspectorHallwayChecks?: Prisma.HallwayCheckLogUncheckedCreateNestedManyWithoutInspectorInput
   reportedDisciplinaryRecords?: Prisma.DisciplinaryRecordUncheckedCreateNestedManyWithoutReportedByInput
@@ -6201,6 +6538,7 @@ export type UserUpdateWithoutVerifiedTemporaryPassesInput = {
   createdSubstitutions?: Prisma.TeacherSubstitutionUpdateManyWithoutCreatedByNestedInput
   grantedGradeExtensions?: Prisma.GradeSubmissionExtensionUpdateManyWithoutGrantedByNestedInput
   receivedGradeExtensions?: Prisma.GradeSubmissionExtensionUpdateManyWithoutTeacherNestedInput
+  carnetIssues?: Prisma.CarnetIssueUpdateManyWithoutIssuedByNestedInput
   verifiedDepartures?: Prisma.StudentDepartureUpdateManyWithoutVerifiedByNestedInput
   inspectorHallwayChecks?: Prisma.HallwayCheckLogUpdateManyWithoutInspectorNestedInput
   reportedDisciplinaryRecords?: Prisma.DisciplinaryRecordUpdateManyWithoutReportedByNestedInput
@@ -6255,6 +6593,7 @@ export type UserUncheckedUpdateWithoutVerifiedTemporaryPassesInput = {
   createdSubstitutions?: Prisma.TeacherSubstitutionUncheckedUpdateManyWithoutCreatedByNestedInput
   grantedGradeExtensions?: Prisma.GradeSubmissionExtensionUncheckedUpdateManyWithoutGrantedByNestedInput
   receivedGradeExtensions?: Prisma.GradeSubmissionExtensionUncheckedUpdateManyWithoutTeacherNestedInput
+  carnetIssues?: Prisma.CarnetIssueUncheckedUpdateManyWithoutIssuedByNestedInput
   verifiedDepartures?: Prisma.StudentDepartureUncheckedUpdateManyWithoutVerifiedByNestedInput
   inspectorHallwayChecks?: Prisma.HallwayCheckLogUncheckedUpdateManyWithoutInspectorNestedInput
   reportedDisciplinaryRecords?: Prisma.DisciplinaryRecordUncheckedUpdateManyWithoutReportedByNestedInput
@@ -6310,6 +6649,7 @@ export type UserCreateWithoutVerifiedDeparturesInput = {
   grantedGradeExtensions?: Prisma.GradeSubmissionExtensionCreateNestedManyWithoutGrantedByInput
   receivedGradeExtensions?: Prisma.GradeSubmissionExtensionCreateNestedManyWithoutTeacherInput
   verifiedTemporaryPasses?: Prisma.TemporaryPickupPassCreateNestedManyWithoutVerifiedByInput
+  carnetIssues?: Prisma.CarnetIssueCreateNestedManyWithoutIssuedByInput
   inspectorHallwayChecks?: Prisma.HallwayCheckLogCreateNestedManyWithoutInspectorInput
   reportedDisciplinaryRecords?: Prisma.DisciplinaryRecordCreateNestedManyWithoutReportedByInput
   issuedCitations?: Prisma.ParentCitationCreateNestedManyWithoutIssuedByInput
@@ -6364,6 +6704,7 @@ export type UserUncheckedCreateWithoutVerifiedDeparturesInput = {
   grantedGradeExtensions?: Prisma.GradeSubmissionExtensionUncheckedCreateNestedManyWithoutGrantedByInput
   receivedGradeExtensions?: Prisma.GradeSubmissionExtensionUncheckedCreateNestedManyWithoutTeacherInput
   verifiedTemporaryPasses?: Prisma.TemporaryPickupPassUncheckedCreateNestedManyWithoutVerifiedByInput
+  carnetIssues?: Prisma.CarnetIssueUncheckedCreateNestedManyWithoutIssuedByInput
   inspectorHallwayChecks?: Prisma.HallwayCheckLogUncheckedCreateNestedManyWithoutInspectorInput
   reportedDisciplinaryRecords?: Prisma.DisciplinaryRecordUncheckedCreateNestedManyWithoutReportedByInput
   issuedCitations?: Prisma.ParentCitationUncheckedCreateNestedManyWithoutIssuedByInput
@@ -6434,6 +6775,7 @@ export type UserUpdateWithoutVerifiedDeparturesInput = {
   grantedGradeExtensions?: Prisma.GradeSubmissionExtensionUpdateManyWithoutGrantedByNestedInput
   receivedGradeExtensions?: Prisma.GradeSubmissionExtensionUpdateManyWithoutTeacherNestedInput
   verifiedTemporaryPasses?: Prisma.TemporaryPickupPassUpdateManyWithoutVerifiedByNestedInput
+  carnetIssues?: Prisma.CarnetIssueUpdateManyWithoutIssuedByNestedInput
   inspectorHallwayChecks?: Prisma.HallwayCheckLogUpdateManyWithoutInspectorNestedInput
   reportedDisciplinaryRecords?: Prisma.DisciplinaryRecordUpdateManyWithoutReportedByNestedInput
   issuedCitations?: Prisma.ParentCitationUpdateManyWithoutIssuedByNestedInput
@@ -6488,6 +6830,7 @@ export type UserUncheckedUpdateWithoutVerifiedDeparturesInput = {
   grantedGradeExtensions?: Prisma.GradeSubmissionExtensionUncheckedUpdateManyWithoutGrantedByNestedInput
   receivedGradeExtensions?: Prisma.GradeSubmissionExtensionUncheckedUpdateManyWithoutTeacherNestedInput
   verifiedTemporaryPasses?: Prisma.TemporaryPickupPassUncheckedUpdateManyWithoutVerifiedByNestedInput
+  carnetIssues?: Prisma.CarnetIssueUncheckedUpdateManyWithoutIssuedByNestedInput
   inspectorHallwayChecks?: Prisma.HallwayCheckLogUncheckedUpdateManyWithoutInspectorNestedInput
   reportedDisciplinaryRecords?: Prisma.DisciplinaryRecordUncheckedUpdateManyWithoutReportedByNestedInput
   issuedCitations?: Prisma.ParentCitationUncheckedUpdateManyWithoutIssuedByNestedInput
@@ -6542,6 +6885,7 @@ export type UserCreateWithoutInspectorHallwayChecksInput = {
   grantedGradeExtensions?: Prisma.GradeSubmissionExtensionCreateNestedManyWithoutGrantedByInput
   receivedGradeExtensions?: Prisma.GradeSubmissionExtensionCreateNestedManyWithoutTeacherInput
   verifiedTemporaryPasses?: Prisma.TemporaryPickupPassCreateNestedManyWithoutVerifiedByInput
+  carnetIssues?: Prisma.CarnetIssueCreateNestedManyWithoutIssuedByInput
   verifiedDepartures?: Prisma.StudentDepartureCreateNestedManyWithoutVerifiedByInput
   reportedDisciplinaryRecords?: Prisma.DisciplinaryRecordCreateNestedManyWithoutReportedByInput
   issuedCitations?: Prisma.ParentCitationCreateNestedManyWithoutIssuedByInput
@@ -6596,6 +6940,7 @@ export type UserUncheckedCreateWithoutInspectorHallwayChecksInput = {
   grantedGradeExtensions?: Prisma.GradeSubmissionExtensionUncheckedCreateNestedManyWithoutGrantedByInput
   receivedGradeExtensions?: Prisma.GradeSubmissionExtensionUncheckedCreateNestedManyWithoutTeacherInput
   verifiedTemporaryPasses?: Prisma.TemporaryPickupPassUncheckedCreateNestedManyWithoutVerifiedByInput
+  carnetIssues?: Prisma.CarnetIssueUncheckedCreateNestedManyWithoutIssuedByInput
   verifiedDepartures?: Prisma.StudentDepartureUncheckedCreateNestedManyWithoutVerifiedByInput
   reportedDisciplinaryRecords?: Prisma.DisciplinaryRecordUncheckedCreateNestedManyWithoutReportedByInput
   issuedCitations?: Prisma.ParentCitationUncheckedCreateNestedManyWithoutIssuedByInput
@@ -6666,6 +7011,7 @@ export type UserUpdateWithoutInspectorHallwayChecksInput = {
   grantedGradeExtensions?: Prisma.GradeSubmissionExtensionUpdateManyWithoutGrantedByNestedInput
   receivedGradeExtensions?: Prisma.GradeSubmissionExtensionUpdateManyWithoutTeacherNestedInput
   verifiedTemporaryPasses?: Prisma.TemporaryPickupPassUpdateManyWithoutVerifiedByNestedInput
+  carnetIssues?: Prisma.CarnetIssueUpdateManyWithoutIssuedByNestedInput
   verifiedDepartures?: Prisma.StudentDepartureUpdateManyWithoutVerifiedByNestedInput
   reportedDisciplinaryRecords?: Prisma.DisciplinaryRecordUpdateManyWithoutReportedByNestedInput
   issuedCitations?: Prisma.ParentCitationUpdateManyWithoutIssuedByNestedInput
@@ -6720,6 +7066,7 @@ export type UserUncheckedUpdateWithoutInspectorHallwayChecksInput = {
   grantedGradeExtensions?: Prisma.GradeSubmissionExtensionUncheckedUpdateManyWithoutGrantedByNestedInput
   receivedGradeExtensions?: Prisma.GradeSubmissionExtensionUncheckedUpdateManyWithoutTeacherNestedInput
   verifiedTemporaryPasses?: Prisma.TemporaryPickupPassUncheckedUpdateManyWithoutVerifiedByNestedInput
+  carnetIssues?: Prisma.CarnetIssueUncheckedUpdateManyWithoutIssuedByNestedInput
   verifiedDepartures?: Prisma.StudentDepartureUncheckedUpdateManyWithoutVerifiedByNestedInput
   reportedDisciplinaryRecords?: Prisma.DisciplinaryRecordUncheckedUpdateManyWithoutReportedByNestedInput
   issuedCitations?: Prisma.ParentCitationUncheckedUpdateManyWithoutIssuedByNestedInput
@@ -6774,6 +7121,7 @@ export type UserCreateWithoutReportedDisciplinaryRecordsInput = {
   grantedGradeExtensions?: Prisma.GradeSubmissionExtensionCreateNestedManyWithoutGrantedByInput
   receivedGradeExtensions?: Prisma.GradeSubmissionExtensionCreateNestedManyWithoutTeacherInput
   verifiedTemporaryPasses?: Prisma.TemporaryPickupPassCreateNestedManyWithoutVerifiedByInput
+  carnetIssues?: Prisma.CarnetIssueCreateNestedManyWithoutIssuedByInput
   verifiedDepartures?: Prisma.StudentDepartureCreateNestedManyWithoutVerifiedByInput
   inspectorHallwayChecks?: Prisma.HallwayCheckLogCreateNestedManyWithoutInspectorInput
   issuedCitations?: Prisma.ParentCitationCreateNestedManyWithoutIssuedByInput
@@ -6828,6 +7176,7 @@ export type UserUncheckedCreateWithoutReportedDisciplinaryRecordsInput = {
   grantedGradeExtensions?: Prisma.GradeSubmissionExtensionUncheckedCreateNestedManyWithoutGrantedByInput
   receivedGradeExtensions?: Prisma.GradeSubmissionExtensionUncheckedCreateNestedManyWithoutTeacherInput
   verifiedTemporaryPasses?: Prisma.TemporaryPickupPassUncheckedCreateNestedManyWithoutVerifiedByInput
+  carnetIssues?: Prisma.CarnetIssueUncheckedCreateNestedManyWithoutIssuedByInput
   verifiedDepartures?: Prisma.StudentDepartureUncheckedCreateNestedManyWithoutVerifiedByInput
   inspectorHallwayChecks?: Prisma.HallwayCheckLogUncheckedCreateNestedManyWithoutInspectorInput
   issuedCitations?: Prisma.ParentCitationUncheckedCreateNestedManyWithoutIssuedByInput
@@ -6898,6 +7247,7 @@ export type UserUpdateWithoutReportedDisciplinaryRecordsInput = {
   grantedGradeExtensions?: Prisma.GradeSubmissionExtensionUpdateManyWithoutGrantedByNestedInput
   receivedGradeExtensions?: Prisma.GradeSubmissionExtensionUpdateManyWithoutTeacherNestedInput
   verifiedTemporaryPasses?: Prisma.TemporaryPickupPassUpdateManyWithoutVerifiedByNestedInput
+  carnetIssues?: Prisma.CarnetIssueUpdateManyWithoutIssuedByNestedInput
   verifiedDepartures?: Prisma.StudentDepartureUpdateManyWithoutVerifiedByNestedInput
   inspectorHallwayChecks?: Prisma.HallwayCheckLogUpdateManyWithoutInspectorNestedInput
   issuedCitations?: Prisma.ParentCitationUpdateManyWithoutIssuedByNestedInput
@@ -6952,6 +7302,7 @@ export type UserUncheckedUpdateWithoutReportedDisciplinaryRecordsInput = {
   grantedGradeExtensions?: Prisma.GradeSubmissionExtensionUncheckedUpdateManyWithoutGrantedByNestedInput
   receivedGradeExtensions?: Prisma.GradeSubmissionExtensionUncheckedUpdateManyWithoutTeacherNestedInput
   verifiedTemporaryPasses?: Prisma.TemporaryPickupPassUncheckedUpdateManyWithoutVerifiedByNestedInput
+  carnetIssues?: Prisma.CarnetIssueUncheckedUpdateManyWithoutIssuedByNestedInput
   verifiedDepartures?: Prisma.StudentDepartureUncheckedUpdateManyWithoutVerifiedByNestedInput
   inspectorHallwayChecks?: Prisma.HallwayCheckLogUncheckedUpdateManyWithoutInspectorNestedInput
   issuedCitations?: Prisma.ParentCitationUncheckedUpdateManyWithoutIssuedByNestedInput
@@ -7006,6 +7357,7 @@ export type UserCreateWithoutIssuedCitationsInput = {
   grantedGradeExtensions?: Prisma.GradeSubmissionExtensionCreateNestedManyWithoutGrantedByInput
   receivedGradeExtensions?: Prisma.GradeSubmissionExtensionCreateNestedManyWithoutTeacherInput
   verifiedTemporaryPasses?: Prisma.TemporaryPickupPassCreateNestedManyWithoutVerifiedByInput
+  carnetIssues?: Prisma.CarnetIssueCreateNestedManyWithoutIssuedByInput
   verifiedDepartures?: Prisma.StudentDepartureCreateNestedManyWithoutVerifiedByInput
   inspectorHallwayChecks?: Prisma.HallwayCheckLogCreateNestedManyWithoutInspectorInput
   reportedDisciplinaryRecords?: Prisma.DisciplinaryRecordCreateNestedManyWithoutReportedByInput
@@ -7060,6 +7412,7 @@ export type UserUncheckedCreateWithoutIssuedCitationsInput = {
   grantedGradeExtensions?: Prisma.GradeSubmissionExtensionUncheckedCreateNestedManyWithoutGrantedByInput
   receivedGradeExtensions?: Prisma.GradeSubmissionExtensionUncheckedCreateNestedManyWithoutTeacherInput
   verifiedTemporaryPasses?: Prisma.TemporaryPickupPassUncheckedCreateNestedManyWithoutVerifiedByInput
+  carnetIssues?: Prisma.CarnetIssueUncheckedCreateNestedManyWithoutIssuedByInput
   verifiedDepartures?: Prisma.StudentDepartureUncheckedCreateNestedManyWithoutVerifiedByInput
   inspectorHallwayChecks?: Prisma.HallwayCheckLogUncheckedCreateNestedManyWithoutInspectorInput
   reportedDisciplinaryRecords?: Prisma.DisciplinaryRecordUncheckedCreateNestedManyWithoutReportedByInput
@@ -7130,6 +7483,7 @@ export type UserUpdateWithoutIssuedCitationsInput = {
   grantedGradeExtensions?: Prisma.GradeSubmissionExtensionUpdateManyWithoutGrantedByNestedInput
   receivedGradeExtensions?: Prisma.GradeSubmissionExtensionUpdateManyWithoutTeacherNestedInput
   verifiedTemporaryPasses?: Prisma.TemporaryPickupPassUpdateManyWithoutVerifiedByNestedInput
+  carnetIssues?: Prisma.CarnetIssueUpdateManyWithoutIssuedByNestedInput
   verifiedDepartures?: Prisma.StudentDepartureUpdateManyWithoutVerifiedByNestedInput
   inspectorHallwayChecks?: Prisma.HallwayCheckLogUpdateManyWithoutInspectorNestedInput
   reportedDisciplinaryRecords?: Prisma.DisciplinaryRecordUpdateManyWithoutReportedByNestedInput
@@ -7184,6 +7538,7 @@ export type UserUncheckedUpdateWithoutIssuedCitationsInput = {
   grantedGradeExtensions?: Prisma.GradeSubmissionExtensionUncheckedUpdateManyWithoutGrantedByNestedInput
   receivedGradeExtensions?: Prisma.GradeSubmissionExtensionUncheckedUpdateManyWithoutTeacherNestedInput
   verifiedTemporaryPasses?: Prisma.TemporaryPickupPassUncheckedUpdateManyWithoutVerifiedByNestedInput
+  carnetIssues?: Prisma.CarnetIssueUncheckedUpdateManyWithoutIssuedByNestedInput
   verifiedDepartures?: Prisma.StudentDepartureUncheckedUpdateManyWithoutVerifiedByNestedInput
   inspectorHallwayChecks?: Prisma.HallwayCheckLogUncheckedUpdateManyWithoutInspectorNestedInput
   reportedDisciplinaryRecords?: Prisma.DisciplinaryRecordUncheckedUpdateManyWithoutReportedByNestedInput
@@ -7238,6 +7593,7 @@ export type UserCreateWithoutNotificationsInput = {
   grantedGradeExtensions?: Prisma.GradeSubmissionExtensionCreateNestedManyWithoutGrantedByInput
   receivedGradeExtensions?: Prisma.GradeSubmissionExtensionCreateNestedManyWithoutTeacherInput
   verifiedTemporaryPasses?: Prisma.TemporaryPickupPassCreateNestedManyWithoutVerifiedByInput
+  carnetIssues?: Prisma.CarnetIssueCreateNestedManyWithoutIssuedByInput
   verifiedDepartures?: Prisma.StudentDepartureCreateNestedManyWithoutVerifiedByInput
   inspectorHallwayChecks?: Prisma.HallwayCheckLogCreateNestedManyWithoutInspectorInput
   reportedDisciplinaryRecords?: Prisma.DisciplinaryRecordCreateNestedManyWithoutReportedByInput
@@ -7292,6 +7648,7 @@ export type UserUncheckedCreateWithoutNotificationsInput = {
   grantedGradeExtensions?: Prisma.GradeSubmissionExtensionUncheckedCreateNestedManyWithoutGrantedByInput
   receivedGradeExtensions?: Prisma.GradeSubmissionExtensionUncheckedCreateNestedManyWithoutTeacherInput
   verifiedTemporaryPasses?: Prisma.TemporaryPickupPassUncheckedCreateNestedManyWithoutVerifiedByInput
+  carnetIssues?: Prisma.CarnetIssueUncheckedCreateNestedManyWithoutIssuedByInput
   verifiedDepartures?: Prisma.StudentDepartureUncheckedCreateNestedManyWithoutVerifiedByInput
   inspectorHallwayChecks?: Prisma.HallwayCheckLogUncheckedCreateNestedManyWithoutInspectorInput
   reportedDisciplinaryRecords?: Prisma.DisciplinaryRecordUncheckedCreateNestedManyWithoutReportedByInput
@@ -7362,6 +7719,7 @@ export type UserUpdateWithoutNotificationsInput = {
   grantedGradeExtensions?: Prisma.GradeSubmissionExtensionUpdateManyWithoutGrantedByNestedInput
   receivedGradeExtensions?: Prisma.GradeSubmissionExtensionUpdateManyWithoutTeacherNestedInput
   verifiedTemporaryPasses?: Prisma.TemporaryPickupPassUpdateManyWithoutVerifiedByNestedInput
+  carnetIssues?: Prisma.CarnetIssueUpdateManyWithoutIssuedByNestedInput
   verifiedDepartures?: Prisma.StudentDepartureUpdateManyWithoutVerifiedByNestedInput
   inspectorHallwayChecks?: Prisma.HallwayCheckLogUpdateManyWithoutInspectorNestedInput
   reportedDisciplinaryRecords?: Prisma.DisciplinaryRecordUpdateManyWithoutReportedByNestedInput
@@ -7416,6 +7774,7 @@ export type UserUncheckedUpdateWithoutNotificationsInput = {
   grantedGradeExtensions?: Prisma.GradeSubmissionExtensionUncheckedUpdateManyWithoutGrantedByNestedInput
   receivedGradeExtensions?: Prisma.GradeSubmissionExtensionUncheckedUpdateManyWithoutTeacherNestedInput
   verifiedTemporaryPasses?: Prisma.TemporaryPickupPassUncheckedUpdateManyWithoutVerifiedByNestedInput
+  carnetIssues?: Prisma.CarnetIssueUncheckedUpdateManyWithoutIssuedByNestedInput
   verifiedDepartures?: Prisma.StudentDepartureUncheckedUpdateManyWithoutVerifiedByNestedInput
   inspectorHallwayChecks?: Prisma.HallwayCheckLogUncheckedUpdateManyWithoutInspectorNestedInput
   reportedDisciplinaryRecords?: Prisma.DisciplinaryRecordUncheckedUpdateManyWithoutReportedByNestedInput
@@ -7470,6 +7829,7 @@ export type UserCreateWithoutNoticeBroadcastsInput = {
   grantedGradeExtensions?: Prisma.GradeSubmissionExtensionCreateNestedManyWithoutGrantedByInput
   receivedGradeExtensions?: Prisma.GradeSubmissionExtensionCreateNestedManyWithoutTeacherInput
   verifiedTemporaryPasses?: Prisma.TemporaryPickupPassCreateNestedManyWithoutVerifiedByInput
+  carnetIssues?: Prisma.CarnetIssueCreateNestedManyWithoutIssuedByInput
   verifiedDepartures?: Prisma.StudentDepartureCreateNestedManyWithoutVerifiedByInput
   inspectorHallwayChecks?: Prisma.HallwayCheckLogCreateNestedManyWithoutInspectorInput
   reportedDisciplinaryRecords?: Prisma.DisciplinaryRecordCreateNestedManyWithoutReportedByInput
@@ -7524,6 +7884,7 @@ export type UserUncheckedCreateWithoutNoticeBroadcastsInput = {
   grantedGradeExtensions?: Prisma.GradeSubmissionExtensionUncheckedCreateNestedManyWithoutGrantedByInput
   receivedGradeExtensions?: Prisma.GradeSubmissionExtensionUncheckedCreateNestedManyWithoutTeacherInput
   verifiedTemporaryPasses?: Prisma.TemporaryPickupPassUncheckedCreateNestedManyWithoutVerifiedByInput
+  carnetIssues?: Prisma.CarnetIssueUncheckedCreateNestedManyWithoutIssuedByInput
   verifiedDepartures?: Prisma.StudentDepartureUncheckedCreateNestedManyWithoutVerifiedByInput
   inspectorHallwayChecks?: Prisma.HallwayCheckLogUncheckedCreateNestedManyWithoutInspectorInput
   reportedDisciplinaryRecords?: Prisma.DisciplinaryRecordUncheckedCreateNestedManyWithoutReportedByInput
@@ -7594,6 +7955,7 @@ export type UserUpdateWithoutNoticeBroadcastsInput = {
   grantedGradeExtensions?: Prisma.GradeSubmissionExtensionUpdateManyWithoutGrantedByNestedInput
   receivedGradeExtensions?: Prisma.GradeSubmissionExtensionUpdateManyWithoutTeacherNestedInput
   verifiedTemporaryPasses?: Prisma.TemporaryPickupPassUpdateManyWithoutVerifiedByNestedInput
+  carnetIssues?: Prisma.CarnetIssueUpdateManyWithoutIssuedByNestedInput
   verifiedDepartures?: Prisma.StudentDepartureUpdateManyWithoutVerifiedByNestedInput
   inspectorHallwayChecks?: Prisma.HallwayCheckLogUpdateManyWithoutInspectorNestedInput
   reportedDisciplinaryRecords?: Prisma.DisciplinaryRecordUpdateManyWithoutReportedByNestedInput
@@ -7648,6 +8010,7 @@ export type UserUncheckedUpdateWithoutNoticeBroadcastsInput = {
   grantedGradeExtensions?: Prisma.GradeSubmissionExtensionUncheckedUpdateManyWithoutGrantedByNestedInput
   receivedGradeExtensions?: Prisma.GradeSubmissionExtensionUncheckedUpdateManyWithoutTeacherNestedInput
   verifiedTemporaryPasses?: Prisma.TemporaryPickupPassUncheckedUpdateManyWithoutVerifiedByNestedInput
+  carnetIssues?: Prisma.CarnetIssueUncheckedUpdateManyWithoutIssuedByNestedInput
   verifiedDepartures?: Prisma.StudentDepartureUncheckedUpdateManyWithoutVerifiedByNestedInput
   inspectorHallwayChecks?: Prisma.HallwayCheckLogUncheckedUpdateManyWithoutInspectorNestedInput
   reportedDisciplinaryRecords?: Prisma.DisciplinaryRecordUncheckedUpdateManyWithoutReportedByNestedInput
@@ -7702,6 +8065,7 @@ export type UserCreateWithoutGradeExtensionRequestsInput = {
   grantedGradeExtensions?: Prisma.GradeSubmissionExtensionCreateNestedManyWithoutGrantedByInput
   receivedGradeExtensions?: Prisma.GradeSubmissionExtensionCreateNestedManyWithoutTeacherInput
   verifiedTemporaryPasses?: Prisma.TemporaryPickupPassCreateNestedManyWithoutVerifiedByInput
+  carnetIssues?: Prisma.CarnetIssueCreateNestedManyWithoutIssuedByInput
   verifiedDepartures?: Prisma.StudentDepartureCreateNestedManyWithoutVerifiedByInput
   inspectorHallwayChecks?: Prisma.HallwayCheckLogCreateNestedManyWithoutInspectorInput
   reportedDisciplinaryRecords?: Prisma.DisciplinaryRecordCreateNestedManyWithoutReportedByInput
@@ -7756,6 +8120,7 @@ export type UserUncheckedCreateWithoutGradeExtensionRequestsInput = {
   grantedGradeExtensions?: Prisma.GradeSubmissionExtensionUncheckedCreateNestedManyWithoutGrantedByInput
   receivedGradeExtensions?: Prisma.GradeSubmissionExtensionUncheckedCreateNestedManyWithoutTeacherInput
   verifiedTemporaryPasses?: Prisma.TemporaryPickupPassUncheckedCreateNestedManyWithoutVerifiedByInput
+  carnetIssues?: Prisma.CarnetIssueUncheckedCreateNestedManyWithoutIssuedByInput
   verifiedDepartures?: Prisma.StudentDepartureUncheckedCreateNestedManyWithoutVerifiedByInput
   inspectorHallwayChecks?: Prisma.HallwayCheckLogUncheckedCreateNestedManyWithoutInspectorInput
   reportedDisciplinaryRecords?: Prisma.DisciplinaryRecordUncheckedCreateNestedManyWithoutReportedByInput
@@ -7815,6 +8180,7 @@ export type UserCreateWithoutResolvedExtensionRequestsInput = {
   grantedGradeExtensions?: Prisma.GradeSubmissionExtensionCreateNestedManyWithoutGrantedByInput
   receivedGradeExtensions?: Prisma.GradeSubmissionExtensionCreateNestedManyWithoutTeacherInput
   verifiedTemporaryPasses?: Prisma.TemporaryPickupPassCreateNestedManyWithoutVerifiedByInput
+  carnetIssues?: Prisma.CarnetIssueCreateNestedManyWithoutIssuedByInput
   verifiedDepartures?: Prisma.StudentDepartureCreateNestedManyWithoutVerifiedByInput
   inspectorHallwayChecks?: Prisma.HallwayCheckLogCreateNestedManyWithoutInspectorInput
   reportedDisciplinaryRecords?: Prisma.DisciplinaryRecordCreateNestedManyWithoutReportedByInput
@@ -7869,6 +8235,7 @@ export type UserUncheckedCreateWithoutResolvedExtensionRequestsInput = {
   grantedGradeExtensions?: Prisma.GradeSubmissionExtensionUncheckedCreateNestedManyWithoutGrantedByInput
   receivedGradeExtensions?: Prisma.GradeSubmissionExtensionUncheckedCreateNestedManyWithoutTeacherInput
   verifiedTemporaryPasses?: Prisma.TemporaryPickupPassUncheckedCreateNestedManyWithoutVerifiedByInput
+  carnetIssues?: Prisma.CarnetIssueUncheckedCreateNestedManyWithoutIssuedByInput
   verifiedDepartures?: Prisma.StudentDepartureUncheckedCreateNestedManyWithoutVerifiedByInput
   inspectorHallwayChecks?: Prisma.HallwayCheckLogUncheckedCreateNestedManyWithoutInspectorInput
   reportedDisciplinaryRecords?: Prisma.DisciplinaryRecordUncheckedCreateNestedManyWithoutReportedByInput
@@ -7939,6 +8306,7 @@ export type UserUpdateWithoutGradeExtensionRequestsInput = {
   grantedGradeExtensions?: Prisma.GradeSubmissionExtensionUpdateManyWithoutGrantedByNestedInput
   receivedGradeExtensions?: Prisma.GradeSubmissionExtensionUpdateManyWithoutTeacherNestedInput
   verifiedTemporaryPasses?: Prisma.TemporaryPickupPassUpdateManyWithoutVerifiedByNestedInput
+  carnetIssues?: Prisma.CarnetIssueUpdateManyWithoutIssuedByNestedInput
   verifiedDepartures?: Prisma.StudentDepartureUpdateManyWithoutVerifiedByNestedInput
   inspectorHallwayChecks?: Prisma.HallwayCheckLogUpdateManyWithoutInspectorNestedInput
   reportedDisciplinaryRecords?: Prisma.DisciplinaryRecordUpdateManyWithoutReportedByNestedInput
@@ -7993,6 +8361,7 @@ export type UserUncheckedUpdateWithoutGradeExtensionRequestsInput = {
   grantedGradeExtensions?: Prisma.GradeSubmissionExtensionUncheckedUpdateManyWithoutGrantedByNestedInput
   receivedGradeExtensions?: Prisma.GradeSubmissionExtensionUncheckedUpdateManyWithoutTeacherNestedInput
   verifiedTemporaryPasses?: Prisma.TemporaryPickupPassUncheckedUpdateManyWithoutVerifiedByNestedInput
+  carnetIssues?: Prisma.CarnetIssueUncheckedUpdateManyWithoutIssuedByNestedInput
   verifiedDepartures?: Prisma.StudentDepartureUncheckedUpdateManyWithoutVerifiedByNestedInput
   inspectorHallwayChecks?: Prisma.HallwayCheckLogUncheckedUpdateManyWithoutInspectorNestedInput
   reportedDisciplinaryRecords?: Prisma.DisciplinaryRecordUncheckedUpdateManyWithoutReportedByNestedInput
@@ -8058,6 +8427,7 @@ export type UserUpdateWithoutResolvedExtensionRequestsInput = {
   grantedGradeExtensions?: Prisma.GradeSubmissionExtensionUpdateManyWithoutGrantedByNestedInput
   receivedGradeExtensions?: Prisma.GradeSubmissionExtensionUpdateManyWithoutTeacherNestedInput
   verifiedTemporaryPasses?: Prisma.TemporaryPickupPassUpdateManyWithoutVerifiedByNestedInput
+  carnetIssues?: Prisma.CarnetIssueUpdateManyWithoutIssuedByNestedInput
   verifiedDepartures?: Prisma.StudentDepartureUpdateManyWithoutVerifiedByNestedInput
   inspectorHallwayChecks?: Prisma.HallwayCheckLogUpdateManyWithoutInspectorNestedInput
   reportedDisciplinaryRecords?: Prisma.DisciplinaryRecordUpdateManyWithoutReportedByNestedInput
@@ -8112,6 +8482,7 @@ export type UserUncheckedUpdateWithoutResolvedExtensionRequestsInput = {
   grantedGradeExtensions?: Prisma.GradeSubmissionExtensionUncheckedUpdateManyWithoutGrantedByNestedInput
   receivedGradeExtensions?: Prisma.GradeSubmissionExtensionUncheckedUpdateManyWithoutTeacherNestedInput
   verifiedTemporaryPasses?: Prisma.TemporaryPickupPassUncheckedUpdateManyWithoutVerifiedByNestedInput
+  carnetIssues?: Prisma.CarnetIssueUncheckedUpdateManyWithoutIssuedByNestedInput
   verifiedDepartures?: Prisma.StudentDepartureUncheckedUpdateManyWithoutVerifiedByNestedInput
   inspectorHallwayChecks?: Prisma.HallwayCheckLogUncheckedUpdateManyWithoutInspectorNestedInput
   reportedDisciplinaryRecords?: Prisma.DisciplinaryRecordUncheckedUpdateManyWithoutReportedByNestedInput
@@ -8166,6 +8537,7 @@ export type UserCreateWithoutCalendarSeasonsCreatedInput = {
   grantedGradeExtensions?: Prisma.GradeSubmissionExtensionCreateNestedManyWithoutGrantedByInput
   receivedGradeExtensions?: Prisma.GradeSubmissionExtensionCreateNestedManyWithoutTeacherInput
   verifiedTemporaryPasses?: Prisma.TemporaryPickupPassCreateNestedManyWithoutVerifiedByInput
+  carnetIssues?: Prisma.CarnetIssueCreateNestedManyWithoutIssuedByInput
   verifiedDepartures?: Prisma.StudentDepartureCreateNestedManyWithoutVerifiedByInput
   inspectorHallwayChecks?: Prisma.HallwayCheckLogCreateNestedManyWithoutInspectorInput
   reportedDisciplinaryRecords?: Prisma.DisciplinaryRecordCreateNestedManyWithoutReportedByInput
@@ -8220,6 +8592,7 @@ export type UserUncheckedCreateWithoutCalendarSeasonsCreatedInput = {
   grantedGradeExtensions?: Prisma.GradeSubmissionExtensionUncheckedCreateNestedManyWithoutGrantedByInput
   receivedGradeExtensions?: Prisma.GradeSubmissionExtensionUncheckedCreateNestedManyWithoutTeacherInput
   verifiedTemporaryPasses?: Prisma.TemporaryPickupPassUncheckedCreateNestedManyWithoutVerifiedByInput
+  carnetIssues?: Prisma.CarnetIssueUncheckedCreateNestedManyWithoutIssuedByInput
   verifiedDepartures?: Prisma.StudentDepartureUncheckedCreateNestedManyWithoutVerifiedByInput
   inspectorHallwayChecks?: Prisma.HallwayCheckLogUncheckedCreateNestedManyWithoutInspectorInput
   reportedDisciplinaryRecords?: Prisma.DisciplinaryRecordUncheckedCreateNestedManyWithoutReportedByInput
@@ -8279,6 +8652,7 @@ export type UserCreateWithoutCalendarSeasonsUpdatedInput = {
   grantedGradeExtensions?: Prisma.GradeSubmissionExtensionCreateNestedManyWithoutGrantedByInput
   receivedGradeExtensions?: Prisma.GradeSubmissionExtensionCreateNestedManyWithoutTeacherInput
   verifiedTemporaryPasses?: Prisma.TemporaryPickupPassCreateNestedManyWithoutVerifiedByInput
+  carnetIssues?: Prisma.CarnetIssueCreateNestedManyWithoutIssuedByInput
   verifiedDepartures?: Prisma.StudentDepartureCreateNestedManyWithoutVerifiedByInput
   inspectorHallwayChecks?: Prisma.HallwayCheckLogCreateNestedManyWithoutInspectorInput
   reportedDisciplinaryRecords?: Prisma.DisciplinaryRecordCreateNestedManyWithoutReportedByInput
@@ -8333,6 +8707,7 @@ export type UserUncheckedCreateWithoutCalendarSeasonsUpdatedInput = {
   grantedGradeExtensions?: Prisma.GradeSubmissionExtensionUncheckedCreateNestedManyWithoutGrantedByInput
   receivedGradeExtensions?: Prisma.GradeSubmissionExtensionUncheckedCreateNestedManyWithoutTeacherInput
   verifiedTemporaryPasses?: Prisma.TemporaryPickupPassUncheckedCreateNestedManyWithoutVerifiedByInput
+  carnetIssues?: Prisma.CarnetIssueUncheckedCreateNestedManyWithoutIssuedByInput
   verifiedDepartures?: Prisma.StudentDepartureUncheckedCreateNestedManyWithoutVerifiedByInput
   inspectorHallwayChecks?: Prisma.HallwayCheckLogUncheckedCreateNestedManyWithoutInspectorInput
   reportedDisciplinaryRecords?: Prisma.DisciplinaryRecordUncheckedCreateNestedManyWithoutReportedByInput
@@ -8403,6 +8778,7 @@ export type UserUpdateWithoutCalendarSeasonsCreatedInput = {
   grantedGradeExtensions?: Prisma.GradeSubmissionExtensionUpdateManyWithoutGrantedByNestedInput
   receivedGradeExtensions?: Prisma.GradeSubmissionExtensionUpdateManyWithoutTeacherNestedInput
   verifiedTemporaryPasses?: Prisma.TemporaryPickupPassUpdateManyWithoutVerifiedByNestedInput
+  carnetIssues?: Prisma.CarnetIssueUpdateManyWithoutIssuedByNestedInput
   verifiedDepartures?: Prisma.StudentDepartureUpdateManyWithoutVerifiedByNestedInput
   inspectorHallwayChecks?: Prisma.HallwayCheckLogUpdateManyWithoutInspectorNestedInput
   reportedDisciplinaryRecords?: Prisma.DisciplinaryRecordUpdateManyWithoutReportedByNestedInput
@@ -8457,6 +8833,7 @@ export type UserUncheckedUpdateWithoutCalendarSeasonsCreatedInput = {
   grantedGradeExtensions?: Prisma.GradeSubmissionExtensionUncheckedUpdateManyWithoutGrantedByNestedInput
   receivedGradeExtensions?: Prisma.GradeSubmissionExtensionUncheckedUpdateManyWithoutTeacherNestedInput
   verifiedTemporaryPasses?: Prisma.TemporaryPickupPassUncheckedUpdateManyWithoutVerifiedByNestedInput
+  carnetIssues?: Prisma.CarnetIssueUncheckedUpdateManyWithoutIssuedByNestedInput
   verifiedDepartures?: Prisma.StudentDepartureUncheckedUpdateManyWithoutVerifiedByNestedInput
   inspectorHallwayChecks?: Prisma.HallwayCheckLogUncheckedUpdateManyWithoutInspectorNestedInput
   reportedDisciplinaryRecords?: Prisma.DisciplinaryRecordUncheckedUpdateManyWithoutReportedByNestedInput
@@ -8522,6 +8899,7 @@ export type UserUpdateWithoutCalendarSeasonsUpdatedInput = {
   grantedGradeExtensions?: Prisma.GradeSubmissionExtensionUpdateManyWithoutGrantedByNestedInput
   receivedGradeExtensions?: Prisma.GradeSubmissionExtensionUpdateManyWithoutTeacherNestedInput
   verifiedTemporaryPasses?: Prisma.TemporaryPickupPassUpdateManyWithoutVerifiedByNestedInput
+  carnetIssues?: Prisma.CarnetIssueUpdateManyWithoutIssuedByNestedInput
   verifiedDepartures?: Prisma.StudentDepartureUpdateManyWithoutVerifiedByNestedInput
   inspectorHallwayChecks?: Prisma.HallwayCheckLogUpdateManyWithoutInspectorNestedInput
   reportedDisciplinaryRecords?: Prisma.DisciplinaryRecordUpdateManyWithoutReportedByNestedInput
@@ -8576,6 +8954,7 @@ export type UserUncheckedUpdateWithoutCalendarSeasonsUpdatedInput = {
   grantedGradeExtensions?: Prisma.GradeSubmissionExtensionUncheckedUpdateManyWithoutGrantedByNestedInput
   receivedGradeExtensions?: Prisma.GradeSubmissionExtensionUncheckedUpdateManyWithoutTeacherNestedInput
   verifiedTemporaryPasses?: Prisma.TemporaryPickupPassUncheckedUpdateManyWithoutVerifiedByNestedInput
+  carnetIssues?: Prisma.CarnetIssueUncheckedUpdateManyWithoutIssuedByNestedInput
   verifiedDepartures?: Prisma.StudentDepartureUncheckedUpdateManyWithoutVerifiedByNestedInput
   inspectorHallwayChecks?: Prisma.HallwayCheckLogUncheckedUpdateManyWithoutInspectorNestedInput
   reportedDisciplinaryRecords?: Prisma.DisciplinaryRecordUncheckedUpdateManyWithoutReportedByNestedInput
@@ -8630,6 +9009,7 @@ export type UserCreateWithoutCalendarSeasonChangesInput = {
   grantedGradeExtensions?: Prisma.GradeSubmissionExtensionCreateNestedManyWithoutGrantedByInput
   receivedGradeExtensions?: Prisma.GradeSubmissionExtensionCreateNestedManyWithoutTeacherInput
   verifiedTemporaryPasses?: Prisma.TemporaryPickupPassCreateNestedManyWithoutVerifiedByInput
+  carnetIssues?: Prisma.CarnetIssueCreateNestedManyWithoutIssuedByInput
   verifiedDepartures?: Prisma.StudentDepartureCreateNestedManyWithoutVerifiedByInput
   inspectorHallwayChecks?: Prisma.HallwayCheckLogCreateNestedManyWithoutInspectorInput
   reportedDisciplinaryRecords?: Prisma.DisciplinaryRecordCreateNestedManyWithoutReportedByInput
@@ -8684,6 +9064,7 @@ export type UserUncheckedCreateWithoutCalendarSeasonChangesInput = {
   grantedGradeExtensions?: Prisma.GradeSubmissionExtensionUncheckedCreateNestedManyWithoutGrantedByInput
   receivedGradeExtensions?: Prisma.GradeSubmissionExtensionUncheckedCreateNestedManyWithoutTeacherInput
   verifiedTemporaryPasses?: Prisma.TemporaryPickupPassUncheckedCreateNestedManyWithoutVerifiedByInput
+  carnetIssues?: Prisma.CarnetIssueUncheckedCreateNestedManyWithoutIssuedByInput
   verifiedDepartures?: Prisma.StudentDepartureUncheckedCreateNestedManyWithoutVerifiedByInput
   inspectorHallwayChecks?: Prisma.HallwayCheckLogUncheckedCreateNestedManyWithoutInspectorInput
   reportedDisciplinaryRecords?: Prisma.DisciplinaryRecordUncheckedCreateNestedManyWithoutReportedByInput
@@ -8754,6 +9135,7 @@ export type UserUpdateWithoutCalendarSeasonChangesInput = {
   grantedGradeExtensions?: Prisma.GradeSubmissionExtensionUpdateManyWithoutGrantedByNestedInput
   receivedGradeExtensions?: Prisma.GradeSubmissionExtensionUpdateManyWithoutTeacherNestedInput
   verifiedTemporaryPasses?: Prisma.TemporaryPickupPassUpdateManyWithoutVerifiedByNestedInput
+  carnetIssues?: Prisma.CarnetIssueUpdateManyWithoutIssuedByNestedInput
   verifiedDepartures?: Prisma.StudentDepartureUpdateManyWithoutVerifiedByNestedInput
   inspectorHallwayChecks?: Prisma.HallwayCheckLogUpdateManyWithoutInspectorNestedInput
   reportedDisciplinaryRecords?: Prisma.DisciplinaryRecordUpdateManyWithoutReportedByNestedInput
@@ -8808,6 +9190,7 @@ export type UserUncheckedUpdateWithoutCalendarSeasonChangesInput = {
   grantedGradeExtensions?: Prisma.GradeSubmissionExtensionUncheckedUpdateManyWithoutGrantedByNestedInput
   receivedGradeExtensions?: Prisma.GradeSubmissionExtensionUncheckedUpdateManyWithoutTeacherNestedInput
   verifiedTemporaryPasses?: Prisma.TemporaryPickupPassUncheckedUpdateManyWithoutVerifiedByNestedInput
+  carnetIssues?: Prisma.CarnetIssueUncheckedUpdateManyWithoutIssuedByNestedInput
   verifiedDepartures?: Prisma.StudentDepartureUncheckedUpdateManyWithoutVerifiedByNestedInput
   inspectorHallwayChecks?: Prisma.HallwayCheckLogUncheckedUpdateManyWithoutInspectorNestedInput
   reportedDisciplinaryRecords?: Prisma.DisciplinaryRecordUncheckedUpdateManyWithoutReportedByNestedInput
@@ -8887,6 +9270,7 @@ export type UserUpdateWithoutRoleInput = {
   grantedGradeExtensions?: Prisma.GradeSubmissionExtensionUpdateManyWithoutGrantedByNestedInput
   receivedGradeExtensions?: Prisma.GradeSubmissionExtensionUpdateManyWithoutTeacherNestedInput
   verifiedTemporaryPasses?: Prisma.TemporaryPickupPassUpdateManyWithoutVerifiedByNestedInput
+  carnetIssues?: Prisma.CarnetIssueUpdateManyWithoutIssuedByNestedInput
   verifiedDepartures?: Prisma.StudentDepartureUpdateManyWithoutVerifiedByNestedInput
   inspectorHallwayChecks?: Prisma.HallwayCheckLogUpdateManyWithoutInspectorNestedInput
   reportedDisciplinaryRecords?: Prisma.DisciplinaryRecordUpdateManyWithoutReportedByNestedInput
@@ -8941,6 +9325,7 @@ export type UserUncheckedUpdateWithoutRoleInput = {
   grantedGradeExtensions?: Prisma.GradeSubmissionExtensionUncheckedUpdateManyWithoutGrantedByNestedInput
   receivedGradeExtensions?: Prisma.GradeSubmissionExtensionUncheckedUpdateManyWithoutTeacherNestedInput
   verifiedTemporaryPasses?: Prisma.TemporaryPickupPassUncheckedUpdateManyWithoutVerifiedByNestedInput
+  carnetIssues?: Prisma.CarnetIssueUncheckedUpdateManyWithoutIssuedByNestedInput
   verifiedDepartures?: Prisma.StudentDepartureUncheckedUpdateManyWithoutVerifiedByNestedInput
   inspectorHallwayChecks?: Prisma.HallwayCheckLogUncheckedUpdateManyWithoutInspectorNestedInput
   reportedDisciplinaryRecords?: Prisma.DisciplinaryRecordUncheckedUpdateManyWithoutReportedByNestedInput
@@ -9047,6 +9432,7 @@ export type UserUpdateWithoutInstitutionInput = {
   grantedGradeExtensions?: Prisma.GradeSubmissionExtensionUpdateManyWithoutGrantedByNestedInput
   receivedGradeExtensions?: Prisma.GradeSubmissionExtensionUpdateManyWithoutTeacherNestedInput
   verifiedTemporaryPasses?: Prisma.TemporaryPickupPassUpdateManyWithoutVerifiedByNestedInput
+  carnetIssues?: Prisma.CarnetIssueUpdateManyWithoutIssuedByNestedInput
   verifiedDepartures?: Prisma.StudentDepartureUpdateManyWithoutVerifiedByNestedInput
   inspectorHallwayChecks?: Prisma.HallwayCheckLogUpdateManyWithoutInspectorNestedInput
   reportedDisciplinaryRecords?: Prisma.DisciplinaryRecordUpdateManyWithoutReportedByNestedInput
@@ -9101,6 +9487,7 @@ export type UserUncheckedUpdateWithoutInstitutionInput = {
   grantedGradeExtensions?: Prisma.GradeSubmissionExtensionUncheckedUpdateManyWithoutGrantedByNestedInput
   receivedGradeExtensions?: Prisma.GradeSubmissionExtensionUncheckedUpdateManyWithoutTeacherNestedInput
   verifiedTemporaryPasses?: Prisma.TemporaryPickupPassUncheckedUpdateManyWithoutVerifiedByNestedInput
+  carnetIssues?: Prisma.CarnetIssueUncheckedUpdateManyWithoutIssuedByNestedInput
   verifiedDepartures?: Prisma.StudentDepartureUncheckedUpdateManyWithoutVerifiedByNestedInput
   inspectorHallwayChecks?: Prisma.HallwayCheckLogUncheckedUpdateManyWithoutInspectorNestedInput
   reportedDisciplinaryRecords?: Prisma.DisciplinaryRecordUncheckedUpdateManyWithoutReportedByNestedInput
@@ -9162,6 +9549,7 @@ export type UserCountOutputType = {
   grantedGradeExtensions: number
   receivedGradeExtensions: number
   verifiedTemporaryPasses: number
+  carnetIssues: number
   verifiedDepartures: number
   inspectorHallwayChecks: number
   reportedDisciplinaryRecords: number
@@ -9192,6 +9580,7 @@ export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.I
   grantedGradeExtensions?: boolean | UserCountOutputTypeCountGrantedGradeExtensionsArgs
   receivedGradeExtensions?: boolean | UserCountOutputTypeCountReceivedGradeExtensionsArgs
   verifiedTemporaryPasses?: boolean | UserCountOutputTypeCountVerifiedTemporaryPassesArgs
+  carnetIssues?: boolean | UserCountOutputTypeCountCarnetIssuesArgs
   verifiedDepartures?: boolean | UserCountOutputTypeCountVerifiedDeparturesArgs
   inspectorHallwayChecks?: boolean | UserCountOutputTypeCountInspectorHallwayChecksArgs
   reportedDisciplinaryRecords?: boolean | UserCountOutputTypeCountReportedDisciplinaryRecordsArgs
@@ -9295,6 +9684,13 @@ export type UserCountOutputTypeCountReceivedGradeExtensionsArgs<ExtArgs extends 
  */
 export type UserCountOutputTypeCountVerifiedTemporaryPassesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   where?: Prisma.TemporaryPickupPassWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountCarnetIssuesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.CarnetIssueWhereInput
 }
 
 /**
@@ -9451,6 +9847,7 @@ export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   grantedGradeExtensions?: boolean | Prisma.User$grantedGradeExtensionsArgs<ExtArgs>
   receivedGradeExtensions?: boolean | Prisma.User$receivedGradeExtensionsArgs<ExtArgs>
   verifiedTemporaryPasses?: boolean | Prisma.User$verifiedTemporaryPassesArgs<ExtArgs>
+  carnetIssues?: boolean | Prisma.User$carnetIssuesArgs<ExtArgs>
   verifiedDepartures?: boolean | Prisma.User$verifiedDeparturesArgs<ExtArgs>
   inspectorHallwayChecks?: boolean | Prisma.User$inspectorHallwayChecksArgs<ExtArgs>
   reportedDisciplinaryRecords?: boolean | Prisma.User$reportedDisciplinaryRecordsArgs<ExtArgs>
@@ -9577,6 +9974,7 @@ export type UserInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   grantedGradeExtensions?: boolean | Prisma.User$grantedGradeExtensionsArgs<ExtArgs>
   receivedGradeExtensions?: boolean | Prisma.User$receivedGradeExtensionsArgs<ExtArgs>
   verifiedTemporaryPasses?: boolean | Prisma.User$verifiedTemporaryPassesArgs<ExtArgs>
+  carnetIssues?: boolean | Prisma.User$carnetIssuesArgs<ExtArgs>
   verifiedDepartures?: boolean | Prisma.User$verifiedDeparturesArgs<ExtArgs>
   inspectorHallwayChecks?: boolean | Prisma.User$inspectorHallwayChecksArgs<ExtArgs>
   reportedDisciplinaryRecords?: boolean | Prisma.User$reportedDisciplinaryRecordsArgs<ExtArgs>
@@ -9627,6 +10025,7 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     grantedGradeExtensions: Prisma.$GradeSubmissionExtensionPayload<ExtArgs>[]
     receivedGradeExtensions: Prisma.$GradeSubmissionExtensionPayload<ExtArgs>[]
     verifiedTemporaryPasses: Prisma.$TemporaryPickupPassPayload<ExtArgs>[]
+    carnetIssues: Prisma.$CarnetIssuePayload<ExtArgs>[]
     verifiedDepartures: Prisma.$StudentDeparturePayload<ExtArgs>[]
     inspectorHallwayChecks: Prisma.$HallwayCheckLogPayload<ExtArgs>[]
     reportedDisciplinaryRecords: Prisma.$DisciplinaryRecordPayload<ExtArgs>[]
@@ -10079,6 +10478,7 @@ export interface Prisma__UserClient<T, Null = never, ExtArgs extends runtime.Typ
   grantedGradeExtensions<T extends Prisma.User$grantedGradeExtensionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$grantedGradeExtensionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$GradeSubmissionExtensionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   receivedGradeExtensions<T extends Prisma.User$receivedGradeExtensionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$receivedGradeExtensionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$GradeSubmissionExtensionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   verifiedTemporaryPasses<T extends Prisma.User$verifiedTemporaryPassesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$verifiedTemporaryPassesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$TemporaryPickupPassPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  carnetIssues<T extends Prisma.User$carnetIssuesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$carnetIssuesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$CarnetIssuePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   verifiedDepartures<T extends Prisma.User$verifiedDeparturesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$verifiedDeparturesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$StudentDeparturePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   inspectorHallwayChecks<T extends Prisma.User$inspectorHallwayChecksArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$inspectorHallwayChecksArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$HallwayCheckLogPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   reportedDisciplinaryRecords<T extends Prisma.User$reportedDisciplinaryRecordsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$reportedDisciplinaryRecordsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$DisciplinaryRecordPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
@@ -10886,6 +11286,30 @@ export type User$verifiedTemporaryPassesArgs<ExtArgs extends runtime.Types.Exten
   take?: number
   skip?: number
   distinct?: Prisma.TemporaryPickupPassScalarFieldEnum | Prisma.TemporaryPickupPassScalarFieldEnum[]
+}
+
+/**
+ * User.carnetIssues
+ */
+export type User$carnetIssuesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the CarnetIssue
+   */
+  select?: Prisma.CarnetIssueSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the CarnetIssue
+   */
+  omit?: Prisma.CarnetIssueOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.CarnetIssueInclude<ExtArgs> | null
+  where?: Prisma.CarnetIssueWhereInput
+  orderBy?: Prisma.CarnetIssueOrderByWithRelationInput | Prisma.CarnetIssueOrderByWithRelationInput[]
+  cursor?: Prisma.CarnetIssueWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.CarnetIssueScalarFieldEnum | Prisma.CarnetIssueScalarFieldEnum[]
 }
 
 /**

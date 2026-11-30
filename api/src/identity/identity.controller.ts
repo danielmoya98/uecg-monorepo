@@ -13,6 +13,7 @@ import {
 import { IdentityService } from './identity.service';
 import { ApiTags, ApiOperation, ApiCookieAuth } from '@nestjs/swagger';
 import { MassExportFiltersDto } from './dto/mass-export-filters.dto';
+import { ReissueCarnetDto, RevokeCarnetDto } from './dto/carnet-actions.dto';
 import type { Response } from 'express';
 
 // 🔥 IMPORTACIONES ABAC
@@ -53,16 +54,39 @@ export class IdentityController {
   @RequirePermissions(SystemPermissions.CREATE_ANY_IDENTITY) // 🔥 ABAC
   @HttpCode(HttpStatus.CREATED)
   @ApiOperation({ summary: 'Genera y activa un nuevo QR para el estudiante' })
-  async generateNewQR(@Param('studentId') studentId: string) {
-    return this.identityService.generateNewQR(studentId);
+  async generateNewQR(@Param('studentId') studentId: string, @Req() req: any) {
+    return this.identityService.generateNewQR(studentId, req.user?.userId);
+  }
+
+  @Post('reissue/:studentId')
+  @RequirePermissions(SystemPermissions.CREATE_ANY_IDENTITY)
+  @HttpCode(HttpStatus.CREATED)
+  @ApiOperation({ summary: 'Repone el carnet (pérdida o deterioro): anula el anterior y emite uno nuevo' })
+  async reissueCarnet(
+    @Param('studentId') studentId: string,
+    @Body() dto: ReissueCarnetDto,
+    @Req() req: any,
+  ) {
+    return this.identityService.reissueCarnet(studentId, dto.reason, req.user?.userId, dto.note);
+  }
+
+  @Get('history/:studentId')
+  @RequirePermissions(SystemPermissions.READ_ALL_STUDENT, SystemPermissions.CREATE_ANY_IDENTITY)
+  @ApiOperation({ summary: 'Historial de emisiones, reposiciones y anulaciones del carnet' })
+  async getCarnetHistory(@Param('studentId') studentId: string) {
+    return this.identityService.getCarnetHistory(studentId);
   }
 
   @Post('revoke/:studentId')
   @RequirePermissions(SystemPermissions.CREATE_ANY_IDENTITY) // 🔥 ABAC
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: 'Revoca el QR actual de un estudiante' })
-  async revokeQR(@Param('studentId') studentId: string) {
-    return this.identityService.revokeQR(studentId);
+  async revokeQR(
+    @Param('studentId') studentId: string,
+    @Body() dto: RevokeCarnetDto,
+    @Req() req: any,
+  ) {
+    return this.identityService.revokeQR(studentId, req.user?.userId, dto?.note);
   }
 
   @Post('export/mass/:academicYearId')

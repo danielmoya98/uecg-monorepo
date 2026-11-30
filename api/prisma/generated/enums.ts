@@ -130,6 +130,17 @@ export const PromotionStatus = {
 export type PromotionStatus = (typeof PromotionStatus)[keyof typeof PromotionStatus]
 
 
+export const CarnetIssueReason = {
+  EMISION: 'EMISION',
+  LOTE: 'LOTE',
+  REPOSICION_PERDIDA: 'REPOSICION_PERDIDA',
+  REPOSICION_DETERIORO: 'REPOSICION_DETERIORO',
+  REVOCACION: 'REVOCACION'
+} as const
+
+export type CarnetIssueReason = (typeof CarnetIssueReason)[keyof typeof CarnetIssueReason]
+
+
 export const SchedulingMode = {
   FIXED_BASE: 'FIXED_BASE',
   DYNAMIC: 'DYNAMIC'

@@ -410,6 +410,7 @@ export const ModelName = {
   ClassPeriod: 'ClassPeriod',
   ScheduleSlot: 'ScheduleSlot',
   Student: 'Student',
+  CarnetIssue: 'CarnetIssue',
   Enrollment: 'Enrollment',
   Guardian: 'Guardian',
   StudentGuardian: 'StudentGuardian',
@@ -455,7 +456,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "role" | "permission" | "rolePermission" | "user" | "userSession" | "institution" | "academicYear" | "subject" | "classroom" | "teacherAssignment" | "classPeriod" | "scheduleSlot" | "student" | "enrollment" | "guardian" | "studentGuardian" | "rudeRecord" | "physicalSpace" | "dataUpdateRequest" | "attendanceRecord" | "attendanceJustification" | "teacherSubstitution" | "holiday" | "trimester" | "grade" | "gradeChangeRequest" | "gradeAudit" | "continuousAssessmentItem" | "continuousAssessmentScore" | "gradeSubmissionExtension" | "auditLog" | "temporaryPickupPass" | "studentDeparture" | "hallwayCheckLog" | "disciplinaryRecord" | "parentCitation" | "annualSubjectSummary" | "notification" | "noticeBroadcast" | "gradeExtensionRequest" | "calendarSeason" | "calendarSeasonPeriod" | "calendarSeasonChange"
+    modelProps: "role" | "permission" | "rolePermission" | "user" | "userSession" | "institution" | "academicYear" | "subject" | "classroom" | "teacherAssignment" | "classPeriod" | "scheduleSlot" | "student" | "carnetIssue" | "enrollment" | "guardian" | "studentGuardian" | "rudeRecord" | "physicalSpace" | "dataUpdateRequest" | "attendanceRecord" | "attendanceJustification" | "teacherSubstitution" | "holiday" | "trimester" | "grade" | "gradeChangeRequest" | "gradeAudit" | "continuousAssessmentItem" | "continuousAssessmentScore" | "gradeSubmissionExtension" | "auditLog" | "temporaryPickupPass" | "studentDeparture" | "hallwayCheckLog" | "disciplinaryRecord" | "parentCitation" | "annualSubjectSummary" | "notification" | "noticeBroadcast" | "gradeExtensionRequest" | "calendarSeason" | "calendarSeasonPeriod" | "calendarSeasonChange"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -1418,6 +1419,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         count: {
           args: Prisma.StudentCountArgs<ExtArgs>
           result: runtime.Types.Utils.Optional<Prisma.StudentCountAggregateOutputType> | number
+        }
+      }
+    }
+    CarnetIssue: {
+      payload: Prisma.$CarnetIssuePayload<ExtArgs>
+      fields: Prisma.CarnetIssueFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.CarnetIssueFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CarnetIssuePayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.CarnetIssueFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CarnetIssuePayload>
+        }
+        findFirst: {
+          args: Prisma.CarnetIssueFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CarnetIssuePayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.CarnetIssueFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CarnetIssuePayload>
+        }
+        findMany: {
+          args: Prisma.CarnetIssueFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CarnetIssuePayload>[]
+        }
+        create: {
+          args: Prisma.CarnetIssueCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CarnetIssuePayload>
+        }
+        createMany: {
+          args: Prisma.CarnetIssueCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.CarnetIssueCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CarnetIssuePayload>[]
+        }
+        delete: {
+          args: Prisma.CarnetIssueDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CarnetIssuePayload>
+        }
+        update: {
+          args: Prisma.CarnetIssueUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CarnetIssuePayload>
+        }
+        deleteMany: {
+          args: Prisma.CarnetIssueDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.CarnetIssueUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.CarnetIssueUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CarnetIssuePayload>[]
+        }
+        upsert: {
+          args: Prisma.CarnetIssueUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CarnetIssuePayload>
+        }
+        aggregate: {
+          args: Prisma.CarnetIssueAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateCarnetIssue>
+        }
+        groupBy: {
+          args: Prisma.CarnetIssueGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.CarnetIssueGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.CarnetIssueCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.CarnetIssueCountAggregateOutputType> | number
         }
       }
     }
@@ -3930,6 +4005,19 @@ export const StudentScalarFieldEnum = {
 export type StudentScalarFieldEnum = (typeof StudentScalarFieldEnum)[keyof typeof StudentScalarFieldEnum]
 
 
+export const CarnetIssueScalarFieldEnum = {
+  id: 'id',
+  studentId: 'studentId',
+  version: 'version',
+  reason: 'reason',
+  note: 'note',
+  issuedById: 'issuedById',
+  createdAt: 'createdAt'
+} as const
+
+export type CarnetIssueScalarFieldEnum = (typeof CarnetIssueScalarFieldEnum)[keyof typeof CarnetIssueScalarFieldEnum]
+
+
 export const EnrollmentScalarFieldEnum = {
   id: 'id',
   studentId: 'studentId',
@@ -4760,6 +4848,20 @@ export type ListEnumGenderFieldRefInput<$PrismaModel> = FieldRefInputType<$Prism
 
 
 /**
+ * Reference to a field of type 'CarnetIssueReason'
+ */
+export type EnumCarnetIssueReasonFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'CarnetIssueReason'>
+    
+
+
+/**
+ * Reference to a field of type 'CarnetIssueReason[]'
+ */
+export type ListEnumCarnetIssueReasonFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'CarnetIssueReason[]'>
+    
+
+
+/**
  * Reference to a field of type 'EnrollmentType'
  */
 export type EnumEnrollmentTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'EnrollmentType'>
@@ -5286,6 +5388,7 @@ export type GlobalOmitConfig = {
   classPeriod?: Prisma.ClassPeriodOmit
   scheduleSlot?: Prisma.ScheduleSlotOmit
   student?: Prisma.StudentOmit
+  carnetIssue?: Prisma.CarnetIssueOmit
   enrollment?: Prisma.EnrollmentOmit
   guardian?: Prisma.GuardianOmit
   studentGuardian?: Prisma.StudentGuardianOmit

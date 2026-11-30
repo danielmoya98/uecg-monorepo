@@ -3,10 +3,9 @@ import { InjectQueue } from '@nestjs/bullmq';
 import { Queue } from 'bullmq';
 import { PrismaService } from '../prisma/prisma.service';
 import { InstitutionConfigService } from '../institutions/institution-config.service';
-import * as fs from 'fs';
-import * as path from 'path';
 import type { Response } from 'express';
 import { qualitativeOf } from '../common/helpers/qualitative-scale';
+import { sendExportZip } from '../common/helpers/export-file';
 
 @Injectable()
 export class ReportsService {
@@ -162,15 +161,7 @@ export class ReportsService {
 
   // 3. Descargar el archivo ZIP generado por el Worker
   async downloadZip(fileName: string, res: Response) {
-    const filePath = path.join(process.cwd(), 'temp-exports', fileName);
-    if (!fs.existsSync(filePath)) {
-      throw new NotFoundException('El archivo ya no existe o expiró.');
-    }
-    res.set({
-      'Content-Type': 'application/zip',
-      'Content-Disposition': `attachment; filename="${fileName}"`,
-    });
-    const fileStream = fs.createReadStream(filePath);
-    fileStream.pipe(res);
+    sendExportZip(fileName, res);
   }
+
 }

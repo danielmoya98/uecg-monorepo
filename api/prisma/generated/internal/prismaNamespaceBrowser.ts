@@ -64,6 +64,7 @@ export const ModelName = {
   ClassPeriod: 'ClassPeriod',
   ScheduleSlot: 'ScheduleSlot',
   Student: 'Student',
+  CarnetIssue: 'CarnetIssue',
   Enrollment: 'Enrollment',
   Guardian: 'Guardian',
   StudentGuardian: 'StudentGuardian',
@@ -360,6 +361,19 @@ export const StudentScalarFieldEnum = {
 } as const
 
 export type StudentScalarFieldEnum = (typeof StudentScalarFieldEnum)[keyof typeof StudentScalarFieldEnum]
+
+
+export const CarnetIssueScalarFieldEnum = {
+  id: 'id',
+  studentId: 'studentId',
+  version: 'version',
+  reason: 'reason',
+  note: 'note',
+  issuedById: 'issuedById',
+  createdAt: 'createdAt'
+} as const
+
+export type CarnetIssueScalarFieldEnum = (typeof CarnetIssueScalarFieldEnum)[keyof typeof CarnetIssueScalarFieldEnum]
 
 
 export const EnrollmentScalarFieldEnum = {

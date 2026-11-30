@@ -180,6 +180,7 @@ model User {
   grantedGradeExtensions GradeSubmissionExtension[] @relation("GrantedGradeExtensions")
   receivedGradeExtensions GradeSubmissionExtension[] @relation("ReceivedGradeExtensions")
   verifiedTemporaryPasses TemporaryPickupPass[] @relation("VerifiedTemporaryPasses")
+  carnetIssues            CarnetIssue[]         @relation("CarnetIssuedBy")
   verifiedDepartures      StudentDeparture[]    @relation("VerifiedDepartures")
   inspectorHallwayChecks  HallwayCheckLog[]     @relation("InspectorHallwayChecks")
   reportedDisciplinaryRecords DisciplinaryRecord[] @relation("ReportedDisciplinaryRecords")
@@ -568,10 +569,36 @@ model Student {
   hallwayChecks   HallwayCheckLog[]
   disciplinaryRecords DisciplinaryRecord[]
   citations           ParentCitation[]
+  carnetIssues        CarnetIssue[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
   user      User?
+}
+
+/// Motivo de cada movimiento del carnet (historial de emisiones, reposiciones y anulaciones).
+enum CarnetIssueReason {
+  EMISION
+  LOTE
+  REPOSICION_PERDIDA
+  REPOSICION_DETERIORO
+  REVOCACION
+}
+
+/// Historial del carnet: quién lo emitió, repuso o anuló, cuándo y con qué versión del QR.
+model CarnetIssue {
+  id         String            @id @default(uuid())
+  studentId  String            @map("student_id")
+  student    Student           @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  version    Int
+  reason     CarnetIssueReason
+  note       String?
+  issuedById String?           @map("issued_by_id")
+  issuedBy   User?             @relation("CarnetIssuedBy", fields: [issuedById], references: [id], onDelete: SetNull)
+  createdAt  DateTime          @default(now()) @map("created_at")
+
+  @@index([studentId, createdAt])
+  @@map("carnet_issues")
 }
 
 // 2. LA INSCRIPCIÓN (El evento Anual)
