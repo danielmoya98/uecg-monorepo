@@ -12,6 +12,8 @@ import type { StudentRow } from '../types/student-row'
 import { useResetOnChange } from '@/shared/hooks/use-reset-on-change'
 import { apiErrorMessage } from '@/shared/api/api-error'
 
+const TRANSFER_REASON = "TRASPASO A OTRO ESTABLECIMIENTO";
+
 interface WithdrawStudentDrawerProps {
   isOpen: boolean;
   onClose: () => void;
@@ -35,10 +37,15 @@ export default function WithdrawStudentDrawer({ isOpen, onClose, enrollment }: W
   const mutation = useMutation({
     mutationFn: () => {
       if (!enrollment?.id) throw new Error("ID de inscripción no disponible.");
-      return EnrollmentsService.updateStatus(enrollment.id, "RETIRADO");
+      // Un traspaso queda como TRASLADO; el resto como RETIRADO. El motivo se guarda en la inscripción.
+      const status = reason === TRANSFER_REASON ? "TRASLADO" : "RETIRADO";
+      return EnrollmentsService.updateStatus(enrollment.id, status, reason);
     },
     onSuccess: () => {
-      toast.success("Estudiante dado de BAJA del establecimiento.");
+      toast.success("Estudiante dado de baja.", {
+        description: "Se anuló su carnet, se cancelaron sus pases de retiro y se desactivó su cuenta de la app.",
+      });
+      queryClient.invalidateQueries({ queryKey: ["student_qr"] });
       queryClient.invalidateQueries({ queryKey: ["students_population"] });
       onClose();
     },
@@ -53,7 +60,7 @@ export default function WithdrawStudentDrawer({ isOpen, onClose, enrollment }: W
   const isConfirmed = confirmName.trim().toUpperCase() === enrollment.studentName?.toUpperCase();
 
   const reasons = [
-    "TRASPASO A OTRO ESTABLECIMIENTO",
+    TRANSFER_REASON,
     "CAMBIO DE DOMICILIO DE LA FAMILIA",
     "PROBLEMAS DE SALUD",
     "ABANDONO O DESERCIÓN ESCOLAR",
@@ -82,7 +89,7 @@ export default function WithdrawStudentDrawer({ isOpen, onClose, enrollment }: W
                 Acción Irreversible
               </span>
               <p className="text-micro font-bold text-red-900/80 dark:text-red-300 uppercase tracking-widest leading-relaxed">
-                Dar de baja implica revocar el estado de estudiante regular, anular accesos biométricos/QR y registrar la baja formal en los reportes ministeriales SIE.
+                Dar de baja anula su carnet QR, cancela los pases de retiro vigentes y desactiva su cuenta de la app. Las notas y la asistencia se conservan. Si vuelve, se reactiva la cuenta y se emite un carnet nuevo.
               </p>
             </div>
           </div>

@@ -1,4 +1,5 @@
-import { createFileRoute } from '@tanstack/react-router'
+import { createFileRoute, redirect } from '@tanstack/react-router'
+import { toast } from 'sonner'
 
 /** Enlaces profundos (buscador Ctrl+K): ?q=…&enrollment=…&open=kardex|carnet|annual y ?classroom=… */
 export interface StudentsSearch {
@@ -11,6 +12,15 @@ export interface StudentsSearch {
 const asText = (v: unknown) => (typeof v === 'string' && v.trim() ? v : typeof v === 'number' ? String(v) : undefined)
 
 export const Route = createFileRoute('/_authenticated/students/')({
+  // Mismos permisos que el menú (Población Escolar): sin ellos no se muestra una página que fallaría.
+  beforeLoad: ({ context }) => {
+    const canAccess =
+      context.can('read:all', 'Student') || context.can('read:own', 'Student') || context.can('manage:all', 'all')
+    if (!canAccess) {
+      toast.error('No tienes acceso a Población Escolar')
+      throw redirect({ to: '/dashboard' })
+    }
+  },
   validateSearch: (s: Record<string, unknown>): StudentsSearch => ({
     q: asText(s.q),
     enrollment: asText(s.enrollment),
