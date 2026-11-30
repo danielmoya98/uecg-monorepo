@@ -74,23 +74,30 @@ class StudentCardSheet extends ConsumerWidget {
                       ),
                     ],
                   ),
-                  data: (card) => ListView(
-                    controller: scrollController,
-                    padding: const EdgeInsets.fromLTRB(24, 24, 24, 40),
-                    children: [
-                      Reveal(child: _CardFace(card: card)),
-                      const SizedBox(height: 16),
-                      Reveal(
-                        index: 1,
-                        child: Text(
-                          card.hasQr
-                              ? 'Presenta este código en el acceso del colegio. Es personal e intransferible.'
-                              : 'Tu carnet digital aún no está activado. Solicítalo en secretaría.',
-                          textAlign: TextAlign.center,
-                          style: textTheme.bodyLarge?.copyWith(fontSize: 12.5),
+                  // Deslizar hacia abajo vuelve a pedir el carnet: tras una reposición aparece el QR nuevo.
+                  data: (card) => RefreshIndicator(
+                    onRefresh: () => ref.refresh(studentCardProvider.future),
+                    child: ListView(
+                      controller: scrollController,
+                      physics: const AlwaysScrollableScrollPhysics(),
+                      padding: const EdgeInsets.fromLTRB(24, 24, 24, 40),
+                      children: [
+                        Reveal(child: _CardFace(card: card)),
+                        const SizedBox(height: 16),
+                        Reveal(
+                          index: 1,
+                          child: Text(
+                            card.statusMessage,
+                            key: const Key('student-card-status'),
+                            textAlign: TextAlign.center,
+                            style: textTheme.bodyLarge?.copyWith(
+                              fontSize: 12.5,
+                              color: card.isRevoked ? AppTheme.danger : null,
+                            ),
+                          ),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
                 ),
               ),
@@ -181,7 +188,11 @@ class _CardFace extends StatelessWidget {
                   : SizedBox(
                       width: 190,
                       height: 190,
-                      child: Icon(Icons.qr_code_2_rounded, size: 96, color: AppTheme.lineGray),
+                      child: Icon(
+                        card.isRevoked ? Icons.block_rounded : Icons.qr_code_2_rounded,
+                        size: 96,
+                        color: card.isRevoked ? AppTheme.danger : AppTheme.lineGray,
+                      ),
                     ),
             ),
           ),

@@ -1,5 +1,5 @@
 import { api } from '@/shared/api/client'
-import type { QRAccessResult, MassExportFilters } from '../types/identity.types'
+import type { QRAccessResult, MassExportFilters, CarnetReissueReason } from '../types/identity.types'
 
 export const IdentityService = {
   getStudentQR: async (studentId: string): Promise<QRAccessResult> => {
@@ -13,8 +13,14 @@ export const IdentityService = {
     return response.data.data !== undefined ? response.data.data : response.data
   },
 
-  revokeQR: async (studentId: string): Promise<QRAccessResult> => {
-    const response = await api.post(`/identity/revoke/${studentId}`)
+  revokeQR: async (studentId: string, note?: string): Promise<QRAccessResult> => {
+    const response = await api.post(`/identity/revoke/${studentId}`, note ? { note } : {})
+    return response.data.data !== undefined ? response.data.data : response.data
+  },
+
+  /** Reposición en un paso: anula el carnet actual y emite uno nuevo. */
+  reissueQR: async (studentId: string, reason: CarnetReissueReason, note?: string): Promise<QRAccessResult> => {
+    const response = await api.post(`/identity/reissue/${studentId}`, { reason, ...(note ? { note } : {}) })
     return response.data.data !== undefined ? response.data.data : response.data
   },
 

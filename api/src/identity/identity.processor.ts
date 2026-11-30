@@ -9,6 +9,9 @@ import { renderToBuffer } from '@react-pdf/renderer';
 import { CarnetTemplate } from './templates/carnet.template';
 import React from 'react';
 import { Logger } from '@nestjs/common';
+import { EncryptionService } from '../common/services/encryption.service';
+import { toSafeFileSegment } from '../common/helpers/export-file';
+import { CARNET_VALID_ENROLLMENT_STATUSES } from './identity.service';
 const archiver = require('archiver');
 
 @Processor('identity-queue')
@@ -19,6 +22,7 @@ export class IdentityProcessor extends WorkerHost {
     private prisma: PrismaService,
     private identityService: IdentityService,
     private eventEmitter: EventEmitter2,
+    private encryption: EncryptionService,
   ) {
     super();
   }
@@ -39,11 +43,11 @@ export class IdentityProcessor extends WorkerHost {
     const { academicYearId, level, classroomId, userId } = data;
 
     try {
-      // Obtenemos solo los inscritos activos
+      // Inscripciones vigentes (las mismas que la app y portería aceptan)
       const enrollments = await this.prisma.enrollment.findMany({
         where: {
           academicYearId,
-          status: 'INSCRITO',
+          status: { in: [...CARNET_VALID_ENROLLMENT_STATUSES] },
           classroom: {
             id: classroomId || undefined,
             level: level || undefined,
@@ -101,40 +105,48 @@ export class IdentityProcessor extends WorkerHost {
 
       const batches = chunkArray(enrollments, 10);
       let processedCount = 0;
+      const skipped: { name: string; classroom: string }[] = [];
+      const usedNames = new Set<string>();
 
       for (const batch of batches) {
         await Promise.all(
           batch.map(async (enrollment) => {
+            const student = enrollment.student;
+            const fullName = [student.lastNamePaterno, student.lastNameMaterno, student.names]
+              .filter(Boolean)
+              .join(' ');
+            const classroomLabel = `${enrollment.classroom.grade} ${enrollment.classroom.section} (${enrollment.classroom.level})`;
             try {
-              let qrResponse = await this.identityService.getStudentQR(
-                enrollment.student.id,
-              );
-
-              // Si el alumno no tiene carnet activo, se genera automáticamente para el lote
-              if (!qrResponse.isActive) {
-                qrResponse = await this.identityService.generateNewQR(
-                  enrollment.student.id,
-                );
-              }
-
-              const qrBase64 = qrResponse.qr;
+              // Reimprime la versión vigente o activa el carnet si aún no tenía; queda en el historial.
+              const qrBase64 = await this.identityService.carnetForBatch(student.id, userId);
 
               const pdfBuffer = await renderToBuffer(
                 React.createElement(CarnetTemplate, {
-                  student: enrollment.student,
+                  // El CI se guarda cifrado: se imprime legible.
+                  student: { ...student, ci: this.encryption.decrypt(student.ci) },
                   enrollment,
                   qrBase64,
                 }),
               );
 
-              // Carpeta interna en el ZIP: Nivel / Curso_Paralelo / Apellido_Nombre.pdf
+              // Carpeta interna en el ZIP: Nivel / Curso_Paralelo / Apellido_Nombre_RUDE.pdf
               const folderName = `${enrollment.classroom.level}/${enrollment.classroom.grade}_${enrollment.classroom.section}`;
-              const fileName = `${enrollment.student.lastNamePaterno}_${enrollment.student.names}_${enrollment.student.ci || 'SN'}.pdf`;
+              const baseName = [
+                toSafeFileSegment(student.lastNamePaterno, ''),
+                toSafeFileSegment(student.names, ''),
+                toSafeFileSegment(student.rudeCode, student.id.slice(0, 8)),
+              ]
+                .filter(Boolean)
+                .join('_');
+              let entryName = `${folderName}/${baseName}.pdf`;
+              if (usedNames.has(entryName)) entryName = `${folderName}/${baseName}_${student.id.slice(0, 8)}.pdf`;
+              usedNames.add(entryName);
 
-              archive.append(pdfBuffer, { name: `${folderName}/${fileName}` });
+              archive.append(pdfBuffer, { name: entryName });
             } catch (error) {
+              skipped.push({ name: fullName || 'Estudiante sin nombre', classroom: classroomLabel });
               this.logger.error(
-                `Error generando carnet para ${enrollment.student.id}`,
+                `Error generando carnet para ${student.id}`,
                 error instanceof Error ? error.stack : error,
               );
             }
@@ -156,6 +168,31 @@ export class IdentityProcessor extends WorkerHost {
         });
       }
 
+      const generated = enrollments.length - skipped.length;
+      if (generated === 0) {
+        await archive.finalize();
+        await archivePromise;
+        fs.rmSync(zipFilePath, { force: true });
+        this.eventEmitter.emit('identity.massive.failed', {
+          userId,
+          academicYearId,
+          message: 'No se pudo generar ningún carnet del lote. Intenta de nuevo; si se repite, avisa a soporte.',
+        });
+        return;
+      }
+
+      // Los que fallaron no se pierden en silencio: van listados dentro del ZIP y en el aviso.
+      if (skipped.length > 0) {
+        const lines = [
+          'CARNETS NO GENERADOS EN ESTE LOTE',
+          'Vuelve a generarlos uno por uno desde Estudiantes > Carnet.',
+          '',
+          ...skipped.map((s, i) => `${i + 1}. ${s.name} - ${s.classroom}`),
+          '',
+        ];
+        archive.append(lines.join('\r\n'), { name: 'NO_GENERADOS.txt' });
+      }
+
       await archive.finalize();
       await archivePromise;
 
@@ -164,6 +201,9 @@ export class IdentityProcessor extends WorkerHost {
         userId,
         academicYearId,
         fileName: zipFileName,
+        generated,
+        skipped: skipped.length,
+        skippedNames: skipped.slice(0, 20).map((s) => `${s.name} (${s.classroom})`),
       });
     } catch (err: any) {
       this.logger.error('Error fatal procesando carnets masivos', err?.stack || err);

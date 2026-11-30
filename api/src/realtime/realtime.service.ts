@@ -133,13 +133,23 @@ export class RealtimeService {
     userId: string;
     academicYearId: string;
     fileName: string;
+    generated?: number;
+    skipped?: number;
+    skippedNames?: string[];
   }): void {
+    const skipped = payload.skipped ?? 0;
     this.sendToUser(payload.userId, {
       type: 'carnets-ready',
       data: {
-        message: '¡Tu lote de carnets está listo para impresión!',
+        message:
+          skipped > 0
+            ? `Lote listo con ${payload.generated ?? 0} carnets. ${skipped} no se pudieron generar: revisa NO_GENERADOS.txt dentro del ZIP.`
+            : '¡Tu lote de carnets está listo para impresión!',
         fileName: payload.fileName,
         academicYearId: payload.academicYearId,
+        generated: payload.generated,
+        skipped,
+        skippedNames: payload.skippedNames ?? [],
       },
     });
   }

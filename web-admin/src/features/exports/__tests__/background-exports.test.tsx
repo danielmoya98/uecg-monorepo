@@ -8,7 +8,7 @@ vi.mock('@/features/identity/providers/socket-provider', () => ({
 vi.mock('@/shared/utils/sound', () => ({ playNotificationSound: vi.fn() }))
 const download = vi.fn()
 vi.mock('@/shared/utils/download', () => ({ downloadFileFromApi: (...a: unknown[]) => download(...a) }))
-const { toast } = vi.hoisted(() => ({ toast: { loading: vi.fn(), success: vi.fn(), error: vi.fn() } }))
+const { toast } = vi.hoisted(() => ({ toast: { loading: vi.fn(), success: vi.fn(), error: vi.fn(), warning: vi.fn() } }))
 vi.mock('sonner', () => ({ toast }))
 
 import { BackgroundExportsOrchestrator } from '../components/background-exports-orchestrator'
@@ -36,6 +36,18 @@ describe('BackgroundExportsOrchestrator', () => {
     const opts = toast.success.mock.calls[0][1] as { action: { onClick: () => void } }
     opts.action.onClick()
     expect(download).toHaveBeenCalledTimes(2)
+  })
+
+  it('lote con omitidos: avisa cuántos faltan y quiénes en vez de omitirlos en silencio', () => {
+    render(<BackgroundExportsOrchestrator />)
+    act(() =>
+      listeners.get('carnets-ready')!({ fileName: 'c.zip', generated: 9, skipped: 1, skippedNames: ['Rojas Ana (1 A)'] }),
+    )
+    expect(toast.success).not.toHaveBeenCalled()
+    expect(toast.warning).toHaveBeenCalledWith(
+      expect.stringContaining('1 carnet'),
+      expect.objectContaining({ description: expect.stringContaining('Rojas Ana') }),
+    )
   })
 
   it('fallo de horarios: avisa con el mensaje del servidor', () => {

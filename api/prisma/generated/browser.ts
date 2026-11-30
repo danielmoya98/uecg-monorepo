@@ -83,6 +83,11 @@ export type ScheduleSlot = Prisma.ScheduleSlotModel
  */
 export type Student = Prisma.StudentModel
 /**
+ * Model CarnetIssue
+ * Historial del carnet: quién lo emitió, repuso o anuló, cuándo y con qué versión del QR.
+ */
+export type CarnetIssue = Prisma.CarnetIssueModel
+/**
  * Model Enrollment
  * 
  */

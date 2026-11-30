@@ -36,16 +36,28 @@ export function BackgroundExportsOrchestrator() {
       })
     }
 
-    const handleCarnetsReady = (data: { fileName: string }) => {
+    const handleCarnetsReady = (data: {
+      fileName: string
+      generated?: number
+      skipped?: number
+      skippedNames?: string[]
+    }) => {
       setCarnetsExporting(false, null)
       playNotificationSound()
 
       // Descarga automática sin bloquear al usuario
       downloadFileFromApi(`/identity/export/zip/download/${data.fileName}`, data.fileName)
 
-      toast.success('¡Lote de Carnets Generado!', {
+      const skipped = data.skipped ?? 0
+      // Los carnets que fallaron no se omiten en silencio: se nombran y van listados en el ZIP.
+      const notify = skipped > 0 ? toast.warning : toast.success
+      const names = (data.skippedNames ?? []).slice(0, 3).join(', ')
+      notify(skipped > 0 ? `Lote generado con ${skipped} carnet(s) faltante(s)` : '¡Lote de Carnets Generado!', {
         id: 'carnets-mass-export',
-        description: 'El archivo ZIP se ha descargado y está listo para imprenta.',
+        description:
+          skipped > 0
+            ? `Se generaron ${data.generated ?? 0}. Faltan: ${names}${skipped > 3 ? '…' : ''}. La lista completa está en NO_GENERADOS.txt; genéralos uno por uno desde Estudiantes.`
+            : 'El archivo ZIP se ha descargado y está listo para imprenta.',
         duration: 10000,
         action: {
           label: 'Descargar de nuevo',

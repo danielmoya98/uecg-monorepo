@@ -11,15 +11,36 @@ import { ConfigService } from '@nestjs/config';
 import { Queue } from 'bullmq';
 import * as crypto from 'crypto';
 import * as QRCode from 'qrcode';
-import * as fs from 'fs';
-import * as path from 'path';
 import type { Response } from 'express';
+import { EncryptionService } from '../common/services/encryption.service';
+import { sendExportZip } from '../common/helpers/export-file';
+import { CarnetIssueReason } from '../../prisma/generated/client';
+
+/** Inscripciones con las que el carnet sigue siendo válido en la gestión activa. */
+export const CARNET_VALID_ENROLLMENT_STATUSES = ['INSCRITO', 'OBSERVADO'] as const;
+
+/** Estado del carnet tal como lo ven el panel y la app. */
+export type CarnetStatus = 'ACTIVE' | 'REVOKED' | 'NOT_ISSUED' | 'NOT_ENROLLED';
+
+export type CarnetReissueReason = 'PERDIDA' | 'DETERIORO';
+
+interface IssueOptions {
+  userId?: string | null;
+  note?: string | null;
+}
+
+const QR_OPTIONS = {
+  errorCorrectionLevel: 'H' as const,
+  margin: 1,
+  color: { dark: '#000000', light: '#FFFFFF' },
+};
 
 @Injectable()
 export class IdentityService {
   constructor(
     private prisma: PrismaService,
     private configService: ConfigService,
+    private encryption: EncryptionService,
     @InjectQueue('identity-queue') private exportQueue: Queue,
   ) {}
 
@@ -46,28 +67,73 @@ export class IdentityService {
     return `${payload}:${hash}`;
   }
 
+  private async toQrDataUrl(token: string): Promise<string> {
+    try {
+      return await QRCode.toDataURL(token, QR_OPTIONS);
+    } catch {
+      throw new InternalServerErrorException('No se pudo dibujar el código QR del carnet.');
+    }
+  }
+
+  /** Un carnet inactivo con versión > 1 o con una anulación registrada fue anulado (no "pendiente"). */
+  private resolveStatus(
+    student: { hasActiveQr: boolean; qrTokenVersion: number },
+    lastReason?: CarnetIssueReason | null,
+  ): Exclude<CarnetStatus, 'NOT_ENROLLED'> {
+    if (student.hasActiveQr) return 'ACTIVE';
+    if (lastReason === 'REVOCACION' || student.qrTokenVersion > 1) return 'REVOKED';
+    return 'NOT_ISSUED';
+  }
+
+  private async loadHistory(studentId: string, take = 15) {
+    const rows = await this.prisma.carnetIssue.findMany({
+      where: { studentId },
+      orderBy: { createdAt: 'desc' },
+      take,
+      select: {
+        id: true,
+        version: true,
+        reason: true,
+        note: true,
+        createdAt: true,
+        issuedBy: { select: { fullName: true, email: true } },
+      },
+    });
+    return rows.map((r) => {
+      return {
+        id: r.id,
+        version: r.version,
+        reason: r.reason,
+        note: r.note,
+        createdAt: r.createdAt,
+        issuedBy: r.issuedBy?.fullName || r.issuedBy?.email || null,
+      };
+    });
+  }
+
   async getStudentQR(studentId: string) {
     const student = await this.prisma.student.findUnique({
       where: { id: studentId },
+      select: { id: true, ci: true, hasActiveQr: true, qrTokenVersion: true },
     });
     if (!student) throw new NotFoundException('Estudiante no encontrado');
 
-    if (!student.hasActiveQr) return { isActive: false, qr: null };
+    const history = await this.loadHistory(student.id);
+    const status = this.resolveStatus(student, history[0]?.reason);
+    const qr = student.hasActiveQr
+      ? await this.toQrDataUrl(this.generateSignedToken(student.id, student.qrTokenVersion))
+      : null;
 
-    try {
-      const signedToken = this.generateSignedToken(
-        student.id,
-        student.qrTokenVersion,
-      );
-      const qr = await QRCode.toDataURL(signedToken, {
-        errorCorrectionLevel: 'H',
-        margin: 1,
-        color: { dark: '#000000', light: '#FFFFFF' },
-      });
-      return { isActive: true, qr };
-    } catch {
-      throw new InternalServerErrorException('Error al generar el QR');
-    }
+    return {
+      isActive: student.hasActiveQr,
+      status,
+      qr,
+      version: student.qrTokenVersion,
+      // El CI se guarda cifrado: el carnet impreso debe mostrarlo legible.
+      ci: this.encryption.decrypt(student.ci),
+      issuesCount: history.filter((h) => h.reason !== 'REVOCACION').length,
+      history,
+    };
   }
 
   /**
@@ -86,9 +152,10 @@ export class IdentityService {
         rudeCode: true,
         hasActiveQr: true,
         qrTokenVersion: true,
+        carnetIssues: { orderBy: { createdAt: 'desc' }, take: 1, select: { reason: true } },
         enrollments: {
           where: {
-            status: { in: ['INSCRITO', 'OBSERVADO'] },
+            status: { in: [...CARNET_VALID_ENROLLMENT_STATUSES] },
             academicYear: { status: 'ACTIVE' },
           },
           take: 1,
@@ -108,11 +175,16 @@ export class IdentityService {
     }
 
     const enrollment = student.enrollments[0];
+    const baseStatus = this.resolveStatus(student, student.carnetIssues[0]?.reason);
+    // Sin inscripción vigente el QR no pasa en portería: no se muestra para no confundir.
+    const status: CarnetStatus = baseStatus === 'ACTIVE' && !enrollment ? 'NOT_ENROLLED' : baseStatus;
+    const usable = status === 'ACTIVE';
+
     return {
-      isActive: student.hasActiveQr,
-      token: student.hasActiveQr
-        ? this.generateSignedToken(student.id, student.qrTokenVersion)
-        : null,
+      isActive: usable,
+      status,
+      version: student.qrTokenVersion,
+      token: usable ? this.generateSignedToken(student.id, student.qrTokenVersion) : null,
       student: {
         fullName: [student.names, student.lastNamePaterno, student.lastNameMaterno]
           .filter(Boolean)
@@ -125,36 +197,136 @@ export class IdentityService {
     };
   }
 
-  async generateNewQR(studentId: string) {
-    const student = await this.prisma.student.update({
+  /**
+   * Emite (o vuelve a emitir) el carnet y deja constancia en el historial.
+   * Si ya había un carnet activo, o si es una reposición, cambia la versión del QR:
+   * así el carnet anterior (perdido, deteriorado o reimpreso) deja de funcionar.
+   */
+  private async issueCarnet(studentId: string, reason: CarnetIssueReason, opts: IssueOptions = {}) {
+    const current = await this.prisma.student.findUnique({
       where: { id: studentId },
-      data: { hasActiveQr: true },
+      select: { id: true, hasActiveQr: true, qrTokenVersion: true },
     });
-    const signedToken = this.generateSignedToken(
-      student.id,
-      student.qrTokenVersion,
-    );
-    const qr = await QRCode.toDataURL(signedToken, {
-      errorCorrectionLevel: 'H',
-      margin: 1,
-      color: { dark: '#000000', light: '#FFFFFF' },
+    if (!current) throw new NotFoundException('Estudiante no encontrado');
+
+    const isReplacement = reason === 'REPOSICION_PERDIDA' || reason === 'REPOSICION_DETERIORO';
+    const rotate = current.hasActiveQr || isReplacement;
+
+    const student = await this.prisma.$transaction(async (tx) => {
+      const updated = await tx.student.update({
+        where: { id: studentId },
+        data: {
+          hasActiveQr: true,
+          ...(rotate ? { qrTokenVersion: { increment: 1 } } : {}),
+        },
+        select: { id: true, qrTokenVersion: true },
+      });
+      await tx.carnetIssue.create({
+        data: {
+          studentId,
+          version: updated.qrTokenVersion,
+          reason,
+          note: opts.note?.trim() || null,
+          issuedById: opts.userId ?? null,
+        },
+      });
+      return updated;
     });
+
+    const qr = await this.toQrDataUrl(this.generateSignedToken(student.id, student.qrTokenVersion));
+    return { student, qr, replacedPrevious: current.hasActiveQr };
+  }
+
+  async generateNewQR(studentId: string, userId?: string) {
+    const { qr, student, replacedPrevious } = await this.issueCarnet(studentId, 'EMISION', { userId });
     return {
-      message: 'Carnet activado y generado exitosamente',
+      message: replacedPrevious
+        ? 'Se emitió un carnet nuevo. El carnet anterior ya no sirve para ingresar.'
+        : 'Carnet activado y generado exitosamente',
       isActive: true,
+      status: 'ACTIVE' as const,
+      version: student.qrTokenVersion,
       qr,
     };
   }
 
-  async revokeQR(studentId: string) {
-    await this.prisma.student.update({
+  /** Reposición en un solo paso: anula el carnet actual y emite uno nuevo. */
+  async reissueCarnet(
+    studentId: string,
+    reason: CarnetReissueReason,
+    userId?: string,
+    note?: string,
+  ) {
+    const { qr, student } = await this.issueCarnet(
+      studentId,
+      reason === 'PERDIDA' ? 'REPOSICION_PERDIDA' : 'REPOSICION_DETERIORO',
+      { userId, note },
+    );
+    return {
+      message:
+        reason === 'PERDIDA'
+          ? 'Carnet repuesto. El carnet perdido quedó anulado: si alguien lo presenta, portería lo verá como inválido.'
+          : 'Carnet repuesto. El carnet anterior quedó anulado; retíralo al entregar el nuevo.',
+      isActive: true,
+      status: 'ACTIVE' as const,
+      version: student.qrTokenVersion,
+      qr,
+    };
+  }
+
+  /**
+   * Carnet para el lote de impresión. Si el estudiante ya tiene uno activo se reimprime
+   * la misma versión (es el mismo carnet); si no tenía, se activa. Queda en el historial.
+   */
+  async carnetForBatch(studentId: string, userId?: string): Promise<string> {
+    const current = await this.prisma.student.findUnique({
       where: { id: studentId },
-      data: { qrTokenVersion: { increment: 1 }, hasActiveQr: false },
+      select: { id: true, hasActiveQr: true, qrTokenVersion: true },
     });
+    if (!current) throw new NotFoundException('Estudiante no encontrado');
+
+    if (!current.hasActiveQr) {
+      const { qr } = await this.issueCarnet(studentId, 'LOTE', { userId });
+      return qr;
+    }
+    await this.prisma.carnetIssue.create({
+      data: { studentId, version: current.qrTokenVersion, reason: 'LOTE', issuedById: userId ?? null },
+    });
+    return this.toQrDataUrl(this.generateSignedToken(current.id, current.qrTokenVersion));
+  }
+
+  async revokeQR(studentId: string, userId?: string, note?: string) {
+    const current = await this.prisma.student.findUnique({
+      where: { id: studentId },
+      select: { qrTokenVersion: true },
+    });
+    if (!current) throw new NotFoundException('Estudiante no encontrado');
+
+    await this.prisma.$transaction([
+      this.prisma.student.update({
+        where: { id: studentId },
+        data: { qrTokenVersion: { increment: 1 }, hasActiveQr: false },
+      }),
+      this.prisma.carnetIssue.create({
+        data: {
+          studentId,
+          version: current.qrTokenVersion,
+          reason: 'REVOCACION',
+          note: note?.trim() || null,
+          issuedById: userId ?? null,
+        },
+      }),
+    ]);
     return {
       message:
         'Carnet revocado. El estudiante no podrá ingresar hasta emitir uno nuevo.',
     };
+  }
+
+  async getCarnetHistory(studentId: string) {
+    const exists = await this.prisma.student.findUnique({ where: { id: studentId }, select: { id: true } });
+    if (!exists) throw new NotFoundException('Estudiante no encontrado');
+    return this.loadHistory(studentId, 50);
   }
 
   async requestMassiveCarnets(
@@ -173,10 +345,14 @@ export class IdentityService {
     };
   }
 
+  /**
+   * Valida un QR escaneado (portería, pasillo, asistencia, ingreso a la app).
+   * Exige firma válida, la versión vigente del carnet y una inscripción vigente en la gestión activa.
+   */
   async validateQrToken(scannedToken: string): Promise<string> {
-    const parts = scannedToken.split(':');
+    const parts = (scannedToken ?? '').trim().split(':');
     if (parts.length !== 3)
-      throw new BadRequestException('Formato de QR inválido o corrupto.'); // 🔥 400 No 500
+      throw new BadRequestException('Formato de QR inválido o corrupto.');
 
     const [studentId, versionStr, hash] = parts;
 
@@ -194,39 +370,49 @@ export class IdentityService {
       hashBuffer.length !== expectedBuffer.length ||
       !crypto.timingSafeEqual(hashBuffer, expectedBuffer)
     ) {
-      throw new BadRequestException('Firma de QR adulterada (Posible Fraude).'); // 🔥 400
+      throw new BadRequestException('Firma de QR adulterada (Posible Fraude).');
     }
 
     const student = await this.prisma.student.findUnique({
       where: { id: studentId },
-      select: { qrTokenVersion: true, hasActiveQr: true },
+      select: {
+        qrTokenVersion: true,
+        hasActiveQr: true,
+        enrollments: {
+          where: {
+            status: { in: [...CARNET_VALID_ENROLLMENT_STATUSES] },
+            academicYear: { status: 'ACTIVE' },
+          },
+          take: 1,
+          select: { id: true },
+        },
+      },
     });
 
     if (!student) throw new NotFoundException('Estudiante no encontrado.');
 
-    if (
-      !student.hasActiveQr ||
-      student.qrTokenVersion !== parseInt(versionStr, 10)
-    ) {
-      // 🔥 401 Unauthorized para carnets revocados
+    const scannedVersion = parseInt(versionStr, 10);
+    if (student.hasActiveQr && scannedVersion < student.qrTokenVersion) {
+      throw new ForbiddenException(
+        'Este carnet fue REEMPLAZADO por uno nuevo (reposición). Retenga el carnet.',
+      );
+    }
+    if (!student.hasActiveQr || student.qrTokenVersion !== scannedVersion) {
       throw new ForbiddenException(
         'Este Carnet ha sido REVOCADO o está INACTIVO. Retenga el carnet.',
+      );
+    }
+
+    if (student.enrollments.length === 0) {
+      throw new ForbiddenException(
+        'El estudiante no tiene inscripción vigente en la gestión actual (retirado o trasladado). Retenga el carnet.',
       );
     }
 
     return studentId;
   }
 
-  async downloadZip(fileName: string, res: Response) {
-    const filePath = path.join(process.cwd(), 'temp-exports', fileName);
-    if (!fs.existsSync(filePath)) {
-      throw new NotFoundException('El archivo ya no existe o expiró.');
-    }
-    res.set({
-      'Content-Type': 'application/zip',
-      'Content-Disposition': `attachment; filename="${fileName}"`,
-    });
-    const fileStream = fs.createReadStream(filePath);
-    fileStream.pipe(res);
+  downloadZip(fileName: string, res: Response) {
+    sendExportZip(fileName, res);
   }
 }

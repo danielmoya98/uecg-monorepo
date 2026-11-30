@@ -495,6 +495,7 @@ export type StudentWhereInput = {
   hallwayChecks?: Prisma.HallwayCheckLogListRelationFilter
   disciplinaryRecords?: Prisma.DisciplinaryRecordListRelationFilter
   citations?: Prisma.ParentCitationListRelationFilter
+  carnetIssues?: Prisma.CarnetIssueListRelationFilter
   user?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
 }
 
@@ -547,6 +548,7 @@ export type StudentOrderByWithRelationInput = {
   hallwayChecks?: Prisma.HallwayCheckLogOrderByRelationAggregateInput
   disciplinaryRecords?: Prisma.DisciplinaryRecordOrderByRelationAggregateInput
   citations?: Prisma.ParentCitationOrderByRelationAggregateInput
+  carnetIssues?: Prisma.CarnetIssueOrderByRelationAggregateInput
   user?: Prisma.UserOrderByWithRelationInput
 }
 
@@ -602,6 +604,7 @@ export type StudentWhereUniqueInput = Prisma.AtLeast<{
   hallwayChecks?: Prisma.HallwayCheckLogListRelationFilter
   disciplinaryRecords?: Prisma.DisciplinaryRecordListRelationFilter
   citations?: Prisma.ParentCitationListRelationFilter
+  carnetIssues?: Prisma.CarnetIssueListRelationFilter
   user?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
 }, "id" | "rudeCode" | "ciHash">
 
@@ -750,6 +753,7 @@ export type StudentCreateInput = {
   hallwayChecks?: Prisma.HallwayCheckLogCreateNestedManyWithoutStudentInput
   disciplinaryRecords?: Prisma.DisciplinaryRecordCreateNestedManyWithoutStudentInput
   citations?: Prisma.ParentCitationCreateNestedManyWithoutStudentInput
+  carnetIssues?: Prisma.CarnetIssueCreateNestedManyWithoutStudentInput
   user?: Prisma.UserCreateNestedOneWithoutStudentInput
 }
 
@@ -802,6 +806,7 @@ export type StudentUncheckedCreateInput = {
   hallwayChecks?: Prisma.HallwayCheckLogUncheckedCreateNestedManyWithoutStudentInput
   disciplinaryRecords?: Prisma.DisciplinaryRecordUncheckedCreateNestedManyWithoutStudentInput
   citations?: Prisma.ParentCitationUncheckedCreateNestedManyWithoutStudentInput
+  carnetIssues?: Prisma.CarnetIssueUncheckedCreateNestedManyWithoutStudentInput
   user?: Prisma.UserUncheckedCreateNestedOneWithoutStudentInput
 }
 
@@ -854,6 +859,7 @@ export type StudentUpdateInput = {
   hallwayChecks?: Prisma.HallwayCheckLogUpdateManyWithoutStudentNestedInput
   disciplinaryRecords?: Prisma.DisciplinaryRecordUpdateManyWithoutStudentNestedInput
   citations?: Prisma.ParentCitationUpdateManyWithoutStudentNestedInput
+  carnetIssues?: Prisma.CarnetIssueUpdateManyWithoutStudentNestedInput
   user?: Prisma.UserUpdateOneWithoutStudentNestedInput
 }
 
@@ -906,6 +912,7 @@ export type StudentUncheckedUpdateInput = {
   hallwayChecks?: Prisma.HallwayCheckLogUncheckedUpdateManyWithoutStudentNestedInput
   disciplinaryRecords?: Prisma.DisciplinaryRecordUncheckedUpdateManyWithoutStudentNestedInput
   citations?: Prisma.ParentCitationUncheckedUpdateManyWithoutStudentNestedInput
+  carnetIssues?: Prisma.CarnetIssueUncheckedUpdateManyWithoutStudentNestedInput
   user?: Prisma.UserUncheckedUpdateOneWithoutStudentNestedInput
 }
 
@@ -1247,6 +1254,20 @@ export type StudentUpdatetalentModalityInput = {
   push?: string | string[]
 }
 
+export type StudentCreateNestedOneWithoutCarnetIssuesInput = {
+  create?: Prisma.XOR<Prisma.StudentCreateWithoutCarnetIssuesInput, Prisma.StudentUncheckedCreateWithoutCarnetIssuesInput>
+  connectOrCreate?: Prisma.StudentCreateOrConnectWithoutCarnetIssuesInput
+  connect?: Prisma.StudentWhereUniqueInput
+}
+
+export type StudentUpdateOneRequiredWithoutCarnetIssuesNestedInput = {
+  create?: Prisma.XOR<Prisma.StudentCreateWithoutCarnetIssuesInput, Prisma.StudentUncheckedCreateWithoutCarnetIssuesInput>
+  connectOrCreate?: Prisma.StudentCreateOrConnectWithoutCarnetIssuesInput
+  upsert?: Prisma.StudentUpsertWithoutCarnetIssuesInput
+  connect?: Prisma.StudentWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.StudentUpdateToOneWithWhereWithoutCarnetIssuesInput, Prisma.StudentUpdateWithoutCarnetIssuesInput>, Prisma.StudentUncheckedUpdateWithoutCarnetIssuesInput>
+}
+
 export type StudentCreateNestedOneWithoutEnrollmentsInput = {
   create?: Prisma.XOR<Prisma.StudentCreateWithoutEnrollmentsInput, Prisma.StudentUncheckedCreateWithoutEnrollmentsInput>
   connectOrCreate?: Prisma.StudentCreateOrConnectWithoutEnrollmentsInput
@@ -1394,6 +1415,7 @@ export type StudentCreateWithoutUserInput = {
   hallwayChecks?: Prisma.HallwayCheckLogCreateNestedManyWithoutStudentInput
   disciplinaryRecords?: Prisma.DisciplinaryRecordCreateNestedManyWithoutStudentInput
   citations?: Prisma.ParentCitationCreateNestedManyWithoutStudentInput
+  carnetIssues?: Prisma.CarnetIssueCreateNestedManyWithoutStudentInput
 }
 
 export type StudentUncheckedCreateWithoutUserInput = {
@@ -1445,6 +1467,7 @@ export type StudentUncheckedCreateWithoutUserInput = {
   hallwayChecks?: Prisma.HallwayCheckLogUncheckedCreateNestedManyWithoutStudentInput
   disciplinaryRecords?: Prisma.DisciplinaryRecordUncheckedCreateNestedManyWithoutStudentInput
   citations?: Prisma.ParentCitationUncheckedCreateNestedManyWithoutStudentInput
+  carnetIssues?: Prisma.CarnetIssueUncheckedCreateNestedManyWithoutStudentInput
 }
 
 export type StudentCreateOrConnectWithoutUserInput = {
@@ -1512,6 +1535,7 @@ export type StudentUpdateWithoutUserInput = {
   hallwayChecks?: Prisma.HallwayCheckLogUpdateManyWithoutStudentNestedInput
   disciplinaryRecords?: Prisma.DisciplinaryRecordUpdateManyWithoutStudentNestedInput
   citations?: Prisma.ParentCitationUpdateManyWithoutStudentNestedInput
+  carnetIssues?: Prisma.CarnetIssueUpdateManyWithoutStudentNestedInput
 }
 
 export type StudentUncheckedUpdateWithoutUserInput = {
@@ -1563,6 +1587,231 @@ export type StudentUncheckedUpdateWithoutUserInput = {
   hallwayChecks?: Prisma.HallwayCheckLogUncheckedUpdateManyWithoutStudentNestedInput
   disciplinaryRecords?: Prisma.DisciplinaryRecordUncheckedUpdateManyWithoutStudentNestedInput
   citations?: Prisma.ParentCitationUncheckedUpdateManyWithoutStudentNestedInput
+  carnetIssues?: Prisma.CarnetIssueUncheckedUpdateManyWithoutStudentNestedInput
+}
+
+export type StudentCreateWithoutCarnetIssuesInput = {
+  id?: string
+  rudeCode?: string | null
+  documentType?: string
+  complement?: string | null
+  expedition?: string | null
+  ci?: string | null
+  ciHash?: string | null
+  lastNamePaterno?: string | null
+  lastNameMaterno?: string | null
+  names: string
+  gender: $Enums.Gender
+  birthDate: Date | string
+  birthCountry?: string
+  birthDepartment?: string | null
+  birthProvince?: string | null
+  birthLocality?: string | null
+  certOficialia?: string | null
+  certLibro?: string | null
+  certPartida?: string | null
+  certFolio?: string | null
+  hasDisability?: boolean
+  disabilityCode?: string | null
+  disabilityType?: string | null
+  disabilityDegree?: string | null
+  hasAutism?: boolean
+  autismType?: string | null
+  disabilityRegistry?: string | null
+  disabilityOrigin?: string | null
+  learningDisabilityStatus?: string
+  learningDisabilityTypes?: Prisma.StudentCreatelearningDisabilityTypesInput | string[]
+  learningSupportLocation?: Prisma.StudentCreatelearningSupportLocationInput | string[]
+  hasExtraordinaryTalent?: boolean
+  talentType?: string | null
+  talentSpecifics?: Prisma.StudentCreatetalentSpecificsInput | string[]
+  talentIQ?: string | null
+  talentModality?: Prisma.StudentCreatetalentModalityInput | string[]
+  qrTokenVersion?: number
+  hasActiveQr?: boolean
+  allowsAutonomousDeparture?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  enrollments?: Prisma.EnrollmentCreateNestedManyWithoutStudentInput
+  guardians?: Prisma.StudentGuardianCreateNestedManyWithoutStudentInput
+  temporaryPasses?: Prisma.TemporaryPickupPassCreateNestedManyWithoutStudentInput
+  departures?: Prisma.StudentDepartureCreateNestedManyWithoutStudentInput
+  hallwayChecks?: Prisma.HallwayCheckLogCreateNestedManyWithoutStudentInput
+  disciplinaryRecords?: Prisma.DisciplinaryRecordCreateNestedManyWithoutStudentInput
+  citations?: Prisma.ParentCitationCreateNestedManyWithoutStudentInput
+  user?: Prisma.UserCreateNestedOneWithoutStudentInput
+}
+
+export type StudentUncheckedCreateWithoutCarnetIssuesInput = {
+  id?: string
+  rudeCode?: string | null
+  documentType?: string
+  complement?: string | null
+  expedition?: string | null
+  ci?: string | null
+  ciHash?: string | null
+  lastNamePaterno?: string | null
+  lastNameMaterno?: string | null
+  names: string
+  gender: $Enums.Gender
+  birthDate: Date | string
+  birthCountry?: string
+  birthDepartment?: string | null
+  birthProvince?: string | null
+  birthLocality?: string | null
+  certOficialia?: string | null
+  certLibro?: string | null
+  certPartida?: string | null
+  certFolio?: string | null
+  hasDisability?: boolean
+  disabilityCode?: string | null
+  disabilityType?: string | null
+  disabilityDegree?: string | null
+  hasAutism?: boolean
+  autismType?: string | null
+  disabilityRegistry?: string | null
+  disabilityOrigin?: string | null
+  learningDisabilityStatus?: string
+  learningDisabilityTypes?: Prisma.StudentCreatelearningDisabilityTypesInput | string[]
+  learningSupportLocation?: Prisma.StudentCreatelearningSupportLocationInput | string[]
+  hasExtraordinaryTalent?: boolean
+  talentType?: string | null
+  talentSpecifics?: Prisma.StudentCreatetalentSpecificsInput | string[]
+  talentIQ?: string | null
+  talentModality?: Prisma.StudentCreatetalentModalityInput | string[]
+  qrTokenVersion?: number
+  hasActiveQr?: boolean
+  allowsAutonomousDeparture?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  enrollments?: Prisma.EnrollmentUncheckedCreateNestedManyWithoutStudentInput
+  guardians?: Prisma.StudentGuardianUncheckedCreateNestedManyWithoutStudentInput
+  temporaryPasses?: Prisma.TemporaryPickupPassUncheckedCreateNestedManyWithoutStudentInput
+  departures?: Prisma.StudentDepartureUncheckedCreateNestedManyWithoutStudentInput
+  hallwayChecks?: Prisma.HallwayCheckLogUncheckedCreateNestedManyWithoutStudentInput
+  disciplinaryRecords?: Prisma.DisciplinaryRecordUncheckedCreateNestedManyWithoutStudentInput
+  citations?: Prisma.ParentCitationUncheckedCreateNestedManyWithoutStudentInput
+  user?: Prisma.UserUncheckedCreateNestedOneWithoutStudentInput
+}
+
+export type StudentCreateOrConnectWithoutCarnetIssuesInput = {
+  where: Prisma.StudentWhereUniqueInput
+  create: Prisma.XOR<Prisma.StudentCreateWithoutCarnetIssuesInput, Prisma.StudentUncheckedCreateWithoutCarnetIssuesInput>
+}
+
+export type StudentUpsertWithoutCarnetIssuesInput = {
+  update: Prisma.XOR<Prisma.StudentUpdateWithoutCarnetIssuesInput, Prisma.StudentUncheckedUpdateWithoutCarnetIssuesInput>
+  create: Prisma.XOR<Prisma.StudentCreateWithoutCarnetIssuesInput, Prisma.StudentUncheckedCreateWithoutCarnetIssuesInput>
+  where?: Prisma.StudentWhereInput
+}
+
+export type StudentUpdateToOneWithWhereWithoutCarnetIssuesInput = {
+  where?: Prisma.StudentWhereInput
+  data: Prisma.XOR<Prisma.StudentUpdateWithoutCarnetIssuesInput, Prisma.StudentUncheckedUpdateWithoutCarnetIssuesInput>
+}
+
+export type StudentUpdateWithoutCarnetIssuesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  rudeCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  documentType?: Prisma.StringFieldUpdateOperationsInput | string
+  complement?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  expedition?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ci?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ciHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastNamePaterno?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastNameMaterno?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  names?: Prisma.StringFieldUpdateOperationsInput | string
+  gender?: Prisma.EnumGenderFieldUpdateOperationsInput | $Enums.Gender
+  birthDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  birthCountry?: Prisma.StringFieldUpdateOperationsInput | string
+  birthDepartment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  birthProvince?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  birthLocality?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  certOficialia?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  certLibro?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  certPartida?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  certFolio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  hasDisability?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  disabilityCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  disabilityType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  disabilityDegree?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  hasAutism?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  autismType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  disabilityRegistry?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  disabilityOrigin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  learningDisabilityStatus?: Prisma.StringFieldUpdateOperationsInput | string
+  learningDisabilityTypes?: Prisma.StudentUpdatelearningDisabilityTypesInput | string[]
+  learningSupportLocation?: Prisma.StudentUpdatelearningSupportLocationInput | string[]
+  hasExtraordinaryTalent?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  talentType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  talentSpecifics?: Prisma.StudentUpdatetalentSpecificsInput | string[]
+  talentIQ?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  talentModality?: Prisma.StudentUpdatetalentModalityInput | string[]
+  qrTokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  hasActiveQr?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  allowsAutonomousDeparture?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  enrollments?: Prisma.EnrollmentUpdateManyWithoutStudentNestedInput
+  guardians?: Prisma.StudentGuardianUpdateManyWithoutStudentNestedInput
+  temporaryPasses?: Prisma.TemporaryPickupPassUpdateManyWithoutStudentNestedInput
+  departures?: Prisma.StudentDepartureUpdateManyWithoutStudentNestedInput
+  hallwayChecks?: Prisma.HallwayCheckLogUpdateManyWithoutStudentNestedInput
+  disciplinaryRecords?: Prisma.DisciplinaryRecordUpdateManyWithoutStudentNestedInput
+  citations?: Prisma.ParentCitationUpdateManyWithoutStudentNestedInput
+  user?: Prisma.UserUpdateOneWithoutStudentNestedInput
+}
+
+export type StudentUncheckedUpdateWithoutCarnetIssuesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  rudeCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  documentType?: Prisma.StringFieldUpdateOperationsInput | string
+  complement?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  expedition?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ci?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ciHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastNamePaterno?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastNameMaterno?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  names?: Prisma.StringFieldUpdateOperationsInput | string
+  gender?: Prisma.EnumGenderFieldUpdateOperationsInput | $Enums.Gender
+  birthDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  birthCountry?: Prisma.StringFieldUpdateOperationsInput | string
+  birthDepartment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  birthProvince?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  birthLocality?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  certOficialia?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  certLibro?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  certPartida?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  certFolio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  hasDisability?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  disabilityCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  disabilityType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  disabilityDegree?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  hasAutism?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  autismType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  disabilityRegistry?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  disabilityOrigin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  learningDisabilityStatus?: Prisma.StringFieldUpdateOperationsInput | string
+  learningDisabilityTypes?: Prisma.StudentUpdatelearningDisabilityTypesInput | string[]
+  learningSupportLocation?: Prisma.StudentUpdatelearningSupportLocationInput | string[]
+  hasExtraordinaryTalent?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  talentType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  talentSpecifics?: Prisma.StudentUpdatetalentSpecificsInput | string[]
+  talentIQ?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  talentModality?: Prisma.StudentUpdatetalentModalityInput | string[]
+  qrTokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  hasActiveQr?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  allowsAutonomousDeparture?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  enrollments?: Prisma.EnrollmentUncheckedUpdateManyWithoutStudentNestedInput
+  guardians?: Prisma.StudentGuardianUncheckedUpdateManyWithoutStudentNestedInput
+  temporaryPasses?: Prisma.TemporaryPickupPassUncheckedUpdateManyWithoutStudentNestedInput
+  departures?: Prisma.StudentDepartureUncheckedUpdateManyWithoutStudentNestedInput
+  hallwayChecks?: Prisma.HallwayCheckLogUncheckedUpdateManyWithoutStudentNestedInput
+  disciplinaryRecords?: Prisma.DisciplinaryRecordUncheckedUpdateManyWithoutStudentNestedInput
+  citations?: Prisma.ParentCitationUncheckedUpdateManyWithoutStudentNestedInput
+  user?: Prisma.UserUncheckedUpdateOneWithoutStudentNestedInput
 }
 
 export type StudentCreateWithoutEnrollmentsInput = {
@@ -1613,6 +1862,7 @@ export type StudentCreateWithoutEnrollmentsInput = {
   hallwayChecks?: Prisma.HallwayCheckLogCreateNestedManyWithoutStudentInput
   disciplinaryRecords?: Prisma.DisciplinaryRecordCreateNestedManyWithoutStudentInput
   citations?: Prisma.ParentCitationCreateNestedManyWithoutStudentInput
+  carnetIssues?: Prisma.CarnetIssueCreateNestedManyWithoutStudentInput
   user?: Prisma.UserCreateNestedOneWithoutStudentInput
 }
 
@@ -1664,6 +1914,7 @@ export type StudentUncheckedCreateWithoutEnrollmentsInput = {
   hallwayChecks?: Prisma.HallwayCheckLogUncheckedCreateNestedManyWithoutStudentInput
   disciplinaryRecords?: Prisma.DisciplinaryRecordUncheckedCreateNestedManyWithoutStudentInput
   citations?: Prisma.ParentCitationUncheckedCreateNestedManyWithoutStudentInput
+  carnetIssues?: Prisma.CarnetIssueUncheckedCreateNestedManyWithoutStudentInput
   user?: Prisma.UserUncheckedCreateNestedOneWithoutStudentInput
 }
 
@@ -1731,6 +1982,7 @@ export type StudentUpdateWithoutEnrollmentsInput = {
   hallwayChecks?: Prisma.HallwayCheckLogUpdateManyWithoutStudentNestedInput
   disciplinaryRecords?: Prisma.DisciplinaryRecordUpdateManyWithoutStudentNestedInput
   citations?: Prisma.ParentCitationUpdateManyWithoutStudentNestedInput
+  carnetIssues?: Prisma.CarnetIssueUpdateManyWithoutStudentNestedInput
   user?: Prisma.UserUpdateOneWithoutStudentNestedInput
 }
 
@@ -1782,6 +2034,7 @@ export type StudentUncheckedUpdateWithoutEnrollmentsInput = {
   hallwayChecks?: Prisma.HallwayCheckLogUncheckedUpdateManyWithoutStudentNestedInput
   disciplinaryRecords?: Prisma.DisciplinaryRecordUncheckedUpdateManyWithoutStudentNestedInput
   citations?: Prisma.ParentCitationUncheckedUpdateManyWithoutStudentNestedInput
+  carnetIssues?: Prisma.CarnetIssueUncheckedUpdateManyWithoutStudentNestedInput
   user?: Prisma.UserUncheckedUpdateOneWithoutStudentNestedInput
 }
 
@@ -1833,6 +2086,7 @@ export type StudentCreateWithoutGuardiansInput = {
   hallwayChecks?: Prisma.HallwayCheckLogCreateNestedManyWithoutStudentInput
   disciplinaryRecords?: Prisma.DisciplinaryRecordCreateNestedManyWithoutStudentInput
   citations?: Prisma.ParentCitationCreateNestedManyWithoutStudentInput
+  carnetIssues?: Prisma.CarnetIssueCreateNestedManyWithoutStudentInput
   user?: Prisma.UserCreateNestedOneWithoutStudentInput
 }
 
@@ -1884,6 +2138,7 @@ export type StudentUncheckedCreateWithoutGuardiansInput = {
   hallwayChecks?: Prisma.HallwayCheckLogUncheckedCreateNestedManyWithoutStudentInput
   disciplinaryRecords?: Prisma.DisciplinaryRecordUncheckedCreateNestedManyWithoutStudentInput
   citations?: Prisma.ParentCitationUncheckedCreateNestedManyWithoutStudentInput
+  carnetIssues?: Prisma.CarnetIssueUncheckedCreateNestedManyWithoutStudentInput
   user?: Prisma.UserUncheckedCreateNestedOneWithoutStudentInput
 }
 
@@ -1951,6 +2206,7 @@ export type StudentUpdateWithoutGuardiansInput = {
   hallwayChecks?: Prisma.HallwayCheckLogUpdateManyWithoutStudentNestedInput
   disciplinaryRecords?: Prisma.DisciplinaryRecordUpdateManyWithoutStudentNestedInput
   citations?: Prisma.ParentCitationUpdateManyWithoutStudentNestedInput
+  carnetIssues?: Prisma.CarnetIssueUpdateManyWithoutStudentNestedInput
   user?: Prisma.UserUpdateOneWithoutStudentNestedInput
 }
 
@@ -2002,6 +2258,7 @@ export type StudentUncheckedUpdateWithoutGuardiansInput = {
   hallwayChecks?: Prisma.HallwayCheckLogUncheckedUpdateManyWithoutStudentNestedInput
   disciplinaryRecords?: Prisma.DisciplinaryRecordUncheckedUpdateManyWithoutStudentNestedInput
   citations?: Prisma.ParentCitationUncheckedUpdateManyWithoutStudentNestedInput
+  carnetIssues?: Prisma.CarnetIssueUncheckedUpdateManyWithoutStudentNestedInput
   user?: Prisma.UserUncheckedUpdateOneWithoutStudentNestedInput
 }
 
@@ -2053,6 +2310,7 @@ export type StudentCreateWithoutTemporaryPassesInput = {
   hallwayChecks?: Prisma.HallwayCheckLogCreateNestedManyWithoutStudentInput
   disciplinaryRecords?: Prisma.DisciplinaryRecordCreateNestedManyWithoutStudentInput
   citations?: Prisma.ParentCitationCreateNestedManyWithoutStudentInput
+  carnetIssues?: Prisma.CarnetIssueCreateNestedManyWithoutStudentInput
   user?: Prisma.UserCreateNestedOneWithoutStudentInput
 }
 
@@ -2104,6 +2362,7 @@ export type StudentUncheckedCreateWithoutTemporaryPassesInput = {
   hallwayChecks?: Prisma.HallwayCheckLogUncheckedCreateNestedManyWithoutStudentInput
   disciplinaryRecords?: Prisma.DisciplinaryRecordUncheckedCreateNestedManyWithoutStudentInput
   citations?: Prisma.ParentCitationUncheckedCreateNestedManyWithoutStudentInput
+  carnetIssues?: Prisma.CarnetIssueUncheckedCreateNestedManyWithoutStudentInput
   user?: Prisma.UserUncheckedCreateNestedOneWithoutStudentInput
 }
 
@@ -2171,6 +2430,7 @@ export type StudentUpdateWithoutTemporaryPassesInput = {
   hallwayChecks?: Prisma.HallwayCheckLogUpdateManyWithoutStudentNestedInput
   disciplinaryRecords?: Prisma.DisciplinaryRecordUpdateManyWithoutStudentNestedInput
   citations?: Prisma.ParentCitationUpdateManyWithoutStudentNestedInput
+  carnetIssues?: Prisma.CarnetIssueUpdateManyWithoutStudentNestedInput
   user?: Prisma.UserUpdateOneWithoutStudentNestedInput
 }
 
@@ -2222,6 +2482,7 @@ export type StudentUncheckedUpdateWithoutTemporaryPassesInput = {
   hallwayChecks?: Prisma.HallwayCheckLogUncheckedUpdateManyWithoutStudentNestedInput
   disciplinaryRecords?: Prisma.DisciplinaryRecordUncheckedUpdateManyWithoutStudentNestedInput
   citations?: Prisma.ParentCitationUncheckedUpdateManyWithoutStudentNestedInput
+  carnetIssues?: Prisma.CarnetIssueUncheckedUpdateManyWithoutStudentNestedInput
   user?: Prisma.UserUncheckedUpdateOneWithoutStudentNestedInput
 }
 
@@ -2273,6 +2534,7 @@ export type StudentCreateWithoutDeparturesInput = {
   hallwayChecks?: Prisma.HallwayCheckLogCreateNestedManyWithoutStudentInput
   disciplinaryRecords?: Prisma.DisciplinaryRecordCreateNestedManyWithoutStudentInput
   citations?: Prisma.ParentCitationCreateNestedManyWithoutStudentInput
+  carnetIssues?: Prisma.CarnetIssueCreateNestedManyWithoutStudentInput
   user?: Prisma.UserCreateNestedOneWithoutStudentInput
 }
 
@@ -2324,6 +2586,7 @@ export type StudentUncheckedCreateWithoutDeparturesInput = {
   hallwayChecks?: Prisma.HallwayCheckLogUncheckedCreateNestedManyWithoutStudentInput
   disciplinaryRecords?: Prisma.DisciplinaryRecordUncheckedCreateNestedManyWithoutStudentInput
   citations?: Prisma.ParentCitationUncheckedCreateNestedManyWithoutStudentInput
+  carnetIssues?: Prisma.CarnetIssueUncheckedCreateNestedManyWithoutStudentInput
   user?: Prisma.UserUncheckedCreateNestedOneWithoutStudentInput
 }
 
@@ -2391,6 +2654,7 @@ export type StudentUpdateWithoutDeparturesInput = {
   hallwayChecks?: Prisma.HallwayCheckLogUpdateManyWithoutStudentNestedInput
   disciplinaryRecords?: Prisma.DisciplinaryRecordUpdateManyWithoutStudentNestedInput
   citations?: Prisma.ParentCitationUpdateManyWithoutStudentNestedInput
+  carnetIssues?: Prisma.CarnetIssueUpdateManyWithoutStudentNestedInput
   user?: Prisma.UserUpdateOneWithoutStudentNestedInput
 }
 
@@ -2442,6 +2706,7 @@ export type StudentUncheckedUpdateWithoutDeparturesInput = {
   hallwayChecks?: Prisma.HallwayCheckLogUncheckedUpdateManyWithoutStudentNestedInput
   disciplinaryRecords?: Prisma.DisciplinaryRecordUncheckedUpdateManyWithoutStudentNestedInput
   citations?: Prisma.ParentCitationUncheckedUpdateManyWithoutStudentNestedInput
+  carnetIssues?: Prisma.CarnetIssueUncheckedUpdateManyWithoutStudentNestedInput
   user?: Prisma.UserUncheckedUpdateOneWithoutStudentNestedInput
 }
 
@@ -2493,6 +2758,7 @@ export type StudentCreateWithoutHallwayChecksInput = {
   departures?: Prisma.StudentDepartureCreateNestedManyWithoutStudentInput
   disciplinaryRecords?: Prisma.DisciplinaryRecordCreateNestedManyWithoutStudentInput
   citations?: Prisma.ParentCitationCreateNestedManyWithoutStudentInput
+  carnetIssues?: Prisma.CarnetIssueCreateNestedManyWithoutStudentInput
   user?: Prisma.UserCreateNestedOneWithoutStudentInput
 }
 
@@ -2544,6 +2810,7 @@ export type StudentUncheckedCreateWithoutHallwayChecksInput = {
   departures?: Prisma.StudentDepartureUncheckedCreateNestedManyWithoutStudentInput
   disciplinaryRecords?: Prisma.DisciplinaryRecordUncheckedCreateNestedManyWithoutStudentInput
   citations?: Prisma.ParentCitationUncheckedCreateNestedManyWithoutStudentInput
+  carnetIssues?: Prisma.CarnetIssueUncheckedCreateNestedManyWithoutStudentInput
   user?: Prisma.UserUncheckedCreateNestedOneWithoutStudentInput
 }
 
@@ -2611,6 +2878,7 @@ export type StudentUpdateWithoutHallwayChecksInput = {
   departures?: Prisma.StudentDepartureUpdateManyWithoutStudentNestedInput
   disciplinaryRecords?: Prisma.DisciplinaryRecordUpdateManyWithoutStudentNestedInput
   citations?: Prisma.ParentCitationUpdateManyWithoutStudentNestedInput
+  carnetIssues?: Prisma.CarnetIssueUpdateManyWithoutStudentNestedInput
   user?: Prisma.UserUpdateOneWithoutStudentNestedInput
 }
 
@@ -2662,6 +2930,7 @@ export type StudentUncheckedUpdateWithoutHallwayChecksInput = {
   departures?: Prisma.StudentDepartureUncheckedUpdateManyWithoutStudentNestedInput
   disciplinaryRecords?: Prisma.DisciplinaryRecordUncheckedUpdateManyWithoutStudentNestedInput
   citations?: Prisma.ParentCitationUncheckedUpdateManyWithoutStudentNestedInput
+  carnetIssues?: Prisma.CarnetIssueUncheckedUpdateManyWithoutStudentNestedInput
   user?: Prisma.UserUncheckedUpdateOneWithoutStudentNestedInput
 }
 
@@ -2713,6 +2982,7 @@ export type StudentCreateWithoutDisciplinaryRecordsInput = {
   departures?: Prisma.StudentDepartureCreateNestedManyWithoutStudentInput
   hallwayChecks?: Prisma.HallwayCheckLogCreateNestedManyWithoutStudentInput
   citations?: Prisma.ParentCitationCreateNestedManyWithoutStudentInput
+  carnetIssues?: Prisma.CarnetIssueCreateNestedManyWithoutStudentInput
   user?: Prisma.UserCreateNestedOneWithoutStudentInput
 }
 
@@ -2764,6 +3034,7 @@ export type StudentUncheckedCreateWithoutDisciplinaryRecordsInput = {
   departures?: Prisma.StudentDepartureUncheckedCreateNestedManyWithoutStudentInput
   hallwayChecks?: Prisma.HallwayCheckLogUncheckedCreateNestedManyWithoutStudentInput
   citations?: Prisma.ParentCitationUncheckedCreateNestedManyWithoutStudentInput
+  carnetIssues?: Prisma.CarnetIssueUncheckedCreateNestedManyWithoutStudentInput
   user?: Prisma.UserUncheckedCreateNestedOneWithoutStudentInput
 }
 
@@ -2831,6 +3102,7 @@ export type StudentUpdateWithoutDisciplinaryRecordsInput = {
   departures?: Prisma.StudentDepartureUpdateManyWithoutStudentNestedInput
   hallwayChecks?: Prisma.HallwayCheckLogUpdateManyWithoutStudentNestedInput
   citations?: Prisma.ParentCitationUpdateManyWithoutStudentNestedInput
+  carnetIssues?: Prisma.CarnetIssueUpdateManyWithoutStudentNestedInput
   user?: Prisma.UserUpdateOneWithoutStudentNestedInput
 }
 
@@ -2882,6 +3154,7 @@ export type StudentUncheckedUpdateWithoutDisciplinaryRecordsInput = {
   departures?: Prisma.StudentDepartureUncheckedUpdateManyWithoutStudentNestedInput
   hallwayChecks?: Prisma.HallwayCheckLogUncheckedUpdateManyWithoutStudentNestedInput
   citations?: Prisma.ParentCitationUncheckedUpdateManyWithoutStudentNestedInput
+  carnetIssues?: Prisma.CarnetIssueUncheckedUpdateManyWithoutStudentNestedInput
   user?: Prisma.UserUncheckedUpdateOneWithoutStudentNestedInput
 }
 
@@ -2933,6 +3206,7 @@ export type StudentCreateWithoutCitationsInput = {
   departures?: Prisma.StudentDepartureCreateNestedManyWithoutStudentInput
   hallwayChecks?: Prisma.HallwayCheckLogCreateNestedManyWithoutStudentInput
   disciplinaryRecords?: Prisma.DisciplinaryRecordCreateNestedManyWithoutStudentInput
+  carnetIssues?: Prisma.CarnetIssueCreateNestedManyWithoutStudentInput
   user?: Prisma.UserCreateNestedOneWithoutStudentInput
 }
 
@@ -2984,6 +3258,7 @@ export type StudentUncheckedCreateWithoutCitationsInput = {
   departures?: Prisma.StudentDepartureUncheckedCreateNestedManyWithoutStudentInput
   hallwayChecks?: Prisma.HallwayCheckLogUncheckedCreateNestedManyWithoutStudentInput
   disciplinaryRecords?: Prisma.DisciplinaryRecordUncheckedCreateNestedManyWithoutStudentInput
+  carnetIssues?: Prisma.CarnetIssueUncheckedCreateNestedManyWithoutStudentInput
   user?: Prisma.UserUncheckedCreateNestedOneWithoutStudentInput
 }
 
@@ -3051,6 +3326,7 @@ export type StudentUpdateWithoutCitationsInput = {
   departures?: Prisma.StudentDepartureUpdateManyWithoutStudentNestedInput
   hallwayChecks?: Prisma.HallwayCheckLogUpdateManyWithoutStudentNestedInput
   disciplinaryRecords?: Prisma.DisciplinaryRecordUpdateManyWithoutStudentNestedInput
+  carnetIssues?: Prisma.CarnetIssueUpdateManyWithoutStudentNestedInput
   user?: Prisma.UserUpdateOneWithoutStudentNestedInput
 }
 
@@ -3102,6 +3378,7 @@ export type StudentUncheckedUpdateWithoutCitationsInput = {
   departures?: Prisma.StudentDepartureUncheckedUpdateManyWithoutStudentNestedInput
   hallwayChecks?: Prisma.HallwayCheckLogUncheckedUpdateManyWithoutStudentNestedInput
   disciplinaryRecords?: Prisma.DisciplinaryRecordUncheckedUpdateManyWithoutStudentNestedInput
+  carnetIssues?: Prisma.CarnetIssueUncheckedUpdateManyWithoutStudentNestedInput
   user?: Prisma.UserUncheckedUpdateOneWithoutStudentNestedInput
 }
 
@@ -3118,6 +3395,7 @@ export type StudentCountOutputType = {
   hallwayChecks: number
   disciplinaryRecords: number
   citations: number
+  carnetIssues: number
 }
 
 export type StudentCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -3128,6 +3406,7 @@ export type StudentCountOutputTypeSelect<ExtArgs extends runtime.Types.Extension
   hallwayChecks?: boolean | StudentCountOutputTypeCountHallwayChecksArgs
   disciplinaryRecords?: boolean | StudentCountOutputTypeCountDisciplinaryRecordsArgs
   citations?: boolean | StudentCountOutputTypeCountCitationsArgs
+  carnetIssues?: boolean | StudentCountOutputTypeCountCarnetIssuesArgs
 }
 
 /**
@@ -3189,6 +3468,13 @@ export type StudentCountOutputTypeCountCitationsArgs<ExtArgs extends runtime.Typ
   where?: Prisma.ParentCitationWhereInput
 }
 
+/**
+ * StudentCountOutputType without action
+ */
+export type StudentCountOutputTypeCountCarnetIssuesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.CarnetIssueWhereInput
+}
+
 
 export type StudentSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -3239,6 +3525,7 @@ export type StudentSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   hallwayChecks?: boolean | Prisma.Student$hallwayChecksArgs<ExtArgs>
   disciplinaryRecords?: boolean | Prisma.Student$disciplinaryRecordsArgs<ExtArgs>
   citations?: boolean | Prisma.Student$citationsArgs<ExtArgs>
+  carnetIssues?: boolean | Prisma.Student$carnetIssuesArgs<ExtArgs>
   user?: boolean | Prisma.Student$userArgs<ExtArgs>
   _count?: boolean | Prisma.StudentCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["student"]>
@@ -3384,6 +3671,7 @@ export type StudentInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs
   hallwayChecks?: boolean | Prisma.Student$hallwayChecksArgs<ExtArgs>
   disciplinaryRecords?: boolean | Prisma.Student$disciplinaryRecordsArgs<ExtArgs>
   citations?: boolean | Prisma.Student$citationsArgs<ExtArgs>
+  carnetIssues?: boolean | Prisma.Student$carnetIssuesArgs<ExtArgs>
   user?: boolean | Prisma.Student$userArgs<ExtArgs>
   _count?: boolean | Prisma.StudentCountOutputTypeDefaultArgs<ExtArgs>
 }
@@ -3400,6 +3688,7 @@ export type $StudentPayload<ExtArgs extends runtime.Types.Extensions.InternalArg
     hallwayChecks: Prisma.$HallwayCheckLogPayload<ExtArgs>[]
     disciplinaryRecords: Prisma.$DisciplinaryRecordPayload<ExtArgs>[]
     citations: Prisma.$ParentCitationPayload<ExtArgs>[]
+    carnetIssues: Prisma.$CarnetIssuePayload<ExtArgs>[]
     user: Prisma.$UserPayload<ExtArgs> | null
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
@@ -3845,6 +4134,7 @@ export interface Prisma__StudentClient<T, Null = never, ExtArgs extends runtime.
   hallwayChecks<T extends Prisma.Student$hallwayChecksArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Student$hallwayChecksArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$HallwayCheckLogPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   disciplinaryRecords<T extends Prisma.Student$disciplinaryRecordsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Student$disciplinaryRecordsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$DisciplinaryRecordPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   citations<T extends Prisma.Student$citationsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Student$citationsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ParentCitationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  carnetIssues<T extends Prisma.Student$carnetIssuesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Student$carnetIssuesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$CarnetIssuePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   user<T extends Prisma.Student$userArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Student$userArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
@@ -4474,6 +4764,30 @@ export type Student$citationsArgs<ExtArgs extends runtime.Types.Extensions.Inter
   take?: number
   skip?: number
   distinct?: Prisma.ParentCitationScalarFieldEnum | Prisma.ParentCitationScalarFieldEnum[]
+}
+
+/**
+ * Student.carnetIssues
+ */
+export type Student$carnetIssuesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the CarnetIssue
+   */
+  select?: Prisma.CarnetIssueSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the CarnetIssue
+   */
+  omit?: Prisma.CarnetIssueOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.CarnetIssueInclude<ExtArgs> | null
+  where?: Prisma.CarnetIssueWhereInput
+  orderBy?: Prisma.CarnetIssueOrderByWithRelationInput | Prisma.CarnetIssueOrderByWithRelationInput[]
+  cursor?: Prisma.CarnetIssueWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.CarnetIssueScalarFieldEnum | Prisma.CarnetIssueScalarFieldEnum[]
 }
 
 /**

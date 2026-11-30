@@ -218,11 +218,18 @@ export class SystemNotificationsService {
     userId: string;
     academicYearId: string;
     fileName: string;
+    generated?: number;
+    skipped?: number;
+    skippedNames?: string[];
   }) {
+    const skipped = payload.skipped ?? 0;
     await this.createNotification(payload.userId, {
-      type: SystemNotificationType.SUCCESS,
-      title: 'Carnets Escolares Listos',
-      message: 'El lote de credenciales y códigos QR está listo para impresión.',
+      type: skipped > 0 ? SystemNotificationType.WARNING : SystemNotificationType.SUCCESS,
+      title: skipped > 0 ? 'Carnets listos con omisiones' : 'Carnets Escolares Listos',
+      message:
+        skipped > 0
+          ? `Se generaron ${payload.generated ?? 0} carnets; ${skipped} no se pudieron generar (${(payload.skippedNames ?? []).slice(0, 5).join(', ')}${skipped > 5 ? '…' : ''}). La lista completa está en NO_GENERADOS.txt dentro del ZIP.`
+          : 'El lote de credenciales y códigos QR está listo para impresión.',
       link: '/identity',
       metadata: {
         fileName: payload.fileName,
