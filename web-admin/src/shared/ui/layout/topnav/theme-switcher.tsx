@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
-import { Check, Monitor, Moon, Sun } from 'lucide-react'
+import { Check, Monitor, Moon, Sun, Volume2, VolumeX } from 'lucide-react'
 import { AnimatePresence, m } from 'framer-motion'
 import { useTheme, type ThemeMode } from '@/app/providers/theme-provider'
 import { THEME_PALETTES, paletteById, type ThemePalette } from '@/shared/constants/theme-palettes'
 import { MorphIcon } from '@/shared/ui'
 import { cn } from '@/shared/utils/cn'
+import { playUiSound, useUiSounds } from '@/shared/lib/ui-sounds'
 
 const OPTIONS: { mode: ThemeMode; label: string; icon: typeof Sun }[] = [
   { mode: 'light', label: 'Claro', icon: Sun },
@@ -165,10 +166,53 @@ export default function ThemeSwitcher() {
                 En «Sistema» se usa el tema claro u oscuro marcado según la configuración de Windows.
               </p>
             )}
+
+            <SoundToggle />
           </m.div>
         )}
       </AnimatePresence>
     </div>
+  )
+}
+
+/** Activa o silencia los sonidos de los avisos; al activarlos se oye una muestra. */
+function SoundToggle() {
+  const enabled = useUiSounds((s) => s.enabled)
+  const setEnabled = useUiSounds((s) => s.setEnabled)
+  const Icon = enabled ? Volume2 : VolumeX
+  return (
+    <button
+      type="button"
+      role="menuitemcheckbox"
+      aria-checked={enabled}
+      onClick={() => {
+        setEnabled(!enabled)
+        if (!enabled) playUiSound('success', { force: true })
+      }}
+      className="flex items-center justify-between gap-3 border-t border-uecg-line pt-3 text-left cursor-pointer group"
+    >
+      <span className="flex items-center gap-2 min-w-0">
+        <Icon className={cn('w-4 h-4 shrink-0', enabled ? 'text-uecg-blue' : 'text-uecg-gray')} aria-hidden="true" />
+        <span className="flex flex-col min-w-0">
+          <span className="text-micro font-black uppercase tracking-widest text-uecg-text">Sonidos de avisos</span>
+          <span className="text-micro text-uecg-gray">Un tono distinto para éxito, error y advertencia</span>
+        </span>
+      </span>
+      <span
+        aria-hidden="true"
+        className={cn(
+          'relative h-5 w-9 shrink-0 border transition-colors',
+          enabled ? 'bg-uecg-blue border-uecg-blue' : 'bg-uecg-surface border-uecg-line-strong',
+        )}
+      >
+        <span
+          className={cn(
+            'absolute top-0.5 h-3.5 w-3.5 transition-all',
+            enabled ? 'left-[18px] bg-uecg-on-blue' : 'left-0.5 bg-uecg-gray',
+          )}
+        />
+      </span>
+    </button>
   )
 }
 

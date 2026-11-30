@@ -8,6 +8,7 @@ import { AttendanceService } from '../api/attendance.service'
 import { Button } from '@/shared/ui'
 import { logger } from '@/shared/utils/logger'
 import { apiErrorMessage } from '@/shared/api/api-error'
+import { markUiSoundPlayed } from '@/shared/lib/ui-sounds'
 
 interface QRScannerProps {
   classPeriodIds: string[]
@@ -43,6 +44,8 @@ export const QRScanner = ({
   const isStartingRef = useRef(false)
 
   const playBeep = (type: 'success' | 'warning' | 'error') => {
+    // El pitido del escáner ya avisa: el toast que lo acompaña no suena encima.
+    markUiSoundPlayed()
     try {
       const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext
       if (!AudioCtx) return
