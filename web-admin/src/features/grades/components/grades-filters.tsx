@@ -25,7 +25,7 @@ export const GradesFilters = ({
   setSelectedAssignment,
   assignmentsOptions,
 }: GradesFiltersProps) => (
-  <div className="bg-white border border-uecg-line shadow-sm p-5 grid grid-cols-1 md:grid-cols-3 gap-4 relative z-50">
+  <div className="bg-white border border-uecg-line shadow-sm p-5 grid grid-cols-1 md:grid-cols-3 gap-4 relative z-20">
     <div className="flex flex-col gap-2">
       <label className="text-micro font-black uppercase tracking-widest text-uecg-gray">
         1. Trimestre

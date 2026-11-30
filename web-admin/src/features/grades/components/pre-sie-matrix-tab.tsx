@@ -342,7 +342,7 @@ export const PreSieMatrixTab = ({ classroomId, trimesterId }: PreSieMatrixTabPro
           </span>
         </div>
 
-        <div className="overflow-x-auto max-h-[calc(100vh-340px)] custom-scrollbar">
+        <div className="isolate overflow-x-auto max-h-[calc(100vh-340px)] custom-scrollbar">
           <table className="w-full text-left border-collapse text-xs">
             <thead className="sticky top-0 bg-uecg-dark text-white text-micro font-black uppercase tracking-widest z-20">
               <tr>
