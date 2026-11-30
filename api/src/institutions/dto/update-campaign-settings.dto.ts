@@ -5,10 +5,13 @@ import {
   Min,
   Max,
   IsOptional,
-  IsEnum,
+  IsIn,
 } from 'class-validator';
 import { ApiPropertyOptional } from '@nestjs/swagger';
 import { NotificationChannel } from '../../../prisma/generated/client';
+
+/** Canales disponibles: notificación de la app y WhatsApp manual (el correo se retiró). */
+export const AVAILABLE_CHANNELS = ['PUSH_APP', 'WHATSAPP'] as const;
 
 export class UpdateCampaignSettingsDto {
   @ApiPropertyOptional({
@@ -32,16 +35,16 @@ export class UpdateCampaignSettingsDto {
   maxRudeUpdatesPerYear?: number;
 
   @ApiPropertyOptional({
-    enum: NotificationChannel,
+    enum: AVAILABLE_CHANNELS,
     isArray: true,
     description: 'Canales activos para notificar',
     example: ['PUSH_APP'],
   })
   @IsOptional()
   @IsArray()
-  @IsEnum(NotificationChannel, {
+  @IsIn(AVAILABLE_CHANNELS, {
     each: true,
-    message: 'Canal de notificación inválido',
+    message: 'Canal no disponible: solo App (notificación push) y WhatsApp.',
   })
   activeNotificationChannels?: NotificationChannel[];
 }

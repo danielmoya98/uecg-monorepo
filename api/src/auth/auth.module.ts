@@ -13,20 +13,14 @@ import { AdminSessionsController } from './controllers/admin-sessions.controller
 import { AdminSessionsService } from './services/admin-sessions.service';
 import { RolesService } from './services/roles.service';
 import { PermissionsSyncService } from './services/permissions-sync.service';
-import { AuthListener } from './auth.listener';
 import { AuthTokenService } from './services/auth-token.service';
 import { AuthPasswordService } from './services/auth-password.service';
-import { AuthRecoveryService } from './services/auth-recovery.service';
 import { AuthMobileService } from './services/auth-mobile.service';
-import { MailModule } from '../mail/mail.module';
-import { MailQueueModule } from '../queues/mail/mail.queue.module';
 import { IdentityModule } from '../identity/identity.module';
 
 @Module({
   imports: [
     PassportModule.register({ defaultStrategy: 'jwt' }),
-    MailModule,
-    MailQueueModule,
     IdentityModule,
     JwtModule.registerAsync({
       imports: [ConfigModule],
@@ -49,10 +43,8 @@ import { IdentityModule } from '../identity/identity.module';
     PermissionsGuard,
     RolesService,
     PermissionsSyncService,
-    AuthListener,
     AuthTokenService,
     AuthPasswordService,
-    AuthRecoveryService,
     AuthMobileService,
   ],
   exports: [

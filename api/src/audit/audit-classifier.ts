@@ -33,8 +33,6 @@ const RULES: Rule[] = [
   ['DELETE', /\/admin\/sessions\/user\//, 'ACCESO', 'ADMIN_SESSIONS_REVOKE_USER', 'Cerró todas las sesiones de un usuario'],
   ['DELETE', /\/admin\/sessions\//, 'ACCESO', 'ADMIN_SESSION_REVOKE', 'Cerró la sesión de otro usuario'],
   ['DELETE', /\/auth\/sessions\//, 'ACCESO', 'SESSION_REVOKE', 'Cerró una sesión activa'],
-  ['POST', /\/auth\/forgot-password$/, 'ACCESO', 'PASSWORD_FORGOT', 'Solicitó recuperar su contraseña'],
-  ['POST', /\/auth\/reset-password$/, 'ACCESO', 'PASSWORD_RESET_SELF', 'Restableció su contraseña con código'],
   ['POST', /\/auth\/setup-password$/, 'ACCESO', 'PASSWORD_SETUP', 'Definió su contraseña inicial'],
   ['POST', /\/auth\/setup-initial-director$/, 'ACCESO', 'SETUP_DIRECTOR', 'Configuró el director inicial'],
   ['POST', /\/auth\/register-(guardian|student)$/, 'ACCESO', 'SELF_REGISTER', 'Activó su cuenta desde la app'],

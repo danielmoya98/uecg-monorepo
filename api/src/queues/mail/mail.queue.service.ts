@@ -30,46 +30,6 @@ export class MailQueueService {
   };
 
   // ======================================================
-  // PASSWORD RESET
-  // ======================================================
-
-  async enqueuePasswordResetEmail(payload: {
-    email: string;
-
-    fullName: string;
-
-    code: string;
-  }) {
-    await this.mailQueue.add(
-      'password-reset',
-
-      payload,
-
-      this.defaultJobOptions,
-    );
-  }
-
-  // ======================================================
-  // RUDE UPDATE EMAIL
-  // ======================================================
-
-  async enqueueRudeUpdateEmail(payload: {
-    to: string;
-
-    studentName: string;
-
-    updateUrl: string;
-  }) {
-    await this.mailQueue.add(
-      'rude-update-email',
-
-      payload,
-
-      this.defaultJobOptions,
-    );
-  }
-
-  // ======================================================
   // PUSH NOTIFICATION
   // ======================================================
 

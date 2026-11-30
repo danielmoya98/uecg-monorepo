@@ -14,7 +14,6 @@ import * as QRCode from 'qrcode';
 import { PrismaService } from '../prisma/prisma.service';
 import { AuthTokenService, SessionMetadata } from './services/auth-token.service';
 import { AuthPasswordService } from './services/auth-password.service';
-import { AuthRecoveryService } from './services/auth-recovery.service';
 import { AuthMobileService } from './services/auth-mobile.service';
 import { EncryptionService } from '../common/services/encryption.service';
 import { RegisterGuardianDto } from './dto/register-guardian.dto';
@@ -34,7 +33,6 @@ export class AuthService {
     private eventEmitter: EventEmitter2,
     private authTokenService: AuthTokenService,
     private authPasswordService: AuthPasswordService,
-    private authRecoveryService: AuthRecoveryService,
     private authMobileService: AuthMobileService,
     private encryptionService: EncryptionService,
     @Inject(CACHE_MANAGER) private cacheManager: Cache,
@@ -362,26 +360,6 @@ export class AuthService {
     return this.authPasswordService.setupNewPassword(
       setupToken,
       newPasswordRaw,
-    );
-  }
-
-  // ======================================================
-  // RECOVERY
-  // ======================================================
-
-  async requestPasswordReset(ciOrEmail: string) {
-    return this.authRecoveryService.requestPasswordReset(ciOrEmail);
-  }
-
-  async resetPasswordWithCode(
-    ciOrEmail: string,
-    code: string,
-    newPassword: string,
-  ) {
-    return this.authRecoveryService.resetPasswordWithCode(
-      ciOrEmail,
-      code,
-      newPassword,
     );
   }
 

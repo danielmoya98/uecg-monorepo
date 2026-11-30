@@ -184,7 +184,8 @@ export class InstitutionsService {
     return {
       enableDigitalRudeUpdates: institution.enableDigitalRudeUpdates,
       maxRudeUpdatesPerYear: institution.maxRudeUpdatesPerYear,
-      activeNotificationChannels: institution.activeNotificationChannels,
+      // El correo dejó de ser un canal: solo app (push) y WhatsApp manual.
+      activeNotificationChannels: institution.activeNotificationChannels.filter((c) => c !== 'EMAIL'),
     };
   }
 

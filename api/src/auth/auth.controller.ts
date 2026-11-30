@@ -23,9 +23,7 @@ import { LoginDto } from './dto/login.dto';
 import { RegisterGuardianDto } from './dto/register-guardian.dto';
 import { RegisterStudentDto } from './dto/register-student.dto';
 import { StudentQrLoginDto } from './dto/student-qr-login.dto';
-import { ResetPasswordDto } from './dto/reset-password.dto';
 import { SetupPasswordDto } from './dto/setup-password.dto';
-import { RequestPasswordResetDto } from './dto/request-password-reset.dto';
 import { RegisterFcmTokenDto } from './dto/register-fcm-token.dto';
 import { AuthorizeQrDto } from './dto/authorize-qr.dto';
 import { SetupInitialDirectorDto } from './dto/setup-initial-director.dto';
@@ -492,48 +490,6 @@ export class AuthController {
     }
 
     return result;
-  }
-
-  // ======================================================
-  // FORGOT PASSWORD
-  // ======================================================
-
-  @Throttle({
-    default: {
-      limit: 3,
-      ttl: 60000,
-    },
-  })
-  @Post('forgot-password')
-  @HttpCode(HttpStatus.OK)
-  @ApiOperation({
-    summary: 'Solicitud de recuperación de contraseña',
-  })
-  async forgotPassword(@Body() forgotDto: RequestPasswordResetDto) {
-    return this.authService.requestPasswordReset(forgotDto.identifier);
-  }
-
-  // ======================================================
-  // RESET PASSWORD
-  // ======================================================
-
-  @Throttle({
-    default: {
-      limit: 5,
-      ttl: 60000,
-    },
-  })
-  @Post('reset-password')
-  @HttpCode(HttpStatus.OK)
-  @ApiOperation({
-    summary: 'Restablece la contraseña con el código recibido',
-  })
-  async resetPassword(@Body() resetDto: ResetPasswordDto) {
-    return this.authService.resetPasswordWithCode(
-      resetDto.identifier,
-      resetDto.code,
-      resetDto.newPassword,
-    );
   }
 
   // ======================================================

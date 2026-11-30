@@ -24,20 +24,6 @@ export class MailProcessor extends WorkerHost {
 
     switch (job.name) {
       // ======================================================
-      // PASSWORD RESET
-      // ======================================================
-
-      case 'password-reset':
-        return this.handlePasswordReset(job.data);
-
-      // ======================================================
-      // RUDE UPDATE
-      // ======================================================
-
-      case 'rude-update-email':
-        return this.handleRudeUpdateEmail(job.data);
-
-      // ======================================================
       // PUSH
       // ======================================================
 
@@ -51,34 +37,6 @@ export class MailProcessor extends WorkerHost {
       default:
         this.logger.warn(`⚠️ Job desconocido: ${job.name}`);
     }
-  }
-
-  // ======================================================
-  // PASSWORD RESET
-  // ======================================================
-
-  private async handlePasswordReset(payload: {
-    email: string;
-
-    fullName: string;
-
-    code: string;
-  }) {
-    return this.notificationService.sendPasswordResetEmail(payload);
-  }
-
-  // ======================================================
-  // RUDE UPDATE EMAIL
-  // ======================================================
-
-  private async handleRudeUpdateEmail(payload: {
-    to: string;
-
-    studentName: string;
-
-    updateUrl: string;
-  }) {
-    return this.notificationService.sendRudeUpdateEmail(payload);
   }
 
   // ======================================================
