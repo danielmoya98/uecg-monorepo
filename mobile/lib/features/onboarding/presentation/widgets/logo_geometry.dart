@@ -8,7 +8,11 @@ import 'dart:ui';
 /// rellenos con comandos M/m, L/l, H/h, V/v, C/c y Z/z (con repeticiones
 /// implícitas de parámetros). No se agrega un paquete solo para esto.
 class LogoGeometry {
-  LogoGeometry._(this.path, this.contours, this.totalLength);
+  LogoGeometry._(this.path, this.contours, this.totalLength)
+      : bounds = path.getBounds(),
+        // Contornos completos precalculados: un trazo ya terminado se pinta
+        // sin volver a extraerlo en cada frame.
+        fullContours = [for (final c in contours) c.extractPath(0, c.length)];
 
   /// Silueta completa (relleno nonzero, como en el SVG).
   final Path path;
@@ -16,8 +20,8 @@ class LogoGeometry {
   /// Contornos para el efecto de trazo, del más largo al más corto.
   final List<PathMetric> contours;
   final double totalLength;
-
-  Rect get bounds => path.getBounds();
+  final List<Path> fullContours;
+  final Rect bounds;
 
   factory LogoGeometry.fromSvg(String svg) {
     final group = RegExp(r'<g[^>]*transform="([^"]*)"').firstMatch(svg);
