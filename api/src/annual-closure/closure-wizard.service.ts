@@ -228,6 +228,9 @@ export class ClosureWizardService {
       pendingDictamen,
       nextYear,
       lastReminders,
+      lastGradeChange,
+      lastAverages,
+      retained,
     ] = await Promise.all([
       this.pendingGrades(year),
       this.prisma.gradeChangeRequest.count({
@@ -257,6 +260,7 @@ export class ClosureWizardService {
         select: {
           id: true,
           promotionStatus: true,
+          promotionDate: true,
           classroom: { select: { _count: { select: { subjectAssignments: true } } } },
         },
       }),
@@ -281,7 +285,36 @@ export class ClosureWizardService {
         take: 1,
         select: { createdAt: true },
       }),
+      this.prisma.grade.aggregate({
+        where: { trimester: { academicYearId: year.id } },
+        _max: { lastModifiedAt: true },
+      }),
+      this.prisma.annualSubjectSummary.aggregate({
+        where: { enrollment: { academicYearId: year.id } },
+        _max: { updatedAt: true },
+      }),
+      this.prisma.enrollment.findMany({
+        where: { academicYearId: year.id, status: EnrollmentStatus.INSCRITO, promotionStatus: PromotionStatus.RETENIDO },
+        select: {
+          id: true,
+          promotionNotes: true,
+          student: { select: { names: true, lastNamePaterno: true, lastNameMaterno: true } },
+          classroom: { select: { grade: true, section: true, level: true } },
+        },
+        orderBy: [{ classroom: { level: 'asc' } }, { classroom: { grade: 'asc' } }],
+      }),
     ]);
+
+    // Promedios o dictamen desactualizados: una nota cambió después (p. ej. una
+    // solicitud de cambio aprobada con el trimestre ya cerrado).
+    const gradesChangedAt = lastGradeChange._max.lastModifiedAt;
+    const averagesAt = lastAverages._max.updatedAt;
+    const averagesStale = !!(gradesChangedAt && averagesAt && gradesChangedAt > averagesAt);
+    const dictamenDates = gradedEnrollments.map((e) => e.promotionDate).filter((x): x is Date => !!x);
+    const dictamenAt = dictamenDates.length ? new Date(Math.min(...dictamenDates.map((x) => x.getTime()))) : null;
+    const dictamenStale = !!(dictamenAt && averagesAt && averagesAt > dictamenAt);
+    const byOutcome: Record<string, number> = { PROMOVIDO: 0, RETENIDO: 0, EGRESADO: 0 };
+    for (const e of gradedEnrollments) if (e.promotionStatus in byOutcome) byOutcome[e.promotionStatus]++;
 
     const steps: {
       id: string;
@@ -366,13 +399,19 @@ export class ClosureWizardService {
     steps.push({
       id: 'averages',
       title: 'Promedios anuales',
-      status: anyOpen.length > 0 ? 'blocked' : withAverage === expectedSummaries && expectedSummaries > 0 ? 'done' : 'todo',
+      status:
+        anyOpen.length > 0
+          ? 'blocked'
+          : withAverage === expectedSummaries && expectedSummaries > 0 && !averagesStale
+            ? 'done'
+            : 'todo',
       who: 'Dirección',
       blockers: anyOpen.length > 0 ? ['Se calculan con los tres trimestres cerrados.'] : undefined,
       summary:
         withAverage === 0
           ? `Falta calcular ${expectedSummaries} promedio(s) (promedio de los tres trimestres, art. 58 del Reglamento).`
-          : `${withAverage} de ${expectedSummaries} promedios calculados; ${failedSubjects} materia(s) con promedio menor a 51.`,
+          : (averagesStale ? 'Hubo cambios de notas después del cálculo: vuelve a calcular. ' : '') +
+            `${withAverage} de ${expectedSummaries} promedios calculados; ${failedSubjects} materia(s) con promedio menor a 51.`,
     });
 
     // 6. Examen de diciembre (solo con instructivo distrital)
@@ -396,16 +435,17 @@ export class ClosureWizardService {
       status:
         anyOpen.length > 0 || withAverage < expectedSummaries || expectedSummaries === 0
           ? 'blocked'
-          : pendingDictamen === 0
+          : pendingDictamen === 0 && !dictamenStale && !averagesStale
             ? 'done'
             : 'todo',
       who: 'Dirección',
       blockers:
         anyOpen.length > 0 || withAverage < expectedSummaries ? ['Requiere todos los promedios anuales calculados.'] : undefined,
       summary:
-        pendingDictamen === 0 && gradedEnrollments.length > 0
-          ? 'Todos los estudiantes tienen dictamen.'
-          : `${pendingDictamen} de ${gradedEnrollments.length} estudiante(s) sin dictamen.`,
+        (dictamenStale || averagesStale ? 'Los promedios cambiaron después del dictamen: vuelve a emitirlo. ' : '') +
+        (pendingDictamen === 0 && gradedEnrollments.length > 0
+          ? `Todos los estudiantes tienen dictamen: ${byOutcome.PROMOVIDO} promovidos, ${byOutcome.RETENIDO} retenidos, ${byOutcome.EGRESADO} egresados.`
+          : `${pendingDictamen} de ${gradedEnrollments.length} estudiante(s) sin dictamen.`),
     });
 
     // 8. Gestión siguiente
@@ -449,6 +489,16 @@ export class ClosureWizardService {
         status: e.status,
       })),
       nextYear,
+      dictamen: {
+        ...byOutcome,
+        pending: pendingDictamen,
+        retained: retained.map((e) => ({
+          enrollmentId: e.id,
+          name: studentName(e.student),
+          classroom: classroomLabel(e.classroom),
+          reason: e.promotionNotes,
+        })),
+      },
       lastReminderAt: lastReminders[0]?.createdAt ?? null,
     };
   }

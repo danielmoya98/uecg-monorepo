@@ -118,7 +118,12 @@ export function ClosureWizard() {
 
   const data = status.data
   const steps = useMemo(() => data?.steps ?? [], [data])
-  const current = steps.find((s) => s.id === selected) ?? steps.find((s) => s.status === 'todo') ?? steps[0]
+  const current =
+    steps.find((s) => s.id === selected) ??
+    steps.find((s) => s.status === 'todo') ??
+    steps.find((s) => s.status === 'warning') ??
+    steps.find((s) => s.status === 'soon') ??
+    steps[0]
   const counted = steps.filter((s) => s.status !== 'off' && s.status !== 'soon')
   const done = counted.filter((s) => s.status === 'done').length
 
@@ -272,6 +277,7 @@ function StepDetail({ step, data, onChanged }: { step: WizardStep; data: Closure
             onDone={onChanged}
           />
         )}
+        {step.id === 'dictamen' && <DictamenResult data={data} />}
         {step.id === 'dictamen' && step.status === 'todo' && (
           <ActionButton
             icon={<GraduationCap className="w-4 h-4" />}
@@ -432,6 +438,45 @@ function TeacherRow({ teacher, onRemind, busy }: { teacher: WizardTeacher; onRem
         </ul>
       )}
     </li>
+  )
+}
+
+function DictamenResult({ data }: { data: ClosureWizardStatus }) {
+  const d = data.dictamen
+  if (d.PROMOVIDO + d.RETENIDO + d.EGRESADO === 0) return null
+  return (
+    <div className="flex flex-col gap-3">
+      <div className="grid grid-cols-3 gap-2">
+        {[
+          { label: 'Promovidos', n: d.PROMOVIDO, tone: 'text-uecg-success' },
+          { label: 'Retenidos', n: d.RETENIDO, tone: d.RETENIDO ? 'text-uecg-danger' : 'text-uecg-text' },
+          { label: 'Egresados', n: d.EGRESADO, tone: 'text-uecg-blue' },
+        ].map((x) => (
+          <div key={x.label} className="border border-uecg-line p-3">
+            <p className="text-micro font-black uppercase tracking-wider text-uecg-secondary">{x.label}</p>
+            <p className={cn('text-2xl font-black', x.tone)}>{x.n}</p>
+          </div>
+        ))}
+      </div>
+      {d.retained.length > 0 && (
+        <div className="flex flex-col gap-1">
+          <p className="text-caption font-black text-uecg-text">Retenidos: repiten el grado en {data.academicYear.year + 1}</p>
+          <ul className="border border-uecg-line divide-y divide-uecg-line max-h-80 overflow-y-auto">
+            {d.retained.map((r) => (
+              <li key={r.enrollmentId} className="px-3 py-2">
+                <span className="block text-caption font-bold text-uecg-text">
+                  {r.name} <span className="font-normal text-uecg-secondary">· {r.classroom}</span>
+                </span>
+                {r.reason && <span className="block text-micro text-uecg-gray">{r.reason}</span>}
+              </li>
+            ))}
+          </ul>
+          <p className="text-micro text-uecg-secondary">
+            Si un resultado no corresponde, corrige la nota con una solicitud de cambio: el asistente pedirá recalcular y volver a emitir el dictamen.
+          </p>
+        </div>
+      )}
+    </div>
   )
 }
 

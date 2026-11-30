@@ -70,5 +70,12 @@ export interface ClosureWizardStatus {
   requests: { gradeChangeRequests: number; extensionRequests: number; dataUpdates: number }
   irregularStudents: { enrollmentId: string; name: string; classroom: string; status: string }[]
   nextYear: { id: string; year: number; status: string; startDate: string; endDate: string; _count: { classrooms: number } } | null
+  dictamen: {
+    PROMOVIDO: number
+    RETENIDO: number
+    EGRESADO: number
+    pending: number
+    retained: { enrollmentId: string; name: string; classroom: string; reason: string | null }[]
+  }
   lastReminderAt: string | null
 }

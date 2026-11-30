@@ -8,7 +8,18 @@ const trimesters = [
   { id: 't3', name: 'TERCER_TRIMESTRE', order: 3, isOpen: true, startDate: d('2026-09-01'), endDate: d('2026-12-02') },
 ];
 
-function build(overrides: { grades?: any[]; enrollments?: any[]; enableDecemberExam?: boolean } = {}) {
+function build(
+  overrides: {
+    grades?: any[];
+    enrollments?: any[];
+    enableDecemberExam?: boolean;
+    summaries?: any[];
+    gradesChangedAt?: Date;
+    averagesAt?: Date;
+    promotionDate?: Date;
+    closed?: boolean;
+  } = {},
+) {
   const enrollments = overrides.enrollments ?? [
     { id: 'e1', classroomId: 'c1', date: d('2026-02-02') },
     { id: 'e2', classroomId: 'c1', date: d('2026-06-15') }, // llegó en el 2.º trimestre
@@ -23,7 +34,8 @@ function build(overrides: { grades?: any[]; enrollments?: any[]; enableDecemberE
   const prisma: any = {
     academicYear: {
       findFirst: jest.fn().mockResolvedValue({
-        id: 'y26', year: 2026, status: 'ACTIVE', startDate: d('2026-02-02'), endDate: d('2026-12-11'), trimesters,
+        id: 'y26', year: 2026, status: 'ACTIVE', startDate: d('2026-02-02'), endDate: d('2026-12-11'),
+        trimesters: overrides.closed ? trimesters.map((t) => ({ ...t, isOpen: false })) : trimesters,
       }),
       findUnique: jest.fn().mockResolvedValue(null),
     },
@@ -39,17 +51,31 @@ function build(overrides: { grades?: any[]; enrollments?: any[]; enableDecemberE
     enrollment: {
       findMany: jest.fn().mockImplementation(({ where }: any) => {
         if (where.status?.in?.includes('REVISION_SIE')) return Promise.resolve([]);
+        if (where.promotionStatus === 'RETENIDO') return Promise.resolve([]);
         if (where.status === 'INSCRITO')
-          return Promise.resolve(enrollments.map((e) => ({ id: e.id, promotionStatus: 'PENDING', classroom: { _count: { subjectAssignments: 1 } } })));
+          return Promise.resolve(
+            enrollments.map((e) => ({
+              id: e.id,
+              promotionStatus: overrides.promotionDate ? 'PROMOVIDO' : 'PENDING',
+              promotionDate: overrides.promotionDate ?? null,
+              classroom: { _count: { subjectAssignments: 1 } },
+            })),
+          );
         return Promise.resolve(enrollments);
       }),
-      count: jest.fn().mockResolvedValue(2),
+      count: jest.fn().mockResolvedValue(overrides.promotionDate ? 0 : 2),
     },
-    grade: { findMany: jest.fn().mockResolvedValue(grades) },
+    grade: {
+      findMany: jest.fn().mockResolvedValue(grades),
+      aggregate: jest.fn().mockResolvedValue({ _max: { lastModifiedAt: overrides.gradesChangedAt ?? null } }),
+    },
     gradeChangeRequest: { count: jest.fn().mockResolvedValue(0) },
     gradeExtensionRequest: { count: jest.fn().mockResolvedValue(1) },
     dataUpdateRequest: { count: jest.fn().mockResolvedValue(0) },
-    annualSubjectSummary: { findMany: jest.fn().mockResolvedValue([]) },
+    annualSubjectSummary: {
+      findMany: jest.fn().mockResolvedValue(overrides.summaries ?? []),
+      aggregate: jest.fn().mockResolvedValue({ _max: { updatedAt: overrides.averagesAt ?? null } }),
+    },
     notification: { findMany: jest.fn().mockResolvedValue([]) },
   };
   const notifications: any = { createNotification: jest.fn().mockResolvedValue({}) };
@@ -111,5 +137,26 @@ describe('ClosureWizardService', () => {
       ),
     });
     await expect(service.remindTeachers(undefined)).rejects.toThrow('No hay docentes');
+  });
+
+  it('pide recalcular y volver a dictaminar si una nota cambió después', async () => {
+    const summaries = [
+      { annualAverage: 70, isApproved: true, needsDecemberExam: false, decemberExamScore: null },
+      { annualAverage: 65, isApproved: true, needsDecemberExam: false, decemberExamScore: null },
+    ];
+    const base = { closed: true, summaries, averagesAt: d('2026-12-05'), promotionDate: d('2026-12-06') };
+    let steps = Object.fromEntries(
+      (await build({ ...base, gradesChangedAt: d('2026-12-03') }).service.getStatus()).steps.map((x) => [x.id, x]),
+    );
+    expect(steps.averages.status).toBe('done');
+    expect(steps.dictamen.status).toBe('done');
+    expect(steps.dictamen.summary).toContain('2 promovidos');
+
+    steps = Object.fromEntries(
+      (await build({ ...base, gradesChangedAt: d('2026-12-08') }).service.getStatus()).steps.map((x) => [x.id, x]),
+    );
+    expect(steps.averages.status).toBe('todo');
+    expect(steps.averages.summary).toContain('vuelve a calcular');
+    expect(steps.dictamen.status).toBe('todo');
   });
 });
