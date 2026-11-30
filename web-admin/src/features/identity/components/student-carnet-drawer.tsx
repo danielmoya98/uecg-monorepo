@@ -1,7 +1,9 @@
-import { Download, ScanLine, AlertTriangle, KeySquare } from 'lucide-react'
-import { lazy, Suspense } from 'react'
+import { Download, ScanLine, AlertTriangle, KeySquare, RefreshCcw, History } from 'lucide-react'
+import { lazy, Suspense, useState } from 'react'
 import { DrawerShell } from '@/shared/ui/drawer-shell'
-import type { Enrollment, QRAccessResult } from '../types/identity.types'
+import type { Enrollment, QRAccessResult, CarnetReissueReason } from '../types/identity.types'
+import { CarnetHistoryList } from './carnet-history-list'
+import { CarnetReissueForm } from './carnet-reissue-form'
 import { Spinner, confirm, Button, IconButton } from '@/shared/ui'
 
 // El motor PDF pesa ~1,5 MB: se carga solo al mostrar un carnet activo.
@@ -24,7 +26,10 @@ interface StudentCarnetDrawerProps {
   isGenerating: boolean
   isRevoking: boolean
   onGenerate: () => void
-  onRevoke: () => void
+  onRevoke: (note?: string) => void
+  /** Reposición por pérdida o deterioro: anula el carnet actual y emite uno nuevo. */
+  onReissue?: (reason: CarnetReissueReason, note?: string) => Promise<unknown>
+  isReissuing?: boolean
   canManageIdentity: boolean
 }
 
@@ -38,8 +43,11 @@ export const StudentCarnetDrawer = ({
   isRevoking,
   onGenerate,
   onRevoke,
+  onReissue,
+  isReissuing = false,
   canManageIdentity,
 }: StudentCarnetDrawerProps) => {
+  const [mode, setMode] = useState<'view' | 'reissue' | 'history'>('view')
 
   // Escape lo maneja DrawerShell (respeta isSubmitting): un segundo listener cerraba dos veces y saltaba esa protección.
 
@@ -48,14 +56,29 @@ export const StudentCarnetDrawer = ({
   const isQrActive = qrData?.isActive || false
   const finalQrBase64 = qrData?.qr || ''
 
+  const isRevoked = qrData?.status === 'REVOKED'
+  const history = qrData?.history ?? []
+  const busy = isGenerating || isRevoking || isReissuing
+
   const handleRevokeConfirm = async () => {
     const ok = await confirm({
-      title: 'Revocar carnet',
-      description: 'El QR actual dejará de funcionar y el estudiante no podrá ingresar hasta que se emita uno nuevo.',
-      confirmLabel: 'Revocar carnet',
+      title: 'Anular carnet sin reponer',
+      description:
+        'El QR actual dejará de funcionar y el estudiante no podrá ingresar hasta que se emita uno nuevo. Si lo perdió, usa mejor "Reponer carnet": anula y emite en un solo paso.',
+      confirmLabel: 'Anular carnet',
       tone: 'danger',
     })
     if (ok) onRevoke()
+  }
+
+  const handleReissue = async (reason: CarnetReissueReason, note?: string) => {
+    if (!onReissue) return
+    try {
+      await onReissue(reason, note)
+      setMode('view')
+    } catch {
+      // El aviso de error lo muestra quien hace la reposición.
+    }
   }
 
   return (
@@ -66,14 +89,22 @@ export const StudentCarnetDrawer = ({
       kicker="Identidad Digital"
       icon={<ScanLine className="w-5 h-5 text-white" />}
       headerVariant="dark"
-      isSubmitting={isGenerating || isRevoking}
+      isSubmitting={busy}
       maxWidth="max-w-lg"
     >
       <div className="flex flex-col h-full">
 
         {/* Contenido principal */}
         <div className="flex-1 p-6 overflow-hidden bg-gray-50 flex flex-col relative" tabIndex={0}>
-          {isLoadingQr ? (
+          {mode === 'reissue' && isQrActive ? (
+            <CarnetReissueForm
+              isSubmitting={isReissuing}
+              onCancel={() => setMode('view')}
+              onSubmit={handleReissue}
+            />
+          ) : mode === 'history' ? (
+            <CarnetHistoryList history={history} onBack={() => setMode('view')} />
+          ) : isLoadingQr ? (
             <div className="absolute inset-0 flex flex-col items-center justify-center text-uecg-gray gap-4 z-10 bg-white/90">
               <Spinner size="md" label="" className="w-10 h-10 text-uecg-blue" />
               <span className="text-micro font-black uppercase tracking-widest animate-pulse">
@@ -92,11 +123,12 @@ export const StudentCarnetDrawer = ({
                 <KeySquare className="w-8 h-8 text-gray-400 -rotate-12" />
               </div>
               <h3 className="text-sm font-black uppercase tracking-widest text-uecg-dark mb-2">
-                Sin Acceso Autorizado
+                {isRevoked ? 'Carnet anulado' : 'Carnet sin emitir'}
               </h3>
-              <p className="text-micro font-bold text-uecg-gray uppercase tracking-widest leading-relaxed mb-8 max-w-[250px]">
-                Este estudiante no tiene una identidad digital activa o su carnet anterior fue revocado
-                por seguridad.
+              <p className="text-micro font-bold text-uecg-gray uppercase tracking-widest leading-relaxed mb-8 max-w-[260px]">
+                {isRevoked
+                  ? 'El carnet anterior fue anulado y ya no sirve para ingresar. Emite uno nuevo para entregarlo.'
+                  : 'Este estudiante aún no tiene carnet. Al emitirlo podrá ingresar con el QR.'}
               </p>
 
               {canManageIdentity ? (
@@ -109,7 +141,7 @@ export const StudentCarnetDrawer = ({
                   ) : (
                     <ScanLine className="w-4 h-4" />
                   )}
-                  Generar Nueva Identidad Criptográfica
+                  {isRevoked ? 'Emitir carnet nuevo' : 'Emitir carnet'}
                 </Button>
               ) : (
                 <p className="text-micro font-black text-red-600 bg-red-50 border border-red-200 p-3 uppercase tracking-widest">
@@ -122,10 +154,34 @@ export const StudentCarnetDrawer = ({
 
         {/* Footer del Drawer */}
         <footer className="p-5 border-t border-uecg-line bg-gray-50 flex gap-3 shrink-0">
+          {history.length > 0 && (
+            <IconButton
+              label={`Historial del carnet (${history.length})`}
+              size="lg"
+              onClick={() => setMode(mode === 'history' ? 'view' : 'history')}
+              disabled={busy}
+              className="shrink-0"
+            >
+              <History className="w-4 h-4" />
+            </IconButton>
+          )}
+
+          {isQrActive && canManageIdentity && onReissue && (
+            <IconButton
+              label="Reponer carnet (pérdida o deterioro)"
+              size="lg"
+              onClick={() => setMode('reissue')}
+              disabled={busy || isLoadingQr || mode === 'reissue'}
+              className="shrink-0"
+            >
+              {isReissuing ? <Spinner size="md" label="" /> : <RefreshCcw className="w-4 h-4" />}
+            </IconButton>
+          )}
+
           {isQrActive && canManageIdentity && (
-            <IconButton label="Inutiliza el QR actual (Ej. en caso de pérdida)" variant="danger" size="lg"
+            <IconButton label="Anular carnet sin reponer" variant="danger" size="lg"
               onClick={handleRevokeConfirm}
-              disabled={isRevoking || isLoadingQr} className="shrink-0"
+              disabled={busy || isLoadingQr} className="shrink-0"
             >
               {isRevoking ? (
                 <Spinner size="md" label="" />
@@ -143,7 +199,7 @@ export const StudentCarnetDrawer = ({
             {isQrActive ? 'Cerrar Panel' : 'Cancelar'}
           </button>
 
-          {isQrActive && finalQrBase64 && (
+          {isQrActive && finalQrBase64 && mode === 'view' && (
             <Suspense
               fallback={
                 <span className="flex-[2] py-3 text-micro font-black uppercase tracking-widest bg-uecg-dark text-white flex justify-center items-center gap-2 opacity-70">

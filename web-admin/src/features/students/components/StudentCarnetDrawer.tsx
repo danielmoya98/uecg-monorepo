@@ -1,8 +1,10 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useRouteContext } from "@tanstack/react-router";
+import { toast } from "sonner";
+import { apiErrorMessage } from "@/shared/api/api-error";
 import { IdentityService } from "@/features/identity/api/identity.service";
 import BaseStudentCarnetDrawer from "@/features/identity/components/student-carnet-drawer";
-import type { Enrollment } from "@/features/identity/types/identity.types";
+import type { Enrollment, CarnetReissueReason, QRAccessResult } from "@/features/identity/types/identity.types";
 import type { StudentRow } from '../types/student-row'
 
 interface StudentCarnetDrawerProps {
@@ -28,28 +30,40 @@ export default function StudentCarnetDrawer({ isOpen, onClose, enrollment, acade
     enabled: isOpen && !!studentId,
   });
 
-  // 2. Mutación para generar un nuevo código QR criptográfico
+  const refresh = () => {
+    queryClient.invalidateQueries({ queryKey: ["student_qr", studentId] });
+    queryClient.invalidateQueries({ queryKey: ["students_population"] });
+  };
+  const onDone = (fallback: string) => (res: QRAccessResult | undefined) => {
+    refresh();
+    toast.success(res?.message || fallback);
+  };
+  const onFail = (fallback: string) => (err: unknown) => toast.error(apiErrorMessage(err, fallback));
+  const requireId = () => {
+    if (!studentId) throw new Error("ID de estudiante no disponible");
+    return studentId;
+  };
+
+  // 2. Emitir carnet (si ya había uno activo, el anterior deja de funcionar)
   const generateMutation = useMutation({
-    mutationFn: () => {
-      if (!studentId) throw new Error("ID de estudiante no disponible");
-      return IdentityService.generateQR(studentId);
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["student_qr", studentId] });
-      queryClient.invalidateQueries({ queryKey: ["students_population"] });
-    },
+    mutationFn: () => IdentityService.generateQR(requireId()),
+    onSuccess: onDone("Carnet emitido."),
+    onError: onFail("No se pudo emitir el carnet."),
   });
 
-  // 3. Mutación para revocar el código QR existente
+  // 3. Anular el carnet actual
   const revokeMutation = useMutation({
-    mutationFn: () => {
-      if (!studentId) throw new Error("ID de estudiante no disponible");
-      return IdentityService.revokeQR(studentId);
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["student_qr", studentId] });
-      queryClient.invalidateQueries({ queryKey: ["students_population"] });
-    },
+    mutationFn: (note?: string) => IdentityService.revokeQR(requireId(), note),
+    onSuccess: onDone("Carnet anulado."),
+    onError: onFail("No se pudo anular el carnet."),
+  });
+
+  // 4. Reponer por pérdida o deterioro (anula y emite en un solo paso)
+  const reissueMutation = useMutation({
+    mutationFn: (input: { reason: CarnetReissueReason; note?: string }) =>
+      IdentityService.reissueQR(requireId(), input.reason, input.note),
+    onSuccess: onDone("Carnet repuesto."),
+    onError: onFail("No se pudo reponer el carnet."),
   });
 
   // Adaptación de los datos del estudiante para cumplir con la interfaz requerida por el PDF y el carnet
@@ -62,7 +76,8 @@ export default function StudentCarnetDrawer({ isOpen, onClose, enrollment, acade
           names: enrollment.student?.names || enrollment.names || "Estudiante",
           lastNamePaterno: enrollment.student?.lastNamePaterno || enrollment.lastNamePaterno,
           lastNameMaterno: enrollment.student?.lastNameMaterno || enrollment.lastNameMaterno,
-          ci: enrollment.student?.ci || (enrollment.ci !== "Sin CI" ? enrollment.ci : undefined),
+          // El CI llega legible desde /identity/qr (en la base está cifrado).
+          ci: qrData?.ci || undefined,
           rudeCode: enrollment.student?.rudeCode,
         },
         classroom: {
@@ -85,8 +100,10 @@ export default function StudentCarnetDrawer({ isOpen, onClose, enrollment, acade
       isLoadingQr={isLoadingQr}
       isGenerating={generateMutation.isPending}
       isRevoking={revokeMutation.isPending}
+      isReissuing={reissueMutation.isPending}
       onGenerate={() => generateMutation.mutate()}
-      onRevoke={() => revokeMutation.mutate()}
+      onRevoke={(note) => revokeMutation.mutate(note)}
+      onReissue={(reason, note) => reissueMutation.mutateAsync({ reason, note })}
       canManageIdentity={canManageIdentity}
     />
   );
