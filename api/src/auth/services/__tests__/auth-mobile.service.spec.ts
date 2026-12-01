@@ -1,5 +1,10 @@
 import { Test, TestingModule } from '@nestjs/testing';
-import { NotFoundException, ConflictException, UnauthorizedException } from '@nestjs/common';
+import {
+  NotFoundException,
+  ConflictException,
+  UnauthorizedException,
+  ForbiddenException,
+} from '@nestjs/common';
 import { AuthMobileService } from '../auth-mobile.service';
 import { PrismaService } from '../../../prisma/prisma.service';
 import { EncryptionService } from '../../../common/services/encryption.service';
@@ -19,6 +24,7 @@ describe('AuthMobileService', () => {
     },
     student: {
       findFirst: jest.fn(),
+      findUnique: jest.fn(),
     },
     user: {
       findFirst: jest.fn(),
@@ -155,6 +161,42 @@ describe('AuthMobileService', () => {
       mockPrismaService.student.findFirst.mockResolvedValue(null);
 
       await expect(service.registerStudent(dto)).rejects.toThrow(UnauthorizedException);
+    });
+  });
+
+  describe('studentQrLogin', () => {
+    const studentWith = (status: 'ACTIVE' | 'INACTIVE') => ({
+      id: 'stu-1',
+      names: 'Sofía',
+      lastNamePaterno: 'Gutiérrez',
+      hasActiveQr: true,
+      enrollments: [],
+      user: {
+        id: 'usr-1',
+        email: 'sofia@uecg.edu.bo',
+        fullName: 'Sofía Gutiérrez',
+        status,
+        role: { name: 'ESTUDIANTE', permissions: [] },
+      },
+    });
+
+    it('una cuenta desactivada no entra con el carnet y no se crea sesión', async () => {
+      mockIdentityService.validateQrToken.mockResolvedValue('stu-1');
+      mockPrismaService.student.findUnique.mockResolvedValue(studentWith('INACTIVE'));
+
+      await expect(service.studentQrLogin({ qrToken: 't' } as any)).rejects.toThrow(
+        ForbiddenException,
+      );
+      expect(mockAuthTokenService.generateTokens).not.toHaveBeenCalled();
+    });
+
+    it('una cuenta activa entra con el carnet', async () => {
+      mockIdentityService.validateQrToken.mockResolvedValue('stu-1');
+      mockPrismaService.student.findUnique.mockResolvedValue(studentWith('ACTIVE'));
+
+      const result = await service.studentQrLogin({ qrToken: 't' } as any);
+      expect(result.status).toBe('SUCCESS');
+      expect(mockAuthTokenService.generateTokens).toHaveBeenCalledTimes(1);
     });
   });
 });
