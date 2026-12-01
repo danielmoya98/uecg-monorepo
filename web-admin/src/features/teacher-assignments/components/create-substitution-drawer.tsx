@@ -9,6 +9,12 @@ import { Spinner, Button, DateField, IconButton } from '@/shared/ui'
 import type { ApiError } from '@/shared/api/api-error'
 import { apiErrorMessage } from '@/shared/api/api-error'
 
+// Las fechas de suplencia se guardan como medianoche UTC: se toma solo el día para no correrlo por zona horaria.
+const formatDay = (iso: string) => {
+  const [y, m, d] = iso.substring(0, 10).split('-')
+  return `${d}/${m}/${y}`
+}
+
 export interface TeacherUserItem {
   id: string;
   fullName: string;
@@ -257,7 +263,7 @@ export const CreateSubstitutionDrawer = ({
                         </div>
 
                         <p className="text-micro font-mono text-gray-500">
-                          Vigencia: {sub.startDate} al {sub.endDate}
+                          Vigencia: {formatDay(sub.startDate)} al {formatDay(sub.endDate)}
                         </p>
 
                         {sub.reason && (

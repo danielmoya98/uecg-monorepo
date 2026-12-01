@@ -81,6 +81,15 @@ export async function closureYearId(prisma: PrismaService, academicYearId?: stri
   return active.id;
 }
 
+/**
+ * Una gestión cerrada es solo consulta: repetir un paso del cierre (promedios,
+ * dictamen, continuidad, cursos) cambiaría resultados ya comunicados a las familias.
+ */
+export function assertClosureOpen(year: { year: number; status: AcademicStatus }) {
+  if (year.status === AcademicStatus.CLOSED)
+    throw new ConflictException(`La gestión ${year.year} ya está cerrada: el cierre terminó y solo se puede consultar.`);
+}
+
 type Year = { id: string; year: number; status: AcademicStatus; continuityConfirmedAt: Date | null };
 
 @Injectable()
@@ -160,6 +169,7 @@ export class ClosureRolloverService {
     items: { enrollmentId: string; continuity: ContinuityStatus; reason?: string }[],
   ) {
     const { year } = await this.years(academicYearId);
+    assertClosureOpen(year);
     for (const i of items) {
       if (i.continuity === ContinuityStatus.LEAVES && !i.reason?.trim())
         throw new BadRequestException('Indica el motivo de cada estudiante que no continúa.');
@@ -191,6 +201,7 @@ export class ClosureRolloverService {
 
   async confirmContinuity(academicYearId?: string) {
     const { year } = await this.years(academicYearId);
+    assertClosureOpen(year);
     await this.prisma.academicYear.update({ where: { id: year.id }, data: { continuityConfirmedAt: new Date() } });
     return this.getContinuity(year.id);
   }
@@ -315,6 +326,7 @@ export class ClosureRolloverService {
     courses: { level: EducationLevel; grade: SchoolGrade; shift: Shift; sections: number }[],
   ) {
     const { year, next: n } = await this.years(academicYearId);
+    assertClosureOpen(year);
     const next = this.requireNext(year, n);
     const existing = await this.prisma.classroom.findMany({
       where: { academicYearId: next.id },
@@ -459,6 +471,7 @@ export class ClosureRolloverService {
 
   async executeRollover(academicYearId?: string) {
     const { year, next: n } = await this.years(academicYearId);
+    assertClosureOpen(year);
     const next = this.requireNext(year, n);
     if (!year.continuityConfirmedAt) throw new BadRequestException('Primero confirma quién continúa.');
     const p = await this.plan(year, next);

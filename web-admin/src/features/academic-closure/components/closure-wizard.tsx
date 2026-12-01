@@ -163,6 +163,11 @@ export function ClosureWizard({
           <p className="text-micro font-black uppercase tracking-wider text-uecg-secondary">
             Cierre de la gestión {data.academicYear.year} · termina el {fmtDate(data.academicYear.endDate)}
           </p>
+          {data.academicYear.status === 'CLOSED' && (
+            <p className="text-caption font-bold text-uecg-success">
+              Gestión {data.academicYear.year} cerrada: el cierre terminó y solo se puede consultar.
+            </p>
+          )}
           <p className="text-sm font-bold text-uecg-text">
             {done} de {counted.length} pasos listos
           </p>
@@ -245,6 +250,8 @@ function StepDetail({
 }) {
   const guide = GUIDE[step.id]
   const Icon = guide.icon
+  // Gestión cerrada: el asistente queda como consulta, sin acciones.
+  const closed = data.academicYear.status === 'CLOSED'
   const st = STATUS[step.status]
   return (
     <section className="border border-uecg-line bg-uecg-card">
@@ -288,7 +295,7 @@ function StepDetail({
         {step.id === 'requests' && <RequestsStep data={data} />}
         {step.id === 'students' && <StudentsStep data={data} />}
         {step.id === 'close-trimester' && <CloseTrimesterStep step={step} data={data} onChanged={onChanged} />}
-        {step.id === 'averages' && step.status !== 'blocked' && (
+        {step.id === 'averages' && step.status !== 'blocked' && !closed && (
           <ActionButton
             icon={<Calculator className="w-4 h-4" />}
             label="Calcular promedios anuales"
@@ -298,11 +305,11 @@ function StepDetail({
             onDone={onChanged}
           />
         )}
-        {step.id === 'december' && step.status !== 'off' && (
+        {step.id === 'december' && step.status !== 'off' && !closed && (
           <DecemberExamsStep academicYearId={data.academicYear.id} onChanged={onChanged} />
         )}
         {step.id === 'dictamen' && <DictamenResult data={data} onOpenSheet={onOpenSheet} />}
-        {step.id === 'dictamen' && step.status === 'todo' && (
+        {step.id === 'dictamen' && step.status === 'todo' && !closed && (
           <ActionButton
             icon={<GraduationCap className="w-4 h-4" />}
             label="Emitir dictamen"
@@ -313,10 +320,10 @@ function StepDetail({
           />
         )}
         {step.id === 'next-year' && <NextYearStep data={data} onChanged={onChanged} />}
-        {step.id === 'continuity' && <ContinuityStep />}
-        {step.id === 'projection' && data.nextYear && <ProjectionStep step={step} />}
-        {step.id === 'migration' && <MigrationStep step={step} />}
-        {step.id === 'activate' && step.status === 'todo' && (
+        {step.id === 'continuity' && <ContinuityStep readOnly={closed} />}
+        {step.id === 'projection' && data.nextYear && <ProjectionStep step={step} readOnly={closed} />}
+        {step.id === 'migration' && <MigrationStep step={step} readOnly={closed} />}
+        {step.id === 'activate' && step.status === 'todo' && !closed && (
           <ActionButton
             icon={<CheckCircle2 className="w-4 h-4" />}
             label={`Activar ${data.academicYear.year + 1}`}

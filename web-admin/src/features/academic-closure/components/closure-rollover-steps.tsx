@@ -40,7 +40,7 @@ function useRefreshWizard() {
 // QUIÉN CONTINÚA
 // ===========================================================
 
-export function ContinuityStep() {
+export function ContinuityStep({ readOnly = false }: { readOnly?: boolean }) {
   const refresh = useRefreshWizard()
   const q = useQuery({ queryKey: ['closure-wizard', 'continuity'], queryFn: ClosureWizardService.getContinuity })
   const [classroom, setClassroom] = useState('')
@@ -105,7 +105,7 @@ export function ContinuityStep() {
           <p className={cn('text-2xl font-black', data.leaves ? 'text-uecg-danger' : 'text-uecg-text')}>{data.leaves}</p>
         </div>
         <div className="border border-uecg-line p-3 col-span-2 sm:col-span-1 flex flex-col justify-center gap-2">
-          {data.confirmedAt ? (
+          {data.confirmedAt || readOnly ? (
             <Badge tone="success" icon={<CheckCircle2 className="w-3.5 h-3.5" />}>
               Confirmada
             </Badge>
@@ -179,7 +179,7 @@ export function ContinuityStep() {
             <Badge tone={OUTCOME[s.promotionStatus].tone}>{OUTCOME[s.promotionStatus].label}</Badge>
             {s.movedToNextYear ? (
               <Badge tone="brand">Ya pasó</Badge>
-            ) : s.continuity === 'LEAVES' ? (
+            ) : readOnly ? null : s.continuity === 'LEAVES' ? (
               <Button
                 variant="ghost"
                 size="sm"
@@ -204,7 +204,7 @@ export function ContinuityStep() {
 // CURSOS Y PARALELOS DE LA GESTIÓN SIGUIENTE
 // ===========================================================
 
-export function ProjectionStep({ step }: { step: WizardStep }) {
+export function ProjectionStep({ step, readOnly = false }: { step: WizardStep; readOnly?: boolean }) {
   const refresh = useRefreshWizard()
   const q = useQuery({ queryKey: ['closure-wizard', 'projection'], queryFn: ClosureWizardService.getProjection })
   const [edits, setEdits] = useState<Record<string, number>>({})
@@ -228,7 +228,7 @@ export function ProjectionStep({ step }: { step: WizardStep }) {
   const toCreate = data.courses
     .map((c) => ({ c, n: sectionsFor(c) - c.existing.length }))
     .filter((x) => x.n > 0)
-  const blocked = step.status === 'blocked'
+  const blocked = step.status === 'blocked' || readOnly
 
   return (
     <div className="flex flex-col gap-3">
@@ -298,7 +298,7 @@ export function ProjectionStep({ step }: { step: WizardStep }) {
         </table>
       </div>
 
-      {toCreate.length > 0 ? (
+      {readOnly ? null : toCreate.length > 0 ? (
         <div className="flex flex-col gap-2">
           <p className="text-caption text-uecg-text">
             Se crearán {toCreate.reduce((a, x) => a + x.n, 0)} curso(s): {toCreate.map((x) => `${x.c.label} (${x.n})`).join(', ')}.
@@ -342,7 +342,7 @@ export function ProjectionStep({ step }: { step: WizardStep }) {
 // PASO DE CURSO
 // ===========================================================
 
-export function MigrationStep({ step }: { step: WizardStep }) {
+export function MigrationStep({ step, readOnly = false }: { step: WizardStep; readOnly?: boolean }) {
   const refresh = useRefreshWizard()
   const blocked = step.status === 'blocked'
   const q = useQuery({
@@ -442,7 +442,7 @@ export function MigrationStep({ step }: { step: WizardStep }) {
       )}
 
       <div className="flex flex-wrap gap-2">
-        {p.moves.length > 0 && (
+        {!readOnly && p.moves.length > 0 && (
           <Button
             variant="primary"
             disabled={!canRun || execute.isPending}
@@ -460,7 +460,7 @@ export function MigrationStep({ step }: { step: WizardStep }) {
             {execute.isPending ? <Spinner /> : <Users className="w-4 h-4" />} Pasar de curso
           </Button>
         )}
-        {p.alreadyMoved > 0 && (
+        {!readOnly && p.alreadyMoved > 0 && (
           <Button
             variant="ghost"
             disabled={undo.isPending}

@@ -22,6 +22,8 @@ import {
   SchoolGrade,
 } from '../../prisma/generated/client';
 import { reportYearId } from '../common/account-standing';
+import { classroomLabel } from './closure-wizard.service';
+import { assertClosureOpen } from './closure-rollover.service';
 
 /** Nota mínima de aprobación (Ley 070). */
 export const PASSING_SCORE = 51;
@@ -94,6 +96,7 @@ export class AnnualClosureService {
     if (!academicYear) {
       throw new NotFoundException('Gestión escolar no encontrada.');
     }
+    assertClosureOpen(academicYear);
 
     if (!academicYear.trimesters || academicYear.trimesters.length === 0) {
       throw new BadRequestException(
@@ -260,6 +263,7 @@ export class AnnualClosureService {
         enrollment: {
           include: {
             student: true,
+            academicYear: { select: { year: true, status: true } },
           },
         },
       },
@@ -270,6 +274,7 @@ export class AnnualClosureService {
         'No se encontró el registro anual consolidado de esta asignatura para el estudiante.',
       );
     }
+    assertClosureOpen(summary.enrollment.academicYear);
 
     if (summary.annualAverage === null) {
       throw new BadRequestException(
@@ -313,6 +318,13 @@ export class AnnualClosureService {
   async generatePromotionDictamen(dto: GeneratePromotionDictamenDto) {
     const { academicYearId, classroomId } = dto;
 
+    const year = await this.prisma.academicYear.findUnique({
+      where: { id: academicYearId },
+      select: { year: true, status: true },
+    });
+    if (!year) throw new NotFoundException('Gestión escolar no encontrada.');
+    assertClosureOpen(year);
+
     const enrollments = await this.prisma.enrollment.findMany({
       where: {
         academicYearId,
@@ -339,6 +351,19 @@ export class AnnualClosureService {
     // Antes de dictaminar, cada materia debe tener resultado definitivo: un
     // estudiante no puede quedar retenido por una nota que falta o por un
     // recuperatorio que todavía no rindió.
+    const noSubjects = [
+      ...new Set(
+        enrollments
+          .filter((en) => en.classroom.subjectAssignments.length === 0)
+          .map((en) => classroomLabel(en.classroom)),
+      ),
+    ];
+    if (noSubjects.length > 0) {
+      throw new ConflictException(
+        `No se puede emitir el dictamen: ${noSubjects.length} curso(s) con estudiantes no tienen materias asignadas (${noSubjects.join(', ')}). ` +
+          'Asigne sus materias y docentes, registre las notas y vuelva a calcular los promedios.',
+      );
+    }
     const incomplete: string[] = [];
     const pendingDecember: string[] = [];
     for (const en of enrollments) {

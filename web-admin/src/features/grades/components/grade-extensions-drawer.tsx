@@ -339,7 +339,7 @@ export const GradeExtensionsDrawer = ({
                   No hay prórrogas concedidas
                 </p>
                 <p className="text-caption text-gray-400 mt-1">
-                  Puede habilitar plazos extraordinarios desde la pestaña "Otorgar Nueva Prórroga".
+                  Puede habilitar plazos extraordinarios desde la pestaña "Nueva Prórroga".
                 </p>
               </div>
             ) : (
