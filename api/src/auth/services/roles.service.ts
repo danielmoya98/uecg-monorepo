@@ -116,6 +116,25 @@ export class RolesService {
     return permissions;
   }
 
+  /**
+   * Los permisos deben existir, y el acceso absoluto (manage:all sobre all) es
+   * exclusivo de SUPER_ADMIN: dárselo a otro rol lo convertiría en root.
+   */
+  private async assertAssignable(permissionIds: string[]) {
+    const ids = [...new Set(permissionIds)];
+    if (ids.length === 0) return;
+    const found = await this.prisma.permission.findMany({
+      where: { id: { in: ids } },
+      select: { action: true, subject: true },
+    });
+    if (found.length !== ids.length) {
+      throw new BadRequestException('Alguno de los permisos indicados no existe.');
+    }
+    if (found.some((p) => p.action === 'manage:all' && p.subject === 'all')) {
+      throw new BadRequestException('El acceso absoluto del sistema es exclusivo de SUPER_ADMIN.');
+    }
+  }
+
   async updateRolePermissions(roleId: string, permissionIds: string[]) {
     const role = await this.prisma.role.findUnique({ where: { id: roleId } });
     if (!role) throw new NotFoundException('Rol no encontrado');
@@ -126,6 +145,8 @@ export class RolesService {
         'Los permisos de SUPER_ADMIN no se pueden modificar.',
       );
     }
+
+    await this.assertAssignable(permissionIds);
 
     const result = await this.prisma.$transaction(async (tx) => {
       await tx.rolePermission.deleteMany({ where: { roleId } });
@@ -177,14 +198,7 @@ export class RolesService {
       ];
     }
 
-    if (permissionIds.length > 0) {
-      const found = await this.prisma.permission.count({
-        where: { id: { in: permissionIds } },
-      });
-      if (found !== permissionIds.length) {
-        throw new BadRequestException('Alguno de los permisos indicados no existe.');
-      }
-    }
+    await this.assertAssignable(permissionIds);
 
     const role = await this.prisma.role.create({
       data: {
