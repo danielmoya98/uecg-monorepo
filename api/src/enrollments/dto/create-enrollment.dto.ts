@@ -7,9 +7,16 @@ import {
   IsUUID,
   IsArray,
   ValidateNested,
+  Matches,
+  IsDateString,
+  ValidateIf,
 } from 'class-validator';
 import { Type } from 'class-transformer';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+
+/** CI boliviana: números con complemento y extensión opcionales (ej. "1234567-1A LP"). */
+const CI_PATTERN = /^[0-9A-Za-z][0-9A-Za-z\- ]{3,19}$/;
+const CI_MESSAGE = 'La CI solo admite números, letras, guiones y espacios (4 a 20 caracteres).';
 import { Gender, EnrollmentType } from '../../../prisma/generated/client';
 
 export class EnrollmentGuardianDto {
@@ -24,6 +31,7 @@ export class EnrollmentGuardianDto {
   @ApiProperty({ description: 'Cédula de Identidad', example: '1234567' })
   @IsString()
   @IsNotEmpty()
+  @Matches(CI_PATTERN, { message: CI_MESSAGE })
   ci: string;
 
   @ApiProperty({ description: 'Nombres', example: 'Juan' })
@@ -87,6 +95,8 @@ export class CreateEnrollmentDto {
   })
   @IsString()
   @IsOptional()
+  @ValidateIf((o) => !!o.ci)
+  @Matches(CI_PATTERN, { message: CI_MESSAGE })
   ci?: string;
 
   @ApiPropertyOptional({
@@ -142,7 +152,7 @@ export class CreateEnrollmentDto {
   gender: Gender;
 
   @ApiProperty({ description: 'Fecha de nacimiento', example: '2015-05-20' })
-  @IsString()
+  @IsDateString({ strict: true }, { message: 'La fecha de nacimiento no es una fecha válida (AAAA-MM-DD).' })
   @IsNotEmpty()
   birthDate: string;
 
