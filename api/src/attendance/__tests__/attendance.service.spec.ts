@@ -49,6 +49,7 @@ describe('AttendanceService', () => {
     },
     attendanceJustification: {
       findMany: jest.fn(),
+      findFirst: jest.fn().mockResolvedValue(null),
       create: jest.fn(),
     },
     holiday: {
@@ -411,6 +412,12 @@ describe('AttendanceService', () => {
       mockPrisma.enrollment.findUnique.mockResolvedValue({
         id: 'enr-1',
         student: { names: 'Mateo', lastNamePaterno: 'Perez' },
+        academicYear: {
+          year: 2026,
+          status: 'ACTIVE',
+          startDate: new Date('2026-02-01'),
+          endDate: new Date('2026-12-10'),
+        },
       });
       mockPrisma.attendanceJustification.create.mockResolvedValue({
         id: 'just-1',
@@ -454,6 +461,50 @@ describe('AttendanceService', () => {
           docenteUser as any,
         ),
       ).rejects.toThrow(ForbiddenException);
+    });
+
+    describe('límites de la licencia', () => {
+      const regente = {
+        userId: 'reg-1',
+        role: 'REGENTE',
+        permissions: [SystemPermissions.MANAGE_ALL_ATTENDANCE],
+      } as any;
+      beforeEach(() => {
+        mockPrisma.enrollment.findUnique.mockResolvedValue({
+          id: 'enr-1',
+          student: { names: 'Mateo', lastNamePaterno: 'Perez' },
+          academicYear: {
+            year: 2026,
+            status: 'ACTIVE',
+            startDate: new Date('2026-02-01'),
+            endDate: new Date('2026-12-10'),
+          },
+        });
+      });
+
+      it('rechaza fechas fuera de la gestión de la inscripción', async () => {
+        await expect(
+          service.createJustificationRange(
+            { enrollmentId: 'enr-1', startDate: '2025-10-01', endDate: '2025-10-03', reason: 'Licencia' } as any,
+            regente,
+          ),
+        ).rejects.toThrow('Las fechas deben estar dentro de la gestión 2026 (1/2/2026 al 10/12/2026).');
+        expect(mockPrisma.attendanceJustification.create).not.toHaveBeenCalled();
+      });
+
+      it('rechaza una licencia que se cruza con otra del mismo estudiante', async () => {
+        mockPrisma.attendanceJustification.findFirst.mockResolvedValueOnce({
+          startDate: new Date('2026-06-01'),
+          endDate: new Date('2026-06-03'),
+        });
+        await expect(
+          service.createJustificationRange(
+            { enrollmentId: 'enr-1', startDate: '2026-06-02', endDate: '2026-06-05', reason: 'Licencia' } as any,
+            regente,
+          ),
+        ).rejects.toThrow('Ya hay una licencia del 1/6/2026 al 3/6/2026 que se cruza con estas fechas.');
+        expect(mockPrisma.attendanceJustification.create).not.toHaveBeenCalled();
+      });
     });
 
     it('debe lanzar NotFoundException si la inscripción no existe', async () => {
@@ -525,6 +576,12 @@ describe('AttendanceService', () => {
         id: 'enr-1',
         student: { names: 'Mateo', lastNamePaterno: 'Perez' },
         classroom: { shift: 'MANANA' },
+        academicYear: {
+          year: 2026,
+          status: 'ACTIVE',
+          startDate: new Date('2026-02-01'),
+          endDate: new Date('2026-12-10'),
+        },
       });
       mockPrisma.attendanceJustification.create.mockImplementation(async ({ data }: any) => ({
         id: 'j-2',
