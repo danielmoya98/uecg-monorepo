@@ -365,7 +365,7 @@ function GradesStep({ data }: { data: ClosureWizardStatus }) {
     <div className="flex flex-col gap-4">
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
         {trimesters.map((t) => {
-          const pct = t.expected ? Math.round((t.complete / t.expected) * 100) : 100
+          const pct = t.expected ? Math.floor((t.complete / t.expected) * 100) : 100
           return (
             <div key={t.id} className="border border-uecg-line p-3">
               <div className="flex items-center justify-between gap-2">
