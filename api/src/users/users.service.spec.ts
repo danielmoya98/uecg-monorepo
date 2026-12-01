@@ -5,7 +5,7 @@ import { EncryptionService } from '../common/services/encryption.service';
 import {
   ForbiddenException,
   NotFoundException,
-  UnauthorizedException,
+  BadRequestException,
 } from '@nestjs/common';
 import { AuthenticatedUser } from '../auth/interfaces/authenticated-user.interface';
 import * as bcrypt from 'bcrypt';
@@ -302,6 +302,7 @@ describe('UsersService - Pruebas Unitarias y de Jerarquía ABAC', () => {
         (bcrypt.compare as jest.Mock).mockResolvedValue(true);
         (bcrypt.genSalt as jest.Mock).mockResolvedValue('salt');
         (bcrypt.hash as jest.Mock).mockResolvedValue('hashed_new_password');
+        mockPrisma.userSession.deleteMany.mockResolvedValue({ count: 0 });
 
         const result = await service.changePassword('userId-1', {
           currentPassword: 'currentPassword123',
@@ -320,7 +321,38 @@ describe('UsersService - Pruebas Unitarias y de Jerarquía ABAC', () => {
         expect(result.message).toBe('Contraseña actualizada correctamente');
       });
 
-      it('debe lanzar UnauthorizedException si la contraseña actual es incorrecta', async () => {
+      it('cierra las demás sesiones y conserva la actual', async () => {
+        mockPrisma.user.findUnique.mockResolvedValue({ id: 'userId-1', password: 'h' });
+        (bcrypt.compare as jest.Mock).mockResolvedValue(true);
+        (bcrypt.hash as jest.Mock).mockResolvedValue('hashed_new_password');
+        mockPrisma.userSession.deleteMany.mockResolvedValue({ count: 2 });
+
+        const result = await service.changePassword(
+          'userId-1',
+          { currentPassword: 'actual-123', newPassword: 'nueva-456' },
+          'sesion-actual',
+        );
+
+        expect(mockPrisma.userSession.deleteMany).toHaveBeenCalledWith({
+          where: { userId: 'userId-1', id: { not: 'sesion-actual' } },
+        });
+        expect(result.closedSessions).toBe(2);
+      });
+
+      it('rechaza una nueva contraseña igual a la actual', async () => {
+        mockPrisma.user.findUnique.mockResolvedValue({ id: 'userId-1', password: 'h' });
+        (bcrypt.compare as jest.Mock).mockResolvedValue(true);
+
+        await expect(
+          service.changePassword('userId-1', {
+            currentPassword: 'misma-123',
+            newPassword: 'misma-123',
+          }),
+        ).rejects.toThrow(BadRequestException);
+        expect(mockPrisma.user.update).not.toHaveBeenCalled();
+      });
+
+      it('una contraseña actual incorrecta es un 400 (no un 401 que dispare la renovación de sesión)', async () => {
         const mockDbUser = {
           id: 'userId-1',
           password: 'hashed_current_password',
@@ -334,7 +366,7 @@ describe('UsersService - Pruebas Unitarias y de Jerarquía ABAC', () => {
             currentPassword: 'wrongPassword',
             newPassword: 'newPassword123',
           }),
-        ).rejects.toThrow(UnauthorizedException);
+        ).rejects.toThrow(BadRequestException);
 
         expect(mockPrisma.user.update).not.toHaveBeenCalled();
       });

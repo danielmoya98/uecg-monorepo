@@ -102,7 +102,11 @@ export class UsersController {
     @CurrentUser() user: AuthenticatedUser,
     @Body() changePasswordDto: ChangePasswordDto,
   ) {
-    return this.usersService.changePassword(user.userId, changePasswordDto);
+    return this.usersService.changePassword(
+      user.userId,
+      changePasswordDto,
+      user.sessionId,
+    );
   }
 
   // =======================================================
