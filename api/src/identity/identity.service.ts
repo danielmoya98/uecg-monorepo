@@ -13,7 +13,7 @@ import * as crypto from 'crypto';
 import * as QRCode from 'qrcode';
 import type { Response } from 'express';
 import { EncryptionService } from '../common/services/encryption.service';
-import { sendExportZip } from '../common/helpers/export-file';
+import { sendExportZip, CARNETS_ZIP_PREFIX } from '../common/helpers/export-file';
 import { CarnetIssueReason } from '../../prisma/generated/client';
 
 /** Inscripciones con las que el carnet sigue siendo válido en la gestión activa. */
@@ -413,6 +413,6 @@ export class IdentityService {
   }
 
   downloadZip(fileName: string, res: Response) {
-    sendExportZip(fileName, res);
+    sendExportZip(fileName, CARNETS_ZIP_PREFIX, res);
   }
 }

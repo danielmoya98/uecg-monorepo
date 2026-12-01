@@ -439,13 +439,12 @@ describe('TimetablesService - Pruebas Unitarias', () => {
         set: jest.fn(),
       };
 
-      await expect(
-        service.downloadZip('../secret.txt', mockRes),
-      ).rejects.toThrow(BadRequestException);
-
-      await expect(
-        service.downloadZip('malicious.sh', mockRes),
-      ).rejects.toThrow(BadRequestException);
+      expect(() => service.downloadZip('../secret.txt', mockRes)).toThrow(BadRequestException);
+      expect(() => service.downloadZip('malicious.sh', mockRes)).toThrow(BadRequestException);
+      // Un lote de carnets no sale por la descarga de horarios.
+      expect(() => service.downloadZip('Lote_Carnets_1.zip', mockRes)).toThrow(
+        BadRequestException,
+      );
     });
   });
 
