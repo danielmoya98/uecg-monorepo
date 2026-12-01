@@ -1,5 +1,5 @@
 import { createFileRoute, redirect } from '@tanstack/react-router'
-import { toast } from 'sonner'
+import { notifyAccessDenied } from '@/shared/lib/access-denied'
 
 export const Route = createFileRoute('/_authenticated/subjects')({
   beforeLoad: ({ context }) => {
@@ -10,7 +10,7 @@ export const Route = createFileRoute('/_authenticated/subjects')({
       context.can('manage:all', 'all')
 
     if (!canReadSubjects) {
-      toast.error('ACCESO DENEGADO A LA GESTIÓN DE MATERIAS')
+      notifyAccessDenied('ACCESO DENEGADO A LA GESTIÓN DE MATERIAS')
       throw redirect({ to: '/dashboard' })
     }
   },

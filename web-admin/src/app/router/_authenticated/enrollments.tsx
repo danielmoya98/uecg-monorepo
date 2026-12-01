@@ -1,5 +1,5 @@
 import { createFileRoute, redirect, Outlet } from '@tanstack/react-router'
-import { toast } from 'sonner'
+import { notifyAccessDenied } from '@/shared/lib/access-denied'
 
 export const Route = createFileRoute('/_authenticated/enrollments')({
   beforeLoad: ({ context }) => {
@@ -9,7 +9,7 @@ export const Route = createFileRoute('/_authenticated/enrollments')({
       context.can('manage:all', 'all')
 
     if (!canRead) {
-      toast.error('No tienes permisos para ver las inscripciones.')
+      notifyAccessDenied('No tienes permisos para ver las inscripciones.')
       throw redirect({ to: '/dashboard' })
     }
   },

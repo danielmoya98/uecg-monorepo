@@ -1,12 +1,12 @@
 import { createFileRoute, redirect } from '@tanstack/react-router'
-import { toast } from 'sonner'
+import { notifyAccessDenied } from '@/shared/lib/access-denied'
 
 export const Route = createFileRoute('/_authenticated/classrooms')({
   beforeLoad: ({ context }) => {
     const canManageClassrooms = context.can('manage:all', 'Classroom')
 
     if (!canManageClassrooms) {
-      toast.error('ACCESO DENEGADO A LA GESTIÓN DE AULAS Y CURSOS')
+      notifyAccessDenied('ACCESO DENEGADO A LA GESTIÓN DE AULAS Y CURSOS')
       throw redirect({ to: '/dashboard' })
     }
   },

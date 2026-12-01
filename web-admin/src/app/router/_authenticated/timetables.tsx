@@ -1,5 +1,5 @@
 import { createFileRoute, redirect } from '@tanstack/react-router'
-import { toast } from 'sonner'
+import { notifyAccessDenied } from '@/shared/lib/access-denied'
 
 export const Route = createFileRoute('/_authenticated/timetables')({
   beforeLoad: ({ context }) => {
@@ -11,7 +11,7 @@ export const Route = createFileRoute('/_authenticated/timetables')({
       context.can('manage:all', 'all')
 
     if (!canReadTimetables) {
-      toast.error('ACCESO DENEGADO A LA MATRIZ DE HORARIOS')
+      notifyAccessDenied('ACCESO DENEGADO A LA MATRIZ DE HORARIOS')
       throw redirect({ to: '/dashboard' })
     }
   },

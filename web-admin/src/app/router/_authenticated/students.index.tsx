@@ -1,5 +1,5 @@
 import { createFileRoute, redirect } from '@tanstack/react-router'
-import { toast } from 'sonner'
+import { notifyAccessDenied } from '@/shared/lib/access-denied'
 
 /** Enlaces profundos (buscador Ctrl+K): ?q=…&enrollment=…&open=kardex|carnet|annual y ?classroom=… */
 export interface StudentsSearch {
@@ -17,7 +17,7 @@ export const Route = createFileRoute('/_authenticated/students/')({
     const canAccess =
       context.can('read:all', 'Student') || context.can('read:own', 'Student') || context.can('manage:all', 'all')
     if (!canAccess) {
-      toast.error('No tienes acceso a Población Escolar')
+      notifyAccessDenied('No tienes acceso a Población Escolar')
       throw redirect({ to: '/dashboard' })
     }
   },

@@ -1,5 +1,5 @@
 import { createFileRoute, redirect, Outlet } from '@tanstack/react-router'
-import { toast } from 'sonner'
+import { notifyAccessDenied } from '@/shared/lib/access-denied'
 
 export const Route = createFileRoute('/_authenticated/students')({
   beforeLoad: ({ context }) => {
@@ -10,7 +10,7 @@ export const Route = createFileRoute('/_authenticated/students')({
       context.can('manage:all', 'all')
 
     if (!canReadStudents) {
-      toast.error('No tienes permisos para acceder a Población Escolar.')
+      notifyAccessDenied('No tienes permisos para acceder a Población Escolar.')
       throw redirect({ to: '/dashboard' })
     }
   },

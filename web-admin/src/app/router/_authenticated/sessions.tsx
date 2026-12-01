@@ -1,10 +1,10 @@
 import { createFileRoute, redirect } from '@tanstack/react-router'
-import { toast } from 'sonner'
+import { notifyAccessDenied } from '@/shared/lib/access-denied'
 
 export const Route = createFileRoute('/_authenticated/sessions')({
   beforeLoad: ({ context }) => {
     if (!context.can('manage:all', 'Session') && !context.can('manage:all', 'all')) {
-      toast.error('Acceso denegado a Sesiones Activas')
+      notifyAccessDenied('Acceso denegado a Sesiones Activas')
       throw redirect({ to: '/dashboard' })
     }
   },

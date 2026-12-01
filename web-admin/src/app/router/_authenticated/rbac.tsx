@@ -1,5 +1,5 @@
 import { createFileRoute, redirect } from '@tanstack/react-router'
-import { toast } from 'sonner'
+import { notifyAccessDenied } from '@/shared/lib/access-denied'
 
 export const Route = createFileRoute('/_authenticated/rbac')({
   // 🔥 ESCUDO DE INFRAESTRUCTURA DE RUTA: Bloquea síncronamente antes del montaje visual
@@ -7,7 +7,7 @@ export const Route = createFileRoute('/_authenticated/rbac')({
     const canManageRoles = context.can('manage:all', 'Role')
 
     if (!canManageRoles) {
-      toast.error('ACCESO DENEGADO AL CONTROL DE ACCESOS (RBAC)')
+      notifyAccessDenied('ACCESO DENEGADO AL CONTROL DE ACCESOS (RBAC)')
       throw redirect({ to: '/dashboard' })
     }
   },

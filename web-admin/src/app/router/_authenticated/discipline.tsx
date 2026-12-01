@@ -1,5 +1,5 @@
 import { createFileRoute, redirect } from "@tanstack/react-router";
-import { toast } from "sonner";
+import { notifyAccessDenied } from '@/shared/lib/access-denied'
 
 export const Route = createFileRoute("/_authenticated/discipline")({
   beforeLoad: ({ context }) => {
@@ -9,7 +9,7 @@ export const Route = createFileRoute("/_authenticated/discipline")({
       context.can("read:own", "Discipline");
 
     if (!canReadDiscipline) {
-      toast.error("Acceso denegado a Regencia & Disciplina");
+      notifyAccessDenied("Acceso denegado a Regencia & Disciplina");
       throw redirect({ to: "/dashboard" });
     }
   },
