@@ -69,6 +69,9 @@ export function TourOrchestrator() {
   useEffect(() => {
     // En pausa la guía no se reabre sola: la directora decide con "Continuar guía".
     if (!isDirectorOrAdmin || isActive || pausedAtStep !== null) return
+    // Mientras carga la gestión de trabajo no se sabe si existe alguna: sin esta
+    // espera, cada recarga abría la guía desde cero aunque estuviera descartada.
+    if (working.isLoading) return
 
     // Caso de primer arranque (aún no se ha creado ninguna gestión escolar)
     if (!selectedYearId) {
@@ -99,6 +102,7 @@ export function TourOrchestrator() {
     }
   }, [
     isDirectorOrAdmin,
+    working.isLoading,
     selectedYearId,
     wizardData,
     isActive,
