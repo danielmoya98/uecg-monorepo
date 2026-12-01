@@ -5,6 +5,7 @@ import {
   parseGender,
   parseRelationship,
   resolveImportStatus,
+  sameStudentName,
 } from '../excel-row';
 
 const NOW = new Date('2026-11-30T12:00:00.000Z');
@@ -62,5 +63,19 @@ describe('excel-row (normalización de filas del Excel)', () => {
     expect(resolveImportStatus('INSCRITO', null)).toBe('REVISION_SIE');
     expect(resolveImportStatus('', null)).toBe('REVISION_SIE');
     expect(resolveImportStatus('RETIRADO', '8073014520260012')).toBe('REVISION_SIE');
+  });
+});
+
+describe('sameStudentName', () => {
+  const lucia = { names: 'LUCÍA', lastNamePaterno: 'QUISPE' };
+  it('acepta el mismo nombre sin importar tildes, mayúsculas ni espacios', () => {
+    expect(sameStudentName(lucia, { names: ' lucia ', lastNamePaterno: 'Quispe' })).toBe(true);
+  });
+  it('acepta si la fila no trae apellido', () => {
+    expect(sameStudentName(lucia, { names: 'Lucia' })).toBe(true);
+  });
+  it('rechaza otro nombre u otro apellido', () => {
+    expect(sameStudentName(lucia, { names: 'Pedro', lastNamePaterno: 'Quispe' })).toBe(false);
+    expect(sameStudentName(lucia, { names: 'Lucia', lastNamePaterno: 'Mamani' })).toBe(false);
   });
 });

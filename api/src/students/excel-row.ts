@@ -131,3 +131,26 @@ export function resolveImportStatus(
     ? EnrollmentStatus.REVISION_SIE
     : status;
 }
+
+const comparable = (v: unknown) =>
+  String(v ?? '')
+    .normalize('NFD')
+    .replace(/[̀-ͯ]/g, '')
+    .toUpperCase()
+    .replace(/\s+/g, ' ')
+    .trim();
+
+/**
+ * ¿La fila describe al mismo estudiante que ya existe con ese CI? Se comparan nombres y,
+ * si ambos lo tienen, el apellido paterno (sin tildes ni mayúsculas). Un CI mal tipeado
+ * no debe inscribir en silencio a otra persona.
+ */
+export function sameStudentName(
+  existing: { names: string; lastNamePaterno: string | null },
+  row: { names: string; lastNamePaterno?: unknown },
+): boolean {
+  if (comparable(existing.names) !== comparable(row.names)) return false;
+  const a = comparable(existing.lastNamePaterno);
+  const b = comparable(row.lastNamePaterno);
+  return !a || !b || a === b;
+}

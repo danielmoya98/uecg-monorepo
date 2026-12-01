@@ -41,6 +41,8 @@ describe('StudentsService - Pruebas Unitarias', () => {
     },
     academicYear: {
       findFirst: jest.fn(),
+      // La importación verifica la gestión: por defecto, abierta.
+      findUnique: jest.fn().mockResolvedValue({ status: 'ACTIVE', year: 2026 }),
     },
     rudeRecord: {
       create: jest.fn(),
@@ -112,7 +114,7 @@ describe('StudentsService - Pruebas Unitarias', () => {
 
     it('debe lanzar ConflictException si el curso ha alcanzado el límite de cupos', async () => {
       mockPrisma.$queryRaw.mockResolvedValue([
-        { id: 'classroom-1', capacity: 35, grade: 'Primero', section: 'A' },
+        { id: 'classroom-1', capacity: 35, grade: 'Primero', section: 'A', academic_year_id: 'year-2026' },
       ]);
       mockPrisma.enrollment.count.mockResolvedValue(35); // cupos llenos
 
@@ -123,7 +125,7 @@ describe('StudentsService - Pruebas Unitarias', () => {
 
     it('debe lanzar ConflictException si el estudiante ya está inscrito en la gestión', async () => {
       mockPrisma.$queryRaw.mockResolvedValue([
-        { id: 'classroom-1', capacity: 35, grade: 'Primero', section: 'A' },
+        { id: 'classroom-1', capacity: 35, grade: 'Primero', section: 'A', academic_year_id: 'year-2026' },
       ]);
       mockPrisma.enrollment.count.mockResolvedValue(20);
       mockPrisma.student.findUnique.mockResolvedValue({ id: 'student-1' });
@@ -139,7 +141,7 @@ describe('StudentsService - Pruebas Unitarias', () => {
 
     it('reinscripción: actualiza al estudiante y al tutor existentes sin borrar con campos vacíos', async () => {
       mockPrisma.$queryRaw.mockResolvedValue([
-        { id: 'classroom-1', capacity: 35, grade: 'Primero', section: 'A' },
+        { id: 'classroom-1', capacity: 35, grade: 'Primero', section: 'A', academic_year_id: 'year-2026' },
       ]);
       mockPrisma.enrollment.count.mockResolvedValue(20);
       mockPrisma.student.findUnique.mockResolvedValue({ id: 'student-1', rudeCode: 'OLD123' });
@@ -170,7 +172,7 @@ describe('StudentsService - Pruebas Unitarias', () => {
 
     it('debe registrar el estudiante, tutores, matrícula y RUDE correctamente', async () => {
       mockPrisma.$queryRaw.mockResolvedValue([
-        { id: 'classroom-1', capacity: 35, grade: 'Primero', section: 'A' },
+        { id: 'classroom-1', capacity: 35, grade: 'Primero', section: 'A', academic_year_id: 'year-2026' },
       ]);
       mockPrisma.enrollment.count.mockResolvedValue(20);
       mockPrisma.student.findUnique.mockResolvedValue(null); // nuevo estudiante
@@ -239,6 +241,43 @@ describe('StudentsService - Pruebas Unitarias', () => {
           'class-1',
         ),
       ).rejects.toThrow(new BadRequestException('El archivo Excel está vacío'));
+    });
+
+    it('rechaza importar a una gestión cerrada', async () => {
+      mockPrisma.academicYear.findUnique.mockResolvedValueOnce({ status: 'CLOSED', year: 2027 });
+      await expect(
+        service.importStudentsFromExcel(mockFile, 'year-2027', 'INSCRITO', 'class-1'),
+      ).rejects.toThrow('La gestión 2027 está cerrada: no se pueden importar inscripciones.');
+    });
+
+    it('no inscribe a otra persona si el CI ya pertenece a un estudiante con otro nombre', async () => {
+      (xlsx.utils.sheet_to_json as any).mockReturnValueOnce([
+        {
+          CI_Estudiante: '9988776',
+          Nombres: 'Pedro',
+          Apellido_Paterno: 'Mamani',
+          Fecha_Nacimiento: '2014-06-20',
+          Genero: 'M',
+          CI_Tutor: '1122334',
+          Nombres_Tutor: 'Javier Mamani',
+        },
+      ]);
+      mockPrisma.student.findUnique.mockResolvedValueOnce({
+        id: 'student-1',
+        names: 'LUCIA',
+        lastNamePaterno: 'QUISPE',
+      });
+
+      const result = await service.importStudentsFromExcel(
+        mockFile,
+        'year-2026',
+        'INSCRITO',
+        'class-1',
+      );
+
+      expect(result.successCount).toBe(0);
+      expect(result.errors[0]).toContain('El CI ya pertenece a LUCIA QUISPE, no a PEDRO MAMANI');
+      expect(mockPrisma.enrollment.create).not.toHaveBeenCalled();
     });
 
     it('debe procesar e importar estudiantes exitosamente desde el Excel', async () => {
