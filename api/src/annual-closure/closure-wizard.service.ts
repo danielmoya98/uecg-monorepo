@@ -136,7 +136,12 @@ export class ClosureWizardService {
       }),
       this.prisma.enrollment.findMany({
         where: { academicYearId: year.id, status: { in: GRADED_STATUSES } },
-        select: { id: true, classroomId: true, date: true },
+        select: {
+          id: true,
+          classroomId: true,
+          date: true,
+          classroom: { select: { grade: true, section: true, level: true } },
+        },
       }),
       this.prisma.grade.findMany({
         where: { trimester: { academicYearId: year.id } },
@@ -210,9 +215,20 @@ export class ClosureWizardService {
       }
     }
 
+    // Un curso con estudiantes y sin ninguna materia asignada no tiene notas que
+    // esperar: sin esta marca sus estudiantes saldrían promovidos sin una sola nota.
+    const withSubjects = new Set(assignments.map((a) => a.classroomId));
+    const classroomsWithoutSubjects = [...byClassroom.entries()]
+      .filter(([classroomId]) => !withSubjects.has(classroomId))
+      .map(([classroomId, students]) => {
+        const c = enrollments.find((e) => e.classroomId === classroomId)?.classroom;
+        return { classroomId, classroom: c ? classroomLabel(c) : classroomId, students: students.length };
+      });
+
     return {
       trimesters: trimesterStats.map((t) => ({ ...t, missing: t.expected - t.complete })),
       teachers: [...teachers.values()].sort((x, y) => y.missing - x.missing),
+      classroomsWithoutSubjects,
     };
   }
 
@@ -345,16 +361,26 @@ export class ClosureWizardService {
     // 1. Notas de los tres trimestres
     const missingTotal = grades.trimesters.reduce((n, t) => n + t.missing, 0);
     const pendingTrimesters = grades.trimesters.filter((t) => t.missing > 0);
+    const noSubjects = grades.classroomsWithoutSubjects;
     steps.push({
       id: 'grades',
       title: 'Notas de los tres trimestres',
-      status: missingTotal === 0 ? 'done' : 'todo',
+      status: missingTotal === 0 && noSubjects.length === 0 ? 'done' : 'todo',
       who: 'Docentes',
       summary:
-        missingTotal === 0
-          ? 'Todas las materias tienen sus notas publicadas en los tres trimestres.'
-          : `Faltan ${missingTotal} nota(s) en ${pendingTrimesters.map((t) => t.label).join(', ')}. ` +
-            `${grades.teachers.length} docente(s) tienen materias por completar.`,
+        [
+          missingTotal === 0
+            ? noSubjects.length === 0
+              ? 'Todas las materias tienen sus notas publicadas en los tres trimestres.'
+              : ''
+            : `Faltan ${missingTotal} nota(s) en ${pendingTrimesters.map((t) => t.label).join(', ')}. ` +
+              `${grades.teachers.length} docente(s) tienen materias por completar.`,
+          noSubjects.length > 0 &&
+            `${noSubjects.length} curso(s) con estudiantes no tienen materias asignadas: ` +
+              `${noSubjects.map((c) => c.classroom).join(', ')}. Asigna sus materias y docentes en Carga Horaria.`,
+        ]
+          .filter(Boolean)
+          .join(' '),
     });
 
     // 2. Solicitudes por resolver

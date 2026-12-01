@@ -220,6 +220,21 @@ describe('AnnualClosureService', () => {
       );
     });
 
+    it('se bloquea si un curso con estudiantes no tiene materias (no promueve sin notas)', async () => {
+      const sinMaterias = enrollment('Eva', SchoolGrade.SEGUNDO, []);
+      sinMaterias.classroom = { ...sinMaterias.classroom, section: 'A', subjectAssignments: [] } as any;
+      mockPrisma.enrollment.findMany.mockResolvedValue([
+        enrollment('Ana', SchoolGrade.PRIMERO, [ok('mat'), ok('fis')]),
+        sinMaterias,
+      ]);
+
+      await expect(service.generatePromotionDictamen({ academicYearId: 'ay' })).rejects.toThrow(
+        /1 curso\(s\) con estudiantes no tienen materias asignadas \(2\.º A Secundaria\)/,
+      );
+      expect(mockPrisma.enrollment.update).not.toHaveBeenCalled();
+      expect(mockEvents.emit).not.toHaveBeenCalled();
+    });
+
     it('se bloquea si falta el promedio de alguna materia (no retiene por notas faltantes)', async () => {
       mockPrisma.enrollment.findMany.mockResolvedValue([
         enrollment('Ana', SchoolGrade.PRIMERO, [ok('mat'), { subjectId: 'fis', annualAverage: null, isApproved: false }]),

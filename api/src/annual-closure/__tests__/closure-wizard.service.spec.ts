@@ -105,6 +105,24 @@ describe('ClosureWizardService', () => {
     expect([t3.complete, t3.missing, t3.drafts]).toEqual([0, 2, 1]);
   });
 
+  it('el paso de notas no queda listo si un curso con estudiantes no tiene materias', async () => {
+    const all = (e: string) =>
+      ['t1', 't2', 't3'].map((t) => ({ enrollmentId: e, teacherAssignmentId: 'a1', trimesterId: t, status: 'PUBLISHED', finalScore: 70 }));
+    const { service } = build({
+      closed: true,
+      enrollments: [
+        { id: 'e1', classroomId: 'c1', date: d('2026-02-02') },
+        { id: 'e9', classroomId: 'c9', date: d('2026-02-02'), classroom: { grade: 'SEGUNDO', section: 'A', level: 'SECUNDARIA' } },
+      ],
+      grades: all('e1'),
+    });
+    const s = await service.getStatus();
+    const step = s.steps.find((x) => x.id === 'grades')!;
+    expect(s.grades.trimesters.every((t) => t.missing === 0)).toBe(true);
+    expect(step.status).toBe('todo');
+    expect(step.summary).toMatch(/1 curso\(s\) con estudiantes no tienen materias asignadas: 2\.º A Secundaria/);
+  });
+
   it('marca la inscripción tardía y el trimestre cerrado en el detalle del docente', async () => {
     const { service } = build();
     const s = await service.getStatus();

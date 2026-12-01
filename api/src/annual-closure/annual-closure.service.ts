@@ -22,6 +22,7 @@ import {
   SchoolGrade,
 } from '../../prisma/generated/client';
 import { reportYearId } from '../common/account-standing';
+import { classroomLabel } from './closure-wizard.service';
 
 /** Nota mínima de aprobación (Ley 070). */
 export const PASSING_SCORE = 51;
@@ -339,6 +340,19 @@ export class AnnualClosureService {
     // Antes de dictaminar, cada materia debe tener resultado definitivo: un
     // estudiante no puede quedar retenido por una nota que falta o por un
     // recuperatorio que todavía no rindió.
+    const noSubjects = [
+      ...new Set(
+        enrollments
+          .filter((en) => en.classroom.subjectAssignments.length === 0)
+          .map((en) => classroomLabel(en.classroom)),
+      ),
+    ];
+    if (noSubjects.length > 0) {
+      throw new ConflictException(
+        `No se puede emitir el dictamen: ${noSubjects.length} curso(s) con estudiantes no tienen materias asignadas (${noSubjects.join(', ')}). ` +
+          'Asigne sus materias y docentes, registre las notas y vuelva a calcular los promedios.',
+      );
+    }
     const incomplete: string[] = [];
     const pendingDecember: string[] = [];
     for (const en of enrollments) {
