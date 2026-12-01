@@ -75,7 +75,7 @@ export interface ClosureWizardStatus {
     RETENIDO: number
     EGRESADO: number
     pending: number
-    retained: { enrollmentId: string; name: string; classroom: string; reason: string | null }[]
+    retained: { enrollmentId: string; name: string; classroom: string; classroomId: string; reason: string | null }[]
   }
   lastReminderAt: string | null
 }

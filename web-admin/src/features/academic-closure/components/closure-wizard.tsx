@@ -18,6 +18,7 @@ import {
   MinusCircle,
   RefreshCw,
   Settings2,
+  Table2,
   UserCheck,
   Users,
 } from 'lucide-react'
@@ -29,6 +30,8 @@ import { AcademicYearsService } from '@/features/academic-years/api/academic-yea
 import { ClosureWizardService } from '../api/closure-wizard.service'
 import { AcademicClosureService } from '../api/academic-closure.service'
 import { ContinuityStep, MigrationStep, ProjectionStep } from './closure-rollover-steps'
+import { DecemberExamsStep } from './december-exams-step'
+import type { SheetTarget } from './annual-sheet-page'
 import type {
   ClosureWizardStatus,
   WizardStep,
@@ -108,13 +111,20 @@ const GUIDE: Record<WizardStepId, { icon: typeof GraduationCap; why: string; nor
 const fmtDate = (iso: string) =>
   new Date(iso).toLocaleDateString('es-BO', { day: 'numeric', month: 'long', timeZone: 'UTC' })
 
-export function ClosureWizard() {
+/** `onOpenSheet` abre la sábana de un curso (p. ej. desde la lista de retenidos). */
+export function ClosureWizard({
+  initialStep,
+  onOpenSheet,
+}: {
+  initialStep?: WizardStepId | null
+  onOpenSheet?: (target: SheetTarget) => void
+}) {
   const qc = useQueryClient()
   const status = useQuery({
     queryKey: ['closure-wizard'],
     queryFn: () => ClosureWizardService.getStatus(),
   })
-  const [selected, setSelected] = useState<WizardStepId | null>(null)
+  const [selected, setSelected] = useState<WizardStepId | null>(initialStep ?? null)
   const [showSettings, setShowSettings] = useState(false)
 
   const data = status.data
@@ -216,13 +226,23 @@ export function ClosureWizard() {
         </ol>
 
         {/* Detalle */}
-        <StepDetail key={current.id} step={current} data={data} onChanged={refresh} />
+        <StepDetail key={current.id} step={current} data={data} onChanged={refresh} onOpenSheet={onOpenSheet} />
       </div>
     </div>
   )
 }
 
-function StepDetail({ step, data, onChanged }: { step: WizardStep; data: ClosureWizardStatus; onChanged: () => void }) {
+function StepDetail({
+  step,
+  data,
+  onChanged,
+  onOpenSheet,
+}: {
+  step: WizardStep
+  data: ClosureWizardStatus
+  onChanged: () => void
+  onOpenSheet?: (target: SheetTarget) => void
+}) {
   const guide = GUIDE[step.id]
   const Icon = guide.icon
   const st = STATUS[step.status]
@@ -278,7 +298,10 @@ function StepDetail({ step, data, onChanged }: { step: WizardStep; data: Closure
             onDone={onChanged}
           />
         )}
-        {step.id === 'dictamen' && <DictamenResult data={data} />}
+        {step.id === 'december' && step.status !== 'off' && (
+          <DecemberExamsStep academicYearId={data.academicYear.id} onChanged={onChanged} />
+        )}
+        {step.id === 'dictamen' && <DictamenResult data={data} onOpenSheet={onOpenSheet} />}
         {step.id === 'dictamen' && step.status === 'todo' && (
           <ActionButton
             icon={<GraduationCap className="w-4 h-4" />}
@@ -455,7 +478,7 @@ function TeacherRow({ teacher, onRemind, busy }: { teacher: WizardTeacher; onRem
   )
 }
 
-function DictamenResult({ data }: { data: ClosureWizardStatus }) {
+function DictamenResult({ data, onOpenSheet }: { data: ClosureWizardStatus; onOpenSheet?: (target: SheetTarget) => void }) {
   const d = data.dictamen
   if (d.PROMOVIDO + d.RETENIDO + d.EGRESADO === 0) return null
   return (
@@ -477,11 +500,22 @@ function DictamenResult({ data }: { data: ClosureWizardStatus }) {
           <p className="text-caption font-black text-uecg-text">Retenidos: repiten el grado en {data.academicYear.year + 1}</p>
           <ul className="border border-uecg-line divide-y divide-uecg-line max-h-80 overflow-y-auto">
             {d.retained.map((r) => (
-              <li key={r.enrollmentId} className="px-3 py-2">
-                <span className="block text-caption font-bold text-uecg-text">
-                  {r.name} <span className="font-normal text-uecg-secondary">· {r.classroom}</span>
+              <li key={r.enrollmentId} className="px-3 py-2 flex items-start gap-2">
+                <span className="flex-1 min-w-0">
+                  <span className="block text-caption font-bold text-uecg-text">
+                    {r.name} <span className="font-normal text-uecg-secondary">· {r.classroom}</span>
+                  </span>
+                  {r.reason && <span className="block text-micro text-uecg-gray">{r.reason}</span>}
                 </span>
-                {r.reason && <span className="block text-micro text-uecg-gray">{r.reason}</span>}
+                {onOpenSheet && (
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => onOpenSheet({ academicYearId: data.academicYear.id, classroomId: r.classroomId, search: r.name })}
+                  >
+                    <Table2 className="w-3.5 h-3.5" /> Ver notas
+                  </Button>
+                )}
               </li>
             ))}
           </ul>
