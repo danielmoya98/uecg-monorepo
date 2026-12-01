@@ -13,7 +13,7 @@ import CalendarSeasonsDrawer from './calendar-seasons-drawer'
 import { useAcademicYearsData } from '../hooks/use-academic-years-data'
 import { useAcademicYearsDrawers } from '../hooks/use-academic-years-drawers'
 
-import { Button } from '@/shared/ui'
+import { Button, confirm } from '@/shared/ui'
 
 export default function AcademicYearsPage() {
   const {
@@ -68,7 +68,25 @@ export default function AcademicYearsPage() {
           onOpenTrimesters={openTrimesters}
           onOpenHolidays={setHolidaysYear}
           onOpenSeasons={setSeasonsYear}
-          onStatusChange={(id, status) => updateStatus({ id, status })}
+          onStatusChange={async (id, status) => {
+            // Activar o cerrar una gestión afecta a todo el colegio y no vuelve a planificación.
+            const ok = await confirm(
+              status === 'ACTIVE'
+                ? {
+                    title: '¿Activar esta gestión?',
+                    description:
+                      'Pasa a ser la gestión vigente para todo el personal (asistencia, notas, inscripciones). Una gestión activa ya no vuelve a planificación.',
+                    confirmLabel: 'Activar gestión',
+                  }
+                : {
+                    title: '¿Cerrar esta gestión?',
+                    description: 'Deja de admitir asistencia, notas e inscripciones. Podrá reactivarse si hace falta.',
+                    confirmLabel: 'Cerrar gestión',
+                    tone: 'danger',
+                  },
+            )
+            if (ok) updateStatus({ id, status })
+          }}
           isUpdatingStatus={isUpdatingStatus}
           updatingId={updatingId}
         />
