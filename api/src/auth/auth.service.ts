@@ -493,6 +493,11 @@ export class AuthService {
   async createQrChallenge() {
     const challengeId = crypto.randomUUID();
     const key = `qr:challenge:${challengeId}`;
+    // El challengeId viaja en el QR (lo ve cualquiera frente a la pantalla); la clave de
+    // consulta solo la recibe el navegador que pidió el desafío y es la única que puede
+    // recoger la sesión autorizada.
+    const pollToken = crypto.randomBytes(32).toString('base64url');
+    const pollHash = this.qrPollHash(pollToken);
     const qrPayload = `uecg-web-auth:${challengeId}`;
 
     // Genera el código QR en Data URL (PNG base64) para renderizado inmediato
@@ -513,13 +518,14 @@ export class AuthService {
     // Guarda en caché Redis con estado PENDING por 300 segundos (5 minutos)
     await this.cacheManager.set(
       key,
-      JSON.stringify({ status: 'PENDING', createdAt: new Date().toISOString() }),
+      JSON.stringify({ status: 'PENDING', pollHash, createdAt: new Date().toISOString() }),
       300000,
     );
 
     return {
       status: 'SUCCESS',
       challengeId,
+      pollToken,
       qrPayload,
       qrImage,
       expiresIn: 300,
@@ -599,6 +605,7 @@ export class AuthService {
       key,
       JSON.stringify({
         status: 'AUTHORIZED',
+        pollHash: parsed.pollHash,
         user: {
           id: user.id,
           fullName: user.fullName,
@@ -623,7 +630,7 @@ export class AuthService {
     };
   }
 
-  async getQrChallengeStatus(challengeId: string) {
+  async getQrChallengeStatus(challengeId: string, pollToken: string) {
     const key = `qr:challenge:${challengeId}`;
     const rawData = await this.cacheManager.get<string>(key);
 
@@ -638,11 +645,19 @@ export class AuthService {
       parsed = rawData;
     }
 
+    // Solo el navegador que creó el desafío puede consultarlo: sin su clave no se revela
+    // ni el estado ni, sobre todo, los tokens de la sesión autorizada.
+    if (!this.qrPollMatches(parsed?.pollHash, pollToken)) {
+      throw new UnauthorizedException('Este código QR no pertenece a esta pantalla.');
+    }
+
     if (parsed.status === 'PENDING') {
       return { status: 'PENDING' };
     }
 
     if (parsed.status === 'AUTHORIZED') {
+      // Entrega única: la sesión se recoge una vez y el desafío deja de existir.
+      await this.cacheManager.del(key);
       return {
         status: 'AUTHORIZED',
         user: parsed.user,
@@ -651,6 +666,17 @@ export class AuthService {
     }
 
     return { status: 'EXPIRED' };
+  }
+
+  private qrPollHash(pollToken: string): string {
+    return crypto.createHash('sha256').update(pollToken).digest('hex');
+  }
+
+  private qrPollMatches(storedHash: unknown, pollToken: string): boolean {
+    if (typeof storedHash !== 'string' || !pollToken) return false;
+    const a = Buffer.from(storedHash, 'utf-8');
+    const b = Buffer.from(this.qrPollHash(pollToken), 'utf-8');
+    return a.length === b.length && crypto.timingSafeEqual(a, b);
   }
 
   // ======================================================

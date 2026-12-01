@@ -11,3 +11,13 @@ export class AuthorizeQrDto {
   @IsNotEmpty({ message: 'El challengeId es obligatorio' })
   challengeId: string;
 }
+
+export class QrChallengeStatusDto {
+  @ApiProperty({
+    description:
+      'Clave de consulta entregada solo al navegador que creó el desafío (no viaja dentro del QR)',
+  })
+  @IsString({ message: 'La clave de consulta debe ser una cadena de texto' })
+  @IsNotEmpty({ message: 'La clave de consulta es obligatoria' })
+  pollToken: string;
+}
