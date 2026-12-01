@@ -1,6 +1,4 @@
-import { Inject, Injectable, NotFoundException } from '@nestjs/common';
-import { CACHE_MANAGER } from '@nestjs/cache-manager';
-import type { Cache } from 'cache-manager';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../../prisma/prisma.service';
 import { Prisma } from '../../../prisma/generated/client';
 import { QueryAdminSessionsDto } from '../dto/query-admin-sessions.dto';
@@ -9,7 +7,6 @@ import { QueryAdminSessionsDto } from '../dto/query-admin-sessions.dto';
 export class AdminSessionsService {
   constructor(
     private readonly prisma: PrismaService,
-    @Inject(CACHE_MANAGER) private readonly cache: Cache,
   ) {}
 
   async list(query: QueryAdminSessionsDto, currentSessionId?: string | null) {
@@ -94,7 +91,6 @@ export class AdminSessionsService {
     if (!session) throw new NotFoundException('Sesión no encontrada');
 
     await this.prisma.userSession.delete({ where: { id: sessionId } });
-    await this.invalidate([sessionId]);
     return { revoked: 1 };
   }
 
@@ -111,16 +107,6 @@ export class AdminSessionsService {
     await this.prisma.userSession.deleteMany({
       where: { id: { in: sessions.map((s) => s.id) } },
     });
-    await this.invalidate(sessions.map((s) => s.id));
     return { revoked: sessions.length };
-  }
-
-  /** Quita el aval en caché para que el token deje de valer de inmediato. */
-  private async invalidate(ids: string[]) {
-    await Promise.all(
-      ids.map((id) =>
-        this.cache.del(`auth:session-alive:${id}`).catch(() => undefined),
-      ),
-    );
   }
 }

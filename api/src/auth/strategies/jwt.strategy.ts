@@ -10,8 +10,9 @@ import type { Cache } from 'cache-manager';
 import { PrismaService } from '../../prisma/prisma.service';
 
 // Un token de acceso solo vale mientras su sesión exista y el usuario siga ACTIVO.
-// Se cachea 30 s para no consultar la BD en cada petición.
-const SESSION_CHECK_TTL_MS = 30_000;
+// Se consulta en cada petición (una lectura por clave primaria): cerrar sesión,
+// revocarla o desactivar la cuenta corta el acceso en la petición siguiente,
+// sin depender de que cada camino que borra sesiones limpie una caché.
 
 // Los permisos se leen del rol vigente, no del token: un cambio en la matriz
 // de permisos rige en la siguiente petición. RolesService borra esta clave al
@@ -46,15 +47,19 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
       throw new UnauthorizedException('Tipo de token inválido');
     }
 
-    if (payload.sessionId) {
-      await this.assertSessionAlive(payload.sessionId, payload.sub);
-    }
+    // Rol vigente del usuario (no el del token): un cambio de rol rige en la
+    // petición siguiente, sin esperar a que se renueve la sesión.
+    const roleName = payload.sessionId
+      ? await this.assertSessionAlive(payload.sessionId, payload.sub)
+      : payload.roleName;
+    // Con otro rol, los permisos del token ya no sirven de respaldo.
+    const fallback = roleName === payload.roleName ? payload.permissions || [] : [];
 
     return {
       userId: payload.sub,
       email: payload.email,
-      role: payload.roleName,
-      permissions: await this.livePermissions(payload.roleName, payload.permissions || []),
+      role: roleName,
+      permissions: await this.livePermissions(roleName, fallback),
       sessionId: payload.sessionId || null,
     };
   }
@@ -86,27 +91,16 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
       return fromToken;
     }
   }
-  private async assertSessionAlive(sessionId: string, userId: string) {
-    const key = `auth:session-alive:${sessionId}`;
-    try {
-      if (await this.cache.get(key)) return;
-    } catch {
-      // Si la caché falla, se valida directo contra la BD.
-    }
-
+  /** Valida la sesión y devuelve el rol vigente del usuario. */
+  private async assertSessionAlive(sessionId: string, userId: string): Promise<string | undefined> {
     const session = await this.prisma.userSession.findUnique({
       where: { id: sessionId },
-      select: { userId: true, user: { select: { status: true } } },
+      select: { userId: true, user: { select: { status: true, role: { select: { name: true } } } } },
     });
 
     if (!session || session.userId !== userId || session.user.status !== 'ACTIVE') {
       throw new UnauthorizedException('Sesión no válida o cerrada');
     }
-
-    try {
-      await this.cache.set(key, true, SESSION_CHECK_TTL_MS);
-    } catch {
-      // no crítico
-    }
+    return session.user.role?.name;
   }
 }
