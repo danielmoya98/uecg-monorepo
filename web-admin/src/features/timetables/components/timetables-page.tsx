@@ -1,3 +1,4 @@
+import { useWorkingYear } from '@/features/academic-years/hooks/use-working-year'
 import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { useRouteContext } from '@tanstack/react-router'
@@ -7,7 +8,6 @@ import { AlertTriangle, LayoutGrid, Download } from 'lucide-react'
 
 
 import { PageHeader, PageHeaderButton } from '@/shared/ui/page-header'
-import { AcademicYearsService } from '@/features/academic-years/api/academic-years.service'
 import { ClassroomsService } from '@/features/classrooms/api/classrooms.service'
 import type { Classroom } from '@/features/classrooms/types/classrooms.types'
 
@@ -20,16 +20,16 @@ import { ClassroomScheduleDrawer } from './classroom-schedule-drawer'
 export function TimetablesPage() {
   // 1. Obtención de permisos síncronos desde el contexto del enrutador de TanStack Router
   const { can } = useRouteContext({ from: '/_authenticated' })
-  const canManageTimetables = can('manage:all', 'Timetable') || can('manage:all', 'all')
+  // En una gestión cerrada los horarios son solo de consulta.
+  const working = useWorkingYear()
+  const { isClosed } = working
+  const canManageTimetables = (can('manage:all', 'Timetable') || can('manage:all', 'all')) && !isClosed
 
   // 2. Estado local
   const [selectedClassroom, setSelectedClassroom] = useState<Classroom | null>(null)
 
   // 3. Consulta del Año Académico Activo
-  const { data: currentYear, isLoading: isLoadingYear } = useQuery({
-    queryKey: ['currentAcademicYear'],
-    queryFn: AcademicYearsService.getCurrent,
-  })
+  const { data: currentYear, isLoading: isLoadingYear } = working
 
   // 4. Consulta de Aulas de la gestión escolar activa
   const { data: classroomsData, isLoading: isLoadingClassrooms } = useQuery({

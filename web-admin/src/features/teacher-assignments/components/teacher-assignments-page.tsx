@@ -1,3 +1,4 @@
+import { useWorkingYear } from '@/features/academic-years/hooks/use-working-year'
 import { useState } from 'react'
 import { useRouteContext } from '@tanstack/react-router'
 import { ShieldAlert } from 'lucide-react'
@@ -18,7 +19,9 @@ import type { TeacherAssignment } from '../types/teacher-assignments.types'
 export const TeacherAssignmentsPage = () => {
   // 1. Permisos ABAC mediante el contexto del Router
   const { can } = useRouteContext({ from: '/_authenticated' })
-  const canManageAssignments = can('manage:all', 'TeacherAssignment') || can('manage:all', 'all')
+  // En una gestión cerrada la carga horaria es solo de consulta.
+  const { isClosed } = useWorkingYear()
+  const canManageAssignments = (can('manage:all', 'TeacherAssignment') || can('manage:all', 'all')) && !isClosed
   const canReadAssignments =
     can('manage:all', 'TeacherAssignment') ||
     can('read:all', 'TeacherAssignment') ||

@@ -1,7 +1,7 @@
+import { useWorkingYear } from '@/features/academic-years/hooks/use-working-year'
 import { useState, useMemo } from "react";
 import { useQuery, keepPreviousData } from "@tanstack/react-query";
 import { EnrollmentsService } from "@/features/enrollments/api/enrollments.service";
-import { AcademicYearsService } from "@/features/academic-years/api/academic-years.service";
 import { ClassroomsService } from "@/features/classrooms/api/classrooms.service";
 import { useDebounce } from "@/shared/hooks/use-debounce";
 import type { RawEnrollment, StudentRow } from "../types/student-row";
@@ -17,11 +17,7 @@ export const useStudentsData = () => {
   const [classroomFilter, setClassroomFilter] = useState("");
 
   // 1. Obtener la gestión académica activa
-  const { data: currentYear } = useQuery({
-    queryKey: ["currentAcademicYear"],
-    queryFn: AcademicYearsService.getCurrent,
-    staleTime: 5 * 60 * 1000,
-  });
+  const { data: currentYear } = useWorkingYear();
 
   const academicYearId = currentYear?.id;
 

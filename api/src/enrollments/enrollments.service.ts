@@ -291,6 +291,7 @@ export class EnrollmentsService {
           classroom: {
             select: { level: true, grade: true, section: true, shift: true },
           },
+          academicYear: { select: { year: true, status: true } },
         },
       }),
     ]);

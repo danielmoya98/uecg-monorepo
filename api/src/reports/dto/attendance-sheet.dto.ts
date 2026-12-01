@@ -44,4 +44,9 @@ export class AttendanceSheetExportDto {
   @ArrayMaxSize(80)
   @IsUUID('4', { each: true, message: 'Cada classroomId debe ser un UUID válido.' })
   classroomIds?: string[];
+
+  @ApiPropertyOptional({ description: 'Gestión a exportar (por defecto, la activa).' })
+  @IsOptional()
+  @IsUUID('4', { message: 'academicYearId debe ser un UUID válido.' })
+  academicYearId?: string;
 }

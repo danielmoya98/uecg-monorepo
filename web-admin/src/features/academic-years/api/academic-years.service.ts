@@ -33,6 +33,12 @@ export const AcademicYearsService = {
      return response.data
    },
 
+  /** Una gestión con sus trimestres (la que se elige en el selector del encabezado). */
+  getById: async (id: string): Promise<CurrentAcademicYear> => {
+    const response = await api.get(`/academic-years/${id}`)
+    return response.data
+  },
+
   /**
    * Obtiene el diagnóstico y progreso de preparación de la gestión escolar (Setup Wizard).
    */

@@ -1,3 +1,4 @@
+import { useWorkingYear } from '@/features/academic-years/hooks/use-working-year'
 import React, { useState, useMemo } from 'react';
 import { ShieldAlert, FileText, UserCheck, AlertTriangle, Clock, Search, Plus, CheckCircle2, XCircle, MessageSquare, Filter, Send } from 'lucide-react';
 import { toast } from 'sonner';
@@ -5,7 +6,6 @@ import { useQuery } from '@tanstack/react-query';
 import { useResetOnChange } from '@/shared/hooks/use-reset-on-change';
 import { DisciplineService } from '../api/discipline.service';
 import { EnrollmentsService } from '@/features/enrollments/api/enrollments.service';
-import { AcademicYearsService } from '@/features/academic-years/api/academic-years.service';
 import {
   CITATION_REASON_LABELS,
   CITATION_STATUS_LABELS,
@@ -78,7 +78,7 @@ export default function DisciplinePage() {
   const records: DisciplinaryRecord[] = useMemo(() => boardQuery.data?.recs ?? [], [boardQuery.data]);
   const citations: ParentCitation[] = useMemo(() => boardQuery.data?.cits ?? [], [boardQuery.data]);
   const loading = boardQuery.isPending;
-  const { data: currentYear } = useQuery({ queryKey: ['currentAcademicYear'], queryFn: AcademicYearsService.getCurrent });
+  const { data: currentYear, isClosed: yearClosed } = useWorkingYear();
   const academicYearId = currentYear?.id;
 
   // Filtros
@@ -309,7 +309,8 @@ export default function DisciplinePage() {
         title="Kárdex Disciplinario & Citaciones"
         description="Gestión integral de faltas normadas, seguimiento de acciones reparatorias, citaciones con acuse digital y actas de compromiso."
       >
-        {activeTab === 'kardex' ? (
+        {/* En una gestión cerrada el kárdex es solo de consulta. */}
+        {yearClosed ? null : activeTab === 'kardex' ? (
           <PageHeaderButton variant="primary" icon={Plus} onClick={() => setIsRecordDrawerOpen(true)}>
             Registrar Falta
           </PageHeaderButton>

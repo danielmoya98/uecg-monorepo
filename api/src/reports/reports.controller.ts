@@ -9,6 +9,8 @@ import {
   HttpCode,
   HttpStatus,
   Res,
+  Query,
+  ParseUUIDPipe,
 } from '@nestjs/common';
 import { ReportsService } from './reports.service';
 import { GradeSheetService } from './grade-sheet.service';
@@ -76,8 +78,11 @@ export class ReportsController {
     summary:
       'Cursos exportables para la planilla de asistencia (docente: solo los suyos).',
   })
-  async attendanceSheetOptions(@Req() req: any) {
-    return this.attendanceSheetService.getOptions(req.user);
+  async attendanceSheetOptions(
+    @Req() req: any,
+    @Query('academicYearId', new ParseUUIDPipe({ optional: true })) academicYearId?: string,
+  ) {
+    return this.attendanceSheetService.getOptions(req.user, academicYearId);
   }
 
   @Post('attendance-sheet')

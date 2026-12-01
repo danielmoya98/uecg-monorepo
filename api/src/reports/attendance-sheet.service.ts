@@ -58,12 +58,17 @@ export class AttendanceSheetService {
     );
   }
 
-  /** Cursos que el usuario puede exportar (gestión activa). */
-  async getOptions(user: AuthenticatedUser) {
+  /** Gestión pedida o, si no se indica, la activa. */
+  private yearScope(academicYearId?: string) {
+    return academicYearId ? { academicYearId } : { academicYear: { status: 'ACTIVE' as const } };
+  }
+
+  /** Cursos que el usuario puede exportar (gestión elegida o activa). */
+  async getOptions(user: AuthenticatedUser, academicYearId?: string) {
     const canAll = this.canAll(user);
     const classrooms = await this.prisma.classroom.findMany({
       where: {
-        academicYear: { status: 'ACTIVE' },
+        ...this.yearScope(academicYearId),
         ...(canAll
           ? {}
           : { subjectAssignments: { some: { teacherId: user.userId } } }),
@@ -150,7 +155,7 @@ export class AttendanceSheetService {
     const requested = dto.classroomIds?.length ? dto.classroomIds : null;
     const classrooms = await this.prisma.classroom.findMany({
       where: {
-        academicYear: { status: 'ACTIVE' },
+        ...this.yearScope(dto.academicYearId),
         ...(requested ? { id: { in: requested } } : {}),
         ...(canAll
           ? {}

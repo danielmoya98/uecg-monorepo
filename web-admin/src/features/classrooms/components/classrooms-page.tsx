@@ -1,3 +1,4 @@
+import { useWorkingYear } from '@/features/academic-years/hooks/use-working-year'
 import { useRouteContext } from '@tanstack/react-router'
 import { ShieldAlert } from 'lucide-react'
 
@@ -16,7 +17,9 @@ import { BulkClassroomDrawer } from './bulk-classroom-drawer'
 export default function ClassroomsPage() {
   // 1. Inteligencia de Seguridad ABAC (Doble Escudo)
   const { can } = useRouteContext({ from: '/_authenticated' })
-  const canManageClassrooms = can('manage:all', 'Classroom')
+  // En una gestión cerrada los cursos son solo de consulta.
+  const { isClosed } = useWorkingYear()
+  const canManageClassrooms = can('manage:all', 'Classroom') && !isClosed
 
   // 2. Consumir el Hook Centralizado Co-localizado
   const {

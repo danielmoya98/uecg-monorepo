@@ -1,3 +1,4 @@
+import { useWorkingYear } from '../hooks/use-working-year'
 import { useEffect, useRef } from 'react'
 import { useLocation, useNavigate, useRouteContext } from '@tanstack/react-router'
 import { useQuery } from '@tanstack/react-query'
@@ -5,7 +6,6 @@ import { driver, type Driver } from 'driver.js'
 import { useTourStore } from '../store/use-tour-store'
 import { DIRECTOR_TOUR_STEPS } from '../constants/tour-steps'
 import { AcademicYearsService } from '../api/academic-years.service'
-import { useAppStore } from '@/shared/store/use-app-store'
 import type { ReadinessStep } from '../types/academic-years.types'
 
 export function TourOrchestrator() {
@@ -15,7 +15,11 @@ export function TourOrchestrator() {
   const navigate = useNavigate()
   const location = useLocation()
   const { user } = useRouteContext({ from: '/_authenticated' })
-  const { selectedYearId, selectedYear } = useAppStore()
+  // El recorrido de preparación es de la gestión de trabajo, salvo que esté cerrada.
+  const working = useWorkingYear()
+  const wy = working.data
+  const selectedYearId = working.isClosed ? null : (wy?.id ?? null)
+  const selectedYear = wy?.year != null ? String(wy?.year) : null
 
   const isDirectorOrAdmin =
     user?.role === 'ADMINISTRADOR' ||

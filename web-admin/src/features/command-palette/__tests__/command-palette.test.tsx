@@ -27,7 +27,11 @@ vi.mock('@/features/classrooms/api/classrooms.service', () => ({
   ClassroomsService: { getAll: (...a: unknown[]) => getClassrooms(...a) },
 }))
 vi.mock('@/features/academic-years/api/academic-years.service', () => ({
-  AcademicYearsService: { getCurrent: async () => ({ id: 'year-2026' }) },
+  AcademicYearsService: {
+    getCurrent: async () => ({ id: 'year-2026' }),
+    getAll: async () => ({ data: [{ id: 'year-2026', year: 2026, status: 'ACTIVE', startDate: '2026-02-02' }] }),
+    getById: async () => ({ id: 'year-2026', year: 2026, status: 'ACTIVE', startDate: '2026-02-02' }),
+  },
 }))
 
 import { CommandPalette } from '../components/command-palette'

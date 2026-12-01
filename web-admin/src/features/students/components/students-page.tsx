@@ -1,3 +1,4 @@
+import { useWorkingYear } from '@/features/academic-years/hooks/use-working-year'
 import { useEffect, useState } from "react";
 import { useNavigate, useRouteContext, useSearch } from "@tanstack/react-router";
 import { toast } from "sonner";
@@ -30,7 +31,10 @@ export default function StudentsPage() {
   const { can } = useRouteContext({ from: "/_authenticated" });
   // El docente consulta a sus estudiantes; no emite credenciales, no gestiona
   // fólder/notificaciones ni da de baja (eso es de Secretaría y Dirección).
-  const { canCreateStudent, capabilities } = studentsPagePermissions(can);
+  const { canCreateStudent: canCreate, capabilities } = studentsPagePermissions(can);
+  // En una gestión cerrada no se inscribe a nadie: solo consulta.
+  const { isClosed } = useWorkingYear();
+  const canCreateStudent = canCreate && !isClosed;
 
   // 2. Inyección de Estado y Consultas (TanStack Query)
   const {

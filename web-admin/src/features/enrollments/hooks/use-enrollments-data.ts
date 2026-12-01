@@ -17,6 +17,7 @@ interface RawEnrollment {
   date?: string;
   createdAt: string;
   status: string;
+  academicYear?: { year: number; status: string };
   classroom?: {
     grade: string;
     section: string;
@@ -53,7 +54,8 @@ export const useEnrollmentsData = (canReadEnrollments: boolean) => {
       date: new Date(e.date || e.createdAt).toLocaleDateString(),
       status: e.status,
       rudeCode: e.student?.rudeCode,
-      classroom: e.classroom ? `${e.classroom.grade} "${e.classroom.section}"` : "Sin asignar",
+      // La cola de revisión es de todas las gestiones: se indica a cuál pertenece cada inscripción.
+      classroom: `${e.classroom ? `${e.classroom.grade} "${e.classroom.section}"` : "Sin asignar"}${e.academicYear ? ` · ${e.academicYear.year}` : ""}`,
     })) || [];
 
   // NestJS metadata is sometimes flat or in result.meta. We handle it safely

@@ -1,5 +1,5 @@
+import { useWorkingYear } from '@/features/academic-years/hooks/use-working-year'
 import { useQuery } from '@tanstack/react-query'
-import { AcademicYearsService } from '@/features/academic-years/api/academic-years.service'
 import { InstitutionsService } from '@/features/institutions/api/institutions.service'
 import { ClassroomsService } from '@/features/classrooms/api/classrooms.service'
 import { UsersService } from '@/features/users/api/users.service'
@@ -8,11 +8,7 @@ import type { User } from '@/features/users/types/users.types'
 
 export const useAssignmentsData = (canManageAssignments: boolean) => {
   // 1. Obtener gestión escolar activa actualmente
-  const { data: currentYear, isLoading: isLoadingYear } = useQuery({
-    queryKey: ['currentAcademicYear'],
-    queryFn: AcademicYearsService.getCurrent,
-    staleTime: 5 * 60 * 1000,
-  })
+  const { data: currentYear, isLoading: isLoadingYear } = useWorkingYear()
 
   const activeYearId = currentYear?.id
 

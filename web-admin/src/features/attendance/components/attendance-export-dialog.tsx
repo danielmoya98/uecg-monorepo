@@ -1,3 +1,4 @@
+import { useWorkingYear } from '@/features/academic-years/hooks/use-working-year'
 import { useMemo, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { FileDown, X } from 'lucide-react'
@@ -32,7 +33,8 @@ interface Props {
  * Dirección: todos los cursos. El alcance real lo impone el API.
  */
 export function AttendanceExportDialog({ open, onClose, defaultClassroomId }: Props) {
-  const { data: options, isLoading } = useAttendanceExportOptions(open)
+  const { data: workingYear } = useWorkingYear()
+  const { data: options, isLoading } = useAttendanceExportOptions(open && !!workingYear?.id, workingYear?.id)
   const { isExporting, exportSheet } = useAttendanceSheetExport()
 
   const [range, setRange] = useState<AttendanceRangeType>('MONTH')
@@ -61,6 +63,7 @@ export function AttendanceExportDialog({ open, onClose, defaultClassroomId }: Pr
       range,
       ...(range === 'RANGE' ? { from, to } : { date }),
       classroomIds: effective.length === classrooms.length ? [] : effective,
+      academicYearId: workingYear?.id,
     })
     if (ok) onClose()
   }

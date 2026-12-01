@@ -12,6 +12,8 @@ export interface AttendanceSheetParams {
   from?: string
   to?: string
   classroomIds?: string[]
+  /** Gestión a exportar (por defecto, la activa). */
+  academicYearId?: string
 }
 
 export interface AttendanceExportOptions {
@@ -19,12 +21,14 @@ export interface AttendanceExportOptions {
   classrooms: Array<{ id: string; label: string; level: string; shift: string }>
 }
 
-export function useAttendanceExportOptions(enabled: boolean) {
+export function useAttendanceExportOptions(enabled: boolean, academicYearId?: string) {
   return useQuery<AttendanceExportOptions>({
-    queryKey: ['attendanceSheetOptions'],
+    queryKey: ['attendanceSheetOptions', academicYearId],
     enabled,
     queryFn: async () => {
-      const response = await api.get('/reports/attendance-sheet/options')
+      const response = await api.get('/reports/attendance-sheet/options', {
+        params: academicYearId ? { academicYearId } : {},
+      })
       const body = response.data
       return (body?.data !== undefined ? body.data : body) as AttendanceExportOptions
     },
