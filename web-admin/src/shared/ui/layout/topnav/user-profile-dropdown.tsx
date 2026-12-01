@@ -2,6 +2,7 @@ import { useState, useEffect, useRef } from "react";
 import { Link, useRouteContext } from "@tanstack/react-router";
 import { LogOut, ChevronDown, User, Compass } from "lucide-react";
 import { useWelcomeTourRequest } from "../welcome-tour.store";
+import SetupGuideMenuItem from "./setup-guide-menu-item";
 import { AuthService } from "@/features/auth/api/auth.service";
 import { useAuthStore } from "@/features/auth/store/auth.store";
 
@@ -83,6 +84,8 @@ export default function UserProfileDropdown() {
             >
               <Compass className="w-4 h-4" /> Guía de uso
             </button>
+
+            <SetupGuideMenuItem onSelect={() => setIsOpen(false)} />
 
             <button
               onClick={() => AuthService.logout()}

@@ -28,7 +28,7 @@ export const DIRECTOR_TOUR_STEPS: TourStepConfig[] = [
     description:
       'Aquí eliges la gestión con la que trabajas. Cursos, materias, carga horaria, horarios, inscripciones y notas corresponden a la gestión elegida.',
     actionHint:
-      'Te guiaremos paso a paso para dejar el colegio listo. Puedes cerrar la guía y retomarla con el botón "Guía de Gestión" de la barra superior.',
+      'Te guiaremos paso a paso para dejar el colegio listo. Puedes cerrar la guía y retomarla desde tu menú de perfil: "Guía de puesta en marcha".',
   },
   {
     id: 'academic_year',

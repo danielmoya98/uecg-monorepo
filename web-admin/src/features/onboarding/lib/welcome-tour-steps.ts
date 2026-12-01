@@ -107,7 +107,7 @@ export function buildWelcomeSteps(
     [
       '#user-profile-dropdown-button',
       'Tu perfil',
-      'Tus datos, cambio de contraseña y cierre de sesión. Desde aquí puedes volver a ver esta guía cuando quieras ("Guía de uso").',
+      'Tus datos, cambio de contraseña y cierre de sesión. Desde aquí vuelves a ver esta guía ("Guía de uso") cuando quieras.',
     ],
   ]
   for (const [selector, title, description] of topnav) {
