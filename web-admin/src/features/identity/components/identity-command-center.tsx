@@ -12,6 +12,7 @@ function IdentityCommandCenterInner() {
   // 2. Inyección de Datos Académicos
   const {
     currentYear,
+    isLoadingYear,
     levelFilter,
     setLevelFilter,
     classroomFilter,
@@ -40,8 +41,19 @@ function IdentityCommandCenterInner() {
     )
   }
 
-  if (!currentYear) {
+  if (isLoadingYear) {
     return <IdentitySkeleton />
+  }
+
+  if (!currentYear) {
+    return (
+      <div className="flex flex-col gap-8 w-full">
+        <IdentityHeader />
+        <p className="border border-uecg-line bg-white px-5 py-10 text-center text-caption font-bold uppercase tracking-widest text-uecg-gray">
+          Todavía no hay una gestión escolar creada
+        </p>
+      </div>
+    )
   }
 
   // 5. Renderizado Principal
