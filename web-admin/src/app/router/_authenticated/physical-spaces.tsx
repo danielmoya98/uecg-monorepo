@@ -1,5 +1,5 @@
 import { createFileRoute, redirect } from '@tanstack/react-router'
-import { toast } from 'sonner'
+import { notifyAccessDenied } from '@/shared/lib/access-denied'
 
 export const Route = createFileRoute('/_authenticated/physical-spaces')({
   beforeLoad: ({ context }) => {
@@ -10,7 +10,7 @@ export const Route = createFileRoute('/_authenticated/physical-spaces')({
       context.can('manage:all', 'all')
 
     if (!canReadSpaces) {
-      toast.error('ACCESO DENEGADO A LA CONFIGURACIÓN DE INFRAESTRUCTURA')
+      notifyAccessDenied('ACCESO DENEGADO A LA CONFIGURACIÓN DE INFRAESTRUCTURA')
       throw redirect({ to: '/dashboard' })
     }
   },

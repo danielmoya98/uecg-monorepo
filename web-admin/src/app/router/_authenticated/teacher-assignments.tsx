@@ -1,5 +1,5 @@
 import { createFileRoute, redirect } from '@tanstack/react-router'
-import { toast } from 'sonner'
+import { notifyAccessDenied } from '@/shared/lib/access-denied'
 
 export const Route = createFileRoute('/_authenticated/teacher-assignments')({
   beforeLoad: ({ context }) => {
@@ -10,7 +10,7 @@ export const Route = createFileRoute('/_authenticated/teacher-assignments')({
       context.can('manage:all', 'all')
 
     if (!canReadAssignments) {
-      toast.error('ACCESO DENEGADO A LA GESTIÓN DE CARGA HORARIA')
+      notifyAccessDenied('ACCESO DENEGADO A LA GESTIÓN DE CARGA HORARIA')
       throw redirect({ to: '/dashboard' })
     }
   },

@@ -1,4 +1,4 @@
-import { Link } from '@tanstack/react-router'
+import { Link, useRouteContext } from '@tanstack/react-router'
 import {
   Users,
   ClipboardList,
@@ -6,6 +6,8 @@ import {
   ArrowRight,
   CheckCircle2,
   Calendar,
+  CalendarCheck,
+  ShieldAlert,
 } from 'lucide-react'
 import { m } from 'framer-motion'
 import type { GlobalStats } from '../types/dashboard.types'
@@ -29,6 +31,49 @@ export default function AdministrativeMetricsWidget({
   stats,
   isLoading,
 }: AdministrativeMetricsWidgetProps) {
+  // Solo se ofrecen accesos que el rol puede abrir (regencia no inscribe ni gestiona aulas).
+  const { can } = useRouteContext({ from: '/_authenticated' })
+  const canEnroll = can('read:all', 'Enrollment')
+  const canClassrooms = can('manage:all', 'Classroom')
+  const shortcuts = [
+    {
+      to: '/enrollments' as const,
+      label: 'Inscripciones',
+      icon: ClipboardList,
+      ok: canEnroll,
+    },
+    {
+      to: '/students' as const,
+      label: 'Estudiantes / RUDE',
+      icon: Users,
+      ok: can('read:all', 'Student'),
+    },
+    {
+      to: '/attendance' as const,
+      label: 'Asistencia',
+      icon: CalendarCheck,
+      ok: can('read:all', 'Attendance'),
+    },
+    {
+      to: '/discipline' as const,
+      label: 'Disciplina',
+      icon: ShieldAlert,
+      ok: can('read:all', 'Discipline'),
+    },
+    {
+      to: '/classrooms' as const,
+      label: 'Aulas y Cupos',
+      icon: School,
+      ok: canClassrooms,
+    },
+    {
+      to: '/academic-years' as const,
+      label: 'Gestión Escolar',
+      icon: Calendar,
+      ok: can('read:all', 'AcademicYear') || can('manage:all', 'AcademicYear'),
+    },
+  ].filter((s) => s.ok)
+
   return (
     <section
       aria-labelledby="administrative-dashboard-title"
@@ -39,68 +84,71 @@ export default function AdministrativeMetricsWidget({
 
       {/* 2. Sección de Operaciones de Secretaría y Ventanilla Escolar */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        {/* Panel de Trámites y Matrícula RUDE */}
-        <m.div
-          variants={itemVariants}
-          initial="hidden"
-          animate="visible"
-          className="border border-uecg-line bg-white p-5 flex flex-col justify-between shadow-sm"
-        >
-          <div>
-            <div className="flex items-center justify-between border-b border-uecg-line pb-3 mb-4">
-              <div className="flex items-center gap-2">
-                <ClipboardList className="w-4 h-4 text-uecg-blue" />
-                <h3 className="text-xs font-black uppercase tracking-widest text-uecg-text">
-                  Ventanilla de Matrícula y Admisiones
-                </h3>
+        {/* Panel de Trámites y Matrícula RUDE: solo para quien inscribe */}
+        {canEnroll && (
+          <m.div
+            variants={itemVariants}
+            initial="hidden"
+            animate="visible"
+            className="border border-uecg-line bg-white p-5 flex flex-col justify-between shadow-sm"
+          >
+            <div>
+              <div className="flex items-center justify-between border-b border-uecg-line pb-3 mb-4">
+                <div className="flex items-center gap-2">
+                  <ClipboardList className="w-4 h-4 text-uecg-blue" />
+                  <h3 className="text-xs font-black uppercase tracking-widest text-uecg-text">
+                    Ventanilla de Matrícula y Admisiones
+                  </h3>
+                </div>
+                <span className="text-micro font-mono font-bold uppercase text-emerald-700 bg-emerald-50 px-2 py-0.5 border border-emerald-200">
+                  Operaciones SIE / RUDE
+                </span>
               </div>
-              <span className="text-micro font-mono font-bold uppercase text-emerald-700 bg-emerald-50 px-2 py-0.5 border border-emerald-200">
-                Operaciones SIE / RUDE
-              </span>
+
+              <p className="text-xs text-uecg-gray mb-4">
+                Control de registros RUDE, inscripción de nuevos alumnos, gestión de cupos por curso
+                y actualización de datos escolares.
+              </p>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div className="border border-uecg-line p-3 bg-gray-50/50">
+                  <span className="text-micro font-black uppercase tracking-widest text-uecg-gray block mb-1">
+                    Inscripciones Regulares
+                  </span>
+                  <span className="text-xs font-black text-uecg-text flex items-center gap-1.5">
+                    <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
+                    Módulo Habilitado
+                  </span>
+                  <p className="text-micro text-uecg-gray mt-1">
+                    Asignación directa a cursos y paralelos.
+                  </p>
+                </div>
+
+                <div className="border border-uecg-line p-3 bg-gray-50/50">
+                  <span className="text-micro font-black uppercase tracking-widest text-uecg-gray block mb-1">
+                    Padrón de Estudiantes
+                  </span>
+                  <span className="text-xs font-black text-uecg-text flex items-center gap-1.5">
+                    <Users className="w-3.5 h-3.5 text-uecg-blue" />
+                    Fichas RUDE Oficiales
+                  </span>
+                  <p className="text-micro text-uecg-gray mt-1">
+                    Actualización de expedientes y tutores.
+                  </p>
+                </div>
+              </div>
             </div>
 
-            <p className="text-xs text-uecg-gray mb-4">
-              Control de registros RUDE, inscripción de nuevos alumnos, gestión de cupos por curso y actualización de datos escolares.
-            </p>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div className="border border-uecg-line p-3 bg-gray-50/50">
-                <span className="text-micro font-black uppercase tracking-widest text-uecg-gray block mb-1">
-                  Inscripciones Regulares
-                </span>
-                <span className="text-xs font-black text-uecg-text flex items-center gap-1.5">
-                  <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
-                  Módulo Habilitado
-                </span>
-                <p className="text-micro text-uecg-gray mt-1">
-                  Asignación directa a cursos y paralelos.
-                </p>
-              </div>
-
-              <div className="border border-uecg-line p-3 bg-gray-50/50">
-                <span className="text-micro font-black uppercase tracking-widest text-uecg-gray block mb-1">
-                  Padrón de Estudiantes
-                </span>
-                <span className="text-xs font-black text-uecg-text flex items-center gap-1.5">
-                  <Users className="w-3.5 h-3.5 text-uecg-blue" />
-                  Fichas RUDE Oficiales
-                </span>
-                <p className="text-micro text-uecg-gray mt-1">
-                  Actualización de expedientes y tutores.
-                </p>
-              </div>
+            <div className="mt-5 pt-3 border-t border-uecg-line flex justify-end gap-3">
+              <Link
+                to="/enrollments"
+                className="text-micro font-black uppercase tracking-wider text-uecg-blue hover:underline flex items-center gap-1"
+              >
+                Ir a Inscripciones <ArrowRight className="w-3 h-3" />
+              </Link>
             </div>
-          </div>
-
-          <div className="mt-5 pt-3 border-t border-uecg-line flex justify-end gap-3">
-            <Link
-              to="/enrollments"
-              className="text-micro font-black uppercase tracking-wider text-uecg-blue hover:underline flex items-center gap-1"
-            >
-              Ir a Inscripciones <ArrowRight className="w-3 h-3" />
-            </Link>
-          </div>
-        </m.div>
+          </m.div>
+        )}
 
         {/* Panel de Infraestructura y Aulas */}
         <m.div
@@ -123,7 +171,8 @@ export default function AdministrativeMetricsWidget({
             </div>
 
             <p className="text-xs text-uecg-gray mb-4">
-              Supervisión de aulas habilitadas, asignación de paralelos y seguimiento de estudiantes matriculados.
+              Supervisión de aulas habilitadas, asignación de paralelos y seguimiento de estudiantes
+              matriculados.
             </p>
 
             <div className="grid grid-cols-2 gap-3">
@@ -147,62 +196,35 @@ export default function AdministrativeMetricsWidget({
             </div>
           </div>
 
-          <div className="mt-5 pt-3 border-t border-uecg-line flex justify-end">
-            <Link
-              to="/classrooms"
-              className="text-micro font-black uppercase tracking-wider text-uecg-blue hover:underline flex items-center gap-1"
-            >
-              Gestionar Aulas y Cupos <ArrowRight className="w-3 h-3" />
-            </Link>
-          </div>
+          {canClassrooms && (
+            <div className="mt-5 pt-3 border-t border-uecg-line flex justify-end">
+              <Link
+                to="/classrooms"
+                className="text-micro font-black uppercase tracking-wider text-uecg-blue hover:underline flex items-center gap-1"
+              >
+                Gestionar Aulas y Cupos <ArrowRight className="w-3 h-3" />
+              </Link>
+            </div>
+          )}
         </m.div>
       </div>
 
       {/* 3. Atajos Rápidos de Secretaría / Administrativo */}
       <div className="border border-uecg-line bg-white p-5 shadow-sm">
         <span className="text-micro font-black uppercase tracking-widest text-uecg-gray block mb-3">
-          Accesos Directos de Secretaría y Ventanilla
+          Accesos Directos
         </span>
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-          <Link
-            to="/enrollments"
-            className="flex flex-col items-center justify-center gap-2 p-3 border border-uecg-line bg-gray-50/50 hover:bg-uecg-dark hover:text-white transition-all text-center group"
-          >
-            <ClipboardList className="w-5 h-5 text-uecg-blue group-hover:text-white transition-colors" />
-            <span className="text-micro font-black uppercase tracking-wider">
-              Inscripciones
-            </span>
-          </Link>
-
-          <Link
-            to="/students"
-            className="flex flex-col items-center justify-center gap-2 p-3 border border-uecg-line bg-gray-50/50 hover:bg-uecg-dark hover:text-white transition-all text-center group"
-          >
-            <Users className="w-5 h-5 text-uecg-blue group-hover:text-white transition-colors" />
-            <span className="text-micro font-black uppercase tracking-wider">
-              Estudiantes / RUDE
-            </span>
-          </Link>
-
-          <Link
-            to="/classrooms"
-            className="flex flex-col items-center justify-center gap-2 p-3 border border-uecg-line bg-gray-50/50 hover:bg-uecg-dark hover:text-white transition-all text-center group"
-          >
-            <School className="w-5 h-5 text-uecg-blue group-hover:text-white transition-colors" />
-            <span className="text-micro font-black uppercase tracking-wider">
-              Aulas y Cupos
-            </span>
-          </Link>
-
-          <Link
-            to="/academic-years"
-            className="flex flex-col items-center justify-center gap-2 p-3 border border-uecg-line bg-gray-50/50 hover:bg-uecg-dark hover:text-white transition-all text-center group"
-          >
-            <Calendar className="w-5 h-5 text-uecg-blue group-hover:text-white transition-colors" />
-            <span className="text-micro font-black uppercase tracking-wider">
-              Gestión Escolar
-            </span>
-          </Link>
+          {shortcuts.map((q) => (
+            <Link
+              key={q.to}
+              to={q.to}
+              className="flex flex-col items-center justify-center gap-2 p-3 border border-uecg-line bg-gray-50/50 hover:bg-uecg-dark hover:text-white transition-all text-center group"
+            >
+              <q.icon className="w-5 h-5 text-uecg-blue group-hover:text-white transition-colors" />
+              <span className="text-micro font-black uppercase tracking-wider">{q.label}</span>
+            </Link>
+          ))}
         </div>
       </div>
     </section>

@@ -1,5 +1,5 @@
 import { createFileRoute, redirect } from "@tanstack/react-router";
-import { toast } from "sonner";
+import { notifyAccessDenied } from '@/shared/lib/access-denied'
 
 export const Route = createFileRoute("/_authenticated/academic-closure")({
   beforeLoad: ({ context }) => {
@@ -9,7 +9,7 @@ export const Route = createFileRoute("/_authenticated/academic-closure")({
       context.can("manage:all", "AcademicYear");
 
     if (!canManageClosure) {
-      toast.error("Acceso denegado a Cierre de Gestión & Promoción");
+      notifyAccessDenied("Acceso denegado a Cierre de Gestión & Promoción");
       throw redirect({ to: "/dashboard" });
     }
   },

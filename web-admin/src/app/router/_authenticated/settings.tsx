@@ -1,5 +1,5 @@
 import { createFileRoute, redirect } from '@tanstack/react-router'
-import { toast } from 'sonner'
+import { notifyAccessDenied } from '@/shared/lib/access-denied'
 
 export const Route = createFileRoute('/_authenticated/settings')({
   // 🔥 Validación directa contra el motor contextual
@@ -7,7 +7,7 @@ export const Route = createFileRoute('/_authenticated/settings')({
     const canManageInstitution = context.can('manage:all', 'Institution')
 
     if (!canManageInstitution) {
-      toast.error('Acceso denegado a la Configuración Global')
+      notifyAccessDenied('Acceso denegado a la Configuración Global')
       throw redirect({ to: '/dashboard' })
     }
   },

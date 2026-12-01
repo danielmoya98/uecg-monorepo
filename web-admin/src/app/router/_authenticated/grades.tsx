@@ -1,5 +1,5 @@
 import { createFileRoute, redirect } from '@tanstack/react-router'
-import { toast } from 'sonner'
+import { notifyAccessDenied } from '@/shared/lib/access-denied'
 
 export const Route = createFileRoute('/_authenticated/grades')({
   beforeLoad: ({ context }) => {
@@ -10,7 +10,7 @@ export const Route = createFileRoute('/_authenticated/grades')({
       context.can('update:own', 'Grade')
 
     if (!canReadGrades) {
-      toast.error('ACCESO DENEGADO A LAS PLANILLAS DE CALIFICACIONES')
+      notifyAccessDenied('ACCESO DENEGADO A LAS PLANILLAS DE CALIFICACIONES')
       throw redirect({ to: '/dashboard' })
     }
   },

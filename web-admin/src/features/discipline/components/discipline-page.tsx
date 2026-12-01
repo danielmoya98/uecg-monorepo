@@ -95,9 +95,9 @@ export default function DisciplinePage() {
   // Formulario de Falta
   const [recordStudent, setRecordStudent] = useState<PickedStudent | null>(null);
   const [faultType, setFaultType] = useState<DisciplinaryFaultType>('LEVE');
-  const [incidentDate, setIncidentDate] = useState(
-    new Date().toISOString().split('T')[0]
-  );
+  // Fecha local (no UTC): pasadas las 20:00 en Bolivia, toISOString ya daba el día siguiente.
+  const todayLocal = new Date().toLocaleDateString('en-CA');
+  const [incidentDate, setIncidentDate] = useState(todayLocal);
   const [faultTitle, setFaultTitle] = useState('');
   const [faultDescription, setFaultDescription] = useState('');
   const [faultLocation, setFaultLocation] = useState('');
@@ -677,6 +677,7 @@ export default function DisciplinePage() {
               <DateField
                 value={incidentDate}
                 onChange={(e) => setIncidentDate(e.target.value)}
+                max={todayLocal}
                 className="font-mono" wrapperClassName="w-full"
                 required
               />
@@ -843,6 +844,7 @@ export default function DisciplinePage() {
               <input
                 type="datetime-local"
                 value={citationDate}
+                min={`${todayLocal}T00:00`}
                 onChange={(e) => setCitationDate(e.target.value)}
                 className="uecg-field w-full font-mono"
                 required

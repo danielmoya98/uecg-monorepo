@@ -104,6 +104,14 @@ describe('EnrollmentsService - Pruebas Unitarias', () => {
       ],
     };
 
+    it('rechaza una fecha de nacimiento futura sin tocar la base', async () => {
+      const future = new Date(Date.now() + 5 * 86_400_000).toISOString().slice(0, 10);
+      await expect(service.create({ ...validDto, birthDate: future })).rejects.toThrow(
+        /no puede ser futura/,
+      );
+      expect(mockPrisma.$queryRaw).not.toHaveBeenCalled();
+    });
+
     it('debe lanzar NotFoundException si el curso no existe', async () => {
       mockPrisma.$queryRaw.mockResolvedValue([]); // No lock / classroom not found
 

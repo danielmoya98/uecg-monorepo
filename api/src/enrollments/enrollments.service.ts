@@ -49,6 +49,12 @@ export class EnrollmentsService {
   async create(createEnrollmentDto: any) {
     const payload = createEnrollmentDto;
 
+    // Fecha de nacimiento real: no futura (el DTO ya exige el formato AAAA-MM-DD).
+    const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/La_Paz' }).format(new Date());
+    if (typeof payload.birthDate === 'string' && payload.birthDate.slice(0, 10) > today) {
+      throw new BadRequestException('La fecha de nacimiento no puede ser futura.');
+    }
+
     return await this.prisma.$transaction(async (tx) => {
       // 1. BLOQUEO DE FILA PARA EVITAR CONDICIÓN DE CARRERA
       const classroomLock = await tx.$queryRaw<any[]>`

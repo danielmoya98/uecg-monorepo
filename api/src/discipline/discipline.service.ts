@@ -26,6 +26,25 @@ import {
   isOwnStudent,
 } from '../common/helpers/student-access.helper';
 
+/** Día de calendario en Bolivia (America/La_Paz) como "YYYY-MM-DD". */
+const boliviaDayIso = (d: Date) =>
+  new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'America/La_Paz',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).format(d);
+
+/**
+ * ¿El incidente cae en un día posterior a hoy (en Bolivia)? Se compara el día y
+ * no el instante: la web manda el día elegido a las 12:00 y la app el instante
+ * en UTC, y ambos son válidos para "hoy".
+ */
+function isFutureIncident(value: string): boolean {
+  const day = /^\d{4}-\d{2}-\d{2}$/.test(value) ? value : boliviaDayIso(new Date(value));
+  return day > boliviaDayIso(new Date());
+}
+
 @Injectable()
 export class DisciplineService {
   private readonly logger = new Logger(DisciplineService.name);
@@ -47,6 +66,10 @@ export class DisciplineService {
     reportedById: string,
     actor?: AuthenticatedUser,
   ) {
+    // Una falta se registra sobre algo que ya ocurrió.
+    if (dto.incidentDate && isFutureIncident(dto.incidentDate)) {
+      throw new BadRequestException('La fecha del incidente no puede ser futura.');
+    }
     const student = await this.prisma.student.findUnique({
       where: { id: dto.studentId },
     });
@@ -262,6 +285,11 @@ export class DisciplineService {
     dto: CreateParentCitationDto,
     issuedById: string,
   ) {
+    // Se cita a los padres para una fecha por venir, no para una ya pasada.
+    const scheduled = new Date(dto.scheduledDate);
+    if (Number.isNaN(scheduled.getTime()) || scheduled.getTime() <= Date.now()) {
+      throw new BadRequestException('La citación debe programarse para una fecha y hora futuras.');
+    }
     const student = await this.prisma.student.findUnique({
       where: { id: dto.studentId },
       include: {

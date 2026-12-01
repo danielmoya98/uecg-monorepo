@@ -1,5 +1,5 @@
 import { createFileRoute, redirect } from '@tanstack/react-router'
-import { toast } from 'sonner'
+import { notifyAccessDenied } from '@/shared/lib/access-denied'
 
 export const Route = createFileRoute('/_authenticated/academic-years')({
   // 🔥 Desestructuramos el método ABAC nativo del contexto síncrono
@@ -10,7 +10,7 @@ export const Route = createFileRoute('/_authenticated/academic-years')({
       context.can('manage:all', 'all')
 
     if (!canAccess) {
-      toast.error('Acceso denegado a la Gestión Académica')
+      notifyAccessDenied('Acceso denegado a la Gestión Académica')
       throw redirect({ to: '/dashboard' })
     }
   },

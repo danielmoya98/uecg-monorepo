@@ -1,5 +1,5 @@
 import { createFileRoute, redirect } from '@tanstack/react-router'
-import { toast } from 'sonner'
+import { notifyAccessDenied } from '@/shared/lib/access-denied'
 
 export const Route = createFileRoute('/_authenticated/students/import')({
   beforeLoad: ({ context }) => {
@@ -9,7 +9,7 @@ export const Route = createFileRoute('/_authenticated/students/import')({
       context.can('manage:all', 'all')
 
     if (!canCreateStudent) {
-      toast.error('No tienes permisos para realizar importaciones masivas.')
+      notifyAccessDenied('No tienes permisos para realizar importaciones masivas.')
       throw redirect({ to: '/students' })
     }
   },

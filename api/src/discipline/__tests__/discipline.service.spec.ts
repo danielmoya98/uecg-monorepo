@@ -156,7 +156,7 @@ describe('DisciplineService', () => {
         reason: CitationReason.DISCIPLINARY,
         title: 'Entrevista con Regencia',
         description: 'Tratar temas de conducta',
-        scheduledDate: '2026-10-15T10:00:00.000Z',
+        scheduledDate: new Date(Date.now() + 7 * 86_400_000).toISOString(),
       };
 
       const res = await service.createParentCitation(dto as any, 'regente-1');
@@ -175,6 +175,50 @@ describe('DisciplineService', () => {
         expect.objectContaining({ type: 'ACTION_REQUIRED' }),
         { push: false },
       );
+    });
+
+    it('rechaza una citación programada en el pasado', async () => {
+      await expect(
+        service.createParentCitation(
+          { studentId: 'stud-1', title: 'x', description: 'y', scheduledDate: '2025-01-01T10:00:00Z' } as any,
+          'regente-1',
+        ),
+      ).rejects.toThrow(/fecha y hora futuras/);
+      expect(mockPrisma.parentCitation.create).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('createDisciplinaryRecord · fecha del incidente', () => {
+    it('rechaza un incidente con fecha futura', async () => {
+      const future = new Date(Date.now() + 3 * 86_400_000).toISOString().slice(0, 10);
+      await expect(
+        service.createDisciplinaryRecord(
+          { studentId: 'stud-1', faultType: 'LEVE', title: 'x', description: 'y', incidentDate: future } as any,
+          'regente-1',
+        ),
+      ).rejects.toThrow(/no puede ser futura/);
+    });
+
+    it('acepta hoy a las 23:59 de Bolivia (la web manda el día a mediodía, la app en UTC)', async () => {
+      const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/La_Paz' }).format(new Date());
+      mockPrisma.student.findUnique.mockResolvedValue(null);
+      await expect(
+        service.createDisciplinaryRecord(
+          { studentId: 'stud-1', faultType: 'LEVE', title: 'x', description: 'y', incidentDate: `${today}T23:59:00-04:00` } as any,
+          'regente-1',
+        ),
+      ).rejects.toThrow(/Estudiante no encontrado/);
+    });
+
+    it('acepta el instante actual en UTC (lo que envía la app móvil de noche)', async () => {
+      mockPrisma.student.findUnique.mockResolvedValue(null);
+      // Pasa la validación de fecha y llega a buscar al estudiante.
+      await expect(
+        service.createDisciplinaryRecord(
+          { studentId: 'stud-1', faultType: 'LEVE', title: 'x', description: 'y', incidentDate: new Date().toISOString() } as any,
+          'regente-1',
+        ),
+      ).rejects.toThrow(/Estudiante no encontrado/);
     });
   });
 

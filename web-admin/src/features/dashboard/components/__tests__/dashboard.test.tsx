@@ -9,10 +9,13 @@ import TeacherMetricsWidget from "../teacher-metrics-widget";
 import type { RootStats, GlobalStats, TeacherStats } from "../../types/dashboard.types";
 
 // Mock de @tanstack/react-router
+// Permisos del usuario simulado: por defecto todos; cada prueba puede acotarlos.
+let allowed: (action: string, subject: string) => boolean = () => true
 vi.mock('@tanstack/react-router', () => ({
   Link: ({ children, to }: { children: React.ReactNode; to: string }) => (
     <a href={to} data-testid="mock-link">{children}</a>
-  )
+  ),
+  useRouteContext: () => ({ can: (a: string, s: string) => allowed(a, s) }),
 }))
 
 const mockRootStats: RootStats = {
@@ -95,6 +98,19 @@ describe("Dashboard Module - Presentational Widgets Tests", () => {
       expect(screen.getByText("Padrón de Infraestructura y Cursos")).toBeInTheDocument();
       expect(screen.getByText("Estudiantes / RUDE")).toBeInTheDocument();
       expect(screen.getByText("Aulas y Cupos")).toBeInTheDocument();
+    });
+
+    it("a regencia solo le ofrece accesos que puede abrir", () => {
+      const regente = new Set(["read:all:Student", "read:all:Attendance", "read:all:Discipline"]);
+      allowed = (a, s) => regente.has(`${a}:${s}`);
+      try {
+        render(<AdministrativeMetricsWidget stats={mockGlobalStats} isLoading={false} />);
+        const links = screen.getAllByTestId("mock-link").map((l) => l.getAttribute("href"));
+        expect(links).toEqual(["/students", "/attendance", "/discipline"]);
+        expect(screen.queryByText("Ventanilla de Matrícula y Admisiones")).not.toBeInTheDocument();
+      } finally {
+        allowed = () => true;
+      }
     });
   });
 

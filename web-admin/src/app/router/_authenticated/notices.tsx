@@ -1,10 +1,10 @@
 import { createFileRoute, redirect } from '@tanstack/react-router'
-import { toast } from 'sonner'
+import { notifyAccessDenied } from '@/shared/lib/access-denied'
 
 export const Route = createFileRoute('/_authenticated/notices')({
   beforeLoad: ({ context }) => {
     if (!context.can('manage:all', 'Notice') && !context.can('manage:all', 'all')) {
-      toast.error('Acceso denegado a Avisos y Comunicados')
+      notifyAccessDenied('Acceso denegado a Avisos y Comunicados')
       throw redirect({ to: '/dashboard' })
     }
   },

@@ -1,5 +1,5 @@
 import { useFormContext } from "react-hook-form";
-import type { RudeFormValues } from "@/features/students/api/student.schema";
+import type { RudeFormValues } from "@/features/students/api/student.schema";
 import { DateField } from '@/shared/ui'
 import {
     DISABILITY_TYPES,
@@ -150,6 +150,7 @@ export default function StepIdentity() {
                     </label>
                     <DateField
                         {...register("birthDate")}
+                        max={new Date().toLocaleDateString("en-CA")}
                         className="uppercase font-bold" wrapperClassName="w-full"
           aria-invalid={!!errors.birthDate}
                     />
