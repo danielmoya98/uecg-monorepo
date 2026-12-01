@@ -25,7 +25,6 @@ vi.mock('../api/academic-closure.service', () => ({
     calculateAnnualAverages: (...a: unknown[]) => calculateAnnualAverages(...a),
     recordDecemberExam: vi.fn(),
     generatePromotionDictamen: vi.fn(),
-    migrateEnrollments: vi.fn(),
   },
 }))
 const { toast } = vi.hoisted(() => ({ toast: { success: vi.fn(), error: vi.fn(), warning: vi.fn() } }))

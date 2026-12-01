@@ -27,7 +27,6 @@ import { AnnualClosureService } from './annual-closure.service';
 import { CalculateAnnualAveragesDto } from './dto/calculate-annual-averages.dto';
 import { RecordDecemberExamDto } from './dto/record-december-exam.dto';
 import { GeneratePromotionDictamenDto } from './dto/generate-promotion-dictamen.dto';
-import { MigrateEnrollmentsDto } from './dto/migrate-enrollments.dto';
 import {
   ApplyProjectionDto,
   ClosureYearDto,
@@ -204,23 +203,6 @@ export class AnnualClosureController {
   })
   generatePromotionDictamen(@Body() dto: GeneratePromotionDictamenDto) {
     return this.annualClosureService.generatePromotionDictamen(dto);
-  }
-
-  @Post('migrate-enrollments')
-  @RequirePermissions(SystemPermissions.MANAGE_ALL_ANNUAL_CLOSURE)
-  @HttpCode(HttpStatus.OK)
-  @ApiOperation({
-    summary:
-      'Motor de migración automática de matrículas a la siguiente gestión escolar',
-  })
-  migrateEnrollments(
-    @Body() dto: MigrateEnrollmentsDto,
-    @CurrentUser() user: AuthenticatedUser,
-  ) {
-    return this.annualClosureService.migrateEnrollmentsToNextYear(
-      dto,
-      user?.userId,
-    );
   }
 
   @Get('sheet/:classroomId')

@@ -64,7 +64,14 @@ const RULES: Rule[] = [
   ['POST', /\/annual-closure\/calculate-averages$/, 'CIERRE DE GESTIÓN', 'CLOSURE_AVERAGES', 'Consolidó los promedios anuales'],
   ['POST', /\/annual-closure\/december-exam$/, 'CIERRE DE GESTIÓN', 'CLOSURE_RECOVERY', 'Registró un examen de recuperación'],
   ['POST', /\/annual-closure\/promotion-dictamen$/, 'CIERRE DE GESTIÓN', 'CLOSURE_DICTAMEN', 'Emitió dictámenes de promoción'],
-  ['POST', /\/annual-closure\/migrate-enrollments$/, 'CIERRE DE GESTIÓN', 'CLOSURE_MIGRATE', 'Migró matrículas a la siguiente gestión'],
+  ['POST', /\/annual-closure\/wizard\/remind-teachers$/, 'CIERRE DE GESTIÓN', 'CLOSURE_REMIND', 'Avisó a docentes con notas pendientes'],
+  ['PATCH', /\/annual-closure\/settings$/, 'CIERRE DE GESTIÓN', 'CLOSURE_SETTINGS', 'Cambió los ajustes del cierre'],
+  ['PATCH', /\/annual-closure\/wizard\/continuity$/, 'CIERRE DE GESTIÓN', 'CLOSURE_CONTINUITY', 'Marcó quién continúa la gestión siguiente'],
+  ['POST', /\/annual-closure\/wizard\/continuity\/confirm$/, 'CIERRE DE GESTIÓN', 'CLOSURE_CONTINUITY_CONFIRM', 'Confirmó la lista de continuidad'],
+  ['POST', /\/annual-closure\/wizard\/projection\/apply$/, 'CIERRE DE GESTIÓN', 'CLOSURE_COURSES', 'Aprobó y creó los cursos de la gestión siguiente'],
+  ['POST', /\/annual-closure\/wizard\/rollover\/undo$/, 'CIERRE DE GESTIÓN', 'CLOSURE_ROLLOVER_UNDO', 'Deshizo el paso de curso'],
+  ['POST', /\/annual-closure\/wizard\/rollover$/, 'CIERRE DE GESTIÓN', 'CLOSURE_ROLLOVER', 'Pasó de curso a los estudiantes'],
+  ['POST', /\/annual-closure\/wizard\/activate$/, 'CIERRE DE GESTIÓN', 'CLOSURE_ACTIVATE', 'Activó la gestión siguiente y cerró la actual'],
 
   // ── Infraestructura y horarios ────────────────────────
   ['POST', /\/classrooms\/bulk$/, 'INFRAESTRUCTURA', 'CLASSROOM_BULK', 'Creó cursos en lote'],

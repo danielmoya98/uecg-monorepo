@@ -7,14 +7,13 @@ import { AcademicYearsService } from '@/features/academic-years/api/academic-yea
 import { ClassroomsService } from '@/features/classrooms/api/classrooms.service';
 import type {
   AnnualSheetResponse,
-  MigrationResult,
   PromotionStatus,
 } from '../types/academic-closure.types';
 import { SwissTableContainer } from '@/shared/ui/swiss-table-container';
 import { PageHeader } from '@/shared/ui/page-header';
 import { SwissEmptyState } from '@/shared/ui/swiss-empty-state';
 import { DrawerShell, DrawerHeader } from '@/shared/ui/drawer-shell';
-import { Spinner, confirm, Button, Tabs } from '@/shared/ui'
+import { Spinner, Button, Tabs } from '@/shared/ui'
 import { logger } from '@/shared/utils/logger'
 import { asApiError, apiErrorMessage } from '@/shared/api/api-error'
 import type { Classroom } from '@/features/classrooms/types/classrooms.types'
@@ -49,12 +48,6 @@ export default function AcademicClosurePage() {
 
   // Estados de Dictamen de Promoción
   const [dictaminating, setDictaminating] = useState(false);
-
-  // Estados de Migración
-  const [targetYearId, setTargetYearId] = useState<string>('');
-  const [migrating, setMigrating] = useState(false);
-  const [migrationResult, setMigrationResult] =
-    useState<MigrationResult | null>(null);
 
   // Carga inicial de gestiones escolares
   useEffect(() => {
@@ -180,42 +173,6 @@ export default function AcademicClosurePage() {
       );
     } finally {
       setDictaminating(false);
-    }
-  };
-
-  // 4. Migración a Siguiente Gestión
-  const handleMigrate = async () => {
-    if (!selectedYearId || !targetYearId) {
-      toast.warning('Por favor seleccione la gestión origen y la gestión destino.');
-      return;
-    }
-    if (selectedYearId === targetYearId) {
-      toast.warning('La gestión origen y destino no pueden ser la misma.');
-      return;
-    }
-
-    const ok = await confirm({
-      title: 'Migrar matrículas a la nueva gestión',
-      description:
-        'Se crearán automáticamente las inscripciones de los alumnos promovidos y retenidos en la gestión destino.',
-      confirmLabel: 'Migrar matrículas',
-    });
-    if (!ok) return;
-
-    setMigrating(true);
-    try {
-      const res = await AcademicClosureService.migrateEnrollments({
-        sourceAcademicYearId: selectedYearId,
-        targetAcademicYearId: targetYearId,
-        targetStatus: 'INSCRITO',
-      });
-      setMigrationResult(res);
-      toast.success(`Migración completada con éxito: ${res.totalMigrated} estudiantes matriculados.`);
-    } catch (caught) {
-      const err = asApiError(caught);
-      toast.error(apiErrorMessage(err, 'Error en la migración de matrículas.'));
-    } finally {
-      setMigrating(false);
     }
   };
 
@@ -350,7 +307,7 @@ export default function AcademicClosurePage() {
             </span>
           )}</>, icon: <CalendarCheck2 className="w-4 h-4" /> },
           { value: 'dictamen', label: <><span>3. Dictamen de Promoción</span></>, icon: <Award className="w-4 h-4" /> },
-          { value: 'migration', label: <><span>4. Motor de Migración de Matrículas</span></>, icon: <ArrowRightCircle className="w-4 h-4" /> },
+          { value: 'migration', label: <><span>4. Paso de curso</span></>, icon: <ArrowRightCircle className="w-4 h-4" /> },
         ]}
       />
 
@@ -701,148 +658,18 @@ export default function AcademicClosurePage() {
         </div>
       )}
 
-      {/* TAB 4: MOTOR DE MIGRACIÓN DE MATRÍCULAS */}
+      {/* TAB 4: el paso de curso vive en el asistente */}
       {activeTab === 'migration' && (
-        <div className="flex flex-col gap-6">
-          <div className="p-6 bg-white border border-uecg-line flex flex-col gap-4">
-            <div>
-              <div className="text-sm font-black uppercase text-uecg-black">
-                Asistente de Migración Automática a la Siguiente Gestión
-              </div>
-              <p className="text-xs text-uecg-secondary mt-1">
-                Promueve y pre-matricula automáticamente a los estudiantes a sus
-                cursos correspondientes en la nueva gestión lectiva.
-              </p>
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-4 border-t border-uecg-line">
-              <div className="p-4 bg-uecg-surface/50 border border-uecg-line">
-                <label className="block text-micro font-bold uppercase text-uecg-secondary mb-1">
-                  Gestión Origen (Con Dictamen):
-                </label>
-                <div className="font-bold text-sm text-uecg-black">
-                  {academicYears.find((y) => y.id === selectedYearId)?.year ||
-                    'Seleccione año'}
-                </div>
-              </div>
-
-              <div className="p-4 bg-white border border-uecg-line">
-                <label className="block text-micro font-bold uppercase text-uecg-primary mb-1">
-                  Gestión Destino (Ciclo Siguiente) *:
-                </label>
-                <select
-                  value={targetYearId}
-                  onChange={(e) => setTargetYearId(e.target.value)}
-                  className="uecg-field w-full font-bold"
-                >
-                  <option value="">Seleccione gestión destino...</option>
-                  {academicYears
-                    .filter((y) => y.id !== selectedYearId && y.status !== 'CLOSED')
-                    .map((y) => (
-                      <option key={y.id} value={y.id}>
-                        Gestión {y.year} ({y.status})
-                      </option>
-                    ))}
-                </select>
-              </div>
-            </div>
-
-            <div className="p-4 bg-blue-50 border border-blue-200 text-xs text-blue-900 flex items-start gap-3">
-              <HelpCircle className="w-5 h-5 text-blue-700 shrink-0 mt-0.5" />
-              <div>
-                <div className="font-bold uppercase tracking-wider">
-                  Reglas de la Migración Automática
-                </div>
-                <ul className="list-disc pl-4 mt-1 space-y-1 text-caption">
-                  <li>
-                    <strong>Alumnos Promovidos:</strong> Pasan al grado superior
-                    en el mismo paralelo (ej. 1ro Primaria A \(\to\) 2do Primaria
-                    A; 6to Primaria A \(\to\) 1ro Secundaria A).
-                  </li>
-                  <li>
-                    <strong>Alumnos Retenidos:</strong> Permanecen en el mismo
-                    grado y nivel para repetir el curso en la nueva gestión.
-                  </li>
-                  <li>
-                    <strong>Bachilleres (6to Secundaria):</strong> Pasan a
-                    estado EGRESADO y no se crea matrícula en cursos regulares.
-                  </li>
-                </ul>
-              </div>
-            </div>
-
-            <div className="flex justify-end pt-2">
-              <Button variant="primary" size="lg"
-                onClick={handleMigrate}
-                disabled={migrating || !targetYearId}
-              >
-                <ArrowRightCircle className="w-5 h-5" />
-                <span>
-                  {migrating
-                    ? 'Ejecutando Migración...'
-                    : 'Ejecutar Migración de Matrículas'}
-                </span>
-              </Button>
-            </div>
+        <div className="p-6 bg-white border border-uecg-line flex items-start gap-3">
+          <HelpCircle className="w-5 h-5 text-uecg-blue shrink-0 mt-0.5" />
+          <div className="text-xs text-uecg-text">
+            <div className="font-bold uppercase tracking-wider">El paso de curso se hace en el Asistente de cierre</div>
+            <p className="mt-1 text-caption text-uecg-secondary">
+              Ve a la pestaña «Asistente de cierre»: ahí Dirección confirma quién continúa, aprueba los cursos y
+              paralelos de la gestión siguiente y revisa la vista previa antes de inscribir a cada estudiante. Se
+              puede deshacer mientras la gestión nueva no tenga notas ni asistencia.
+            </p>
           </div>
-
-          {/* REPORTE DE RESULTADOS DE LA MIGRACIÓN */}
-          {migrationResult && (
-            <div className="p-6 bg-white border-2 border-emerald-500 flex flex-col gap-4 animate-in fade-in duration-300">
-              <div className="flex items-center gap-2 text-emerald-700 font-bold text-xs uppercase tracking-wider">
-                <CheckCircle2 className="w-5 h-5" />
-                <span>Migración Concluida Exitosamente</span>
-              </div>
-
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                <div className="p-3 bg-emerald-50 border border-emerald-200">
-                  <div className="text-micro font-bold uppercase text-emerald-800">
-                    Total Matriculados
-                  </div>
-                  <div className="text-xl font-black text-emerald-900 mt-1">
-                    {migrationResult.totalMigrated}
-                  </div>
-                </div>
-                <div className="p-3 bg-emerald-50 border border-emerald-200">
-                  <div className="text-micro font-bold uppercase text-emerald-800">
-                    Promovidos a Grado Superior
-                  </div>
-                  <div className="text-xl font-black text-emerald-900 mt-1">
-                    {migrationResult.promotedMigrated}
-                  </div>
-                </div>
-                <div className="p-3 bg-amber-50 border border-amber-200">
-                  <div className="text-micro font-bold uppercase text-amber-800">
-                    Retenidos en Mismo Grado
-                  </div>
-                  <div className="text-xl font-black text-amber-900 mt-1">
-                    {migrationResult.retainedMigrated}
-                  </div>
-                </div>
-                <div className="p-3 bg-blue-50 border border-blue-200">
-                  <div className="text-micro font-bold uppercase text-blue-800">
-                    Bachilleres Egresados
-                  </div>
-                  <div className="text-xl font-black text-blue-900 mt-1">
-                    {migrationResult.graduatedSkipped}
-                  </div>
-                </div>
-              </div>
-
-              {migrationResult.warnings.length > 0 && (
-                <div className="p-3 bg-amber-50 border border-amber-200 text-xs text-amber-800">
-                  <div className="font-bold uppercase text-micro">
-                    Advertencias de cursos no encontrados:
-                  </div>
-                  <ul className="list-disc pl-4 mt-1 text-caption">
-                    {migrationResult.warnings.map((w, idx) => (
-                      <li key={idx}>{w}</li>
-                    ))}
-                  </ul>
-                </div>
-              )}
-            </div>
-          )}
         </div>
       )}
 

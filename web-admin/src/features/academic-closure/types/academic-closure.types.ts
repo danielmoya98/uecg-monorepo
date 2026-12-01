@@ -69,18 +69,3 @@ export interface GeneratePromotionDictamenPayload {
   classroomId?: string;
 }
 
-export interface MigrateEnrollmentsPayload {
-  sourceAcademicYearId: string;
-  targetAcademicYearId: string;
-  targetStatus?: 'INSCRITO' | 'REVISION_SIE';
-  defaultSectionFallback?: string;
-}
-
-export interface MigrationResult {
-  message: string;
-  promotedMigrated: number;
-  retainedMigrated: number;
-  graduatedSkipped: number;
-  totalMigrated: number;
-  warnings: string[];
-}
