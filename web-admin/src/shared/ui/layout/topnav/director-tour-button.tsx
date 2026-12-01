@@ -24,17 +24,15 @@ export default function DirectorTourButton() {
     enabled: Boolean(isDirectorOrAdmin && selectedYearId),
   })
 
-  if (!isDirectorOrAdmin || !wizardData) return null
+  // Sin gestión todavía (primer arranque) el botón también se muestra, en 0 %.
+  if (!isDirectorOrAdmin || (selectedYearId && !wizardData)) return null
 
-  const percentage = wizardData.percentage ?? 0
+  const percentage = wizardData?.percentage ?? 0
   const isCompleted = percentage === 100
 
   const handleTriggerTour = () => {
-    if (selectedYearId) {
-      resetTourForYear(selectedYearId)
-    } else {
-      startTour(0)
-    }
+    resetTourForYear(selectedYearId ?? 'initial-setup')
+    if (!selectedYearId) startTour(0)
   }
 
   return (

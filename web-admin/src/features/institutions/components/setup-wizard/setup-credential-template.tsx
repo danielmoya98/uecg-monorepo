@@ -210,6 +210,10 @@ const styles = StyleSheet.create({
     color: '#1E3A8A',
     lineHeight: 1.25,
   },
+  // react-pdf no admite <strong>: el texto en negrita es un <Text> anidado.
+  noteStrong: {
+    fontFamily: 'Helvetica-Bold',
+  },
 
   /* SIGNATURES */
   signaturesSection: {
@@ -408,10 +412,10 @@ export const SetupCredentialTemplate = ({ data }: { data: SetupCredentialData })
 
               <View style={styles.noteBox}>
                 <Text style={styles.noteText}>
-                  &bull; <strong>POLÍTICA DE PRIMER ACCESO:</strong> Esta contraseña maestra ha sido configurada directamente por la Directora Titular durante la inicialización. A diferencia de las cuentas docentes o de tutores (que ingresan con claves temporales y cambio obligatorio), la cuenta de Dirección <strong>no requiere cambio obligatorio</strong> al iniciar sesión.
+                  &bull; <Text style={styles.noteStrong}>POLÍTICA DE PRIMER ACCESO:</Text> Esta contraseña maestra ha sido configurada directamente por la Directora Titular durante la inicialización. A diferencia de las cuentas docentes o de tutores (que ingresan con claves temporales y cambio obligatorio), la cuenta de Dirección <Text style={styles.noteStrong}>no requiere cambio obligatorio</Text> al iniciar sesión.
                 </Text>
                 <Text style={[styles.noteText, { marginTop: 2 }]}>
-                  &bull; <strong>CUSTODIA:</strong> Este documento físico debe permanecer bajo custodia de la Dirección del Establecimiento Educativo.
+                  &bull; <Text style={styles.noteStrong}>CUSTODIA:</Text> Este documento físico debe permanecer bajo custodia de la Dirección del Establecimiento Educativo.
                 </Text>
               </View>
             </View>

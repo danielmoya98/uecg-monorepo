@@ -8,6 +8,14 @@ import DirectorMetricsWidget from './director-metrics-widget'
 import AdministrativeMetricsWidget from './administrative-metrics-widget'
 import TeacherDashboard from './teacher-dashboard'
 
+/** Títulos que preceden al nombre en actas ("Lic. Ana…"): el saludo usa el nombre. */
+const TITLES = /^(lic|licda?|ing|prof|profa|dr|dra|msc|mgr|sr|sra|srta)\.?$/i
+
+function greetingName(fullName?: string | null) {
+  const parts = (fullName ?? '').trim().split(/\s+/).filter(Boolean)
+  return parts.find((p) => !TITLES.test(p)) ?? parts[0] ?? 'Usuario'
+}
+
 export default function DashboardPage() {
   const { can, canAny, user } = useRouteContext({ from: '/_authenticated' })
 
@@ -59,7 +67,7 @@ export default function DashboardPage() {
       <header className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-uecg-line pb-4">
         <div>
           <h1 className="text-3xl font-black uppercase tracking-tighter text-uecg-text">
-            Hola, <span className="text-uecg-blue">{user?.fullName?.split(' ')[0] || 'Usuario'}</span>
+            Hola, <span className="text-uecg-blue">{greetingName(user?.fullName)}</span>
           </h1>
           <p className="text-micro font-bold text-uecg-gray uppercase tracking-widest mt-1">
             {new Date().toLocaleDateString('es-BO', {

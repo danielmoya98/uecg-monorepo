@@ -3,6 +3,7 @@ import { PrivateDashboardLayout } from '@/app/layouts/private-dashboard-layout'
 import { SocketProvider } from '@/features/identity/providers/socket-provider'
 import { TourOrchestrator } from '@/features/academic-years/components/tour-orchestrator'
 import { BackgroundExportsOrchestrator } from '@/features/exports'
+import { WelcomeTour } from '@/features/onboarding/components/welcome-tour'
 
 // Eliminamos los prefijos visuales y centralizamos la aduana de red
 export const Route = createFileRoute('/_authenticated')({
@@ -25,6 +26,7 @@ function AuthenticatedRouteComponent() {
   return (
     <SocketProvider>
       <TourOrchestrator />
+      <WelcomeTour />
       <BackgroundExportsOrchestrator />
       <PrivateDashboardLayout>
         {/* 🔥 ESTO INDICA A TANSTACK QUE AQUÍ VAN LAS SUBPÁGINAS */}

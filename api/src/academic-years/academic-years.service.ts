@@ -576,123 +576,31 @@ export class AcademicYearsService {
   // READINESS DIAGNOSTIC (SETUP WIZARD)
   // ======================================================
 
+  /**
+   * Avance de la puesta en marcha de una gestión, en el orden en que la
+   * directora debe hacerlo (cada paso necesita los anteriores):
+   * gestión → materias → periodos → cursos → docentes → carga horaria →
+   * horarios → inscripciones → activar la gestión y abrir el 1er trimestre.
+   *
+   * La gestión se prepara en planificación; activarla es el último paso.
+   */
   async getReadiness(academicYearId?: string) {
-    let targetYear: any = null;
+    const include = { trimesters: { orderBy: { name: "asc" as const } } };
+    const targetYear = academicYearId
+      ? await this.prisma.academicYear.findUnique({ where: { id: academicYearId }, include })
+      : ((await this.prisma.academicYear.findFirst({ where: { status: AcademicStatus.ACTIVE }, include })) ??
+        (await this.prisma.academicYear.findFirst({
+          where: { status: AcademicStatus.PLANNING },
+          orderBy: { year: "desc" },
+          include,
+        })));
 
-    if (academicYearId) {
-      targetYear = await this.prisma.academicYear.findUnique({
-        where: { id: academicYearId },
-        include: {
-          trimesters: {
-            orderBy: { name: "asc" },
-          },
-        },
-      });
-    } else {
-      targetYear = await this.prisma.academicYear.findFirst({
-        where: { status: AcademicStatus.ACTIVE },
-        include: {
-          trimesters: {
-            orderBy: { name: "asc" },
-          },
-        },
-      });
-    }
-
-    // Si no hay ninguna gestión creada o activa
-    if (!targetYear) {
-      return {
-        academicYear: null,
-        percentage: 0,
-        completedSteps: 0,
-        totalSteps: 7,
-        steps: [
-          {
-            id: "academic_year",
-            stepNumber: 1,
-            title: "Ciclo Lectivo y Trimestres",
-            description:
-              "Crear y activar la gestión escolar del año en curso con sus 3 trimestres.",
-            status: "PENDING",
-            progressLabel: "Sin gestión activa creada",
-            actionUrl: "/academic-years",
-            actionLabel: "Crear Gestión",
-          },
-          {
-            id: "catalog_spaces",
-            stepNumber: 2,
-            title: "Materias y Espacios Físicos",
-            description:
-              "Registrar el catálogo de asignaturas y las aulas/laboratorios físicos.",
-            status: "PENDING",
-            progressLabel: "Pendiente de configuración",
-            actionUrl: "/subjects",
-            actionLabel: "Configurar Materias",
-          },
-          {
-            id: "classrooms",
-            stepNumber: 3,
-            title: "Cursos y Paralelos",
-            description:
-              "Crear las aulas de Inicial, Primaria y Secundaria para el año.",
-            status: "PENDING",
-            progressLabel: "0 aulas creadas",
-            actionUrl: "/classrooms",
-            actionLabel: "Crear Cursos",
-          },
-          {
-            id: "teacher_assignments",
-            stepNumber: 4,
-            title: "Carga Horaria Docente",
-            description:
-              "Asignar a los profesores responsables de cada materia por aula.",
-            status: "PENDING",
-            progressLabel: "0 asignaciones realizadas",
-            actionUrl: "/teacher-assignments",
-            actionLabel: "Asignar Docentes",
-          },
-          {
-            id: "timetables",
-            stepNumber: 5,
-            title: "Horarios Semanales",
-            description:
-              "Distribuir los periodos de clase en la grilla semanal sin cruces.",
-            status: "PENDING",
-            progressLabel: "0 horarios armados",
-            actionUrl: "/timetables",
-            actionLabel: "Armar Horarios",
-          },
-          {
-            id: "enrollments",
-            stepNumber: 6,
-            title: "Matriculación de Estudiantes",
-            description:
-              "Inscribir a la población escolar en sus respectivos cursos.",
-            status: "PENDING",
-            progressLabel: "0 estudiantes inscritos",
-            actionUrl: "/enrollments",
-            actionLabel: "Inscribir Alumnos",
-          },
-          {
-            id: "first_trimester",
-            stepNumber: 7,
-            title: "Apertura del 1er Trimestre",
-            description:
-              "Habilitar la recepción de calificaciones y pase de lista del periodo inicial.",
-            status: "PENDING",
-            progressLabel: "Trimestre cerrado",
-            actionUrl: "/academic-years",
-            actionLabel: "Abrir Trimestre",
-          },
-        ],
-      };
-    }
-
-    // Consultas concurrentes para evaluar todos los hitos del colegio
+    const yearId = targetYear?.id ?? "00000000-0000-0000-0000-000000000000";
     const [
       subjectsCount,
       spacesCount,
       periodsCount,
+      teachersCount,
       classroomsCount,
       assignmentsCount,
       slotsCount,
@@ -701,147 +609,115 @@ export class AcademicYearsService {
       this.prisma.subject.count(),
       this.prisma.physicalSpace.count(),
       this.prisma.classPeriod.count(),
-      this.prisma.classroom.count({ where: { academicYearId: targetYear.id } }),
-      this.prisma.teacherAssignment.count({
-        where: { classroom: { academicYearId: targetYear.id } },
-      }),
-      this.prisma.scheduleSlot.count({
-        where: { classroom: { academicYearId: targetYear.id } },
-      }),
-      this.prisma.enrollment.count({
-        where: { academicYearId: targetYear.id },
-      }),
+      this.prisma.user.count({ where: { role: { name: "DOCENTE" }, status: "ACTIVE" } }),
+      this.prisma.classroom.count({ where: { academicYearId: yearId } }),
+      this.prisma.teacherAssignment.count({ where: { classroom: { academicYearId: yearId } } }),
+      this.prisma.scheduleSlot.count({ where: { academicYearId: yearId } }),
+      this.prisma.enrollment.count({ where: { academicYearId: yearId } }),
     ]);
 
-    const trimestersCount = targetYear.trimesters?.length ?? 0;
-    const firstTrimester = targetYear.trimesters?.[0];
-    const isFirstTrimesterOpen = Boolean(firstTrimester?.isOpen);
+    const trimestersCount = targetYear?.trimesters?.length ?? 0;
+    const isActive = targetYear?.status === AcademicStatus.ACTIVE;
+    const isFirstTrimesterOpen = Boolean(targetYear?.trimesters?.[0]?.isOpen);
+    const level = (done: boolean, started: boolean) =>
+      done ? "COMPLETED" : started ? "IN_PROGRESS" : "PENDING";
 
     const steps = [
-      // Hito 1: Gestión y Trimestres
       {
         id: "academic_year",
-        stepNumber: 1,
         title: "Ciclo Lectivo y Trimestres",
-        description: "Crear y activar la gestión escolar con sus 3 trimestres.",
-        status:
-          targetYear.status === AcademicStatus.ACTIVE && trimestersCount >= 3
-            ? "COMPLETED"
-            : "IN_PROGRESS",
-        progressLabel: `Gestión ${targetYear.year} (${trimestersCount} trimestres definidos - Estado ${targetYear.status})`,
+        description: "Crear la gestión escolar con sus fechas y sus 3 trimestres (puede quedar en planificación).",
+        status: !targetYear ? "PENDING" : level(trimestersCount >= 3, true),
+        progressLabel: targetYear
+          ? `Gestión ${targetYear.year} · ${trimestersCount} trimestres · ${targetYear.status === "ACTIVE" ? "activa" : targetYear.status === "PLANNING" ? "en planificación" : "cerrada"}`
+          : "Sin gestión creada",
         actionUrl: "/academic-years",
-        actionLabel: "Ver Gestión",
+        actionLabel: targetYear ? "Ver Gestión" : "Crear Gestión",
       },
-      // Hito 2: Materias y Espacios Físicos
       {
         id: "catalog_spaces",
-        stepNumber: 2,
-        title: "Materias y Espacios Físicos",
-        description:
-          "Registrar el catálogo de materias, periodos y ambientes físicos.",
-        status:
-          subjectsCount > 0 && spacesCount > 0
-            ? "COMPLETED"
-            : subjectsCount > 0 || spacesCount > 0
-              ? "IN_PROGRESS"
-              : "PENDING",
-        progressLabel: `${subjectsCount} materias, ${spacesCount} espacios físicos, ${periodsCount} periodos`,
+        title: "Catálogo de Materias",
+        description: "Registrar las materias del currículo (los ambientes físicos son opcionales).",
+        status: level(subjectsCount > 0, spacesCount > 0),
+        progressLabel: `${subjectsCount} materias · ${spacesCount} ambientes físicos`,
         actionUrl: "/subjects",
         actionLabel: "Gestionar Materias",
       },
-      // Hito 3: Aulas y Cursos
+      {
+        id: "class_periods",
+        title: "Periodos de Clase",
+        description: "Definir el campanario: horas de inicio y fin de cada periodo y los recreos.",
+        status: level(periodsCount > 0, false),
+        progressLabel: `${periodsCount} periodos definidos`,
+        actionUrl: "/settings",
+        actionLabel: "Definir Periodos",
+      },
       {
         id: "classrooms",
-        stepNumber: 3,
         title: "Cursos y Paralelos",
-        description:
-          "Definir las aulas de Inicial, Primaria y Secundaria para esta gestión.",
-        status:
-          classroomsCount >= 4
-            ? "COMPLETED"
-            : classroomsCount > 0
-              ? "IN_PROGRESS"
-              : "PENDING",
-        progressLabel: `${classroomsCount} aulas/paralelos configurados`,
+        description: "Definir los cursos de Primaria y Secundaria de esta gestión.",
+        status: level(classroomsCount >= 4, classroomsCount > 0),
+        progressLabel: `${classroomsCount} cursos/paralelos`,
         actionUrl: "/classrooms",
         actionLabel: "Gestionar Cursos",
       },
-      // Hito 4: Carga Horaria Docente
+      {
+        id: "staff",
+        title: "Plantel Docente",
+        description: "Crear las cuentas de los profesores para poder asignarles materias.",
+        status: level(teachersCount > 0, false),
+        progressLabel: `${teachersCount} docentes con cuenta activa`,
+        actionUrl: "/users",
+        actionLabel: "Registrar Docentes",
+      },
       {
         id: "teacher_assignments",
-        stepNumber: 4,
         title: "Carga Horaria Docente",
         description: "Asignar profesores a cada materia de cada curso.",
-        status:
-          assignmentsCount >= classroomsCount * 2 && classroomsCount > 0
-            ? "COMPLETED"
-            : assignmentsCount > 0
-              ? "IN_PROGRESS"
-              : "PENDING",
-        progressLabel: `${assignmentsCount} asignaciones docentes realizadas`,
+        status: level(classroomsCount > 0 && assignmentsCount >= classroomsCount * 2, assignmentsCount > 0),
+        progressLabel: `${assignmentsCount} asignaciones docentes`,
         actionUrl: "/teacher-assignments",
         actionLabel: "Asignar Docentes",
       },
-      // Hito 5: Horarios Semanales
       {
         id: "timetables",
-        stepNumber: 5,
         title: "Horarios Semanales",
         description: "Completar la grilla de horarios semanales por curso.",
-        status:
-          slotsCount >= classroomsCount * 4 && classroomsCount > 0
-            ? "COMPLETED"
-            : slotsCount > 0
-              ? "IN_PROGRESS"
-              : "PENDING",
-        progressLabel: `${slotsCount} bloques de horario programados`,
+        status: level(classroomsCount > 0 && slotsCount >= classroomsCount * 4, slotsCount > 0),
+        progressLabel: `${slotsCount} bloques de horario`,
         actionUrl: "/timetables",
         actionLabel: "Armar Horarios",
       },
-      // Hito 6: Matriculación Escolar
       {
         id: "enrollments",
-        stepNumber: 6,
         title: "Matriculación de Estudiantes",
-        description: "Inscribir estudiantes en sus respectivos paralelos.",
-        status:
-          enrollmentsCount >= 10
-            ? "COMPLETED"
-            : enrollmentsCount > 0
-              ? "IN_PROGRESS"
-              : "PENDING",
+        description: "Inscribir estudiantes en sus respectivos cursos.",
+        status: level(enrollmentsCount >= 10, enrollmentsCount > 0),
         progressLabel: `${enrollmentsCount} estudiantes inscritos`,
         actionUrl: "/enrollments",
         actionLabel: "Inscribir Alumnos",
       },
-      // Hito 7: Lanzamiento del 1er Trimestre
       {
         id: "first_trimester",
-        stepNumber: 7,
-        title: "Apertura del 1er Trimestre",
-        description:
-          "Habilitar el periodo académico para recepción de notas y asistencia.",
-        status: isFirstTrimesterOpen ? "COMPLETED" : "PENDING",
+        title: "Activar la Gestión y Abrir el 1er Trimestre",
+        description: "Al empezar las clases: activar la gestión y abrir el 1er trimestre para notas y asistencia.",
+        status: level(isActive && isFirstTrimesterOpen, isActive),
         progressLabel: isFirstTrimesterOpen
-          ? "1er Trimestre Abierto (Recepción activa de notas)"
-          : "1er Trimestre cerrado",
+          ? "Gestión activa · 1er trimestre abierto"
+          : isActive
+            ? "Gestión activa · 1er trimestre cerrado"
+            : "Gestión aún no activada",
         actionUrl: "/academic-years",
-        actionLabel: isFirstTrimesterOpen
-          ? "Ver Trimestres"
-          : "Abrir 1er Trimestre",
+        actionLabel: isActive ? "Abrir 1er Trimestre" : "Activar Gestión",
       },
-    ];
+    ].map((s, i) => ({ ...s, stepNumber: i + 1 }));
 
     const completedSteps = steps.filter((s) => s.status === "COMPLETED").length;
-    const percentage = Math.round((completedSteps / steps.length) * 100);
-
     return {
-      academicYear: {
-        id: targetYear.id,
-        year: targetYear.year,
-        status: targetYear.status,
-      },
-      percentage,
+      academicYear: targetYear
+        ? { id: targetYear.id, year: targetYear.year, status: targetYear.status }
+        : null,
+      percentage: Math.round((completedSteps / steps.length) * 100),
       completedSteps,
       totalSteps: steps.length,
       steps,
