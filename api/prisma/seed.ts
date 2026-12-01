@@ -757,6 +757,7 @@ async function main() {
         teacherAssignmentId: sc.assignment.id,
         classroomId: sc.classroomId,
         teacherId: sc.assignment.teacherId,
+        academicYearId: academicYear.id,
       },
     });
   }

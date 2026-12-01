@@ -42,6 +42,7 @@ export type ScheduleSlotMinAggregateOutputType = {
   classroomId: string | null
   teacherId: string | null
   physicalSpaceId: string | null
+  academicYearId: string | null
 }
 
 export type ScheduleSlotMaxAggregateOutputType = {
@@ -52,6 +53,7 @@ export type ScheduleSlotMaxAggregateOutputType = {
   classroomId: string | null
   teacherId: string | null
   physicalSpaceId: string | null
+  academicYearId: string | null
 }
 
 export type ScheduleSlotCountAggregateOutputType = {
@@ -62,6 +64,7 @@ export type ScheduleSlotCountAggregateOutputType = {
   classroomId: number
   teacherId: number
   physicalSpaceId: number
+  academicYearId: number
   _all: number
 }
 
@@ -82,6 +85,7 @@ export type ScheduleSlotMinAggregateInputType = {
   classroomId?: true
   teacherId?: true
   physicalSpaceId?: true
+  academicYearId?: true
 }
 
 export type ScheduleSlotMaxAggregateInputType = {
@@ -92,6 +96,7 @@ export type ScheduleSlotMaxAggregateInputType = {
   classroomId?: true
   teacherId?: true
   physicalSpaceId?: true
+  academicYearId?: true
 }
 
 export type ScheduleSlotCountAggregateInputType = {
@@ -102,6 +107,7 @@ export type ScheduleSlotCountAggregateInputType = {
   classroomId?: true
   teacherId?: true
   physicalSpaceId?: true
+  academicYearId?: true
   _all?: true
 }
 
@@ -199,6 +205,7 @@ export type ScheduleSlotGroupByOutputType = {
   classroomId: string
   teacherId: string
   physicalSpaceId: string | null
+  academicYearId: string
   _count: ScheduleSlotCountAggregateOutputType | null
   _avg: ScheduleSlotAvgAggregateOutputType | null
   _sum: ScheduleSlotSumAggregateOutputType | null
@@ -232,11 +239,13 @@ export type ScheduleSlotWhereInput = {
   classroomId?: Prisma.StringFilter<"ScheduleSlot"> | string
   teacherId?: Prisma.StringFilter<"ScheduleSlot"> | string
   physicalSpaceId?: Prisma.StringNullableFilter<"ScheduleSlot"> | string | null
+  academicYearId?: Prisma.StringFilter<"ScheduleSlot"> | string
   classPeriod?: Prisma.XOR<Prisma.ClassPeriodScalarRelationFilter, Prisma.ClassPeriodWhereInput>
   teacherAssignment?: Prisma.XOR<Prisma.TeacherAssignmentScalarRelationFilter, Prisma.TeacherAssignmentWhereInput>
   classroom?: Prisma.XOR<Prisma.ClassroomScalarRelationFilter, Prisma.ClassroomWhereInput>
   teacher?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
   physicalSpace?: Prisma.XOR<Prisma.PhysicalSpaceNullableScalarRelationFilter, Prisma.PhysicalSpaceWhereInput> | null
+  academicYear?: Prisma.XOR<Prisma.AcademicYearScalarRelationFilter, Prisma.AcademicYearWhereInput>
 }
 
 export type ScheduleSlotOrderByWithRelationInput = {
@@ -247,18 +256,20 @@ export type ScheduleSlotOrderByWithRelationInput = {
   classroomId?: Prisma.SortOrder
   teacherId?: Prisma.SortOrder
   physicalSpaceId?: Prisma.SortOrderInput | Prisma.SortOrder
+  academicYearId?: Prisma.SortOrder
   classPeriod?: Prisma.ClassPeriodOrderByWithRelationInput
   teacherAssignment?: Prisma.TeacherAssignmentOrderByWithRelationInput
   classroom?: Prisma.ClassroomOrderByWithRelationInput
   teacher?: Prisma.UserOrderByWithRelationInput
   physicalSpace?: Prisma.PhysicalSpaceOrderByWithRelationInput
+  academicYear?: Prisma.AcademicYearOrderByWithRelationInput
 }
 
 export type ScheduleSlotWhereUniqueInput = Prisma.AtLeast<{
   id?: string
   classroomId_dayOfWeek_classPeriodId?: Prisma.ScheduleSlotClassroomIdDayOfWeekClassPeriodIdCompoundUniqueInput
-  teacherId_dayOfWeek_classPeriodId?: Prisma.ScheduleSlotTeacherIdDayOfWeekClassPeriodIdCompoundUniqueInput
-  physicalSpaceId_dayOfWeek_classPeriodId?: Prisma.ScheduleSlotPhysicalSpaceIdDayOfWeekClassPeriodIdCompoundUniqueInput
+  academicYearId_teacherId_dayOfWeek_classPeriodId?: Prisma.ScheduleSlotAcademicYearIdTeacherIdDayOfWeekClassPeriodIdCompoundUniqueInput
+  academicYearId_physicalSpaceId_dayOfWeek_classPeriodId?: Prisma.ScheduleSlotAcademicYearIdPhysicalSpaceIdDayOfWeekClassPeriodIdCompoundUniqueInput
   AND?: Prisma.ScheduleSlotWhereInput | Prisma.ScheduleSlotWhereInput[]
   OR?: Prisma.ScheduleSlotWhereInput[]
   NOT?: Prisma.ScheduleSlotWhereInput | Prisma.ScheduleSlotWhereInput[]
@@ -268,12 +279,14 @@ export type ScheduleSlotWhereUniqueInput = Prisma.AtLeast<{
   classroomId?: Prisma.StringFilter<"ScheduleSlot"> | string
   teacherId?: Prisma.StringFilter<"ScheduleSlot"> | string
   physicalSpaceId?: Prisma.StringNullableFilter<"ScheduleSlot"> | string | null
+  academicYearId?: Prisma.StringFilter<"ScheduleSlot"> | string
   classPeriod?: Prisma.XOR<Prisma.ClassPeriodScalarRelationFilter, Prisma.ClassPeriodWhereInput>
   teacherAssignment?: Prisma.XOR<Prisma.TeacherAssignmentScalarRelationFilter, Prisma.TeacherAssignmentWhereInput>
   classroom?: Prisma.XOR<Prisma.ClassroomScalarRelationFilter, Prisma.ClassroomWhereInput>
   teacher?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
   physicalSpace?: Prisma.XOR<Prisma.PhysicalSpaceNullableScalarRelationFilter, Prisma.PhysicalSpaceWhereInput> | null
-}, "id" | "classroomId_dayOfWeek_classPeriodId" | "teacherId_dayOfWeek_classPeriodId" | "physicalSpaceId_dayOfWeek_classPeriodId">
+  academicYear?: Prisma.XOR<Prisma.AcademicYearScalarRelationFilter, Prisma.AcademicYearWhereInput>
+}, "id" | "classroomId_dayOfWeek_classPeriodId" | "academicYearId_teacherId_dayOfWeek_classPeriodId" | "academicYearId_physicalSpaceId_dayOfWeek_classPeriodId">
 
 export type ScheduleSlotOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
@@ -283,6 +296,7 @@ export type ScheduleSlotOrderByWithAggregationInput = {
   classroomId?: Prisma.SortOrder
   teacherId?: Prisma.SortOrder
   physicalSpaceId?: Prisma.SortOrderInput | Prisma.SortOrder
+  academicYearId?: Prisma.SortOrder
   _count?: Prisma.ScheduleSlotCountOrderByAggregateInput
   _avg?: Prisma.ScheduleSlotAvgOrderByAggregateInput
   _max?: Prisma.ScheduleSlotMaxOrderByAggregateInput
@@ -301,6 +315,7 @@ export type ScheduleSlotScalarWhereWithAggregatesInput = {
   classroomId?: Prisma.StringWithAggregatesFilter<"ScheduleSlot"> | string
   teacherId?: Prisma.StringWithAggregatesFilter<"ScheduleSlot"> | string
   physicalSpaceId?: Prisma.StringNullableWithAggregatesFilter<"ScheduleSlot"> | string | null
+  academicYearId?: Prisma.StringWithAggregatesFilter<"ScheduleSlot"> | string
 }
 
 export type ScheduleSlotCreateInput = {
@@ -311,6 +326,7 @@ export type ScheduleSlotCreateInput = {
   classroom: Prisma.ClassroomCreateNestedOneWithoutScheduleSlotsInput
   teacher: Prisma.UserCreateNestedOneWithoutScheduleSlotsInput
   physicalSpace?: Prisma.PhysicalSpaceCreateNestedOneWithoutScheduleSlotsInput
+  academicYear: Prisma.AcademicYearCreateNestedOneWithoutScheduleSlotsInput
 }
 
 export type ScheduleSlotUncheckedCreateInput = {
@@ -321,6 +337,7 @@ export type ScheduleSlotUncheckedCreateInput = {
   classroomId: string
   teacherId: string
   physicalSpaceId?: string | null
+  academicYearId: string
 }
 
 export type ScheduleSlotUpdateInput = {
@@ -331,6 +348,7 @@ export type ScheduleSlotUpdateInput = {
   classroom?: Prisma.ClassroomUpdateOneRequiredWithoutScheduleSlotsNestedInput
   teacher?: Prisma.UserUpdateOneRequiredWithoutScheduleSlotsNestedInput
   physicalSpace?: Prisma.PhysicalSpaceUpdateOneWithoutScheduleSlotsNestedInput
+  academicYear?: Prisma.AcademicYearUpdateOneRequiredWithoutScheduleSlotsNestedInput
 }
 
 export type ScheduleSlotUncheckedUpdateInput = {
@@ -341,6 +359,7 @@ export type ScheduleSlotUncheckedUpdateInput = {
   classroomId?: Prisma.StringFieldUpdateOperationsInput | string
   teacherId?: Prisma.StringFieldUpdateOperationsInput | string
   physicalSpaceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  academicYearId?: Prisma.StringFieldUpdateOperationsInput | string
 }
 
 export type ScheduleSlotCreateManyInput = {
@@ -351,6 +370,7 @@ export type ScheduleSlotCreateManyInput = {
   classroomId: string
   teacherId: string
   physicalSpaceId?: string | null
+  academicYearId: string
 }
 
 export type ScheduleSlotUpdateManyMutationInput = {
@@ -366,6 +386,7 @@ export type ScheduleSlotUncheckedUpdateManyInput = {
   classroomId?: Prisma.StringFieldUpdateOperationsInput | string
   teacherId?: Prisma.StringFieldUpdateOperationsInput | string
   physicalSpaceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  academicYearId?: Prisma.StringFieldUpdateOperationsInput | string
 }
 
 export type ScheduleSlotListRelationFilter = {
@@ -384,13 +405,15 @@ export type ScheduleSlotClassroomIdDayOfWeekClassPeriodIdCompoundUniqueInput = {
   classPeriodId: string
 }
 
-export type ScheduleSlotTeacherIdDayOfWeekClassPeriodIdCompoundUniqueInput = {
+export type ScheduleSlotAcademicYearIdTeacherIdDayOfWeekClassPeriodIdCompoundUniqueInput = {
+  academicYearId: string
   teacherId: string
   dayOfWeek: number
   classPeriodId: string
 }
 
-export type ScheduleSlotPhysicalSpaceIdDayOfWeekClassPeriodIdCompoundUniqueInput = {
+export type ScheduleSlotAcademicYearIdPhysicalSpaceIdDayOfWeekClassPeriodIdCompoundUniqueInput = {
+  academicYearId: string
   physicalSpaceId: string
   dayOfWeek: number
   classPeriodId: string
@@ -404,6 +427,7 @@ export type ScheduleSlotCountOrderByAggregateInput = {
   classroomId?: Prisma.SortOrder
   teacherId?: Prisma.SortOrder
   physicalSpaceId?: Prisma.SortOrder
+  academicYearId?: Prisma.SortOrder
 }
 
 export type ScheduleSlotAvgOrderByAggregateInput = {
@@ -418,6 +442,7 @@ export type ScheduleSlotMaxOrderByAggregateInput = {
   classroomId?: Prisma.SortOrder
   teacherId?: Prisma.SortOrder
   physicalSpaceId?: Prisma.SortOrder
+  academicYearId?: Prisma.SortOrder
 }
 
 export type ScheduleSlotMinOrderByAggregateInput = {
@@ -428,6 +453,7 @@ export type ScheduleSlotMinOrderByAggregateInput = {
   classroomId?: Prisma.SortOrder
   teacherId?: Prisma.SortOrder
   physicalSpaceId?: Prisma.SortOrder
+  academicYearId?: Prisma.SortOrder
 }
 
 export type ScheduleSlotSumOrderByAggregateInput = {
@@ -473,6 +499,48 @@ export type ScheduleSlotUncheckedUpdateManyWithoutTeacherNestedInput = {
   connect?: Prisma.ScheduleSlotWhereUniqueInput | Prisma.ScheduleSlotWhereUniqueInput[]
   update?: Prisma.ScheduleSlotUpdateWithWhereUniqueWithoutTeacherInput | Prisma.ScheduleSlotUpdateWithWhereUniqueWithoutTeacherInput[]
   updateMany?: Prisma.ScheduleSlotUpdateManyWithWhereWithoutTeacherInput | Prisma.ScheduleSlotUpdateManyWithWhereWithoutTeacherInput[]
+  deleteMany?: Prisma.ScheduleSlotScalarWhereInput | Prisma.ScheduleSlotScalarWhereInput[]
+}
+
+export type ScheduleSlotCreateNestedManyWithoutAcademicYearInput = {
+  create?: Prisma.XOR<Prisma.ScheduleSlotCreateWithoutAcademicYearInput, Prisma.ScheduleSlotUncheckedCreateWithoutAcademicYearInput> | Prisma.ScheduleSlotCreateWithoutAcademicYearInput[] | Prisma.ScheduleSlotUncheckedCreateWithoutAcademicYearInput[]
+  connectOrCreate?: Prisma.ScheduleSlotCreateOrConnectWithoutAcademicYearInput | Prisma.ScheduleSlotCreateOrConnectWithoutAcademicYearInput[]
+  createMany?: Prisma.ScheduleSlotCreateManyAcademicYearInputEnvelope
+  connect?: Prisma.ScheduleSlotWhereUniqueInput | Prisma.ScheduleSlotWhereUniqueInput[]
+}
+
+export type ScheduleSlotUncheckedCreateNestedManyWithoutAcademicYearInput = {
+  create?: Prisma.XOR<Prisma.ScheduleSlotCreateWithoutAcademicYearInput, Prisma.ScheduleSlotUncheckedCreateWithoutAcademicYearInput> | Prisma.ScheduleSlotCreateWithoutAcademicYearInput[] | Prisma.ScheduleSlotUncheckedCreateWithoutAcademicYearInput[]
+  connectOrCreate?: Prisma.ScheduleSlotCreateOrConnectWithoutAcademicYearInput | Prisma.ScheduleSlotCreateOrConnectWithoutAcademicYearInput[]
+  createMany?: Prisma.ScheduleSlotCreateManyAcademicYearInputEnvelope
+  connect?: Prisma.ScheduleSlotWhereUniqueInput | Prisma.ScheduleSlotWhereUniqueInput[]
+}
+
+export type ScheduleSlotUpdateManyWithoutAcademicYearNestedInput = {
+  create?: Prisma.XOR<Prisma.ScheduleSlotCreateWithoutAcademicYearInput, Prisma.ScheduleSlotUncheckedCreateWithoutAcademicYearInput> | Prisma.ScheduleSlotCreateWithoutAcademicYearInput[] | Prisma.ScheduleSlotUncheckedCreateWithoutAcademicYearInput[]
+  connectOrCreate?: Prisma.ScheduleSlotCreateOrConnectWithoutAcademicYearInput | Prisma.ScheduleSlotCreateOrConnectWithoutAcademicYearInput[]
+  upsert?: Prisma.ScheduleSlotUpsertWithWhereUniqueWithoutAcademicYearInput | Prisma.ScheduleSlotUpsertWithWhereUniqueWithoutAcademicYearInput[]
+  createMany?: Prisma.ScheduleSlotCreateManyAcademicYearInputEnvelope
+  set?: Prisma.ScheduleSlotWhereUniqueInput | Prisma.ScheduleSlotWhereUniqueInput[]
+  disconnect?: Prisma.ScheduleSlotWhereUniqueInput | Prisma.ScheduleSlotWhereUniqueInput[]
+  delete?: Prisma.ScheduleSlotWhereUniqueInput | Prisma.ScheduleSlotWhereUniqueInput[]
+  connect?: Prisma.ScheduleSlotWhereUniqueInput | Prisma.ScheduleSlotWhereUniqueInput[]
+  update?: Prisma.ScheduleSlotUpdateWithWhereUniqueWithoutAcademicYearInput | Prisma.ScheduleSlotUpdateWithWhereUniqueWithoutAcademicYearInput[]
+  updateMany?: Prisma.ScheduleSlotUpdateManyWithWhereWithoutAcademicYearInput | Prisma.ScheduleSlotUpdateManyWithWhereWithoutAcademicYearInput[]
+  deleteMany?: Prisma.ScheduleSlotScalarWhereInput | Prisma.ScheduleSlotScalarWhereInput[]
+}
+
+export type ScheduleSlotUncheckedUpdateManyWithoutAcademicYearNestedInput = {
+  create?: Prisma.XOR<Prisma.ScheduleSlotCreateWithoutAcademicYearInput, Prisma.ScheduleSlotUncheckedCreateWithoutAcademicYearInput> | Prisma.ScheduleSlotCreateWithoutAcademicYearInput[] | Prisma.ScheduleSlotUncheckedCreateWithoutAcademicYearInput[]
+  connectOrCreate?: Prisma.ScheduleSlotCreateOrConnectWithoutAcademicYearInput | Prisma.ScheduleSlotCreateOrConnectWithoutAcademicYearInput[]
+  upsert?: Prisma.ScheduleSlotUpsertWithWhereUniqueWithoutAcademicYearInput | Prisma.ScheduleSlotUpsertWithWhereUniqueWithoutAcademicYearInput[]
+  createMany?: Prisma.ScheduleSlotCreateManyAcademicYearInputEnvelope
+  set?: Prisma.ScheduleSlotWhereUniqueInput | Prisma.ScheduleSlotWhereUniqueInput[]
+  disconnect?: Prisma.ScheduleSlotWhereUniqueInput | Prisma.ScheduleSlotWhereUniqueInput[]
+  delete?: Prisma.ScheduleSlotWhereUniqueInput | Prisma.ScheduleSlotWhereUniqueInput[]
+  connect?: Prisma.ScheduleSlotWhereUniqueInput | Prisma.ScheduleSlotWhereUniqueInput[]
+  update?: Prisma.ScheduleSlotUpdateWithWhereUniqueWithoutAcademicYearInput | Prisma.ScheduleSlotUpdateWithWhereUniqueWithoutAcademicYearInput[]
+  updateMany?: Prisma.ScheduleSlotUpdateManyWithWhereWithoutAcademicYearInput | Prisma.ScheduleSlotUpdateManyWithWhereWithoutAcademicYearInput[]
   deleteMany?: Prisma.ScheduleSlotScalarWhereInput | Prisma.ScheduleSlotScalarWhereInput[]
 }
 
@@ -651,6 +719,7 @@ export type ScheduleSlotCreateWithoutTeacherInput = {
   teacherAssignment: Prisma.TeacherAssignmentCreateNestedOneWithoutScheduleSlotsInput
   classroom: Prisma.ClassroomCreateNestedOneWithoutScheduleSlotsInput
   physicalSpace?: Prisma.PhysicalSpaceCreateNestedOneWithoutScheduleSlotsInput
+  academicYear: Prisma.AcademicYearCreateNestedOneWithoutScheduleSlotsInput
 }
 
 export type ScheduleSlotUncheckedCreateWithoutTeacherInput = {
@@ -660,6 +729,7 @@ export type ScheduleSlotUncheckedCreateWithoutTeacherInput = {
   teacherAssignmentId: string
   classroomId: string
   physicalSpaceId?: string | null
+  academicYearId: string
 }
 
 export type ScheduleSlotCreateOrConnectWithoutTeacherInput = {
@@ -699,6 +769,53 @@ export type ScheduleSlotScalarWhereInput = {
   classroomId?: Prisma.StringFilter<"ScheduleSlot"> | string
   teacherId?: Prisma.StringFilter<"ScheduleSlot"> | string
   physicalSpaceId?: Prisma.StringNullableFilter<"ScheduleSlot"> | string | null
+  academicYearId?: Prisma.StringFilter<"ScheduleSlot"> | string
+}
+
+export type ScheduleSlotCreateWithoutAcademicYearInput = {
+  id?: string
+  dayOfWeek: number
+  classPeriod: Prisma.ClassPeriodCreateNestedOneWithoutSchedulesInput
+  teacherAssignment: Prisma.TeacherAssignmentCreateNestedOneWithoutScheduleSlotsInput
+  classroom: Prisma.ClassroomCreateNestedOneWithoutScheduleSlotsInput
+  teacher: Prisma.UserCreateNestedOneWithoutScheduleSlotsInput
+  physicalSpace?: Prisma.PhysicalSpaceCreateNestedOneWithoutScheduleSlotsInput
+}
+
+export type ScheduleSlotUncheckedCreateWithoutAcademicYearInput = {
+  id?: string
+  dayOfWeek: number
+  classPeriodId: string
+  teacherAssignmentId: string
+  classroomId: string
+  teacherId: string
+  physicalSpaceId?: string | null
+}
+
+export type ScheduleSlotCreateOrConnectWithoutAcademicYearInput = {
+  where: Prisma.ScheduleSlotWhereUniqueInput
+  create: Prisma.XOR<Prisma.ScheduleSlotCreateWithoutAcademicYearInput, Prisma.ScheduleSlotUncheckedCreateWithoutAcademicYearInput>
+}
+
+export type ScheduleSlotCreateManyAcademicYearInputEnvelope = {
+  data: Prisma.ScheduleSlotCreateManyAcademicYearInput | Prisma.ScheduleSlotCreateManyAcademicYearInput[]
+  skipDuplicates?: boolean
+}
+
+export type ScheduleSlotUpsertWithWhereUniqueWithoutAcademicYearInput = {
+  where: Prisma.ScheduleSlotWhereUniqueInput
+  update: Prisma.XOR<Prisma.ScheduleSlotUpdateWithoutAcademicYearInput, Prisma.ScheduleSlotUncheckedUpdateWithoutAcademicYearInput>
+  create: Prisma.XOR<Prisma.ScheduleSlotCreateWithoutAcademicYearInput, Prisma.ScheduleSlotUncheckedCreateWithoutAcademicYearInput>
+}
+
+export type ScheduleSlotUpdateWithWhereUniqueWithoutAcademicYearInput = {
+  where: Prisma.ScheduleSlotWhereUniqueInput
+  data: Prisma.XOR<Prisma.ScheduleSlotUpdateWithoutAcademicYearInput, Prisma.ScheduleSlotUncheckedUpdateWithoutAcademicYearInput>
+}
+
+export type ScheduleSlotUpdateManyWithWhereWithoutAcademicYearInput = {
+  where: Prisma.ScheduleSlotScalarWhereInput
+  data: Prisma.XOR<Prisma.ScheduleSlotUpdateManyMutationInput, Prisma.ScheduleSlotUncheckedUpdateManyWithoutAcademicYearInput>
 }
 
 export type ScheduleSlotCreateWithoutClassroomInput = {
@@ -708,6 +825,7 @@ export type ScheduleSlotCreateWithoutClassroomInput = {
   teacherAssignment: Prisma.TeacherAssignmentCreateNestedOneWithoutScheduleSlotsInput
   teacher: Prisma.UserCreateNestedOneWithoutScheduleSlotsInput
   physicalSpace?: Prisma.PhysicalSpaceCreateNestedOneWithoutScheduleSlotsInput
+  academicYear: Prisma.AcademicYearCreateNestedOneWithoutScheduleSlotsInput
 }
 
 export type ScheduleSlotUncheckedCreateWithoutClassroomInput = {
@@ -717,6 +835,7 @@ export type ScheduleSlotUncheckedCreateWithoutClassroomInput = {
   teacherAssignmentId: string
   teacherId: string
   physicalSpaceId?: string | null
+  academicYearId: string
 }
 
 export type ScheduleSlotCreateOrConnectWithoutClassroomInput = {
@@ -752,6 +871,7 @@ export type ScheduleSlotCreateWithoutTeacherAssignmentInput = {
   classroom: Prisma.ClassroomCreateNestedOneWithoutScheduleSlotsInput
   teacher: Prisma.UserCreateNestedOneWithoutScheduleSlotsInput
   physicalSpace?: Prisma.PhysicalSpaceCreateNestedOneWithoutScheduleSlotsInput
+  academicYear: Prisma.AcademicYearCreateNestedOneWithoutScheduleSlotsInput
 }
 
 export type ScheduleSlotUncheckedCreateWithoutTeacherAssignmentInput = {
@@ -761,6 +881,7 @@ export type ScheduleSlotUncheckedCreateWithoutTeacherAssignmentInput = {
   classroomId: string
   teacherId: string
   physicalSpaceId?: string | null
+  academicYearId: string
 }
 
 export type ScheduleSlotCreateOrConnectWithoutTeacherAssignmentInput = {
@@ -796,6 +917,7 @@ export type ScheduleSlotCreateWithoutClassPeriodInput = {
   classroom: Prisma.ClassroomCreateNestedOneWithoutScheduleSlotsInput
   teacher: Prisma.UserCreateNestedOneWithoutScheduleSlotsInput
   physicalSpace?: Prisma.PhysicalSpaceCreateNestedOneWithoutScheduleSlotsInput
+  academicYear: Prisma.AcademicYearCreateNestedOneWithoutScheduleSlotsInput
 }
 
 export type ScheduleSlotUncheckedCreateWithoutClassPeriodInput = {
@@ -805,6 +927,7 @@ export type ScheduleSlotUncheckedCreateWithoutClassPeriodInput = {
   classroomId: string
   teacherId: string
   physicalSpaceId?: string | null
+  academicYearId: string
 }
 
 export type ScheduleSlotCreateOrConnectWithoutClassPeriodInput = {
@@ -840,6 +963,7 @@ export type ScheduleSlotCreateWithoutPhysicalSpaceInput = {
   teacherAssignment: Prisma.TeacherAssignmentCreateNestedOneWithoutScheduleSlotsInput
   classroom: Prisma.ClassroomCreateNestedOneWithoutScheduleSlotsInput
   teacher: Prisma.UserCreateNestedOneWithoutScheduleSlotsInput
+  academicYear: Prisma.AcademicYearCreateNestedOneWithoutScheduleSlotsInput
 }
 
 export type ScheduleSlotUncheckedCreateWithoutPhysicalSpaceInput = {
@@ -849,6 +973,7 @@ export type ScheduleSlotUncheckedCreateWithoutPhysicalSpaceInput = {
   teacherAssignmentId: string
   classroomId: string
   teacherId: string
+  academicYearId: string
 }
 
 export type ScheduleSlotCreateOrConnectWithoutPhysicalSpaceInput = {
@@ -884,6 +1009,7 @@ export type ScheduleSlotCreateManyTeacherInput = {
   teacherAssignmentId: string
   classroomId: string
   physicalSpaceId?: string | null
+  academicYearId: string
 }
 
 export type ScheduleSlotUpdateWithoutTeacherInput = {
@@ -893,6 +1019,7 @@ export type ScheduleSlotUpdateWithoutTeacherInput = {
   teacherAssignment?: Prisma.TeacherAssignmentUpdateOneRequiredWithoutScheduleSlotsNestedInput
   classroom?: Prisma.ClassroomUpdateOneRequiredWithoutScheduleSlotsNestedInput
   physicalSpace?: Prisma.PhysicalSpaceUpdateOneWithoutScheduleSlotsNestedInput
+  academicYear?: Prisma.AcademicYearUpdateOneRequiredWithoutScheduleSlotsNestedInput
 }
 
 export type ScheduleSlotUncheckedUpdateWithoutTeacherInput = {
@@ -902,6 +1029,7 @@ export type ScheduleSlotUncheckedUpdateWithoutTeacherInput = {
   teacherAssignmentId?: Prisma.StringFieldUpdateOperationsInput | string
   classroomId?: Prisma.StringFieldUpdateOperationsInput | string
   physicalSpaceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  academicYearId?: Prisma.StringFieldUpdateOperationsInput | string
 }
 
 export type ScheduleSlotUncheckedUpdateManyWithoutTeacherInput = {
@@ -910,6 +1038,47 @@ export type ScheduleSlotUncheckedUpdateManyWithoutTeacherInput = {
   classPeriodId?: Prisma.StringFieldUpdateOperationsInput | string
   teacherAssignmentId?: Prisma.StringFieldUpdateOperationsInput | string
   classroomId?: Prisma.StringFieldUpdateOperationsInput | string
+  physicalSpaceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  academicYearId?: Prisma.StringFieldUpdateOperationsInput | string
+}
+
+export type ScheduleSlotCreateManyAcademicYearInput = {
+  id?: string
+  dayOfWeek: number
+  classPeriodId: string
+  teacherAssignmentId: string
+  classroomId: string
+  teacherId: string
+  physicalSpaceId?: string | null
+}
+
+export type ScheduleSlotUpdateWithoutAcademicYearInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  dayOfWeek?: Prisma.IntFieldUpdateOperationsInput | number
+  classPeriod?: Prisma.ClassPeriodUpdateOneRequiredWithoutSchedulesNestedInput
+  teacherAssignment?: Prisma.TeacherAssignmentUpdateOneRequiredWithoutScheduleSlotsNestedInput
+  classroom?: Prisma.ClassroomUpdateOneRequiredWithoutScheduleSlotsNestedInput
+  teacher?: Prisma.UserUpdateOneRequiredWithoutScheduleSlotsNestedInput
+  physicalSpace?: Prisma.PhysicalSpaceUpdateOneWithoutScheduleSlotsNestedInput
+}
+
+export type ScheduleSlotUncheckedUpdateWithoutAcademicYearInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  dayOfWeek?: Prisma.IntFieldUpdateOperationsInput | number
+  classPeriodId?: Prisma.StringFieldUpdateOperationsInput | string
+  teacherAssignmentId?: Prisma.StringFieldUpdateOperationsInput | string
+  classroomId?: Prisma.StringFieldUpdateOperationsInput | string
+  teacherId?: Prisma.StringFieldUpdateOperationsInput | string
+  physicalSpaceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+}
+
+export type ScheduleSlotUncheckedUpdateManyWithoutAcademicYearInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  dayOfWeek?: Prisma.IntFieldUpdateOperationsInput | number
+  classPeriodId?: Prisma.StringFieldUpdateOperationsInput | string
+  teacherAssignmentId?: Prisma.StringFieldUpdateOperationsInput | string
+  classroomId?: Prisma.StringFieldUpdateOperationsInput | string
+  teacherId?: Prisma.StringFieldUpdateOperationsInput | string
   physicalSpaceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
@@ -920,6 +1089,7 @@ export type ScheduleSlotCreateManyClassroomInput = {
   teacherAssignmentId: string
   teacherId: string
   physicalSpaceId?: string | null
+  academicYearId: string
 }
 
 export type ScheduleSlotUpdateWithoutClassroomInput = {
@@ -929,6 +1099,7 @@ export type ScheduleSlotUpdateWithoutClassroomInput = {
   teacherAssignment?: Prisma.TeacherAssignmentUpdateOneRequiredWithoutScheduleSlotsNestedInput
   teacher?: Prisma.UserUpdateOneRequiredWithoutScheduleSlotsNestedInput
   physicalSpace?: Prisma.PhysicalSpaceUpdateOneWithoutScheduleSlotsNestedInput
+  academicYear?: Prisma.AcademicYearUpdateOneRequiredWithoutScheduleSlotsNestedInput
 }
 
 export type ScheduleSlotUncheckedUpdateWithoutClassroomInput = {
@@ -938,6 +1109,7 @@ export type ScheduleSlotUncheckedUpdateWithoutClassroomInput = {
   teacherAssignmentId?: Prisma.StringFieldUpdateOperationsInput | string
   teacherId?: Prisma.StringFieldUpdateOperationsInput | string
   physicalSpaceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  academicYearId?: Prisma.StringFieldUpdateOperationsInput | string
 }
 
 export type ScheduleSlotUncheckedUpdateManyWithoutClassroomInput = {
@@ -947,6 +1119,7 @@ export type ScheduleSlotUncheckedUpdateManyWithoutClassroomInput = {
   teacherAssignmentId?: Prisma.StringFieldUpdateOperationsInput | string
   teacherId?: Prisma.StringFieldUpdateOperationsInput | string
   physicalSpaceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  academicYearId?: Prisma.StringFieldUpdateOperationsInput | string
 }
 
 export type ScheduleSlotCreateManyTeacherAssignmentInput = {
@@ -956,6 +1129,7 @@ export type ScheduleSlotCreateManyTeacherAssignmentInput = {
   classroomId: string
   teacherId: string
   physicalSpaceId?: string | null
+  academicYearId: string
 }
 
 export type ScheduleSlotUpdateWithoutTeacherAssignmentInput = {
@@ -965,6 +1139,7 @@ export type ScheduleSlotUpdateWithoutTeacherAssignmentInput = {
   classroom?: Prisma.ClassroomUpdateOneRequiredWithoutScheduleSlotsNestedInput
   teacher?: Prisma.UserUpdateOneRequiredWithoutScheduleSlotsNestedInput
   physicalSpace?: Prisma.PhysicalSpaceUpdateOneWithoutScheduleSlotsNestedInput
+  academicYear?: Prisma.AcademicYearUpdateOneRequiredWithoutScheduleSlotsNestedInput
 }
 
 export type ScheduleSlotUncheckedUpdateWithoutTeacherAssignmentInput = {
@@ -974,6 +1149,7 @@ export type ScheduleSlotUncheckedUpdateWithoutTeacherAssignmentInput = {
   classroomId?: Prisma.StringFieldUpdateOperationsInput | string
   teacherId?: Prisma.StringFieldUpdateOperationsInput | string
   physicalSpaceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  academicYearId?: Prisma.StringFieldUpdateOperationsInput | string
 }
 
 export type ScheduleSlotUncheckedUpdateManyWithoutTeacherAssignmentInput = {
@@ -983,6 +1159,7 @@ export type ScheduleSlotUncheckedUpdateManyWithoutTeacherAssignmentInput = {
   classroomId?: Prisma.StringFieldUpdateOperationsInput | string
   teacherId?: Prisma.StringFieldUpdateOperationsInput | string
   physicalSpaceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  academicYearId?: Prisma.StringFieldUpdateOperationsInput | string
 }
 
 export type ScheduleSlotCreateManyClassPeriodInput = {
@@ -992,6 +1169,7 @@ export type ScheduleSlotCreateManyClassPeriodInput = {
   classroomId: string
   teacherId: string
   physicalSpaceId?: string | null
+  academicYearId: string
 }
 
 export type ScheduleSlotUpdateWithoutClassPeriodInput = {
@@ -1001,6 +1179,7 @@ export type ScheduleSlotUpdateWithoutClassPeriodInput = {
   classroom?: Prisma.ClassroomUpdateOneRequiredWithoutScheduleSlotsNestedInput
   teacher?: Prisma.UserUpdateOneRequiredWithoutScheduleSlotsNestedInput
   physicalSpace?: Prisma.PhysicalSpaceUpdateOneWithoutScheduleSlotsNestedInput
+  academicYear?: Prisma.AcademicYearUpdateOneRequiredWithoutScheduleSlotsNestedInput
 }
 
 export type ScheduleSlotUncheckedUpdateWithoutClassPeriodInput = {
@@ -1010,6 +1189,7 @@ export type ScheduleSlotUncheckedUpdateWithoutClassPeriodInput = {
   classroomId?: Prisma.StringFieldUpdateOperationsInput | string
   teacherId?: Prisma.StringFieldUpdateOperationsInput | string
   physicalSpaceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  academicYearId?: Prisma.StringFieldUpdateOperationsInput | string
 }
 
 export type ScheduleSlotUncheckedUpdateManyWithoutClassPeriodInput = {
@@ -1019,6 +1199,7 @@ export type ScheduleSlotUncheckedUpdateManyWithoutClassPeriodInput = {
   classroomId?: Prisma.StringFieldUpdateOperationsInput | string
   teacherId?: Prisma.StringFieldUpdateOperationsInput | string
   physicalSpaceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  academicYearId?: Prisma.StringFieldUpdateOperationsInput | string
 }
 
 export type ScheduleSlotCreateManyPhysicalSpaceInput = {
@@ -1028,6 +1209,7 @@ export type ScheduleSlotCreateManyPhysicalSpaceInput = {
   teacherAssignmentId: string
   classroomId: string
   teacherId: string
+  academicYearId: string
 }
 
 export type ScheduleSlotUpdateWithoutPhysicalSpaceInput = {
@@ -1037,6 +1219,7 @@ export type ScheduleSlotUpdateWithoutPhysicalSpaceInput = {
   teacherAssignment?: Prisma.TeacherAssignmentUpdateOneRequiredWithoutScheduleSlotsNestedInput
   classroom?: Prisma.ClassroomUpdateOneRequiredWithoutScheduleSlotsNestedInput
   teacher?: Prisma.UserUpdateOneRequiredWithoutScheduleSlotsNestedInput
+  academicYear?: Prisma.AcademicYearUpdateOneRequiredWithoutScheduleSlotsNestedInput
 }
 
 export type ScheduleSlotUncheckedUpdateWithoutPhysicalSpaceInput = {
@@ -1046,6 +1229,7 @@ export type ScheduleSlotUncheckedUpdateWithoutPhysicalSpaceInput = {
   teacherAssignmentId?: Prisma.StringFieldUpdateOperationsInput | string
   classroomId?: Prisma.StringFieldUpdateOperationsInput | string
   teacherId?: Prisma.StringFieldUpdateOperationsInput | string
+  academicYearId?: Prisma.StringFieldUpdateOperationsInput | string
 }
 
 export type ScheduleSlotUncheckedUpdateManyWithoutPhysicalSpaceInput = {
@@ -1055,6 +1239,7 @@ export type ScheduleSlotUncheckedUpdateManyWithoutPhysicalSpaceInput = {
   teacherAssignmentId?: Prisma.StringFieldUpdateOperationsInput | string
   classroomId?: Prisma.StringFieldUpdateOperationsInput | string
   teacherId?: Prisma.StringFieldUpdateOperationsInput | string
+  academicYearId?: Prisma.StringFieldUpdateOperationsInput | string
 }
 
 
@@ -1067,11 +1252,13 @@ export type ScheduleSlotSelect<ExtArgs extends runtime.Types.Extensions.Internal
   classroomId?: boolean
   teacherId?: boolean
   physicalSpaceId?: boolean
+  academicYearId?: boolean
   classPeriod?: boolean | Prisma.ClassPeriodDefaultArgs<ExtArgs>
   teacherAssignment?: boolean | Prisma.TeacherAssignmentDefaultArgs<ExtArgs>
   classroom?: boolean | Prisma.ClassroomDefaultArgs<ExtArgs>
   teacher?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   physicalSpace?: boolean | Prisma.ScheduleSlot$physicalSpaceArgs<ExtArgs>
+  academicYear?: boolean | Prisma.AcademicYearDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["scheduleSlot"]>
 
 export type ScheduleSlotSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -1082,11 +1269,13 @@ export type ScheduleSlotSelectCreateManyAndReturn<ExtArgs extends runtime.Types.
   classroomId?: boolean
   teacherId?: boolean
   physicalSpaceId?: boolean
+  academicYearId?: boolean
   classPeriod?: boolean | Prisma.ClassPeriodDefaultArgs<ExtArgs>
   teacherAssignment?: boolean | Prisma.TeacherAssignmentDefaultArgs<ExtArgs>
   classroom?: boolean | Prisma.ClassroomDefaultArgs<ExtArgs>
   teacher?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   physicalSpace?: boolean | Prisma.ScheduleSlot$physicalSpaceArgs<ExtArgs>
+  academicYear?: boolean | Prisma.AcademicYearDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["scheduleSlot"]>
 
 export type ScheduleSlotSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -1097,11 +1286,13 @@ export type ScheduleSlotSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.
   classroomId?: boolean
   teacherId?: boolean
   physicalSpaceId?: boolean
+  academicYearId?: boolean
   classPeriod?: boolean | Prisma.ClassPeriodDefaultArgs<ExtArgs>
   teacherAssignment?: boolean | Prisma.TeacherAssignmentDefaultArgs<ExtArgs>
   classroom?: boolean | Prisma.ClassroomDefaultArgs<ExtArgs>
   teacher?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   physicalSpace?: boolean | Prisma.ScheduleSlot$physicalSpaceArgs<ExtArgs>
+  academicYear?: boolean | Prisma.AcademicYearDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["scheduleSlot"]>
 
 export type ScheduleSlotSelectScalar = {
@@ -1112,15 +1303,17 @@ export type ScheduleSlotSelectScalar = {
   classroomId?: boolean
   teacherId?: boolean
   physicalSpaceId?: boolean
+  academicYearId?: boolean
 }
 
-export type ScheduleSlotOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "dayOfWeek" | "classPeriodId" | "teacherAssignmentId" | "classroomId" | "teacherId" | "physicalSpaceId", ExtArgs["result"]["scheduleSlot"]>
+export type ScheduleSlotOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "dayOfWeek" | "classPeriodId" | "teacherAssignmentId" | "classroomId" | "teacherId" | "physicalSpaceId" | "academicYearId", ExtArgs["result"]["scheduleSlot"]>
 export type ScheduleSlotInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   classPeriod?: boolean | Prisma.ClassPeriodDefaultArgs<ExtArgs>
   teacherAssignment?: boolean | Prisma.TeacherAssignmentDefaultArgs<ExtArgs>
   classroom?: boolean | Prisma.ClassroomDefaultArgs<ExtArgs>
   teacher?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   physicalSpace?: boolean | Prisma.ScheduleSlot$physicalSpaceArgs<ExtArgs>
+  academicYear?: boolean | Prisma.AcademicYearDefaultArgs<ExtArgs>
 }
 export type ScheduleSlotIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   classPeriod?: boolean | Prisma.ClassPeriodDefaultArgs<ExtArgs>
@@ -1128,6 +1321,7 @@ export type ScheduleSlotIncludeCreateManyAndReturn<ExtArgs extends runtime.Types
   classroom?: boolean | Prisma.ClassroomDefaultArgs<ExtArgs>
   teacher?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   physicalSpace?: boolean | Prisma.ScheduleSlot$physicalSpaceArgs<ExtArgs>
+  academicYear?: boolean | Prisma.AcademicYearDefaultArgs<ExtArgs>
 }
 export type ScheduleSlotIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   classPeriod?: boolean | Prisma.ClassPeriodDefaultArgs<ExtArgs>
@@ -1135,6 +1329,7 @@ export type ScheduleSlotIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types
   classroom?: boolean | Prisma.ClassroomDefaultArgs<ExtArgs>
   teacher?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   physicalSpace?: boolean | Prisma.ScheduleSlot$physicalSpaceArgs<ExtArgs>
+  academicYear?: boolean | Prisma.AcademicYearDefaultArgs<ExtArgs>
 }
 
 export type $ScheduleSlotPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1145,6 +1340,7 @@ export type $ScheduleSlotPayload<ExtArgs extends runtime.Types.Extensions.Intern
     classroom: Prisma.$ClassroomPayload<ExtArgs>
     teacher: Prisma.$UserPayload<ExtArgs>
     physicalSpace: Prisma.$PhysicalSpacePayload<ExtArgs> | null
+    academicYear: Prisma.$AcademicYearPayload<ExtArgs>
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1154,6 +1350,7 @@ export type $ScheduleSlotPayload<ExtArgs extends runtime.Types.Extensions.Intern
     classroomId: string
     teacherId: string
     physicalSpaceId: string | null
+    academicYearId: string
   }, ExtArgs["result"]["scheduleSlot"]>
   composites: {}
 }
@@ -1553,6 +1750,7 @@ export interface Prisma__ScheduleSlotClient<T, Null = never, ExtArgs extends run
   classroom<T extends Prisma.ClassroomDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ClassroomDefaultArgs<ExtArgs>>): Prisma.Prisma__ClassroomClient<runtime.Types.Result.GetResult<Prisma.$ClassroomPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   teacher<T extends Prisma.UserDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.UserDefaultArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   physicalSpace<T extends Prisma.ScheduleSlot$physicalSpaceArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ScheduleSlot$physicalSpaceArgs<ExtArgs>>): Prisma.Prisma__PhysicalSpaceClient<runtime.Types.Result.GetResult<Prisma.$PhysicalSpacePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  academicYear<T extends Prisma.AcademicYearDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.AcademicYearDefaultArgs<ExtArgs>>): Prisma.Prisma__AcademicYearClient<runtime.Types.Result.GetResult<Prisma.$AcademicYearPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1589,6 +1787,7 @@ export interface ScheduleSlotFieldRefs {
   readonly classroomId: Prisma.FieldRef<"ScheduleSlot", 'String'>
   readonly teacherId: Prisma.FieldRef<"ScheduleSlot", 'String'>
   readonly physicalSpaceId: Prisma.FieldRef<"ScheduleSlot", 'String'>
+  readonly academicYearId: Prisma.FieldRef<"ScheduleSlot", 'String'>
 }
     
 
