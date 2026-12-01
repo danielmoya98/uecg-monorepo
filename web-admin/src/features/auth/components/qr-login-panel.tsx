@@ -13,13 +13,13 @@ export function QrLoginPanel() {
   const router = useRouter()
 
   const [challengeId, setChallengeId] = useState<string | null>(null)
-  const [qrPayload, setQrPayload] = useState<string | null>(null)
   const [serverQrImage, setServerQrImage] = useState<string | null>(null)
   const [timeLeft, setTimeLeft] = useState<number>(300)
   const [isLoading, setIsLoading] = useState<boolean>(true)
   const [isQrImageLoaded, setIsQrImageLoaded] = useState<boolean>(false)
   const [isAuthorized, setIsAuthorized] = useState<boolean>(false)
 
+  const pollTokenRef = useRef<string | null>(null)
   const pollingRef = useRef<ReturnType<typeof setInterval> | null>(null)
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null)
 
@@ -45,9 +45,9 @@ export function QrLoginPanel() {
     return AuthService.createQrChallenge()
       .then((res) => {
         const data = res.data ?? res
-        if (data.challengeId) {
+        if (data.challengeId && data.pollToken) {
+          pollTokenRef.current = data.pollToken
           setChallengeId(data.challengeId)
-          setQrPayload(data.qrPayload)
           setServerQrImage(data.qrImage || null)
           setTimeLeft(data.expiresIn || 300)
         }
@@ -93,13 +93,16 @@ export function QrLoginPanel() {
     }
   }, [challengeId, isAuthorized])
 
-  // Polling challenge status
+  // Polling challenge status. Depende de «expiró» (cambia una vez), no de timeLeft: si
+  // dependiera del contador, el efecto se rehacía cada segundo y el intervalo de 2 s nunca llegaba a disparar.
+  const isExpired = timeLeft === 0
   useEffect(() => {
-    if (!challengeId || isAuthorized || timeLeft === 0) return
+    if (!challengeId || isAuthorized || isExpired) return
 
     pollingRef.current = setInterval(async () => {
       try {
-        const res = await AuthService.getQrChallengeStatus(challengeId)
+        if (!pollTokenRef.current) return
+        const res = await AuthService.getQrChallengeStatus(challengeId, pollTokenRef.current)
         const data = res.data ?? res
         if (data.status === 'AUTHORIZED' && data.user) {
           handleAuthorizedLogin(data.user)
@@ -115,14 +118,10 @@ export function QrLoginPanel() {
     return () => {
       if (pollingRef.current) clearInterval(pollingRef.current)
     }
-  }, [challengeId, isAuthorized, timeLeft, handleAuthorizedLogin])
+  }, [challengeId, isAuthorized, isExpired, handleAuthorizedLogin])
 
-  // Priorizamos la imagen directa generada en base64 por el backend; fallback al servicio CDN
-  const qrImageUrl = serverQrImage || (qrPayload
-    ? `https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=${encodeURIComponent(
-        qrPayload,
-      )}&color=000060&bgcolor=ffffff&margin=1`
-    : '')
+  // Solo la imagen generada por la API local: el desafío nunca se envía a servicios externos.
+  const qrImageUrl = serverQrImage || ''
 
   return (
     <div className="flex flex-col items-center gap-5 text-center select-none">
