@@ -54,6 +54,22 @@ describe('ClosureRolloverService', () => {
     expect(nextGrade('SECUNDARIA' as any, 'SEXTO' as any)).toBeNull();
   });
 
+  it('con la gestión cerrada no deja repetir continuidad, cursos ni paso de curso', async () => {
+    const { service, prisma } = build([]);
+    prisma.academicYear.findUnique.mockImplementation(({ where }: any) =>
+      Promise.resolve(where.year === 2027 ? { ...Y27, status: 'ACTIVE' } : { ...Y26, status: 'CLOSED' }),
+    );
+    await expect(service.confirmContinuity('y26')).rejects.toThrow(/2026 ya está cerrada/);
+    await expect(
+      service.setContinuity('y26', [{ enrollmentId: 'e1', continuity: 'CONTINUES' as any }]),
+    ).rejects.toThrow(/2026 ya está cerrada/);
+    await expect(
+      service.applyProjection('y26', [{ level: 'PRIMARIA' as any, grade: 'PRIMERO' as any, shift: 'MANANA' as any, sections: 1 }]),
+    ).rejects.toThrow(/2026 ya está cerrada/);
+    await expect(service.executeRollover('y26')).rejects.toThrow(/2026 ya está cerrada/);
+    expect(prisma.academicYear.update).toBeUndefined();
+  });
+
   it('paralelos: no pasa el cupo y no abre uno con menos de 21', () => {
     expect(proposeSections(0, 30)).toBe(1);
     expect(proposeSections(30, 30)).toBe(1);

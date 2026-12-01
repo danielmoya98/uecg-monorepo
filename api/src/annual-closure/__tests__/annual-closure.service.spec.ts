@@ -68,6 +68,11 @@ describe('AnnualClosureService', () => {
         .map((s, i) => (s === null ? null : { teacherAssignmentId: 'a-1', trimesterId: `t${i + 1}`, finalScore: s }))
         .filter(Boolean);
 
+    it('no recalcula con la gestión ya cerrada', async () => {
+      mockPrisma.academicYear.findUnique.mockResolvedValue({ ...year, year: 2026, status: 'CLOSED' });
+      await expect(service.calculateAnnualAverages({ academicYearId: 'ay' })).rejects.toThrow(/2026 ya está cerrada/);
+    });
+
     it('recalcular NO deshace un recuperatorio aprobado en diciembre', async () => {
       mockPrisma.academicYear.findUnique.mockResolvedValue(year);
       mockPrisma.enrollment.findMany.mockResolvedValue([
@@ -114,7 +119,7 @@ describe('AnnualClosureService', () => {
       id: 'sum-1',
       annualAverage,
       subject: { name: 'Física' },
-      enrollment: { student: { names: 'Mateo', lastNamePaterno: 'Pérez' } },
+      enrollment: { student: { names: 'Mateo', lastNamePaterno: 'Pérez' }, academicYear: { year: 2026, status: 'ACTIVE' } },
     });
 
     it('aprueba con 51 definitivos si el examen es >= 51', async () => {
@@ -180,7 +185,18 @@ describe('AnnualClosureService', () => {
     });
     const ok = (subjectId: string) => ({ subjectId, annualAverage: 70, isApproved: true });
 
-    beforeEach(() => mockPrisma.enrollment.update.mockResolvedValue({}));
+    beforeEach(() => {
+      mockPrisma.enrollment.update.mockResolvedValue({});
+      mockPrisma.academicYear.findUnique.mockResolvedValue({ year: 2026, status: 'ACTIVE' });
+    });
+
+    it('no se vuelve a emitir con la gestión ya cerrada', async () => {
+      mockPrisma.academicYear.findUnique.mockResolvedValue({ year: 2026, status: 'CLOSED' });
+
+      await expect(service.generatePromotionDictamen({ academicYearId: 'ay' })).rejects.toThrow(/2026 ya está cerrada/);
+      expect(mockPrisma.enrollment.findMany).not.toHaveBeenCalled();
+      expect(mockEvents.emit).not.toHaveBeenCalled();
+    });
 
     it('PROMOVIDO con todo aprobado, y avisa a estudiante y tutores', async () => {
       mockPrisma.enrollment.findMany.mockResolvedValue([enrollment('enr-1', SchoolGrade.PRIMERO, [ok('mat'), ok('fis')])]);
