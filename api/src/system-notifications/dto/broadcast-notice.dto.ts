@@ -8,8 +8,16 @@ import {
   IsOptional,
   IsString,
   IsUUID,
+  Matches,
   MaxLength,
 } from 'class-validator';
+import { Transform } from 'class-transformer';
+
+/** Ruta del panel: empieza con una sola «/» (no «//host» ni «/\host») y sin espacios. */
+export const INTERNAL_PATH = /^\/(?![/\\])\S*$/;
+
+const trimmed = ({ value }: { value: unknown }) =>
+  typeof value === 'string' ? value.trim() : value;
 import { SystemNotificationType } from '../../../prisma/generated/client';
 
 export const NOTICE_CLASSROOM_TARGETS = ['PADRE', 'ESTUDIANTE', 'DOCENTE'] as const;
@@ -48,14 +56,16 @@ export class PreviewNoticeDto extends NoticeAudienceDto {}
 
 export class BroadcastNoticeDto extends NoticeAudienceDto {
   @ApiProperty({ example: 'Suspensión de clases' })
+  @Transform(trimmed)
   @IsString()
-  @IsNotEmpty()
+  @IsNotEmpty({ message: 'El aviso necesita un título.' })
   @MaxLength(100)
   title: string;
 
   @ApiProperty({ example: 'Mañana no habrá clases por el feriado departamental.' })
+  @Transform(trimmed)
   @IsString()
-  @IsNotEmpty()
+  @IsNotEmpty({ message: 'El aviso necesita un mensaje.' })
   @MaxLength(1000)
   message: string;
 
@@ -68,5 +78,10 @@ export class BroadcastNoticeDto extends NoticeAudienceDto {
   @IsOptional()
   @IsString()
   @MaxLength(200)
+  // Solo rutas del panel («/attendance»): un enlace externo o «javascript:» se abriría
+  // desde la campana de cada destinatario.
+  @Matches(INTERNAL_PATH, {
+    message: 'El enlace debe ser una ruta interna del panel (por ejemplo, /attendance).',
+  })
   link?: string;
 }
