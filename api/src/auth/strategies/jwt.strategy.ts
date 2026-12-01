@@ -13,6 +13,12 @@ import { PrismaService } from '../../prisma/prisma.service';
 // Se cachea 30 s para no consultar la BD en cada petición.
 const SESSION_CHECK_TTL_MS = 30_000;
 
+// Los permisos se leen del rol vigente, no del token: un cambio en la matriz
+// de permisos rige en la siguiente petición. RolesService borra esta clave al
+// guardar; el TTL es solo un respaldo.
+const ROLE_PERMISSIONS_TTL_MS = 60_000;
+export const rolePermissionsCacheKey = (roleName: string) => `auth:role-perms:${roleName}`;
+
 @Injectable()
 export class JwtStrategy extends PassportStrategy(Strategy) {
   constructor(
@@ -48,9 +54,37 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
       userId: payload.sub,
       email: payload.email,
       role: payload.roleName,
-      permissions: payload.permissions || [],
+      permissions: await this.livePermissions(payload.roleName, payload.permissions || []),
       sessionId: payload.sessionId || null,
     };
+  }
+
+  /** Permisos actuales del rol; si no se pueden leer, los del token. */
+  private async livePermissions(roleName: string | undefined, fromToken: string[]): Promise<string[]> {
+    if (!roleName) return fromToken;
+    const key = rolePermissionsCacheKey(roleName);
+    try {
+      const cached = await this.cache.get<string[]>(key);
+      if (cached) return cached;
+    } catch {
+      // Si la caché falla, se consulta la BD.
+    }
+    try {
+      const role = await this.prisma.role.findUnique({
+        where: { name: roleName },
+        select: { permissions: { select: { permission: { select: { action: true, subject: true } } } } },
+      });
+      if (!role) return fromToken;
+      const permissions = role.permissions.map((rp) => `${rp.permission.action}:${rp.permission.subject}`);
+      try {
+        await this.cache.set(key, permissions, ROLE_PERMISSIONS_TTL_MS);
+      } catch {
+        // no crítico
+      }
+      return permissions;
+    } catch {
+      return fromToken;
+    }
   }
   private async assertSessionAlive(sessionId: string, userId: string) {
     const key = `auth:session-alive:${sessionId}`;

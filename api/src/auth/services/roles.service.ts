@@ -1,3 +1,4 @@
+import { rolePermissionsCacheKey } from '../strategies/jwt.strategy';
 import {
   Injectable,
   Inject,
@@ -289,6 +290,9 @@ export class RolesService {
       if (roleId) {
         await this.cacheManager.del(`role:permissions:${roleId}`);
       }
+      // Permisos vigentes que usa cada petición (JwtStrategy): el cambio rige ya.
+      const roles = await this.prisma.role.findMany({ select: { name: true } });
+      await Promise.all(roles.map((r) => this.cacheManager.del(rolePermissionsCacheKey(r.name))));
     } catch (err) {
       this.logger.warn(`Error al invalidar caché de roles: ${err}`);
     }

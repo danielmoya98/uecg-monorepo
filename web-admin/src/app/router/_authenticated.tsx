@@ -4,6 +4,7 @@ import { SocketProvider } from '@/features/identity/providers/socket-provider'
 import { TourOrchestrator } from '@/features/academic-years/components/tour-orchestrator'
 import { BackgroundExportsOrchestrator } from '@/features/exports'
 import { WelcomeTour } from '@/features/onboarding/components/welcome-tour'
+import { usePermissionSync } from '@/features/auth/hooks/use-permission-sync'
 
 // Eliminamos los prefijos visuales y centralizamos la aduana de red
 export const Route = createFileRoute('/_authenticated')({
@@ -23,6 +24,7 @@ export const Route = createFileRoute('/_authenticated')({
 })
 
 function AuthenticatedRouteComponent() {
+  usePermissionSync()
   return (
     <SocketProvider>
       <TourOrchestrator />
