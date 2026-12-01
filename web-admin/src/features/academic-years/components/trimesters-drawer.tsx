@@ -116,6 +116,7 @@ const TrimesterCard = ({ trimester, onUpdate, isUpdating }: TrimesterCardProps) 
             type="checkbox"
             checked={isOpen}
             onChange={(e) => setIsOpen(e.target.checked)}
+            aria-label={`${formatName(trimester.name)} abierto para notas y asistencia`}
             className="w-4 h-4 text-uecg-blue focus:ring-uecg-blue border-gray-300 rounded-sm"
             disabled={isUpdating}
           />
@@ -130,6 +131,7 @@ const TrimesterCard = ({ trimester, onUpdate, isUpdating }: TrimesterCardProps) 
         <Button variant="dark" size="sm"
           onClick={handleSave}
           disabled={isUpdating}
+          aria-label={`Guardar ${formatName(trimester.name)}`}
         >
           {isUpdating ? <Spinner size="xs" label="" /> : <Save className="w-3 h-3" />}
           Guardar

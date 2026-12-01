@@ -1,5 +1,6 @@
 import { ArrowRight } from 'lucide-react'
 import type { Classroom } from '@/features/classrooms/types/classrooms.types'
+import { shiftLabel } from '@/shared/lib/shift-label'
 
 interface ClassroomCardProps {
   classroom: Classroom
@@ -27,7 +28,7 @@ export function ClassroomCard({ classroom, onClick, canManage }: ClassroomCardPr
 
       <div className="p-5 flex-1 w-full relative z-10">
         <span className="text-micro font-black text-uecg-gray uppercase tracking-widest border border-uecg-line px-2 py-0.5 bg-gray-50 group-hover:border-blue-200 group-hover:text-uecg-blue transition-colors">
-          Turno {classroom.shift}
+          Turno {shiftLabel(classroom.shift)}
         </span>
         <h3 className="text-2xl font-black uppercase tracking-tighter text-uecg-dark mt-3 leading-none group-hover:text-uecg-blue group-hover:translate-x-1 transition-transform transition-colors">
           {classroom.grade} "{classroom.section}"

@@ -1,6 +1,8 @@
-import { Users, HelpCircle, Download } from "lucide-react";
+import { Users, HelpCircle, Download } from "lucide-react";
+
 import { Button } from '@/shared/ui'
 import type { Classroom } from '@/features/classrooms/types/classrooms.types'
+import { shiftLabel } from '@/shared/lib/shift-label'
 
 interface ImportConfigPanelProps {
   globalStatus: string;
@@ -105,7 +107,7 @@ export const ImportConfigPanel = ({
                   }`}
                 >
                   <span>{c.level} - {c.grade} "{c.section}"</span>
-                  <span className="text-micro bg-black/10 px-1 py-0.5 rounded-sm">Turno {c.shift}</span>
+                  <span className="text-micro bg-black/10 px-1 py-0.5 rounded-sm">Turno {shiftLabel(c.shift)}</span>
                 </button>
               ))
             )}
@@ -122,7 +124,7 @@ export const ImportConfigPanel = ({
                 {selectedClassroomData.grade} "{selectedClassroomData.section}" ({selectedClassroomData.level})
               </p>
               <p className="text-micro font-bold text-uecg-gray uppercase tracking-widest mt-0.5">
-                Turno {selectedClassroomData.shift} • Aula Asignada
+                Turno {shiftLabel(selectedClassroomData.shift)} • Aula Asignada
               </p>
             </div>
           </div>

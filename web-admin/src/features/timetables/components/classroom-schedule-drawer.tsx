@@ -18,6 +18,7 @@ import { GridTable } from './grid-table'
 import { CustomSelect } from './custom-select'
 import { TimetableVariantSelect } from './timetable-variant-select'
 import { Spinner, Skeleton, Button, IconButton } from '@/shared/ui'
+import { shiftLabel } from '@/shared/lib/shift-label'
 
 // ==========================================
 // PROPS DEL COMPONENTE
@@ -67,7 +68,7 @@ function DrawerEmptyState({ shift }: { shift: string }) {
         </h3>
         <p className="text-micro font-bold uppercase tracking-widest text-uecg-gray mt-3 leading-relaxed">
           No se encontraron periodos de clase configurados para el{' '}
-          <span className="text-uecg-blue font-black">TURNO {shift}</span>. El sistema necesita
+          <span className="text-uecg-blue font-black">TURNO {shiftLabel(shift)}</span>. El sistema necesita
           conocer las horas de inicio, fin y recreos antes de permitir organizar materias.
         </p>
       </div>
@@ -203,7 +204,7 @@ export function ClassroomScheduleDrawer({
             <div>
               <div className="flex items-center gap-3">
                 <span className="text-micro font-black uppercase tracking-widest text-blue-300 border border-blue-400/30 px-2 py-0.5">
-                  Turno {classroom.shift}
+                  Turno {shiftLabel(classroom.shift)}
                 </span>
                 <span className="text-micro font-black uppercase tracking-widest text-gray-400 hidden sm:block">
                   Educación {classroom.level}

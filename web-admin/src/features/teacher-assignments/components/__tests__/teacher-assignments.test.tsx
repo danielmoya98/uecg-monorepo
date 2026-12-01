@@ -61,7 +61,7 @@ describe('Módulo Teacher Assignments - Pruebas Unitarias', () => {
 
       expect(screen.getByText(/Primero/i)).toBeInTheDocument()
       expect(screen.getByText(/Segundo/i)).toBeInTheDocument()
-      expect(screen.getByText(/SECUNDARIA • MANANA/i)).toBeInTheDocument()
+      expect(screen.getByText(/SECUNDARIA • Mañana/i)).toBeInTheDocument()
       expect(screen.getByText(/PRIMARIA • TARDE/i)).toBeInTheDocument()
     })
 
