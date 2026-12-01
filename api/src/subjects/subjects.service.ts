@@ -30,6 +30,8 @@ export class SubjectsService {
       );
     }
 
+    await this.assertCodeFree(data.code, data.level);
+
     try {
       return await this.prisma.subject.create({
         data: {
@@ -123,6 +125,29 @@ export class SubjectsService {
     return subject;
   }
 
+  /** La sigla identifica la materia en horarios y boletines: no se repite dentro de un nivel. */
+  private async assertCodeFree(
+    code: string | null | undefined,
+    level: CreateSubjectDto['level'],
+    excludeId?: string,
+  ) {
+    const trimmed = code?.trim();
+    if (!trimmed) return;
+    const clash = await this.prisma.subject.findFirst({
+      where: {
+        code: { equals: trimmed, mode: 'insensitive' },
+        level,
+        ...(excludeId ? { id: { not: excludeId } } : {}),
+      },
+      select: { name: true },
+    });
+    if (clash) {
+      throw new ConflictException(
+        `La sigla '${trimmed}' ya la usa '${clash.name}' en el nivel ${level}.`,
+      );
+    }
+  }
+
   async update(id: string, data: UpdateSubjectDto) {
     const current = await this.findOne(id); // Validamos existencia
 
@@ -144,6 +169,11 @@ export class SubjectsService {
           `Ya existe otra materia con el nombre '${targetName}' en el nivel ${targetLevel}.`,
         );
       }
+    }
+
+    if (data.code !== undefined || data.level !== undefined) {
+      const targetCode = data.code !== undefined ? data.code : current.code;
+      await this.assertCodeFree(targetCode, targetLevel, id);
     }
 
     try {

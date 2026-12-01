@@ -20,7 +20,7 @@ export class CreateClassroomDto {
     description: 'UUID de la gestión académica (AcademicYear)',
   })
   @IsUUID('4', { message: 'El academicYearId debe ser un UUID válido.' })
-  @IsNotEmpty()
+  @IsNotEmpty({ message: 'La gestión es obligatoria.' })
   academicYearId: string;
 
   @ApiProperty({
@@ -55,9 +55,9 @@ export class CreateClassroomDto {
     example: 'A',
     description: 'Paralelo / Sección',
   })
-  @IsString()
-  @IsNotEmpty()
-  @MaxLength(10)
+  @IsString({ message: 'El paralelo debe ser texto.' })
+  @IsNotEmpty({ message: 'El paralelo es obligatorio.' })
+  @MaxLength(10, { message: 'El paralelo admite hasta 10 caracteres.' })
   @Transform(({ value }) => value?.trim()?.toUpperCase())
   section: string;
 
@@ -65,9 +65,9 @@ export class CreateClassroomDto {
     example: 35,
     description: 'Capacidad máxima de estudiantes por aula',
   })
-  @IsInt()
-  @Min(10)
-  @Max(50)
+  @IsInt({ message: 'La capacidad debe ser un número entero.' })
+  @Min(10, { message: 'La capacidad mínima de un curso es 10 estudiantes.' })
+  @Max(50, { message: 'La capacidad máxima de un curso es 50 estudiantes.' })
   @IsOptional()
   capacity?: number;
 

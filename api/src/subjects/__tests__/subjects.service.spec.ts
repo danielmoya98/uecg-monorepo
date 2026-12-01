@@ -91,6 +91,24 @@ describe('SubjectsService - Pruebas Unitarias', () => {
       expect(mockPrisma.subject.create).not.toHaveBeenCalled();
     });
 
+    it('rechaza una sigla que ya usa otra materia del mismo nivel', async () => {
+      mockPrisma.subject.findFirst
+        .mockResolvedValueOnce(null) // nombre libre
+        .mockResolvedValueOnce({ name: 'Matemática' }); // sigla tomada
+
+      await expect(
+        service.create({ name: 'Matemática II', code: 'mat', level: EducationLevel.PRIMARIA }),
+      ).rejects.toThrow("La sigla 'mat' ya la usa 'Matemática' en el nivel PRIMARIA.");
+      expect(mockPrisma.subject.findFirst).toHaveBeenLastCalledWith({
+        where: {
+          code: { equals: 'mat', mode: 'insensitive' },
+          level: EducationLevel.PRIMARIA,
+        },
+        select: { name: true },
+      });
+      expect(mockPrisma.subject.create).not.toHaveBeenCalled();
+    });
+
     it('debe capturar error P2002 de Prisma y lanzar ConflictException', async () => {
       mockPrisma.subject.findFirst.mockResolvedValue(null);
       mockPrisma.subject.create.mockRejectedValue({ code: 'P2002' });

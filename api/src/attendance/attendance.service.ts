@@ -1435,6 +1435,20 @@ export class AttendanceService {
 
     const dateOnly = this.getSafeLocalDate(dto.date);
 
+    // Un feriado de una gestión debe caer dentro de ese año.
+    if (dto.academicYearId) {
+      const year = await this.prisma.academicYear.findUnique({
+        where: { id: dto.academicYearId },
+        select: { year: true },
+      });
+      if (!year) throw new NotFoundException('La gestión indicada no existe.');
+      if (dateOnly.getUTCFullYear() !== year.year) {
+        throw new BadRequestException(
+          `La fecha del feriado debe estar dentro de la gestión ${year.year}.`,
+        );
+      }
+    }
+
     const duplicated = await this.prisma.holiday.findFirst({
       where: { date: dateOnly, academicYearId: dto.academicYearId ?? null },
     });

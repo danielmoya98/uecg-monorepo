@@ -547,4 +547,38 @@ describe('AttendanceService', () => {
       expect(onTime.data.reason).toBe('Gripe');
     });
   });
+
+  describe('Feriados de una gestión', () => {
+    const director = {
+      userId: 'dir-1',
+      role: 'DIRECTOR',
+      permissions: [SystemPermissions.MANAGE_ALL_ATTENDANCE],
+    } as any;
+
+    beforeEach(() => {
+      (mockPrisma as any).academicYear = {
+        findUnique: jest.fn().mockResolvedValue({ year: 2028 }),
+      };
+      (mockPrisma as any).holiday.findFirst = jest.fn().mockResolvedValue(null);
+      (mockPrisma as any).holiday.create = jest.fn(({ data }) => data);
+    });
+
+    it('rechaza una fecha fuera del año de la gestión', async () => {
+      await expect(
+        service.createHoliday(
+          { name: 'Otro año', date: '2031-03-03', academicYearId: 'y-2028' },
+          director,
+        ),
+      ).rejects.toThrow('La fecha del feriado debe estar dentro de la gestión 2028.');
+      expect((mockPrisma as any).holiday.create).not.toHaveBeenCalled();
+    });
+
+    it('registra el feriado si la fecha cae en la gestión', async () => {
+      const created = await service.createHoliday(
+        { name: 'Día del Maestro', date: '2028-06-06', academicYearId: 'y-2028' },
+        director,
+      );
+      expect(created.date.toISOString()).toBe('2028-06-06T00:00:00.000Z');
+    });
+  });
 });
