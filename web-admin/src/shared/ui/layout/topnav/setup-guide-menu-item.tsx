@@ -1,11 +1,15 @@
 import { useWorkingYear } from '@/features/academic-years/hooks/use-working-year'
-import { Compass } from 'lucide-react'
+import { ListChecks } from 'lucide-react'
 import { useQuery } from '@tanstack/react-query'
 import { AcademicYearsService } from '@/features/academic-years/api/academic-years.service'
 import { useTourStore } from '@/features/academic-years/store/use-tour-store'
 import { useRouteContext } from '@tanstack/react-router'
 
-export default function DirectorTourButton() {
+/**
+ * "Guía de puesta en marcha" en el menú de perfil (dirección y administración):
+ * reabre la guía de preparación de la gestión y muestra su avance.
+ */
+export default function SetupGuideMenuItem({ onSelect }: { onSelect: () => void }) {
   const working = useWorkingYear()
   const wy = working.data
   const selectedYearId = wy && !working.isClosed ? wy.id : null
@@ -31,6 +35,7 @@ export default function DirectorTourButton() {
   const isCompleted = percentage === 100
 
   const handleTriggerTour = () => {
+    onSelect()
     resetTourForYear(selectedYearId ?? 'initial-setup')
     if (!selectedYearId) startTour(0)
   }
@@ -38,29 +43,18 @@ export default function DirectorTourButton() {
   return (
     <button
       type="button"
+      id="btn-setup-guide"
       onClick={handleTriggerTour}
-      className={`hidden lg:flex items-center gap-2 px-3 py-1.5 border transition-all text-left cursor-pointer focus:outline-none ${
-        isCompleted
-          ? 'border-green-200 bg-green-50/70 text-green-800 hover:bg-green-100'
-          : 'border-blue-200 bg-blue-50/70 text-uecg-blue hover:bg-blue-100/80 shadow-sm'
-      }`}
-      title="Iniciar o reiniciar tour interactivo de preparación de la gestión escolar"
+      className="flex items-center gap-3 px-5 py-4 text-micro font-black uppercase tracking-widest text-uecg-text hover:bg-gray-50 hover:text-uecg-blue transition-colors w-full text-left border-t border-uecg-line cursor-pointer"
     >
-      <Compass className="w-3.5 h-3.5 shrink-0 text-uecg-blue" />
-      <div className="flex items-center gap-1.5">
-        <span className="text-micro font-black uppercase tracking-widest leading-none">
-          Guía de Gestión
-        </span>
-        <span
-          className={`text-micro font-black uppercase px-1.5 py-0.5 leading-none ${
-            isCompleted
-              ? 'bg-green-600 text-white'
-              : 'bg-uecg-blue text-white'
-          }`}
-        >
-          {percentage}%
-        </span>
-      </div>
+      <ListChecks className="w-4 h-4 shrink-0" />
+      <span className="flex-1">Guía de puesta en marcha</span>
+      <span
+        className={`px-1.5 py-0.5 leading-none text-white ${isCompleted ? 'bg-green-600' : 'bg-uecg-blue'}`}
+        aria-label={`Avance ${percentage} %`}
+      >
+        {percentage}%
+      </span>
     </button>
   )
 }
