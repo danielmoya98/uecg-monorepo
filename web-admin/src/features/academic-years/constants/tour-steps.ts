@@ -12,6 +12,11 @@ export interface TourStepConfig {
   actionButtonLabel?: string
 }
 
+/**
+ * Recorrido de puesta en marcha de la directora, en el orden que exigen las
+ * dependencias (cada paso necesita los anteriores). Los `id` coinciden con los
+ * pasos de `GET /academic-years/readiness`.
+ */
 export const DIRECTOR_TOUR_STEPS: TourStepConfig[] = [
   {
     id: 'intro',
@@ -21,9 +26,9 @@ export const DIRECTOR_TOUR_STEPS: TourStepConfig[] = [
     fallbackSelector: '#tour-year-selector',
     title: '🏛️ Bienvenida a la Gestión Escolar',
     description:
-      'Aquí seleccionas y visualizas el año escolar activo. Todas las aulas, materias, profesores y notas corresponden a la gestión seleccionada aquí.',
+      'Aquí eliges la gestión con la que trabajas. Cursos, materias, carga horaria, horarios, inscripciones y notas corresponden a la gestión elegida.',
     actionHint:
-      'Iniciaremos un recorrido interactivo guiado de 8 pasos para estructurar el colegio.',
+      'Te guiaremos paso a paso para dejar el colegio listo. Puedes cerrar la guía y retomarla con el botón "Guía de Gestión" de la barra superior.',
   },
   {
     id: 'academic_year',
@@ -31,106 +36,120 @@ export const DIRECTOR_TOUR_STEPS: TourStepConfig[] = [
     route: '/academic-years',
     selector: '#btn-new-academic-year',
     fallbackSelector: '[data-tour="tour-nav-academic-years"]',
-    title: '1. Ciclo Lectivo & Trimestres',
+    title: 'Gestión y trimestres',
     description:
-      'El primer paso fundamental: Define la fecha de inicio y fin de clases, y asegura los 3 trimestres de evaluación según la Ley 070.',
-    actionHint:
-      'Haz clic en "+ Nueva Gestión" para abrir el formulario y registrar el año.',
+      'Crea la gestión del año con su fecha de inicio y fin; el sistema arma los 3 trimestres. Puede quedar "En planificación" mientras preparas el colegio: la activas al final.',
+    actionHint: 'Pulsa "+ Nueva Gestión", completa las fechas y guarda.',
     actionButtonSelector: '#btn-new-academic-year',
-    actionButtonLabel: 'Abrir Formulario de Gestión',
-  },
-  {
-    id: 'classrooms',
-    stepNumber: 2,
-    route: '/classrooms',
-    selector: '#btn-new-classroom',
-    fallbackSelector: '[data-tour="tour-nav-classrooms"]',
-    title: '2. Cursos y Paralelos',
-    description:
-      'Crea las aulas del año (Inicial, Primaria, Secundaria). Puedes registrar aula por aula o usar "Creación Masiva / Clonar" para copiar la estructura del año pasado con 1 clic.',
-    actionHint:
-      'Pulsa "+ Nueva Aula" para crear un paralelo o "Creación Masiva" para clonar.',
-    actionButtonSelector: '#btn-new-classroom',
-    actionButtonLabel: 'Crear Primera Aula',
+    actionButtonLabel: 'Abrir formulario de gestión',
   },
   {
     id: 'catalog_spaces',
-    stepNumber: 3,
+    stepNumber: 2,
     route: '/subjects',
     selector: '#btn-new-subject',
     fallbackSelector: '[data-tour="tour-nav-subjects"]',
-    title: '3. Catálogo de Materias',
+    title: 'Catálogo de materias',
     description:
-      'Verifica el catálogo curricular: Matemáticas, Lenguaje, Ciencias, etc. Cada materia debe tener asignada su área y campo de saberes.',
-    actionHint:
-      'Puedes agregar nuevas materias extracurriculares o técnicas en cualquier momento.',
+      'Registra las materias del currículo (Matemática, Lenguaje, Ciencias…) con su área y campo de saberes. Sin materias no se puede asignar la carga horaria.',
+    actionHint: 'Pulsa "+ Nueva Materia" y registra cada materia que se dicta.',
     actionButtonSelector: '#btn-new-subject',
-    actionButtonLabel: 'Ver / Agregar Materia',
+    actionButtonLabel: 'Registrar materia',
+  },
+  {
+    id: 'class_periods',
+    stepNumber: 3,
+    route: '/settings',
+    selector: '[data-tab="operation"]',
+    fallbackSelector: '[data-tour="tour-nav-settings"]',
+    title: 'Periodos de clase (campanario)',
+    description:
+      'Define la hora de inicio y fin de cada periodo y los recreos. Los horarios semanales y la asistencia por clase se arman sobre estos periodos.',
+    actionHint: 'Abre la pestaña "Operación & Campanario", baja hasta "El Campanario" y usa "Añadir Bloque" para cada periodo.',
+    actionButtonSelector: '[data-tab="operation"]',
+    actionButtonLabel: 'Abrir el campanario',
+  },
+  {
+    id: 'classrooms',
+    stepNumber: 4,
+    route: '/classrooms',
+    selector: '#btn-new-classroom',
+    fallbackSelector: '[data-tour="tour-nav-classrooms"]',
+    title: 'Cursos y paralelos',
+    description:
+      'Crea los cursos de la gestión (Primaria y Secundaria). Puedes crear curso por curso o usar la creación masiva.',
+    actionHint: 'Pulsa "+ Nueva Aula" para crear un paralelo o usa la creación masiva.',
+    actionButtonSelector: '#btn-new-classroom',
+    actionButtonLabel: 'Crear curso',
+  },
+  {
+    id: 'staff',
+    stepNumber: 5,
+    route: '/users',
+    selector: '#btn-new-user',
+    fallbackSelector: '[data-tour="tour-nav-users"]',
+    title: 'Plantel docente',
+    description:
+      'Crea las cuentas de los profesores (y del personal de secretaría o regencia). Cada docente recibe una clave temporal y la cambia en su primer ingreso.',
+    actionHint: 'Pulsa "+ Nuevo Usuario" y elige el rol Docente.',
+    actionButtonSelector: '#btn-new-user',
+    actionButtonLabel: 'Registrar docente',
   },
   {
     id: 'teacher_assignments',
-    stepNumber: 4,
+    stepNumber: 6,
     route: '/teacher-assignments',
     selector: '#btn-link-teacher-assignment',
     fallbackSelector: '[data-tour="tour-nav-teacher-assignments"]',
-    title: '4. Carga Horaria Docente',
+    title: 'Carga horaria docente',
     description:
-      'Vincula a cada profesor con las materias que dictará en cada curso. Esto es vital: permite que el docente vea sus listas de estudiantes en la App Móvil.',
-    actionHint:
-      'Selecciona el curso, la materia y el profesor, luego haz clic en "Vincular".',
-    actionButtonSelector: '#btn-link-teacher-assignment',
-    actionButtonLabel: 'Probar Formulario de Vinculación',
+      'Vincula a cada profesor con las materias que dicta en cada curso. Así el docente ve sus listas en la app móvil.',
+    actionHint: 'Elige el curso, la materia y el profesor, y pulsa "Vincular".',
   },
   {
     id: 'timetables',
-    stepNumber: 5,
+    stepNumber: 7,
     route: '/timetables',
     selector: '#btn-export-timetables',
     fallbackSelector: '[data-tour="tour-nav-timetables"]',
-    title: '5. Matriz de Horarios Semanales',
+    title: 'Horarios semanales',
     description:
-      'Arma la grilla de clases de lunes a viernes. El sistema detecta y evita automáticamente cualquier choque de horas entre docentes o aulas físicas.',
-    actionHint:
-      'Haz clic en cualquier aula para abrir su grilla y arrastrar las materias a cada periodo.',
+      'Arma la grilla de clases de lunes a viernes. El sistema evita choques de horas entre docentes y ambientes.',
+    actionHint: 'Elige un curso para abrir su grilla y ubica cada materia en un periodo.',
   },
   {
     id: 'enrollments',
-    stepNumber: 6,
+    stepNumber: 8,
     route: '/enrollments',
     selector: '#btn-new-enrollment',
     fallbackSelector: '[data-tour="tour-nav-enrollments"]',
-    title: '6. Matriculación de Estudiantes',
+    title: 'Inscripción de estudiantes',
     description:
-      'Inscribe a los estudiantes en sus cursos respectivos. Puedes realizar inscripciones individuales en ventanilla o usar la importación masiva RUDE.',
-    actionHint:
-      'Usa "+ Inscripción Manual" para matricular un alumno con el formulario RUDE oficial.',
+      'Inscribe a los estudiantes en sus cursos: uno por uno con la ficha RUDE o por importación masiva.',
+    actionHint: 'Usa "+ Inscripción Manual" para inscribir un estudiante.',
     actionButtonSelector: '#btn-new-enrollment',
-    actionButtonLabel: 'Abrir Ficha RUDE',
+    actionButtonLabel: 'Abrir ficha RUDE',
   },
   {
     id: 'identity',
-    stepNumber: 7,
+    stepNumber: 9,
     route: '/identity',
     selector: '#btn-generate-cards',
     fallbackSelector: '[data-tour="tour-nav-identity"]',
-    title: '7. Carnetización QR',
+    title: 'Carnets con QR',
     description:
-      'Genera e imprime masivamente los carnets estudiantiles con código QR para el control de asistencia y acceso al colegio.',
-    actionHint:
-      'Selecciona los cursos y pulsa "Ejecutar Generación" para descargar los carnets en PDF listos para imprenta.',
-    actionButtonSelector: '#btn-generate-cards',
-    actionButtonLabel: 'Generar Carnets',
+      'Genera los carnets estudiantiles con código QR para la asistencia y la portería.',
+    actionHint: 'Elige los cursos y pulsa "Ejecutar Generación" para descargar los carnets en PDF.',
   },
   {
     id: 'first_trimester',
-    stepNumber: 8,
+    stepNumber: 10,
     route: '/academic-years',
     selector: '#btn-new-academic-year',
     fallbackSelector: '[data-tour="tour-nav-academic-years"]',
-    title: '8. Apertura del 1er Trimestre (¡Colegio Listo!)',
+    title: 'Activar la gestión y abrir el 1er trimestre',
     description:
-      '¡Último paso! Cuando las clases comiencen oficialmente, abre el 1er Trimestre en el cajón de trimestres para que los profesores puedan registrar notas y pases de lista.',
-    actionHint:
-      '¡Felicitaciones! Con esto el colegio queda 100% operativo y listo para el año escolar.',
+      'Cuando empiecen las clases, activa la gestión y abre el 1er trimestre en el cajón de trimestres: desde ahí los docentes registran notas y asistencia.',
+    actionHint: 'Con esto el colegio queda listo para el año escolar.',
   },
 ]

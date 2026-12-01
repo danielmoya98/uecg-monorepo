@@ -6,12 +6,23 @@ import { driver, type Driver } from 'driver.js'
 import { useTourStore } from '../store/use-tour-store'
 import { DIRECTOR_TOUR_STEPS } from '../constants/tour-steps'
 import { AcademicYearsService } from '../api/academic-years.service'
-import type { ReadinessStep } from '../types/academic-years.types'
+import type { AcademicYearReadinessResponse, ReadinessStep } from '../types/academic-years.types'
+
+/** Clave del recorrido de primer arranque (todavía no hay gestión escolar). */
+const INITIAL_SETUP = 'initial-setup'
+
+/** Índice del primer paso del tour que la base aún no da por hecho. */
+function firstPendingStep(readiness: AcademicYearReadinessResponse | undefined): number {
+  if (!readiness) return 1
+  const byId = new Map((readiness.steps ?? []).map((s: ReadinessStep) => [s.id, s]))
+  for (let i = 1; i < DIRECTOR_TOUR_STEPS.length; i++) {
+    const step = byId.get(DIRECTOR_TOUR_STEPS[i].id)
+    if (step && step.status !== 'COMPLETED') return i
+  }
+  return DIRECTOR_TOUR_STEPS.length - 1
+}
 
 export function TourOrchestrator() {
-  // 🔇 Tutorial guiado desactivado temporalmente a petición del usuario
-  return null
-
   const navigate = useNavigate()
   const location = useLocation()
   const { user } = useRouteContext({ from: '/_authenticated' })
@@ -31,7 +42,9 @@ export function TourOrchestrator() {
     currentStepIndex,
     completedYears,
     dismissedYears,
+    pausedAtStep,
     startTour,
+    pauseTour,
     nextStep,
     prevStep,
     endTour,
@@ -43,6 +56,9 @@ export function TourOrchestrator() {
     queryKey: ['academicYearSetupWizard', selectedYearId],
     queryFn: () => AcademicYearsService.getReadiness(selectedYearId || undefined),
     staleTime: 30 * 1000,
+    // En pausa (la directora llena un formulario) se vigila el avance para
+    // avisarle cuando el paso queda hecho.
+    refetchInterval: pausedAtStep !== null ? 5000 : false,
     enabled: Boolean(isDirectorOrAdmin && selectedYearId),
   })
 
@@ -51,11 +67,12 @@ export function TourOrchestrator() {
 
   // 1. Detección Inteligente y Auto-Inicio
   useEffect(() => {
-    if (!isDirectorOrAdmin || isActive) return
+    // En pausa la guía no se reabre sola: la directora decide con "Continuar guía".
+    if (!isDirectorOrAdmin || isActive || pausedAtStep !== null) return
 
     // Caso de primer arranque (aún no se ha creado ninguna gestión escolar)
     if (!selectedYearId) {
-      const isInitialDismissed = dismissedYears['initial-setup']
+      const isInitialDismissed = dismissedYears[INITIAL_SETUP] || completedYears[INITIAL_SETUP]
       if (!isInitialDismissed) {
         startTour(0)
       }
@@ -77,28 +94,8 @@ export function TourOrchestrator() {
     const isDismissed = dismissedYears[selectedYearId]
 
     if (!isCompleted && !isDismissed) {
-      // Buscar el primer paso pendiente en la base de datos
-      const stepsMap = (wizardData.steps || []).reduce<Record<string, ReadinessStep>>(
-        (acc, s: ReadinessStep) => {
-          acc[s.id] = s
-          return acc
-        },
-        {}
-      )
-
-      let firstPendingIndex = 1
-      for (let i = 1; i < DIRECTOR_TOUR_STEPS.length; i++) {
-        const cfg = DIRECTOR_TOUR_STEPS[i]
-        const dbStep = stepsMap[cfg.id]
-        if (dbStep && dbStep.status !== 'COMPLETED') {
-          firstPendingIndex = i
-          break
-        }
-      }
-
       // Si no hay nada creado (0%), empezar desde la introducción
-      const startIndex = wizardData.percentage === 0 ? 0 : firstPendingIndex
-      startTour(startIndex)
+      startTour(wizardData.percentage === 0 ? 0 : firstPendingStep(wizardData))
     }
   }, [
     isDirectorOrAdmin,
@@ -107,6 +104,7 @@ export function TourOrchestrator() {
     isActive,
     completedYears,
     dismissedYears,
+    pausedAtStep,
     startTour,
     completeTourForYear,
   ])
@@ -138,19 +136,23 @@ export function TourOrchestrator() {
 
     // Ya estamos en la ruta correcta: buscar el elemento y montar Driver.js
     let attempts = 0
-    const maxAttempts = 15
+    let cancelled = false
+    const maxAttempts = 30
 
     const mountStepDriver = () => {
-      const targetEl =
-        document.querySelector(currentConfig.selector) ||
-        document.querySelector(currentConfig.fallbackSelector) ||
-        document.querySelector('#tour-year-selector')
-
-      if (!targetEl && attempts < maxAttempts) {
+      if (cancelled) return
+      // Las páginas cargan por partes: se espera el botón real (~4,5 s) antes de
+      // caer al enlace del menú.
+      const primary = document.querySelector(currentConfig.selector)
+      if (!primary && attempts < maxAttempts) {
         attempts++
         setTimeout(mountStepDriver, 150)
         return
       }
+      const targetEl =
+        primary ||
+        document.querySelector(currentConfig.fallbackSelector) ||
+        document.querySelector('#tour-year-selector')
 
       if (!targetEl) return
 
@@ -209,10 +211,15 @@ export function TourOrchestrator() {
         animate: true,
         allowClose: true,
         overlayColor: 'rgba(0, 0, 96, 0.45)',
-        nextBtnText: isLast ? 'Finalizar Guía ✓' : 'Siguiente Paso →',
-        prevBtnText: isFirst ? '' : '← Anterior',
+        // Cada paso es un tour de un solo paso: driver.js mostraría "Done" y
+        // "Previous". Los textos y botones se fijan aquí, en español.
+        nextBtnText: isLast ? 'Finalizar guía ✓' : 'Siguiente paso →',
+        doneBtnText: isLast ? 'Finalizar guía ✓' : 'Siguiente paso →',
+        prevBtnText: '← Anterior',
+        showButtons: isFirst ? ['next', 'close'] : ['next', 'previous', 'close'],
+        disableButtons: [],
         showProgress: true,
-        progressText: `Hito ${currentStepIndex} de ${DIRECTOR_TOUR_STEPS.length - 1}`,
+        progressText: isFirst ? 'Introducción' : `Paso ${currentStepIndex} de ${DIRECTOR_TOUR_STEPS.length - 1}`,
         steps: [
           {
             element: targetEl as HTMLElement,
@@ -221,10 +228,17 @@ export function TourOrchestrator() {
               description: popoverHtml,
               side: 'bottom',
               align: 'start',
+              // En un tour de un solo paso driver.js deshabilita "Anterior";
+              // aquí retrocede al paso anterior de la guía.
+              onPopoverRender: (popover) => {
+                if (isFirst) return
+                popover.previousButton.disabled = false
+                popover.previousButton.classList.remove('driver-popover-btn-disabled')
+              },
               onNextClick: () => {
                 d.destroy()
                 if (isLast) {
-                  if (selectedYearId) completeTourForYear(selectedYearId)
+                  completeTourForYear(selectedYearId ?? INITIAL_SETUP)
                 } else {
                   nextStep()
                 }
@@ -235,15 +249,19 @@ export function TourOrchestrator() {
               },
               onCloseClick: () => {
                 d.destroy()
-                if (selectedYearId) dismissTourForYear(selectedYearId)
+                // Sin gestión aún (primer arranque) se recuerda como 'initial-setup'.
+                dismissTourForYear(selectedYearId ?? INITIAL_SETUP)
                 endTour()
               },
             },
           },
         ],
         onDestroyStarted: () => {
-          // Si el usuario cierra con ESC o click afuera
+          // ESC o clic afuera: igual que la ×, para que el tour no quede activo
+          // e invisible.
           d.destroy()
+          dismissTourForYear(selectedYearId ?? INITIAL_SETUP)
+          endTour()
         },
       })
 
@@ -259,6 +277,12 @@ export function TourOrchestrator() {
               currentConfig.actionButtonSelector!
             ) as HTMLElement
             if (realBtn) {
+              // El tour se oculta para no tapar el formulario y vuelve solo
+              // cuando este paso queda registrado.
+              d.destroy()
+              pauseTour(currentStepIndex)
+              // Las pestañas (Radix) se activan con el foco; los botones, con clic.
+              realBtn.focus()
               realBtn.click()
             }
           }
@@ -268,6 +292,7 @@ export function TourOrchestrator() {
 
     const timer = setTimeout(mountStepDriver, 200)
     return () => {
+      cancelled = true
       clearTimeout(timer)
       if (driverRef.current) {
         driverRef.current.destroy()
@@ -285,9 +310,45 @@ export function TourOrchestrator() {
     nextStep,
     prevStep,
     endTour,
+    pauseTour,
     completeTourForYear,
     dismissTourForYear,
   ])
 
-  return null
+  if (!isDirectorOrAdmin || isActive || pausedAtStep === null) return null
+
+  // Guía en pausa mientras la directora llena un formulario: un aviso discreto
+  // para continuar cuando termine (el paso se marca listo al registrarse).
+  const pausedStep = DIRECTOR_TOUR_STEPS[pausedAtStep]
+  const pausedDone =
+    wizardData?.steps?.find((s: ReadinessStep) => s.id === pausedStep?.id)?.status === 'COMPLETED' ||
+    (pausedStep?.id === 'academic_year' && Boolean(selectedYearId))
+  return (
+    <div
+      role="status"
+      className="fixed bottom-24 right-4 z-50 w-72 max-w-[calc(100vw-2rem)] border border-uecg-line bg-uecg-card shadow-xl p-4"
+    >
+      <p className="text-micro font-black uppercase tracking-widest text-uecg-blue">Guía en pausa</p>
+      <p className="mt-1 text-xs font-bold text-uecg-text">{pausedStep?.title}</p>
+      <p className="mt-0.5 text-xs text-uecg-secondary">
+        {pausedDone ? 'Paso listo ✓ Puedes seguir agregando o continuar con la guía.' : 'Cuando termines, continúa con la guía.'}
+      </p>
+      <div className="mt-3 flex gap-2">
+        <button
+          type="button"
+          onClick={() => startTour(firstPendingStep(wizardData))}
+          className="flex-1 py-1.5 text-micro font-black uppercase tracking-wider bg-uecg-blue text-white hover:opacity-90 cursor-pointer"
+        >
+          Continuar guía
+        </button>
+        <button
+          type="button"
+          onClick={() => dismissTourForYear(selectedYearId ?? INITIAL_SETUP)}
+          className="px-3 py-1.5 text-micro font-black uppercase tracking-wider border border-uecg-line text-uecg-gray hover:text-uecg-text cursor-pointer"
+        >
+          Cerrar
+        </button>
+      </div>
+    </div>
+  )
 }

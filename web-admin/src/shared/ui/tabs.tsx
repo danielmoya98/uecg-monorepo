@@ -42,6 +42,7 @@ export function Tabs({ value, onValueChange, items, panels, className, stretch, 
             <RadixTabs.Trigger
               key={t.value}
               value={t.value}
+              data-tab={t.value}
               disabled={t.disabled}
               className={cn(
                 'relative flex items-center gap-2 py-3 text-caption font-black uppercase tracking-widest whitespace-nowrap',

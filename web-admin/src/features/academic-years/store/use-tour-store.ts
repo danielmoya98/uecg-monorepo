@@ -6,6 +6,12 @@ export interface TourState {
   currentStepIndex: number
   completedYears: Record<string, boolean> // { [yearId]: true }
   dismissedYears: Record<string, boolean> // { [yearId]: true }
+  /**
+   * Paso en el que la directora abrió un formulario desde el tour. El tour se
+   * oculta para no tapar el formulario y vuelve solo cuando ese paso queda hecho.
+   */
+  pausedAtStep: number | null
+  pauseTour: (stepIndex: number) => void
   startTour: (fromStepIndex?: number) => void
   goToStep: (index: number) => void
   nextStep: () => void
@@ -23,12 +29,18 @@ export const useTourStore = create<TourState>()(
       currentStepIndex: 0,
       completedYears: {},
       dismissedYears: {},
+      pausedAtStep: null,
 
       startTour: (fromStepIndex = 0) => {
         set({
           isActive: true,
+          pausedAtStep: null,
           currentStepIndex: Math.max(0, fromStepIndex),
         })
+      },
+
+      pauseTour: (stepIndex: number) => {
+        set({ isActive: false, pausedAtStep: stepIndex })
       },
 
       goToStep: (index: number) => {
@@ -46,12 +58,13 @@ export const useTourStore = create<TourState>()(
       },
 
       endTour: () => {
-        set({ isActive: false })
+        set({ isActive: false, pausedAtStep: null })
       },
 
       completeTourForYear: (yearId: string) => {
         set((state) => ({
           isActive: false,
+          pausedAtStep: null,
           completedYears: { ...state.completedYears, [yearId]: true },
         }))
       },
@@ -59,6 +72,7 @@ export const useTourStore = create<TourState>()(
       dismissTourForYear: (yearId: string) => {
         set((state) => ({
           isActive: false,
+          pausedAtStep: null,
           dismissedYears: { ...state.dismissedYears, [yearId]: true },
         }))
       },
@@ -73,6 +87,7 @@ export const useTourStore = create<TourState>()(
           completedYears: newCompleted,
           dismissedYears: newDismissed,
           currentStepIndex: 0,
+          pausedAtStep: null,
           isActive: true,
         })
       },
