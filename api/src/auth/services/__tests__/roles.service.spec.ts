@@ -123,6 +123,10 @@ describe('RolesService', () => {
         name: 'DOCENTE',
       });
 
+      mockPrismaService.permission.findMany.mockResolvedValue([
+        { action: 'read:all', subject: 'Student' },
+        { action: 'read:all', subject: 'Enrollment' },
+      ]);
       const result = await service.updateRolePermissions('role-1', [
         'p1',
         'p2',
@@ -141,6 +145,30 @@ describe('RolesService', () => {
         ],
       });
       expect(mockCacheManager.del).toHaveBeenCalled();
+    });
+  });
+
+  describe('permisos asignables', () => {
+    beforeEach(() =>
+      mockPrismaService.role.findUnique.mockResolvedValue({ id: 'role-1', name: 'REGENTE' }),
+    );
+
+    it('rechaza un permiso que no existe con un mensaje claro', async () => {
+      mockPrismaService.permission.findMany.mockResolvedValue([{ action: 'read:all', subject: 'Student' }]);
+      await expect(service.updateRolePermissions('role-1', ['p1', 'fantasma'])).rejects.toThrow(
+        'Alguno de los permisos indicados no existe.',
+      );
+      expect(mockPrismaService.rolePermission.deleteMany).not.toHaveBeenCalled();
+    });
+
+    it('no deja dar el acceso absoluto (root) a otro rol', async () => {
+      mockPrismaService.permission.findMany.mockResolvedValue([{ action: 'manage:all', subject: 'all' }]);
+      await expect(service.updateRolePermissions('role-1', ['root'])).rejects.toThrow(/exclusivo de SUPER_ADMIN/);
+      mockPrismaService.role.findUnique.mockResolvedValue(null);
+      await expect(service.createRole({ name: 'jefe area', permissionIds: ['root'] })).rejects.toThrow(
+        /exclusivo de SUPER_ADMIN/,
+      );
+      expect(mockPrismaService.rolePermission.deleteMany).not.toHaveBeenCalled();
     });
   });
 

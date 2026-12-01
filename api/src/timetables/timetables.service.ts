@@ -11,13 +11,12 @@ import { coveringOn, weekDates } from '../teacher-assignments/substitution-cover
 import { Response } from 'express';
 import { InjectQueue } from '@nestjs/bullmq';
 import { Queue } from 'bullmq';
-import * as fs from 'fs';
-import * as path from 'path';
 import { renderToStream } from '@react-pdf/renderer';
 import { TimetableTemplate } from './templates/timetable.template';
 import React from 'react';
 
 import { InstitutionConfigService } from '../institutions/institution-config.service';
+import { sendExportZip, TIMETABLES_ZIP_PREFIX } from '../common/helpers/export-file';
 import {
   CalendarSeasonsService,
   TimetableVariant,
@@ -227,8 +226,15 @@ export class TimetablesService {
     );
     const slots = await this.getClassroomSchedule(classroomId);
 
+    const institution = await this.institutionConfig.getOrNull();
     const pdfStream = await renderToStream(
-      React.createElement(TimetableTemplate, { classroom, periods, slots, season }),
+      React.createElement(TimetableTemplate, {
+        classroom,
+        periods,
+        slots,
+        season,
+        institutionName: institution?.name,
+      }),
     );
 
     const suffix = season ? '_Invierno' : '';
@@ -256,21 +262,8 @@ export class TimetablesService {
     };
   }
 
-  async downloadZip(fileName: string, res: Response) {
-    const safeFileName = path.basename(fileName);
-    if (!safeFileName.endsWith('.zip') || safeFileName !== fileName) {
-      throw new BadRequestException('Nombre de archivo no válido.');
-    }
-    const filePath = path.join(process.cwd(), 'temp-exports', safeFileName);
-    if (!fs.existsSync(filePath)) {
-      throw new NotFoundException('El archivo ya no existe o expiró.');
-    }
-    res.set({
-      'Content-Type': 'application/zip',
-      'Content-Disposition': `attachment; filename="${safeFileName}"`,
-    });
-    const fileStream = fs.createReadStream(filePath);
-    fileStream.pipe(res);
+  downloadZip(fileName: string, res: Response) {
+    sendExportZip(fileName, TIMETABLES_ZIP_PREFIX, res);
   }
 
   async updateSlotSpace(id: string, physicalSpaceId: string | null) {

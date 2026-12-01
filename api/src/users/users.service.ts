@@ -2,7 +2,6 @@ import {
   Injectable,
   ConflictException,
   NotFoundException,
-  UnauthorizedException,
   BadRequestException,
   ForbiddenException,
 } from '@nestjs/common';
@@ -166,7 +165,17 @@ export class UsersService {
     return result;
   }
 
-  async changePassword(userId: string, data: ChangePasswordDto) {
+  /**
+   * Cambio voluntario desde el perfil. Una clave actual incorrecta es un dato inválido (400),
+   * no una sesión caída: un 401 dispararía la renovación de sesión de los clientes.
+   * Al cambiarla se cierran las demás sesiones (por si la clave anterior se filtró);
+   * la sesión desde la que se hace el cambio sigue abierta.
+   */
+  async changePassword(
+    userId: string,
+    data: ChangePasswordDto,
+    currentSessionId?: string,
+  ) {
     const user = await this.prisma.user.findUnique({ where: { id: userId } });
     if (!user) throw new NotFoundException('Usuario no encontrado');
 
@@ -175,15 +184,25 @@ export class UsersService {
       user.password,
     );
     if (!isPasswordValid)
-      throw new UnauthorizedException('La contraseña actual es incorrecta');
+      throw new BadRequestException('La contraseña actual es incorrecta');
+    if (data.newPassword === data.currentPassword)
+      throw new BadRequestException('La nueva contraseña debe ser distinta de la actual.');
 
     const salt = await bcrypt.genSalt(10);
     const hashedNewPassword = await bcrypt.hash(data.newPassword, salt);
 
-    await this.prisma.user.update({
-      where: { id: userId },
-      data: { password: hashedNewPassword },
-    });
+    const [, closed] = await this.prisma.$transaction([
+      this.prisma.user.update({
+        where: { id: userId },
+        data: { password: hashedNewPassword },
+      }),
+      this.prisma.userSession.deleteMany({
+        where: {
+          userId,
+          ...(currentSessionId ? { id: { not: currentSessionId } } : {}),
+        },
+      }),
+    ]);
 
     this.eventEmitter.emit('user.password_changed', {
       action: 'CHANGE_PASSWORD',
@@ -192,7 +211,10 @@ export class UsersService {
       description: 'Cambio voluntario de contraseña',
     });
 
-    return { message: 'Contraseña actualizada correctamente' };
+    return {
+      message: 'Contraseña actualizada correctamente',
+      closedSessions: closed.count,
+    };
   }
 
   // ==========================================

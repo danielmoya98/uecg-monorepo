@@ -35,8 +35,9 @@ export const AuthService = {
     return response.data
   },
 
-  getQrChallengeStatus: async (challengeId: string) => {
-    const response = await api.get(`/auth/qr-challenge/${challengeId}/status`)
+  // pollToken: clave que solo tiene esta pantalla (no va en el QR); sin ella no se recoge la sesión.
+  getQrChallengeStatus: async (challengeId: string, pollToken: string) => {
+    const response = await api.post(`/auth/qr-challenge/${challengeId}/status`, { pollToken })
     return response.data
   },
 

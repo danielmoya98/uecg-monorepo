@@ -73,7 +73,7 @@ export class AuthTokenService {
       ),
     ]);
 
-    const hashedRefreshToken = await this.hashPassword(refreshToken);
+    const hashedRefreshToken = await this.hashPassword(this.refreshDigest(refreshToken));
 
     // Si ya existe sessionId (rotación de tokens), actualizamos esa sesión
     if (sessionMetadata?.sessionId) {
@@ -138,19 +138,39 @@ export class AuthTokenService {
     }
   }
 
+  /**
+   * bcrypt solo mira los primeros 72 bytes, y todos los JWT de un usuario empiezan
+   * igual (cabecera + "sub"): comparar el token crudo hacía que cualquier refresh
+   * token del usuario sirviera para cualquiera de sus sesiones. Se guarda el hash
+   * de un SHA-256 del token completo.
+   */
+  private refreshDigest(refreshToken: string): string {
+    return crypto.createHash('sha256').update(refreshToken).digest('hex');
+  }
+
+  private async refreshTokenMatches(refreshToken: string, hash: string): Promise<boolean> {
+    if (await this.verifyPassword(this.refreshDigest(refreshToken), hash)) return true;
+    // Sesiones guardadas con el formato anterior: valen hasta su próxima rotación,
+    // que las pasa al formato nuevo. La sesión ya está fijada por el sessionId firmado.
+    return this.verifyPassword(refreshToken, hash);
+  }
+
+  /** Sesión firmada dentro del token (no verifica la firma: eso lo hace validateRefreshToken). */
+  private sessionIdOf(refreshToken: string): string | null {
+    const decoded = this.jwtService.decode(refreshToken) as { sessionId?: unknown } | null;
+    return typeof decoded?.sessionId === 'string' ? decoded.sessionId : null;
+  }
+
+  /**
+   * La sesión del refresh token: la que lleva firmada, y solo si el token es el
+   * vigente de esa sesión (un token ya rotado o de una sesión revocada no vale).
+   */
   async findMatchingSession(userId: string, refreshToken: string) {
-    const sessions = await this.prisma.userSession.findMany({
-      where: { userId },
-    });
-
-    for (const session of sessions) {
-      const isMatch = await this.verifyPassword(refreshToken, session.hashedRefreshToken);
-      if (isMatch) {
-        return session;
-      }
-    }
-
-    return null;
+    const sessionId = this.sessionIdOf(refreshToken);
+    if (!sessionId) return null;
+    const session = await this.prisma.userSession.findFirst({ where: { id: sessionId, userId } });
+    if (!session) return null;
+    return (await this.refreshTokenMatches(refreshToken, session.hashedRefreshToken)) ? session : null;
   }
 
   // ======================================================
@@ -168,13 +188,7 @@ export class AuthTokenService {
     let currentSessionId: string | null =
       tokenSessionId && sessions.some((s) => s.id === tokenSessionId) ? tokenSessionId : null;
     if (!currentSessionId && currentRefreshToken) {
-      for (const session of sessions) {
-        const isMatch = await this.verifyPassword(currentRefreshToken, session.hashedRefreshToken);
-        if (isMatch) {
-          currentSessionId = session.id;
-          break;
-        }
-      }
+      currentSessionId = (await this.findMatchingSession(userId, currentRefreshToken))?.id ?? null;
     }
 
     return sessions.map((s) => ({

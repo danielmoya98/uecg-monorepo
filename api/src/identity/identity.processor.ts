@@ -10,7 +10,11 @@ import { CarnetTemplate } from './templates/carnet.template';
 import React from 'react';
 import { Logger } from '@nestjs/common';
 import { EncryptionService } from '../common/services/encryption.service';
-import { toSafeFileSegment } from '../common/helpers/export-file';
+import {
+  toSafeFileSegment,
+  newExportZipName,
+  CARNETS_ZIP_PREFIX,
+} from '../common/helpers/export-file';
 import { CARNET_VALID_ENROLLMENT_STATUSES } from './identity.service';
 const archiver = require('archiver');
 
@@ -71,7 +75,7 @@ export class IdentityProcessor extends WorkerHost {
         fs.mkdirSync(exportsDir, { recursive: true });
       }
 
-      const zipFileName = `Lote_Carnets_${Date.now()}.zip`;
+      const zipFileName = newExportZipName(CARNETS_ZIP_PREFIX);
       const zipFilePath = path.join(exportsDir, zipFileName);
 
       const output = fs.createWriteStream(zipFilePath);

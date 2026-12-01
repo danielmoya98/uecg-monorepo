@@ -89,9 +89,9 @@ export default function NotificationBell() {
     if (!read) {
       markAsRead(id);
     }
-    if (link) {
+    // Solo rutas del panel: un enlace externo o «javascript:» no se sigue desde la campana.
+    if (link && /^\/(?![/\\])\S*$/.test(link)) {
       setIsOpen(false);
-      // El enlace viene de la API (texto libre): se navega por href.
       navigate({ href: link });
     }
   };

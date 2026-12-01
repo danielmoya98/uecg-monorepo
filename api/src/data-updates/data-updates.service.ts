@@ -427,6 +427,12 @@ export class DataUpdatesService {
 
   // Delegaciones al servicio de difusión
   async generateUpdateToken(id: string) {
+    // No se firma un enlace para una inscripción que no existe (el enlace saldría «válido» igual).
+    const exists = await this.prisma.enrollment.findUnique({
+      where: { id },
+      select: { id: true },
+    });
+    if (!exists) throw new NotFoundException('Inscripción no encontrada.');
     return this.broadcastService.generateUpdateToken(id);
   }
   async broadcastUpdateCampaign(id: string) {

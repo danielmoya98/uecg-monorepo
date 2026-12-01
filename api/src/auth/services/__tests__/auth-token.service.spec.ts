@@ -12,11 +12,13 @@ describe('AuthTokenService', () => {
   const mockJwtService = {
     signAsync: jest.fn(),
     verifyAsync: jest.fn(),
+    decode: jest.fn(),
   };
 
   const mockPrismaService = {
     userSession: {
       findMany: jest.fn(),
+      findFirst: jest.fn(),
       create: jest.fn(),
       update: jest.fn(),
       delete: jest.fn(),
@@ -148,11 +150,59 @@ describe('AuthTokenService', () => {
         },
       ]);
 
+      mockJwtService.decode.mockReturnValue({ sessionId: 'sess-1' });
+      mockPrismaService.userSession.findFirst.mockResolvedValue({ id: 'sess-1', hashedRefreshToken: sampleHash });
       const sessions = await service.getUserSessions('user-1', 'curr-refresh');
 
       expect(sessions).toHaveLength(2);
       expect(sessions[0].isCurrent).toBe(true);
       expect(sessions[1].isCurrent).toBe(false);
+    });
+  });
+
+  describe('refresh token atado a su sesión', () => {
+    // JWT reales: todos los de un usuario comparten los primeros 72 bytes, el
+    // límite de bcrypt. Así se reproducía que un token sirviera para otra sesión.
+    const realJwt = new JwtService({ secret: 'test-secret' });
+    const sign = (sessionId: string) =>
+      realJwt.signAsync(
+        { sub: 'user-1', email: 'a@uecg.edu.bo', roleName: 'DOCENTE', permissions: [], sessionId, type: 'refresh', jti: sessionId + Math.random() },
+        { expiresIn: '7d' },
+      );
+
+    beforeEach(() => {
+      mockJwtService.decode.mockImplementation((t: string) => realJwt.decode(t));
+      mockJwtService.signAsync.mockImplementation((payload: any, opts: any) => realJwt.signAsync(payload, opts));
+    });
+
+    it('guarda un hash que distingue tokens con el mismo comienzo', async () => {
+      mockPrismaService.userSession.findMany.mockResolvedValue([]);
+      const { refreshToken } = await service.generateTokens('user-1', 'a@uecg.edu.bo', 'DOCENTE', []);
+      const stored = mockPrismaService.userSession.create.mock.calls[0][0].data;
+      const other = await sign(stored.id);
+      expect(refreshToken.slice(0, 72)).toBe(other.slice(0, 72));
+
+      mockPrismaService.userSession.findFirst.mockResolvedValue(stored);
+      await expect(service.findMatchingSession('user-1', refreshToken)).resolves.toBe(stored);
+      // Un token rotado/anterior de la misma sesión ya no vale.
+      await expect(service.findMatchingSession('user-1', other)).resolves.toBeNull();
+    });
+
+    it('un token de una sesión revocada no se cuela por otra sesión del usuario', async () => {
+      const revoked = await sign('sess-revocada');
+      mockPrismaService.userSession.findFirst.mockResolvedValue(null);
+      await expect(service.findMatchingSession('user-1', revoked)).resolves.toBeNull();
+      expect(mockPrismaService.userSession.findFirst).toHaveBeenCalledWith({ where: { id: 'sess-revocada', userId: 'user-1' } });
+    });
+
+    it('cerrar sesión borra la sesión del token, no otra del mismo usuario', async () => {
+      mockPrismaService.userSession.findMany.mockResolvedValue([]);
+      const { refreshToken } = await service.generateTokens('user-1', 'a@uecg.edu.bo', 'DOCENTE', []);
+      const stored = mockPrismaService.userSession.create.mock.calls[0][0].data;
+      mockPrismaService.userSession.findFirst.mockResolvedValue(stored);
+
+      await service.revokeSessionByToken('user-1', refreshToken);
+      expect(mockPrismaService.userSession.delete).toHaveBeenCalledWith({ where: { id: stored.id } });
     });
   });
 });

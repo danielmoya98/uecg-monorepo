@@ -1336,7 +1336,7 @@ export class AttendanceService {
 
     const enrollment = await this.prisma.enrollment.findUnique({
       where: { id: dto.enrollmentId },
-      include: { student: true },
+      include: { student: true, academicYear: true },
     });
 
     if (!enrollment) {
@@ -1349,6 +1349,37 @@ export class AttendanceService {
     if (startDate > endDate) {
       throw new BadRequestException(
         'La fecha de inicio no puede ser posterior a la fecha final.',
+      );
+    }
+
+    // La licencia cubre días de la gestión de esa inscripción (no de otro año).
+    const year = enrollment.academicYear;
+    if (year.status === 'CLOSED') {
+      throw new BadRequestException(
+        `La gestión ${year.year} está cerrada: no se registran licencias.`,
+      );
+    }
+    const yearStart = toIso(year.startDate);
+    const yearEnd = toIso(year.endDate);
+    if (toIso(startDate) < yearStart || toIso(endDate) > yearEnd) {
+      throw new BadRequestException(
+        `Las fechas deben estar dentro de la gestión ${year.year} (${this.formatEsDate(yearStart)} al ${this.formatEsDate(yearEnd)}).`,
+      );
+    }
+
+    // Dos licencias del mismo estudiante no se pisan: se edita o se anula la existente.
+    const overlapping = await this.prisma.attendanceJustification.findFirst({
+      where: {
+        enrollmentId: dto.enrollmentId,
+        status: { in: ['APPROVED', 'PENDING'] },
+        startDate: { lte: endDate },
+        endDate: { gte: startDate },
+      },
+      select: { startDate: true, endDate: true },
+    });
+    if (overlapping) {
+      throw new ConflictException(
+        `Ya hay una licencia del ${this.formatEsDate(toIso(overlapping.startDate))} al ${this.formatEsDate(toIso(overlapping.endDate))} que se cruza con estas fechas.`,
       );
     }
 
@@ -1434,6 +1465,20 @@ export class AttendanceService {
     }
 
     const dateOnly = this.getSafeLocalDate(dto.date);
+
+    // Un feriado de una gestión debe caer dentro de ese año.
+    if (dto.academicYearId) {
+      const year = await this.prisma.academicYear.findUnique({
+        where: { id: dto.academicYearId },
+        select: { year: true },
+      });
+      if (!year) throw new NotFoundException('La gestión indicada no existe.');
+      if (dateOnly.getUTCFullYear() !== year.year) {
+        throw new BadRequestException(
+          `La fecha del feriado debe estar dentro de la gestión ${year.year}.`,
+        );
+      }
+    }
 
     const duplicated = await this.prisma.holiday.findFirst({
       where: { date: dateOnly, academicYearId: dto.academicYearId ?? null },

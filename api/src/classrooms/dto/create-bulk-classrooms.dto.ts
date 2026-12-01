@@ -25,23 +25,23 @@ class ClassroomItemDto {
   grade: SchoolGrade;
 
   @ApiProperty()
-  @IsString()
-  @IsNotEmpty()
-  @MaxLength(10)
+  @IsString({ message: 'El paralelo debe ser texto.' })
+  @IsNotEmpty({ message: 'El paralelo es obligatorio.' })
+  @MaxLength(10, { message: 'El paralelo admite hasta 10 caracteres.' })
   @Transform(({ value }) => value?.trim()?.toUpperCase())
   section: string;
 
   @ApiProperty()
-  @IsInt()
-  @Min(10)
-  @Max(50)
+  @IsInt({ message: 'La capacidad debe ser un número entero.' })
+  @Min(10, { message: 'La capacidad mínima de un curso es 10 estudiantes.' })
+  @Max(50, { message: 'La capacidad máxima de un curso es 50 estudiantes.' })
   capacity: number;
 
   @ApiProperty({
     required: false,
     nullable: true,
   })
-  @IsUUID()
+  @IsUUID('4', { message: 'El aula base debe ser un identificador válido.' })
   @IsOptional()
   @ValidateIf((o) => o.baseRoomId !== null && o.baseRoomId !== '')
   baseRoomId?: string | null;
@@ -49,7 +49,7 @@ class ClassroomItemDto {
 
 export class CreateBulkClassroomsDto {
   @ApiProperty()
-  @IsUUID()
+  @IsUUID('4', { message: 'La gestión indicada no es válida.' })
   academicYearId: string;
 
   @ApiProperty({

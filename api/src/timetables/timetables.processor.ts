@@ -11,12 +11,14 @@ const archiver = require('archiver');
 // 🔥 1. Importaciones de React-PDF
 import { renderToBuffer } from '@react-pdf/renderer';
 import { TimetableTemplate } from './templates/timetable.template';
+import { InstitutionConfigService } from '../institutions/institution-config.service';
 import {
   CalendarSeasonsService,
   SeasonWithPeriods,
   TimetableVariant,
 } from '../calendar-seasons/calendar-seasons.service';
 import React from 'react';
+import { newExportZipName, TIMETABLES_ZIP_PREFIX } from '../common/helpers/export-file';
 
 @Processor('timetables-queue')
 export class TimetablesProcessor extends WorkerHost {
@@ -26,6 +28,7 @@ export class TimetablesProcessor extends WorkerHost {
     private prisma: PrismaService,
     private eventEmitter: EventEmitter2,
     private seasons: CalendarSeasonsService,
+    private institutionConfig: InstitutionConfigService,
   ) {
     super();
   }
@@ -78,7 +81,7 @@ export class TimetablesProcessor extends WorkerHost {
       if (!fs.existsSync(exportsDir))
         fs.mkdirSync(exportsDir, { recursive: true });
 
-      const zipFileName = `Horarios_${academicYearId}_${Date.now()}.zip`;
+      const zipFileName = newExportZipName(`${TIMETABLES_ZIP_PREFIX}${academicYearId}_`);
       const zipFilePath = path.join(exportsDir, zipFileName);
 
       const output = fs.createWriteStream(zipFilePath);
@@ -172,9 +175,16 @@ export class TimetablesProcessor extends WorkerHost {
       },
     });
 
+    const institution = await this.institutionConfig.getOrNull();
     // Renderizamos el componente de React directamente a Buffer de memoria
     return await renderToBuffer(
-      React.createElement(TimetableTemplate, { classroom, periods, slots, season }),
+      React.createElement(TimetableTemplate, {
+        classroom,
+        periods,
+        slots,
+        season,
+        institutionName: institution?.name,
+      }),
     );
   }
 }

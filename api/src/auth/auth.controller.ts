@@ -25,7 +25,7 @@ import { RegisterStudentDto } from './dto/register-student.dto';
 import { StudentQrLoginDto } from './dto/student-qr-login.dto';
 import { SetupPasswordDto } from './dto/setup-password.dto';
 import { RegisterFcmTokenDto } from './dto/register-fcm-token.dto';
-import { AuthorizeQrDto } from './dto/authorize-qr.dto';
+import { AuthorizeQrDto, QrChallengeStatusDto } from './dto/authorize-qr.dto';
 import { SetupInitialDirectorDto } from './dto/setup-initial-director.dto';
 import { JwtAuthGuard } from './jwt-auth.guard';
 import { CurrentUser } from '../common/decorators/current-user.decorator';
@@ -571,16 +571,21 @@ export class AuthController {
     );
   }
 
-  @Get('qr-challenge/:challengeId/status')
+  // POST (no GET): la clave de consulta va en el cuerpo, nunca en la URL ni en los logs.
+  @Post('qr-challenge/:challengeId/status')
   @HttpCode(HttpStatus.OK)
   @ApiOperation({
     summary: 'Verifica el estado del desafío QR para la Web',
   })
   async getQrChallengeStatus(
-    @Param('challengeId') challengeId: string,
+    @Param('challengeId', ParseUUIDPipe) challengeId: string,
+    @Body() dto: QrChallengeStatusDto,
     @Res({ passthrough: true }) res: Response,
   ) {
-    const result = await this.authService.getQrChallengeStatus(challengeId);
+    const result = await this.authService.getQrChallengeStatus(
+      challengeId,
+      dto.pollToken,
+    );
 
     if (result.status === 'AUTHORIZED' && result.tokens) {
       this.setTokenCookies(

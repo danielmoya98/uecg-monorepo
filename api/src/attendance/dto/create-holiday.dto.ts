@@ -23,8 +23,9 @@ export class CreateHolidayDto {
     description: 'Fecha del feriado (YYYY-MM-DD)',
     example: '2026-05-01',
   })
+  // strict: rechaza días que no existen (2028-02-30) en vez de correrlos al mes siguiente.
   @IsDateString(
-    {},
+    { strict: true },
     { message: 'La fecha debe ser un formato de fecha válido (YYYY-MM-DD).' },
   )
   @IsNotEmpty()

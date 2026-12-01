@@ -10,9 +10,10 @@ const sameSet = (a: string[], b: string[]) =>
   a.length === b.length && [...a].sort().join('|') === [...b].sort().join('|')
 
 /**
- * Mantiene los permisos de la sesión al día con la matriz de roles: si la
- * dirección o el administrador cambia los permisos de un rol, el menú y las
- * rutas se ajustan sin cerrar sesión (al volver a la pestaña o en un minuto).
+ * Mantiene la sesión al día con el servidor: si cambian los permisos de un rol
+ * o el rol de la persona, el menú y las rutas se ajustan sin cerrar sesión (al
+ * volver a la pestaña o en un minuto). Si las cookies ya son de otra cuenta, se
+ * carga esa cuenta en lugar de seguir mostrando la anterior.
  */
 export function usePermissionSync() {
   const router = useRouter()
@@ -26,15 +27,36 @@ export function usePermissionSync() {
       running = true
       try {
         const res = await api.get('/auth/me')
-        const fresh: unknown = res.data?.user?.permissions
-        if (!Array.isArray(fresh)) return
-        if (sameSet(current.permissions ?? [], fresh as string[])) return
-        useAuthStore.getState().updateUser({ permissions: fresh as string[] })
+        const me = res.data?.user as { id?: string; role?: string; email?: string; permissions?: unknown } | undefined
+        const fresh: unknown = me?.permissions
+        if (!me || !Array.isArray(fresh)) return
+
+        // Las cookies son de otra cuenta (se inició sesión con otra persona en
+        // otra pestaña): la pantalla no puede seguir mostrando la anterior.
+        if (me.id && me.id !== current.id) {
+          const profile = await api.get('/users/profile').catch(() => null)
+          useAuthStore.getState().setUser({
+            id: me.id,
+            email: me.email ?? '',
+            role: me.role ?? '',
+            permissions: fresh as string[],
+            fullName: profile?.data?.fullName ?? me.email ?? '',
+          })
+          await new Promise((r) => requestAnimationFrame(() => setTimeout(r, 0)))
+          await router.invalidate()
+          return
+        }
+
+        const roleChanged = !!me.role && me.role !== current.role
+        if (!roleChanged && sameSet(current.permissions ?? [], fresh as string[])) return
+        useAuthStore
+          .getState()
+          .updateUser({ permissions: fresh as string[], ...(roleChanged ? { role: me.role } : {}) })
         // Espera a que AppRouter entregue el contexto nuevo al router y luego
         // revalida la ruta abierta: si ya no está permitida, la guardia la redirige.
         await new Promise((r) => requestAnimationFrame(() => setTimeout(r, 0)))
         await router.invalidate()
-        toast.info('Tus permisos se actualizaron.')
+        toast.info(roleChanged ? 'Tu rol cambió: el panel se ajustó.' : 'Tus permisos se actualizaron.')
       } catch {
         // Sin conexión o sesión vencida: lo resuelve el interceptor de la API.
       } finally {

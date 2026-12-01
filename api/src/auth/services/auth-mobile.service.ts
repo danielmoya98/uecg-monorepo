@@ -3,6 +3,7 @@ import {
   ConflictException,
   NotFoundException,
   UnauthorizedException,
+  ForbiddenException,
 } from '@nestjs/common';
 
 import { PrismaService } from '../../prisma/prisma.service';
@@ -265,6 +266,11 @@ export class AuthMobileService {
     }
 
     let user = student.user;
+
+    // Una cuenta desactivada no entra ni con el carnet: igual que en el login con contraseña.
+    if (user && user.status !== 'ACTIVE') {
+      throw new ForbiddenException('Cuenta desactivada');
+    }
 
     // 2. Si el estudiante aún no tiene cuenta de User vinculada, aprovisionarla al vuelo
     if (!user) {

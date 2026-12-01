@@ -110,20 +110,29 @@ const fmtDate = (d: Date | string) =>
     timeZone: 'UTC',
   });
 
-export const TimetableTemplate = ({ classroom, periods, slots, season }: any) => {
+const SHIFT_LABEL: Record<string, string> = { MANANA: 'Mañana', TARDE: 'Tarde', NOCHE: 'Noche' };
+
+export const TimetableTemplate = ({
+  classroom,
+  periods,
+  slots,
+  season,
+  institutionName,
+}: any) => {
   return (
     <Document>
       <Page size="A4" orientation="landscape" style={styles.page}>
         <View style={styles.header}>
           <Text style={styles.title}>
-            UNIDAD EDUCATIVA "ERNESTO CHE GUEVARA"
+            {(institutionName || 'Unidad Educativa').toUpperCase()}
           </Text>
           <Text style={styles.subtitle}>
             HORARIO ESCOLAR - {classroom.grade} "{classroom.section}" (
             {classroom.level})
           </Text>
           <Text style={styles.info}>
-            Turno: {classroom.shift} | Gestión: {classroom.academicYear.year}
+            Turno: {SHIFT_LABEL[classroom.shift] ?? classroom.shift} | Gestión:{' '}
+            {classroom.academicYear.year}
           </Text>
         </View>
 

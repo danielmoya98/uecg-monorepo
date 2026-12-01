@@ -3,6 +3,7 @@ import {
   Injectable,
   BadRequestException,
   ConflictException,
+  NotFoundException,
 } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { CreateFullRudeDto } from './dto/create-student.dto';
@@ -16,6 +17,7 @@ import {
   parseGender,
   parseRelationship,
   resolveImportStatus,
+  sameStudentName,
 } from './excel-row';
 import { EncryptionService } from '../common/services/encryption.service'; // 🔥 IMPORTADO
 
@@ -290,6 +292,17 @@ export class StudentsService {
       );
     }
 
+    const year = await this.prisma.academicYear.findUnique({
+      where: { id: academicYearId },
+      select: { status: true, year: true },
+    });
+    if (!year) throw new NotFoundException('La gestión indicada no existe.');
+    if (year.status === 'CLOSED') {
+      throw new BadRequestException(
+        `La gestión ${year.year} está cerrada: no se pueden importar inscripciones.`,
+      );
+    }
+
     // cellDates: las fechas llegan como fecha y no como número de serie.
     const workbook = xlsx.read(file.buffer, {
       type: 'buffer',
@@ -345,6 +358,18 @@ export class StudentsService {
           let student = await tx.student.findUnique({
             where: { ciHash: studentCiHash },
           });
+
+          if (
+            student &&
+            !sameStudentName(student, {
+              names: nombres,
+              lastNamePaterno: rowData.Apellido_Paterno,
+            })
+          ) {
+            throw new Error(
+              `El CI ya pertenece a ${[student.names, student.lastNamePaterno].filter(Boolean).join(' ')}, no a ${[nombres, rowData.Apellido_Paterno].filter(Boolean).join(' ').toUpperCase()}. Revisa el CI de la fila.`,
+            );
+          }
 
           if (!student) {
             student = await tx.student.create({

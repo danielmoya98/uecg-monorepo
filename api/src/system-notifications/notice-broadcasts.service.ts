@@ -240,8 +240,12 @@ export class NoticeBroadcastsService {
   }
 
   async history(page = 1, limit = 20) {
+    // Un parámetro no numérico (?page=abc) llega como NaN: se usa el valor por defecto.
+    if (!Number.isFinite(page)) page = 1;
+    if (!Number.isFinite(limit)) limit = 20;
     const take = Math.min(Math.max(limit, 1), 50);
-    const skip = (Math.max(page, 1) - 1) * take;
+    page = Math.max(Math.trunc(page), 1);
+    const skip = (page - 1) * take;
     const [total, items] = await Promise.all([
       this.prisma.noticeBroadcast.count(),
       this.prisma.noticeBroadcast.findMany({
