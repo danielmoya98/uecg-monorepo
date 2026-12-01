@@ -196,3 +196,50 @@ export interface TeacherTodayClass {
   status: 'DONE' | 'NOW' | 'UPCOMING'
   attendanceTaken: boolean
 }
+
+/** Panel de secretaría (GET /dashboard/secretary). */
+export interface SecretaryClassroomSeats {
+  id: string
+  level: string
+  grade: string
+  section: string
+  shift: string
+  capacity: number
+  enrolled: number
+}
+
+export interface SecretaryRecentEnrollment {
+  id: string
+  date: string
+  status: string
+  type: string
+  studentName: string
+  classroom: { level: string; grade: string; section: string }
+}
+
+export interface SecretaryStats {
+  academicYear: { id: string; year: number; status: string }
+  enrollments: {
+    inscribed: number
+    inReview: number
+    observed: number
+    withdrawn: number
+    rejected: number
+    newThisWeek: number
+  }
+  pending: {
+    dataUpdates: number
+    oldestDataUpdateAt: string | null
+    withoutRude: number
+    withoutGuardian: number
+    observed: number
+  }
+  seats: {
+    capacity: number
+    enrolled: number
+    free: number
+    fullClassrooms: number
+    classrooms: SecretaryClassroomSeats[]
+  }
+  recent: SecretaryRecentEnrollment[]
+}

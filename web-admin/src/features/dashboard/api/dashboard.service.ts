@@ -1,5 +1,5 @@
 import { api } from "@/shared/api/client";
-import type { RootStats, GlobalStats, TeacherStats, TeacherYearSummary } from "../types/dashboard.types";
+import type { RootStats, GlobalStats, TeacherStats, TeacherYearSummary, SecretaryStats } from "../types/dashboard.types";
 
 export const DashboardService = {
   getRootStats: async (): Promise<RootStats> => {
@@ -20,6 +20,14 @@ export const DashboardService = {
   /** Resultado de una gestión para el docente (por defecto, la última cerrada). */
   getTeacherYearSummary: async (academicYearId?: string): Promise<TeacherYearSummary | null> => {
     const response = await api.get<TeacherYearSummary | null>("/dashboard/teacher/summary", {
+      params: academicYearId ? { academicYearId } : undefined,
+    });
+    return response.data || null;
+  },
+
+  /** Panel de secretaría de la gestión indicada (o la activa / la última en planificación). */
+  getSecretaryStats: async (academicYearId?: string): Promise<SecretaryStats | null> => {
+    const response = await api.get<SecretaryStats | null>("/dashboard/secretary", {
       params: academicYearId ? { academicYearId } : undefined,
     });
     return response.data || null;

@@ -1045,6 +1045,118 @@ export class DashboardService {
       }),
     };
   }
+
+  // ======================================================
+  // SECRETARÍA
+  // ======================================================
+
+  /**
+   * Panel de secretaría para una gestión (la indicada, la activa o la última en
+   * planificación): estado de las inscripciones, trámites pendientes que le
+   * tocan (solicitudes RUDE de apoderados, fichas por completar, estudiantes sin
+   * apoderado, observados), cupos por curso y últimas inscripciones.
+   */
+  async getSecretaryStats(academicYearId?: string) {
+    const year = academicYearId
+      ? await this.prisma.academicYear.findUnique({ where: { id: academicYearId }, select: { id: true, year: true, status: true } })
+      : ((await this.prisma.academicYear.findFirst({ where: { status: 'ACTIVE' }, select: { id: true, year: true, status: true } })) ??
+        (await this.prisma.academicYear.findFirst({
+          where: { status: 'PLANNING' },
+          orderBy: { year: 'desc' },
+          select: { id: true, year: true, status: true },
+        })));
+    if (!year) return null;
+
+    const inYear = { academicYearId: year.id };
+    const activeYear = { academicYear: { status: 'ACTIVE' as const } };
+    // Ocupan cupo mientras no se retiren, trasladen o rechacen.
+    const holdsSeat = { in: ['INSCRITO', 'REVISION_SIE', 'OBSERVADO'] as ('INSCRITO' | 'REVISION_SIE' | 'OBSERVADO')[] };
+    const weekAgo = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000);
+
+    const [byStatus, newThisWeek, withoutRude, withoutGuardian, pendingUpdates, oldestUpdate, classrooms, seats, recent] =
+      await Promise.all([
+        this.prisma.enrollment.groupBy({ by: ['status'], where: inYear, _count: { _all: true } }),
+        this.prisma.enrollment.count({ where: { ...inYear, date: { gte: weekAgo } } }),
+        this.prisma.enrollment.count({ where: { ...inYear, status: holdsSeat, rudeRecord: { is: null } } }),
+        this.prisma.enrollment.count({ where: { ...inYear, status: holdsSeat, student: { guardians: { none: {} } } } }),
+        // Igual que la bandeja de actualizaciones: los apoderados solo actualizan
+        // la inscripción de la gestión activa.
+        this.prisma.dataUpdateRequest.count({ where: { status: 'PENDING', enrollment: activeYear } }),
+        this.prisma.dataUpdateRequest.findFirst({
+          where: { status: 'PENDING', enrollment: activeYear },
+          orderBy: { createdAt: 'asc' },
+          select: { createdAt: true },
+        }),
+        this.prisma.classroom.findMany({
+          where: inYear,
+          select: { id: true, level: true, grade: true, section: true, shift: true, capacity: true },
+        }),
+        this.prisma.enrollment.groupBy({ by: ['classroomId'], where: { ...inYear, status: holdsSeat }, _count: { _all: true } }),
+        this.prisma.enrollment.findMany({
+          where: inYear,
+          orderBy: { date: 'desc' },
+          take: 6,
+          select: {
+            id: true,
+            date: true,
+            status: true,
+            enrollmentType: true,
+            student: { select: { names: true, lastNamePaterno: true, lastNameMaterno: true } },
+            classroom: { select: { level: true, grade: true, section: true } },
+          },
+        }),
+      ]);
+
+    const count = (st: string) => byStatus.find((b) => b.status === st)?._count._all ?? 0;
+    const taken = new Map(seats.map((s) => [s.classroomId, s._count._all]));
+    const rooms = classrooms
+      .map((c) => ({
+        id: c.id,
+        level: c.level,
+        grade: c.grade,
+        section: c.section,
+        shift: c.shift,
+        capacity: c.capacity,
+        enrolled: taken.get(c.id) ?? 0,
+      }))
+      .sort((a, b) => b.enrolled / (b.capacity || 1) - a.enrolled / (a.capacity || 1));
+    const capacity = rooms.reduce((n, r) => n + r.capacity, 0);
+    const enrolled = rooms.reduce((n, r) => n + r.enrolled, 0);
+
+    return {
+      academicYear: year,
+      enrollments: {
+        inscribed: count('INSCRITO'),
+        inReview: count('REVISION_SIE'),
+        observed: count('OBSERVADO'),
+        withdrawn: count('RETIRADO') + count('TRASLADO'),
+        rejected: count('RECHAZADO'),
+        newThisWeek,
+      },
+      pending: {
+        dataUpdates: pendingUpdates,
+        oldestDataUpdateAt: oldestUpdate?.createdAt ?? null,
+        withoutRude,
+        withoutGuardian,
+        observed: count('OBSERVADO'),
+      },
+      seats: {
+        capacity,
+        enrolled,
+        free: Math.max(0, capacity - enrolled),
+        fullClassrooms: rooms.filter((r) => r.capacity > 0 && r.enrolled >= r.capacity).length,
+        classrooms: rooms,
+      },
+      recent: recent.map((e) => ({
+        id: e.id,
+        date: e.date,
+        status: e.status,
+        type: e.enrollmentType,
+        studentName: [e.student.lastNamePaterno, e.student.lastNameMaterno, e.student.names].filter(Boolean).join(' '),
+        classroom: e.classroom,
+      })),
+    };
+  }
 }
 
 /** Id que no existe: sin clases (vacaciones). */
