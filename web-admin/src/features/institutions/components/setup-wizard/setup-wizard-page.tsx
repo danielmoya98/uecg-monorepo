@@ -1,7 +1,8 @@
 import { useState, useMemo } from 'react';
 import { useForm, type Resolver, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useNavigate } from '@tanstack/react-router';
+import { useNavigate, useRouter } from '@tanstack/react-router';
+import { queryClient } from '@/app/providers/query-client';
 import { toast } from 'sonner';
 import { ShieldCheck, Building2, Sliders, CheckCircle2, ArrowRight, ArrowLeft, Sparkles, School, User, Info, Lock, Snowflake, FileText } from 'lucide-react';
 import logoSvg from '@/assets/logo.svg';
@@ -117,8 +118,13 @@ export default function SetupWizardPage() {
   const [currentStep, setCurrentStep] = useState(1);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [completedData, setCompletedData] = useState<SetupCredentialData | null>(null);
+  // Sesión de la directora recién creada. Se guarda al pulsar "Ingresar al
+  // Panel": guardarla antes vuelve a montar el router (clave por usuario) y se
+  // perdería la pantalla de bienvenida con sus credenciales.
+  const [directorSession, setDirectorSession] = useState<Parameters<typeof AuthService.saveSessionMetadata>[0] | null>(null);
   const [isGeneratingPdf, setIsGeneratingPdf] = useState(false);
   const navigate = useNavigate();
+  const router = useRouter();
 
   const handleDownloadPdf = async (dataToDownload: SetupCredentialData) => {
     setIsGeneratingPdf(true);
@@ -316,7 +322,7 @@ export default function SetupWizardPage() {
 
       const response = await AuthService.setupInitialDirector(payload);
       if (response?.user) {
-        AuthService.saveSessionMetadata(response.user);
+        setDirectorSession(response.user);
       }
 
       const credentialData: SetupCredentialData = {
@@ -463,7 +469,16 @@ export default function SetupWizardPage() {
             </button>
 
             <Button variant="success" size="lg"
-              onClick={() => navigate({ to: '/dashboard' })} className="w-full sm:w-auto"
+              onClick={async () => {
+                // Igual que el login: sesión, cookie de control, caché limpia y el
+                // router reevaluado antes de entrar a la zona privada.
+                if (directorSession) AuthService.saveSessionMetadata(directorSession);
+                document.cookie = 'uecg_is_logged_in=true; path=/; max-age=28800; SameSite=Lax';
+                queryClient.clear();
+                await router.invalidate();
+                navigate({ to: '/dashboard' });
+              }}
+              className="w-full sm:w-auto"
             >
               Ingresar al Panel de Control <ArrowRight className="w-4 h-4" />
             </Button>
@@ -566,7 +581,16 @@ export default function SetupWizardPage() {
 
         {/* Form Card */}
         <form
-          onSubmit={handleSubmit(onSubmit)}
+          onSubmit={(e) => {
+            // Solo el paso 4 registra el colegio. En los anteriores (Enter en un
+            // campo) se valida el paso y se avanza.
+            if (currentStep < 4) {
+              e.preventDefault();
+              void handleNextStep();
+              return;
+            }
+            void handleSubmit(onSubmit)(e);
+          }}
           className="bg-white text-uecg-text border border-white/30 shadow-2xl p-6 sm:p-8 md:p-10 flex flex-col justify-between"
         >
           {/* STEP 1: Directora Titular */}
@@ -1134,14 +1158,16 @@ export default function SetupWizardPage() {
               <div />
             )}
 
+            {/* Claves distintas: el botón "Siguiente" no se reutiliza como el de
+                enviar, así el clic que llega al paso 4 no registra el colegio. */}
             {currentStep < 4 ? (
-              <Button variant="primary"
+              <Button key="next" variant="primary"
                 onClick={handleNextStep}
               >
                 Siguiente <ArrowRight className="w-3.5 h-3.5" />
               </Button>
             ) : (
-              <Button variant="success" size="lg"
+              <Button key="submit" variant="success" size="lg"
                 type="submit"
                 disabled={isSubmitting}
               >
