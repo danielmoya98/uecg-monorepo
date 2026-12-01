@@ -10,7 +10,7 @@ import { useTheme } from '@/app/providers/theme-provider'
 import { MASTER_SIDEBAR_LINKS } from '@/shared/constants/navigation'
 import { THEME_PALETTES } from '@/shared/constants/theme-palettes'
 import { useDocumentTitle } from '@/shared/hooks/use-document-title'
-import { SeasonBanner } from '@/features/academic-years'
+import { SeasonBanner, WorkingYearBanner } from '@/features/academic-years'
 
 /** Pantallas que no están en el menú lateral. */
 const EXTRA_TITLES: Array<[RegExp, string]> = [
@@ -70,6 +70,7 @@ export function PrivateDashboardLayout({ children }: Props) {
       <Sidebar />
       <div className="flex flex-1 min-w-0 flex-col overflow-hidden">
         <TopNav search={<CommandPalette extraActions={appActions} />} />
+        <WorkingYearBanner />
         <SeasonBanner />
         {/* Contenedor Principal con Transición Suave Suiza */}
         <main className="flex-1 overflow-x-hidden overflow-y-auto p-4 sm:p-6 lg:p-8 relative">

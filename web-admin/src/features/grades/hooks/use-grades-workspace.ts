@@ -1,14 +1,14 @@
+import { useWorkingYear } from '@/features/academic-years/hooks/use-working-year'
 import { useState, useEffect } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { useNavigate, useRouteContext } from '@tanstack/react-router'
 import { toast } from 'sonner'
 
-import { AcademicYearsService } from '@/features/academic-years/api/academic-years.service'
 import { ClassroomsService } from '@/features/classrooms/api/classrooms.service'
 import { TeacherAssignmentsService } from '@/features/teacher-assignments/api/teacher-assignments.service'
 import { GradesService } from '../api/grades.service'
 import type { GradeInput, BulkGradesPayload } from '../types/grades.types'
-import type { CurrentAcademicYear, GradingMode } from '@/features/academic-years/types/academic-years.types'
+import type { GradingMode } from '@/features/academic-years/types/academic-years.types'
 import { apiErrorMessage } from '@/shared/api/api-error'
 
 
@@ -37,10 +37,7 @@ export const useGradesWorkspace = () => {
   const [gradesDict, setGradesDict] = useState<Record<string, GradeInput>>({})
 
   // 4. Consultas a la API
-  const { data: currentYear } = useQuery<CurrentAcademicYear>({
-    queryKey: ['currentAcademicYear'],
-    queryFn: AcademicYearsService.getCurrent,
-  })
+  const { data: currentYear } = useWorkingYear()
 
   const { data: pendingRequests = [] } = useQuery({
     queryKey: ['pending-grade-change-requests'],

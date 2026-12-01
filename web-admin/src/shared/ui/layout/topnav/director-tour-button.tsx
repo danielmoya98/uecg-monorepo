@@ -1,12 +1,14 @@
+import { useWorkingYear } from '@/features/academic-years/hooks/use-working-year'
 import { Compass } from 'lucide-react'
 import { useQuery } from '@tanstack/react-query'
 import { AcademicYearsService } from '@/features/academic-years/api/academic-years.service'
 import { useTourStore } from '@/features/academic-years/store/use-tour-store'
-import { useAppStore } from '@/shared/store/use-app-store'
 import { useRouteContext } from '@tanstack/react-router'
 
 export default function DirectorTourButton() {
-  const { selectedYearId } = useAppStore()
+  const working = useWorkingYear()
+  const wy = working.data
+  const selectedYearId = wy && !working.isClosed ? wy.id : null
   const { user } = useRouteContext({ from: '/_authenticated' })
   const { startTour, resetTourForYear } = useTourStore()
 

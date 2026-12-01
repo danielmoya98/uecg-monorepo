@@ -1,8 +1,8 @@
+import { useWorkingYear } from '@/features/academic-years/hooks/use-working-year'
 import { useQuery, keepPreviousData } from '@tanstack/react-query'
 import { useDebounce } from '@/shared/hooks/use-debounce'
 import { EnrollmentsService } from '@/features/enrollments/api/enrollments.service'
 import { ClassroomsService } from '@/features/classrooms/api/classrooms.service'
-import { AcademicYearsService } from '@/features/academic-years/api/academic-years.service'
 import { GRADE_DISPLAY_MAP } from '@/features/classrooms/types/classrooms.types'
 
 export interface StudentHit {
@@ -47,12 +47,7 @@ export function usePaletteSearch(query: string, opts: { open: boolean; students:
   const debounced = useDebounce(query.trim(), 250)
   const active = opts.open && debounced.length >= MIN_CHARS
 
-  const year = useQuery({
-    queryKey: ['currentAcademicYear'],
-    queryFn: AcademicYearsService.getCurrent,
-    staleTime: 5 * 60 * 1000,
-    enabled: opts.open && (opts.students || opts.classrooms),
-  })
+  const year = useWorkingYear()
   const academicYearId = (year.data as { id?: string } | undefined)?.id
 
   const students = useQuery({
@@ -97,7 +92,7 @@ export function usePaletteSearch(query: string, opts: { open: boolean; students:
     active,
     students: active && opts.students ? (students.data ?? []) : [],
     classrooms: active && opts.classrooms ? (classrooms.data ?? []) : [],
-    loadingStudents: active && opts.students && (students.isFetching || (!academicYearId && year.isFetching)),
+    loadingStudents: active && opts.students && (students.isFetching || (!academicYearId && year.isLoading)),
     loadingClassrooms: active && opts.classrooms && classrooms.isFetching,
     isStale: debounced !== query.trim(),
   }

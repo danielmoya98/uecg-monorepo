@@ -1,3 +1,4 @@
+import { useWorkingYear } from '@/features/academic-years/hooks/use-working-year'
 import { useState, useEffect } from 'react'
 import { FileText, Calendar, AlertTriangle, CheckCircle, UserCheck } from 'lucide-react'
 
@@ -53,11 +54,12 @@ export const JustificationsPanel = () => {
     }
   }, [recordToJustify])
 
-  // 1. Buscador de Alumnos con Debounce
+  // 1. Buscador de Alumnos con Debounce (solo la gestión elegida: sin duplicados entre gestiones)
+  const { data: workingYear } = useWorkingYear()
   const { data: studentsData, isLoading: isSearching } = useQuery({
-    queryKey: ['search_students_justification', debouncedSearch],
-    queryFn: () => EnrollmentsService.getAll({ page: 1, search: debouncedSearch, limit: 5 }),
-    enabled: debouncedSearch.length > 2,
+    queryKey: ['search_students_justification', debouncedSearch, workingYear?.id],
+    queryFn: () => EnrollmentsService.getAll({ page: 1, search: debouncedSearch, limit: 5, academicYearId: workingYear?.id }),
+    enabled: debouncedSearch.length > 2 && !!workingYear?.id,
   })
   const foundStudents = (studentsData?.data || []) as Enrollment[]
 
