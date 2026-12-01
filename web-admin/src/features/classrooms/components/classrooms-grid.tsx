@@ -1,6 +1,7 @@
 import { ArrowRight, BookOpen, MapPin, Trash2, UserCheck, Users } from 'lucide-react'
 import { SwissEmptyState, Skeleton, Button, IconButton } from '@/shared/ui'
 import { GRADE_DISPLAY_MAP, type Classroom } from '../types/classrooms.types'
+import { shiftLabel } from '@/shared/lib/shift-label'
 
 interface ClassroomsGridProps {
   classrooms: Classroom[]
@@ -84,7 +85,7 @@ export function ClassroomsGrid({
                         {c.level}
                       </span>
                       <span className="text-micro font-bold uppercase tracking-widest text-uecg-gray">
-                        • {c.shift}
+                        • {shiftLabel(c.shift)}
                       </span>
                     </div>
                   </div>

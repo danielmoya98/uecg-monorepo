@@ -38,7 +38,7 @@ describe('Módulo Timetables - Pruebas Unitarias y de Humo', () => {
         />
       )
 
-      expect(screen.getByText(/Turno MANANA/i)).toBeInTheDocument()
+      expect(screen.getByText(/Turno Mañana/i)).toBeInTheDocument()
       expect(screen.getByText(/Quinto "B"/i)).toBeInTheDocument()
       expect(screen.getByText(/Nivel SECUNDARIA/i)).toBeInTheDocument()
       expect(screen.getByText(/Ver Horario/i)).toBeInTheDocument()

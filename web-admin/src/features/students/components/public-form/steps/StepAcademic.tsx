@@ -4,6 +4,7 @@ import type { RudeFormValues } from "@/features/students/api/student.schema";
 import { ClassroomsService } from "@/features/classrooms/api/classrooms.service";
 import { Spinner } from '@/shared/ui'
 import type { Classroom } from '@/features/classrooms/types/classrooms.types'
+import { shiftLabel } from '@/shared/lib/shift-label'
 
 function CourseSelector({ academicYearId }: { academicYearId: string }) {
     const {
@@ -36,7 +37,7 @@ function CourseSelector({ academicYearId }: { academicYearId: string }) {
             <option value="">-- SELECCIONE UN CURSO --</option>
             {classrooms.map((c: Classroom) => (
                 <option key={c.id} value={c.id}>
-                    {c.level} - {c.grade} "{c.section}" (Turno {c.shift})
+                    {c.level} - {c.grade} "{c.section}" (Turno {shiftLabel(c.shift)})
                 </option>
             ))}
         </select>

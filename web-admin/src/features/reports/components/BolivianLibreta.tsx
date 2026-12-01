@@ -3,6 +3,7 @@ import { Page, Text, View, Document, StyleSheet } from "@react-pdf/renderer";
 import { numeroALetras } from "@/shared/utils/number-to-letters";
 import { QUALITATIVE_LEGEND, qualitativeOf } from "@/shared/utils/qualitative-scale";
 import { GRADE_DISPLAY_MAP } from "@/features/classrooms/types/classrooms.types";
+import { shiftLabel } from "@/shared/lib/shift-label";
 
 // Interfaces estrictas para erradicar el tipo 'any'
 export interface Asignatura {
@@ -177,7 +178,7 @@ export const BolivianLibreta = ({ data }: BolivianLibretaProps) => {
             </Text>
             <Text style={styles.detailRow}>
               <Text style={styles.labelBold}>Turno: </Text>
-              <Text>{classroom.shift || "-"}</Text>
+              <Text>{shiftLabel(classroom.shift) || "-"}</Text>
             </Text>
           </View>
 

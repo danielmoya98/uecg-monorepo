@@ -6,6 +6,7 @@ import type { TeacherAssignment } from '../types/teacher-assignments.types'
 import { Spinner, Button } from '@/shared/ui'
 import type { User } from '@/features/users/types/users.types'
 import { useResetOnChange } from '@/shared/hooks/use-reset-on-change'
+import { shiftLabel } from '@/shared/lib/shift-label'
 
 
 // ==========================================
@@ -334,7 +335,7 @@ export const CloneAssignmentsDrawer = ({
                               {c.grade} "{c.section}"
                             </span>
                             <span className="text-micro font-bold text-uecg-gray uppercase tracking-widest">
-                              Turno {c.shift}
+                              Turno {shiftLabel(c.shift)}
                             </span>
                           </div>
                         </label>

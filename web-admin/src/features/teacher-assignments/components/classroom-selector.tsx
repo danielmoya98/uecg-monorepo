@@ -1,5 +1,6 @@
 import { BookOpen, ChevronRight, MapPin } from 'lucide-react'
 import type { Classroom } from '@/features/classrooms/types/classrooms.types'
+import { shiftLabel } from '@/shared/lib/shift-label'
 
 const ClassroomBadge = ({ section, level, isActive }: { section: string; level: string; isActive: boolean }) => {
   let bgColor = isActive ? 'bg-white text-uecg-blue' : 'bg-uecg-blue text-white'
@@ -71,7 +72,7 @@ export const ClassroomSelector = ({
                         isActive ? 'text-blue-100' : 'text-uecg-gray'
                       }`}
                     >
-                      {c.level} • {c.shift}
+                      {c.level} • {shiftLabel(c.shift)}
                     </p>
 
                     {isFixedBaseMode && (

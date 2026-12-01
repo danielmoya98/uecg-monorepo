@@ -9,6 +9,7 @@ import type { TeacherAssignment } from '../types/teacher-assignments.types'
 import AssignmentsTable from './assignments-table'
 import { Spinner, Button } from '@/shared/ui'
 import type { User } from '@/features/users/types/users.types'
+import { shiftLabel } from '@/shared/lib/shift-label'
 
 // ==========================================
 // COMPONENTE VISUAL: Combobox Suizo Accesible
@@ -220,7 +221,7 @@ export const AssignmentPanel = ({
 
         <div className="relative z-10">
           <span className="text-micro font-black text-uecg-blue bg-white px-2 py-1 uppercase tracking-widest shadow-sm">
-            {classroom.level} • {classroom.shift}
+            {classroom.level} • {shiftLabel(classroom.shift)}
           </span>
           <h2 className="text-3xl md:text-4xl font-black uppercase tracking-tighter mt-3 text-white">
             {classroom.grade} "{classroom.section}"

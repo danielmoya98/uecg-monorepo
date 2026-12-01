@@ -4,6 +4,7 @@ import { AlertTriangle, Trash2, X, Clock } from 'lucide-react'
 import { AnimatePresence, m } from 'framer-motion'
 import type { ClassPeriod } from '../types/class-periods.types'
 import { Spinner, Button, IconButton } from '@/shared/ui'
+import { shiftLabel } from '@/shared/lib/shift-label'
 
 interface DeleteClassPeriodDrawerProps {
   isOpen: boolean
@@ -143,7 +144,7 @@ export default function DeleteClassPeriodDrawer({
                     </p>
                     <p className="text-micro font-bold text-uecg-gray flex items-center gap-1 mt-0.5 font-mono">
                       <Clock className="w-3 h-3 text-uecg-blue" />
-                      {period.startTime} — {period.endTime} ({period.shift})
+                      {period.startTime} — {period.endTime} ({shiftLabel(period.shift)})
                     </p>
                   </div>
                 </div>
