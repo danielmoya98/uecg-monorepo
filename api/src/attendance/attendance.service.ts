@@ -80,6 +80,62 @@ export class AttendanceService {
       : this.getSafeLocalDate(input);
   }
 
+  /** Hoy en Bolivia (America/La_Paz) a medianoche UTC, como las fechas de asistencia. */
+  private boliviaToday(): Date {
+    const iso = new Intl.DateTimeFormat('en-CA', {
+      timeZone: 'America/La_Paz',
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+    }).format(new Date());
+    return new Date(`${iso}T00:00:00.000Z`);
+  }
+
+  /**
+   * La asistencia solo se registra para días que ya ocurrieron y que caen dentro
+   * de la gestión del curso (no se adelantan faltas ni se cargan fuera del año).
+   */
+  private assertRecordableDate(
+    dateOnly: Date,
+    year: { startDate: Date; endDate: Date },
+  ) {
+    if (dateOnly.getTime() > this.boliviaToday().getTime()) {
+      throw new BadRequestException('No se puede registrar asistencia de una fecha futura.');
+    }
+    const day = dateOnly.toISOString().slice(0, 10);
+    const start = year.startDate.toISOString().slice(0, 10);
+    const end = year.endDate.toISOString().slice(0, 10);
+    if (day < start || day > end) {
+      throw new BadRequestException(
+        `La fecha ${day} está fuera de la gestión del curso (${start} al ${end}).`,
+      );
+    }
+  }
+
+  /**
+   * Cada estudiante de la lista debe estar inscrito en el curso indicado, y la
+   * asignación (si viene) debe ser de ese curso: evita marcar a alumnos de otros
+   * cursos usando la carga horaria propia.
+   */
+  private async assertRosterBelongsToClassroom(bulkData: BulkAttendanceDto) {
+    const ids = [...new Set(bulkData.records.map((r) => r.enrollmentId))];
+    const inClassroom = await this.prisma.enrollment.count({
+      where: { id: { in: ids }, classroomId: bulkData.classroomId },
+    });
+    if (inClassroom !== ids.length) {
+      throw new BadRequestException('Hay estudiantes en la lista que no pertenecen a este curso.');
+    }
+    if (bulkData.teacherAssignmentId) {
+      const assignment = await this.prisma.teacherAssignment.findFirst({
+        where: { id: bulkData.teacherAssignmentId, classroomId: bulkData.classroomId },
+        select: { id: true },
+      });
+      if (!assignment) {
+        throw new BadRequestException('La materia indicada no corresponde a este curso.');
+      }
+    }
+  }
+
   /**
    * Bloquea el registro en días de descanso pedagógico o suspensión de clases
    * (no hubo clases: no puede haber faltas ni atrasos).
@@ -443,9 +499,14 @@ export class AttendanceService {
     const now = new Date();
     const classroomShift = await this.prisma.classroom.findUnique({
       where: { id: bulkData.classroomId },
-      select: { shift: true },
+      select: { shift: true, academicYear: { select: { startDate: true, endDate: true } } },
     });
-    await this.ensureSchoolDay(dateOnly, classroomShift?.shift);
+    if (!classroomShift) {
+      throw new NotFoundException('El curso indicado no existe.');
+    }
+    this.assertRecordableDate(dateOnly, classroomShift.academicYear);
+    await this.assertRosterBelongsToClassroom(bulkData);
+    await this.ensureSchoolDay(dateOnly, classroomShift.shift);
 
     // Obtenemos las reglas cacheadas
     const institution = await this.getInstitutionRules();

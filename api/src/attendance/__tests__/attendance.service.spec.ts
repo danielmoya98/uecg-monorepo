@@ -36,6 +36,8 @@ describe('AttendanceService', () => {
       findMany: jest.fn(),
       findUnique: jest.fn(),
       findFirst: jest.fn(),
+      // Por defecto, todos los alumnos de la lista son del curso.
+      count: jest.fn(async ({ where }: { where: { id: { in: string[] } } }) => where.id.in.length),
     },
     attendanceRecord: {
       findMany: jest.fn(),
@@ -53,7 +55,10 @@ describe('AttendanceService', () => {
       findMany: jest.fn(),
     },
     classroom: {
-      findUnique: jest.fn().mockResolvedValue({ shift: 'MANANA' }),
+      findUnique: jest.fn().mockResolvedValue({
+        shift: 'MANANA',
+        academicYear: { startDate: new Date('2026-02-01'), endDate: new Date('2026-12-10') },
+      }),
     },
     $transaction: jest.fn((ops) => Promise.all(ops)),
   };
@@ -117,7 +122,10 @@ describe('AttendanceService', () => {
       workingDays: 5,
       earliestDate: '2026-06-01',
     });
-    mockPrisma.classroom.findUnique.mockResolvedValue({ shift: 'MANANA' });
+    mockPrisma.classroom.findUnique.mockResolvedValue({
+      shift: 'MANANA',
+      academicYear: { startDate: new Date('2026-02-01'), endDate: new Date('2026-12-10') },
+    });
   });
 
   describe('verifyTeacherClassroomAccess (ABAC / Seguridad)', () => {
@@ -204,6 +212,59 @@ describe('AttendanceService', () => {
       expect(mockEventEmitter.emit).toHaveBeenCalledWith(
         'attendance.bulk.registered',
         expect.anything(),
+      );
+    });
+  });
+
+  describe('saveBulkAttendance · fecha y lista válidas', () => {
+    const director = {
+      userId: 'dir-1',
+      email: 'dir@uecg.edu.bo',
+      role: 'DIRECTOR',
+      permissions: [SystemPermissions.MANAGE_ALL_ATTENDANCE],
+    };
+    const base = {
+      classroomId: 'class-1',
+      classPeriodId: 'period-1',
+      teacherAssignmentId: 'assign-1',
+      date: '2026-06-01',
+      records: [{ enrollmentId: 'enr-1', status: AttendanceStatus.PRESENT }],
+    };
+
+    beforeEach(() => {
+      mockPrisma.trimester.findFirst.mockResolvedValue({ id: 'tri-1', isOpen: true });
+      mockPrisma.teacherAssignment.findFirst.mockResolvedValue({ id: 'assign-1' });
+      mockPrisma.teacherSubstitution.findFirst.mockResolvedValue(null);
+      mockPrisma.attendanceJustification.findMany.mockResolvedValue([]);
+    });
+
+    it('rechaza una fecha futura', async () => {
+      const future = new Date(Date.now() + 3 * 86_400_000).toISOString().slice(0, 10);
+      await expect(
+        service.saveBulkAttendance({ ...base, date: future } as any, director as any),
+      ).rejects.toThrow(/fecha futura/);
+      expect(mockPrisma.$transaction).not.toHaveBeenCalled();
+    });
+
+    it('rechaza una fecha fuera de la gestión del curso', async () => {
+      await expect(
+        service.saveBulkAttendance({ ...base, date: '2026-01-15' } as any, director as any),
+      ).rejects.toThrow(/fuera de la gestión/);
+    });
+
+    it('rechaza alumnos que no son del curso', async () => {
+      mockPrisma.enrollment.count.mockResolvedValueOnce(0);
+      await expect(service.saveBulkAttendance(base as any, director as any)).rejects.toThrow(
+        /no pertenecen a este curso/,
+      );
+      expect(mockPrisma.$transaction).not.toHaveBeenCalled();
+    });
+
+    it('rechaza una materia de otro curso', async () => {
+      // 1ª consulta: suplencia del titular (no aplica); 2ª: la materia en el curso.
+      mockPrisma.teacherAssignment.findFirst.mockResolvedValueOnce(null);
+      await expect(service.saveBulkAttendance(base as any, director as any)).rejects.toThrow(
+        /no corresponde a este curso/,
       );
     });
   });
