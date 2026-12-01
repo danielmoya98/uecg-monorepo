@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from "react";
 import { Link, useRouteContext } from "@tanstack/react-router";
-import { LogOut, ChevronDown, User } from "lucide-react";
+import { LogOut, ChevronDown, User, Compass } from "lucide-react";
+import { useWelcomeTourRequest } from "../welcome-tour.store";
 import { AuthService } from "@/features/auth/api/auth.service";
 import { useAuthStore } from "@/features/auth/store/auth.store";
 
@@ -12,6 +13,7 @@ export default function UserProfileDropdown() {
   const authUser = useAuthStore((state) => state.user);
   const { user: contextUser } = useRouteContext({ from: '/_authenticated' });
   const user = authUser || contextUser;
+  const requestWelcomeTour = useWelcomeTourRequest((s) => s.request);
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
@@ -69,6 +71,18 @@ export default function UserProfileDropdown() {
             >
               <User className="w-4 h-4" /> Perfil de Usuario
             </Link>
+
+            <button
+              type="button"
+              id="btn-welcome-tour"
+              onClick={() => {
+                setIsOpen(false);
+                requestWelcomeTour();
+              }}
+              className="flex items-center gap-3 px-5 py-4 text-micro font-black uppercase tracking-widest text-uecg-text hover:bg-gray-50 hover:text-uecg-blue transition-colors w-full text-left border-t border-uecg-line cursor-pointer"
+            >
+              <Compass className="w-4 h-4" /> Guía de uso
+            </button>
 
             <button
               onClick={() => AuthService.logout()}

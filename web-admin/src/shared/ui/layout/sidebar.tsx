@@ -205,7 +205,7 @@ export function Sidebar() {
           const isSingleItem = category.items.length === 1 && category.id === "main";
 
           return (
-            <div key={category.id} className="flex flex-col">
+            <div key={category.id} className="flex flex-col" data-tour-category={category.id}>
               {/* Encabezado de la Categoría */}
               {isExpanded && !isSingleItem && (
                 <button

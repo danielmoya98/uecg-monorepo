@@ -258,6 +258,7 @@ export function CommandPalette({ extraActions = [] }: CommandPaletteProps) {
       <RadixDialog.Trigger asChild>
         <button
           type="button"
+          id="tour-global-search"
           aria-label="Abrir buscador (Ctrl+K)"
           className="flex items-center justify-center sm:justify-start h-10 w-10 shrink-0 sm:w-full sm:max-w-[320px] relative group text-left border border-uecg-line bg-uecg-surface hover:bg-uecg-card hover:border-uecg-blue transition-colors cursor-pointer"
         >

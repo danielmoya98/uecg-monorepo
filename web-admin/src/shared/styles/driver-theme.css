@@ -122,3 +122,15 @@
   color: #4b5563;
   border: 1px solid #e5e7eb;
 }
+
+/* Lista de pantallas de una sección (guía de bienvenida) */
+.tour-list {
+  margin: 0.5rem 0 0;
+  padding-left: 1rem;
+  list-style: disc;
+  font-size: 0.75rem;
+  line-height: 1.45;
+}
+.tour-list li + li {
+  margin-top: 0.15rem;
+}
