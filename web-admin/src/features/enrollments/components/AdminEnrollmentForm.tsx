@@ -62,12 +62,17 @@ export default function AdminEnrollmentForm() {
   });
 
   // Durante el cierre se puede inscribir a alumnos nuevos en la gestión siguiente (en planificación).
-  const { data: planningYears = [] } = useQuery({
+  const { data: planningYears = [], isLoading: isLoadingPlanning } = useQuery({
     queryKey: ["academicYears", "planning"],
     queryFn: async () => (await AcademicYearsService.getAll(1, 20, "")).data.filter((y) => y.status === "PLANNING"),
   });
   const [targetYearId, setTargetYearId] = useState<string | null>(null);
-  const yearId = targetYearId ?? currentYear?.id;
+  // Sin gestión activa (el colegio se prepara) se inscribe en la que está en planificación.
+  const yearId = targetYearId ?? currentYear?.id ?? planningYears[0]?.id;
+  const yearOptions = [
+    ...(currentYear ? [{ id: currentYear.id, label: `${currentYear.year} (vigente)` }] : []),
+    ...planningYears.map((y) => ({ id: y.id, label: `${y.year} (${currentYear ? "próxima" : "en planificación"})` })),
+  ];
 
   const methods = useForm<RudeFormValues>({
     resolver: zodResolver(rudeSchema),
@@ -105,7 +110,7 @@ export default function AdminEnrollmentForm() {
 
   const prevStep = () => setCurrentStep((prev) => Math.max(prev - 1, 1));
 
-  if (isLoadingYear) {
+  if (isLoadingYear || isLoadingPlanning) {
     return (
       <div className="flex justify-center p-12 border border-uecg-line bg-white">
         <Spinner size="xl" className="text-uecg-blue" />
@@ -113,13 +118,13 @@ export default function AdminEnrollmentForm() {
     );
   }
 
-  if (!currentYear) {
+  if (!yearId) {
     return (
       <div className="border border-red-200 bg-red-50 p-8 text-center mt-10">
         <AlertTriangle className="w-12 h-12 text-red-600 mx-auto mb-4" />
-        <h2 className="text-lg font-black uppercase tracking-tight text-red-600">No hay Gestión Activa</h2>
+        <h2 className="text-lg font-black uppercase tracking-tight text-red-600">No hay gestión para inscribir</h2>
         <p className="text-xs font-bold text-uecg-text mt-2 uppercase tracking-widest leading-relaxed">
-          Debe crear o activar una Gestión Académica antes de inscribir estudiantes.
+          Dirección debe crear la gestión escolar (activa o en planificación) antes de inscribir estudiantes.
         </p>
       </div>
     );
@@ -168,15 +173,15 @@ export default function AdminEnrollmentForm() {
         ))}
       </div>
 
-      {planningYears.length > 0 && (
+      {yearOptions.length > 1 && (
         <div className="flex flex-wrap items-center gap-2 px-8 pt-6">
           <span className="text-micro font-black uppercase tracking-widest text-uecg-secondary">Inscribir en la gestión</span>
-          {[{ id: currentYear.id, label: `${currentYear.year} (vigente)` }, ...planningYears.map((y) => ({ id: y.id, label: `${y.year} (próxima)` }))].map((y) => (
+          {yearOptions.map((y) => (
             <button
               key={y.id}
               type="button"
               onClick={() => {
-                setTargetYearId(y.id === currentYear.id ? null : y.id);
+                setTargetYearId(y.id === currentYear?.id ? null : y.id);
                 methods.setValue("classroomId", "");
               }}
               className={`px-3 py-1.5 border text-caption font-black ${yearId === y.id ? "bg-uecg-blue text-white border-uecg-blue" : "border-uecg-line text-uecg-text hover:bg-uecg-surface"}`}
