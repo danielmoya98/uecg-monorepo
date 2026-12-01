@@ -1,4 +1,4 @@
-import { Controller, Get, Req, UseGuards } from '@nestjs/common';
+import { Controller, Get, ParseUUIDPipe, Query, Req, UseGuards } from '@nestjs/common';
 
 import {
   ApiTags,
@@ -77,5 +77,18 @@ export class DashboardController {
   })
   async getTeacherStats(@Req() req: any) {
     return this.dashboardService.getTeacherStats(req.user.userId);
+  }
+
+  @Get('teacher/summary')
+  @RequirePermissions(SystemPermissions.READ_OWN_DASHBOARD)
+  @ApiOperation({
+    summary:
+      'Resultado de una gestión para el docente (por defecto, la última cerrada): estudiantes, promedios, aprobados, promovidos y asistencia.',
+  })
+  async getTeacherYearSummary(
+    @Req() req: any,
+    @Query('academicYearId', new ParseUUIDPipe({ optional: true })) academicYearId?: string,
+  ) {
+    return this.dashboardService.getTeacherYearSummary(req.user.userId, academicYearId);
   }
 }

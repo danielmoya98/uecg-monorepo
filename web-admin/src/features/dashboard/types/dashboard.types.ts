@@ -149,6 +149,42 @@ export interface TeacherStats {
     missing: number
     total: number
   }>
+  /** IN_SESSION: hay clases. VACATION: sin agenda; resultado de la última gestión. */
+  mode?: 'IN_SESSION' | 'VACATION'
+  upcomingYear?: { year: number; startDate: string } | null
+  nextYearLoad?: TeacherLoadItem[]
+  yearSummary?: TeacherYearSummary | null
+}
+
+export interface TeacherLoadItem {
+  subject: string
+  group: string
+  level: string
+}
+
+/** Resultado de una gestión para el docente (GET /dashboard/teacher/summary). */
+export interface TeacherYearSummary {
+  year: { id: string; year: number; status: 'PLANNING' | 'ACTIVE' | 'CLOSED' }
+  studentsCount: number
+  outcomes: { promoted: number; retained: number; graduated: number; pending: number }
+  attendance: {
+    total: number
+    present: number
+    late: number
+    absent: number
+    excused: number
+    rate: number | null
+  }
+  courses: Array<{
+    assignmentId: string
+    subject: string
+    group: string
+    level: string
+    students: number
+    average: number | null
+    approved: number
+    failed: number
+  }>
 }
 
 export interface TeacherTodayClass {

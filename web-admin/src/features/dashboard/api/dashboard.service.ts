@@ -1,5 +1,5 @@
 import { api } from "@/shared/api/client";
-import type { RootStats, GlobalStats, TeacherStats } from "../types/dashboard.types";
+import type { RootStats, GlobalStats, TeacherStats, TeacherYearSummary } from "../types/dashboard.types";
 
 export const DashboardService = {
   getRootStats: async (): Promise<RootStats> => {
@@ -15,5 +15,13 @@ export const DashboardService = {
   getTeacherStats: async (): Promise<TeacherStats> => {
     const response = await api.get<TeacherStats>("/dashboard/teacher");
     return response.data;
+  },
+
+  /** Resultado de una gestión para el docente (por defecto, la última cerrada). */
+  getTeacherYearSummary: async (academicYearId?: string): Promise<TeacherYearSummary | null> => {
+    const response = await api.get<TeacherYearSummary | null>("/dashboard/teacher/summary", {
+      params: academicYearId ? { academicYearId } : undefined,
+    });
+    return response.data || null;
   },
 };

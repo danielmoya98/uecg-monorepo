@@ -332,6 +332,7 @@ model AcademicYear {
   disciplinaryRecords DisciplinaryRecord[]
   calendarSeasons       CalendarSeason[]
   calendarSeasonChanges CalendarSeasonChange[]
+  scheduleSlots         ScheduleSlot[]
 
   @@map("academic_years")
 }
@@ -467,10 +468,16 @@ model ScheduleSlot {
   physicalSpaceId   String?           @map("physical_space_id")
   physicalSpace     PhysicalSpace?    @relation("SlotPhysicalSpace", fields: [physicalSpaceId], references: [id])
 
+  // Gestión del curso (desnormalizada): docentes y ambientes no chocan entre
+  // gestiones, solo dentro de la misma.
+  academicYearId String       @map("academic_year_id")
+  academicYear   AcademicYear @relation(fields: [academicYearId], references: [id], onDelete: Cascade)
+
   @@unique([classroomId, dayOfWeek, classPeriodId])
-  @@unique([teacherId, dayOfWeek, classPeriodId])
-  @@unique([physicalSpaceId, dayOfWeek, classPeriodId])
+  @@unique([academicYearId, teacherId, dayOfWeek, classPeriodId])
+  @@unique([academicYearId, physicalSpaceId, dayOfWeek, classPeriodId])
   @@index([physicalSpaceId])
+  @@index([academicYearId])
   @@map("schedule_slots")
 }
 

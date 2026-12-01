@@ -471,7 +471,7 @@ describe('TimetablesService - Pruebas Unitarias', () => {
       });
       expect(mockPrisma.scheduleSlot.findMany).toHaveBeenCalledWith(
         expect.objectContaining({
-          where: { teacherId: 'teacher-user-id' },
+          where: { teacherId: 'teacher-user-id', academicYear: { status: 'ACTIVE' } },
         }),
       );
     });

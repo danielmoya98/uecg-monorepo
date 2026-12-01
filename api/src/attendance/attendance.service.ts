@@ -254,6 +254,7 @@ export class AttendanceService {
     const slots = await this.prisma.scheduleSlot.findMany({
       where: {
         dayOfWeek: dayOfWeek,
+        academicYear: { status: 'ACTIVE' },
         ...(isPowerUser
           ? {}
           : {

@@ -147,6 +147,7 @@ export class TimetablesService {
 
       const spaceConflict = await this.prisma.scheduleSlot.findFirst({
         where: {
+          academicYearId: assignment.classroom.academicYearId,
           physicalSpaceId: finalSpaceId,
           dayOfWeek: data.dayOfWeek,
           classPeriodId: data.classPeriodId,
@@ -165,6 +166,7 @@ export class TimetablesService {
 
     const teacherConflict = await this.prisma.scheduleSlot.findFirst({
       where: {
+        academicYearId: assignment.classroom.academicYearId,
         teacherId: data.teacherId,
         dayOfWeek: data.dayOfWeek,
         classPeriodId: data.classPeriodId,
@@ -187,6 +189,7 @@ export class TimetablesService {
           classroomId: assignment.classroomId,
           teacherId: assignment.teacherId,
           physicalSpaceId: finalSpaceId,
+          academicYearId: assignment.classroom.academicYearId,
         },
       });
     } catch (error: any) {
@@ -312,6 +315,7 @@ export class TimetablesService {
 
       const spaceConflict = await this.prisma.scheduleSlot.findFirst({
         where: {
+          academicYearId: slot.academicYearId,
           physicalSpaceId: physicalSpaceId,
           dayOfWeek: slot.dayOfWeek,
           classPeriodId: slot.classPeriodId,
@@ -392,7 +396,10 @@ export class TimetablesService {
       });
       if (mine.length > 0) {
         const extra = await this.prisma.scheduleSlot.findMany({
-          where: { teacherAssignmentId: { in: mine.map((s) => s.teacherAssignmentId) } },
+          where: {
+            teacherAssignmentId: { in: mine.map((s) => s.teacherAssignmentId) },
+            academicYear: { status: 'ACTIVE' },
+          },
           include: {
             classPeriod: true,
             classroom: true,
@@ -465,7 +472,7 @@ export class TimetablesService {
         student: {
           include: {
             enrollments: {
-              where: { status: 'INSCRITO' },
+              where: { status: 'INSCRITO', academicYear: { status: 'ACTIVE' } },
               include: { classroom: true },
               orderBy: { date: 'desc' },
               take: 1,
@@ -479,7 +486,7 @@ export class TimetablesService {
                 student: {
                   include: {
                     enrollments: {
-                      where: { status: 'INSCRITO' },
+                      where: { status: 'INSCRITO', academicYear: { status: 'ACTIVE' } },
                       include: { classroom: true },
                       orderBy: { date: 'desc' },
                       take: 1,
@@ -500,7 +507,7 @@ export class TimetablesService {
     // 1. Docente
     if (roleName === 'DOCENTE' || roleName === 'PROFESOR') {
       const slots = await this.prisma.scheduleSlot.findMany({
-        where: { teacherId: userId },
+        where: { teacherId: userId, academicYear: { status: 'ACTIVE' } },
         include: {
           classPeriod: true,
           classroom: true,

@@ -3954,7 +3954,8 @@ export const ScheduleSlotScalarFieldEnum = {
   teacherAssignmentId: 'teacherAssignmentId',
   classroomId: 'classroomId',
   teacherId: 'teacherId',
-  physicalSpaceId: 'physicalSpaceId'
+  physicalSpaceId: 'physicalSpaceId',
+  academicYearId: 'academicYearId'
 } as const
 
 export type ScheduleSlotScalarFieldEnum = (typeof ScheduleSlotScalarFieldEnum)[keyof typeof ScheduleSlotScalarFieldEnum]

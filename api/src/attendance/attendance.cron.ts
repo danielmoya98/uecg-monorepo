@@ -86,6 +86,8 @@ export class AttendanceCronService {
     const scheduledSlots = await this.prisma.scheduleSlot.findMany({
       where: {
         dayOfWeek: dayOfWeek,
+        // Solo el horario de la gestión del trimestre abierto (no el de gestiones cerradas).
+        academicYearId: activeTrimester.academicYearId,
       },
       include: {
         classPeriod: true,
