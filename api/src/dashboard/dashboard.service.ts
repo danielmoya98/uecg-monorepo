@@ -614,8 +614,15 @@ export class DashboardService {
 
     const { dayOfWeek, currentHourMin } = this.getBoliviaTime();
 
+    // ¿Hay clases? Solo con la gestión activa ya empezada y aún no terminada.
+    // En vacaciones (p. ej. 2026 cerrada y 2027 desde febrero) no hay agenda ni
+    // asistencia pendiente: el panel muestra el resultado de la última gestión.
+    const session = await this.getTeacherSession();
+    const slotYear = session.inSession ? session.activeYear!.id : NO_YEAR;
+
     const nextSlotPromise = this.prisma.scheduleSlot.findFirst({
       where: {
+        academicYearId: slotYear,
         teacherAssignment: {
           teacherId: userId,
         },
@@ -678,6 +685,7 @@ export class DashboardService {
 
     const classesTodayPromise = this.prisma.scheduleSlot.count({
       where: {
+        academicYearId: slotYear,
         teacherAssignment: {
           teacherId: userId,
         },
@@ -699,7 +707,7 @@ export class DashboardService {
 
     // ── Agenda de hoy + asistencia realmente tomada ─────────────────────
     const todaySlots = await this.prisma.scheduleSlot.findMany({
-      where: { teacherAssignment: { teacherId: userId }, dayOfWeek },
+      where: { academicYearId: slotYear, teacherAssignment: { teacherId: userId }, dayOfWeek },
       include: {
         classPeriod: true,
         teacherAssignment: { include: { subject: true } },
@@ -761,12 +769,12 @@ export class DashboardService {
     // Si ya no quedan clases hoy, mostrar la primera del próximo día con clases
     let nextClassDay: string | null = null;
     let fallbackSlot: typeof nextSlot = null;
-    if (!nextSlot) {
+    if (!nextSlot && session.inSession) {
       const DAY_NAMES = ['', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo'];
       for (let i = 1; i <= 7 && !fallbackSlot; i++) {
         const dow = ((dayOfWeek - 1 + i) % 7) + 1;
         fallbackSlot = await this.prisma.scheduleSlot.findFirst({
-          where: { teacherAssignment: { teacherId: userId }, dayOfWeek: dow },
+          where: { academicYearId: slotYear, teacherAssignment: { teacherId: userId }, dayOfWeek: dow },
           include: {
             classPeriod: true,
             teacherAssignment: { include: { subject: true } },
@@ -862,6 +870,21 @@ export class DashboardService {
       classesToday,
       pendingAttendance,
       todaySchedule,
+
+      // Vacaciones: sin clases; resultado de la última gestión y carga de la próxima.
+      mode: session.inSession ? ('IN_SESSION' as const) : ('VACATION' as const),
+      upcomingYear:
+        session.activeYear && !session.started
+          ? { year: session.activeYear.year, startDate: session.activeYear.startDate }
+          : null,
+      nextYearLoad:
+        session.inSession || !session.activeYear
+          ? []
+          : await this.teacherLoad(userId, session.activeYear.id),
+      yearSummary:
+        session.inSession || !session.lastClosed
+          ? null
+          : await this.getTeacherYearSummary(userId, session.lastClosed.id),
     };
 
     // 🔥 SHORT CACHE
@@ -869,7 +892,163 @@ export class DashboardService {
 
     return payload;
   }
+
+  /** Gestión activa, si ya empezó y si hay clases hoy; y la última cerrada. */
+  private async getTeacherSession() {
+    const { boliviaDate } = this.getBoliviaTime();
+    const today = new Date(
+      Date.UTC(boliviaDate.getFullYear(), boliviaDate.getMonth(), boliviaDate.getDate()),
+    );
+    const [activeYear, lastClosed] = await Promise.all([
+      this.prisma.academicYear.findFirst({
+        where: { status: 'ACTIVE' },
+        select: { id: true, year: true, startDate: true, endDate: true },
+      }),
+      this.prisma.academicYear.findFirst({
+        where: { status: 'CLOSED' },
+        orderBy: { year: 'desc' },
+        select: { id: true, year: true },
+      }),
+    ]);
+    const started = !!activeYear && activeYear.startDate <= today;
+    const inSession = started && activeYear!.endDate >= today;
+    return { activeYear, lastClosed, started, inSession };
+  }
+
+  /** Materias y cursos del docente en una gestión. */
+  private async teacherLoad(userId: string, academicYearId: string) {
+    const rows = await this.prisma.teacherAssignment.findMany({
+      where: { teacherId: userId, classroom: { academicYearId } },
+      select: {
+        subject: { select: { name: true } },
+        classroom: { select: { grade: true, section: true, level: true } },
+      },
+      orderBy: [{ classroom: { level: 'asc' } }, { classroom: { grade: 'asc' } }],
+    });
+    return rows.map((r) => ({
+      subject: r.subject.name,
+      group: `${r.classroom.grade} "${r.classroom.section}"`,
+      grade: r.classroom.grade,
+      section: r.classroom.section,
+      level: r.classroom.level,
+    }));
+  }
+
+  /**
+   * Resultado de una gestión para el docente: estudiantes, promedio y aprobados
+   * por materia y curso, promovidos/retenidos de sus cursos y su asistencia.
+   * Sin `academicYearId`, la última gestión cerrada.
+   */
+  async getTeacherYearSummary(userId: string, academicYearId?: string) {
+    const year = academicYearId
+      ? await this.prisma.academicYear.findUnique({
+          where: { id: academicYearId },
+          select: { id: true, year: true, status: true },
+        })
+      : await this.prisma.academicYear.findFirst({
+          where: { status: 'CLOSED' },
+          orderBy: { year: 'desc' },
+          select: { id: true, year: true, status: true },
+        });
+    if (!year) return null;
+
+    const studied = { in: ['INSCRITO' as const, 'OBSERVADO' as const] };
+    const assignments = await this.prisma.teacherAssignment.findMany({
+      where: { teacherId: userId, classroom: { academicYearId: year.id } },
+      select: {
+        id: true,
+        subject: { select: { name: true } },
+        classroom: {
+          select: {
+            id: true,
+            grade: true,
+            section: true,
+            level: true,
+            _count: { select: { enrollments: { where: { status: studied } } } },
+          },
+        },
+      },
+      orderBy: [{ classroom: { level: 'asc' } }, { classroom: { grade: 'asc' } }],
+    });
+    const ids = assignments.map((a) => a.id);
+    const classroomIds = [...new Set(assignments.map((a) => a.classroom.id))];
+
+    const graded = {
+      teacherAssignmentId: { in: ids },
+      annualAverage: { not: null },
+      enrollment: { status: studied },
+    };
+    const [averages, approvals, outcomes, attendance] = ids.length
+      ? await Promise.all([
+          this.prisma.annualSubjectSummary.groupBy({
+            by: ['teacherAssignmentId'],
+            where: graded,
+            _avg: { annualAverage: true },
+          }),
+          this.prisma.annualSubjectSummary.groupBy({
+            by: ['teacherAssignmentId', 'isApproved'],
+            where: graded,
+            _count: { _all: true },
+          }),
+          this.prisma.enrollment.groupBy({
+            by: ['promotionStatus'],
+            where: { academicYearId: year.id, classroomId: { in: classroomIds }, status: studied },
+            _count: { _all: true },
+          }),
+          this.prisma.attendanceRecord.groupBy({
+            by: ['status'],
+            where: { teacherAssignmentId: { in: ids } },
+            _count: { _all: true },
+          }),
+        ])
+      : [[], [], [], []];
+
+    const avgBy = new Map(averages.map((a) => [a.teacherAssignmentId, a._avg.annualAverage]));
+    const countOf = (id: string, ok: boolean) =>
+      approvals.find((x) => x.teacherAssignmentId === id && x.isApproved === ok)?._count._all ?? 0;
+    const outcome = (k: string) => outcomes.find((o) => o.promotionStatus === k)?._count._all ?? 0;
+    const att = (k: string) => attendance.find((a) => a.status === k)?._count._all ?? 0;
+    const attTotal = attendance.reduce((n, a) => n + a._count._all, 0);
+    const attended = att('PRESENT') + att('LATE');
+
+    return {
+      year,
+      studentsCount: outcomes.reduce((n, o) => n + o._count._all, 0),
+      outcomes: {
+        promoted: outcome('PROMOVIDO'),
+        retained: outcome('RETENIDO'),
+        graduated: outcome('EGRESADO'),
+        pending: outcome('PENDING'),
+      },
+      attendance: {
+        total: attTotal,
+        present: att('PRESENT'),
+        late: att('LATE'),
+        absent: att('ABSENT'),
+        excused: att('EXCUSED'),
+        rate: attTotal ? Math.round((attended / attTotal) * 1000) / 10 : null,
+      },
+      courses: assignments.map((a) => {
+        const avg = avgBy.get(a.id);
+        return {
+          assignmentId: a.id,
+          subject: a.subject.name,
+          group: `${a.classroom.grade} "${a.classroom.section}"`,
+          grade: a.classroom.grade,
+          section: a.classroom.section,
+          level: a.classroom.level,
+          students: a.classroom._count.enrollments,
+          average: avg == null ? null : Math.round(avg),
+          approved: countOf(a.id, true),
+          failed: countOf(a.id, false),
+        };
+      }),
+    };
+  }
 }
+
+/** Id que no existe: sin clases (vacaciones). */
+const NO_YEAR = '00000000-0000-0000-0000-000000000000';
 
 type RootStats = Awaited<ReturnType<DashboardService['buildRootStats']>>;
 type GlobalStats = Awaited<ReturnType<DashboardService['buildGlobalStats']>>;

@@ -1,10 +1,21 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/legacy.dart';
 import '../../data/models/teacher_course_model.dart';
+import '../../data/models/teacher_year_summary_model.dart';
 import '../../data/repositories/teacher_dashboard_repository.dart';
 
 final teacherDashboardRepositoryProvider = Provider<TeacherDashboardRepository>((ref) {
   return TeacherDashboardRepository();
+});
+
+/// Panel del docente (modo clases o vacaciones). Si falla, el inicio muestra
+/// el panel normal: nunca bloquea la agenda.
+final teacherStatsProvider = FutureProvider.autoDispose<TeacherDashboardStats?>((ref) async {
+  try {
+    return await ref.watch(teacherDashboardRepositoryProvider).getTeacherStats();
+  } catch (_) {
+    return null;
+  }
 });
 
 class TeacherCoursesNotifier extends StateNotifier<AsyncValue<List<TeacherCourseModel>>> {

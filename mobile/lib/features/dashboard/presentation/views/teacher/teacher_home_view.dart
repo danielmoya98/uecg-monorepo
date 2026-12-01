@@ -13,6 +13,7 @@ import 'package:uecg_app/core/widgets/swiss_header.dart';
 import 'package:uecg_app/features/auth/presentation/providers/auth_provider.dart';
 import 'package:uecg_app/features/dashboard/data/models/schedule_slot_model.dart';
 import 'package:uecg_app/features/dashboard/presentation/providers/teacher_courses_provider.dart';
+import 'package:uecg_app/features/dashboard/presentation/views/teacher/teacher_vacation_view.dart';
 import 'package:uecg_app/features/dashboard/presentation/providers/teacher_grades_provider.dart';
 import 'package:uecg_app/features/dashboard/presentation/utils/time_utils.dart';
 import 'package:uecg_app/features/dashboard/presentation/widgets/attendance_widgets.dart';
@@ -37,6 +38,20 @@ class TeacherHomeView extends ConsumerWidget {
     final user = ref.watch(authProvider).user;
     final fullName = (user?['fullName'] ?? '').toString().trim();
     final firstName = (user?['firstName'] ?? (fullName.isEmpty ? '' : fullName.split(RegExp(r'\s+')).first)).toString().trim();
+
+    // Vacaciones: sin agenda ni asistencia; resultado de la última gestión.
+    final stats = ref.watch(teacherStatsProvider).value;
+    if (stats != null && stats.isVacation) {
+      return TeacherVacationView(
+        stats: stats,
+        firstName: firstName,
+        onRefresh: () async {
+          ref.invalidate(teacherStatsProvider);
+          ref.invalidate(currentSeasonsProvider);
+          await ref.read(teacherStatsProvider.future);
+        },
+      );
+    }
 
     final schedule = ref.watch(todayScheduleProvider);
     final courses = ref.watch(teacherCoursesProvider);
@@ -99,6 +114,7 @@ class TeacherHomeView extends ConsumerWidget {
       color: AppTheme.swissBlue,
       onRefresh: () async {
         ref.invalidate(teacherYearProvider);
+        ref.invalidate(teacherStatsProvider);
         ref.invalidate(currentSeasonsProvider);
         await Future.wait([
           ref.read(todayScheduleProvider.notifier).refresh(),

@@ -6,7 +6,7 @@ import RootMetricsWidget from './root-metrics-widget'
 import GlobalMetricsWidget from './global-metrics-widget'
 import DirectorMetricsWidget from './director-metrics-widget'
 import AdministrativeMetricsWidget from './administrative-metrics-widget'
-import TeacherMetricsWidget from './teacher-metrics-widget'
+import TeacherDashboard from './teacher-dashboard'
 
 export default function DashboardPage() {
   const { can, canAny, user } = useRouteContext({ from: '/_authenticated' })
@@ -130,7 +130,7 @@ export default function DashboardPage() {
 
         {/* 5. Vista DOCENTE: Libreta escolar y jornada del día */}
         {!isSuperAdmin && showTeacherLayer && (
-          <TeacherMetricsWidget stats={teacherStats} isLoading={isLoadingTeacher} />
+          <TeacherDashboard stats={teacherStats} isLoading={isLoadingTeacher} />
         )}
       </div>
 

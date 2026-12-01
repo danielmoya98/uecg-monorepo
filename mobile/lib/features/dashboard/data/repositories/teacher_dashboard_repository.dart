@@ -2,6 +2,7 @@ import 'package:dio/dio.dart';
 import '../../../../core/network/api_client.dart';
 import '../../../../core/network/api_error.dart';
 import '../models/teacher_course_model.dart';
+import '../models/teacher_year_summary_model.dart';
 
 class TeacherDashboardRepository {
   final Dio _dio;
@@ -40,6 +41,18 @@ class TeacherDashboardRepository {
       throw Exception(errorMessage);
     } catch (e) {
       throw Exception('Error inesperado al obtener los cursos: $e');
+    }
+  }
+
+  /// Panel del docente: si hay clases o está de vacaciones, con el resultado
+  /// de la última gestión y la carga de la que viene.
+  Future<TeacherDashboardStats> getTeacherStats() async {
+    try {
+      final response = await _dio.get('/dashboard/teacher');
+      final data = response.data;
+      return TeacherDashboardStats.fromJson(data is Map ? Map<String, dynamic>.from(data) : const {});
+    } on DioException catch (e) {
+      throw Exception(apiErrorMessage(e, 'Error al cargar el panel'));
     }
   }
 }
