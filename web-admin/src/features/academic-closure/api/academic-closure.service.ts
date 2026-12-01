@@ -4,8 +4,6 @@ import type {
   CalculateAnnualAveragesPayload,
   RecordDecemberExamPayload,
   GeneratePromotionDictamenPayload,
-  MigrateEnrollmentsPayload,
-  MigrationResult,
 } from '../types/academic-closure.types';
 
 export const AcademicClosureService = {
@@ -27,16 +25,6 @@ export const AcademicClosureService = {
   ) => {
     const response = await api.post(
       '/annual-closure/promotion-dictamen',
-      payload
-    );
-    return response.data?.data || response.data;
-  },
-
-  migrateEnrollments: async (
-    payload: MigrateEnrollmentsPayload
-  ): Promise<MigrationResult> => {
-    const response = await api.post(
-      '/annual-closure/migrate-enrollments',
       payload
     );
     return response.data?.data || response.data;
