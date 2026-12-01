@@ -52,13 +52,23 @@ export class EnrollmentsService {
     return await this.prisma.$transaction(async (tx) => {
       // 1. BLOQUEO DE FILA PARA EVITAR CONDICIÓN DE CARRERA
       const classroomLock = await tx.$queryRaw<any[]>`
-        SELECT id, capacity, grade, section FROM classrooms WHERE id = ${payload.classroomId} FOR UPDATE
+        SELECT id, capacity, grade, section, academic_year_id FROM classrooms WHERE id = ${payload.classroomId} FOR UPDATE
       `;
 
       if (!classroomLock || classroomLock.length === 0) {
         throw new NotFoundException('El curso no existe.');
       }
       const classroom = classroomLock[0];
+
+      // La inscripción es de la gestión del curso elegido: la activa o la que
+      // se prepara (en planificación). En una gestión cerrada ya no se inscribe.
+      const classroomYear = await tx.academicYear.findUnique({
+        where: { id: classroom.academic_year_id },
+        select: { id: true, status: true },
+      });
+      if (!classroomYear || classroomYear.status === 'CLOSED') {
+        throw new BadRequestException('La gestión de ese curso está cerrada: no admite inscripciones.');
+      }
 
       const occupiedSeats = await tx.enrollment.count({
         where: {
@@ -166,17 +176,11 @@ export class EnrollmentsService {
       }
 
       // 4. CREACIÓN DEL EVENTO ANUAL
-      const activeYear = await tx.academicYear.findFirst({
-        where: { status: 'ACTIVE' },
-      });
-      if (!activeYear)
-        throw new BadRequestException('No hay Gestión Académica activa.');
-
       const enrollment = await tx.enrollment.create({
         data: {
           studentId: student.id,
           classroomId: payload.classroomId,
-          academicYearId: activeYear.id,
+          academicYearId: classroomYear.id,
           enrollmentType: payload.enrollmentType,
           status: 'REVISION_SIE',
         },

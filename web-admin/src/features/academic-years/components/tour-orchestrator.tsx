@@ -111,7 +111,7 @@ export function TourOrchestrator() {
 
   // 2. Orquestador de Pasos y Navegación Multi-Página
   useEffect(() => {
-    if (!isActive) {
+    if (!isActive || !isDirectorOrAdmin) {
       if (driverRef.current) {
         driverRef.current.destroy()
         driverRef.current = null
@@ -301,6 +301,7 @@ export function TourOrchestrator() {
     }
   }, [
     isActive,
+    isDirectorOrAdmin,
     currentStepIndex,
     location.pathname,
     navigate,

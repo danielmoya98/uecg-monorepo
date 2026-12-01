@@ -11,7 +11,7 @@ const ROLE_INTRO: Record<string, string> = {
   DOCENTE:
     'Desde aquí ves tu horario, pasas lista y registras las notas de tus cursos. Te mostramos dónde está cada cosa.',
   SECRETARIA:
-    'Desde aquí inscribes estudiantes, mantienes sus fichas al día, generas carnets y envías avisos. Te mostramos dónde está cada cosa.',
+    'Desde aquí inscribes estudiantes, mantienes sus fichas RUDE al día, atiendes las actualizaciones de los apoderados y generas los carnets. Te mostramos dónde está cada cosa.',
   REGENTE:
     'Desde aquí sigues la asistencia del colegio, registras la disciplina y citas a los padres. Te mostramos dónde está cada cosa.',
   DIRECTOR:

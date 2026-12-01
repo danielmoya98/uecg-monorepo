@@ -91,4 +91,16 @@ export class DashboardController {
   ) {
     return this.dashboardService.getTeacherYearSummary(req.user.userId, academicYearId);
   }
+
+  @Get('secretary')
+  @RequirePermissions(SystemPermissions.READ_ALL_ENROLLMENT, SystemPermissions.READ_ALL_STUDENT)
+  @ApiOperation({
+    summary:
+      'Panel de secretaría de una gestión (por defecto, la activa o la última en planificación): inscripciones, trámites pendientes, cupos por curso y últimas inscripciones.',
+  })
+  async getSecretaryStats(
+    @Query('academicYearId', new ParseUUIDPipe({ optional: true })) academicYearId?: string,
+  ) {
+    return this.dashboardService.getSecretaryStats(academicYearId);
+  }
 }

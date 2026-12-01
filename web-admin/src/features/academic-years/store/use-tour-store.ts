@@ -94,6 +94,13 @@ export const useTourStore = create<TourState>()(
     }),
     {
       name: 'uecg_director_tour_storage',
+      // Solo se recuerda qué gestiones ya se completaron u omitieron. Si la guía
+      // está abierta o en pausa es de esta sesión: guardarlo hacía que, en el
+      // mismo navegador, otra cuenta (p. ej. secretaría) heredara la guía abierta.
+      partialize: (state) => ({
+        completedYears: state.completedYears,
+        dismissedYears: state.dismissedYears,
+      }),
     }
   )
 )

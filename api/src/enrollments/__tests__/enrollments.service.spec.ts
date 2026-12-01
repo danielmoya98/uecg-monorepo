@@ -39,6 +39,7 @@ describe('EnrollmentsService - Pruebas Unitarias', () => {
     },
     academicYear: {
       findFirst: jest.fn(),
+      findUnique: jest.fn(),
     },
     rudeRecord: {
       create: jest.fn(),
@@ -112,8 +113,9 @@ describe('EnrollmentsService - Pruebas Unitarias', () => {
 
     it('debe lanzar BadRequestException si el curso no tiene cupos disponibles', async () => {
       mockPrisma.$queryRaw.mockResolvedValue([
-        { id: 'class-1', capacity: 30, grade: 'Primero', section: 'A' },
+        { id: 'class-1', capacity: 30, grade: 'Primero', section: 'A', academic_year_id: 'year-2026' },
       ]);
+      mockPrisma.academicYear.findUnique.mockResolvedValue({ id: 'year-2026', status: 'ACTIVE' });
       mockPrisma.enrollment.count.mockResolvedValue(30); // 30 occupied out of 30 capacity
 
       await expect(service.create(validDto)).rejects.toThrow(
@@ -127,30 +129,47 @@ describe('EnrollmentsService - Pruebas Unitarias', () => {
       });
     });
 
-    it('debe lanzar BadRequestException si no hay una gestión académica activa', async () => {
+    it('debe lanzar BadRequestException si la gestión del curso está cerrada', async () => {
       mockPrisma.$queryRaw.mockResolvedValue([
-        { id: 'class-1', capacity: 30, grade: 'Primero', section: 'A' },
+        { id: 'class-1', capacity: 30, grade: 'Primero', section: 'A', academic_year_id: 'year-2025' },
       ]);
-      mockPrisma.enrollment.count.mockResolvedValue(15);
+      mockPrisma.academicYear.findUnique.mockResolvedValue({ id: 'year-2025', status: 'CLOSED' });
+
+      await expect(service.create(validDto)).rejects.toThrow(
+        'La gestión de ese curso está cerrada: no admite inscripciones.',
+      );
+      expect(mockPrisma.enrollment.create).not.toHaveBeenCalled();
+    });
+
+    it('inscribe en la gestión del curso aunque esté en planificación (sin gestión activa)', async () => {
+      mockPrisma.$queryRaw.mockResolvedValue([
+        { id: 'class-1', capacity: 30, grade: 'Primero', section: 'A', academic_year_id: 'year-2027' },
+      ]);
+      mockPrisma.academicYear.findUnique.mockResolvedValue({ id: 'year-2027', status: 'PLANNING' });
+      mockPrisma.academicYear.findFirst.mockResolvedValue(null);
+      mockPrisma.enrollment.count.mockResolvedValue(0);
       mockPrisma.student.upsert.mockResolvedValue({ id: 'student-1' });
       mockPrisma.guardian.upsert.mockResolvedValue({ id: 'guardian-1' });
       mockPrisma.studentGuardian.upsert.mockResolvedValue({});
-      mockPrisma.academicYear.findFirst.mockResolvedValue(null); // No active year
+      mockPrisma.enrollment.create.mockResolvedValue({ id: 'enroll-2027' });
+      mockPrisma.rudeRecord.create.mockResolvedValue({});
 
-      await expect(service.create(validDto)).rejects.toThrow(
-        BadRequestException,
+      await service.create(validDto);
+
+      expect(mockPrisma.enrollment.create).toHaveBeenCalledWith(
+        expect.objectContaining({ data: expect.objectContaining({ academicYearId: 'year-2027' }) }),
       );
     });
 
     it('debe crear exitosamente una inscripción si hay cupos y gestión activa', async () => {
       mockPrisma.$queryRaw.mockResolvedValue([
-        { id: 'class-1', capacity: 30, grade: 'Primero', section: 'A' },
+        { id: 'class-1', capacity: 30, grade: 'Primero', section: 'A', academic_year_id: 'year-2026' },
       ]);
       mockPrisma.enrollment.count.mockResolvedValue(15);
       mockPrisma.student.upsert.mockResolvedValue({ id: 'student-1' });
       mockPrisma.guardian.upsert.mockResolvedValue({ id: 'guardian-1' });
       mockPrisma.studentGuardian.upsert.mockResolvedValue({});
-      mockPrisma.academicYear.findFirst.mockResolvedValue({
+      mockPrisma.academicYear.findUnique.mockResolvedValue({
         id: 'year-2026',
         status: 'ACTIVE',
       });
@@ -178,11 +197,11 @@ describe('EnrollmentsService - Pruebas Unitarias', () => {
     it('debe crear un estudiante sin CI usando create si el DTO no incluye CI', async () => {
       const dtoWithoutCi = { ...validDto, ci: undefined };
       mockPrisma.$queryRaw.mockResolvedValue([
-        { id: 'class-1', capacity: 30, grade: 'Primero', section: 'A' },
+        { id: 'class-1', capacity: 30, grade: 'Primero', section: 'A', academic_year_id: 'year-2026' },
       ]);
       mockPrisma.enrollment.count.mockResolvedValue(15);
       mockPrisma.student.create.mockResolvedValue({ id: 'student-no-ci' });
-      mockPrisma.academicYear.findFirst.mockResolvedValue({
+      mockPrisma.academicYear.findUnique.mockResolvedValue({
         id: 'year-2026',
         status: 'ACTIVE',
       });

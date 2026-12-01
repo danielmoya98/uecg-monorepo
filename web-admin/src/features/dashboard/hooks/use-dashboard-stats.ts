@@ -1,6 +1,6 @@
 import { useQuery, type UseQueryOptions } from "@tanstack/react-query";
 import { DashboardService } from "../api/dashboard.service";
-import type { RootStats, GlobalStats, TeacherStats } from "../types/dashboard.types";
+import type { RootStats, GlobalStats, TeacherStats, SecretaryStats } from "../types/dashboard.types";
 
 export function useRootStats(options?: Partial<UseQueryOptions<RootStats>>) {
   return useQuery<RootStats>({
@@ -26,5 +26,16 @@ export function useTeacherStats(options?: Partial<UseQueryOptions<TeacherStats>>
     queryFn: DashboardService.getTeacherStats,
     staleTime: 5 * 60 * 1000,
     ...options,
+  });
+}
+
+/** Panel de secretaría de la gestión de trabajo (la del selector del encabezado). */
+export function useSecretaryStats(academicYearId: string | undefined, options?: { enabled?: boolean }) {
+  return useQuery<SecretaryStats | null>({
+    queryKey: ["secretaryDashboardStats", academicYearId ?? null],
+    queryFn: () => DashboardService.getSecretaryStats(academicYearId),
+    staleTime: 60 * 1000,
+    refetchInterval: 5 * 60 * 1000,
+    enabled: options?.enabled ?? true,
   });
 }
