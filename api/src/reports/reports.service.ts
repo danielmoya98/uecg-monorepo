@@ -19,7 +19,17 @@ export class ReportsService {
     const enrollment = await this.prisma.enrollment.findUnique({
       where: { id: enrollmentId },
       include: {
-        student: true,
+        // Solo lo que imprime la libreta: nada de CI, salud ni datos del RUDE completo.
+        student: {
+          select: {
+            id: true,
+            names: true,
+            lastNamePaterno: true,
+            lastNameMaterno: true,
+            rudeCode: true,
+            gender: true,
+          },
+        },
         academicYear: true,
         classroom: {
           include: {

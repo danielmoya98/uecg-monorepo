@@ -86,11 +86,9 @@ export class GradeSheetService {
 
     if (!classroom) throw new NotFoundException('Curso no encontrado.');
     if (classroom.subjectAssignments.length === 0) {
-      throw new ForbiddenException(
-        canAll
-          ? 'El curso no tiene materias asignadas.'
-          : 'No dictas materias en este curso.',
-      );
+      // Para quien ve todo es un dato faltante (400), no un permiso negado (403).
+      if (canAll) throw new BadRequestException('El curso no tiene materias asignadas.');
+      throw new ForbiddenException('No dictas materias en este curso.');
     }
 
     const [institution, emitter] = await Promise.all([
