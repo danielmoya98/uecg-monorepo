@@ -170,6 +170,11 @@ export const PERMISSIONS_DICT: Record<string, PermissionInfo> = {
     name: 'Enviar Avisos Masivos',
     desc: 'Envía avisos push a roles o cursos; llegan también a la bandeja de notificaciones de la app.',
   },
+  'manage:all:Website': {
+    module: '📣 MÓDULO: COMUNICACIÓN',
+    name: 'Administrar el Sitio Web',
+    desc: 'Edita los comunicados públicos, actividades, logros, testimonios, calendario y WhatsApp de la página pública del colegio.',
+  },
   'manage:all:CalendarSeason': {
     module: '📓 MÓDULO: GESTIÓN ACADÉMICA',
     name: 'Configurar Temporadas del Calendario',

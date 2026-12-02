@@ -1,6 +1,9 @@
 ---
 import SchoolMap from './SchoolMap.astro';
-import { school, whatsappLink } from '../data/site';
+import { school } from '../data/site';
+import { getContent, whatsappLink } from '../data/content';
+
+const { contact } = await getContent();
 ---
 
 <!-- Cierre de afiche: la única forma de pedir información es hablar con Dirección. -->
@@ -18,7 +21,7 @@ import { school, whatsappLink } from '../data/site';
         <p class="max-w-md text-lg leading-relaxed text-white/80" data-rise>
           Información sobre cupos, horarios o la app: escríbenos o pasa por el colegio en horario de atención.
         </p>
-        <a href={whatsappLink()} target="_blank" rel="noopener" class="pill pill-light" data-rise>
+        <a href={whatsappLink(contact.whatsapp)} target="_blank" rel="noopener" class="pill pill-light" data-rise>
           <span class="dot"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Z" /></svg></span>
           Escribir por WhatsApp
           <span class="arrow" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 18 18" fill="none"><path d="M3 9h12m-5-5 5 5-5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></svg></span>
@@ -26,7 +29,7 @@ import { school, whatsappLink } from '../data/site';
         <dl class="grid gap-6 border-t border-white/20 pt-8 sm:grid-cols-2 lg:grid-cols-1" data-rise>
           <div>
             <dt class="text-sm text-white/60">Atención en Dirección</dt>
-            <dd class="mt-1 text-lg">{school.hours.days}<br />{school.hours.time}</dd>
+            <dd class="mt-1 text-lg">{contact.days}<br />{contact.hours}</dd>
           </div>
           <div>
             <dt class="text-sm text-white/60">Dónde estamos</dt>

@@ -60,6 +60,8 @@ const RULES: Rule[] = [
   ['POST', /\/attendance\/holidays$/, 'GESTIÓN ESCOLAR', 'HOLIDAY_CREATE', 'Registró un feriado'],
   ['DELETE', /\/attendance\/holidays\//, 'GESTIÓN ESCOLAR', 'HOLIDAY_DELETE', 'Eliminó un feriado'],
   ['POST', /\/institutions$/, 'GESTIÓN ESCOLAR', 'INSTITUTION_CREATE', 'Registró una institución'],
+  ['PUT', /\/website\/[a-z]+$/, 'SITIO WEB', 'WEBSITE_UPDATE', 'Actualizó el contenido del sitio web'],
+  ['DELETE', /\/website\/[a-z]+$/, 'SITIO WEB', 'WEBSITE_RESET', 'Restableció una sección del sitio web'],
   ['PATCH', /\/institutions\//, 'GESTIÓN ESCOLAR', 'INSTITUTION_UPDATE', 'Modificó la configuración institucional'],
   ['POST', /\/annual-closure\/calculate-averages$/, 'CIERRE DE GESTIÓN', 'CLOSURE_AVERAGES', 'Consolidó los promedios anuales'],
   ['POST', /\/annual-closure\/december-exam$/, 'CIERRE DE GESTIÓN', 'CLOSURE_RECOVERY', 'Registró un examen de recuperación'],

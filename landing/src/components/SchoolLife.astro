@@ -1,9 +1,17 @@
 ---
-import { achievements, activities } from '../data/site';
+import { Image } from 'astro:assets';
+import { activityGallery } from '../data/site';
+import { getContent, type Activity } from '../data/content';
+import { photo } from '../lib/photos';
 import PhotoCard from './PhotoCard.astro';
+import LoopVideo from './LoopVideo.astro';
+
+const { activities, achievements } = await getContent();
+// Las fotos extra del visor van por foto de tarjeta (activityGallery en site.ts).
+const gallery = (a: Activity) => activityGallery[a.photo] ?? [a.photo];
 ---
 
-<section id="vida-escolar" class="overflow-hidden bg-white py-24 lg:py-0">
+<section id="vida-escolar" class="overflow-hidden bg-white py-24 lg:pt-0 lg:pb-36">
   <!-- En escritorio la fila avanza de lado mientras se hace scroll; en celular se desliza con el dedo. -->
   <div class="lg:flex lg:h-svh lg:flex-col lg:justify-center" data-hscroll>
     <div class="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-10">
@@ -14,17 +22,29 @@ import PhotoCard from './PhotoCard.astro';
     </div>
     <ul class="mt-10 flex snap-x snap-mandatory scroll-px-4 gap-5 overflow-x-auto px-4 sm:scroll-px-6 pb-4 [scrollbar-width:none] sm:px-6 lg:mt-14 lg:snap-none lg:overflow-visible lg:px-10 lg:pb-0" data-hscroll-track>
       {activities.map((a) => (
-        <li class="w-[78vw] max-w-[24rem] shrink-0 snap-start lg:w-[26rem] lg:max-w-none">
+        <li class="relative w-[78vw] max-w-[24rem] shrink-0 snap-start lg:w-[26rem] lg:max-w-none">
           <PhotoCard name={a.photo} tag={a.when} sizes="(min-width: 1024px) 26rem, 78vw" class="aspect-[4/5] lg:aspect-auto lg:h-[min(32rem,58svh)]">
             <h3 class="text-2xl font-semibold">{a.title}</h3>
             <p class="mt-2 leading-relaxed text-white/80">{a.text}</p>
+            <p class="mt-4 inline-flex items-center gap-2 text-sm font-semibold">Ver {gallery(a).length} fotos <span aria-hidden="true">→</span></p>
           </PhotoCard>
+          <!-- Toda la tarjeta abre el visor de fotos. -->
+          <button type="button" class="absolute inset-0 z-10 rounded-[1.75rem]" data-gallery-open={a.photo} aria-label={`Ver fotos: ${a.title}`}></button>
         </li>
       ))}
     </ul>
   </div>
 
-  <div class="mx-auto mt-20 max-w-7xl px-4 sm:px-6 lg:mt-0 lg:px-10 lg:pb-36">
+  <!-- Una clase en bucle (sin sonido). PROVISIONAL: video de Mixkit; reemplazar por uno del colegio en public/videos/aula*.mp4. -->
+  <div class="mx-auto mt-20 max-w-7xl px-4 sm:px-6 lg:mt-24 lg:px-10">
+    <LoopVideo name="aula" hd poster="primaria" label="Video: estudiantes en una clase" class="relative aspect-[4/5] rounded-[2rem] sm:aspect-video" >
+      <div class="pointer-events-none absolute inset-0 bg-linear-to-t from-ink/85 via-ink/20 to-transparent" aria-hidden="true"></div>
+      <p class="poster pointer-events-none absolute bottom-6 left-6 max-w-[14ch] text-[clamp(2rem,5vw,4rem)] text-white sm:bottom-10 sm:left-10">Un martes cualquiera, 9:30.</p>
+    </LoopVideo>
+  </div>
+
+  {achievements.length > 0 && (
+  <div class="mx-auto mt-20 max-w-7xl px-4 sm:px-6 lg:mt-24 lg:px-10">
     <h3 class="text-2xl font-semibold text-royal">Lo que llevamos logrado</h3>
     <ul class="mt-6 divide-y divide-line border-y border-line">
       {achievements.map((a) => (
@@ -35,4 +55,81 @@ import PhotoCard from './PhotoCard.astro';
       ))}
     </ul>
   </div>
+  )}
+
+  <!-- Visores de fotos: uno por actividad. Las fotos cargan solo al abrirlo. -->
+  {activities.map((a) => (
+    <dialog class="gallery" data-gallery={a.photo} aria-label={`Fotos: ${a.title}`}>
+      <div class="flex h-full flex-col">
+        <header class="flex items-center justify-between gap-4 px-4 py-4 sm:px-8">
+          <div>
+            <p class="text-xl font-semibold">{a.title}</p>
+            <p class="text-sm text-white/60 tabular-nums" data-gallery-count aria-live="polite">1 de {gallery(a).length}</p>
+          </div>
+          <button type="button" class="grid h-11 w-11 place-items-center rounded-full bg-white/10 hover:bg-white/20" data-gallery-close aria-label="Cerrar">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13" /></svg>
+          </button>
+        </header>
+        <ul class="flex min-h-0 flex-1 snap-x snap-mandatory overflow-x-auto [scrollbar-width:none]" data-gallery-strip>
+          {gallery(a).map((p, i) => (
+            <li class="grid w-full shrink-0 snap-center place-items-center px-4 pb-4 sm:px-20 sm:pb-8">
+              <Image src={photo(p)} alt={`${a.title}, foto ${i + 1}`} widths={[640, 960, 1280, 1600]} sizes="100vw" loading="lazy" class="max-h-full w-auto max-w-full rounded-2xl object-contain" />
+            </li>
+          ))}
+        </ul>
+        <div class="pointer-events-none absolute inset-x-4 top-1/2 hidden -translate-y-1/2 justify-between sm:flex">
+          <button type="button" class="pointer-events-auto grid h-12 w-12 place-items-center rounded-full bg-white text-royal shadow-xl" data-gallery-step="-1" aria-label="Foto anterior">←</button>
+          <button type="button" class="pointer-events-auto grid h-12 w-12 place-items-center rounded-full bg-white text-royal shadow-xl" data-gallery-step="1" aria-label="Foto siguiente">→</button>
+        </div>
+      </div>
+    </dialog>
+  ))}
 </section>
+
+<style>
+  .gallery {
+    position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none;
+    margin: 0; padding: 0; border: 0; color: #fff;
+    background: rgb(0 0 82 / 0.96);
+  }
+  .gallery::backdrop { background: rgb(0 0 82 / 0.6); }
+  .gallery[open] { animation: gallery-in 0.35s var(--ease-out-expo); }
+  @keyframes gallery-in { from { opacity: 0; transform: scale(0.98); } }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLButtonElement>('[data-gallery-open]').forEach((btn) => {
+    const dialog = document.querySelector<HTMLDialogElement>(`dialog[data-gallery="${btn.dataset.galleryOpen}"]`);
+    if (!dialog) return;
+    const strip = dialog.querySelector<HTMLElement>('[data-gallery-strip]')!;
+    const count = dialog.querySelector<HTMLElement>('[data-gallery-count]')!;
+    const total = strip.children.length;
+    const index = () => (strip.clientWidth ? Math.round(strip.scrollLeft / strip.clientWidth) : 0);
+
+    btn.addEventListener('click', () => {
+      strip.scrollLeft = 0;
+      count.textContent = `1 de ${total}`;
+      dialog.showModal();
+      // El scroll de la página queda quieto detrás del visor.
+      document.documentElement.style.overflow = 'hidden';
+    });
+    dialog.addEventListener('close', () => {
+      document.documentElement.style.overflow = '';
+      btn.focus({ preventScroll: true });
+    });
+    dialog.querySelector('[data-gallery-close]')!.addEventListener('click', () => dialog.close());
+
+    const go = (step: number) => {
+      const i = Math.min(total - 1, Math.max(0, index() + step));
+      strip.scrollTo({ left: i * strip.clientWidth, behavior: 'smooth' });
+    };
+    dialog.querySelectorAll<HTMLButtonElement>('[data-gallery-step]').forEach((b) =>
+      b.addEventListener('click', () => go(Number(b.dataset.galleryStep))),
+    );
+    dialog.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight') { e.preventDefault(); go(1); }
+      if (e.key === 'ArrowLeft') { e.preventDefault(); go(-1); }
+    });
+    strip.addEventListener('scroll', () => { if (dialog.open) count.textContent = `${index() + 1} de ${total}`; }, { passive: true });
+  });
+</script>

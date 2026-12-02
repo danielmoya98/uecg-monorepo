@@ -70,6 +70,9 @@ export enum SystemPermissions {
   MANAGE_ALL_GUARDIAN_LINK = 'manage:all:GuardianLink', // Gestionar vínculos tutor-estudiante
   MANAGE_ALL_CALENDAR_SEASON = 'manage:all:CalendarSeason', // Descanso pedagógico, horario de invierno y suspensiones
 
+  // SITIO WEB PÚBLICO (landing)
+  MANAGE_ALL_WEBSITE = 'manage:all:Website', // Comunicados, actividades, testimonios, calendario y contacto de la landing
+
   // GUARDIANS (App Móvil)
   READ_OWN_GUARDIAN = 'read:own:Guardian', // 🔥 Permiso exclusivo para Padres
 

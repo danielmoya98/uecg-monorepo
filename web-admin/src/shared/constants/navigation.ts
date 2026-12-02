@@ -18,6 +18,7 @@ import {
   Settings,
   Megaphone,
   MonitorSmartphone,
+  Globe,
 } from "lucide-react";
 import type { AppPath } from "./app-paths";
 
@@ -145,6 +146,13 @@ export const MASTER_SIDEBAR_CATEGORIES: NavCategory[] = [
         icon: Megaphone,
         desc: "Envío de avisos push a roles y cursos",
         permissions: ["manage:all:Notice"],
+      },
+      {
+        name: "Sitio Web",
+        href: "/website",
+        icon: Globe,
+        desc: "Comunicados, actividades y contacto de la página pública",
+        permissions: ["manage:all:Website"],
       },
     ],
   },

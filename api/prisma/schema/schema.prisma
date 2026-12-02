@@ -1640,3 +1640,19 @@ model CalendarSeasonChange {
   @@index([seasonId])
   @@map("calendar_season_changes")
 }
+
+// ==========================================
+// SITIO WEB PÚBLICO (landing)
+// ==========================================
+
+/// Contenido editable de la landing, por sección (contacto, comunicados, actividades…).
+/// `data` se valida en la API según la sección; la landing lo lee por /public/website.
+/// Las fotos se eligen del catálogo fijo de la landing: el sistema no sube archivos.
+model WebsiteSection {
+  key         String   @id // contact | notices | activities | achievements | testimonials | calendar
+  data        Json
+  updatedById String?  @map("updated_by_id")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  @@map("website_sections")
+}

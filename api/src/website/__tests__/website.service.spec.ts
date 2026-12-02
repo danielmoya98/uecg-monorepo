@@ -1,0 +1,127 @@
+import { plainToInstance } from 'class-transformer';
+import { validate } from 'class-validator';
+import { WebsiteService } from '../website.service';
+import { WEBSITE_DEFAULTS } from '../website.constants';
+import {
+  WebsiteActivitiesDto,
+  WebsiteContactDto,
+  WebsiteNoticesDto,
+  WebsiteTestimonialsDto,
+} from '../dto/website.dto';
+import { ROLE_DEFAULTS_BY_NAME } from '../../auth/constants/role-defaults.constant';
+import { SystemPermissions } from '../../auth/constants/permissions.constant';
+import { classifyAudit } from '../../audit/audit-classifier';
+
+describe('WebsiteService', () => {
+  let prisma: any;
+  let service: WebsiteService;
+
+  beforeEach(() => {
+    prisma = {
+      websiteSection: {
+        findMany: jest.fn().mockResolvedValue([]),
+        upsert: jest.fn().mockImplementation(({ create }) => ({ ...create, updatedAt: new Date('2026-12-02') })),
+        deleteMany: jest.fn().mockResolvedValue({ count: 1 }),
+      },
+      user: { findMany: jest.fn().mockResolvedValue([{ id: 'u1', fullName: 'Julieta Arciénaga' }]) },
+    };
+    service = new WebsiteService(prisma);
+  });
+
+  it('publica el contenido provisional de las secciones que nunca se editaron', async () => {
+    prisma.websiteSection.findMany.mockResolvedValue([
+      { key: 'contact', data: { whatsapp: '59171234567', days: 'Lunes a viernes', hours: '8:00 a 12:00' } },
+    ]);
+    const content = await service.content();
+    expect(content.contact).toEqual({ whatsapp: '59171234567', days: 'Lunes a viernes', hours: '8:00 a 12:00' });
+    expect(content.notices).toBe(WEBSITE_DEFAULTS.notices);
+    expect(Object.keys(content)).toEqual(['contact', 'notices', 'activities', 'achievements', 'testimonials', 'calendar']);
+  });
+
+  it('el panel ve quién editó cada sección y cuáles siguen con el contenido provisional', async () => {
+    const updatedAt = new Date('2026-12-01');
+    prisma.websiteSection.findMany.mockResolvedValue([{ key: 'notices', data: { items: [] }, updatedById: 'u1', updatedAt }]);
+    const admin = await service.admin();
+    expect(admin.meta.notices).toEqual({ customized: true, updatedAt, updatedBy: 'Julieta Arciénaga' });
+    expect(admin.meta.contact).toEqual({ customized: false, updatedAt: null, updatedBy: null });
+    expect(admin.sections.notices).toEqual({ items: [] });
+    expect(admin.photos.length).toBeGreaterThan(0);
+  });
+
+  it('guarda los comunicados del más reciente al más antiguo y sin foto como null', async () => {
+    await service.save(
+      'notices',
+      {
+        items: [
+          { date: '2026-10-01', tag: 'A', title: 'Viejo', text: 'x' },
+          { date: '2026-11-20', tag: 'B', title: 'Nuevo', text: 'y', photo: 'reunion' },
+        ],
+      },
+      'u1',
+    );
+    const saved = prisma.websiteSection.upsert.mock.calls[0][0];
+    expect(saved.create.data.items.map((n: any) => n.title)).toEqual(['Nuevo', 'Viejo']);
+    expect(saved.create.data.items[1].photo).toBeNull();
+    expect(saved.create.updatedById).toBe('u1');
+  });
+
+  it('ordena las fechas del calendario de enero a diciembre', async () => {
+    await service.save(
+      'calendar',
+      { year: 2027, dates: [{ date: '2027-12-03', title: 'Clausura', text: '.' }, { date: '2027-02-01', title: 'Inicio', text: '.' }] },
+      'u1',
+    );
+    expect(prisma.websiteSection.upsert.mock.calls[0][0].update.data.dates.map((d: any) => d.title)).toEqual(['Inicio', 'Clausura']);
+  });
+
+  it('restablecer una sección borra lo guardado y devuelve el contenido provisional', async () => {
+    const r = await service.reset('testimonials');
+    expect(prisma.websiteSection.deleteMany).toHaveBeenCalledWith({ where: { key: 'testimonials' } });
+    expect(r.data).toBe(WEBSITE_DEFAULTS.testimonials);
+  });
+});
+
+describe('Validación del sitio web', () => {
+  const errors = async (cls: any, body: object) => (await validate(plainToInstance(cls, body))).length;
+
+  it('el contenido provisional pasa su propia validación', async () => {
+    expect(await errors(WebsiteContactDto, WEBSITE_DEFAULTS.contact as object)).toBe(0);
+    expect(await errors(WebsiteNoticesDto, WEBSITE_DEFAULTS.notices as object)).toBe(0);
+    expect(await errors(WebsiteActivitiesDto, WEBSITE_DEFAULTS.activities as object)).toBe(0);
+    expect(await errors(WebsiteTestimonialsDto, WEBSITE_DEFAULTS.testimonials as object)).toBe(0);
+  });
+
+  it('rechaza un WhatsApp con «+» o espacios', async () => {
+    expect(await errors(WebsiteContactDto, { whatsapp: '+591 7000 0000', days: 'L a V', hours: '8 a 12' })).toBe(1);
+  });
+
+  it('solo acepta fotos del catálogo (no hay subida de archivos)', async () => {
+    const body = { items: [{ photo: 'https://ejemplo.com/foto.jpg', title: 'T', when: 'W', text: 'X' }] };
+    expect(await errors(WebsiteActivitiesDto, body)).toBe(1);
+  });
+
+  it('limita la cantidad de testimonios', async () => {
+    const one = { quote: 'Q', name: 'N', who: 'W', avatar: 'woman' };
+    expect(await errors(WebsiteTestimonialsDto, { items: Array(7).fill(one) })).toBe(1);
+  });
+});
+
+describe('Permiso del sitio web', () => {
+  it('lo tiene Dirección y la plantilla de Secretaría, no Regencia ni docentes', () => {
+    const has = (role: string) => {
+      const p = ROLE_DEFAULTS_BY_NAME.get(role)!.permissions;
+      return p === 'ALL' || p.includes(SystemPermissions.MANAGE_ALL_WEBSITE);
+    };
+    expect(has('SUPER_ADMIN')).toBe(true);
+    expect(has('DIRECTOR')).toBe(true);
+    expect(has('SECRETARIA')).toBe(true);
+    expect(has('REGENTE')).toBe(false);
+    expect(has('DOCENTE')).toBe(false);
+    expect(has('PORTERO')).toBe(false);
+  });
+
+  it('la auditoría registra los cambios del sitio web', () => {
+    expect(classifyAudit('PUT', '/api/v1/website/notices').action).toBe('WEBSITE_UPDATE');
+    expect(classifyAudit('DELETE', '/api/v1/website/notices').action).toBe('WEBSITE_RESET');
+  });
+});
