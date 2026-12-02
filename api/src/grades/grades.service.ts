@@ -3,6 +3,7 @@ import {
   Injectable,
   NotFoundException,
   ForbiddenException,
+  ConflictException,
   Logger,
 } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
@@ -579,8 +580,9 @@ export class GradesService {
       where: { id: data.gradeId },
       include: {
         teacherAssignment: {
-          include: { subject: true, teacher: true },
+          include: { subject: true, teacher: true, classroom: true },
         },
+        enrollment: { include: { student: true } },
       },
     });
 
@@ -614,9 +616,16 @@ export class GradesService {
       },
     });
 
+    // Quien pide puede ser el suplente, no el titular de la materia.
+    const requester = await this.prisma.user.findUnique({
+      where: { id: user.userId },
+      select: { fullName: true },
+    });
     this.eventEmitter.emit('grade.change.requested', {
-      teacherName: grade.teacherAssignment.teacher?.fullName || 'Docente',
+      teacherName: requester?.fullName || grade.teacherAssignment.teacher?.fullName || 'Docente',
       subjectName: grade.teacherAssignment.subject?.name || 'Materia',
+      courseName: courseLabel(grade.teacherAssignment.classroom),
+      studentName: studentLabel(grade.enrollment?.student),
     });
 
     return createdRequest;
@@ -705,7 +714,8 @@ export class GradesService {
       include: {
         grade: {
           include: {
-            teacherAssignment: { include: { subject: true } },
+            teacherAssignment: { include: { subject: true, classroom: true } },
+            enrollment: { include: { student: true } },
           },
         },
       },
@@ -713,17 +723,25 @@ export class GradesService {
 
     if (!request) throw new NotFoundException('Solicitud no encontrada');
     if (request.status !== 'PENDING')
-      throw new ForbiddenException('Esta solicitud ya fue resuelta');
+      throw new ConflictException('Esta solicitud ya fue resuelta.');
 
     const result = await this.prisma.$transaction(async (tx) => {
-      const resolvedReq = await tx.gradeChangeRequest.update({
-        where: { id: requestId },
+      // Se reclama la solicitud dentro de la transacción: si dos personas la
+      // resuelven a la vez, solo la primera aplica el cambio de nota.
+      const claimed = await tx.gradeChangeRequest.updateMany({
+        where: { id: requestId, status: 'PENDING' },
         data: {
           status: data.status,
           approvedById: user.userId,
           resolvedAt: new Date(),
           rejectionReason: data.status === 'REJECTED' ? data.rejectionReason : null,
         },
+      });
+      if (claimed.count === 0) {
+        throw new ConflictException('Esta solicitud ya fue resuelta.');
+      }
+      const resolvedReq = await tx.gradeChangeRequest.findUniqueOrThrow({
+        where: { id: requestId },
       });
 
       if (data.status === 'APPROVED') {
@@ -808,6 +826,8 @@ export class GradesService {
       teacherUserId: request.requestedById,
       status: data.status,
       subjectName: request.grade.teacherAssignment?.subject?.name || 'Materia',
+      courseName: courseLabel(request.grade.teacherAssignment?.classroom),
+      studentName: studentLabel(request.grade.enrollment?.student),
       reason: data.rejectionReason,
     });
 
@@ -1052,4 +1072,21 @@ export class GradesService {
       subjects: Array.from(subjectsMap.values()),
     };
   }
+}
+
+const GRADE_SHORT: Record<string, string> = {
+  PRIMERO: '1ro', SEGUNDO: '2do', TERCERO: '3ro', CUARTO: '4to', QUINTO: '5to', SEXTO: '6to',
+};
+
+/** "2do A Primaria" para los avisos. */
+function courseLabel(c?: { grade: string; section: string; level: string } | null): string | undefined {
+  if (!c) return undefined;
+  const level = c.level === 'SECUNDARIA' ? 'Secundaria' : 'Primaria';
+  return `${GRADE_SHORT[c.grade] ?? c.grade} ${c.section} ${level}`;
+}
+
+/** "Pérez Juan" para los avisos. */
+function studentLabel(s?: { names: string; lastNamePaterno: string | null; lastNameMaterno: string | null } | null): string | undefined {
+  if (!s) return undefined;
+  return [s.lastNamePaterno || s.lastNameMaterno, s.names].filter(Boolean).join(' ');
 }

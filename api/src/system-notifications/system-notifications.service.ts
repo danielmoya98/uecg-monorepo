@@ -254,11 +254,14 @@ export class SystemNotificationsService {
     teacherName: string;
     subjectName: string;
     courseName?: string;
+    studentName?: string;
   }) {
+    const course = payload.courseName ? ` (${payload.courseName})` : '';
+    const student = payload.studentName ? ` de ${payload.studentName}` : '';
     await this.notifyPermission(['manage:all:GradeChangeRequest'], {
       type: SystemNotificationType.ACTION_REQUIRED,
       title: 'Solicitud de Cambio de Nota',
-      message: `${payload.teacherName} solicitó rectificar una calificación en ${payload.subjectName}${payload.courseName ? ` (${payload.courseName})` : ''}.`,
+      message: `${payload.teacherName} pide corregir la nota${student} en ${payload.subjectName}${course}.`,
       link: '/grades',
       metadata: payload,
     });
@@ -269,15 +272,18 @@ export class SystemNotificationsService {
     teacherUserId: string;
     status: 'APPROVED' | 'REJECTED';
     subjectName: string;
+    courseName?: string;
+    studentName?: string;
     reason?: string;
   }) {
     const isApproved = payload.status === 'APPROVED';
+    const where = `${payload.studentName ? `la nota de ${payload.studentName} en ` : ''}${payload.subjectName}${payload.courseName ? ` (${payload.courseName})` : ''}`;
     await this.createNotification(payload.teacherUserId, {
       type: isApproved ? SystemNotificationType.SUCCESS : SystemNotificationType.WARNING,
       title: isApproved ? 'Solicitud de Nota Aprobada' : 'Solicitud de Nota Rechazada',
       message: isApproved
-        ? `Dirección aprobó tu rectificación de calificación en ${payload.subjectName}.`
-        : `Dirección rechazó tu rectificación en ${payload.subjectName}${payload.reason ? `: "${payload.reason}"` : '.'}`,
+        ? `Dirección aprobó tu corrección de ${where}.`
+        : `Dirección rechazó tu corrección de ${where}${payload.reason ? `: "${payload.reason}"` : '.'}`,
       link: '/grades',
       metadata: payload,
     });
