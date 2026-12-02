@@ -37,7 +37,8 @@ const RULES: Rule[] = [
   ['POST', /\/auth\/setup-initial-director$/, 'ACCESO', 'SETUP_DIRECTOR', 'Configuró el director inicial'],
   ['POST', /\/auth\/register-(guardian|student)$/, 'ACCESO', 'SELF_REGISTER', 'Activó su cuenta desde la app'],
   ['POST', /\/users\/profile\/change-password$/, 'ACCESO', 'PASSWORD_CHANGE', 'Cambió su contraseña'],
-  ['PATCH', /\/users\/profile$/, 'ACCESO', 'PROFILE_UPDATE', 'Actualizó su perfil'],
+  ['PUT', /\/users\/profile\/setup-guide$/, 'ACCESO', 'SETUP_GUIDE', 'Cerró la guía de preparación', true],
+  ['PATCH', /\/users\/profile$/,'ACCESO', 'PROFILE_UPDATE', 'Actualizó su perfil'],
 
   // ── Usuarios y roles ──────────────────────────────────
   ['POST', /\/users\/[^/]+\/reset-password$/, 'USUARIOS Y ROLES', 'USER_RESET_PASSWORD', 'Restableció la contraseña de un usuario'],

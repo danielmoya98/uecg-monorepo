@@ -6,6 +6,7 @@ import { driver, type Driver } from 'driver.js'
 import { useTourStore } from '../store/use-tour-store'
 import { DIRECTOR_TOUR_STEPS } from '../constants/tour-steps'
 import { AcademicYearsService } from '../api/academic-years.service'
+import { SetupGuideService } from '../api/setup-guide.service'
 import type { AcademicYearReadinessResponse, ReadinessStep } from '../types/academic-years.types'
 
 /** Clave del recorrido de primer arranque (todavía no hay gestión escolar). */
@@ -50,7 +51,23 @@ export function TourOrchestrator() {
     endTour,
     completeTourForYear,
     dismissTourForYear,
+    syncedUserId,
+    hydrate,
   } = useTourStore()
+
+  // Si la guía ya se terminó u omitió se guarda en la cuenta, no en el navegador:
+  // así no reaparece en cada equipo ni pasa de una cuenta a otra.
+  const userId = user?.id ?? null
+  const { data: savedGuide } = useQuery({
+    queryKey: ['setupGuide', userId],
+    queryFn: SetupGuideService.get,
+    staleTime: Infinity,
+    enabled: Boolean(isDirectorOrAdmin && userId),
+  })
+  useEffect(() => {
+    if (userId && savedGuide) hydrate(userId, savedGuide)
+  }, [userId, savedGuide, hydrate])
+  const guideSynced = Boolean(userId) && syncedUserId === userId
 
   const { data: wizardData } = useQuery({
     queryKey: ['academicYearSetupWizard', selectedYearId],
@@ -72,6 +89,8 @@ export function TourOrchestrator() {
     // Mientras carga la gestión de trabajo no se sabe si existe alguna: sin esta
     // espera, cada recarga abría la guía desde cero aunque estuviera descartada.
     if (working.isLoading) return
+    // Sin el estado de la cuenta no se sabe si la guía ya se cerró.
+    if (!guideSynced) return
 
     // Caso de primer arranque (aún no se ha creado ninguna gestión escolar)
     if (!selectedYearId) {
@@ -103,6 +122,7 @@ export function TourOrchestrator() {
   }, [
     isDirectorOrAdmin,
     working.isLoading,
+    guideSynced,
     selectedYearId,
     wizardData,
     isActive,
