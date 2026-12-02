@@ -86,7 +86,8 @@ export default function ChangeRequestsDrawer({ isOpen, onClose }: ChangeRequests
     const reason = await prompt({
       title: 'Rechazar cambio de nota',
       description: 'El docente recibirá el aviso con el motivo que indiques.',
-      label: 'Motivo (opcional)',
+      label: 'Motivo',
+      required: true,
       placeholder: 'Ej. falta la evidencia del examen',
       maxLength: 300,
       multiline: true,
@@ -97,7 +98,7 @@ export default function ChangeRequestsDrawer({ isOpen, onClose }: ChangeRequests
     resolveMutation.mutate({
       requestId,
       status: 'REJECTED',
-      rejectionReason: reason || undefined,
+      rejectionReason: reason.trim(),
     })
   }
 

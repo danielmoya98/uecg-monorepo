@@ -3,13 +3,6 @@ import { createPortal } from 'react-dom'
 import { GraduationCap, BellDot, Clock, FileDown, Loader2, ChevronDown } from 'lucide-react'
 import { PageHeader, PageHeaderButton } from '@/shared/ui/page-header'
 
-/**
- * Bandeja de solicitudes de corrección de notas (descongelamiento).
- * Oculta: el docente no tiene forma de crear solicitudes y las prórrogas cubren el caso.
- * Cambiar a true para volver a mostrarla.
- */
-const SHOW_CHANGE_REQUESTS = false
-
 interface GradesHeaderProps {
   canManageGrades: boolean
   pendingRequestsCount: number
@@ -185,7 +178,7 @@ export const GradesHeader = ({
           Prórrogas Docentes
         </PageHeaderButton>
 
-        {SHOW_CHANGE_REQUESTS && (
+        {/* Correcciones que los docentes piden desde la app con el trimestre cerrado. */}
         <div className="relative w-full sm:w-auto">
           <PageHeaderButton
             id="btn-grade-change-requests"
@@ -203,7 +196,6 @@ export const GradesHeader = ({
             </span>
           )}
         </div>
-        )}
         </>
       )}
     </>

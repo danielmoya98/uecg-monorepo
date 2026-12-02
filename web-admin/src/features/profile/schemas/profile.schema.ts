@@ -22,19 +22,8 @@ export const COUNTRY_CODES = [
   { code: "+57", flag: "🇨🇴", name: "Colombia (+57)" },
 ] as const;
 
+/** Nombre y C.I. no se editan aquí: los corrige Secretaría desde Usuarios. */
 export const profileSchema = z.object({
-  fullName: z
-    .string()
-    .min(3, "El nombre debe tener al menos 3 caracteres")
-    .regex(
-      /^[a-zA-ZáéíóúÁÉÍÓÚñÑüÜ\s.'-]+$/,
-      "El nombre completo solo debe contener letras y espacios (sin números)"
-    ),
-  ciNumber: z
-    .string()
-    .regex(/^\d*$/, "El documento C.I. solo debe contener números")
-    .optional(),
-  ciExpedition: z.string().min(2, "Expedición requerida"),
   phoneCountry: z.string().min(1, "Código de país requerido"),
   phoneNumber: z
     .string()

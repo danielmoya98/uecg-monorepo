@@ -56,6 +56,9 @@ describe("Módulo Profile - Pruebas Unitarias y de Humo", () => {
       expect(screen.getByLabelText(/C.I. \/ Documento/i)).toHaveValue(
         "1234567"
       );
+      // Nombre y C.I. se muestran, pero solo los corrige Secretaría.
+      expect(screen.getByLabelText(/Nombre Completo/i)).toBeDisabled();
+      expect(screen.getByLabelText(/C.I. \/ Documento/i)).toBeDisabled();
       expect(screen.getByLabelText(/Teléfono Celular/i)).toHaveValue(
         "70012345"
       );
@@ -67,32 +70,6 @@ describe("Módulo Profile - Pruebas Unitarias y de Humo", () => {
       );
     });
 
-    it("debe mostrar error de validación cuando el nombre completo es demasiado corto", async () => {
-      render(
-        <ProfileForm
-          profileData={mockProfile}
-          isSubmitting={false}
-          onSubmit={onSubmitMock}
-        />
-      );
-
-      const nameInput = screen.getByLabelText(/Nombre Completo/i);
-      fireEvent.change(nameInput, { target: { value: "JP" } });
-
-      const submitButton = screen.getByRole("button", {
-        name: /Actualizar Ficha/i,
-      });
-      fireEvent.click(submitButton);
-
-      await waitFor(() => {
-        expect(
-          screen.getByText(/El nombre debe tener al menos 3 caracteres/i)
-        ).toBeInTheDocument();
-      });
-
-      expect(onSubmitMock).not.toHaveBeenCalled();
-    });
-
     it("debe enviar el formulario correctamente con datos válidos", async () => {
       render(
         <ProfileForm
@@ -102,8 +79,8 @@ describe("Módulo Profile - Pruebas Unitarias y de Humo", () => {
         />
       );
 
-      const nameInput = screen.getByLabelText(/Nombre Completo/i);
-      fireEvent.change(nameInput, { target: { value: "JUAN PEREZ MODIFICADO" } });
+      const addressInput = screen.getByLabelText(/Dirección de Domicilio/i);
+      fireEvent.change(addressInput, { target: { value: "Calle Nueva 45" } });
 
       const submitButton = screen.getByRole("button", {
         name: /Actualizar Ficha/i,
@@ -113,11 +90,9 @@ describe("Módulo Profile - Pruebas Unitarias y de Humo", () => {
       await waitFor(() => {
         expect(onSubmitMock).toHaveBeenCalled();
         expect(onSubmitMock.mock.calls[0][0]).toEqual({
-          fullName: "JUAN PEREZ MODIFICADO",
-          // El formulario completa la expedición (por defecto CH) y el código de país.
-          ci: "1234567 CH",
+          // Sin nombre ni C.I.: solo se envía lo que el usuario puede editar.
           phone: "+591 70012345",
-          address: "Av. Principal 123",
+          address: "Calle Nueva 45",
           specialty: "MATEMATICAS",
         });
       });
