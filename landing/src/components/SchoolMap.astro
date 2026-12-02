@@ -1,0 +1,198 @@
+---
+// Mapa de ubicación con Mapbox, teñido con los colores del colegio.
+// Mapbox GL se descarga solo cuando la sección se acerca a la pantalla; sin token
+// (PUBLIC_MAPBOX_TOKEN en landing/.env) queda la tarjeta con el enlace a Google Maps.
+import { mapsLink, school } from '../data/site';
+
+const token = import.meta.env.PUBLIC_MAPBOX_TOKEN ?? '';
+const { lat, lng } = school.coords;
+const directions = `https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}`;
+---
+
+<div
+  class="school-map relative isolate min-h-[24rem] overflow-hidden rounded-[2rem] bg-ink lg:min-h-[32rem]"
+  data-school-map
+  data-token={token}
+  data-lat={lat}
+  data-lng={lng}
+>
+  <!-- Estilo en línea: el CSS de Mapbox pone position: relative a .mapboxgl-map y el mapa quedaría sin alto. -->
+  <div style="position: absolute; inset: 0;" data-map-canvas></div>
+
+  <!-- Mientras carga (o si no hay token): retícula azul con el pin. -->
+  <div class="map-facade pointer-events-none absolute inset-0 grid place-items-center" aria-hidden="true">
+    <div class="absolute inset-0 opacity-30 [background-image:linear-gradient(rgb(255_255_255/.12)_1px,transparent_1px),linear-gradient(90deg,rgb(255_255_255/.12)_1px,transparent_1px)] [background-size:44px_44px]"></div>
+    <span class="school-pin"><span class="school-pin-logo"></span></span>
+  </div>
+
+  <!-- Tarjeta fija sobre el mapa. -->
+  <div class="absolute inset-x-4 bottom-4 z-10 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-white p-4 text-text shadow-[0_20px_40px_-16px_rgb(0_0_40/.6)] sm:inset-x-auto sm:left-4 sm:max-w-sm">
+    <div>
+      <p class="font-semibold text-royal">{school.short}</p>
+      <p class="text-sm text-muted">{school.address.street}, Molle Molle</p>
+    </div>
+    <div class="flex gap-2">
+      <a href={directions} target="_blank" rel="noopener" class="rounded-full bg-royal px-4 py-2 text-sm font-semibold text-white">Cómo llegar</a>
+      <a href={mapsLink} target="_blank" rel="noopener" class="rounded-full px-4 py-2 text-sm font-semibold text-royal ring-1 ring-royal/30 hover:bg-tint">Ver en Maps</a>
+    </div>
+  </div>
+</div>
+
+<style is:global>
+  .school-map .mapboxgl-canvas:focus-visible { outline: none; }
+  .school-map[data-ready] .map-facade { opacity: 0; transition: opacity 0.8s; }
+  .school-map .mapboxgl-ctrl-group { border-radius: 14px; overflow: hidden; box-shadow: 0 10px 24px -12px rgb(0 0 40 / 0.6); }
+  .school-map .mapboxgl-ctrl-attrib { background: rgb(0 0 70 / 0.55); }
+  .school-map .mapboxgl-ctrl-attrib a { color: rgb(255 255 255 / 0.75); }
+
+  /* Pin del colegio: escudo en un círculo blanco con un pulso suave. */
+  .school-pin {
+    position: relative; display: grid; place-items: center;
+    width: 58px; height: 58px; border-radius: 9999px; background: #fff;
+    box-shadow: 0 0 0 4px rgb(42 53 232 / 0.55), 0 18px 30px -10px rgb(0 0 30 / 0.7);
+  }
+  .school-pin::after {
+    content: ''; position: absolute; inset: -4px; border-radius: inherit;
+    border: 2px solid #fff; animation: school-pulse 2.4s ease-out infinite;
+  }
+  .school-pin-logo {
+    width: 40px; aspect-ratio: 1200 / 864; background: #000089;
+    mask: url('/favicon.svg') center / contain no-repeat;
+  }
+  @keyframes school-pulse { from { transform: scale(1); opacity: 0.8; } to { transform: scale(1.9); opacity: 0; } }
+  @media (prefers-reduced-motion: reduce) { .school-pin::after { animation: none; } }
+</style>
+
+<script>
+  type MapboxGL = any;
+  const VERSION = '3.9.4';
+  const CDN = `https://api.mapbox.com/mapbox-gl-js/v${VERSION}`;
+
+  // Paleta del colegio aplicada sobre el estilo oscuro de Mapbox.
+  const C = {
+    ground: '#000046',
+    land: '#05056a',
+    water: '#000089',
+    building: '#0d0d7a',
+    road: '#2a35e8',
+    street: '#1a1aa0',
+    path: '#13138a',
+    label: '#c7d2fe',
+    halo: '#000046',
+  };
+
+  let loading: Promise<MapboxGL> | null = null;
+  function loadMapbox(): Promise<MapboxGL> {
+    if ((window as any).mapboxgl) return Promise.resolve((window as any).mapboxgl);
+    loading ??= new Promise((resolve, reject) => {
+      const css = document.createElement('link');
+      css.rel = 'stylesheet';
+      css.href = `${CDN}/mapbox-gl.css`;
+      document.head.append(css);
+      const js = document.createElement('script');
+      js.src = `${CDN}/mapbox-gl.js`;
+      js.onload = () => resolve((window as any).mapboxgl);
+      js.onerror = reject;
+      document.head.append(js);
+    });
+    return loading;
+  }
+
+  function set(map: MapboxGL, id: string, prop: string, value: unknown) {
+    try { map.setPaintProperty(id, prop, value); } catch { /* la capa no admite esa propiedad */ }
+  }
+
+  function paint(map: MapboxGL) {
+    for (const layer of map.getStyle().layers) {
+      const id: string = layer.id;
+      if (layer.type === 'background') set(map, id, 'background-color', C.ground);
+      else if (layer.type === 'fill') {
+        set(map, id, 'fill-color', /water/.test(id) ? C.water : /building/.test(id) ? C.building : C.land);
+      } else if (layer.type === 'line') {
+        let color = C.path;
+        if (/water/.test(id)) color = C.water;
+        else if (/admin|boundary/.test(id)) color = 'rgba(147,197,253,0.3)';
+        else if (/motorway|trunk|primary/.test(id)) color = C.road;
+        else if (/secondary|tertiary|street|minor/.test(id)) color = C.street;
+        set(map, id, 'line-color', color);
+      } else if (layer.type === 'symbol') {
+        set(map, id, 'text-color', C.label);
+        set(map, id, 'text-halo-color', C.halo);
+        set(map, id, 'icon-opacity', 0.55);
+      }
+    }
+    // Edificios en 3D, en el azul del colegio.
+    if (map.getSource('composite') && !map.getLayer('uecg-3d')) {
+      const firstLabel = map.getStyle().layers.find((l: any) => l.type === 'symbol')?.id;
+      map.addLayer(
+        {
+          id: 'uecg-3d',
+          source: 'composite',
+          'source-layer': 'building',
+          filter: ['==', 'extrude', 'true'],
+          type: 'fill-extrusion',
+          minzoom: 14,
+          paint: {
+            'fill-extrusion-color': C.building,
+            'fill-extrusion-height': ['get', 'height'],
+            'fill-extrusion-base': ['get', 'min_height'],
+            'fill-extrusion-opacity': 0.9,
+          },
+        },
+        firstLabel,
+      );
+    }
+  }
+
+  async function init(box: HTMLElement) {
+    box.dataset.mapState = 'cargando';
+    const mapboxgl = await loadMapbox();
+    mapboxgl.accessToken = box.dataset.token;
+    const center: [number, number] = [Number(box.dataset.lng), Number(box.dataset.lat)];
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    const map = new mapboxgl.Map({
+      container: box.querySelector('[data-map-canvas]'),
+      style: 'mapbox://styles/mapbox/dark-v11',
+      center,
+      zoom: reduce ? 16 : 13.2,
+      pitch: reduce ? 50 : 20,
+      bearing: reduce ? -20 : 0,
+      // El scroll de la página no se queda atrapado en el mapa: Ctrl+rueda o dos dedos para moverlo.
+      cooperativeGestures: true,
+      attributionControl: true,
+      fadeDuration: 0,
+    });
+    box.dataset.mapState = 'creado';
+    map.addControl(new mapboxgl.NavigationControl({ visualizePitch: true }), 'top-right');
+    map.on('style.load', () => paint(map));
+
+    const pin = document.createElement('div');
+    pin.className = 'school-pin';
+    pin.innerHTML = '<span class="school-pin-logo"></span>';
+    pin.setAttribute('aria-label', 'Unidad Educativa Che Guevara');
+    new mapboxgl.Marker({ element: pin, anchor: 'center' }).setLngLat(center).addTo(map);
+
+    map.once('load', () => {
+      box.dataset.ready = '';
+      box.dataset.mapState = 'listo';
+      if (!reduce) map.flyTo({ center, zoom: 16.3, pitch: 58, bearing: -24, duration: 3600, curve: 1.2, essential: false });
+    });
+  }
+
+  document.querySelectorAll<HTMLElement>('[data-school-map]').forEach((box) => {
+    // data-map-state deja ver en qué paso está el mapa (útil para revisar en cualquier equipo).
+    if (!box.dataset.token) return void (box.dataset.mapState = 'sin-token');
+    box.dataset.mapState = 'esperando';
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) return;
+        io.disconnect();
+        // Sin red o con token inválido queda la tarjeta con los enlaces.
+        init(box).catch((e) => (box.dataset.mapState = 'error: ' + String(e?.message ?? e).slice(0, 120)));
+      },
+      { rootMargin: '400px 0px' },
+    );
+    io.observe(box);
+  });
+</script>

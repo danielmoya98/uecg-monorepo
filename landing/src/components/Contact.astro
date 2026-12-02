@@ -1,8 +1,6 @@
 ---
-import { mapsLink, school, whatsappLink } from '../data/site';
-
-const { lat, lng } = school.coords;
-const embed = `https://www.google.com/maps?q=${lat},${lng}&z=16&output=embed`;
+import SchoolMap from './SchoolMap.astro';
+import { school, whatsappLink } from '../data/site';
 ---
 
 <!-- Cierre de afiche: la única forma de pedir información es hablar con Dirección. -->
@@ -37,35 +35,10 @@ const embed = `https://www.google.com/maps?q=${lat},${lng}&z=16&output=embed`;
         </dl>
       </div>
 
-      <!-- El mapa se carga solo cuando lo piden: la página no carga Google Maps al abrir. -->
-      <div class="relative min-h-[22rem] overflow-hidden rounded-[2rem] bg-ink/60 lg:col-span-7" data-map data-src={embed}>
-        <div class="absolute inset-0 opacity-30 [background-image:linear-gradient(rgb(255_255_255/.12)_1px,transparent_1px),linear-gradient(90deg,rgb(255_255_255/.12)_1px,transparent_1px)] [background-size:44px_44px]" aria-hidden="true"></div>
-        <div class="relative flex h-full min-h-[22rem] flex-col items-center justify-center gap-5 p-8 text-center" data-map-facade>
-          <span class="grid h-16 w-16 place-items-center rounded-full bg-white text-royal shadow-[0_20px_40px_-12px_rgb(0_0_40/.6)]">
-            <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7Zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5Z" /></svg>
-          </span>
-          <p class="text-lg">Molle Molle, Bajo Catalla</p>
-          <div class="flex flex-wrap justify-center gap-3">
-            <button type="button" class="rounded-full bg-white px-5 py-2.5 font-semibold text-royal" data-map-load>Ver mapa aquí</button>
-            <a href={mapsLink} target="_blank" rel="noopener" class="rounded-full px-5 py-2.5 font-semibold text-white ring-1 ring-white/50 hover:bg-white/10">Abrir en Google Maps</a>
-          </div>
-        </div>
+      <div class="lg:col-span-7">
+        <SchoolMap />
       </div>
     </div>
   </div>
 </section>
 
-<script>
-  document.querySelectorAll<HTMLElement>('[data-map]').forEach((box) => {
-    box.querySelector('[data-map-load]')?.addEventListener('click', () => {
-      const frame = document.createElement('iframe');
-      frame.src = box.dataset.src!;
-      frame.title = 'Mapa de la ubicación del colegio';
-      frame.className = 'absolute inset-0 h-full w-full border-0';
-      frame.referrerPolicy = 'no-referrer-when-downgrade';
-      box.querySelector('[data-map-facade]')?.remove();
-      box.append(frame);
-      frame.focus();
-    });
-  });
-</script>
