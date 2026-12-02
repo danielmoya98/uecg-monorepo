@@ -469,4 +469,46 @@ describe("AcademicYearsService - Pruebas Unitarias", () => {
       expect(mockEventEmitter.emit).toHaveBeenCalledWith("academic-year.updated", expect.any(Object));
     });
   });
+  describe('getReadiness: paso «activar la gestión y abrir el 1er trimestre»', () => {
+    const day = (offset: number) => new Date(Date.now() + offset * 86_400_000);
+    const year = (trimesters: Array<{ isOpen: boolean; endDate: Date }>) => ({
+      id: 'y1',
+      year: 2026,
+      status: 'ACTIVE',
+      trimesters: trimesters.map((t, i) => ({ id: 't' + i, order: i + 1, ...t })),
+    });
+    const stepOf = async (y: unknown) => {
+      const m = mockPrisma as any;
+      for (const k of ['subject', 'physicalSpace', 'classPeriod', 'user', 'teacherAssignment', 'scheduleSlot']) {
+        m[k] = { ...(m[k] ?? {}), count: jest.fn().mockResolvedValue(0) };
+      }
+      mockPrisma.classroom.count.mockResolvedValue(0);
+      m.enrollment = { count: jest.fn().mockResolvedValue(0) };
+      mockPrisma.academicYear.findUnique.mockResolvedValue(y);
+      const r = await service.getReadiness('y1');
+      return r.steps.find((s) => s.id === 'first_trimester')!;
+    };
+
+    it('queda pendiente si la gestión está activa y el 1er trimestre aún no abrió', async () => {
+      const step = await stepOf(year([{ isOpen: false, endDate: day(60) }, { isOpen: false, endDate: day(150) }]));
+      expect(step.status).toBe('IN_PROGRESS');
+      expect(step.actionLabel).toBe('Abrir 1er Trimestre');
+    });
+
+    it('se completa con el 1er trimestre abierto', async () => {
+      const step = await stepOf(year([{ isOpen: true, endDate: day(60) }, { isOpen: false, endDate: day(150) }]));
+      expect(step.status).toBe('COMPLETED');
+    });
+
+    it('a mitad de año (1er trimestre cerrado, otro abierto) sigue completo', async () => {
+      const step = await stepOf(year([{ isOpen: false, endDate: day(-200) }, { isOpen: false, endDate: day(-90) }, { isOpen: true, endDate: day(5) }]));
+      expect(step.status).toBe('COMPLETED');
+      expect(step.progressLabel).toBe('Gestión activa · clases en curso');
+    });
+
+    it('entre trimestres (todos cerrados, el 1ro ya terminó) sigue completo', async () => {
+      const step = await stepOf(year([{ isOpen: false, endDate: day(-100) }, { isOpen: false, endDate: day(20) }]));
+      expect(step.status).toBe('COMPLETED');
+    });
+  });
 });

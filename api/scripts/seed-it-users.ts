@@ -156,24 +156,25 @@ async function seed() {
     where: { academicYearId: year.id, isOpen: false },
     orderBy: { order: 'desc' },
   });
-  const firstAssignment = await prisma.teacherAssignment.findFirst({
-    where: { teacherId: teacher.id },
-    orderBy: { id: 'asc' },
-  });
-  if (closed && firstAssignment) {
+  // Una nota por cada materia del docente: la prueba usa la primera que
+  // devuelve la API, cuyo orden no es el de los ids.
+  const assignments = closed
+    ? await prisma.teacherAssignment.findMany({ where: { teacherId: teacher.id } })
+    : [];
+  for (const assignment of assignments) {
     await prisma.grade.upsert({
       where: {
         enrollmentId_teacherAssignmentId_trimesterId: {
           enrollmentId: student.id,
-          teacherAssignmentId: firstAssignment.id,
-          trimesterId: closed.id,
+          teacherAssignmentId: assignment.id,
+          trimesterId: closed!.id,
         },
       },
       update: {},
       create: {
         enrollmentId: student.id,
-        teacherAssignmentId: firstAssignment.id,
-        trimesterId: closed.id,
+        teacherAssignmentId: assignment.id,
+        trimesterId: closed!.id,
         scoreSer: 8,
         scoreSaber: 30,
         scoreHacer: 28,

@@ -585,7 +585,7 @@ export class AcademicYearsService {
    * La gestión se prepara en planificación; activarla es el último paso.
    */
   async getReadiness(academicYearId?: string) {
-    const include = { trimesters: { orderBy: { name: "asc" as const } } };
+    const include = { trimesters: { orderBy: { order: "asc" as const } } };
     const targetYear = academicYearId
       ? await this.prisma.academicYear.findUnique({ where: { id: academicYearId }, include })
       : ((await this.prisma.academicYear.findFirst({ where: { status: AcademicStatus.ACTIVE }, include })) ??
@@ -618,7 +618,13 @@ export class AcademicYearsService {
 
     const trimestersCount = targetYear?.trimesters?.length ?? 0;
     const isActive = targetYear?.status === AcademicStatus.ACTIVE;
-    const isFirstTrimesterOpen = Boolean(targetYear?.trimesters?.[0]?.isOpen);
+    const trimesters = targetYear?.trimesters ?? [];
+    const isFirstTrimesterOpen = Boolean(trimesters[0]?.isOpen);
+    // Las clases ya empezaron si hay un trimestre abierto o si el 1er trimestre
+    // terminó por fecha: a mitad de año el 1er trimestre cerrado es lo normal.
+    const anyTrimesterOpen = trimesters.some((t) => t.isOpen);
+    const firstTrimesterEnded = Boolean(trimesters[0] && new Date(trimesters[0].endDate) < new Date());
+    const classesStarted = anyTrimesterOpen || firstTrimesterEnded;
     const level = (done: boolean, started: boolean) =>
       done ? "COMPLETED" : started ? "IN_PROGRESS" : "PENDING";
 
@@ -701,14 +707,16 @@ export class AcademicYearsService {
         id: "first_trimester",
         title: "Activar la Gestión y Abrir el 1er Trimestre",
         description: "Al empezar las clases: activar la gestión y abrir el 1er trimestre para notas y asistencia.",
-        status: level(isActive && isFirstTrimesterOpen, isActive),
-        progressLabel: isFirstTrimesterOpen
-          ? "Gestión activa · 1er trimestre abierto"
-          : isActive
-            ? "Gestión activa · 1er trimestre cerrado"
-            : "Gestión aún no activada",
+        status: level(isActive && classesStarted, isActive),
+        progressLabel: !isActive
+          ? "Gestión aún no activada"
+          : isFirstTrimesterOpen
+            ? "Gestión activa · 1er trimestre abierto"
+            : classesStarted
+              ? "Gestión activa · clases en curso"
+              : "Gestión activa · 1er trimestre cerrado",
         actionUrl: "/academic-years",
-        actionLabel: isActive ? "Abrir 1er Trimestre" : "Activar Gestión",
+        actionLabel: !isActive ? "Activar Gestión" : classesStarted ? "Ver Trimestres" : "Abrir 1er Trimestre",
       },
     ].map((s, i) => ({ ...s, stepNumber: i + 1 }));
 
