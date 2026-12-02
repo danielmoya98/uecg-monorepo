@@ -2,6 +2,7 @@
 import React, { createContext, useContext, useEffect, useState } from 'react'
 import { api } from '@/shared/api/client'
 import { logger } from '@/shared/utils/logger'
+import { useExportsStore } from '@/shared/store/use-exports-store'
 
 /** Cada suscriptor declara el tipo de su evento: `socket.on<ExportReady>('export-ready', fn)`. */
 export interface RealtimeSSEClient {
@@ -32,6 +33,12 @@ const EVENT_TYPES = [
 /** `EventSource.CLOSED`: el navegador dejó de reintentar (p. ej. 401 por token vencido). */
 const ES_CLOSED = 2
 const MAX_BACKOFF_MS = 30_000
+/**
+ * Una pestaña oculta suelta su conexión tras este margen. El navegador solo abre 6
+ * conexiones por servidor: con 6 pestañas del panel, cada una con su stream abierto,
+ * ninguna petición más salía y todo el panel quedaba esperando.
+ */
+export const HIDDEN_GRACE_MS = 10_000
 
 /**
  * Por defecto, ante una respuesta no válida (401 al vencer el token de acceso de 15 min)
@@ -47,12 +54,51 @@ class RealtimeSSEClientImpl implements RealtimeSSEClient {
   private attempts = 0
   private hadConnection = false
   private disposed = false
+  /** Conexión soltada a propósito (pestaña oculta o página abandonada). */
+  private paused = false
+  private hideTimer: ReturnType<typeof setTimeout> | null = null
+  /** Mientras devuelva true la conexión no se suelta (p. ej. una exportación en curso). */
+  private readonly mustStayConnected: () => boolean
 
-  constructor(url: string) {
+  constructor(url: string, mustStayConnected: () => boolean = () => false) {
     this.url = url
+    this.mustStayConnected = mustStayConnected
     this.open()
     document.addEventListener('visibilitychange', this.onVisible)
+    document.addEventListener('visibilitychange', this.onHidden)
     window.addEventListener('online', this.onVisible)
+    window.addEventListener('pagehide', this.onPageHide)
+    window.addEventListener('pageshow', this.onVisible)
+  }
+
+  /** Pestaña oculta: tras el margen se suelta la conexión, salvo que haga falta. */
+  private onHidden = (): void => {
+    if (this.disposed || document.visibilityState !== 'hidden' || this.hideTimer) return
+    this.hideTimer = setTimeout(() => {
+      this.hideTimer = null
+      if (this.disposed || document.visibilityState !== 'hidden') return
+      // Exportación en curso: su aviso de «listo» llega por aquí; se vuelve a mirar luego.
+      if (this.mustStayConnected()) return this.onHidden()
+      this.pause()
+    }, HIDDEN_GRACE_MS)
+  }
+
+  /** Página abandonada (navegar a otra dirección, cerrar): soltar ya la conexión. */
+  private onPageHide = (): void => {
+    if (!this.disposed) this.pause()
+  }
+
+  private pause(): void {
+    if (this.retryTimer) {
+      clearTimeout(this.retryTimer)
+      this.retryTimer = null
+    }
+    if (this.eventSource) {
+      this.eventSource.close()
+      this.eventSource = null
+      logger.debug('⏸️ [SSE] Pestaña oculta: conexión en pausa.')
+    }
+    this.paused = true
   }
 
   private open(): void {
@@ -139,12 +185,24 @@ class RealtimeSSEClientImpl implements RealtimeSSEClient {
       this.disconnect()
       return
     }
+    // La pestaña se ocultó mientras se renovaba la sesión: se abre al volver.
+    if (this.paused) return
     this.open()
   }
 
   /** Al volver a la pestaña o recuperar la red, no esperar al siguiente reintento. */
   private onVisible = (): void => {
     if (this.disposed || document.visibilityState !== 'visible') return
+    if (this.hideTimer) {
+      clearTimeout(this.hideTimer)
+      this.hideTimer = null
+    }
+    if (this.paused) {
+      // Al reabrir, onopen avisa SSE_RECONNECTED y se recarga lo que pudo perderse.
+      this.paused = false
+      this.open()
+      return
+    }
     if (this.eventSource && this.eventSource.readyState !== ES_CLOSED) return
     if (this.retryTimer) {
       clearTimeout(this.retryTimer)
@@ -183,8 +241,15 @@ class RealtimeSSEClientImpl implements RealtimeSSEClient {
       clearTimeout(this.retryTimer)
       this.retryTimer = null
     }
+    if (this.hideTimer) {
+      clearTimeout(this.hideTimer)
+      this.hideTimer = null
+    }
     document.removeEventListener('visibilitychange', this.onVisible)
+    document.removeEventListener('visibilitychange', this.onHidden)
     window.removeEventListener('online', this.onVisible)
+    window.removeEventListener('pagehide', this.onPageHide)
+    window.removeEventListener('pageshow', this.onVisible)
     if (this.eventSource) {
       this.eventSource.close()
       this.eventSource = null
@@ -219,7 +284,10 @@ export const SocketProvider = ({ children }: SocketProviderProps) => {
     if (!globalClient) {
       const apiUrl = import.meta.env.VITE_API_URL || 'http://localhost:4000/api/v1'
       const sseUrl = `${apiUrl}/realtime/events`
-      globalClient = new RealtimeSSEClientImpl(sseUrl)
+      globalClient = new RealtimeSSEClientImpl(sseUrl, () => {
+        const exports = useExportsStore.getState()
+        return exports.isCarnetsExporting || exports.isTimetablesExporting
+      })
     }
     return globalClient
   })
