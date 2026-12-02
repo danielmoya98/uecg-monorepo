@@ -10,6 +10,7 @@ import '../../../../auth/presentation/providers/auth_provider.dart';
 import '../../../../auth/presentation/widgets/connected_devices_modal.dart';
 import '../../../../auth/presentation/widgets/pin_setup_modal.dart';
 import '../../providers/teacher_courses_provider.dart';
+import '../../../data/models/teacher_course_model.dart';
 import '../../utils/grade_insights.dart';
 import '../../screens/grade_change_requests_screen.dart';
 import '../../screens/my_substitutions_screen.dart';
@@ -59,7 +60,7 @@ class TeacherProfileView extends ConsumerWidget {
     final displayName = rawName.isEmpty ? 'Docente UECG' : toTitleCase(rawName);
     final email = (user?['email'] ?? '').toString().trim();
     final ci = (user?['ci'] ?? '').toString().trim();
-    final students = courses.fold<int>(0, (sum, c) => sum + c.enrolledCount);
+    final students = distinctStudentCount(courses);
 
     return RefreshIndicator(
       color: AppTheme.swissBlue,
