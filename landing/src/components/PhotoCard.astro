@@ -12,12 +12,14 @@ interface Props {
   class?: string;
   /** Etiqueta corta arriba a la izquierda (p. ej. «Septiembre»). */
   tag?: string;
+  /** Punto de la foto que queda a la vista al recortar (object-position), p. ej. «25% 50%». */
+  focus?: string;
 }
-const { name, sizes, widths = [420, 640, 840], class: cls, tag } = Astro.props;
+const { name, sizes, widths = [420, 640, 840], class: cls, tag, focus } = Astro.props;
 ---
 
 <article class:list={['group relative isolate overflow-hidden rounded-[1.75rem] bg-ink text-white on-blue', cls]}>
-  <Image src={photo(name)} alt="" widths={widths} sizes={sizes} loading="lazy" class="absolute inset-0 -z-20 h-full w-full object-cover transition-transform duration-[1.2s] ease-(--ease-out-expo) group-hover:scale-[1.05]" />
+  <Image src={photo(name)} alt="" widths={widths} sizes={sizes} loading="lazy" class="absolute inset-0 -z-20 h-full w-full object-cover transition-transform duration-[1.2s] ease-(--ease-out-expo) group-hover:scale-[1.05]" style={focus ? `object-position:${focus}` : undefined} />
   <!-- Velo de marca: tiñe todas las fotos con el mismo azul para que se vean de una misma familia. -->
   <div class="absolute inset-0 -z-10 bg-royal/25 mix-blend-multiply" aria-hidden="true"></div>
   <div class="absolute inset-0 -z-10 bg-linear-to-t from-ink via-ink/55 via-45% to-royal/0" aria-hidden="true"></div>

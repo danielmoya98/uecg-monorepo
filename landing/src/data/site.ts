@@ -37,7 +37,7 @@ export const director = {
 export const team = [
   { photo: 'docente-1', role: 'Docentes de primaria', text: 'Lectura, escritura y cálculo con acompañamiento cercano.' },
   { photo: 'docente-2', role: 'Docentes de secundaria', text: 'Áreas científicas, humanísticas y técnicas.' },
-  { photo: 'docente-3', role: 'Regencia y portería', text: 'Convivencia, puntualidad y salidas seguras.' },
+  { photo: 'docente-3', focus: '22% 50%', role: 'Regencia y portería', text: 'Convivencia, puntualidad y salidas seguras.' },
 ];
 
 export const levels = [
