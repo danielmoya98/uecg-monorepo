@@ -67,7 +67,7 @@ describe('RegencyDashboard', () => {
   })
 
   it('solo enlaza lo que el rol puede abrir', () => {
-    allowed = (a, s) => !(s === 'Student')
+    allowed = (_a, s) => !(s === 'Student')
     render(<RegencyDashboard />)
     expect(screen.queryByRole('link', { name: /Estudiantes/i })).not.toBeInTheDocument()
     expect(screen.getByRole('link', { name: /Kárdex y citaciones/i })).toHaveAttribute('href', '/discipline')
