@@ -47,7 +47,12 @@ class _PinSetupModalState extends ConsumerState<PinSetupModal> {
       return;
     }
 
-    await ref.read(authProvider.notifier).setQuickPin(pin);
+    try {
+      await ref.read(authProvider.notifier).setQuickPin(pin);
+    } catch (_) {
+      setState(() => _errorMsg = 'Este equipo no permitió guardar el PIN de forma segura.');
+      return;
+    }
 
     if (mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -129,7 +134,7 @@ class _PinSetupModalState extends ConsumerState<PinSetupModal> {
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  'Configure un código de 4 números para ingresar rápidamente y acceder sin conexión a internet.',
+                  'Al abrir la app, o al volver después de 2 minutos, se pedirá este código en lugar de tu contraseña. Funciona sin internet. Tras 5 intentos fallidos se cierra la sesión.',
                   style: TextStyle(fontSize: 11, color: AppTheme.slateGray),
                 ),
                 Divider(color: AppTheme.lineGray, height: 24),

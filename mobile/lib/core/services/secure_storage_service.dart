@@ -17,6 +17,7 @@ class SecureStorageService {
   static const _tokenKey = 'uecg_jwt_token';
   static const _refreshTokenKey = 'uecg_refresh_token';
   static const _quickPinKey = 'uecg_quick_pin_hash';
+  static const _pinAttemptsKey = 'uecg_quick_pin_attempts';
   static const _cachedUserKey = 'uecg_cached_user_profile';
   static const _onboardingSeenKey = 'uecg_onboarding_seen';
 
@@ -35,8 +36,17 @@ class SecureStorageService {
       final refreshToken = _prefs?.getString(_refreshTokenKey);
       if (refreshToken != null && refreshToken.isNotEmpty) _memCache[_refreshTokenKey] = refreshToken;
 
-      final pin = _prefs?.getString(_quickPinKey);
-      if (pin != null && pin.isNotEmpty) _memCache[_quickPinKey] = pin;
+      // Versiones anteriores guardaban el PIN en texto plano en las preferencias:
+      // se mueve al almacenamiento cifrado y se borra de ahí.
+      final legacyPin = _prefs?.getString(_quickPinKey);
+      if (legacyPin != null) {
+        if (legacyPin.isNotEmpty) {
+          try {
+            await _secureStorage.write(key: _quickPinKey, value: legacyPin);
+          } catch (_) {}
+        }
+        await _prefs?.remove(_quickPinKey);
+      }
 
       final user = _prefs?.getString(_cachedUserKey);
       if (user != null && user.isNotEmpty) _memCache[_cachedUserKey] = user;
@@ -118,6 +128,8 @@ class SecureStorageService {
       await _secureStorage.delete(key: _refreshTokenKey);
       await _secureStorage.delete(key: _cachedUserKey);
     } catch (_) {}
+    // El PIN pertenece a la sesión: quien entre después no hereda el PIN anterior.
+    await removeQuickPin();
   }
 
   // ==========================================
@@ -155,17 +167,16 @@ class SecureStorageService {
   // PIN RÁPIDO DE 4 DÍGITOS / OFFLINE
   // ==========================================
 
+  /// Solo en el almacenamiento cifrado del sistema (Keystore / Keychain), nunca
+  /// en las preferencias en texto plano. Si no se puede guardar, lanza.
   static Future<void> saveQuickPin(String pin) async {
-    _memCache[_quickPinKey] = pin;
-    _prefs?.setString(_quickPinKey, pin);
-    try {
-      await _secureStorage.write(key: _quickPinKey, value: pin);
-    } catch (_) {}
+    await _secureStorage.write(key: _quickPinKey, value: pin);
+    await _secureStorage.delete(key: _pinAttemptsKey);
   }
 
   static Future<bool> verifyQuickPin(String pin) async {
     final storedPin = await _getQuickPin();
-    return storedPin != null && storedPin == pin;
+    return storedPin != null && storedPin.isNotEmpty && storedPin == pin;
   }
 
   static Future<bool> hasQuickPin() async {
@@ -174,30 +185,37 @@ class SecureStorageService {
   }
 
   static Future<String?> _getQuickPin() async {
-    if (_memCache.containsKey(_quickPinKey) && _memCache[_quickPinKey] != null && _memCache[_quickPinKey]!.isNotEmpty) {
-      return _memCache[_quickPinKey];
-    }
-    final fromPrefs = _prefs?.getString(_quickPinKey);
-    if (fromPrefs != null && fromPrefs.isNotEmpty) {
-      _memCache[_quickPinKey] = fromPrefs;
-      return fromPrefs;
-    }
     try {
-      final val = await _secureStorage.read(key: _quickPinKey);
-      if (val != null && val.isNotEmpty) {
-        _memCache[_quickPinKey] = val;
-        _prefs?.setString(_quickPinKey, val);
-        return val;
+      return await _secureStorage.read(key: _quickPinKey);
+    } catch (_) {
+      return null;
+    }
+  }
+
+  /// Intentos fallidos seguidos (persisten si se cierra la app a mitad).
+  static Future<int> pinFailedAttempts() async {
+    try {
+      return int.tryParse(await _secureStorage.read(key: _pinAttemptsKey) ?? '') ?? 0;
+    } catch (_) {
+      return 0;
+    }
+  }
+
+  static Future<void> setPinFailedAttempts(int count) async {
+    try {
+      if (count <= 0) {
+        await _secureStorage.delete(key: _pinAttemptsKey);
+      } else {
+        await _secureStorage.write(key: _pinAttemptsKey, value: '$count');
       }
     } catch (_) {}
-    return null;
   }
 
   static Future<void> removeQuickPin() async {
-    _memCache.remove(_quickPinKey);
     _prefs?.remove(_quickPinKey);
     try {
       await _secureStorage.delete(key: _quickPinKey);
+      await _secureStorage.delete(key: _pinAttemptsKey);
     } catch (_) {}
   }
 

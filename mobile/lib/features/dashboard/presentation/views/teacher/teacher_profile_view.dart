@@ -9,6 +9,7 @@ import '../../../../../core/widgets/swiss_card.dart';
 import '../../../../auth/presentation/providers/auth_provider.dart';
 import '../../../../auth/presentation/widgets/connected_devices_modal.dart';
 import '../../../../auth/presentation/widgets/pin_setup_modal.dart';
+import '../../../../auth/presentation/widgets/edit_profile_sheet.dart';
 import '../../providers/teacher_courses_provider.dart';
 import '../../../data/models/teacher_course_model.dart';
 import '../../utils/grade_insights.dart';
@@ -60,6 +61,7 @@ class TeacherProfileView extends ConsumerWidget {
     final displayName = rawName.isEmpty ? 'Docente UECG' : toTitleCase(rawName);
     final email = (user?['email'] ?? '').toString().trim();
     final ci = (user?['ci'] ?? '').toString().trim();
+    final phone = (user?['phone'] ?? '').toString().trim();
     final students = distinctStudentCount(courses);
 
     return RefreshIndicator(
@@ -96,12 +98,11 @@ class TeacherProfileView extends ConsumerWidget {
                 _InfoRow(label: 'NOMBRE COMPLETO', value: displayName),
                 _InfoRow(label: 'DOCUMENTO DE IDENTIDAD', value: ci.isEmpty ? 'No registrado' : ci, muted: ci.isEmpty),
                 _InfoRow(label: 'CORREO INSTITUCIONAL', value: email.isEmpty ? 'No registrado' : email, muted: email.isEmpty),
+                _InfoRow(label: 'CELULAR', value: phone.isEmpty ? 'No registrado' : phone, muted: phone.isEmpty),
               ],
             ),
-            actionText: 'SOLICITAR ACTUALIZACIÓN',
-            onAction: () => ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(content: Text('Comunícate con administración para cambiar tus datos.')),
-            ),
+            actionText: 'EDITAR MIS DATOS',
+            onAction: () => _sheet(context, const EditProfileSheet()),
           ),
           SwissCard(
             index: 2,
