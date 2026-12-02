@@ -28,7 +28,8 @@ class ContinuousAssessmentScreen extends ConsumerStatefulWidget {
 
 class _ContinuousAssessmentScreenState extends ConsumerState<ContinuousAssessmentScreen> {
   CourseTrimester get _args => (assignmentId: widget.course.id, trimesterId: widget.trimester.id);
-  bool get _editable => widget.trimester.isOpen;
+  // El titular cubierto por una suplencia solo ve las actividades.
+  bool get _editable => widget.trimester.isOpen && !widget.course.gradesReadOnly;
 
   void _snack(String msg, {bool error = false}) {
     if (!mounted) return;
@@ -132,7 +133,15 @@ class _ContinuousAssessmentScreenState extends ConsumerState<ContinuousAssessmen
             : null,
         body: TabBarView(
           children: [
-            _ActivitiesTab(args: _args, editable: _editable, onOpen: _openItem, onDelete: _delete),
+            _ActivitiesTab(
+              args: _args,
+              editable: _editable,
+              lockedNote: widget.course.gradesReadOnly
+                  ? '${widget.course.substitution!.note}: las actividades las registra el suplente. Solo lectura.'
+                  : 'Trimestre cerrado · solo lectura.',
+              onOpen: _openItem,
+              onDelete: _delete,
+            ),
             _AveragesTab(args: _args),
           ],
         ),
@@ -142,10 +151,17 @@ class _ContinuousAssessmentScreenState extends ConsumerState<ContinuousAssessmen
 }
 
 class _ActivitiesTab extends ConsumerWidget {
-  const _ActivitiesTab({required this.args, required this.editable, required this.onOpen, required this.onDelete});
+  const _ActivitiesTab({
+    required this.args,
+    required this.editable,
+    required this.lockedNote,
+    required this.onOpen,
+    required this.onDelete,
+  });
 
   final CourseTrimester args;
   final bool editable;
+  final String lockedNote;
   final void Function(ContinuousBoard, ContinuousItem) onOpen;
   final void Function(ContinuousItem) onDelete;
 
@@ -171,7 +187,7 @@ class _ActivitiesTab extends ConsumerWidget {
                 margin: const EdgeInsets.only(bottom: 16),
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(color: AppTheme.dangerSoft, borderRadius: BorderRadius.circular(AppTheme.radiusSm)),
-                child: Text('Trimestre cerrado · solo lectura.', style: TextStyle(color: AppTheme.danger, fontSize: 12.5)),
+                child: Text(lockedNote, style: TextStyle(color: AppTheme.danger, fontSize: 12.5)),
               ),
             if (board.items.isEmpty)
               const AppEmptyState(
