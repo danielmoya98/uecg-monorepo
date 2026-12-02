@@ -56,6 +56,7 @@ export type GradeChangeRequestMinAggregateOutputType = {
   status: $Enums.UpdateRequestStatus | null
   resolvedAt: Date | null
   rejectionReason: string | null
+  createdAt: Date | null
 }
 
 export type GradeChangeRequestMaxAggregateOutputType = {
@@ -72,6 +73,7 @@ export type GradeChangeRequestMaxAggregateOutputType = {
   status: $Enums.UpdateRequestStatus | null
   resolvedAt: Date | null
   rejectionReason: string | null
+  createdAt: Date | null
 }
 
 export type GradeChangeRequestCountAggregateOutputType = {
@@ -88,6 +90,7 @@ export type GradeChangeRequestCountAggregateOutputType = {
   status: number
   resolvedAt: number
   rejectionReason: number
+  createdAt: number
   _all: number
 }
 
@@ -122,6 +125,7 @@ export type GradeChangeRequestMinAggregateInputType = {
   status?: true
   resolvedAt?: true
   rejectionReason?: true
+  createdAt?: true
 }
 
 export type GradeChangeRequestMaxAggregateInputType = {
@@ -138,6 +142,7 @@ export type GradeChangeRequestMaxAggregateInputType = {
   status?: true
   resolvedAt?: true
   rejectionReason?: true
+  createdAt?: true
 }
 
 export type GradeChangeRequestCountAggregateInputType = {
@@ -154,6 +159,7 @@ export type GradeChangeRequestCountAggregateInputType = {
   status?: true
   resolvedAt?: true
   rejectionReason?: true
+  createdAt?: true
   _all?: true
 }
 
@@ -257,6 +263,7 @@ export type GradeChangeRequestGroupByOutputType = {
   status: $Enums.UpdateRequestStatus
   resolvedAt: Date | null
   rejectionReason: string | null
+  createdAt: Date
   _count: GradeChangeRequestCountAggregateOutputType | null
   _avg: GradeChangeRequestAvgAggregateOutputType | null
   _sum: GradeChangeRequestSumAggregateOutputType | null
@@ -296,6 +303,7 @@ export type GradeChangeRequestWhereInput = {
   status?: Prisma.EnumUpdateRequestStatusFilter<"GradeChangeRequest"> | $Enums.UpdateRequestStatus
   resolvedAt?: Prisma.DateTimeNullableFilter<"GradeChangeRequest"> | Date | string | null
   rejectionReason?: Prisma.StringNullableFilter<"GradeChangeRequest"> | string | null
+  createdAt?: Prisma.DateTimeFilter<"GradeChangeRequest"> | Date | string
   grade?: Prisma.XOR<Prisma.GradeScalarRelationFilter, Prisma.GradeWhereInput>
 }
 
@@ -313,6 +321,7 @@ export type GradeChangeRequestOrderByWithRelationInput = {
   status?: Prisma.SortOrder
   resolvedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   rejectionReason?: Prisma.SortOrderInput | Prisma.SortOrder
+  createdAt?: Prisma.SortOrder
   grade?: Prisma.GradeOrderByWithRelationInput
 }
 
@@ -333,6 +342,7 @@ export type GradeChangeRequestWhereUniqueInput = Prisma.AtLeast<{
   status?: Prisma.EnumUpdateRequestStatusFilter<"GradeChangeRequest"> | $Enums.UpdateRequestStatus
   resolvedAt?: Prisma.DateTimeNullableFilter<"GradeChangeRequest"> | Date | string | null
   rejectionReason?: Prisma.StringNullableFilter<"GradeChangeRequest"> | string | null
+  createdAt?: Prisma.DateTimeFilter<"GradeChangeRequest"> | Date | string
   grade?: Prisma.XOR<Prisma.GradeScalarRelationFilter, Prisma.GradeWhereInput>
 }, "id">
 
@@ -350,6 +360,7 @@ export type GradeChangeRequestOrderByWithAggregationInput = {
   status?: Prisma.SortOrder
   resolvedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   rejectionReason?: Prisma.SortOrderInput | Prisma.SortOrder
+  createdAt?: Prisma.SortOrder
   _count?: Prisma.GradeChangeRequestCountOrderByAggregateInput
   _avg?: Prisma.GradeChangeRequestAvgOrderByAggregateInput
   _max?: Prisma.GradeChangeRequestMaxOrderByAggregateInput
@@ -374,6 +385,7 @@ export type GradeChangeRequestScalarWhereWithAggregatesInput = {
   status?: Prisma.EnumUpdateRequestStatusWithAggregatesFilter<"GradeChangeRequest"> | $Enums.UpdateRequestStatus
   resolvedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"GradeChangeRequest"> | Date | string | null
   rejectionReason?: Prisma.StringNullableWithAggregatesFilter<"GradeChangeRequest"> | string | null
+  createdAt?: Prisma.DateTimeWithAggregatesFilter<"GradeChangeRequest"> | Date | string
 }
 
 export type GradeChangeRequestCreateInput = {
@@ -389,6 +401,7 @@ export type GradeChangeRequestCreateInput = {
   status?: $Enums.UpdateRequestStatus
   resolvedAt?: Date | string | null
   rejectionReason?: string | null
+  createdAt?: Date | string
   grade: Prisma.GradeCreateNestedOneWithoutGradeChangeRequestsInput
 }
 
@@ -406,6 +419,7 @@ export type GradeChangeRequestUncheckedCreateInput = {
   status?: $Enums.UpdateRequestStatus
   resolvedAt?: Date | string | null
   rejectionReason?: string | null
+  createdAt?: Date | string
 }
 
 export type GradeChangeRequestUpdateInput = {
@@ -421,6 +435,7 @@ export type GradeChangeRequestUpdateInput = {
   status?: Prisma.EnumUpdateRequestStatusFieldUpdateOperationsInput | $Enums.UpdateRequestStatus
   resolvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   rejectionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   grade?: Prisma.GradeUpdateOneRequiredWithoutGradeChangeRequestsNestedInput
 }
 
@@ -438,6 +453,7 @@ export type GradeChangeRequestUncheckedUpdateInput = {
   status?: Prisma.EnumUpdateRequestStatusFieldUpdateOperationsInput | $Enums.UpdateRequestStatus
   resolvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   rejectionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type GradeChangeRequestCreateManyInput = {
@@ -454,6 +470,7 @@ export type GradeChangeRequestCreateManyInput = {
   status?: $Enums.UpdateRequestStatus
   resolvedAt?: Date | string | null
   rejectionReason?: string | null
+  createdAt?: Date | string
 }
 
 export type GradeChangeRequestUpdateManyMutationInput = {
@@ -469,6 +486,7 @@ export type GradeChangeRequestUpdateManyMutationInput = {
   status?: Prisma.EnumUpdateRequestStatusFieldUpdateOperationsInput | $Enums.UpdateRequestStatus
   resolvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   rejectionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type GradeChangeRequestUncheckedUpdateManyInput = {
@@ -485,6 +503,7 @@ export type GradeChangeRequestUncheckedUpdateManyInput = {
   status?: Prisma.EnumUpdateRequestStatusFieldUpdateOperationsInput | $Enums.UpdateRequestStatus
   resolvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   rejectionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type GradeChangeRequestListRelationFilter = {
@@ -511,6 +530,7 @@ export type GradeChangeRequestCountOrderByAggregateInput = {
   status?: Prisma.SortOrder
   resolvedAt?: Prisma.SortOrder
   rejectionReason?: Prisma.SortOrder
+  createdAt?: Prisma.SortOrder
 }
 
 export type GradeChangeRequestAvgOrderByAggregateInput = {
@@ -535,6 +555,7 @@ export type GradeChangeRequestMaxOrderByAggregateInput = {
   status?: Prisma.SortOrder
   resolvedAt?: Prisma.SortOrder
   rejectionReason?: Prisma.SortOrder
+  createdAt?: Prisma.SortOrder
 }
 
 export type GradeChangeRequestMinOrderByAggregateInput = {
@@ -551,6 +572,7 @@ export type GradeChangeRequestMinOrderByAggregateInput = {
   status?: Prisma.SortOrder
   resolvedAt?: Prisma.SortOrder
   rejectionReason?: Prisma.SortOrder
+  createdAt?: Prisma.SortOrder
 }
 
 export type GradeChangeRequestSumOrderByAggregateInput = {
@@ -616,6 +638,7 @@ export type GradeChangeRequestCreateWithoutGradeInput = {
   status?: $Enums.UpdateRequestStatus
   resolvedAt?: Date | string | null
   rejectionReason?: string | null
+  createdAt?: Date | string
 }
 
 export type GradeChangeRequestUncheckedCreateWithoutGradeInput = {
@@ -631,6 +654,7 @@ export type GradeChangeRequestUncheckedCreateWithoutGradeInput = {
   status?: $Enums.UpdateRequestStatus
   resolvedAt?: Date | string | null
   rejectionReason?: string | null
+  createdAt?: Date | string
 }
 
 export type GradeChangeRequestCreateOrConnectWithoutGradeInput = {
@@ -676,6 +700,7 @@ export type GradeChangeRequestScalarWhereInput = {
   status?: Prisma.EnumUpdateRequestStatusFilter<"GradeChangeRequest"> | $Enums.UpdateRequestStatus
   resolvedAt?: Prisma.DateTimeNullableFilter<"GradeChangeRequest"> | Date | string | null
   rejectionReason?: Prisma.StringNullableFilter<"GradeChangeRequest"> | string | null
+  createdAt?: Prisma.DateTimeFilter<"GradeChangeRequest"> | Date | string
 }
 
 export type GradeChangeRequestCreateManyGradeInput = {
@@ -691,6 +716,7 @@ export type GradeChangeRequestCreateManyGradeInput = {
   status?: $Enums.UpdateRequestStatus
   resolvedAt?: Date | string | null
   rejectionReason?: string | null
+  createdAt?: Date | string
 }
 
 export type GradeChangeRequestUpdateWithoutGradeInput = {
@@ -706,6 +732,7 @@ export type GradeChangeRequestUpdateWithoutGradeInput = {
   status?: Prisma.EnumUpdateRequestStatusFieldUpdateOperationsInput | $Enums.UpdateRequestStatus
   resolvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   rejectionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type GradeChangeRequestUncheckedUpdateWithoutGradeInput = {
@@ -721,6 +748,7 @@ export type GradeChangeRequestUncheckedUpdateWithoutGradeInput = {
   status?: Prisma.EnumUpdateRequestStatusFieldUpdateOperationsInput | $Enums.UpdateRequestStatus
   resolvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   rejectionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type GradeChangeRequestUncheckedUpdateManyWithoutGradeInput = {
@@ -736,6 +764,7 @@ export type GradeChangeRequestUncheckedUpdateManyWithoutGradeInput = {
   status?: Prisma.EnumUpdateRequestStatusFieldUpdateOperationsInput | $Enums.UpdateRequestStatus
   resolvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   rejectionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 
@@ -754,6 +783,7 @@ export type GradeChangeRequestSelect<ExtArgs extends runtime.Types.Extensions.In
   status?: boolean
   resolvedAt?: boolean
   rejectionReason?: boolean
+  createdAt?: boolean
   grade?: boolean | Prisma.GradeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["gradeChangeRequest"]>
 
@@ -771,6 +801,7 @@ export type GradeChangeRequestSelectCreateManyAndReturn<ExtArgs extends runtime.
   status?: boolean
   resolvedAt?: boolean
   rejectionReason?: boolean
+  createdAt?: boolean
   grade?: boolean | Prisma.GradeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["gradeChangeRequest"]>
 
@@ -788,6 +819,7 @@ export type GradeChangeRequestSelectUpdateManyAndReturn<ExtArgs extends runtime.
   status?: boolean
   resolvedAt?: boolean
   rejectionReason?: boolean
+  createdAt?: boolean
   grade?: boolean | Prisma.GradeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["gradeChangeRequest"]>
 
@@ -805,9 +837,10 @@ export type GradeChangeRequestSelectScalar = {
   status?: boolean
   resolvedAt?: boolean
   rejectionReason?: boolean
+  createdAt?: boolean
 }
 
-export type GradeChangeRequestOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "gradeId" | "requestedById" | "approvedById" | "reason" | "proposedSer" | "proposedSaber" | "proposedHacer" | "proposedAuto" | "proposedRecovery" | "status" | "resolvedAt" | "rejectionReason", ExtArgs["result"]["gradeChangeRequest"]>
+export type GradeChangeRequestOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "gradeId" | "requestedById" | "approvedById" | "reason" | "proposedSer" | "proposedSaber" | "proposedHacer" | "proposedAuto" | "proposedRecovery" | "status" | "resolvedAt" | "rejectionReason" | "createdAt", ExtArgs["result"]["gradeChangeRequest"]>
 export type GradeChangeRequestInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   grade?: boolean | Prisma.GradeDefaultArgs<ExtArgs>
 }
@@ -837,6 +870,7 @@ export type $GradeChangeRequestPayload<ExtArgs extends runtime.Types.Extensions.
     status: $Enums.UpdateRequestStatus
     resolvedAt: Date | null
     rejectionReason: string | null
+    createdAt: Date
   }, ExtArgs["result"]["gradeChangeRequest"]>
   composites: {}
 }
@@ -1274,6 +1308,7 @@ export interface GradeChangeRequestFieldRefs {
   readonly status: Prisma.FieldRef<"GradeChangeRequest", 'UpdateRequestStatus'>
   readonly resolvedAt: Prisma.FieldRef<"GradeChangeRequest", 'DateTime'>
   readonly rejectionReason: Prisma.FieldRef<"GradeChangeRequest", 'String'>
+  readonly createdAt: Prisma.FieldRef<"GradeChangeRequest", 'DateTime'>
 }
     
 

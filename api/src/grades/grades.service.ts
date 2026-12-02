@@ -689,19 +689,29 @@ export class GradesService {
   }
 
   async getPendingRequests() {
-    return await this.prisma.gradeChangeRequest.findMany({
+    const requests = await this.prisma.gradeChangeRequest.findMany({
       where: { status: 'PENDING' },
       include: {
         grade: {
           include: {
             enrollment: { include: { student: true } },
-            teacherAssignment: { include: { subject: true, teacher: true } },
+            teacherAssignment: { include: { subject: true, teacher: true, classroom: true } },
             trimester: true,
           },
         },
       },
-      orderBy: { grade: { trimester: { startDate: 'desc' } } },
+      orderBy: { createdAt: 'desc' },
     });
+    // Quien pidió el cambio puede ser un suplente, no el titular de la materia.
+    const requesters = await this.prisma.user.findMany({
+      where: { id: { in: [...new Set(requests.map((r) => r.requestedById))] } },
+      select: { id: true, fullName: true },
+    });
+    const nameOf = new Map(requesters.map((u) => [u.id, u.fullName]));
+    return requests.map((r) => ({
+      ...r,
+      requestedBy: { id: r.requestedById, fullName: nameOf.get(r.requestedById) ?? null },
+    }));
   }
 
   async resolveChangeRequest(
