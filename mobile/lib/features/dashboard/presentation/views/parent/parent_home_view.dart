@@ -21,6 +21,7 @@ import 'package:uecg_app/features/notifications/presentation/providers/notificat
 import 'package:uecg_app/features/calendar/presentation/widgets/season_banner.dart';
 import 'package:uecg_app/features/calendar/presentation/providers/calendar_provider.dart';
 import 'package:uecg_app/core/widgets/read_only_banner.dart';
+import 'package:uecg_app/core/widgets/person_avatar.dart';
 
 /// Faltas sin justificar en el mes a partir de las cuales se muestra la alerta.
 const int _absenceAlertThreshold = 3;
@@ -85,6 +86,7 @@ class ParentHomeView extends ConsumerWidget {
               SwissHeader(
                 greeting: TimeUtils.greeting(),
                 title: firstName.isEmpty ? 'TUTOR' : firstName.toUpperCase(),
+                avatar: PersonKind.ofGuardian(gender: ref.watch(authProvider.select((s) => s.user?['gender']))?.toString()),
               ),
               const SizedBox(height: 16),
               ReadOnlyBanner.fromUser(ref.watch(authProvider.select((s) => s.user))),

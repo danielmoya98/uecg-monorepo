@@ -8,6 +8,7 @@ import 'package:uecg_app/features/calendar/presentation/widgets/season_banner.da
 import 'package:uecg_app/features/dashboard/data/models/teacher_year_summary_model.dart';
 import 'package:uecg_app/features/dashboard/presentation/utils/time_utils.dart';
 import 'package:uecg_app/features/dashboard/presentation/widgets/attendance_widgets.dart';
+import 'package:uecg_app/core/widgets/person_avatar.dart';
 
 const _months = [
   'enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio',
@@ -48,6 +49,7 @@ class TeacherVacationView extends StatelessWidget {
           SwissHeader(
             greeting: TimeUtils.greeting(),
             title: firstName.isEmpty ? 'DOCENTE' : firstName.toUpperCase(),
+            avatar: PersonKind.teacher,
           ),
           const SizedBox(height: 16),
           const SeasonBanner(),

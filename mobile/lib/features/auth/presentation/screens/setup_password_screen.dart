@@ -13,8 +13,7 @@ class SetupPasswordScreen extends ConsumerStatefulWidget {
   const SetupPasswordScreen({super.key, required this.setupToken});
 
   @override
-  ConsumerState<SetupPasswordScreen> createState() =>
-      _SetupPasswordScreenState();
+  ConsumerState<SetupPasswordScreen> createState() => _SetupPasswordScreenState();
 }
 
 class _SetupPasswordScreenState extends ConsumerState<SetupPasswordScreen> {
@@ -55,9 +54,7 @@ class _SetupPasswordScreenState extends ConsumerState<SetupPasswordScreen> {
     }
 
     setState(() => _isLoading = true);
-    final ok = await ref
-        .read(authProvider.notifier)
-        .setupPassword(widget.setupToken, pass);
+    final ok = await ref.read(authProvider.notifier).setupPassword(widget.setupToken, pass);
     if (!mounted) return;
     setState(() => _isLoading = false);
 
@@ -78,8 +75,7 @@ class _SetupPasswordScreenState extends ConsumerState<SetupPasswordScreen> {
         backgroundColor: AppTheme.pureWhite,
         elevation: 0,
         iconTheme: IconThemeData(color: AppTheme.inkBlack),
-        bottom: const PreferredSize(
-            preferredSize: Size.fromHeight(1), child: Divider(height: 1)),
+        bottom: const PreferredSize(preferredSize: Size.fromHeight(1), child: Divider(height: 1)),
       ),
       body: SwissBackground(
         child: SingleChildScrollView(
@@ -87,19 +83,11 @@ class _SetupPasswordScreenState extends ConsumerState<SetupPasswordScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('PRIMER INGRESO', style: textTheme.labelSmall)
-                  .animate()
-                  .fade()
-                  .slideY(begin: 0.2),
+              Text('PRIMER INGRESO', style: textTheme.labelSmall).animate().fade().slideY(begin: 0.2),
               const SizedBox(height: 8),
-              Text('NUEVA\nCONTRASEÑA', style: textTheme.displayLarge)
-                  .animate()
-                  .fade(delay: 100.ms)
-                  .slideY(begin: 0.2),
+              Text('NUEVA\nCONTRASEÑA', style: textTheme.displayLarge).animate().fade(delay: 100.ms).slideY(begin: 0.2),
               const SizedBox(height: 24),
-              Container(width: 64, height: 4, color: AppTheme.swissBlue)
-                  .animate()
-                  .fade(delay: 150.ms),
+              Container(width: 64, height: 4, color: AppTheme.swissBlue).animate().fade(delay: 150.ms),
               const SizedBox(height: 32),
               Text(
                 'Ingresaste con una contraseña temporal. Define una contraseña personal para continuar.',
@@ -122,11 +110,9 @@ class _SetupPasswordScreenState extends ConsumerState<SetupPasswordScreen> {
                       ? const SizedBox(
                           height: 20,
                           width: 20,
-                          child: CircularProgressIndicator(
-                              color: AppTheme.onBlue, strokeWidth: 2))
+                          child: CircularProgressIndicator(color: AppTheme.onBlue, strokeWidth: 2))
                       : const Text('GUARDAR Y CONTINUAR',
-                          style: TextStyle(
-                              letterSpacing: 1.5, fontWeight: FontWeight.bold)),
+                          style: TextStyle(letterSpacing: 1.5, fontWeight: FontWeight.bold)),
                 ),
               ).animate().fade(delay: 300.ms).scaleXY(begin: 0.95),
               const SizedBox(height: 12),
@@ -134,9 +120,7 @@ class _SetupPasswordScreenState extends ConsumerState<SetupPasswordScreen> {
                 alignment: Alignment.center,
                 child: TextButton(
                   onPressed: () => context.go('/login'),
-                  child: Text('CANCELAR',
-                      style: textTheme.labelSmall
-                          ?.copyWith(color: AppTheme.swissBlue)),
+                  child: Text('CANCELAR', style: textTheme.labelSmall?.copyWith(color: AppTheme.swissBlue)),
                 ),
               ),
             ],
@@ -156,17 +140,13 @@ class _SetupPasswordScreenState extends ConsumerState<SetupPasswordScreen> {
           controller: controller,
           obscureText: _obscure,
           decoration: InputDecoration(
-            contentPadding:
-                const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+            contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
             enabledBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.zero,
-                borderSide: BorderSide(color: AppTheme.lineGray, width: 1)),
+                borderRadius: BorderRadius.zero, borderSide: BorderSide(color: AppTheme.lineGray, width: 1)),
             focusedBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.zero,
-                borderSide: BorderSide(color: AppTheme.swissBlue, width: 2)),
+                borderRadius: BorderRadius.zero, borderSide: BorderSide(color: AppTheme.swissBlue, width: 2)),
             suffixIcon: IconButton(
-              icon: Icon(_obscure ? Icons.visibility_off : Icons.visibility,
-                  size: 20),
+              icon: Icon(_obscure ? Icons.visibility_off : Icons.visibility, size: 20),
               onPressed: () => setState(() => _obscure = !_obscure),
             ),
           ),

@@ -89,20 +89,16 @@ class _WebQrScannerScreenState extends ConsumerState<WebQrScannerScreen> {
         actions: [
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(false),
-            child: Text('CANCELAR',
-                style: TextStyle(
-                    fontWeight: FontWeight.bold, color: AppTheme.slateGray)),
+            child: Text('CANCELAR', style: TextStyle(fontWeight: FontWeight.bold, color: AppTheme.slateGray)),
           ),
           ElevatedButton(
             style: ElevatedButton.styleFrom(
               backgroundColor: AppTheme.swissBlue,
               foregroundColor: AppTheme.onBlue,
-              shape: const RoundedRectangleBorder(
-                  borderRadius: BorderRadius.zero),
+              shape: const RoundedRectangleBorder(borderRadius: BorderRadius.zero),
             ),
             onPressed: () => Navigator.of(ctx).pop(true),
-            child: const Text('AUTORIZAR ACCESO',
-                style: TextStyle(fontWeight: FontWeight.bold)),
+            child: const Text('AUTORIZAR ACCESO', style: TextStyle(fontWeight: FontWeight.bold)),
           ),
         ],
       ),
@@ -131,8 +127,7 @@ class _WebQrScannerScreenState extends ConsumerState<WebQrScannerScreen> {
         ),
       );
 
-      final success =
-          await ref.read(authProvider.notifier).authorizeWebQr(challengeId);
+      final success = await ref.read(authProvider.notifier).authorizeWebQr(challengeId);
 
       if (!mounted) return;
 

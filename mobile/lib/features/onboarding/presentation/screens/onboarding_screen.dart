@@ -1,9 +1,56 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
-import 'package:go_router/go_router.dart';
 import 'package:flutter_animate/flutter_animate.dart';
-import 'package:flutter_svg/flutter_svg.dart';
-import '../../../../core/theme/app_theme.dart';
+import 'package:go_router/go_router.dart';
+
 import '../../../../core/services/secure_storage_service.dart';
+import '../../../../core/theme/app_theme.dart';
+import '../../../../core/widgets/person_avatar.dart';
+import '../../../../core/widgets/poster.dart';
+
+/// Una página del recorrido inicial: a quién le sirve la app y para qué.
+class OnboardingPage {
+  const OnboardingPage({required this.tag, required this.lines, required this.body, required this.people});
+
+  final String tag;
+  final List<String> lines;
+  final String body;
+
+  /// Figuras 3D de la página (la primera, la más grande).
+  final List<PersonKind> people;
+}
+
+/// Textos del recorrido: lo que de verdad hace la app para cada rol.
+const onboardingPages = <OnboardingPage>[
+  OnboardingPage(
+    tag: 'App oficial · U.E. Colegio Che Guevara',
+    lines: ['TODO EL', 'COLEGIO', 'EN TU', 'CELULAR.'],
+    body: 'Familias, estudiantes, docentes y portería en una sola app. Cada uno entra con su cuenta y ve solo lo suyo.',
+    people: [PersonKind.boy, PersonKind.teacher],
+  ),
+  OnboardingPage(
+    tag: 'Para madres, padres y tutores',
+    lines: ['SIGUE A', 'TUS', 'HIJOS.'],
+    body:
+        'Te avisamos si faltan o llegan tarde. Revisa sus notas y su horario, pide licencias y confirma citaciones sin ir al colegio.',
+    people: [PersonKind.woman, PersonKind.girl],
+  ),
+  OnboardingPage(
+    tag: 'Para docentes',
+    lines: ['TU CLASE', 'SIN', 'PAPEL.'],
+    body:
+        'Pasa lista escaneando el carnet QR o a mano, registra la evaluación continua y mira tus cursos y tu horario del día.',
+    people: [PersonKind.teacher, PersonKind.student],
+  ),
+  OnboardingPage(
+    tag: 'Estudiantes y portería',
+    lines: ['SALIDAS', 'SEGURAS.'],
+    body:
+        'Cada estudiante tiene su carnet con QR. En portería se verifica quién lo recoge, y si va otra persona, la autorizas con un pase desde la app.',
+    people: [PersonKind.porter, PersonKind.girl],
+  ),
+];
 
 class OnboardingScreen extends StatefulWidget {
   const OnboardingScreen({super.key});
@@ -16,242 +63,179 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   final PageController _pageController = PageController();
   int _currentPage = 0;
 
-  final List<Map<String, String>> _pages = [
-    {
-      "label": "EXPLORAR",
-      "title": "ESTUDIANTES Y TUTORES",
-      "body": "Acceso directo a calificaciones, horarios y comunicados oficiales de la institución educativa.",
-    },
-    {
-      "label": "DESCUBRIR",
-      "title": "PLANTEL DOCENTE",
-      "body": "Gestión académica objetiva. Registro de asistencia y evaluación continua en tiempo real.",
-    },
-    {
-      "label": "CREAR",
-      "title": "ADMINISTRACIÓN",
-      "body": "Control centralizado de la unidad educativa. Monitoreo de métricas y gestión de usuarios.",
-    },
-  ];
+  @override
+  void dispose() {
+    _pageController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _finish() async {
+    await SecureStorageService.setOnboardingSeen(true);
+    if (mounted) context.go('/welcome');
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final last = _currentPage == onboardingPages.length - 1;
+    final textTheme = Theme.of(context).textTheme;
+
+    return Scaffold(
+      backgroundColor: AppTheme.brandBlue,
+      body: PosterBackground(
+        child: SafeArea(
+          child: Column(
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(24, 16, 24, 0),
+                child: Row(
+                  children: [
+                    const Expanded(child: PosterTag('U.E.C.G.')),
+                    PosterTag('0${_currentPage + 1} / 0${onboardingPages.length}'),
+                  ],
+                ),
+              ),
+              Expanded(
+                child: PageView.builder(
+                  controller: _pageController,
+                  onPageChanged: (i) => setState(() => _currentPage = i),
+                  itemCount: onboardingPages.length,
+                  itemBuilder: (context, i) => _PosterPage(page: onboardingPages[i], index: i),
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(24, 8, 24, 20),
+                child: Column(
+                  children: [
+                    // Progreso: barras que se llenan.
+                    Row(
+                      children: [
+                        for (var i = 0; i < onboardingPages.length; i++)
+                          Expanded(
+                            child: AnimatedContainer(
+                              duration: const Duration(milliseconds: 250),
+                              height: 3,
+                              margin: EdgeInsets.only(right: i < onboardingPages.length - 1 ? 6 : 0),
+                              decoration: BoxDecoration(
+                                color: AppTheme.onBlue.withValues(alpha: i <= _currentPage ? 1 : 0.25),
+                                borderRadius: BorderRadius.circular(2),
+                              ),
+                            ),
+                          ),
+                      ],
+                    ),
+                    const SizedBox(height: 16),
+                    Row(
+                      children: [
+                        AnimatedOpacity(
+                          opacity: last ? 0 : 1,
+                          duration: const Duration(milliseconds: 200),
+                          child: TextButton(
+                            onPressed: last ? null : _finish,
+                            style: TextButton.styleFrom(foregroundColor: AppTheme.onBlue),
+                            child: Text(
+                              'SALTAR',
+                              style: textTheme.labelSmall?.copyWith(color: AppTheme.onBlue, letterSpacing: 2),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Align(
+                            alignment: Alignment.centerRight,
+                            child: ConstrainedBox(
+                              constraints: const BoxConstraints(maxWidth: 220),
+                              child: PosterPill(
+                                key: const Key('onboarding-next'),
+                                label: last ? 'Empezar' : 'Siguiente',
+                                icon: last ? Icons.school_rounded : Icons.east_rounded,
+                                onPressed: last
+                                    ? _finish
+                                    : () => _pageController.nextPage(
+                                          duration: const Duration(milliseconds: 450),
+                                          curve: Curves.easeOutCubic,
+                                        ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Página de afiche: titular enorme, figuras 3D cruzando el texto y la bajada.
+class _PosterPage extends StatelessWidget {
+  const _PosterPage({required this.page, required this.index});
+
+  final OnboardingPage page;
+  final int index;
 
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
-    final screen = MediaQuery.sizeOf(context);
-    final screenWidth = screen.width;
-    final barPadding = screen.height >= 700 ? 32.0 : 20.0;
-
-    return Scaffold(
-      backgroundColor: AppTheme.pureWhite,
-      body: Stack(
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 24),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // 1. FONDO GEOMÉTRICO ESTÁTICO (Mantiene la tensión del Swiss Style)
-          Positioned(
-            top: -screenWidth * 0.2,
-            right: -screenWidth * 0.2,
-            child: Container(
-              width: screenWidth * 0.8,
-              height: screenWidth * 0.8,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: AppTheme.lineGray.withValues(alpha: 0.3),
-              ),
+          const SizedBox(height: 20),
+          PosterTag(page.tag).animate(key: ValueKey('tag$index')).fade(duration: 300.ms),
+          const SizedBox(height: 10),
+          Expanded(
+            child: LayoutBuilder(
+              builder: (context, c) {
+                // El titular se mide con el alto que queda: en celulares bajos
+                // se achica en vez de empujar la bajada fuera de la pantalla.
+                final lines = page.lines.length;
+                final head = math.min(c.maxWidth * 0.24, c.maxHeight * 0.55 / (lines * 0.92));
+                // Las figuras ocupan el espacio que deja el titular, sin taparlo
+                // (solo se cruzan con él en pantallas muy bajas).
+                final free = c.maxHeight - lines * head * 0.92 - 12;
+                final figure = math.max(64.0, math.min(c.maxWidth * 0.6, free / 1.22));
+                return Stack(
+                  clipBehavior: Clip.none,
+                  children: [
+                    Align(
+                      alignment: Alignment.topLeft,
+                      child: PosterHeadline(page.lines, size: head)
+                          .animate(key: ValueKey('head$index'))
+                          .fade(duration: 350.ms)
+                          .slideY(begin: 0.08, curve: Curves.easeOutCubic),
+                    ),
+                    Align(
+                      alignment: Alignment.bottomRight,
+                      child: PeopleCluster(people: page.people, size: figure)
+                          .animate(key: ValueKey('fig$index'))
+                          .fade(delay: 120.ms, duration: 350.ms)
+                          .scaleXY(begin: 0.85, curve: Curves.easeOutBack),
+                    ),
+                  ],
+                );
+              },
             ),
           ),
-          Positioned(
-            bottom: -screenWidth * 0.3,
-            left: -screenWidth * 0.1,
-            child: Container(
-              width: screenWidth * 0.9,
-              height: screenWidth * 0.9,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                border: Border.all(color: AppTheme.lineGray.withValues(alpha: 0.5), width: 2),
-              ),
-            ),
-          ),
-
-          // 2. CONTENIDO PRINCIPAL
-          SafeArea(
-            child: Column(
-              children: [
-                // Indicador superior minimalista
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 32.0, vertical: 16.0),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Flexible(
-                        child: FittedBox(
-                          fit: BoxFit.scaleDown,
-                          alignment: Alignment.centerLeft,
-                          child: Text('U.E.C.G.',
-                              style: textTheme.labelSmall?.copyWith(letterSpacing: 4.0, color: AppTheme.inkBlack)),
-                        ),
-                      ),
-                      const SizedBox(width: 16),
-                      Text('0${_currentPage + 1} / 0${_pages.length}',
-                          style: textTheme.labelSmall?.copyWith(color: AppTheme.slateGray)),
-                    ],
-                  ),
-                ),
-
-                // Carrusel de contenido
-                Expanded(
-                  child: PageView.builder(
-                    controller: _pageController,
-                    physics: const BouncingScrollPhysics(),
-                    onPageChanged: (index) => setState(() => _currentPage = index),
-                    itemCount: _pages.length,
-                    itemBuilder: (context, index) {
-                      // La ilustración se mide con el alto disponible y, si el
-                      // texto no entra (celular chico, horizontal o letra
-                      // ampliada), la página se desplaza en vez de desbordarse.
-                      return LayoutBuilder(
-                        builder: (context, constraints) {
-                          final art = (constraints.maxHeight * 0.42).clamp(96.0, 280.0);
-                          return SingleChildScrollView(
-                            padding: const EdgeInsets.symmetric(horizontal: 40.0),
-                            child: ConstrainedBox(
-                              constraints: BoxConstraints(minHeight: constraints.maxHeight),
-                              child: Column(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: [
-                                  // 🚀 TUS ILUSTRACIONES SVG ANIMADAS
-                                  SizedBox(
-                                    height: art,
-                                    width: art,
-                                    child: FittedBox(
-                                      fit: BoxFit.scaleDown,
-                                      child: SizedBox(
-                                        height: 280,
-                                        width: 280,
-                                        child: Center(
-                                          child: _buildAbstractArt(index),
-                                        ),
-                                      ),
-                                    ),
-                                  ),
-                                  SizedBox(height: art < 200 ? 20 : 32),
-
-                                  // 📝 TIPOGRAFÍA CENTRADA
-                                  Text(
-                                    _pages[index]["label"]!,
-                                    style:
-                                        textTheme.labelSmall?.copyWith(color: AppTheme.swissBlue, letterSpacing: 3.0),
-                                  ).animate(key: ValueKey('label_$index')).fade(duration: 400.ms).slideY(begin: 0.5),
-
-                                  const SizedBox(height: 16),
-
-                                  Text(
-                                    _pages[index]["title"]!,
-                                    textAlign: TextAlign.center,
-                                    style: textTheme.displayLarge?.copyWith(fontSize: 28, height: 1.1),
-                                  )
-                                      .animate(key: ValueKey('title_$index'))
-                                      .fade(delay: 100.ms, duration: 400.ms)
-                                      .slideY(begin: 0.2),
-
-                                  const SizedBox(height: 24),
-
-                                  Text(
-                                    _pages[index]["body"]!,
-                                    textAlign: TextAlign.center,
-                                    style: textTheme.bodyLarge?.copyWith(height: 1.5),
-                                  ).animate(key: ValueKey('body_$index')).fade(delay: 200.ms, duration: 400.ms),
-                                ],
-                              ),
-                            ),
-                          );
-                        },
-                      );
-                    },
-                  ),
-                ),
-
-                // 3. BARRA DE NAVEGACIÓN INFERIOR
-                Padding(
-                  padding: EdgeInsets.all(barPadding),
-                  child: AnimatedSwitcher(
-                    duration: const Duration(milliseconds: 300),
-                    child: _currentPage == _pages.length - 1
-                        // BOTÓN FINAL
-                        ? SizedBox(
-                            key: const ValueKey('btn_final'),
-                            width: double.infinity,
-                            child: ElevatedButton(
-                              style: ElevatedButton.styleFrom(
-                                backgroundColor: AppTheme.swissBlue,
-                                foregroundColor: AppTheme.onBlue,
-                                padding: const EdgeInsets.symmetric(vertical: 24),
-                                shape: const RoundedRectangleBorder(borderRadius: BorderRadius.zero),
-                              ),
-                              onPressed: () async {
-                                await SecureStorageService.setOnboardingSeen(true);
-                                if (context.mounted) context.go('/welcome');
-                              },
-                              child: const Text('INGRESAR AL SISTEMA',
-                                  style: TextStyle(letterSpacing: 2.0, fontWeight: FontWeight.bold)),
-                            ),
-                          )
-                        // CONTROLES DE NAVEGACIÓN
-                        : Row(
-                            key: const ValueKey('btn_nav'),
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              TextButton(
-                                onPressed: () async {
-                                  await SecureStorageService.setOnboardingSeen(true);
-                                  if (context.mounted) context.go('/welcome');
-                                },
-                                style: TextButton.styleFrom(foregroundColor: AppTheme.slateGray),
-                                child: Text('SALTAR', style: textTheme.labelSmall?.copyWith(color: AppTheme.slateGray)),
-                              ),
-                              GestureDetector(
-                                onTap: () {
-                                  _pageController.nextPage(
-                                      duration: const Duration(milliseconds: 500), curve: Curves.easeOutQuart);
-                                },
-                                child: Container(
-                                  width: 56,
-                                  height: 56,
-                                  decoration: BoxDecoration(
-                                    color: AppTheme.inkBlack,
-                                    shape: BoxShape.circle,
-                                  ),
-                                  child: const Icon(Icons.arrow_forward, color: AppTheme.onBlue),
-                                ),
-                              ),
-                            ],
-                          ),
-                  ),
-                ),
-              ],
+          const SizedBox(height: 16),
+          // La bajada usa lo que necesita (hasta un tercio de la página); con
+          // letra ampliada o pantalla baja se desplaza en su lugar.
+          ConstrainedBox(
+            constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * 0.28),
+            child: SingleChildScrollView(
+              child: Text(
+                page.body,
+                style: textTheme.bodyLarge?.copyWith(color: AppTheme.onBlue.withValues(alpha: 0.9), height: 1.45),
+              ).animate(key: ValueKey('body$index')).fade(delay: 150.ms, duration: 350.ms),
             ),
           ),
         ],
       ),
     );
-  }
-
-  // =======================================================================
-  // RENDERIZADOR DE ILUSTRACIONES SVG
-  // =======================================================================
-  Widget _buildAbstractArt(int index) {
-    // Array con las rutas exactas de tus archivos descargados
-    final svgPaths = [
-      'assets/student.svg', // Índice 0
-      'assets/gammar.svg', // Índice 1
-      'assets/family.svg', // Índice 2
-    ];
-
-    return SvgPicture.asset(
-      svgPaths[index],
-      height: 240, // Altura controlada para mantener el equilibrio visual
-    )
-        // Se mantiene la animación premium al cambiar de página
-        .animate(key: ValueKey('svg_$index'))
-        .fade(duration: 800.ms)
-        .scaleXY(begin: 0.9, curve: Curves.easeOutQuart);
   }
 }

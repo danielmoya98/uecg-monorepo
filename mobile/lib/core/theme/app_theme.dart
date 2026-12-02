@@ -147,6 +147,16 @@ class AppTheme {
   /// Fondo siempre oscuro (cámara, avisos flotantes).
   static const Color night = Color(0xFF111827);
 
+  /// Azul institucional fijo (no cambia con el tema): el del icono, el splash
+  /// nativo y las pantallas de bienvenida, onboarding y acceso.
+  static const Color brandBlue = Color(0xFF000089);
+
+  /// Azul eléctrico para el brillo de las pantallas de marca.
+  static const Color brandElectric = Color(0xFF2A35E8);
+
+  /// Azul casi negro para la base del degradado de marca.
+  static const Color brandInk = Color(0xFF000052);
+
   // Radios: suaves, sin perder la geometría de la línea suiza
   static const double radiusSm = 10;
   static const double radiusMd = 16;

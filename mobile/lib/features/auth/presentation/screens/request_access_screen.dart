@@ -16,8 +16,7 @@ class RequestAccessScreen extends ConsumerWidget {
         backgroundColor: AppTheme.pureWhite,
         elevation: 0,
         iconTheme: IconThemeData(color: AppTheme.inkBlack),
-        bottom: const PreferredSize(
-            preferredSize: Size.fromHeight(1), child: Divider(height: 1)),
+        bottom: const PreferredSize(preferredSize: Size.fromHeight(1), child: Divider(height: 1)),
       ),
       body: SwissBackground(
         child: SingleChildScrollView(
@@ -25,25 +24,16 @@ class RequestAccessScreen extends ConsumerWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('NUEVO INGRESO', style: textTheme.labelSmall)
-                  .animate()
-                  .fade()
-                  .slideY(begin: 0.2),
+              Text('NUEVO INGRESO', style: textTheme.labelSmall).animate().fade().slideY(begin: 0.2),
               const SizedBox(height: 8),
-              Text('SOLICITAR\nACCESO', style: textTheme.displayLarge)
-                  .animate()
-                  .fade(delay: 100.ms)
-                  .slideY(begin: 0.2),
+              Text('SOLICITAR\nACCESO', style: textTheme.displayLarge).animate().fade(delay: 100.ms).slideY(begin: 0.2),
               const SizedBox(height: 24),
 
               // 🔥 Acento Suizo
               Container(width: 64, height: 4, color: AppTheme.swissBlue)
                   .animate()
                   .fade(delay: 150.ms)
-                  .scaleX(
-                      alignment: Alignment.centerLeft,
-                      duration: 600.ms,
-                      curve: Curves.easeOutExpo),
+                  .scaleX(alignment: Alignment.centerLeft, duration: 600.ms, curve: Curves.easeOutExpo),
 
               const SizedBox(height: 48),
 
@@ -63,8 +53,7 @@ class RequestAccessScreen extends ConsumerWidget {
                   .fade(delay: 400.ms)
                   .slideX(begin: 0.05),
               const SizedBox(height: 24),
-              _buildSwissTextField(
-                      context, 'CORREO ELECTRÓNICO (OPCIONAL)', false)
+              _buildSwissTextField(context, 'CORREO ELECTRÓNICO (OPCIONAL)', false)
                   .animate()
                   .fade(delay: 500.ms)
                   .slideX(begin: 0.05),
@@ -81,9 +70,8 @@ class RequestAccessScreen extends ConsumerWidget {
                   onPressed: () {
                     Navigator.pop(context);
                   },
-                  child: const Text('ENVIAR SOLICITUD',
-                      style: TextStyle(
-                          letterSpacing: 1.5, fontWeight: FontWeight.bold)),
+                  child:
+                      const Text('ENVIAR SOLICITUD', style: TextStyle(letterSpacing: 1.5, fontWeight: FontWeight.bold)),
                 ),
               ).animate().fade(delay: 600.ms).scaleXY(begin: 0.95),
             ],
@@ -93,8 +81,7 @@ class RequestAccessScreen extends ConsumerWidget {
     );
   }
 
-  Widget _buildSwissTextField(
-      BuildContext context, String label, bool isPassword) {
+  Widget _buildSwissTextField(BuildContext context, String label, bool isPassword) {
     final textTheme = Theme.of(context).textTheme;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -107,11 +94,9 @@ class RequestAccessScreen extends ConsumerWidget {
           decoration: InputDecoration(
             contentPadding: EdgeInsets.symmetric(horizontal: 16, vertical: 16),
             enabledBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.zero,
-                borderSide: BorderSide(color: AppTheme.lineGray, width: 1)),
+                borderRadius: BorderRadius.zero, borderSide: BorderSide(color: AppTheme.lineGray, width: 1)),
             focusedBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.zero,
-                borderSide: BorderSide(color: AppTheme.swissBlue, width: 2)),
+                borderRadius: BorderRadius.zero, borderSide: BorderSide(color: AppTheme.swissBlue, width: 2)),
           ),
         ),
       ],

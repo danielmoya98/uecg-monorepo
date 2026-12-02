@@ -69,10 +69,9 @@ Future<void> startApp(WidgetTester tester) async {
 
 Future<void> loginAs(WidgetTester tester, String role) async {
   await ItSession.paceLogin();
-  final fields = find.byType(TextFormField);
-  await tester.enterText(fields.at(0), ItEnv.email(role));
-  await tester.enterText(fields.at(1), ItEnv.password);
-  await tester.tap(find.text('INGRESAR AL SISTEMA'));
+  await tester.enterText(find.byKey(const Key('login-identifier')), ItEnv.email(role));
+  await tester.enterText(find.byKey(const Key('login-password')), ItEnv.password);
+  await tester.tap(find.byKey(const Key('login-submit')));
   await pumpFor(tester, const Duration(milliseconds: 500));
 }
 
@@ -114,10 +113,9 @@ void main() {
   testWidgets('Login: credenciales incorrectas muestran el error y no entran', (tester) async {
     await startApp(tester);
     await ItSession.paceLogin();
-    final fields = find.byType(TextFormField);
-    await tester.enterText(fields.at(0), ItEnv.email('portero'));
-    await tester.enterText(fields.at(1), 'clave-incorrecta');
-    await tester.tap(find.text('INGRESAR AL SISTEMA'));
+    await tester.enterText(find.byKey(const Key('login-identifier')), ItEnv.email('portero'));
+    await tester.enterText(find.byKey(const Key('login-password')), 'clave-incorrecta');
+    await tester.tap(find.byKey(const Key('login-submit')));
     await waitFor(tester, find.textContaining('Credenciales incorrectas'));
     expect(find.byType(PorteroDashboard), findsNothing);
   });

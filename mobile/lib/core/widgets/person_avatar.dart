@@ -1,22 +1,21 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import '../theme/app_theme.dart';
 
-/// Tipo de persona para elegir icono y color del avatar.
+/// Tipo de persona: elige el avatar 3D (`assets/avatars/<nombre>.svg`).
 enum PersonKind {
-  boy(Icons.boy_rounded, AppAccent.sky, AppAccent.indigo),
-  girl(Icons.girl_rounded, AppAccent.rose, AppAccent.fuchsia),
-  student(Icons.face_rounded, AppAccent.indigo, AppAccent.violet),
-  man(Icons.man_rounded, AppAccent.indigo, AppAccent.sky),
-  woman(Icons.woman_rounded, AppAccent.fuchsia, AppAccent.rose),
-  guardian(Icons.family_restroom_rounded, AppAccent.violet, AppAccent.indigo),
-  teacher(Icons.co_present_rounded, AppAccent.teal, AppAccent.emerald),
-  porter(Icons.shield_rounded, AppAccent.amber, AppAccent.orange),
-  staff(Icons.badge_rounded, AppAccent.indigo, AppAccent.teal);
+  boy,
+  girl,
+  student,
+  man,
+  woman,
+  guardian,
+  teacher,
+  porter,
+  staff;
 
-  const PersonKind(this.icon, this.accent, this.accent2);
-  final IconData icon;
-  final AppAccent accent;
-  final AppAccent accent2;
+  /// Ilustración por capas, sin rostro, con volumen de "plastilina".
+  String get asset => 'assets/avatars/$name.svg';
 
   static bool _female(String? g) => g?.toUpperCase().startsWith('F') ?? false;
   static bool _male(String? g) => g?.toUpperCase().startsWith('M') ?? false;
@@ -44,9 +43,9 @@ enum PersonKind {
   }
 }
 
-/// Avatar redondo con icono de persona.
-/// - [PersonAvatar]: fondo suave y icono de color (listas).
-/// - [PersonAvatar.hero]: degradado de color e icono blanco (cabecera de perfil).
+/// Avatar redondo con la ilustración 3D de la persona.
+/// - [PersonAvatar]: tamaño de lista.
+/// - [PersonAvatar.hero]: cabecera de perfil, con aro y sombra.
 class PersonAvatar extends StatelessWidget {
   const PersonAvatar({super.key, required this.kind, this.size = 40, this.onColor = false}) : hero = false;
 
@@ -58,57 +57,27 @@ class PersonAvatar extends StatelessWidget {
   final double size;
   final bool hero;
 
-  /// Sobre un fondo de color (p. ej. tarjeta azul): blanco translúcido.
+  /// Sobre un fondo de color (p. ej. tarjeta azul): aro blanco para que se despegue.
   final bool onColor;
 
   @override
   Widget build(BuildContext context) {
-    final iconSize = size * (hero ? 0.6 : 0.62);
-    if (hero) {
-      return Container(
-        width: size,
-        height: size,
-        alignment: Alignment.center,
-        decoration: BoxDecoration(
-          shape: BoxShape.circle,
-          gradient: LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: [kind.accent._strong, kind.accent2._strong],
-          ),
-          boxShadow: [
-            BoxShadow(color: kind.accent._strong.withValues(alpha: 0.32), blurRadius: 20, offset: const Offset(0, 8)),
-          ],
-        ),
-        child: Icon(kind.icon, size: iconSize, color: AppTheme.onBlue),
-      );
-    }
+    final ring = hero ? size * 0.05 : (onColor ? 2.0 : 0.0);
     return Container(
       width: size,
       height: size,
-      alignment: Alignment.center,
+      padding: EdgeInsets.all(ring),
       decoration: BoxDecoration(
         shape: BoxShape.circle,
-        color: onColor ? AppTheme.onBlue.withValues(alpha: 0.18) : kind.accent.soft,
+        color: ring > 0 ? AppTheme.onBlue : null,
+        boxShadow: hero
+            ? [BoxShadow(color: AppTheme.swissBlue.withValues(alpha: 0.28), blurRadius: 22, offset: const Offset(0, 10))]
+            : null,
       ),
-      child: Icon(kind.icon, size: iconSize, color: onColor ? AppTheme.onBlue : kind.accent.color),
+      // Rasterizado al tamaño final y cacheado por flutter_svg: liviano en listas largas.
+      child: ExcludeSemantics(child: SvgPicture.asset(kind.asset, width: size - ring * 2, height: size - ring * 2)),
     );
   }
-}
-
-extension on AppAccent {
-  /// Tono intenso para degradados con icono blanco (contraste en ambos temas).
-  Color get _strong => switch (this) {
-        AppAccent.indigo => const Color(0xFF4F46E5),
-        AppAccent.sky => const Color(0xFF0284C7),
-        AppAccent.teal => const Color(0xFF0D9488),
-        AppAccent.emerald => const Color(0xFF059669),
-        AppAccent.amber => const Color(0xFFD97706),
-        AppAccent.orange => const Color(0xFFEA580C),
-        AppAccent.rose => const Color(0xFFE11D48),
-        AppAccent.fuchsia => const Color(0xFFC026D3),
-        AppAccent.violet => const Color(0xFF7C3AED),
-      };
 }
 
 /// Icono dentro de un cuadro redondeado de color suave (accesos y secciones).

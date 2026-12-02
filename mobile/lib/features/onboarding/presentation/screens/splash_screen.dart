@@ -158,8 +158,11 @@ class _SplashScreenState extends ConsumerState<SplashScreen> with TickerProvider
 
   @override
   Widget build(BuildContext context) {
-    final blue = AppTheme.swissBlue;
-    final next = AppTheme.pureWhite;
+    // Mismo azul que el splash nativo (icono y pantalla de arranque).
+    const blue = AppTheme.brandBlue;
+    // Sin sesión sigue la bienvenida u onboarding, también azules: no hay
+    // fundido. Con sesión, se funde con el fondo claro del panel.
+    final next = ref.read(authProvider).status == AuthStatus.authenticated ? AppTheme.pureWhite : blue;
 
     // Escala respecto al teléfono de referencia (393 dp de ancho), con límites
     // para pantallas muy chicas y tablets; en pantallas bajas (horizontal) el
