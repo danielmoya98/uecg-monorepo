@@ -2,6 +2,10 @@ import '../../../../core/utils/grade_formatter.dart';
 
 class TeacherCourseModel {
   final String id;
+
+  /// Curso (aula) de la asignación. Un docente con varias materias en el mismo
+  /// curso tiene varias asignaciones con el mismo [classroomId].
+  final String classroomId;
   final String grade;
   final String section;
   final String level;
@@ -14,6 +18,7 @@ class TeacherCourseModel {
 
   const TeacherCourseModel({
     required this.id,
+    String? classroomId,
     required this.grade,
     required this.section,
     required this.level,
@@ -23,7 +28,7 @@ class TeacherCourseModel {
     this.enrolledCount = 0,
     this.capacity = 35,
     this.baseRoomName,
-  });
+  }) : classroomId = classroomId ?? id;
 
   String get displayName {
     final formattedGrade = GradeFormatter.format(grade);
@@ -42,6 +47,7 @@ class TeacherCourseModel {
 
       return TeacherCourseModel(
         id: json['id'] as String? ?? classroom['id'] as String? ?? '',
+        classroomId: classroom['id'] as String? ?? json['classroomId'] as String?,
         grade: classroom['grade'] as String? ?? '',
         section: classroom['section'] as String? ?? '',
         level: classroom['level'] as String? ?? '',
@@ -71,6 +77,7 @@ class TeacherCourseModel {
   Map<String, dynamic> toJson() {
     return {
       'id': id,
+      'classroomId': classroomId,
       'grade': grade,
       'section': section,
       'level': level,
@@ -82,4 +89,14 @@ class TeacherCourseModel {
       'baseRoomName': baseRoomName,
     };
   }
+}
+
+/// Estudiantes distintos a cargo: cada curso cuenta una sola vez aunque el
+/// docente dicte varias materias en él.
+int distinctStudentCount(Iterable<TeacherCourseModel> courses) {
+  final byClassroom = <String, int>{};
+  for (final c in courses) {
+    byClassroom[c.classroomId] = c.enrolledCount;
+  }
+  return byClassroom.values.fold(0, (sum, n) => sum + n);
 }

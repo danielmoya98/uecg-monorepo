@@ -13,6 +13,7 @@ import 'package:uecg_app/core/widgets/swiss_header.dart';
 import 'package:uecg_app/features/auth/presentation/providers/auth_provider.dart';
 import 'package:uecg_app/features/dashboard/data/models/schedule_slot_model.dart';
 import 'package:uecg_app/features/dashboard/presentation/providers/teacher_courses_provider.dart';
+import 'package:uecg_app/features/dashboard/data/models/teacher_course_model.dart';
 import 'package:uecg_app/features/dashboard/presentation/views/teacher/teacher_vacation_view.dart';
 import 'package:uecg_app/features/dashboard/presentation/providers/teacher_grades_provider.dart';
 import 'package:uecg_app/features/dashboard/presentation/utils/time_utils.dart';
@@ -107,7 +108,7 @@ class TeacherHomeView extends ConsumerWidget {
         ),
     ];
 
-    final totalStudents = courses.value?.fold<int>(0, (sum, c) => sum + c.enrolledCount);
+    final totalStudents = courses.value == null ? null : distinctStudentCount(courses.value!);
     final totalCourses = courses.value?.length;
 
     return RefreshIndicator(
