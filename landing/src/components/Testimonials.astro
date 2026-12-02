@@ -1,0 +1,40 @@
+---
+// Lo que dicen las familias: una voz destacada en afiche azul y dos más al lado.
+import { testimonials } from '../data/site';
+
+const [main, ...others] = testimonials;
+---
+
+<section id="familias" class="bg-white pb-24 lg:pb-36" aria-labelledby="familias-title">
+  <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-10">
+    <h2 id="familias-title" class="poster text-[clamp(2.5rem,7vw,5.5rem)] text-royal">
+      <span class="line"><span data-line>Lo dicen</span></span>
+      <span class="line"><span data-line>las familias.</span></span>
+    </h2>
+
+    <div class="mt-12 grid gap-6 lg:grid-cols-12 lg:gap-8">
+      <figure class="poster-bg on-blue relative isolate flex flex-col justify-between overflow-hidden rounded-[2rem] p-7 text-white sm:p-10 lg:col-span-7 lg:min-h-[32rem] lg:p-12" data-rise>
+        <span class="pointer-events-none absolute -top-10 right-6 -z-10 text-[16rem] leading-none font-black text-white/10 select-none" aria-hidden="true">“</span>
+        <blockquote class="text-[clamp(1.5rem,2.8vw,2.4rem)] leading-snug font-medium tracking-tight">
+          <p>{main.quote}</p>
+        </blockquote>
+        <figcaption class="mt-10 flex items-center gap-4">
+          <span class="sticker h-16 w-16 flex-none p-1!"><img src={`/avatars/${main.avatar}.svg`} alt="" width="64" height="64" loading="lazy" /></span>
+          <span><b class="block text-lg">{main.name}</b><span class="text-white/75">{main.who}</span></span>
+        </figcaption>
+      </figure>
+
+      <div class="grid gap-6 lg:col-span-5 lg:gap-8">
+        {others.map((t) => (
+          <figure class="flex flex-col justify-between rounded-[2rem] bg-tint p-7 sm:p-8" data-rise>
+            <blockquote class="text-lg leading-relaxed text-text/85"><p>{t.quote}</p></blockquote>
+            <figcaption class="mt-6 flex items-center gap-3">
+              <img src={`/avatars/${t.avatar}.svg`} alt="" width="48" height="48" loading="lazy" class="h-12 w-12 rounded-full bg-white p-0.5 shadow-lg shadow-royal/20" />
+              <span><b class="block text-text">{t.name}</b><span class="text-sm text-muted">{t.who}</span></span>
+            </figcaption>
+          </figure>
+        ))}
+      </div>
+    </div>
+  </div>
+</section>

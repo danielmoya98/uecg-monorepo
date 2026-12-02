@@ -146,5 +146,71 @@ export const nav = [
   { href: '#app', label: 'La app' },
   { href: '#vida-escolar', label: 'Vida escolar' },
   { href: '#comunicados', label: 'Comunicados' },
+  { href: '#calendario', label: 'Calendario' },
   { href: '#contacto', label: 'Contacto' },
 ];
+
+// Galería de cada actividad (la primera foto es la de la tarjeta).
+// PROVISIONAL: fotos de Unsplash; reemplazar por las propias con el mismo nombre.
+export const activityGallery: Record<string, string[]> = {
+  deportes: ['deportes', 'deportes-2', 'deportes-3'],
+  huerto: ['huerto', 'huerto-2', 'huerto-3'],
+  danza: ['danza', 'danza-2', 'danza-3'],
+  utiles: ['utiles', 'utiles-2', 'utiles-3'],
+  arte: ['arte', 'arte-2', 'arte-3'],
+  lectura: ['lectura', 'lectura-2', 'lectura-3'],
+};
+
+// Un día en el colegio: una mañana real, paso a paso, y lo que pasa en la app.
+// PROVISIONAL: confirmar las horas del turno; videos de Mixkit (licencia libre).
+export const schoolDay = [
+  { time: '7:45', title: 'Llegada', text: 'Cada estudiante entra con su carnet QR. Portería ve quién ya llegó.', media: { video: 'llegada' } },
+  { time: '8:00', title: 'Primera clase', text: 'El docente pasa lista escaneando el carnet o marcando en su lista.', media: { ui: 'attendance' } },
+  { time: '8:10', title: 'Aviso a la familia', text: 'Si alguien no llegó, su familia recibe un aviso en el celular ese mismo momento.', media: { ui: 'notice' } },
+  { time: '10:00', title: 'Recreo', text: 'Patio, deporte y merienda. El turno mañana también se juega.', media: { photo: 'deportes-2' } },
+  { time: '11:30', title: 'Evaluación', text: 'Las notas del trimestre se registran y la familia las ve en la app.', media: { ui: 'grades' } },
+  { time: '12:30', title: 'Salida segura', text: 'Portería verifica quién recoge a cada estudiante. Si va otra persona, debe tener pase.', media: { video: 'salida' } },
+] as const;
+
+// PROVISIONAL: testimonios de ejemplo; reemplazar por frases reales con permiso de cada familia.
+export const testimonials = [
+  {
+    quote: 'Antes me enteraba de las faltas en la reunión de padres. Ahora me llega el aviso esa misma mañana y puedo llamar a mi hijo.',
+    name: 'Rosa',
+    who: 'Mamá de un estudiante de 2.º de secundaria',
+    avatar: 'woman',
+  },
+  {
+    quote: 'Los profesores conocen a cada niño por su nombre. Mi hija entró tímida a primero y ahora lee en voz alta en la hora de lectura.',
+    name: 'Marcelo',
+    who: 'Papá de una estudiante de 3.º de primaria',
+    avatar: 'man',
+  },
+  {
+    quote: 'Me tranquiliza saber que en la salida revisan quién la recoge. Cuando va su abuela, le mando el pase desde la app.',
+    name: 'Lidia',
+    who: 'Mamá de una estudiante de 1.º de primaria',
+    avatar: 'guardian',
+  },
+];
+
+// PROVISIONAL: fechas aproximadas de la gestión; confirmar con el calendario oficial del Ministerio.
+export const calendar = {
+  year: 2027,
+  // Tramos sobre la barra del año (mes inicial y final, 1 a 12, con decimales para medio mes).
+  spans: [
+    { from: 2, to: 5.5, label: 'Primer trimestre', kind: 'term' },
+    { from: 5.5, to: 7, label: 'Segundo trimestre', kind: 'term' },
+    { from: 7, to: 7.5, label: 'Descanso de invierno', kind: 'break' },
+    { from: 7.5, to: 9, label: 'Segundo trimestre', kind: 'term' },
+    { from: 9, to: 12, label: 'Tercer trimestre', kind: 'term' },
+  ],
+  dates: [
+    { date: '2027-01-11', title: 'Inscripciones', text: 'Consulta cupos y requisitos en Dirección.' },
+    { date: '2027-02-01', title: 'Inicio de clases', text: 'Primer día de la gestión 2027.' },
+    { date: '2027-05-14', title: 'Cierre del primer trimestre', text: 'Boletines en la app y reunión con el asesor.' },
+    { date: '2027-07-05', title: 'Descanso de invierno', text: 'Dos semanas, según disponga el Ministerio.' },
+    { date: '2027-08-06', title: 'Desfile cívico', text: 'Aniversario patrio, con todo el colegio.' },
+    { date: '2027-12-03', title: 'Clausura de la gestión', text: 'Entrega de boletines finales.' },
+  ],
+};

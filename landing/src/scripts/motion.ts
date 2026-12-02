@@ -347,24 +347,27 @@ function appScene() {
   );
 }
 
-/* ---------- Vida escolar: la fila avanza de lado ---------- */
+/* ---------- Filas que avanzan de lado (Un día en el colegio, Vida escolar) ---------- */
 
 function horizontal() {
-  const box = $('[data-hscroll]');
-  const track = $('[data-hscroll-track]');
-  if (!box || !track) return;
-  const distance = () => Math.max(0, track.scrollWidth - document.documentElement.clientWidth);
-  gsap.to(track, {
-    x: () => -distance(),
-    ease: 'none',
-    scrollTrigger: {
-      trigger: box,
-      start: 'top top',
-      end: () => `+=${distance()}`,
-      pin: true,
-      scrub: 0.6,
-      invalidateOnRefresh: true,
-    },
+  $$('[data-hscroll]').forEach((box) => {
+    const track = $('[data-hscroll-track]', box);
+    if (!track) return;
+    const progress = $('[data-hscroll-progress]', box);
+    const distance = () => Math.max(0, track.scrollWidth - document.documentElement.clientWidth);
+    const tl = gsap.timeline({
+      defaults: { ease: 'none' },
+      scrollTrigger: {
+        trigger: box,
+        start: 'top top',
+        end: () => `+=${distance()}`,
+        pin: true,
+        scrub: 0.6,
+        invalidateOnRefresh: true,
+      },
+    });
+    tl.to(track, { x: () => -distance() }, 0);
+    if (progress) tl.fromTo(progress, { scaleX: 0 }, { scaleX: 1 }, 0);
   });
 }
 

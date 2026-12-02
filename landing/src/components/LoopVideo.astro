@@ -1,0 +1,69 @@
+---
+// Video corto en bucle, sin sonido. Solo se descarga y reproduce mientras está en pantalla;
+// con «reducir movimiento» se queda en la imagen fija. Trae botón de pausa (accesibilidad).
+// Archivos en /public/videos: <name>.mp4 (360p) y, si hd, <name>-720.mp4 para pantallas grandes.
+import { getImage } from 'astro:assets';
+import { photo } from '../lib/photos';
+
+interface Props {
+  name: string;
+  poster: string;
+  hd?: boolean;
+  label: string;
+  class?: string;
+}
+const { name, poster, hd = false, label, class: cls } = Astro.props;
+const posterImg = await getImage({ src: photo(poster), width: 960, format: 'webp' });
+---
+
+<div class:list={['loop-video overflow-hidden bg-ink', cls ?? 'relative']} data-loop-video>
+  <video class="absolute inset-0 h-full w-full object-cover" muted loop playsinline preload="none" poster={posterImg.src} aria-label={label}>
+    {hd && <source src={`/videos/${name}-720.mp4`} type="video/mp4" media="(min-width: 1024px)" />}
+    <source src={`/videos/${name}.mp4`} type="video/mp4" />
+  </video>
+  <slot />
+  <button type="button" class="absolute right-4 bottom-4 z-10 grid h-10 w-10 place-items-center rounded-full bg-white/85 text-royal shadow-lg backdrop-blur-[2px]" data-video-toggle aria-label="Pausar video">
+    <svg class="pause" width="14" height="14" viewBox="0 0 14 14" fill="currentColor" aria-hidden="true"><rect x="2" y="1" width="3.5" height="12" rx="1" /><rect x="8.5" y="1" width="3.5" height="12" rx="1" /></svg>
+    <svg class="play hidden" width="14" height="14" viewBox="0 0 14 14" fill="currentColor" aria-hidden="true"><path d="M3 1.5v11l9-5.5z" /></svg>
+  </button>
+</div>
+
+<script>
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  document.querySelectorAll<HTMLElement>('[data-loop-video]').forEach((box) => {
+    const video = box.querySelector('video')!;
+    const btn = box.querySelector<HTMLButtonElement>('[data-video-toggle]')!;
+    // Pausado por la persona: no se reanuda solo al volver a la pantalla.
+    let userPaused = reduce;
+    let visible = false;
+
+    const sync = () => {
+      const paused = video.paused;
+      btn.setAttribute('aria-label', paused ? 'Reproducir video' : 'Pausar video');
+      btn.querySelector('.pause')!.classList.toggle('hidden', paused);
+      btn.querySelector('.play')!.classList.toggle('hidden', !paused);
+    };
+    const play = () => video.play().catch(() => {}).finally(sync);
+
+    btn.addEventListener('click', () => {
+      if (video.paused) { userPaused = false; play(); }
+      else { userPaused = true; video.pause(); sync(); }
+    });
+
+    new IntersectionObserver(
+      ([e]) => {
+        visible = e.isIntersecting;
+        if (visible && !userPaused) play();
+        else if (!visible && !video.paused) { video.pause(); sync(); }
+      },
+      { rootMargin: '150px 0px' },
+    ).observe(box);
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) video.pause();
+      else if (visible && !userPaused) play();
+    });
+    sync();
+  });
+</script>
