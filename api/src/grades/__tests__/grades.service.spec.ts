@@ -40,6 +40,9 @@ describe('GradesService', () => {
     gradeAudit: {
       create: jest.fn(),
     },
+    teacherSubstitution: {
+      findFirst: jest.fn().mockResolvedValue(null),
+    },
     $transaction: jest.fn((callback) => callback(mockPrisma)),
   };
 
@@ -100,30 +103,30 @@ describe('GradesService', () => {
   });
 
   describe('ABAC y Propiedad de Materias (verifyAssignmentOwnership)', () => {
-    it('debe permitir acceso directo a Directora/SuperAdmin con permisos globales', () => {
+    it('debe permitir acceso directo a Directora/SuperAdmin con permisos globales', async () => {
       const directorUser = {
         userId: 'dir-1',
         role: 'DIRECTOR',
         permissions: [SystemPermissions.READ_ALL_GRADE],
       };
-      const assignment = { teacherId: 'other-teacher' };
+      const assignment = { id: 'a1', teacherId: 'other-teacher' };
 
-      expect(() => {
-        (service as any).verifyAssignmentOwnership(assignment, directorUser);
-      }).not.toThrow();
+      await expect(
+        (service as any).verifyAssignmentOwnership(assignment, directorUser),
+      ).resolves.toBeUndefined();
     });
 
-    it('debe denegar acceso si el docente intenta modificar una materia que no dicta', () => {
+    it('debe denegar acceso si el docente intenta modificar una materia que no dicta', async () => {
       const docenteUser = {
         userId: 'doc-1',
         role: 'DOCENTE',
         permissions: [SystemPermissions.UPDATE_OWN_GRADE],
       };
-      const assignment = { teacherId: 'doc-2' };
+      const assignment = { id: 'a1', teacherId: 'doc-2' };
 
-      expect(() => {
-        (service as any).verifyAssignmentOwnership(assignment, docenteUser);
-      }).toThrow(ForbiddenException);
+      await expect(
+        (service as any).verifyAssignmentOwnership(assignment, docenteUser),
+      ).rejects.toThrow(ForbiddenException);
     });
   });
 

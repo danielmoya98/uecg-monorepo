@@ -206,7 +206,9 @@ class _CourseDetailScreenState extends ConsumerState<CourseDetailScreen> {
     final sheetState = ref.watch(gradeSheetProvider(args));
     // En el cuaderno pedagógico la planilla se calcula desde las actividades.
     final notebook = year.isNotebookMode;
-    final editable = trimester.isOpen && !notebook;
+    // Con una suplencia vigente, el titular solo ve las notas: las carga el suplente.
+    final coveredBy = course.gradesReadOnly ? course.substitution : null;
+    final editable = trimester.isOpen && !notebook && coveredBy == null;
 
     return Column(
       children: [
@@ -261,6 +263,13 @@ class _CourseDetailScreenState extends ConsumerState<CourseDetailScreen> {
                   children: [
                     Reveal(child: _trimesterChips(year, trimester)),
                     const SizedBox(height: 12),
+                    if (coveredBy != null)
+                      _banner(
+                        Icons.swap_horiz_rounded,
+                        '${coveredBy.note}: mientras dure la suplencia, las notas las registra el suplente. Solo lectura.',
+                        AppAccent.amber.color,
+                        AppAccent.amber.soft,
+                      ),
                     if (!trimester.isOpen) _banner(Icons.lock_outline_rounded, 'Trimestre cerrado · solo lectura.', AppTheme.danger, AppTheme.dangerSoft),
                     if (notebook)
                       _banner(
@@ -348,7 +357,7 @@ class _CourseDetailScreenState extends ConsumerState<CourseDetailScreen> {
                           pending: sheet.pendingEnrollmentIds.contains(row.enrollmentId),
                           invalidKeys: _invalid,
                           onChanged: _onScore,
-                          onRequestChange: !trimester.isOpen && !notebook && originals[row.enrollmentId]!.gradeId != null
+                          onRequestChange: !trimester.isOpen && !notebook && coveredBy == null && originals[row.enrollmentId]!.gradeId != null
                               ? () async {
                                   final sent = await showGradeChangeRequestSheet(context, row: originals[row.enrollmentId]!);
                                   if (sent == true && context.mounted) {

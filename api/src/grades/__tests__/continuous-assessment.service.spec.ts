@@ -66,6 +66,7 @@ describe('ContinuousAssessmentService', () => {
       continuousAssessmentItem: { create: jest.fn(), findUnique: jest.fn(), findMany: jest.fn().mockResolvedValue([]) },
       continuousAssessmentScore: { findUnique: jest.fn(), upsert: jest.fn(), deleteMany: jest.fn() },
       grade: { findMany: jest.fn().mockResolvedValue([]), upsert: jest.fn() },
+      teacherSubstitution: { findFirst: jest.fn().mockResolvedValue(null) },
       $transaction: jest.fn(async (fn: any) => fn(prisma)),
     };
     extensions = { findActiveExtension: jest.fn().mockResolvedValue(null) };

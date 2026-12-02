@@ -10,6 +10,9 @@ import { UpdateTeacherAssignmentDto } from './dto/update-teacher-assignment.dto'
 import { PaginationDto } from '../common/dto/pagination.dto';
 import { CloneAssignmentsDto } from './dto/clone-assignments.dto';
 import { SystemPermissions } from '../auth/constants/permissions.constant';
+import { SubstitutionStatus } from '../../prisma/generated/client';
+import { todayInBolivia } from '../calendar-seasons/calendar-seasons.service';
+import { utcDate } from './substitution-coverage';
 
 @Injectable()
 export class TeacherAssignmentsService {
@@ -248,15 +251,24 @@ export class TeacherAssignmentsService {
       permissions.includes(SystemPermissions.MANAGE_ALL) ||
       permissions.includes(SystemPermissions.MANAGE_ALL_TEACHER_ASSIGNMENT);
 
+    // Suplencias vigentes hoy de las materias que el docente cubre o le cubren.
+    let covering: Awaited<ReturnType<TeacherAssignmentsService['substitutionsToday']>> = [];
     if (!isPowerUser) {
-      // Si NO es Power User (es un DOCENTE), solo ve su propia carga horaria.
-      teacherId = user.userId;
+      // Un DOCENTE ve su propia carga horaria y las materias que suple hoy.
+      teacherId = undefined;
+      covering = await this.substitutionsToday(user.userId);
     }
+    const coveredIds = covering
+      .filter((s) => s.substituteTeacherId === user.userId)
+      .map((s) => s.teacherAssignmentId);
 
     const whereCondition: any = {
       AND: [
         classroomId ? { classroomId } : {},
         teacherId ? { teacherId } : {},
+        isPowerUser
+          ? {}
+          : { OR: [{ teacherId: user.userId }, { id: { in: coveredIds } }] },
         academicYearId ? { classroom: { academicYearId } } : {},
       ],
     };
@@ -292,10 +304,47 @@ export class TeacherAssignmentsService {
       }),
     ]);
 
+    const subByAssignment = new Map(covering.map((s) => [s.teacherAssignmentId, s]));
+    const rows = data.map((row) => {
+      const sub = subByAssignment.get(row.id);
+      if (!sub) return row;
+      const isSubstitute = sub.substituteTeacherId === user.userId;
+      return {
+        ...row,
+        // El suplente carga las notas mientras dure; el titular solo las ve.
+        substitution: {
+          role: isSubstitute ? 'SUBSTITUTE' : 'COVERED',
+          teacherName: isSubstitute ? sub.originalTeacher.fullName : sub.substituteTeacher.fullName,
+          startDate: sub.startDate,
+          endDate: sub.endDate,
+        },
+      };
+    });
+
     return {
-      data,
+      data: rows,
       meta: { page, limit, total, totalPages: Math.ceil(total / limit) },
     };
+  }
+
+  private substitutionsToday(userId: string) {
+    const today = utcDate(todayInBolivia());
+    return this.prisma.teacherSubstitution.findMany({
+      where: {
+        status: SubstitutionStatus.ACTIVE,
+        startDate: { lte: today },
+        endDate: { gte: today },
+        OR: [{ substituteTeacherId: userId }, { originalTeacherId: userId }],
+      },
+      select: {
+        teacherAssignmentId: true,
+        substituteTeacherId: true,
+        startDate: true,
+        endDate: true,
+        originalTeacher: { select: { fullName: true } },
+        substituteTeacher: { select: { fullName: true } },
+      },
+    });
   }
 
   async remove(id: string) {

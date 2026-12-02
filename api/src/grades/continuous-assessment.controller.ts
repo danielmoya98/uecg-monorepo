@@ -123,10 +123,12 @@ export class ContinuousAssessmentController {
   @ApiOperation({
     summary: 'Calcula promedios normalizados de las dimensiones Ley 070 (Saber 45, Hacer 40, Ser 10, Auto 5)',
   })
-  calculateAverages(
+  async calculateAverages(
     @Param('assignmentId') assignmentId: string,
     @Param('trimesterId') trimesterId: string,
+    @Req() req: any,
   ) {
+    await this.continuousService.assertCanRead(assignmentId, req.user);
     return this.continuousService.calculateDimensionAverages(
       assignmentId,
       trimesterId,
@@ -141,10 +143,12 @@ export class ContinuousAssessmentController {
   @ApiOperation({
     summary: 'Promedios por dimensión de cada estudiante y estado de consolidación en la libreta',
   })
-  getSummary(
+  async getSummary(
     @Param('assignmentId') assignmentId: string,
     @Param('trimesterId') trimesterId: string,
+    @Req() req: any,
   ) {
+    await this.continuousService.assertCanRead(assignmentId, req.user);
     return this.continuousService.getSummary(assignmentId, trimesterId);
   }
 

@@ -17,6 +17,7 @@ import { AuthenticatedUser } from '../auth/interfaces/authenticated-user.interfa
 import { GradeExtensionsService } from './grade-extensions.service';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { reportYearId } from '../common/account-standing';
+import { assertGradeAccess, GradeAccessMode } from './grade-access';
 
 @Injectable()
 export class GradesService {
@@ -32,23 +33,13 @@ export class GradesService {
   // ==========================================
   // 🔥 HELPER: ABAC - VERIFICAR PROPIEDAD DE MATERIA
   // ==========================================
-  private verifyAssignmentOwnership(assignment: any, user: AuthenticatedUser) {
-    const permissions = user.permissions || [];
-
-    // ABAC: Si tiene permiso global de lectura/manejo, pasa directo (Director/Secretaría)
-    const isPowerUser =
-      permissions.includes(SystemPermissions.MANAGE_ALL) ||
-      permissions.includes(SystemPermissions.READ_ALL_GRADE) ||
-      permissions.includes(SystemPermissions.UPDATE_ALL_STUDENT);
-
-    if (isPowerUser) return;
-
-    // Si no es Power User, debe ser estrictamente el Docente dueño de la materia
-    if (assignment.teacherId !== user.userId) {
-      throw new ForbiddenException(
-        'Privacidad: No tienes permiso para ver o alterar las calificaciones de una materia que no dictas.',
-      );
-    }
+  /** Titular sin suplencia, o el suplente mientras dure; el titular cubierto solo lee. */
+  private verifyAssignmentOwnership(
+    assignment: { id: string; teacherId: string },
+    user: AuthenticatedUser,
+    mode: GradeAccessMode = 'write',
+  ) {
+    return assertGradeAccess(this.prisma, assignment, user, mode);
   }
 
   // ==========================================
@@ -155,7 +146,7 @@ export class GradesService {
       throw new NotFoundException('Asignación docente no encontrada');
 
     // Validación ABAC de propiedad
-    this.verifyAssignmentOwnership(assignment, user);
+    await this.verifyAssignmentOwnership(assignment, user);
 
     if (!trimester.isOpen) {
       const activeExtension =
@@ -332,7 +323,7 @@ export class GradesService {
       throw new NotFoundException('Asignación docente no encontrada');
 
     // Validación ABAC de propiedad
-    this.verifyAssignmentOwnership(assignment, user);
+    await this.verifyAssignmentOwnership(assignment, user);
 
     if (!trimester.isOpen) {
       const activeExtension =
@@ -541,7 +532,7 @@ export class GradesService {
 
     if (!assignment) throw new NotFoundException('Asignación no encontrada');
 
-    this.verifyAssignmentOwnership(assignment, user);
+    await this.verifyAssignmentOwnership(assignment, user, 'read');
 
     const enrollments = await this.prisma.enrollment.findMany({
       where: {
@@ -596,7 +587,7 @@ export class GradesService {
     if (!grade)
       throw new NotFoundException('Calificación original no encontrada');
 
-    this.verifyAssignmentOwnership(grade.teacherAssignment, user);
+    await this.verifyAssignmentOwnership(grade.teacherAssignment, user);
 
     // Evitar solicitudes duplicadas pendientes
     const existingPending = await this.prisma.gradeChangeRequest.findFirst({

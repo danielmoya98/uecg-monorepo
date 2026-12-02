@@ -107,6 +107,10 @@ class _CourseTile extends StatelessWidget {
                   if (hasPending) StatusPill(text: 'SIN SINCRONIZAR', color: AppTheme.warning, soft: AppTheme.warningSoft),
                 ],
               ),
+              if (course.substitution != null) ...[
+                const SizedBox(height: 6),
+                _Meta(icon: Icons.swap_horiz_rounded, text: course.substitution!.note),
+              ],
               const SizedBox(height: 10),
               Wrap(
                 spacing: 16,

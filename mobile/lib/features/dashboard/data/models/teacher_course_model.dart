@@ -1,5 +1,37 @@
 import '../../../../core/utils/grade_formatter.dart';
 
+/// Suplencia vigente hoy sobre la materia: el suplente carga las notas y el
+/// titular solo las ve hasta que termine.
+class CourseSubstitution {
+  /// true: el usuario cubre la materia de [teacherName]; false: [teacherName] lo cubre.
+  final bool iAmSubstitute;
+  final String teacherName;
+  final DateTime? endDate;
+
+  const CourseSubstitution({required this.iAmSubstitute, required this.teacherName, this.endDate});
+
+  static CourseSubstitution? fromJson(Object? json) {
+    if (json is! Map) return null;
+    final end = DateTime.tryParse(json['endDate']?.toString() ?? '');
+    return CourseSubstitution(
+      iAmSubstitute: json['role'] == 'SUBSTITUTE',
+      teacherName: json['teacherName']?.toString() ?? '',
+      endDate: end == null ? null : DateTime.utc(end.year, end.month, end.day),
+    );
+  }
+
+  String get _until => endDate == null ? '' : ' hasta el ${endDate!.day}/${endDate!.month}';
+
+  /// Texto corto para la tarjeta del curso.
+  String get note => iAmSubstitute ? 'Suplencia: cubres a $teacherName$_until' : 'Te suple $teacherName$_until';
+
+  Map<String, dynamic> toJson() => {
+        'role': iAmSubstitute ? 'SUBSTITUTE' : 'COVERED',
+        'teacherName': teacherName,
+        'endDate': endDate?.toIso8601String(),
+      };
+}
+
 class TeacherCourseModel {
   final String id;
 
@@ -16,6 +48,12 @@ class TeacherCourseModel {
   final int capacity;
   final String? baseRoomName;
 
+  /// Suplencia vigente hoy sobre esta materia, si la hay.
+  final CourseSubstitution? substitution;
+
+  /// El titular cubierto por una suplencia solo ve las notas.
+  bool get gradesReadOnly => substitution != null && !substitution!.iAmSubstitute;
+
   const TeacherCourseModel({
     required this.id,
     String? classroomId,
@@ -28,6 +66,7 @@ class TeacherCourseModel {
     this.enrolledCount = 0,
     this.capacity = 35,
     this.baseRoomName,
+    this.substitution,
   }) : classroomId = classroomId ?? id;
 
   String get displayName {
@@ -57,6 +96,7 @@ class TeacherCourseModel {
         enrolledCount: countObj['enrollments'] as int? ?? 0,
         capacity: classroom['capacity'] as int? ?? 35,
         baseRoomName: classroom['baseRoom']?['name'] as String?,
+        substitution: CourseSubstitution.fromJson(json['substitution']),
       );
     }
 
@@ -87,6 +127,7 @@ class TeacherCourseModel {
       'enrolledCount': enrolledCount,
       'capacity': capacity,
       'baseRoomName': baseRoomName,
+      'substitution': substitution?.toJson(),
     };
   }
 }
