@@ -4,6 +4,7 @@ import {
   Post,
   Body,
   Patch,
+  Put,
   Param,
   Delete,
   UseGuards,
@@ -18,6 +19,7 @@ import { UpdateProfileDto } from './dto/update-profile.dto';
 import { UpdateUserDto } from './dto/update-user.dto';
 import { ChangePasswordDto } from './dto/change-password.dto';
 import { FindAllUsersDto } from './dto/find-all-users.dto';
+import { SetSetupGuideDto } from './dto/setup-guide.dto';
 import {
   ApiTags,
   ApiOperation,
@@ -68,6 +70,19 @@ export class UsersController {
   @ApiResponse({ status: 404, description: 'Usuario no encontrado' })
   getProfile(@CurrentUser() user: AuthenticatedUser) {
     return this.usersService.getProfile(user.userId);
+  }
+
+  @Get('profile/setup-guide')
+  @ApiOperation({ summary: 'Estado de la guía de preparación del panel en mi cuenta' })
+  getSetupGuide(@CurrentUser() user: AuthenticatedUser) {
+    return this.usersService.getSetupGuide(user.userId);
+  }
+
+  @Put('profile/setup-guide')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({ summary: 'Marca la guía de una gestión como terminada u omitida en mi cuenta' })
+  setSetupGuide(@CurrentUser() user: AuthenticatedUser, @Body() dto: SetSetupGuideDto) {
+    return this.usersService.setSetupGuide(user.userId, dto);
   }
 
   @Patch('profile')

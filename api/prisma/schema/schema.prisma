@@ -129,6 +129,9 @@ model User {
 
   // Flujo de Onboarding (Setup Password)
   requiresPasswordChange Boolean @default(true) @map("requires_password_change")
+  // Guía de preparación del panel: { [gestiónId | "initial-setup"]: "COMPLETED" | "DISMISSED" }.
+  // Va en la cuenta para que no reaparezca en cada navegador ni se comparta entre cuentas.
+  setupGuide Json @default("{}") @map("setup_guide")
 
   // Auditoría
   lastLoginAt DateTime? @map("last_login_at")

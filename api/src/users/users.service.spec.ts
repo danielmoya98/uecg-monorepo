@@ -460,5 +460,30 @@ describe('UsersService - Pruebas Unitarias y de Jerarquía ABAC', () => {
       });
     });
   });
-});
+  describe('Guía de preparación por cuenta', () => {
+    const YEAR = '49899caf-cc3f-496a-88cf-4e51443ad34e';
 
+    it('lee el estado guardado e ignora valores desconocidos', async () => {
+      mockPrisma.user.findUnique.mockResolvedValue({ setupGuide: { [YEAR]: 'DISMISSED', otra: 'X', 'initial-setup': 'COMPLETED' } });
+      await expect(service.getSetupGuide('u1')).resolves.toEqual({ [YEAR]: 'DISMISSED', 'initial-setup': 'COMPLETED' });
+    });
+
+    it('marca una gestión como omitida y la guarda en la cuenta', async () => {
+      mockPrisma.user.findUnique.mockResolvedValue({ setupGuide: {} });
+      mockPrisma.user.update.mockResolvedValue({});
+      await expect(service.setSetupGuide('u1', { key: YEAR, state: 'DISMISSED' })).resolves.toEqual({ [YEAR]: 'DISMISSED' });
+      expect(mockPrisma.user.update).toHaveBeenCalledWith({ where: { id: 'u1' }, data: { setupGuide: { [YEAR]: 'DISMISSED' } } });
+    });
+
+    it('con state null vuelve a ofrecer la guía', async () => {
+      mockPrisma.user.findUnique.mockResolvedValue({ setupGuide: { [YEAR]: 'COMPLETED' } });
+      mockPrisma.user.update.mockResolvedValue({});
+      await expect(service.setSetupGuide('u1', { key: YEAR, state: null })).resolves.toEqual({});
+    });
+
+    it('sin datos previos (null) devuelve un estado vacío', async () => {
+      mockPrisma.user.findUnique.mockResolvedValue({ setupGuide: null });
+      await expect(service.getSetupGuide('u1')).resolves.toEqual({});
+    });
+  });
+});

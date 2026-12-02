@@ -17,6 +17,24 @@ import { AuthenticatedUser } from '../auth/interfaces/authenticated-user.interfa
 import { SystemPermissions } from '../auth/constants/permissions.constant';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { getAccountStanding } from '../common/account-standing';
+import {
+  SETUP_GUIDE_STATES,
+  type SetSetupGuideDto,
+  type SetupGuideMap,
+  type SetupGuideState,
+} from './dto/setup-guide.dto';
+
+const SETUP_GUIDE_MAX_KEYS = 20;
+
+/** Lee el JSON guardado descartando claves o valores que no correspondan. */
+function toSetupGuideMap(raw: unknown): SetupGuideMap {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return {};
+  const map: SetupGuideMap = {};
+  for (const [k, v] of Object.entries(raw as Record<string, unknown>)) {
+    if (SETUP_GUIDE_STATES.includes(v as SetupGuideState)) map[k] = v as SetupGuideState;
+  }
+  return map;
+}
 
 @Injectable()
 export class UsersService {
@@ -111,6 +129,28 @@ export class UsersService {
       phone: this.encryptionService.decrypt(user.phone),
       address: this.encryptionService.decrypt(user.address),
     };
+  }
+
+  /** Estado de la guía de preparación del panel de esta cuenta, por gestión. */
+  async getSetupGuide(userId: string): Promise<SetupGuideMap> {
+    const user = await this.prisma.user.findUnique({
+      where: { id: userId },
+      select: { setupGuide: true },
+    });
+    if (!user) throw new NotFoundException('Usuario no encontrado');
+    return toSetupGuideMap(user.setupGuide);
+  }
+
+  /** Marca la guía de una gestión como terminada u omitida; null la vuelve a ofrecer. */
+  async setSetupGuide(userId: string, { key, state }: SetSetupGuideDto): Promise<SetupGuideMap> {
+    const map = await this.getSetupGuide(userId);
+    if (state) map[key] = state;
+    else delete map[key];
+    // Una entrada por gestión: con un tope se evita que crezca sin límite.
+    const entries = Object.entries(map).slice(-SETUP_GUIDE_MAX_KEYS);
+    const next = Object.fromEntries(entries) as SetupGuideMap;
+    await this.prisma.user.update({ where: { id: userId }, data: { setupGuide: next } });
+    return next;
   }
 
   async updateProfile(userId: string, data: UpdateProfileDto) {
