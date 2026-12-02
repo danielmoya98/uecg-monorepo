@@ -31,6 +31,8 @@ body {
 
 :focus-visible { outline: 3px solid var(--color-electric); outline-offset: 3px; border-radius: 6px; }
 .on-blue :focus-visible { outline-color: #fff; }
+/* Las secciones reciben el foco al llegar por un enlace interno: sin marco. */
+section[tabindex='-1']:focus { outline: none; }
 
 /* Titulares de afiche: el mismo trazo que el onboarding de la app. */
 .poster {

@@ -3,13 +3,51 @@
 // versión liviana en celular y nada de movimiento si el sistema pide reducirlo.
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { ScrollToPlugin } from 'gsap/ScrollToPlugin';
 
-gsap.registerPlugin(ScrollTrigger);
+gsap.registerPlugin(ScrollTrigger, ScrollToPlugin);
+
+const reducedMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+// Desplazamiento suave a una posición: arranca y frena con suavidad, y tarda más
+// cuanto más lejos va (sin pasar de ~1,6 s). Sin animación si se pide reducir movimiento.
+export function smoothScrollTo(target: number | Element) {
+  const y = typeof target === 'number' ? target : target.getBoundingClientRect().top + window.scrollY;
+  if (reducedMotion()) return window.scrollTo(0, y);
+  const distance = Math.abs(y - window.scrollY);
+  gsap.to(window, {
+    scrollTo: { y, autoKill: true },
+    duration: gsap.utils.clamp(0.7, 1.6, distance / 2600),
+    ease: 'power3.inOut',
+    overwrite: true,
+  });
+}
+
+// Todos los enlaces internos (#colegio, #app, …) usan el desplazamiento suave.
+function smoothAnchors() {
+  document.addEventListener('click', (e) => {
+    if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    const link = (e.target as Element).closest<HTMLAnchorElement>('a[href^="#"]');
+    if (!link) return;
+    const id = decodeURIComponent(link.hash.slice(1));
+    const target = id ? document.getElementById(id) : document.body;
+    if (!target) return;
+    e.preventDefault();
+    smoothScrollTo(id === 'top' || !id ? 0 : target);
+    history.pushState(null, '', id ? `#${id}` : location.pathname);
+    // El foco va a la sección, para quien navega con teclado o lector de pantalla.
+    if (target !== document.body) {
+      if (!target.hasAttribute('tabindex')) target.setAttribute('tabindex', '-1');
+      target.focus({ preventScroll: true });
+    }
+  });
+}
 
 const $ = <T extends Element = HTMLElement>(sel: string, root: ParentNode = document) => root.querySelector<T>(sel);
 const $$ = <T extends Element = HTMLElement>(sel: string, root: ParentNode = document) => Array.from(root.querySelectorAll<T>(sel));
 
 export function initMotion() {
+  smoothAnchors();
   const mm = gsap.matchMedia();
 
   mm.add('(prefers-reduced-motion: reduce)', () => {
@@ -304,7 +342,7 @@ function appScene() {
   tabs.forEach((t, i) =>
     t.addEventListener('click', () => {
       const st = tl.scrollTrigger!;
-      window.scrollTo({ top: st.labelToScroll(`r${i}`), behavior: 'smooth' });
+      smoothScrollTo(st.labelToScroll(`r${i}`));
     }),
   );
 }
