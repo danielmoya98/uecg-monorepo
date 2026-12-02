@@ -34,10 +34,7 @@ class ForgotPasswordScreen extends StatelessWidget {
             children: [
               Text('SEGURIDAD', style: textTheme.labelSmall).animate().fade().slideY(begin: 0.2),
               const SizedBox(height: 8),
-              Text('RECUPERAR\nACCESO', style: textTheme.displayLarge)
-                  .animate()
-                  .fade(delay: 100.ms)
-                  .slideY(begin: 0.2),
+              Text('RECUPERAR\nACCESO', style: textTheme.displayLarge).animate().fade(delay: 100.ms).slideY(begin: 0.2),
               const SizedBox(height: 24),
               Container(width: 64, height: 4, color: AppTheme.swissBlue)
                   .animate()

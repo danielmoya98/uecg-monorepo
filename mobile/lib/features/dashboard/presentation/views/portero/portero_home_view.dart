@@ -15,6 +15,7 @@ import '../../providers/portero_provider.dart';
 import '../../utils/time_utils.dart';
 import '../../widgets/departure_sheets.dart';
 import '../../widgets/portero_widgets.dart';
+import 'package:uecg_app/core/widgets/person_avatar.dart';
 
 /// Inicio del portero: acciones rápidas, jornada del día y últimas salidas.
 class PorteroHomeView extends ConsumerWidget {
@@ -51,6 +52,7 @@ class PorteroHomeView extends ConsumerWidget {
           SwissHeader(
             greeting: TimeUtils.greeting(),
             title: firstName,
+            avatar: PersonKind.porter,
             trailing: Text(PorteroFormat.dayLabel(DateTime.now()),
                 style: textTheme.labelSmall?.copyWith(fontSize: 10, color: AppTheme.slateGray)),
           ),

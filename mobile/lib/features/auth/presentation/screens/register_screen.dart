@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:flutter_animate/flutter_animate.dart';
 import '../../../../core/theme/app_theme.dart';
-import '../../../../core/theme/swiss_background.dart';
+import '../../../../core/widgets/person_avatar.dart';
+import '../../../../core/widgets/poster.dart';
 import '../providers/auth_provider.dart';
 
 class RegisterScreen extends ConsumerStatefulWidget {
@@ -19,6 +19,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
   final _birthDateCtrl = TextEditingController();
   final _passwordCtrl = TextEditingController();
   bool _isLoading = false;
+  bool _obscure = true;
 
   @override
   void initState() {
@@ -39,12 +40,10 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
   Future<void> _handleRegister() async {
     setState(() => _isLoading = true);
     bool success = _selectedRoleIndex == 0
-        ? await ref.read(authProvider.notifier).registerStudent(
-            _ciCtrl.text.trim(),
-            _birthDateCtrl.text.trim(),
-            _passwordCtrl.text)
-        : await ref.read(authProvider.notifier).registerGuardian(
-            _ciCtrl.text.trim(), _passwordCtrl.text);
+        ? await ref
+            .read(authProvider.notifier)
+            .registerStudent(_ciCtrl.text.trim(), _birthDateCtrl.text.trim(), _passwordCtrl.text)
+        : await ref.read(authProvider.notifier).registerGuardian(_ciCtrl.text.trim(), _passwordCtrl.text);
 
     setState(() => _isLoading = false);
 
@@ -64,23 +63,17 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
       context: context,
       barrierDismissible: false,
       builder: (context) => AlertDialog(
-        shape: const RoundedRectangleBorder(borderRadius: BorderRadius.zero),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppTheme.radiusLg)),
         backgroundColor: AppTheme.pureWhite,
-        title: Text('CUENTA CREADA',
-            style: Theme.of(context).textTheme.displayLarge),
-        content: Text(
-            'Su identidad ha sido validada. Su correo institucional ya está activo.',
+        title: Text('CUENTA CREADA', style: Theme.of(context).textTheme.displayLarge),
+        content: Text('Validamos tus datos con la inscripción del colegio. Ya puedes usar la app.',
             style: Theme.of(context).textTheme.bodyLarge),
         actions: [
           ElevatedButton(
-            style: ElevatedButton.styleFrom(
-                backgroundColor: AppTheme.swissBlue,
-                foregroundColor: AppTheme.onBlue),
+            style: ElevatedButton.styleFrom(backgroundColor: AppTheme.swissBlue, foregroundColor: AppTheme.onBlue),
             onPressed: () {
               Navigator.pop(context);
-              context.go(_selectedRoleIndex == 0
-                  ? '/dashboard/student'
-                  : '/dashboard/parent');
+              context.go(_selectedRoleIndex == 0 ? '/dashboard/student' : '/dashboard/parent');
             },
             child: const Text('IR A MI PANEL'),
           ),
@@ -89,101 +82,137 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
     );
   }
 
+  Future<void> _pickBirthDate() async {
+    final now = DateTime.now();
+    final current = DateTime.tryParse(_birthDateCtrl.text);
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: current ?? DateTime(now.year - 12),
+      firstDate: DateTime(now.year - 30),
+      lastDate: DateTime(now.year - 3),
+      helpText: 'FECHA DE NACIMIENTO',
+    );
+    if (picked == null) return;
+    String two(int n) => n.toString().padLeft(2, '0');
+    // La API espera AAAA-MM-DD.
+    _birthDateCtrl.text = '${picked.year}-${two(picked.month)}-${two(picked.day)}';
+  }
+
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
     final isStudent = _selectedRoleIndex == 0;
+    final width = MediaQuery.sizeOf(context).width;
 
-    return Scaffold(
-      appBar: AppBar(
-        backgroundColor: AppTheme.pureWhite,
-        elevation: 0,
-        iconTheme: IconThemeData(color: AppTheme.inkBlack),
-        bottom: const PreferredSize(
-            preferredSize: Size.fromHeight(1), child: Divider(height: 1)),
-      ),
-      body: SwissBackground(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(32.0),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text('NUEVO USUARIO', style: textTheme.labelSmall)
-                  .animate()
-                  .fade()
-                  .slideY(begin: 0.2),
-              const SizedBox(height: 8),
-              Text('CREAR\nCUENTA', style: textTheme.displayLarge)
-                  .animate()
-                  .fade(delay: 100.ms)
-                  .slideY(begin: 0.2),
-              const SizedBox(height: 24),
-
-              // 🔥 Acento Suizo
-              Container(width: 64, height: 4, color: AppTheme.swissBlue)
-                  .animate()
-                  .fade(delay: 150.ms)
-                  .scaleX(
-                      alignment: Alignment.centerLeft,
-                      duration: 600.ms,
-                      curve: Curves.easeOutExpo),
-
-              const SizedBox(height: 48),
-
-              Row(
-                children: [
-                  _buildRoleTab('SOY ESTUDIANTE', 0, textTheme),
-                  _buildRoleTab('SOY TUTOR', 1, textTheme),
-                ],
-              ).animate().fade(delay: 200.ms),
-              const SizedBox(height: 32),
-
-              _buildSwissTextField('CARNET DE IDENTIDAD (CI)', _ciCtrl, false)
-                  .animate()
-                  .fade(delay: 300.ms)
-                  .slideX(begin: 0.05),
-              if (isStudent) ...[
-                const SizedBox(height: 24),
-                _buildSwissTextField('FECHA DE NACIMIENTO (YYYY-MM-DD)',
-                        _birthDateCtrl, false)
-                    .animate()
-                    .fade(delay: 350.ms)
-                    .slideX(begin: 0.05),
+    return AuthPosterScaffold(
+      tag: 'Nueva cuenta',
+      lines: const ['CREA TU', 'CUENTA.'],
+      people: isStudent ? const [PersonKind.boy, PersonKind.girl] : const [PersonKind.woman, PersonKind.man],
+      headSize: width * 0.2,
+      sheet: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          // Tipo de cuenta: píldora con dos opciones.
+          Container(
+            padding: const EdgeInsets.all(4),
+            decoration: BoxDecoration(color: AppTheme.surfaceTint, borderRadius: BorderRadius.circular(40)),
+            child: Row(
+              children: [
+                _buildRoleTab('Soy estudiante', 0, textTheme),
+                _buildRoleTab('Soy padre o tutor', 1, textTheme),
               ],
-              const SizedBox(height: 24),
-              _buildSwissTextField('NUEVA CONTRASEÑA', _passwordCtrl, true)
-                  .animate()
-                  .fade(delay: 450.ms)
-                  .slideX(begin: 0.05),
-              if (_passwordCtrl.text.isNotEmpty) ...[
-                const SizedBox(height: 12),
-                _buildPasswordStrengthBar(),
-              ],
-              const SizedBox(height: 48),
-
-              SizedBox(
-                width: double.infinity,
-                child: ElevatedButton(
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: AppTheme.night,
-                    foregroundColor: AppTheme.onBlue,
-                    padding: const EdgeInsets.symmetric(vertical: 20),
+            ),
+          ),
+          const SizedBox(height: 16),
+          Text(
+            isStudent
+                ? 'Usa tu C.I. y tu fecha de nacimiento tal como figuran en tu inscripción.'
+                : 'Usa el C.I. que registraste al inscribir a tu hijo o hija.',
+            style: textTheme.bodyMedium?.copyWith(color: AppTheme.slateGray),
+          ),
+          const SizedBox(height: 20),
+          PosterField(
+            fieldKey: const Key('register-ci'),
+            label: 'CARNET DE IDENTIDAD (C.I.)',
+            controller: _ciCtrl,
+            icon: Icons.badge_outlined,
+            keyboardType: TextInputType.number,
+            textInputAction: TextInputAction.next,
+          ),
+          if (isStudent) ...[
+            const SizedBox(height: 16),
+            PosterField(
+              fieldKey: const Key('register-birthdate'),
+              label: 'FECHA DE NACIMIENTO',
+              controller: _birthDateCtrl,
+              hint: 'Toca para elegir',
+              icon: Icons.cake_outlined,
+              readOnly: true,
+              onTap: _pickBirthDate,
+            ),
+          ],
+          const SizedBox(height: 16),
+          PosterField(
+            fieldKey: const Key('register-password'),
+            label: 'CREA UNA CONTRASEÑA',
+            controller: _passwordCtrl,
+            icon: Icons.lock_outline_rounded,
+            obscure: _obscure,
+            suffix: IconButton(
+              tooltip: _obscure ? 'Mostrar contraseña' : 'Ocultar contraseña',
+              icon:
+                  Icon(_obscure ? Icons.visibility_outlined : Icons.visibility_off_outlined, color: AppTheme.slateGray),
+              onPressed: () => setState(() => _obscure = !_obscure),
+            ),
+          ),
+          if (_passwordCtrl.text.isNotEmpty) ...[
+            const SizedBox(height: 12),
+            _buildPasswordStrengthBar(),
+          ],
+          const SizedBox(height: 24),
+          PosterPill(
+            key: const Key('register-submit'),
+            label: 'Crear mi cuenta',
+            icon: Icons.person_add_alt_1_rounded,
+            style: PosterPillStyle.dark,
+            loading: _isLoading,
+            onPressed: _handleRegister,
+          ),
+          const SizedBox(height: 16),
+          Container(
+            padding: const EdgeInsets.all(14),
+            decoration: BoxDecoration(color: AppTheme.infoSoft, borderRadius: BorderRadius.circular(AppTheme.radiusMd)),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Icon(Icons.info_outline_rounded, size: 18, color: AppTheme.info),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Text(
+                    'Docentes y personal del colegio no se registran aquí: su cuenta la crea Dirección.',
+                    style: textTheme.bodySmall?.copyWith(color: AppTheme.inkBlack),
                   ),
-                  onPressed: _isLoading ? null : _handleRegister,
-                  child: _isLoading
-                      ? const SizedBox(
-                          height: 20,
-                          width: 20,
-                          child: CircularProgressIndicator(
-                              color: AppTheme.onBlue, strokeWidth: 2))
-                      : const Text('REGISTRAR IDENTIDAD',
-                          style: TextStyle(
-                              letterSpacing: 1.5, fontWeight: FontWeight.bold)),
                 ),
-              ).animate().fade(delay: 550.ms).scaleXY(begin: 0.95),
+              ],
+            ),
+          ),
+          const Spacer(),
+          const SizedBox(height: 8),
+          Wrap(
+            alignment: WrapAlignment.center,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              Text('¿Ya tienes cuenta?', style: textTheme.bodyMedium?.copyWith(color: AppTheme.slateGray)),
+              TextButton(
+                onPressed: () => context.pushReplacement('/login'),
+                child: Text(
+                  'Inicia sesión',
+                  style: textTheme.bodyMedium?.copyWith(color: AppTheme.swissBlue, fontWeight: FontWeight.w800),
+                ),
+              ),
             ],
           ),
-        ),
+        ],
       ),
     );
   }
@@ -191,44 +220,30 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
   Widget _buildRoleTab(String label, int index, TextTheme textTheme) {
     final isSelected = _selectedRoleIndex == index;
     return Expanded(
-      child: GestureDetector(
-        onTap: () => setState(() => _selectedRoleIndex = index),
-        child: Container(
-          padding: const EdgeInsets.symmetric(vertical: 12),
-          decoration: BoxDecoration(
-            color: isSelected ? AppTheme.swissBlue : AppTheme.pureWhite,
-            border: Border.all(color: AppTheme.lineGray, width: 1),
+      child: Semantics(
+        selected: isSelected,
+        button: true,
+        child: GestureDetector(
+          onTap: () => setState(() => _selectedRoleIndex = index),
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 200),
+            padding: const EdgeInsets.symmetric(vertical: 12),
+            decoration: BoxDecoration(
+              color: isSelected ? AppTheme.brandBlue : Colors.transparent,
+              borderRadius: BorderRadius.circular(40),
+            ),
+            alignment: Alignment.center,
+            child: Text(
+              label,
+              textAlign: TextAlign.center,
+              style: textTheme.bodyMedium?.copyWith(
+                fontWeight: FontWeight.w800,
+                color: isSelected ? AppTheme.onBlue : AppTheme.slateGray,
+              ),
+            ),
           ),
-          alignment: Alignment.center,
-          child: Text(label,
-              style: textTheme.labelSmall?.copyWith(
-                  color: isSelected ? AppTheme.onBlue : AppTheme.slateGray)),
         ),
       ),
-    );
-  }
-
-  Widget _buildSwissTextField(
-      String label, TextEditingController controller, bool isPassword) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(label, style: Theme.of(context).textTheme.labelSmall),
-        const SizedBox(height: 8),
-        TextFormField(
-          controller: controller,
-          obscureText: isPassword,
-          decoration: InputDecoration(
-            contentPadding: EdgeInsets.symmetric(horizontal: 16, vertical: 16),
-            enabledBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.zero,
-                borderSide: BorderSide(color: AppTheme.lineGray, width: 1)),
-            focusedBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.zero,
-                borderSide: BorderSide(color: AppTheme.swissBlue, width: 2)),
-          ),
-        ),
-      ],
     );
   }
 
@@ -271,16 +286,8 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
             Text('SEGURIDAD: $label',
-                style: TextStyle(
-                    fontSize: 9,
-                    fontWeight: FontWeight.w900,
-                    letterSpacing: 1.2,
-                    color: color)),
-            Text('$score/4',
-                style: TextStyle(
-                    fontSize: 9,
-                    fontWeight: FontWeight.bold,
-                    color: AppTheme.slateGray)),
+                style: TextStyle(fontSize: 9, fontWeight: FontWeight.w900, letterSpacing: 1.2, color: color)),
+            Text('$score/4', style: TextStyle(fontSize: 9, fontWeight: FontWeight.bold, color: AppTheme.slateGray)),
           ],
         ),
         const SizedBox(height: 6),

@@ -12,8 +12,7 @@ class StudentQrLoginScreen extends ConsumerStatefulWidget {
   const StudentQrLoginScreen({super.key});
 
   @override
-  ConsumerState<StudentQrLoginScreen> createState() =>
-      _StudentQrLoginScreenState();
+  ConsumerState<StudentQrLoginScreen> createState() => _StudentQrLoginScreenState();
 }
 
 class _StudentQrLoginScreenState extends ConsumerState<StudentQrLoginScreen> {
@@ -34,8 +33,7 @@ class _StudentQrLoginScreenState extends ConsumerState<StudentQrLoginScreen> {
     setState(() => _isProcessing = true);
     HapticFeedback.mediumImpact();
 
-    final success =
-        await ref.read(authProvider.notifier).loginStudentQr(token.trim());
+    final success = await ref.read(authProvider.notifier).loginStudentQr(token.trim());
 
     if (!mounted) return;
 
@@ -86,8 +84,7 @@ class _StudentQrLoginScreenState extends ConsumerState<StudentQrLoginScreen> {
             style: ElevatedButton.styleFrom(
               backgroundColor: AppTheme.swissBlue,
               foregroundColor: AppTheme.onBlue,
-              shape:
-                  const RoundedRectangleBorder(borderRadius: BorderRadius.zero),
+              shape: const RoundedRectangleBorder(borderRadius: BorderRadius.zero),
             ),
             onPressed: () {
               final val = _manualController.text;

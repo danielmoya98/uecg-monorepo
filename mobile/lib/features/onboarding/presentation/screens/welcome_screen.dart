@@ -1,120 +1,100 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
-import 'package:go_router/go_router.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_svg/flutter_svg.dart';
-import '../../../../core/theme/app_theme.dart';
+import 'package:go_router/go_router.dart';
 
+import '../../../../core/theme/app_theme.dart';
+import '../../../../core/widgets/person_avatar.dart';
+import '../../../../core/widgets/poster.dart';
+
+/// Portada de la app (sin sesión): afiche institucional con las dos entradas,
+/// iniciar sesión o crear la cuenta.
 class WelcomeScreen extends StatelessWidget {
   const WelcomeScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
-    final screen = MediaQuery.sizeOf(context);
-    final screenWidth = screen.width;
-    // Pantallas bajas (celulares chicos, horizontal): menos aire vertical.
-    final airy = screen.height >= 700 ? 48.0 : 24.0;
 
     return Scaffold(
-      backgroundColor: AppTheme.pureWhite,
-      body: Stack(
-        children: [
-          // 1. MARCA DE AGUA INSTITUCIONAL (Hero Graphic)
-          Positioned(
-            top: -50,
-            right: -screenWidth * 0.4,
-            // Textura sutil: la transparencia va en el color (sin capa Opacity).
-            child: SvgPicture.asset(
-              'assets/lg.svg',
-              width: screenWidth * 1.2,
-              colorFilter: ColorFilter.mode(AppTheme.inkBlack.withValues(alpha: 0.03), BlendMode.srcIn),
-            ),
-          ).animate().fade(duration: 1500.ms).scaleXY(begin: 1.1, end: 1.0, curve: Curves.easeOutQuart),
-
-          // 2. CONTENIDO PRINCIPAL
-          // Si no cabe (pantalla baja o texto ampliado) se desplaza; si cabe,
-          // ocupa toda la altura como siempre.
-          SafeArea(
-            child: CustomScrollView(
-              slivers: [
-                SliverFillRemaining(
-                  hasScrollBody: false,
+      backgroundColor: AppTheme.brandBlue,
+      body: PosterBackground(
+        child: SafeArea(
+          child: LayoutBuilder(
+            builder: (context, viewport) {
+              // El afiche toma el alto que dejan la bajada y los botones; si la
+              // pantalla es baja (o el texto está ampliado) la página se desplaza.
+              final posterHeight = math.max(200.0, viewport.maxHeight - 410);
+              final head = math.min(viewport.maxWidth * 0.21, posterHeight * 0.6 / (3 * 0.92));
+              final figure = math.min(viewport.maxWidth * 0.44, posterHeight * 0.5);
+              return SingleChildScrollView(
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(24, 16, 24, 20),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      Expanded(
-                        child: Padding(
-                          padding: EdgeInsets.symmetric(horizontal: 32.0, vertical: airy),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              Text('PORTAL', style: textTheme.labelSmall)
-                                  .animate()
-                                  .fade(duration: 500.ms)
-                                  .slideY(begin: 0.5, curve: Curves.easeOutQuart),
-                              const SizedBox(height: 16),
-                              Text('ACCESO AL\nSISTEMA', style: textTheme.displayLarge)
-                                  .animate()
-                                  .fade(delay: 100.ms, duration: 600.ms)
-                                  .slideY(begin: 0.2, curve: Curves.easeOutQuart),
-                              const SizedBox(height: 32),
-
-                              // 🔥 Acento Suizo
-                              Container(width: 64, height: 4, color: AppTheme.swissBlue)
-                                  .animate()
-                                  .fade(delay: 200.ms)
-                                  .scaleX(alignment: Alignment.centerLeft, duration: 600.ms, curve: Curves.easeOutExpo),
-
-                              const SizedBox(height: 32),
-                              Text(
-                                'Identifíquese con sus credenciales institucionales o registre su identidad en el sistema.',
-                                style: textTheme.bodyLarge?.copyWith(height: 1.5),
-                              ).animate().fade(delay: 300.ms, duration: 600.ms),
-                            ],
+                      Row(
+                        children: [
+                          SvgPicture.asset(
+                            'assets/lg.svg',
+                            height: 28,
+                            colorFilter: const ColorFilter.mode(AppTheme.onBlue, BlendMode.srcIn),
                           ),
-                        ),
+                          const SizedBox(width: 10),
+                          const Expanded(child: PosterTag('U.E. Colegio\nChe Guevara')),
+                        ],
                       ),
-
-                      // 3. BOTONES FLOTANTES
-                      Padding(
-                        padding: EdgeInsets.only(left: 32.0, right: 32.0, bottom: airy),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                      SizedBox(height: viewport.maxHeight > 700 ? 36 : 20),
+                      SizedBox(
+                        height: posterHeight,
+                        child: Stack(
+                          clipBehavior: Clip.none,
                           children: [
-                            ElevatedButton(
-                              style: ElevatedButton.styleFrom(
-                                backgroundColor: AppTheme.swissBlue,
-                                foregroundColor: AppTheme.onBlue,
-                                padding: const EdgeInsets.symmetric(vertical: 20),
-                                shape: const RoundedRectangleBorder(borderRadius: BorderRadius.zero),
-                              ),
-                              onPressed: () => context.push('/login'),
-                              child: const Text('INICIAR SESIÓN',
-                                  style: TextStyle(letterSpacing: 1.5, fontWeight: FontWeight.bold)),
-                            ).animate().fade(delay: 400.ms).slideY(begin: 0.3, curve: Curves.easeOutQuart),
-                            const SizedBox(height: 16),
-                            OutlinedButton(
-                              style: OutlinedButton.styleFrom(
-                                foregroundColor: AppTheme.inkBlack,
-                                side: BorderSide(color: AppTheme.inkBlack, width: 1.5),
-                                padding: const EdgeInsets.symmetric(vertical: 20),
-                                shape: const RoundedRectangleBorder(borderRadius: BorderRadius.zero),
-                              ),
-                              onPressed: () => context.push('/register'),
-                              child: const Text('CREAR MI CUENTA',
-                                  style: TextStyle(letterSpacing: 1.5, fontWeight: FontWeight.bold)),
-                            ).animate().fade(delay: 500.ms).slideY(begin: 0.3, curve: Curves.easeOutQuart),
+                            PosterHeadline(const ['APRENDER', 'ES MEJOR', 'JUNTOS.'], size: head)
+                                .animate()
+                                .fade(duration: 400.ms)
+                                .slideY(begin: 0.08, curve: Curves.easeOutCubic),
+                            Align(
+                              alignment: Alignment.bottomRight,
+                              child: PeopleCluster(people: const [PersonKind.girl, PersonKind.man], size: figure)
+                                  .animate()
+                                  .fade(delay: 150.ms, duration: 400.ms)
+                                  .scaleXY(begin: 0.85, curve: Curves.easeOutBack),
+                            ),
                           ],
                         ),
                       ),
+                      const SizedBox(height: 20),
+                      Text(
+                        'Notas, asistencia, salidas y avisos del colegio. Entra con tu cuenta; si eres estudiante o '
+                        'padre de familia y aún no la tienes, créala con tu C.I.',
+                        style:
+                            textTheme.bodyLarge?.copyWith(color: AppTheme.onBlue.withValues(alpha: 0.9), height: 1.45),
+                      ).animate().fade(delay: 200.ms, duration: 400.ms),
+                      const SizedBox(height: 24),
+                      PosterPill(
+                        key: const Key('welcome-login'),
+                        label: 'Iniciar sesión',
+                        icon: Icons.login_rounded,
+                        onPressed: () => context.push('/login'),
+                      ).animate().fade(delay: 250.ms).slideY(begin: 0.3, curve: Curves.easeOutCubic),
+                      const SizedBox(height: 12),
+                      PosterPill(
+                        key: const Key('welcome-register'),
+                        label: 'Crear mi cuenta',
+                        icon: Icons.person_add_alt_1_rounded,
+                        style: PosterPillStyle.outline,
+                        onPressed: () => context.push('/register'),
+                      ).animate().fade(delay: 320.ms).slideY(begin: 0.3, curve: Curves.easeOutCubic),
                     ],
                   ),
                 ),
-              ],
-            ),
+              );
+            },
           ),
-        ],
+        ),
       ),
     );
   }

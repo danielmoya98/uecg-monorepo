@@ -25,6 +25,7 @@ import 'package:uecg_app/features/timetables/presentation/providers/timetables_p
 import 'package:uecg_app/features/calendar/presentation/widgets/season_banner.dart';
 import 'package:uecg_app/features/calendar/presentation/providers/calendar_provider.dart';
 import 'package:uecg_app/core/widgets/read_only_banner.dart';
+import 'package:uecg_app/core/widgets/person_avatar.dart';
 
 /// Inicio del estudiante. Todos los datos provienen de la API:
 /// `/timetables/today`, `/grades/my-grades`, `/attendance/my-summary`.
@@ -60,6 +61,7 @@ class StudentHomeView extends ConsumerWidget {
           SwissHeader(
             greeting: TimeUtils.greeting(),
             title: fullName.isEmpty ? 'Estudiante' : toTitleCase(fullName),
+            avatar: PersonKind.ofStudent(user?['gender']?.toString()),
           ),
           ReadOnlyBanner.fromUser(user),
           const SeasonBanner(),

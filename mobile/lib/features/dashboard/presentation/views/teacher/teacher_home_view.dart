@@ -22,6 +22,7 @@ import 'package:uecg_app/features/notifications/presentation/providers/notificat
 import 'package:uecg_app/features/timetables/presentation/providers/timetables_provider.dart';
 import 'package:uecg_app/features/calendar/presentation/widgets/season_banner.dart';
 import 'package:uecg_app/features/calendar/presentation/providers/calendar_provider.dart';
+import 'package:uecg_app/core/widgets/person_avatar.dart';
 
 /// Inicio del docente: clase en curso, resumen y avisos calculados con datos reales.
 class TeacherHomeView extends ConsumerWidget {
@@ -130,6 +131,7 @@ class TeacherHomeView extends ConsumerWidget {
           SwissHeader(
             greeting: TimeUtils.greeting(),
             title: firstName.isEmpty ? 'DOCENTE' : firstName.toUpperCase(),
+            avatar: PersonKind.teacher,
           ),
           const SizedBox(height: 16),
           const SeasonBanner(),
