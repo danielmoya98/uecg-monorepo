@@ -10,7 +10,7 @@ const ADMIN: WebsiteAdmin = {
     activities: { items: [] },
     achievements: { items: [{ year: '2025', text: 'Olimpiada' }] },
     testimonials: { items: [] },
-    calendar: { year: 2027, dates: [] },
+    calendar: { year: 2026, dates: [] },
   },
   meta: {
     contact: { customized: false, updatedAt: null, updatedBy: null },

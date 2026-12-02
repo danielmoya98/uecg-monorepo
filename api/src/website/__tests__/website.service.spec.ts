@@ -68,7 +68,7 @@ describe('WebsiteService', () => {
   it('ordena las fechas del calendario de enero a diciembre', async () => {
     await service.save(
       'calendar',
-      { year: 2027, dates: [{ date: '2027-12-03', title: 'Clausura', text: '.' }, { date: '2027-02-01', title: 'Inicio', text: '.' }] },
+      { year: 2026, dates: [{ date: '2026-12-03', title: 'Clausura', text: '.' }, { date: '2026-02-01', title: 'Inicio', text: '.' }] },
       'u1',
     );
     expect(prisma.websiteSection.upsert.mock.calls[0][0].update.data.dates.map((d: any) => d.title)).toEqual(['Inicio', 'Clausura']);

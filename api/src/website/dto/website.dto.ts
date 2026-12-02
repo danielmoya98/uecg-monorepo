@@ -175,7 +175,7 @@ export class WebsiteTestimonialsDto {
 // ── Calendario de la gestión ──
 
 export class WebsiteCalendarDateDto {
-  @ApiProperty({ example: '2027-02-01' })
+  @ApiProperty({ example: '2026-02-02' })
   @IsDateString({}, { message: 'Una de las fechas del calendario no es válida.' })
   date: string;
 
@@ -193,7 +193,7 @@ export class WebsiteCalendarDateDto {
 }
 
 export class WebsiteCalendarDto {
-  @ApiProperty({ example: 2027 })
+  @ApiProperty({ example: 2026 })
   @IsInt()
   @Min(2020)
   @Max(2100)

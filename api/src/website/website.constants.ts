@@ -132,14 +132,14 @@ export const WEBSITE_DEFAULTS: Record<WebsiteSectionKey, unknown> = {
     ],
   },
   calendar: {
-    year: 2027,
+    year: 2026,
     dates: [
-      { date: '2027-01-11', title: 'Inscripciones', text: 'Consulta cupos y requisitos en Dirección.' },
-      { date: '2027-02-01', title: 'Inicio de clases', text: 'Primer día de la gestión 2027.' },
-      { date: '2027-05-14', title: 'Cierre del primer trimestre', text: 'Boletines en la app y reunión con el asesor.' },
-      { date: '2027-07-05', title: 'Descanso de invierno', text: 'Dos semanas, según disponga el Ministerio.' },
-      { date: '2027-08-06', title: 'Desfile cívico', text: 'Aniversario patrio, con todo el colegio.' },
-      { date: '2027-12-03', title: 'Clausura de la gestión', text: 'Entrega de boletines finales.' },
+      { date: '2026-01-12', title: 'Inscripciones', text: 'Consulta cupos y requisitos en Dirección.' },
+      { date: '2026-02-02', title: 'Inicio de clases', text: 'Primer día de la gestión 2026.' },
+      { date: '2026-05-15', title: 'Cierre del primer trimestre', text: 'Boletines en la app y reunión con el asesor.' },
+      { date: '2026-07-06', title: 'Descanso de invierno', text: 'Dos semanas, según disponga el Ministerio.' },
+      { date: '2026-08-06', title: 'Desfile cívico', text: 'Aniversario patrio, con todo el colegio.' },
+      { date: '2026-12-04', title: 'Clausura de la gestión', text: 'Entrega de boletines finales.' },
     ],
   },
 };
