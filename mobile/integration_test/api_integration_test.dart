@@ -106,10 +106,15 @@ void main() {
       final web = Dio(BaseOptions(baseUrl: ItEnv.apiUrl));
       final challenge = unwrap((await web.post('/auth/qr-challenge')).data) as Map;
       final challengeId = (challenge['challengeId'] ?? challenge['id']).toString();
+      // Solo quien creó el desafío puede consultarlo: la web guarda este token.
+      final pollToken = challenge['pollToken'].toString();
 
       expect(await auth.authorizeWebQr(challengeId), isTrue);
 
-      final status = unwrap((await web.get('/auth/qr-challenge/$challengeId/status')).data) as Map;
+      final status = unwrap((await web.post(
+        '/auth/qr-challenge/$challengeId/status',
+        data: {'pollToken': pollToken},
+      )).data) as Map;
       expect(status['status'], 'AUTHORIZED');
 
       final sessions = await auth.getUserSessions();
