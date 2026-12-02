@@ -14,6 +14,7 @@ import { Route as SetupPasswordRouteImport } from './app/router/setup-password'
 import { Route as AuthenticatedRouteImport } from './app/router/_authenticated'
 import { Route as IndexRouteImport } from './app/router/index'
 import { Route as ActualizarDatosTokenRouteImport } from './app/router/actualizar-datos.$token'
+import { Route as AuthenticatedWebsiteRouteImport } from './app/router/_authenticated/website'
 import { Route as AuthenticatedUsersRouteImport } from './app/router/_authenticated/users'
 import { Route as AuthenticatedTimetablesRouteImport } from './app/router/_authenticated/timetables'
 import { Route as AuthenticatedTeacherAssignmentsRouteImport } from './app/router/_authenticated/teacher-assignments'
@@ -65,6 +66,13 @@ const ActualizarDatosTokenRoute = ActualizarDatosTokenRouteImport.update({
   path: '/actualizar-datos/$token',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AuthenticatedWebsiteRoute = AuthenticatedWebsiteRouteImport.update({
+  id: '/website',
+  path: '/website',
+  getParentRoute: () => AuthenticatedRoute,
+} as any).lazy(() =>
+  import('./app/router/_authenticated/website.lazy').then((d) => d.Route),
+)
 const AuthenticatedUsersRoute = AuthenticatedUsersRouteImport.update({
   id: '/users',
   path: '/users',
@@ -298,6 +306,7 @@ export interface FileRoutesByFullPath {
   '/teacher-assignments': typeof AuthenticatedTeacherAssignmentsRoute
   '/timetables': typeof AuthenticatedTimetablesRoute
   '/users': typeof AuthenticatedUsersRoute
+  '/website': typeof AuthenticatedWebsiteRoute
   '/actualizar-datos/$token': typeof ActualizarDatosTokenRoute
   '/enrollments/new': typeof AuthenticatedEnrollmentsNewRoute
   '/students/import': typeof AuthenticatedStudentsImportRoute
@@ -328,6 +337,7 @@ export interface FileRoutesByTo {
   '/teacher-assignments': typeof AuthenticatedTeacherAssignmentsRoute
   '/timetables': typeof AuthenticatedTimetablesRoute
   '/users': typeof AuthenticatedUsersRoute
+  '/website': typeof AuthenticatedWebsiteRoute
   '/actualizar-datos/$token': typeof ActualizarDatosTokenRoute
   '/enrollments/new': typeof AuthenticatedEnrollmentsNewRoute
   '/students/import': typeof AuthenticatedStudentsImportRoute
@@ -362,6 +372,7 @@ export interface FileRoutesById {
   '/_authenticated/teacher-assignments': typeof AuthenticatedTeacherAssignmentsRoute
   '/_authenticated/timetables': typeof AuthenticatedTimetablesRoute
   '/_authenticated/users': typeof AuthenticatedUsersRoute
+  '/_authenticated/website': typeof AuthenticatedWebsiteRoute
   '/actualizar-datos/$token': typeof ActualizarDatosTokenRoute
   '/_authenticated/enrollments/new': typeof AuthenticatedEnrollmentsNewRoute
   '/_authenticated/students/import': typeof AuthenticatedStudentsImportRoute
@@ -396,6 +407,7 @@ export interface FileRouteTypes {
     | '/teacher-assignments'
     | '/timetables'
     | '/users'
+    | '/website'
     | '/actualizar-datos/$token'
     | '/enrollments/new'
     | '/students/import'
@@ -426,6 +438,7 @@ export interface FileRouteTypes {
     | '/teacher-assignments'
     | '/timetables'
     | '/users'
+    | '/website'
     | '/actualizar-datos/$token'
     | '/enrollments/new'
     | '/students/import'
@@ -459,6 +472,7 @@ export interface FileRouteTypes {
     | '/_authenticated/teacher-assignments'
     | '/_authenticated/timetables'
     | '/_authenticated/users'
+    | '/_authenticated/website'
     | '/actualizar-datos/$token'
     | '/_authenticated/enrollments/new'
     | '/_authenticated/students/import'
@@ -510,6 +524,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/actualizar-datos/$token'
       preLoaderRoute: typeof ActualizarDatosTokenRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/_authenticated/website': {
+      id: '/_authenticated/website'
+      path: '/website'
+      fullPath: '/website'
+      preLoaderRoute: typeof AuthenticatedWebsiteRouteImport
+      parentRoute: typeof AuthenticatedRoute
     }
     '/_authenticated/users': {
       id: '/_authenticated/users'
@@ -750,6 +771,7 @@ interface AuthenticatedRouteChildren {
   AuthenticatedTeacherAssignmentsRoute: typeof AuthenticatedTeacherAssignmentsRoute
   AuthenticatedTimetablesRoute: typeof AuthenticatedTimetablesRoute
   AuthenticatedUsersRoute: typeof AuthenticatedUsersRoute
+  AuthenticatedWebsiteRoute: typeof AuthenticatedWebsiteRoute
 }
 
 const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
@@ -775,6 +797,7 @@ const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
   AuthenticatedTeacherAssignmentsRoute: AuthenticatedTeacherAssignmentsRoute,
   AuthenticatedTimetablesRoute: AuthenticatedTimetablesRoute,
   AuthenticatedUsersRoute: AuthenticatedUsersRoute,
+  AuthenticatedWebsiteRoute: AuthenticatedWebsiteRoute,
 }
 
 const AuthenticatedRouteWithChildren = AuthenticatedRoute._addFileChildren(
