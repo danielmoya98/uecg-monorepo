@@ -440,7 +440,8 @@ export const ModelName = {
   GradeExtensionRequest: 'GradeExtensionRequest',
   CalendarSeason: 'CalendarSeason',
   CalendarSeasonPeriod: 'CalendarSeasonPeriod',
-  CalendarSeasonChange: 'CalendarSeasonChange'
+  CalendarSeasonChange: 'CalendarSeasonChange',
+  WebsiteSection: 'WebsiteSection'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -456,7 +457,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "role" | "permission" | "rolePermission" | "user" | "userSession" | "institution" | "academicYear" | "subject" | "classroom" | "teacherAssignment" | "classPeriod" | "scheduleSlot" | "student" | "carnetIssue" | "enrollment" | "guardian" | "studentGuardian" | "rudeRecord" | "physicalSpace" | "dataUpdateRequest" | "attendanceRecord" | "attendanceJustification" | "teacherSubstitution" | "holiday" | "trimester" | "grade" | "gradeChangeRequest" | "gradeAudit" | "continuousAssessmentItem" | "continuousAssessmentScore" | "gradeSubmissionExtension" | "auditLog" | "temporaryPickupPass" | "studentDeparture" | "hallwayCheckLog" | "disciplinaryRecord" | "parentCitation" | "annualSubjectSummary" | "notification" | "noticeBroadcast" | "gradeExtensionRequest" | "calendarSeason" | "calendarSeasonPeriod" | "calendarSeasonChange"
+    modelProps: "role" | "permission" | "rolePermission" | "user" | "userSession" | "institution" | "academicYear" | "subject" | "classroom" | "teacherAssignment" | "classPeriod" | "scheduleSlot" | "student" | "carnetIssue" | "enrollment" | "guardian" | "studentGuardian" | "rudeRecord" | "physicalSpace" | "dataUpdateRequest" | "attendanceRecord" | "attendanceJustification" | "teacherSubstitution" | "holiday" | "trimester" | "grade" | "gradeChangeRequest" | "gradeAudit" | "continuousAssessmentItem" | "continuousAssessmentScore" | "gradeSubmissionExtension" | "auditLog" | "temporaryPickupPass" | "studentDeparture" | "hallwayCheckLog" | "disciplinaryRecord" | "parentCitation" | "annualSubjectSummary" | "notification" | "noticeBroadcast" | "gradeExtensionRequest" | "calendarSeason" | "calendarSeasonPeriod" | "calendarSeasonChange" | "websiteSection"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -3716,6 +3717,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    WebsiteSection: {
+      payload: Prisma.$WebsiteSectionPayload<ExtArgs>
+      fields: Prisma.WebsiteSectionFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.WebsiteSectionFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WebsiteSectionPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.WebsiteSectionFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WebsiteSectionPayload>
+        }
+        findFirst: {
+          args: Prisma.WebsiteSectionFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WebsiteSectionPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.WebsiteSectionFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WebsiteSectionPayload>
+        }
+        findMany: {
+          args: Prisma.WebsiteSectionFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WebsiteSectionPayload>[]
+        }
+        create: {
+          args: Prisma.WebsiteSectionCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WebsiteSectionPayload>
+        }
+        createMany: {
+          args: Prisma.WebsiteSectionCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.WebsiteSectionCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WebsiteSectionPayload>[]
+        }
+        delete: {
+          args: Prisma.WebsiteSectionDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WebsiteSectionPayload>
+        }
+        update: {
+          args: Prisma.WebsiteSectionUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WebsiteSectionPayload>
+        }
+        deleteMany: {
+          args: Prisma.WebsiteSectionDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.WebsiteSectionUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.WebsiteSectionUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WebsiteSectionPayload>[]
+        }
+        upsert: {
+          args: Prisma.WebsiteSectionUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WebsiteSectionPayload>
+        }
+        aggregate: {
+          args: Prisma.WebsiteSectionAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateWebsiteSection>
+        }
+        groupBy: {
+          args: Prisma.WebsiteSectionGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.WebsiteSectionGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.WebsiteSectionCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.WebsiteSectionCountAggregateOutputType> | number
+        }
+      }
+    }
   }
 } & {
   other: {
@@ -4576,6 +4651,16 @@ export const CalendarSeasonChangeScalarFieldEnum = {
 } as const
 
 export type CalendarSeasonChangeScalarFieldEnum = (typeof CalendarSeasonChangeScalarFieldEnum)[keyof typeof CalendarSeasonChangeScalarFieldEnum]
+
+
+export const WebsiteSectionScalarFieldEnum = {
+  key: 'key',
+  data: 'data',
+  updatedById: 'updatedById',
+  updatedAt: 'updatedAt'
+} as const
+
+export type WebsiteSectionScalarFieldEnum = (typeof WebsiteSectionScalarFieldEnum)[keyof typeof WebsiteSectionScalarFieldEnum]
 
 
 export const SortOrder = {
@@ -5449,6 +5534,7 @@ export type GlobalOmitConfig = {
   calendarSeason?: Prisma.CalendarSeasonOmit
   calendarSeasonPeriod?: Prisma.CalendarSeasonPeriodOmit
   calendarSeasonChange?: Prisma.CalendarSeasonChangeOmit
+  websiteSection?: Prisma.WebsiteSectionOmit
 }
 
 /* Types for Logging */

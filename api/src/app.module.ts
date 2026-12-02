@@ -32,6 +32,7 @@ import { DisciplineModule } from './discipline/discipline.module';
 import { AnnualClosureModule } from './annual-closure/annual-closure.module';
 import { SystemNotificationsModule } from './system-notifications/system-notifications.module';
 import { CalendarSeasonsModule } from './calendar-seasons/calendar-seasons.module';
+import { WebsiteModule } from './website/website.module';
 
 @Module({
   imports: [
@@ -65,6 +66,7 @@ import { CalendarSeasonsModule } from './calendar-seasons/calendar-seasons.modul
     DisciplineModule,
     AnnualClosureModule,
     CalendarSeasonsModule,
+    WebsiteModule,
   ],
   controllers: [AppController],
   providers: [AppService],

@@ -94,7 +94,8 @@ export const ModelName = {
   GradeExtensionRequest: 'GradeExtensionRequest',
   CalendarSeason: 'CalendarSeason',
   CalendarSeasonPeriod: 'CalendarSeasonPeriod',
-  CalendarSeasonChange: 'CalendarSeasonChange'
+  CalendarSeasonChange: 'CalendarSeasonChange',
+  WebsiteSection: 'WebsiteSection'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -934,6 +935,16 @@ export const CalendarSeasonChangeScalarFieldEnum = {
 } as const
 
 export type CalendarSeasonChangeScalarFieldEnum = (typeof CalendarSeasonChangeScalarFieldEnum)[keyof typeof CalendarSeasonChangeScalarFieldEnum]
+
+
+export const WebsiteSectionScalarFieldEnum = {
+  key: 'key',
+  data: 'data',
+  updatedById: 'updatedById',
+  updatedAt: 'updatedAt'
+} as const
+
+export type WebsiteSectionScalarFieldEnum = (typeof WebsiteSectionScalarFieldEnum)[keyof typeof WebsiteSectionScalarFieldEnum]
 
 
 export const SortOrder = {

@@ -5,7 +5,7 @@ import { SystemPermissions as P } from './permissions.constant';
  * a un rol fundacional: en el próximo arranque se AGREGAN a los roles ya
  * existentes (nunca se quitan los que el administrador haya ajustado).
  */
-export const ROLE_DEFAULTS_VERSION = 4;
+export const ROLE_DEFAULTS_VERSION = 5;
 
 export interface RoleDefault {
   name: string;
@@ -55,6 +55,8 @@ const DIRECTOR_PERMISSIONS: P[] = [
   P.MANAGE_ALL_NOTICE,
   P.MANAGE_ALL_GUARDIAN_LINK,
   P.MANAGE_ALL_CALENDAR_SEASON,
+  // Sitio web público (landing)
+  P.MANAGE_ALL_WEBSITE,
 ];
 
 export const ROLE_DEFAULTS: RoleDefault[] = [
@@ -122,6 +124,7 @@ export const ROLE_DEFAULTS: RoleDefault[] = [
       P.CREATE_ANY_IDENTITY,
       P.READ_ALL_GRADE,
       P.MANAGE_ALL_CALENDAR_SEASON,
+      P.MANAGE_ALL_WEBSITE,
     ],
   },
   {

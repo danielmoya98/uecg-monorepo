@@ -1,0 +1,208 @@
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import { Type } from 'class-transformer';
+import {
+  ArrayMaxSize,
+  IsArray,
+  IsDateString,
+  IsIn,
+  IsInt,
+  IsNotEmpty,
+  IsOptional,
+  IsString,
+  Matches,
+  Max,
+  MaxLength,
+  Min,
+  ValidateNested,
+} from 'class-validator';
+import { WEBSITE_AVATAR_IDS, WEBSITE_LIMITS, WEBSITE_PHOTO_IDS } from '../website.constants';
+
+const PHOTO_MSG = 'Elige una foto del catálogo del sitio web.';
+
+// ── Contacto ──
+
+export class WebsiteContactDto {
+  @ApiProperty({ example: '59170000000', description: 'Formato internacional, solo dígitos' })
+  @Matches(/^\d{8,15}$/, { message: 'El WhatsApp debe tener solo dígitos, con el código de país (ej. 59171234567).' })
+  whatsapp: string;
+
+  @ApiProperty({ example: 'Lunes a viernes' })
+  @IsString()
+  @IsNotEmpty({ message: 'Indica los días de atención.' })
+  @MaxLength(60)
+  days: string;
+
+  @ApiProperty({ example: '8:00 a 12:00' })
+  @IsString()
+  @IsNotEmpty({ message: 'Indica el horario de atención.' })
+  @MaxLength(60)
+  hours: string;
+}
+
+// ── Comunicados públicos ──
+
+export class WebsiteNoticeDto {
+  @ApiProperty({ example: '2026-11-28' })
+  @IsDateString({}, { message: 'La fecha del comunicado no es válida.' })
+  date: string;
+
+  @ApiProperty({ example: 'Boletines' })
+  @IsString()
+  @IsNotEmpty({ message: 'Cada comunicado necesita una etiqueta.' })
+  @MaxLength(30)
+  tag: string;
+
+  @ApiProperty()
+  @IsString()
+  @IsNotEmpty({ message: 'Cada comunicado necesita un título.' })
+  @MaxLength(120)
+  title: string;
+
+  @ApiProperty()
+  @IsString()
+  @IsNotEmpty({ message: 'Cada comunicado necesita un texto.' })
+  @MaxLength(600)
+  text: string;
+
+  @ApiPropertyOptional({ nullable: true })
+  @IsOptional()
+  @IsIn(WEBSITE_PHOTO_IDS, { message: PHOTO_MSG })
+  photo?: string | null;
+}
+
+export class WebsiteNoticesDto {
+  @ApiProperty({ type: [WebsiteNoticeDto] })
+  @IsArray()
+  @ArrayMaxSize(WEBSITE_LIMITS.notices)
+  @ValidateNested({ each: true })
+  @Type(() => WebsiteNoticeDto)
+  items: WebsiteNoticeDto[];
+}
+
+// ── Actividades ──
+
+export class WebsiteActivityDto {
+  @ApiProperty({ example: 'deportes' })
+  @IsIn(WEBSITE_PHOTO_IDS, { message: PHOTO_MSG })
+  photo: string;
+
+  @ApiProperty()
+  @IsString()
+  @IsNotEmpty({ message: 'Cada actividad necesita un título.' })
+  @MaxLength(80)
+  title: string;
+
+  @ApiProperty({ example: 'Cada trimestre' })
+  @IsString()
+  @IsNotEmpty({ message: 'Indica cuándo se hace cada actividad.' })
+  @MaxLength(40)
+  when: string;
+
+  @ApiProperty()
+  @IsString()
+  @IsNotEmpty({ message: 'Cada actividad necesita una descripción.' })
+  @MaxLength(300)
+  text: string;
+}
+
+export class WebsiteActivitiesDto {
+  @ApiProperty({ type: [WebsiteActivityDto] })
+  @IsArray()
+  @ArrayMaxSize(WEBSITE_LIMITS.activities)
+  @ValidateNested({ each: true })
+  @Type(() => WebsiteActivityDto)
+  items: WebsiteActivityDto[];
+}
+
+// ── Logros ──
+
+export class WebsiteAchievementDto {
+  @ApiProperty({ example: '2025' })
+  @Matches(/^\d{4}$/, { message: 'El año del logro debe tener 4 dígitos.' })
+  year: string;
+
+  @ApiProperty()
+  @IsString()
+  @IsNotEmpty({ message: 'Describe cada logro.' })
+  @MaxLength(300)
+  text: string;
+}
+
+export class WebsiteAchievementsDto {
+  @ApiProperty({ type: [WebsiteAchievementDto] })
+  @IsArray()
+  @ArrayMaxSize(WEBSITE_LIMITS.achievements)
+  @ValidateNested({ each: true })
+  @Type(() => WebsiteAchievementDto)
+  items: WebsiteAchievementDto[];
+}
+
+// ── Testimonios ──
+
+export class WebsiteTestimonialDto {
+  @ApiProperty()
+  @IsString()
+  @IsNotEmpty({ message: 'Cada testimonio necesita su frase.' })
+  @MaxLength(400)
+  quote: string;
+
+  @ApiProperty({ example: 'Rosa', description: 'Solo el nombre de pila, con permiso de la familia' })
+  @IsString()
+  @IsNotEmpty({ message: 'Cada testimonio necesita un nombre.' })
+  @MaxLength(60)
+  name: string;
+
+  @ApiProperty({ example: 'Mamá de un estudiante de 2.º de secundaria' })
+  @IsString()
+  @IsNotEmpty({ message: 'Indica quién da cada testimonio.' })
+  @MaxLength(100)
+  who: string;
+
+  @ApiProperty({ example: 'woman' })
+  @IsIn(WEBSITE_AVATAR_IDS, { message: 'Elige un avatar de la lista.' })
+  avatar: string;
+}
+
+export class WebsiteTestimonialsDto {
+  @ApiProperty({ type: [WebsiteTestimonialDto] })
+  @IsArray()
+  @ArrayMaxSize(WEBSITE_LIMITS.testimonials)
+  @ValidateNested({ each: true })
+  @Type(() => WebsiteTestimonialDto)
+  items: WebsiteTestimonialDto[];
+}
+
+// ── Calendario de la gestión ──
+
+export class WebsiteCalendarDateDto {
+  @ApiProperty({ example: '2027-02-01' })
+  @IsDateString({}, { message: 'Una de las fechas del calendario no es válida.' })
+  date: string;
+
+  @ApiProperty()
+  @IsString()
+  @IsNotEmpty({ message: 'Cada fecha necesita un título.' })
+  @MaxLength(80)
+  title: string;
+
+  @ApiProperty()
+  @IsString()
+  @IsNotEmpty({ message: 'Cada fecha necesita una descripción.' })
+  @MaxLength(200)
+  text: string;
+}
+
+export class WebsiteCalendarDto {
+  @ApiProperty({ example: 2027 })
+  @IsInt()
+  @Min(2020)
+  @Max(2100)
+  year: number;
+
+  @ApiProperty({ type: [WebsiteCalendarDateDto] })
+  @IsArray()
+  @ArrayMaxSize(WEBSITE_LIMITS.calendarDates)
+  @ValidateNested({ each: true })
+  @Type(() => WebsiteCalendarDateDto)
+  dates: WebsiteCalendarDateDto[];
+}

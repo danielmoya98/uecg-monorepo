@@ -237,3 +237,10 @@ export type CalendarSeasonPeriod = Prisma.CalendarSeasonPeriodModel
  * Historial inmutable de cambios: queda aunque la temporada se borre.
  */
 export type CalendarSeasonChange = Prisma.CalendarSeasonChangeModel
+/**
+ * Model WebsiteSection
+ * Contenido editable de la landing, por sección (contacto, comunicados, actividades…).
+ * `data` se valida en la API según la sección; la landing lo lee por /public/website.
+ * Las fotos se eligen del catálogo fijo de la landing: el sistema no sube archivos.
+ */
+export type WebsiteSection = Prisma.WebsiteSectionModel
