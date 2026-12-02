@@ -1,4 +1,5 @@
 export * from './page-header'
+export * from './page-header-actions'
 export * from './swiss-input'
 export * from './initial-splash-screen'
 export * from './drawer-shell'

@@ -7,6 +7,9 @@ import { getQueueToken } from '@nestjs/bullmq';
 import { BadRequestException, ForbiddenException, NotFoundException } from '@nestjs/common';
 import { SystemPermissions } from '../../auth/constants/permissions.constant';
 import { GradeStatus } from '../../../prisma/generated/client';
+import { validate } from 'class-validator';
+import { plainToInstance } from 'class-transformer';
+import { ResolveChangeRequestDto } from '../dto/resolve-change-request.dto';
 
 describe('GradesService', () => {
   let service: GradesService;
@@ -33,12 +36,17 @@ describe('GradesService', () => {
     gradeChangeRequest: {
       findFirst: jest.fn(),
       findUnique: jest.fn(),
+      findUniqueOrThrow: jest.fn(),
+      updateMany: jest.fn(),
       findMany: jest.fn(),
       create: jest.fn(),
       update: jest.fn(),
     },
     gradeAudit: {
       create: jest.fn(),
+    },
+    user: {
+      findUnique: jest.fn().mockResolvedValue({ fullName: 'Docente Uno' }),
     },
     teacherSubstitution: {
       findFirst: jest.fn().mockResolvedValue(null),
@@ -247,7 +255,13 @@ describe('GradesService', () => {
 
       mockPrisma.grade.findUnique.mockResolvedValue({
         id: 'grade-1',
-        teacherAssignment: { teacherId: 'doc-1', subject: { name: 'Física' } },
+        teacherAssignment: {
+          id: 'a1',
+          teacherId: 'doc-1',
+          subject: { name: 'Física' },
+          classroom: { grade: 'SEGUNDO', section: 'A', level: 'PRIMARIA' },
+        },
+        enrollment: { student: { names: 'Juan', lastNamePaterno: 'Pérez', lastNameMaterno: null } },
       });
       mockPrisma.gradeChangeRequest.findFirst.mockResolvedValue(null);
       mockPrisma.gradeChangeRequest.create.mockResolvedValue({
@@ -264,10 +278,12 @@ describe('GradesService', () => {
 
       const result = await service.createChangeRequest(dto as any, teacherUser as any);
       expect(result.id).toBe('req-1');
-      expect(mockEventEmitter.emit).toHaveBeenCalledWith(
-        'grade.change.requested',
-        expect.anything(),
-      );
+      expect(mockEventEmitter.emit).toHaveBeenCalledWith('grade.change.requested', {
+        teacherName: 'Docente Uno',
+        subjectName: 'Física',
+        courseName: '2do A Primaria',
+        studentName: 'Pérez Juan',
+      });
     });
 
     it('debe resolver solicitud (APROBAR) por la Directora y actualizar la nota con auditoría', async () => {
@@ -296,7 +312,8 @@ describe('GradesService', () => {
       };
 
       mockPrisma.gradeChangeRequest.findUnique.mockResolvedValue(mockRequest);
-      mockPrisma.gradeChangeRequest.update.mockResolvedValue({ id: 'req-1', status: 'APPROVED' });
+      mockPrisma.gradeChangeRequest.updateMany.mockResolvedValueOnce({ count: 1 });
+      mockPrisma.gradeChangeRequest.findUniqueOrThrow.mockResolvedValueOnce({ id: 'req-1', status: 'APPROVED' });
       mockPrisma.grade.update.mockResolvedValue({ id: 'grade-1', totalScore: 88, finalScore: 88 });
 
       const res = await service.resolveChangeRequest(
@@ -307,6 +324,39 @@ describe('GradesService', () => {
 
       expect(res).toBeDefined();
       expect(mockPrisma.gradeAudit.create).toHaveBeenCalled();
+    });
+
+    it('si otra persona ya la resolvió, no aplica el cambio dos veces', async () => {
+      const directorUser = { userId: 'dir-1', role: 'DIRECTOR', permissions: [SystemPermissions.MANAGE_ALL] };
+      mockPrisma.gradeChangeRequest.findUnique.mockResolvedValue({
+        id: 'req-1',
+        status: 'PENDING',
+        grade: { id: 'grade-1', teacherAssignment: { subject: { name: 'Matemáticas' } } },
+      });
+      mockPrisma.gradeChangeRequest.updateMany.mockResolvedValueOnce({ count: 0 });
+
+      await expect(
+        service.resolveChangeRequest('req-1', { status: 'APPROVED' } as any, directorUser as any),
+      ).rejects.toThrow('Esta solicitud ya fue resuelta.');
+      expect(mockPrisma.grade.update).not.toHaveBeenCalled();
+      expect(mockEventEmitter.emit).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('ResolveChangeRequestDto', () => {
+    const check = (body: object) =>
+      validate(plainToInstance(ResolveChangeRequestDto, body)).then((errs) => errs.map((e) => e.property));
+
+    it('no acepta dejar la solicitud como pendiente', async () => {
+      expect(await check({ status: 'PENDING' })).toEqual(['status']);
+    });
+    it('exige el motivo al rechazar', async () => {
+      expect(await check({ status: 'REJECTED' })).toEqual(['rejectionReason']);
+      expect(await check({ status: 'REJECTED', rejectionReason: '   ' })).toEqual(['rejectionReason']);
+      expect(await check({ status: 'REJECTED', rejectionReason: 'Falta evidencia' })).toEqual([]);
+    });
+    it('aprobar no pide motivo', async () => {
+      expect(await check({ status: 'APPROVED' })).toEqual([]);
     });
   });
 });

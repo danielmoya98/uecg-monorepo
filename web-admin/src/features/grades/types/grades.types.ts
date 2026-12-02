@@ -82,6 +82,8 @@ export interface ChangeRequest {
   proposedAuto?: number | null
   proposedRecovery?: number | null
   rejectionReason?: string | null
+  /** Quien pidió el cambio: el titular o, durante una suplencia, el suplente. */
+  requestedBy?: { id: string; fullName: string | null }
   grade: {
     id: string
     scoreSer: number | null
@@ -99,6 +101,7 @@ export interface ChangeRequest {
         id: string
         fullName: string
       }
+      classroom?: { grade: string; section: string; level: string }
     }
     trimester: {
       id: string

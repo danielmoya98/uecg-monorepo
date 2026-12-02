@@ -33,10 +33,8 @@ export interface SecurityLogItem {
   createdAt: string;
 }
 
-export type UpdateProfilePayload = Omit<
-  UserProfile,
-  "id" | "email" | "role" | "status"
->;
+/** Lo que cada usuario edita de sí mismo; nombre y C.I. los corrige Secretaría. */
+export type UpdateProfilePayload = Pick<UserProfile, "phone" | "address" | "specialty">;
 
 export const ProfileService = {
   getProfile: async (): Promise<UserProfile> => {

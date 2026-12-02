@@ -312,6 +312,16 @@ class AuthRepository {
     }
   }
 
+  /// Datos de contacto propios. Nombre y C.I. no se editan: los corrige Secretaría.
+  Future<void> updateMyProfile({String? phone, String? address, String? specialty}) async {
+    await _dio.patch('/users/profile', data: {
+      // Un campo vacío no se envía: la API lo rechazaría o no lo borraría.
+      if (phone != null && phone.isNotEmpty) 'phone': phone,
+      if (address != null && address.isNotEmpty) 'address': address,
+      if (specialty != null && specialty.isNotEmpty) 'specialty': specialty,
+    });
+  }
+
   // Compatibilidad con perfiles de tutor
   Future<Map<String, dynamic>> getGuardianProfile() async {
     try {

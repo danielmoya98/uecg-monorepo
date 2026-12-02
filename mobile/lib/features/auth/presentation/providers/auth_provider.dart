@@ -70,6 +70,12 @@ class Auth extends _$Auth {
     await refreshProfile();
   }
 
+  /// Guarda celular, dirección y especialidad y recarga el perfil.
+  Future<void> updateMyProfile({String? phone, String? address, String? specialty}) async {
+    await _repository.updateMyProfile(phone: phone, address: address, specialty: specialty);
+    await refreshProfile();
+  }
+
   // REFRESCAR PERFIL O USAR CACHÉ OFFLINE
   Future<void> refreshProfile() async {
     try {

@@ -1109,6 +1109,7 @@ model GradeChangeRequest {
   status          UpdateRequestStatus @default(PENDING) // Reusamos tu enum de PENDING, APPROVED, REJECTED
   resolvedAt      DateTime?           @map("resolved_at")
   rejectionReason String?             @map("rejection_reason") @db.Text
+  createdAt       DateTime            @default(now()) @map("created_at")
 
   grade Grade @relation(fields: [gradeId], references: [id])
 

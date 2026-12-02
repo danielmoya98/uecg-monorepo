@@ -1,0 +1,249 @@
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../../core/routes/app_router.dart';
+import '../../../../core/services/secure_storage_service.dart';
+import '../../../../core/theme/app_theme.dart';
+import '../providers/auth_provider.dart';
+
+/// Tras este tiempo en segundo plano, la app vuelve a pedir el PIN.
+const pinRelockAfter = Duration(minutes: 2);
+
+/// Intentos fallidos antes de cerrar la sesión y borrar el PIN.
+const pinMaxAttempts = 5;
+
+/// Decide si hay que pedir el PIN: solo con una sesión guardada en el equipo y
+/// un PIN configurado. Separado del widget para poder probarlo.
+Future<bool> shouldLockWithPin() async {
+  final token = await SecureStorageService.getToken();
+  if (token == null || token.isEmpty) return false;
+  return SecureStorageService.hasQuickPin();
+}
+
+/// Bloqueo con el PIN de acceso rápido. Envuelve toda la app: al abrirla con
+/// sesión guardada, o al volver tras [pinRelockAfter] en segundo plano, tapa la
+/// pantalla hasta ingresar el PIN. Desbloquea sin internet porque solo valida
+/// contra el equipo; la sesión es la misma que ya estaba guardada.
+class PinLockGate extends ConsumerStatefulWidget {
+  const PinLockGate({super.key, required this.child});
+
+  final Widget child;
+
+  @override
+  ConsumerState<PinLockGate> createState() => _PinLockGateState();
+}
+
+class _PinLockGateState extends ConsumerState<PinLockGate> with WidgetsBindingObserver {
+  bool _locked = false;
+  DateTime? _backgroundSince;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    _checkLock();
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  Future<void> _checkLock() async {
+    final lock = await shouldLockWithPin();
+    if (mounted && lock != _locked) setState(() => _locked = lock);
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.paused || state == AppLifecycleState.hidden) {
+      _backgroundSince ??= DateTime.now();
+    } else if (state == AppLifecycleState.resumed) {
+      final since = _backgroundSince;
+      _backgroundSince = null;
+      if (since != null && DateTime.now().difference(since) >= pinRelockAfter) {
+        _checkLock();
+      }
+    }
+  }
+
+  void _unlocked() => setState(() => _locked = false);
+
+  @override
+  Widget build(BuildContext context) {
+    return Stack(
+      children: [
+        // La app sigue montada debajo (no se pierde lo que se estaba haciendo),
+        // pero no recibe toques mientras está bloqueada.
+        ExcludeSemantics(
+          excluding: _locked,
+          child: AbsorbPointer(absorbing: _locked, child: widget.child),
+        ),
+        // Va por encima del Navigator: necesita su propio Overlay para el campo de texto.
+        if (_locked)
+          Positioned.fill(
+            child: Overlay(
+              initialEntries: [OverlayEntry(builder: (_) => _PinLockScreen(onUnlocked: _unlocked))],
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+class _PinLockScreen extends ConsumerStatefulWidget {
+  const _PinLockScreen({required this.onUnlocked});
+
+  final VoidCallback onUnlocked;
+
+  @override
+  ConsumerState<_PinLockScreen> createState() => _PinLockScreenState();
+}
+
+class _PinLockScreenState extends ConsumerState<_PinLockScreen> {
+  final _ctrl = TextEditingController();
+  final _focus = FocusNode();
+  String? _error;
+  bool _checking = false;
+
+  @override
+  void dispose() {
+    _ctrl.dispose();
+    _focus.dispose();
+    super.dispose();
+  }
+
+  Future<void> _submit(String pin) async {
+    if (_checking || pin.length != 4) return;
+    setState(() => _checking = true);
+    final ok = await SecureStorageService.verifyQuickPin(pin);
+    if (!mounted) return;
+    if (ok) {
+      await SecureStorageService.setPinFailedAttempts(0);
+      // Refresca el perfil si hay red; sin red usa el que está guardado.
+      ref.read(authProvider.notifier).refreshProfile();
+      widget.onUnlocked();
+      return;
+    }
+    final attempts = await SecureStorageService.pinFailedAttempts() + 1;
+    if (attempts >= pinMaxAttempts) {
+      await _signOut();
+      return;
+    }
+    await SecureStorageService.setPinFailedAttempts(attempts);
+    HapticFeedback.mediumImpact();
+    _ctrl.clear();
+    setState(() {
+      _checking = false;
+      final left = pinMaxAttempts - attempts;
+      _error = 'PIN incorrecto. Te queda${left == 1 ? '' : 'n'} $left intento${left == 1 ? '' : 's'}.';
+    });
+    _focus.requestFocus();
+  }
+
+  /// Cierra la sesión (y con ella el PIN) para ingresar con la contraseña.
+  Future<void> _signOut() async {
+    await ref.read(authProvider.notifier).logout();
+    if (!mounted) return;
+    widget.onUnlocked();
+    AppRouter.router.go('/login');
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+    final user = ref.watch(authProvider).user;
+    final name = (user?['fullName'] ?? '').toString().trim().split(RegExp(r'\s+')).first;
+    final filled = _ctrl.text.length;
+
+    return Material(
+      color: Theme.of(context).colorScheme.surface,
+      child: SafeArea(
+        child: Center(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 24),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 360),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(Icons.lock_outline_rounded, size: 40, color: AppTheme.swissBlue),
+                  const SizedBox(height: 16),
+                  Text(
+                    name.isEmpty ? 'Ingresa tu PIN' : 'Hola, $name',
+                    textAlign: TextAlign.center,
+                    style: textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800),
+                  ),
+                  const SizedBox(height: 6),
+                  Text(
+                    'Escribe tu PIN de 4 dígitos para continuar.',
+                    textAlign: TextAlign.center,
+                    style: textTheme.bodyMedium?.copyWith(color: AppTheme.slateGray),
+                  ),
+                  const SizedBox(height: 28),
+                  // Campo real oculto tras los puntos: abre el teclado numérico del sistema.
+                  GestureDetector(
+                    onTap: () => _focus.requestFocus(),
+                    child: Stack(
+                      alignment: Alignment.center,
+                      children: [
+                        Opacity(
+                          opacity: 0,
+                          child: TextField(
+                            key: const Key('pin-lock-field'),
+                            controller: _ctrl,
+                            focusNode: _focus,
+                            autofocus: true,
+                            keyboardType: TextInputType.number,
+                            maxLength: 4,
+                            obscureText: true,
+                            enabled: !_checking,
+                            inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                            onChanged: (v) {
+                              setState(() => _error = null);
+                              if (v.length == 4) _submit(v);
+                            },
+                          ),
+                        ),
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            for (var i = 0; i < 4; i++)
+                              Container(
+                                margin: const EdgeInsets.symmetric(horizontal: 10),
+                                width: 16,
+                                height: 16,
+                                decoration: BoxDecoration(
+                                  shape: BoxShape.circle,
+                                  color: i < filled ? AppTheme.swissBlue : Colors.transparent,
+                                  border: Border.all(color: AppTheme.swissBlue, width: 2),
+                                ),
+                              ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 20),
+                  SizedBox(
+                    height: 36,
+                    child: _error == null
+                        ? null
+                        : Text(_error!, textAlign: TextAlign.center, style: TextStyle(color: AppTheme.danger, fontSize: 13)),
+                  ),
+                  const SizedBox(height: 12),
+                  TextButton(
+                    onPressed: _checking ? null : _signOut,
+                    child: const Text('USAR MI CONTRASEÑA'),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}

@@ -86,7 +86,8 @@ export default function ChangeRequestsDrawer({ isOpen, onClose }: ChangeRequests
     const reason = await prompt({
       title: 'Rechazar cambio de nota',
       description: 'El docente recibirá el aviso con el motivo que indiques.',
-      label: 'Motivo (opcional)',
+      label: 'Motivo',
+      required: true,
       placeholder: 'Ej. falta la evidencia del examen',
       maxLength: 300,
       multiline: true,
@@ -97,7 +98,7 @@ export default function ChangeRequestsDrawer({ isOpen, onClose }: ChangeRequests
     resolveMutation.mutate({
       requestId,
       status: 'REJECTED',
-      rejectionReason: reason || undefined,
+      rejectionReason: reason.trim(),
     })
   }
 
@@ -189,7 +190,10 @@ export default function ChangeRequestsDrawer({ isOpen, onClose }: ChangeRequests
                       {grade.enrollment.student.names}
                     </h4>
                     <p className="text-micro font-bold uppercase tracking-widest text-uecg-blue mt-1 bg-blue-50 px-2 py-0.5 border border-blue-100 inline-block w-max">
-                      Materia: {grade.teacherAssignment.subject.name} |{' '}
+                      {grade.teacherAssignment.subject.name}
+                      {grade.teacherAssignment.classroom &&
+                        ` · ${grade.teacherAssignment.classroom.grade} ${grade.teacherAssignment.classroom.section} ${grade.teacherAssignment.classroom.level}`}
+                      {' | '}
                       {grade.trimester.name.replace('_', ' ')}
                     </p>
                   </div>
@@ -201,7 +205,7 @@ export default function ChangeRequestsDrawer({ isOpen, onClose }: ChangeRequests
                       </span>
                     </div>
                     <span className="text-xs font-black uppercase text-uecg-dark">
-                      Prof. {grade.teacherAssignment.teacher.fullName}
+                      Prof. {req.requestedBy?.fullName ?? grade.teacherAssignment.teacher.fullName}
                     </span>
                   </div>
                 </div>

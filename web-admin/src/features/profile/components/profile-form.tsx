@@ -15,7 +15,6 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import {
   profileSchema,
   type ProfileFormValues,
-  BOLIVIA_EXPEDITIONS,
   COUNTRY_CODES,
 } from "../schemas/profile.schema";
 import type { UserProfile, UpdateProfilePayload } from "../api/profile.service";
@@ -28,23 +27,6 @@ interface ProfileFormProps {
 }
 
 // Helpers para parsear valores compuestos
-function parseCi(rawCi?: string | null): { ciNumber: string; ciExpedition: ProfileFormValues['ciExpedition'] } {
-  if (!rawCi) return { ciNumber: "", ciExpedition: "CH" };
-  const trimmed = rawCi.trim();
-  const match = trimmed.match(/^(\d+)(?:\s+([A-Za-z]{2}))?$/);
-  if (match) {
-    const expedition = (match[2] || "CH").toUpperCase();
-    const validExpeditions = ["CH", "LP", "CB", "OR", "PT", "TJ", "SC", "BE", "PD"];
-    return {
-      ciNumber: match[1] || "",
-      ciExpedition: (validExpeditions.includes(expedition) ? expedition : "CH") as ProfileFormValues['ciExpedition'],
-    };
-  }
-  // Si solo son dígitos
-  const digitsOnly = trimmed.replace(/\D/g, "");
-  return { ciNumber: digitsOnly, ciExpedition: "CH" };
-}
-
 function parsePhone(rawPhone?: string | null): { phoneCountry: string; phoneNumber: string } {
   if (!rawPhone) return { phoneCountry: "+591", phoneNumber: "" };
   const trimmed = rawPhone.trim();
@@ -64,7 +46,6 @@ export default function ProfileForm({
   isSubmitting,
   onSubmit,
 }: ProfileFormProps) {
-  const initialCi = parseCi(profileData?.ci);
   const initialPhone = parsePhone(profileData?.phone);
 
   const {
@@ -75,9 +56,6 @@ export default function ProfileForm({
   } = useForm<ProfileFormValues>({
     resolver: zodResolver(profileSchema),
     defaultValues: {
-      fullName: profileData?.fullName || "",
-      ciNumber: initialCi.ciNumber,
-      ciExpedition: initialCi.ciExpedition,
       phoneCountry: initialPhone.phoneCountry,
       phoneNumber: initialPhone.phoneNumber,
       address: profileData?.address || "",
@@ -87,12 +65,8 @@ export default function ProfileForm({
 
   useEffect(() => {
     if (profileData && !isDirty) {
-      const ciParsed = parseCi(profileData.ci);
       const phoneParsed = parsePhone(profileData.phone);
       reset({
-        fullName: profileData.fullName || "",
-        ciNumber: ciParsed.ciNumber,
-        ciExpedition: ciParsed.ciExpedition,
         phoneCountry: phoneParsed.phoneCountry,
         phoneNumber: phoneParsed.phoneNumber,
         address: profileData.address || "",
@@ -102,17 +76,11 @@ export default function ProfileForm({
   }, [profileData, isDirty, reset]);
 
   const handleFormSubmit = (data: ProfileFormValues) => {
-    const ciFormatted = data.ciNumber && data.ciNumber.trim().length > 0
-      ? `${data.ciNumber.trim()} ${data.ciExpedition}`
-      : undefined;
-
     const phoneFormatted = data.phoneNumber && data.phoneNumber.trim().length > 0
       ? `${data.phoneCountry} ${data.phoneNumber.trim()}`
       : undefined;
 
     onSubmit({
-      fullName: data.fullName.trim(),
-      ci: ciFormatted,
       phone: phoneFormatted,
       address: data.address?.trim() || undefined,
       specialty: data.specialty?.trim() || undefined,
@@ -126,8 +94,32 @@ export default function ProfileForm({
       </h2>
 
       <form onSubmit={handleSubmit(handleFormSubmit)} className="flex flex-col gap-5">
-        {/* IDENTIDAD DEL SISTEMA (Solo Lectura) */}
+        {/* IDENTIDAD (Solo Lectura): nombre y CI salen en planillas y en el SIE; los corrige Secretaría. */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 bg-gray-50 p-4 border border-uecg-line border-dashed">
+          <div>
+            <label className="label-swiss !mb-1 flex items-center gap-1.5">
+              <User className="w-3 h-3" aria-hidden="true" /> Nombre Completo
+            </label>
+            <input
+              type="text"
+              value={profileData.fullName || ""}
+              disabled
+              className="w-full bg-transparent border-none p-0 text-uecg-gray focus:outline-none text-xs font-bold uppercase cursor-not-allowed"
+              aria-label="Nombre completo (Solo lectura)"
+            />
+          </div>
+          <div>
+            <label className="label-swiss !mb-1 flex items-center gap-1.5">
+              <FileText className="w-3 h-3" aria-hidden="true" /> C.I. / Documento
+            </label>
+            <input
+              type="text"
+              value={profileData.ci || "No registrado"}
+              disabled
+              className="w-full bg-transparent border-none p-0 text-uecg-gray focus:outline-none text-xs font-bold uppercase cursor-not-allowed"
+              aria-label="C.I. / Documento (Solo lectura)"
+            />
+          </div>
           <div>
             <label className="label-swiss !mb-1 flex items-center gap-1.5">
               <Mail className="w-3 h-3" aria-hidden="true" /> Correo Institucional
@@ -154,106 +146,12 @@ export default function ProfileForm({
           </div>
         </div>
 
+        <p className="-mt-2 text-micro text-uecg-gray">
+          Para corregir tu nombre o tu C.I., pídelo a Secretaría.
+        </p>
+
         {/* CAMPOS EDITABLES */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-5 mt-2">
-          {/* Nombre Completo: Solo letras y espacios */}
-          <div className="md:col-span-2">
-            <div className="flex justify-between items-center !mb-1">
-              <label htmlFor="fullName" className="label-swiss !mb-0">
-                Nombre Completo
-              </label>
-              <span className="text-micro font-mono text-uecg-gray">Solo letras y espacios</span>
-            </div>
-            <input
-              id="fullName"
-              type="text"
-              {...register("fullName")}
-              onKeyDown={(e) => {
-                // Bloquea teclas numéricas en el teclado
-                if (/[0-9]/.test(e.key)) {
-                  e.preventDefault();
-                }
-              }}
-              placeholder="Ej. Juan Pérez Morales"
-              className={`w-full border bg-transparent px-3 py-2.5 text-uecg-text focus:outline-none text-xs font-bold uppercase transition-colors ${
-                errors.fullName
-                  ? "border-red-500"
-                  : "border-uecg-line focus:border-uecg-blue"
-              }`}
-              disabled={isSubmitting}
-              aria-invalid={!!errors.fullName}
-              aria-describedby={errors.fullName ? "fullName-error" : undefined}
-            />
-            {errors.fullName && (
-              <p
-                id="fullName-error"
-                className="mt-1.5 text-micro font-bold uppercase tracking-widest text-red-500"
-              >
-                {errors.fullName.message}
-              </p>
-            )}
-          </div>
-
-          {/* Cédula de Identidad con Selector de Expedición */}
-          <div>
-            <div className="flex justify-between items-center !mb-1">
-              <label
-                htmlFor="ciNumber"
-                className="label-swiss !mb-0 flex items-center gap-1.5"
-              >
-                <FileText className="w-3 h-3" aria-hidden="true" /> C.I. / Documento
-              </label>
-              <span className="text-micro font-mono text-uecg-gray">Solo números</span>
-            </div>
-            <div className="flex gap-2">
-              <input
-                id="ciNumber"
-                type="text"
-                inputMode="numeric"
-                pattern="[0-9]*"
-                {...register("ciNumber")}
-                onKeyDown={(e) => {
-                  if (
-                    !/[0-9]/.test(e.key) &&
-                    !["Backspace", "Delete", "Tab", "ArrowLeft", "ArrowRight"].includes(e.key)
-                  ) {
-                    e.preventDefault();
-                  }
-                }}
-                placeholder="Ej. 1234567"
-                className={`flex-1 border bg-transparent px-3 py-2.5 text-uecg-text focus:outline-none text-xs font-bold uppercase tracking-widest transition-colors ${
-                  errors.ciNumber
-                    ? "border-red-500"
-                    : "border-uecg-line focus:border-uecg-blue"
-                }`}
-                disabled={isSubmitting}
-                aria-invalid={!!errors.ciNumber}
-                aria-describedby={errors.ciNumber ? "ci-error" : undefined}
-              />
-              <select
-                id="ciExpedition"
-                {...register("ciExpedition")}
-                className="uecg-field w-28 font-bold uppercase cursor-pointer"
-                disabled={isSubmitting}
-                aria-label="Departamento de Expedición del CI"
-              >
-                {BOLIVIA_EXPEDITIONS.map((exp) => (
-                  <option key={exp.value} value={exp.value}>
-                    {exp.label}
-                  </option>
-                ))}
-              </select>
-            </div>
-            {errors.ciNumber && (
-              <p
-                id="ci-error"
-                className="mt-1.5 text-micro font-bold uppercase tracking-widest text-red-500"
-              >
-                {errors.ciNumber.message}
-              </p>
-            )}
-          </div>
-
           {/* Teléfono Celular con Código de País */}
           <div>
             <div className="flex justify-between items-center !mb-1">

@@ -9,6 +9,7 @@ import 'core/theme/theme_mode_provider.dart';
 import 'core/routes/app_router.dart';
 import 'core/services/push_notification_service.dart';
 import 'core/services/secure_storage_service.dart';
+import 'features/auth/presentation/widgets/pin_lock_gate.dart';
 import 'features/notifications/presentation/providers/notifications_provider.dart';
 
 void main() async {
@@ -120,7 +121,9 @@ class _UECGAppState extends ConsumerState<UECGApp> {
       themeMode: ref.watch(themeModeProvider),
       scaffoldMessengerKey: rootMessengerKey,
       routerConfig: AppRouter.router,
-      builder: (context, child) => AppThemeScope(child: child ?? const SizedBox.shrink()),
+      builder: (context, child) => AppThemeScope(
+        child: PinLockGate(child: child ?? const SizedBox.shrink()),
+      ),
     );
   }
 }

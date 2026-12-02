@@ -632,7 +632,8 @@ export const GradeChangeRequestScalarFieldEnum = {
   proposedRecovery: 'proposedRecovery',
   status: 'status',
   resolvedAt: 'resolvedAt',
-  rejectionReason: 'rejectionReason'
+  rejectionReason: 'rejectionReason',
+  createdAt: 'createdAt'
 } as const
 
 export type GradeChangeRequestScalarFieldEnum = (typeof GradeChangeRequestScalarFieldEnum)[keyof typeof GradeChangeRequestScalarFieldEnum]
