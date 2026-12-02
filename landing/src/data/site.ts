@@ -119,18 +119,21 @@ export const achievements = [
 export const notices = [
   {
     date: '2026-11-28',
+    tag: 'Boletines',
     title: 'Entrega de boletines del tercer trimestre',
     text: 'Los boletines se entregan a cada familia en reunión con el asesor de curso. Revisa el día y la hora en la app.',
     photo: 'reunion',
   },
   {
     date: '2026-11-14',
+    tag: 'Actividad',
     title: 'Feria de ciencias abierta a las familias',
     text: 'Los cursos de secundaria presentan sus proyectos en el patio. Están invitadas todas las familias.',
     photo: 'utiles',
   },
   {
     date: '2026-10-30',
+    tag: 'App del colegio',
     title: 'Pases de salida desde la app',
     text: 'Si otra persona recogerá a tu hijo, autorízala desde la app antes de la salida. Portería verifica el pase.',
     photo: null,

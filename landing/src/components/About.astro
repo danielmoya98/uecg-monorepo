@@ -2,6 +2,7 @@
 import { Image } from 'astro:assets';
 import { director, school, team } from '../data/site';
 import { photo } from '../lib/photos';
+import PhotoCard from './PhotoCard.astro';
 ---
 
 <!-- Hoja blanca que sube sobre la portada, como la hoja de login en la app. -->
@@ -35,12 +36,11 @@ import { photo } from '../lib/photos';
       </h2>
       <ul class="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3 lg:gap-8">
         {team.map((t, i) => (
-          <li class:list={['group', i === 1 && 'lg:translate-y-16']}>
-            <div class="overflow-hidden rounded-[1.5rem] bg-tint">
-              <Image src={photo(t.photo)} alt="" widths={[400, 640]} sizes="(min-width: 1024px) 30vw, (min-width: 640px) 50vw, 100vw" class="aspect-[4/5] w-full object-cover transition-transform duration-700 ease-(--ease-out-expo) group-hover:scale-[1.03]" loading="lazy" />
-            </div>
-            <h3 class="mt-5 text-xl font-semibold text-text">{t.role}</h3>
-            <p class="mt-1 text-muted">{t.text}</p>
+          <li class:list={[i === 1 && 'lg:translate-y-16']}>
+            <PhotoCard name={t.photo} widths={[400, 640]} sizes="(min-width: 1024px) 30vw, (min-width: 640px) 50vw, 100vw" class="aspect-[4/5]">
+              <h3 class="text-2xl font-semibold">{t.role}</h3>
+              <p class="mt-1 text-white/80">{t.text}</p>
+            </PhotoCard>
           </li>
         ))}
       </ul>

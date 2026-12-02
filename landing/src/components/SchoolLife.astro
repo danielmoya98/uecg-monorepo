@@ -1,7 +1,6 @@
 ---
-import { Image } from 'astro:assets';
 import { achievements, activities } from '../data/site';
-import { photo } from '../lib/photos';
+import PhotoCard from './PhotoCard.astro';
 ---
 
 <section id="vida-escolar" class="overflow-hidden bg-white py-24 lg:py-0">
@@ -16,12 +15,10 @@ import { photo } from '../lib/photos';
     <ul class="mt-10 flex snap-x snap-mandatory scroll-px-4 gap-5 overflow-x-auto px-4 sm:scroll-px-6 pb-4 [scrollbar-width:none] sm:px-6 lg:mt-14 lg:snap-none lg:overflow-visible lg:px-10 lg:pb-0" data-hscroll-track>
       {activities.map((a) => (
         <li class="w-[78vw] max-w-[24rem] shrink-0 snap-start lg:w-[26rem] lg:max-w-none">
-          <div class="overflow-hidden rounded-[1.75rem] bg-tint">
-            <Image src={photo(a.photo)} alt="" widths={[420, 640, 840]} sizes="(min-width: 1024px) 26rem, 78vw" class="aspect-[4/3] w-full object-cover" loading="lazy" />
-          </div>
-          <p class="mt-5 text-sm font-medium text-electric">{a.when}</p>
-          <h3 class="mt-1 text-2xl font-semibold text-text">{a.title}</h3>
-          <p class="mt-2 leading-relaxed text-muted">{a.text}</p>
+          <PhotoCard name={a.photo} tag={a.when} sizes="(min-width: 1024px) 26rem, 78vw" class="aspect-[4/5] lg:aspect-auto lg:h-[min(32rem,58svh)]">
+            <h3 class="text-2xl font-semibold">{a.title}</h3>
+            <p class="mt-2 leading-relaxed text-white/80">{a.text}</p>
+          </PhotoCard>
         </li>
       ))}
     </ul>
