@@ -114,13 +114,14 @@ export class UsersService {
   }
 
   async updateProfile(userId: string, data: UpdateProfileDto) {
-    const updateData: any = { ...data };
+    // Solo los campos de autoservicio: nombre y C.I. los corrige Secretaría.
+    const updateData: Record<string, string | null | undefined> = {
+      phone: data.phone,
+      address: data.address,
+      specialty: data.specialty,
+    };
 
     // 🔥 Encriptamos los datos sensibles entrantes
-    if (data.ci) {
-      updateData.ci = this.encryptionService.encrypt(data.ci);
-      updateData.ciHash = this.encryptionService.generateCiIndex(data.ci);
-    }
     if (data.phone) {
       updateData.phone = this.encryptionService.encrypt(data.phone);
     }

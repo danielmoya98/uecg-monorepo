@@ -237,12 +237,13 @@ describe('UsersService - Pruebas Unitarias y de Jerarquía ABAC', () => {
 
     describe('updateProfile', () => {
       it('debe encriptar los datos sensibles y actualizar el perfil del usuario', async () => {
+        // Nombre y C.I. llegan de más (cliente viejo): se ignoran.
         const updateDto = {
           fullName: 'Juan Perez Modificado',
           ci: '54321',
           phone: '66666',
           address: 'Nueva Calle',
-        };
+        } as any;
 
         const mockUpdatedDbUser = {
           id: 'userId-1',
@@ -259,19 +260,17 @@ describe('UsersService - Pruebas Unitarias y de Jerarquía ABAC', () => {
 
         const result = await service.updateProfile('userId-1', updateDto);
 
-        expect(mockEncryption.encrypt).toHaveBeenCalledWith('54321');
+        expect(mockEncryption.encrypt).not.toHaveBeenCalledWith('54321');
         expect(mockEncryption.encrypt).toHaveBeenCalledWith('66666');
         expect(mockEncryption.encrypt).toHaveBeenCalledWith('Nueva Calle');
-        expect(mockEncryption.generateCiIndex).toHaveBeenCalledWith('54321');
+        expect(mockEncryption.generateCiIndex).not.toHaveBeenCalled();
 
         expect(mockPrisma.user.update).toHaveBeenCalledWith({
           where: { id: 'userId-1' },
           data: {
-            fullName: 'Juan Perez Modificado',
-            ci: 'encrypted_54321',
-            ciHash: 'hash_54321',
             phone: 'encrypted_66666',
             address: 'encrypted_Nueva Calle',
+            specialty: undefined,
           },
           select: {
             id: true,
