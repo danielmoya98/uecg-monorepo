@@ -243,3 +243,58 @@ export interface SecretaryStats {
   }
   recent: SecretaryRecentEnrollment[]
 }
+
+export interface RegencyStudent {
+  id: string
+  name: string
+  classroom: { level: string; grade: string; section: string } | null
+}
+
+/** Panel de regencia: asistencia de hoy, citaciones, convivencia y estudiantes a seguir. */
+export interface RegencyStats {
+  academicYear: { id: string; year: number }
+  today: {
+    date: string
+    departures: number
+    attendance: {
+      present: number
+      late: number
+      absent: number
+      partial: number
+      escapes: number
+      excused: number
+      total: number
+      rate: number | null
+    }
+    escapes: RegencyStudent[]
+  }
+  pending: {
+    overdueCitations: number
+    openCitations: number
+    justifications: number
+    activeSanctions: number
+  }
+  citations: Array<{
+    id: string
+    number: string
+    title: string
+    reason: string
+    status: string
+    scheduledDate: string
+    student: RegencyStudent
+  }>
+  discipline: {
+    leve: number
+    grave: number
+    muyGrave: number
+    repeatOffenders: number
+    recent: Array<{
+      id: string
+      faultType: 'LEVE' | 'GRAVE' | 'MUY_GRAVE'
+      title: string
+      incidentDate: string
+      student: RegencyStudent
+    }>
+  }
+  watchlist: Array<RegencyStudent & { absentPeriods: number; latePeriods: number }>
+}

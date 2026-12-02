@@ -1157,6 +1157,189 @@ export class DashboardService {
       })),
     };
   }
+
+  // ======================================================
+  // REGENCIA: asistencia del día, convivencia y citaciones
+  // ======================================================
+
+  /**
+   * Panel de regencia de la gestión activa: cómo va la asistencia hoy (con las
+   * fugas por nombre), las citaciones a padres por atender, los estudiantes que
+   * más faltan o llegan tarde y las últimas faltas disciplinarias.
+   */
+  async getRegencyStats() {
+    const year = await this.prisma.academicYear.findFirst({
+      where: { status: 'ACTIVE' },
+      select: { id: true, year: true },
+    });
+    if (!year) return null;
+
+    const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/La_Paz' }).format(new Date());
+    const startOfDay = new Date(`${today}T00:00:00-04:00`);
+    const monthAgo = new Date(`${today}T00:00:00.000Z`);
+    monthAgo.setUTCDate(monthAgo.getUTCDate() - 30);
+    const inYear = { academicYearId: year.id };
+    const open = { in: ['PENDING', 'NOTIFIED', 'CONFIRMED_BY_PARENT'] as ('PENDING' | 'NOTIFIED' | 'CONFIRMED_BY_PARENT')[] };
+    const studentSel = { select: { id: true, names: true, lastNamePaterno: true, lastNameMaterno: true } };
+
+    const [
+      todayRecords,
+      departuresToday,
+      upcomingCitations,
+      overdueCitations,
+      openCitations,
+      pendingJustifications,
+      faultsByType,
+      activeSanctions,
+      recentFaults,
+      monthTally,
+      repeatOffenders,
+      classroomOf,
+    ] = await Promise.all([
+      this.prisma.attendanceRecord.findMany({
+        where: { date: new Date(`${today}T00:00:00.000Z`), enrollment: inYear },
+        select: { enrollmentId: true, status: true, classPeriod: { select: { order: true } } },
+      }),
+      this.prisma.studentDeparture.count({ where: { timestamp: { gte: startOfDay } } }),
+      this.prisma.parentCitation.findMany({
+        where: { status: open, scheduledDate: { gte: startOfDay } },
+        orderBy: { scheduledDate: 'asc' },
+        take: 6,
+        select: {
+          id: true,
+          citationNumber: true,
+          title: true,
+          reason: true,
+          status: true,
+          scheduledDate: true,
+          student: studentSel,
+        },
+      }),
+      // Fecha pasada y sin cerrar: hay que registrar si el padre vino o no.
+      this.prisma.parentCitation.count({ where: { status: open, scheduledDate: { lt: startOfDay } } }),
+      this.prisma.parentCitation.count({ where: { status: open } }),
+      this.prisma.attendanceJustification.count({ where: { status: 'PENDING', enrollment: inYear } }),
+      this.prisma.disciplinaryRecord.groupBy({ by: ['faultType'], where: inYear, _count: { _all: true } }),
+      this.prisma.disciplinaryRecord.count({ where: { ...inYear, sanctionStatus: 'ACTIVE', sanction: { not: null } } }),
+      this.prisma.disciplinaryRecord.findMany({
+        where: inYear,
+        orderBy: { incidentDate: 'desc' },
+        take: 5,
+        select: { id: true, faultType: true, title: true, incidentDate: true, student: studentSel },
+      }),
+      // Periodos con falta o atraso en los últimos 30 días, por estudiante.
+      this.prisma.attendanceRecord.groupBy({
+        by: ['enrollmentId', 'status'],
+        where: { enrollment: inYear, date: { gte: monthAgo }, status: { in: ['ABSENT', 'LATE'] } },
+        _count: { _all: true },
+      }),
+      this.prisma.disciplinaryRecord.groupBy({
+        by: ['studentId'],
+        where: inYear,
+        _count: { _all: true },
+        having: { studentId: { _count: { gte: 2 } } },
+      }),
+      this.prisma.enrollment.findMany({
+        where: { ...inYear, status: { in: ['INSCRITO', 'REVISION_SIE', 'OBSERVADO'] } },
+        select: {
+          id: true,
+          studentId: true,
+          classroom: { select: { level: true, grade: true, section: true } },
+          student: studentSel,
+        },
+      }),
+    ]);
+
+    type StudentRow = { id: string; names: string; lastNamePaterno: string | null; lastNameMaterno: string | null };
+    const nameOf = (s: StudentRow) => [s.lastNamePaterno, s.lastNameMaterno, s.names].filter(Boolean).join(' ');
+    const byEnrollment = new Map(classroomOf.map((e) => [e.id, e]));
+    const roomByStudent = new Map(classroomOf.map((e) => [e.studentId, e.classroom]));
+    const who = (s: StudentRow) => ({ id: s.id, name: nameOf(s), classroom: roomByStudent.get(s.id) ?? null });
+
+    // Hoy: un estado por estudiante (no por periodo), con las fugas por nombre.
+    const perStudent = new Map<string, { status: string; order: number }[]>();
+    for (const r of todayRecords) {
+      const list = perStudent.get(r.enrollmentId) ?? [];
+      list.push({ status: r.status, order: r.classPeriod.order });
+      perStudent.set(r.enrollmentId, list);
+    }
+    const classified = Array.from(perStudent.entries()).map(([enrollmentId, recs]) => ({
+      enrollmentId,
+      status: classifyDay(recs),
+    }));
+    const days = tallyDays(classified.map((c) => c.status));
+    const total = perStudent.size;
+    const escapes = classified
+      .filter((c) => c.status === 'ESCAPE')
+      .map((c) => byEnrollment.get(c.enrollmentId))
+      .filter((e): e is NonNullable<typeof e> => !!e)
+      .map((e) => who(e.student));
+
+    // A seguir: los que más periodos faltaron o llegaron tarde en 30 días.
+    const tally = new Map<string, { absent: number; late: number }>();
+    for (const g of monthTally) {
+      const t = tally.get(g.enrollmentId) ?? { absent: 0, late: 0 };
+      if (g.status === 'ABSENT') t.absent += g._count._all;
+      else t.late += g._count._all;
+      tally.set(g.enrollmentId, t);
+    }
+    const watchlist = Array.from(tally.entries())
+      .map(([enrollmentId, t]) => ({ e: byEnrollment.get(enrollmentId), ...t }))
+      .filter((x): x is typeof x & { e: NonNullable<typeof x.e> } => !!x.e)
+      .sort((a, b) => b.absent * 2 + b.late - (a.absent * 2 + a.late))
+      .slice(0, 6)
+      .map((x) => ({ ...who(x.e.student), absentPeriods: x.absent, latePeriods: x.late }));
+
+    const faults = (t: string) => faultsByType.find((f) => f.faultType === t)?._count._all ?? 0;
+
+    return {
+      academicYear: year,
+      today: {
+        date: today,
+        departures: departuresToday,
+        attendance: {
+          present: days.PRESENT,
+          late: days.LATE,
+          absent: days.ABSENT,
+          partial: days.PARTIAL,
+          escapes: days.ESCAPE,
+          excused: days.EXCUSED,
+          total,
+          rate: total > 0 ? Math.round(((days.PRESENT + days.LATE) / total) * 100) : null,
+        },
+        escapes,
+      },
+      pending: {
+        overdueCitations,
+        openCitations,
+        justifications: pendingJustifications,
+        activeSanctions,
+      },
+      citations: upcomingCitations.map((c) => ({
+        id: c.id,
+        number: c.citationNumber,
+        title: c.title,
+        reason: c.reason,
+        status: c.status,
+        scheduledDate: c.scheduledDate,
+        student: who(c.student),
+      })),
+      discipline: {
+        leve: faults('LEVE'),
+        grave: faults('GRAVE'),
+        muyGrave: faults('MUY_GRAVE'),
+        repeatOffenders: repeatOffenders.length,
+        recent: recentFaults.map((f) => ({
+          id: f.id,
+          faultType: f.faultType,
+          title: f.title,
+          incidentDate: f.incidentDate,
+          student: who(f.student),
+        })),
+      },
+      watchlist,
+    };
+  }
 }
 
 /** Id que no existe: sin clases (vacaciones). */
