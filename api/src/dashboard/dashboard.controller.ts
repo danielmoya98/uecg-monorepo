@@ -103,4 +103,14 @@ export class DashboardController {
   ) {
     return this.dashboardService.getSecretaryStats(academicYearId);
   }
+
+  @Get('regency')
+  @RequirePermissions(SystemPermissions.READ_ALL_DISCIPLINE, SystemPermissions.READ_ALL_ATTENDANCE)
+  @ApiOperation({
+    summary:
+      'Panel de regencia de la gestión activa: asistencia de hoy (con fugas), citaciones por atender, estudiantes a seguir y últimas faltas.',
+  })
+  async getRegencyStats() {
+    return this.dashboardService.getRegencyStats();
+  }
 }

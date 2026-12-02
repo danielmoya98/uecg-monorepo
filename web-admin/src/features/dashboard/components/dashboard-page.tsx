@@ -8,6 +8,7 @@ import DirectorMetricsWidget from './director-metrics-widget'
 import AdministrativeMetricsWidget from './administrative-metrics-widget'
 import TeacherDashboard from './teacher-dashboard'
 import SecretaryDashboard from './secretary-dashboard'
+import RegencyDashboard from './regency-dashboard'
 
 /** Títulos que preceden al nombre en actas ("Lic. Ana…"): el saludo usa el nombre. */
 const TITLES = /^(lic|licda?|ing|prof|profa|dr|dra|msc|mgr|sr|sra|srta)\.?$/i
@@ -28,6 +29,7 @@ export default function DashboardPage() {
     user?.role === 'REGENTE'
   const isDocente = user?.role === 'DOCENTE'
   const isSecretary = user?.role === 'SECRETARIA'
+  const isRegente = user?.role === 'REGENTE'
 
   const [superAdminTab, setSuperAdminTab] = useState<'system' | 'school'>('system')
 
@@ -58,7 +60,7 @@ export default function DashboardPage() {
     enabled: showRootLayer,
   })
   const { data: globalStats, isLoading: isLoadingGlobal } = useGlobalStats({
-    enabled: (isSuperAdmin || showAdminLayer) && !isSecretary,
+    enabled: (isSuperAdmin || showAdminLayer) && !isSecretary && !isRegente,
   })
   const { data: teacherStats, isLoading: isLoadingTeacher } = useTeacherStats({
     enabled: showTeacherLayer,
@@ -132,7 +134,10 @@ export default function DashboardPage() {
         {/* Secretaría: su ventanilla (inscripciones, trámites, cupos) de la gestión elegida. */}
         {!isSuperAdmin && !isDirector && isSecretary && <SecretaryDashboard />}
 
-        {!isSuperAdmin && !isDirector && isStaffAdmin && !isSecretary && (
+        {/* Regencia: asistencia del día, fugas, citaciones y convivencia. */}
+        {!isSuperAdmin && !isDirector && isRegente && <RegencyDashboard />}
+
+        {!isSuperAdmin && !isDirector && isStaffAdmin && !isSecretary && !isRegente && (
           <AdministrativeMetricsWidget stats={globalStats} isLoading={isLoadingGlobal} />
         )}
 

@@ -1,6 +1,6 @@
 import { useQuery, type UseQueryOptions } from "@tanstack/react-query";
 import { DashboardService } from "../api/dashboard.service";
-import type { RootStats, GlobalStats, TeacherStats, SecretaryStats } from "../types/dashboard.types";
+import type { RootStats, GlobalStats, TeacherStats, SecretaryStats, RegencyStats } from "../types/dashboard.types";
 
 export function useRootStats(options?: Partial<UseQueryOptions<RootStats>>) {
   return useQuery<RootStats>({
@@ -36,6 +36,17 @@ export function useSecretaryStats(academicYearId: string | undefined, options?: 
     queryFn: () => DashboardService.getSecretaryStats(academicYearId),
     staleTime: 60 * 1000,
     refetchInterval: 5 * 60 * 1000,
+    enabled: options?.enabled ?? true,
+  });
+}
+
+/** Panel de regencia (gestión activa). Se refresca seguido: la asistencia cambia durante la mañana. */
+export function useRegencyStats(options?: { enabled?: boolean }) {
+  return useQuery<RegencyStats | null>({
+    queryKey: ["regencyDashboardStats"],
+    queryFn: DashboardService.getRegencyStats,
+    staleTime: 30 * 1000,
+    refetchInterval: 2 * 60 * 1000,
     enabled: options?.enabled ?? true,
   });
 }
