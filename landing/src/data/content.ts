@@ -1,0 +1,65 @@
+// Contenido editable desde el panel web (módulo «Sitio web»).
+// Se lee de la API al generar la página: en `astro dev` en cada recarga, y en
+// `astro build` una vez por compilación. Si la API no responde, se usa el
+// contenido de site.ts, así la landing siempre se puede compilar.
+import * as site from './site';
+
+export interface Contact { whatsapp: string; days: string; hours: string }
+export interface Notice { date: string; tag: string; title: string; text: string; photo: string | null }
+export interface Activity { photo: string; title: string; when: string; text: string }
+export interface Achievement { year: string; text: string }
+export interface Testimonial { quote: string; name: string; who: string; avatar: string }
+export interface CalendarDate { date: string; title: string; text: string }
+
+export interface SiteContent {
+  contact: Contact;
+  notices: Notice[];
+  activities: Activity[];
+  achievements: Achievement[];
+  testimonials: Testimonial[];
+  calendar: { year: number; dates: CalendarDate[] };
+}
+
+const API_URL = (import.meta.env.PUBLIC_API_URL || 'http://localhost:4000/api/v1').replace(/\/+$/, '');
+
+const fallback: SiteContent = {
+  contact: { whatsapp: site.school.whatsapp, days: site.school.hours.days, hours: site.school.hours.time },
+  notices: site.notices,
+  activities: site.activities,
+  achievements: site.achievements,
+  testimonials: site.testimonials,
+  calendar: { year: site.calendar.year, dates: site.calendar.dates },
+};
+
+async function fetchContent(): Promise<SiteContent> {
+  try {
+    const res = await fetch(`${API_URL}/public/website`, { signal: AbortSignal.timeout(3000) });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const body = await res.json();
+    const d = body?.data ?? body;
+    return {
+      contact: d.contact ?? fallback.contact,
+      notices: d.notices?.items ?? fallback.notices,
+      activities: d.activities?.items ?? fallback.activities,
+      achievements: d.achievements?.items ?? fallback.achievements,
+      testimonials: d.testimonials?.items ?? fallback.testimonials,
+      calendar: d.calendar ?? fallback.calendar,
+    };
+  } catch (e) {
+    console.warn(`[landing] Sin contenido de la API (${API_URL}): se usa el de site.ts. ${(e as Error).message}`);
+    return fallback;
+  }
+}
+
+// Varias secciones piden el contenido al armar la misma página: una sola consulta.
+let cached: { at: number; promise: Promise<SiteContent> } | null = null;
+
+export function getContent(): Promise<SiteContent> {
+  if (!cached || Date.now() - cached.at > 2000) cached = { at: Date.now(), promise: fetchContent() };
+  return cached.promise;
+}
+
+export const whatsappLink = (
+  number: string,
+  text = 'Hola, quisiera información sobre la Unidad Educativa Che Guevara.',
+) => `https://wa.me/${number}?text=${encodeURIComponent(text)}`;

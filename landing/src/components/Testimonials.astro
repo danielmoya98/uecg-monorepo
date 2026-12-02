@@ -1,10 +1,13 @@
 ---
 // Lo que dicen las familias: una voz destacada en afiche azul y dos más al lado.
-import { testimonials } from '../data/site';
+import { getContent } from '../data/content';
+
+const { testimonials } = await getContent();
 
 const [main, ...others] = testimonials;
 ---
 
+{testimonials.length > 0 && (
 <section id="familias" class="bg-white pb-24 lg:pb-36" aria-labelledby="familias-title">
   <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-10">
     <h2 id="familias-title" class="poster text-[clamp(2.5rem,7vw,5.5rem)] text-royal">
@@ -38,3 +41,4 @@ const [main, ...others] = testimonials;
     </div>
   </div>
 </section>
+)}

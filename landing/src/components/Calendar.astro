@@ -1,6 +1,11 @@
 ---
 // Calendario de la gestión: el año en una barra (trimestres y descanso) y las fechas clave.
-import { calendar } from '../data/site';
+import { calendar as calendarBase } from '../data/site';
+import { getContent } from '../data/content';
+
+// Año y fechas desde el panel; los tramos (trimestres y descanso) siguen en site.ts.
+const { calendar: editable } = await getContent();
+const calendar = { ...calendarBase, ...editable };
 
 const tz = { timeZone: 'UTC' } as const;
 const dayFmt = new Intl.DateTimeFormat('es-BO', { day: 'numeric', ...tz });

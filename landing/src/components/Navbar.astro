@@ -1,6 +1,9 @@
 ---
 import Escudo from './Escudo.astro';
-import { nav, whatsappLink } from '../data/site';
+import { nav } from '../data/site';
+import { getContent, whatsappLink } from '../data/content';
+
+const { contact } = await getContent();
 ---
 
 <header id="nav" data-state="top" class="group fixed inset-x-0 top-0 z-50 transition-[background-color,box-shadow,transform] duration-500 ease-(--ease-out-expo) data-[state=solid]:bg-white/95 data-[state=solid]:shadow-[0_1px_0_var(--color-line)] data-[state=hidden]:-translate-y-full data-[state=hidden]:bg-white/95">
@@ -16,7 +19,7 @@ import { nav, whatsappLink } from '../data/site';
         </li>
       ))}
     </ul>
-    <a href={whatsappLink()} target="_blank" rel="noopener" class="hidden rounded-full bg-white px-5 py-2.5 text-sm font-semibold text-royal whitespace-nowrap transition-colors group-data-[state=solid]:bg-royal group-data-[state=solid]:text-white xl:inline-block">
+    <a href={whatsappLink(contact.whatsapp)} target="_blank" rel="noopener" class="hidden rounded-full bg-white px-5 py-2.5 text-sm font-semibold text-royal whitespace-nowrap transition-colors group-data-[state=solid]:bg-royal group-data-[state=solid]:text-white xl:inline-block">
       Escribir a Dirección
     </a>
     <button id="menu-btn" type="button" aria-expanded="false" aria-controls="menu" class="ml-auto grid h-11 w-11 place-items-center rounded-full bg-white/15 text-white group-data-[state=solid]:bg-tint group-data-[state=solid]:text-royal xl:hidden">
@@ -39,7 +42,7 @@ import { nav, whatsappLink } from '../data/site';
       <li><a href={l.href} class="block py-2 text-4xl font-black uppercase tracking-tight">{l.label}</a></li>
     ))}
   </ul>
-  <a href={whatsappLink()} target="_blank" rel="noopener" class="pill pill-light mt-auto self-start">
+  <a href={whatsappLink(contact.whatsapp)} target="_blank" rel="noopener" class="pill pill-light mt-auto self-start">
     <span class="dot"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Z" /></svg></span>
     Escribir a Dirección
   </a>
