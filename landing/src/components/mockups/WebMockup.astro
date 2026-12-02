@@ -1,0 +1,92 @@
+---
+// Panel web de Dirección (web-admin) con datos de ejemplo. Escala con su ancho (--u = 1/880).
+import Escudo from '../Escudo.astro';
+interface Props { class?: string }
+const { class: cls } = Astro.props;
+
+const bars = [
+  ['1.º P', 98], ['2.º P', 95], ['3.º P', 97], ['4.º P', 92], ['5.º P', 96], ['6.º P', 94],
+  ['1.º S', 91], ['2.º S', 89], ['3.º S', 93], ['4.º S', 86], ['5.º S', 90], ['6.º S', 88],
+] as const;
+---
+
+<div class:list={['wm', cls]} role="img" aria-label="Panel web del colegio: asistencia del día por curso, citaciones y justificaciones pendientes">
+  <div class="wm-bar"><i></i><i></i><i></i><span>Panel de gestión, U.E. Che Guevara</span></div>
+  <div class="wm-app">
+    <aside class="wm-side">
+      <div class="wm-brand"><Escudo/><b>UECG</b></div>
+      {['Inicio', 'Estudiantes', 'Cursos', 'Asistencia', 'Notas', 'Kárdex', 'Citaciones', 'Horarios'].map((s, i) => (
+        <span class:list={['wm-item', i === 0 && 'on']}>{s}</span>
+      ))}
+    </aside>
+    <main class="wm-main">
+      <div class="wm-top">
+        <div><small>Martes 1 de diciembre</small><h4>Buenos días, Dirección</h4></div>
+        <img src="/avatars/staff.svg" alt="" width="36" height="36" loading="lazy" />
+      </div>
+      <div class="wm-tiles">
+        <div><small>Asistencia hoy</small><b>93%</b><em class="up">+2 vs. ayer</em></div>
+        <div><small>Estudiantes</small><b>412</b><em>12 cursos</em></div>
+        <div><small>Citaciones pendientes</small><b>3</b><em class="warn">1 vencida</em></div>
+        <div><small>Justificaciones</small><b>5</b><em>por revisar</em></div>
+      </div>
+      <div class="wm-row">
+        <section class="wm-chart">
+          <h5>Asistencia por curso, hoy</h5>
+          <div class="wm-bars">
+            {bars.map(([c, v]) => (
+              <div class="wm-col"><span style={`--h:${(v - 80) * 5}%`} class:list={[v < 90 && 'low']}></span><small>{c}</small></div>
+            ))}
+          </div>
+        </section>
+        <section class="wm-list">
+          <h5>Para hoy</h5>
+          <p><img src="/avatars/boy.svg" alt="" width="22" height="22" loading="lazy" /><span><b>Citación</b> 4.º S, 10:00</span></p>
+          <p><img src="/avatars/girl.svg" alt="" width="22" height="22" loading="lazy" /><span><b>Justificación</b> 2.º P</span></p>
+          <p><img src="/avatars/student.svg" alt="" width="22" height="22" loading="lazy" /><span><b>Pase de salida</b> 6.º S</span></p>
+        </section>
+      </div>
+    </main>
+  </div>
+</div>
+
+<style>
+  .wm {
+    container-type: inline-size; width: 100%; aspect-ratio: 880 / 560;
+    border-radius: 1.6cqw; overflow: hidden; background: #f3f4f6; color: #111827;
+    box-shadow: 0 0 0 1px rgb(255 255 255 / .12), 0 60px 100px -40px rgb(0 0 30 / .7);
+  }
+  .wm, .wm * { --u: calc(100cqw / 880); }
+  .wm-bar { display: flex; align-items: center; gap: calc(7 * var(--u)); height: calc(34 * var(--u)); padding: 0 calc(14 * var(--u)); background: #e5e7eb; font-size: calc(11 * var(--u)); color: #6b7280; }
+  .wm-bar i { width: calc(11 * var(--u)); height: calc(11 * var(--u)); border-radius: 99px; background: #cbd0d8; }
+  .wm-bar span { margin: 0 auto; padding: calc(4 * var(--u)) calc(60 * var(--u)); border-radius: 99px; background: #fff; }
+  .wm-app { display: flex; height: calc(526 * var(--u)); }
+  .wm-side { width: calc(170 * var(--u)); background: #000060; color: rgb(255 255 255 / .7); padding: calc(18 * var(--u)) calc(12 * var(--u)); display: flex; flex-direction: column; gap: calc(3 * var(--u)); font-size: calc(12.5 * var(--u)); }
+  .wm-brand { display: flex; align-items: center; gap: calc(8 * var(--u)); color: #fff; margin-bottom: calc(18 * var(--u)); font-size: calc(15 * var(--u)); }
+  .wm-brand :global(.escudo) { width: calc(34 * var(--u)); }
+  .wm-item { padding: calc(8 * var(--u)) calc(12 * var(--u)); border-radius: calc(8 * var(--u)); }
+  .wm-item.on { background: rgb(255 255 255 / .12); color: #fff; font-weight: 600; }
+  .wm-main { flex: 1; padding: calc(22 * var(--u)) calc(24 * var(--u)); display: flex; flex-direction: column; gap: calc(16 * var(--u)); }
+  .wm-top { display: flex; align-items: center; justify-content: space-between; }
+  .wm-top small { font-size: calc(11 * var(--u)); color: #6b7280; }
+  .wm-top h4 { font-size: calc(22 * var(--u)); font-weight: 800; color: #000060; letter-spacing: -.02em; }
+  .wm-top img { width: calc(38 * var(--u)); height: calc(38 * var(--u)); border-radius: 99px; }
+  .wm-tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: calc(12 * var(--u)); }
+  .wm-tiles div { background: #fff; border-radius: calc(12 * var(--u)); padding: calc(14 * var(--u)); border: 1px solid #e5e7eb; }
+  .wm-tiles small { display: block; font-size: calc(10.5 * var(--u)); color: #6b7280; }
+  .wm-tiles b { display: block; font-size: calc(28 * var(--u)); font-weight: 800; color: #000089; letter-spacing: -.03em; line-height: 1.15; }
+  .wm-tiles em { font-style: normal; font-size: calc(10 * var(--u)); color: #6b7280; }
+  .wm-tiles em.up { color: #15803d; }
+  .wm-tiles em.warn { color: #b45309; }
+  .wm-row { flex: 1; display: grid; grid-template-columns: 1.7fr 1fr; gap: calc(12 * var(--u)); min-height: 0; }
+  .wm-row section { background: #fff; border-radius: calc(12 * var(--u)); border: 1px solid #e5e7eb; padding: calc(14 * var(--u)); display: flex; flex-direction: column; }
+  .wm-row h5 { font-size: calc(12 * var(--u)); font-weight: 700; }
+  .wm-bars { flex: 1; display: flex; align-items: flex-end; gap: calc(8 * var(--u)); padding-top: calc(14 * var(--u)); }
+  .wm-col { flex: 1; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: calc(6 * var(--u)); }
+  .wm-col span { width: 100%; height: var(--h); border-radius: calc(5 * var(--u)) calc(5 * var(--u)) calc(2 * var(--u)) calc(2 * var(--u)); background: #000089; transform-origin: bottom; }
+  .wm-col span.low { background: #93a0f5; }
+  .wm-col small { font-size: calc(8.5 * var(--u)); color: #6b7280; white-space: nowrap; }
+  .wm-list p { display: flex; align-items: center; gap: calc(8 * var(--u)); padding: calc(9 * var(--u)) 0; border-bottom: 1px solid #f0f1f4; font-size: calc(11 * var(--u)); color: #6b7280; }
+  .wm-list img { width: calc(24 * var(--u)); height: calc(24 * var(--u)); border-radius: 99px; }
+  .wm-list b { color: #111827; margin-right: calc(4 * var(--u)); }
+</style>

@@ -1,73 +1,43 @@
 ---
-// Layout.astro
 import '../styles/global.css';
-import { ClientRouter } from 'astro:transitions';
 
 interface Props {
-	title: string;
-	description?: string;
-	image?: string;
+  title: string;
+  description?: string;
 }
 
 const {
-	title,
-	description = "Sitio oficial de la Unidad Educativa Ernesto Che Guevara. Excelencia académica y formación en valores en Sucre, Bolivia.",
-	image = "/og-image.jpg" // Imagen para redes sociales
+  title,
+  description = 'Unidad Educativa Ernesto Che Guevara, Sucre. Primaria y secundaria en turno mañana, con asistencia, notas y avisos en la app del colegio.',
 } = Astro.props;
 ---
 
 <!doctype html>
-<html lang="es" class="scroll-smooth">
-<head>
-	<meta charset="UTF-8" />
-	<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-	<meta name="description" content={description} />
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#000089" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 
-	<meta property="og:type" content="website" />
-	<meta property="og:title" content={title} />
-	<meta property="og:description" content={description} />
-	<meta property="og:image" content={image} />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600;700;900&display=swap" rel="stylesheet" />
 
-	<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-
-	<link rel="preconnect" href="https://fonts.googleapis.com">
-	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-	<link href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600;700;800;900&family=Fraunces:ital,opsz,wght@1,9..144,300;1,9..144,400&display=swap" rel="stylesheet">
-
-	<title>{title} | U.E. Che Guevara</title>
-
-	<ClientRouter fallback="swap" />
-
-	<noscript>
-		<style>
-			[data-reveal], [data-split] .w > span { opacity: 1 !important; transform: none !important; clip-path: none !important; }
-			[data-scrub] .w > span { opacity: 1 !important; }
-		</style>
-	</noscript>
-
-	<style is:global>
-		:root { --swiss-blue: #000089; --swiss-red: #E63946; }
-		body {
-			font-family: 'Jost', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-			text-rendering: optimizeLegibility;
-			-webkit-font-smoothing: antialiased;
-			-moz-osx-font-smoothing: grayscale;
-			overflow-x: hidden;
-			width: 100%;
-		}
-		::selection { background-color: var(--swiss-red); color: white; }
-	</style>
-</head>
-
-<body class="bg-ivory text-ink">
-<div id="scroll-progress" aria-hidden="true"></div>
-<div id="cursor-ring" aria-hidden="true"></div>
-<main transition:animate="fade">
-	<slot />
-</main>
-
-<script>
-	import '../scripts/motion.js';
-</script>
-</body>
+    <title>{title}</title>
+    <!-- Marca que hay JS antes de pintar: así lo animado no parpadea. -->
+    <script is:inline>document.documentElement.classList.add('js');</script>
+  </head>
+  <body>
+    <a href="#colegio" class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[100] focus:bg-white focus:text-royal focus:px-4 focus:py-2 focus:rounded-full">Saltar al contenido</a>
+    <slot />
+    <script>
+      import { initMotion } from '../scripts/motion';
+      initMotion();
+    </script>
+  </body>
 </html>

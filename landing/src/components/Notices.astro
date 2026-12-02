@@ -1,0 +1,66 @@
+---
+import Escudo from './Escudo.astro';
+import PhotoCard from './PhotoCard.astro';
+import { notices } from '../data/site';
+
+const tz = { timeZone: 'UTC' } as const;
+const long = new Intl.DateTimeFormat('es-BO', { day: 'numeric', month: 'long', year: 'numeric', ...tz });
+const day = new Intl.DateTimeFormat('es-BO', { day: 'numeric', ...tz });
+const month = new Intl.DateTimeFormat('es-BO', { month: 'short', ...tz });
+const year = new Intl.DateTimeFormat('es-BO', { year: 'numeric', ...tz });
+
+const [first, ...rest] = notices;
+const d = (iso: string) => new Date(iso);
+---
+
+<section id="comunicados" class="bg-tint py-24 lg:py-36">
+  <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-10">
+    <div class="flex flex-wrap items-end justify-between gap-6">
+      <h2 class="poster text-[clamp(2.5rem,7vw,5.5rem)] text-royal">
+        <span class="line"><span data-line>Comunicados</span></span>
+      </h2>
+      <p class="max-w-sm text-muted" data-rise>Lo más reciente del colegio. Los avisos personales de cada estudiante llegan a su familia por la app.</p>
+    </div>
+
+    <div class="mt-12 grid gap-6 lg:grid-cols-12 lg:gap-8">
+      <!-- Principal: foto completa con el degradado de la unidad. -->
+      {first.photo && (
+        <div class="lg:col-span-7" data-rise>
+          <PhotoCard name={first.photo} tag={first.tag} widths={[640, 960, 1280]} sizes="(min-width: 1024px) 55vw, 100vw" class="min-h-[30rem] h-full lg:min-h-[36rem]">
+            <time datetime={first.date} class="text-sm text-white/75">{long.format(d(first.date))}</time>
+            <h3 class="mt-2 max-w-xl text-3xl leading-tight font-semibold lg:text-4xl">{first.title}</h3>
+            <p class="mt-3 max-w-lg leading-relaxed text-white/80">{first.text}</p>
+          </PhotoCard>
+        </div>
+      )}
+
+      <!-- Los demás: bloque de fecha, categoría y el escudo como marca de agua. -->
+      <div class="grid gap-6 lg:col-span-5 lg:gap-8">
+        {rest.map((n) => {
+          const blue = !n.photo;
+          return (
+            <article
+              class:list={[
+                'relative isolate grid grid-cols-[auto_1fr] gap-5 overflow-hidden rounded-[1.75rem] p-6 lg:p-8',
+                blue ? 'poster-bg on-blue text-white' : 'bg-white',
+              ]}
+              data-rise
+            >
+              <Escudo class:list={['absolute -right-10 -bottom-8 -z-10 w-56', blue ? 'text-white/[0.07]' : 'text-royal/[0.05]']} />
+              <time datetime={n.date} class:list={['flex w-16 flex-col items-center self-start rounded-2xl py-3 leading-none', blue ? 'bg-white/12' : 'bg-tint text-royal']}>
+                <span class="text-3xl font-black tracking-tight">{day.format(d(n.date))}</span>
+                <span class="mt-1 text-sm">{month.format(d(n.date)).replace('.', '')}</span>
+                <span class:list={['mt-1 text-xs', blue ? 'text-white/60' : 'text-muted']}>{year.format(d(n.date))}</span>
+              </time>
+              <div>
+                <span class:list={['inline-block rounded-full px-3 py-1 text-sm font-medium', blue ? 'bg-white/15' : 'bg-tint text-royal']}>{n.tag}</span>
+                <h3 class:list={['mt-3 text-xl leading-snug font-semibold lg:text-2xl', blue ? 'text-white' : 'text-text']}>{n.title}</h3>
+                <p class:list={['mt-2 leading-relaxed', blue ? 'text-white/80' : 'text-muted']}>{n.text}</p>
+              </div>
+            </article>
+          );
+        })}
+      </div>
+    </div>
+  </div>
+</section>

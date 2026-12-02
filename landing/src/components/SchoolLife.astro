@@ -1,0 +1,38 @@
+---
+import { achievements, activities } from '../data/site';
+import PhotoCard from './PhotoCard.astro';
+---
+
+<section id="vida-escolar" class="overflow-hidden bg-white py-24 lg:py-0">
+  <!-- En escritorio la fila avanza de lado mientras se hace scroll; en celular se desliza con el dedo. -->
+  <div class="lg:flex lg:h-svh lg:flex-col lg:justify-center" data-hscroll>
+    <div class="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-10">
+      <h2 class="poster text-[clamp(2.5rem,7vw,5.5rem)] text-royal">
+        <span class="line"><span data-line>Más allá</span></span>
+        <span class="line"><span data-line>del aula.</span></span>
+      </h2>
+    </div>
+    <ul class="mt-10 flex snap-x snap-mandatory scroll-px-4 gap-5 overflow-x-auto px-4 sm:scroll-px-6 pb-4 [scrollbar-width:none] sm:px-6 lg:mt-14 lg:snap-none lg:overflow-visible lg:px-10 lg:pb-0" data-hscroll-track>
+      {activities.map((a) => (
+        <li class="w-[78vw] max-w-[24rem] shrink-0 snap-start lg:w-[26rem] lg:max-w-none">
+          <PhotoCard name={a.photo} tag={a.when} sizes="(min-width: 1024px) 26rem, 78vw" class="aspect-[4/5] lg:aspect-auto lg:h-[min(32rem,58svh)]">
+            <h3 class="text-2xl font-semibold">{a.title}</h3>
+            <p class="mt-2 leading-relaxed text-white/80">{a.text}</p>
+          </PhotoCard>
+        </li>
+      ))}
+    </ul>
+  </div>
+
+  <div class="mx-auto mt-20 max-w-7xl px-4 sm:px-6 lg:mt-0 lg:px-10 lg:pb-36">
+    <h3 class="text-2xl font-semibold text-royal">Lo que llevamos logrado</h3>
+    <ul class="mt-6 divide-y divide-line border-y border-line">
+      {achievements.map((a) => (
+        <li class="grid gap-2 py-6 sm:grid-cols-[8rem_1fr] sm:gap-8" data-rise>
+          <span class="text-3xl font-black tracking-tight text-royal tabular-nums">{a.year}</span>
+          <p class="text-lg leading-relaxed text-text/80">{a.text}</p>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>

@@ -1,0 +1,145 @@
+---
+// Pantallas de inicio reales de la app (tutor, docente, portería) con datos de ejemplo.
+// Todo se mide en --u (1/300 del ancho del teléfono) para escalar sin perder nitidez.
+interface Props { screen: 'parent' | 'teacher' | 'porter' }
+const { screen } = Astro.props;
+
+const head = {
+  parent: { avatar: 'woman', greeting: 'Buenos días', name: 'MARÍA' },
+  teacher: { avatar: 'teacher', greeting: 'Buenos días', name: 'CARLOS' },
+  porter: { avatar: 'porter', greeting: 'Portería', name: 'Juan' },
+}[screen];
+---
+
+<div class="ps">
+  <div class="ps-status"><span>9:41</span><span class="ps-island"></span><span class="ps-icons">
+    <svg viewBox="0 0 18 12" aria-hidden="true"><rect x="0" y="7" width="3" height="5" rx="1" /><rect x="5" y="5" width="3" height="7" rx="1" /><rect x="10" y="2" width="3" height="10" rx="1" /><rect x="15" y="0" width="3" height="12" rx="1" /></svg>
+    <svg viewBox="0 0 26 12" aria-hidden="true"><rect x=".5" y=".5" width="22" height="11" rx="3" fill="none" stroke="currentColor" /><rect x="2.5" y="2.5" width="16" height="7" rx="1.5" /><rect x="24" y="4" width="2" height="4" rx="1" /></svg>
+  </span></div>
+
+  <div class="ps-body">
+    <header class="ps-head">
+      <img src={`/avatars/${head.avatar}.svg`} alt="" class="ps-avatar" width="48" height="48" loading="lazy" />
+      <div>
+        <p class="ps-greet">{head.greeting.toUpperCase()}</p>
+        <p class="ps-name">{head.name}</p>
+      </div>
+      <span class="ps-bell" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10 21h4" stroke-linecap="round" /></svg><i></i></span>
+    </header>
+
+    {screen === 'parent' && (
+      <>
+        <div class="ps-child"><img src="/avatars/girl.svg" alt="" width="28" height="28" loading="lazy" /><span><b>Valentina</b> 4.º de primaria</span><em>▾</em></div>
+        <div class="ps-toast"><span class="ps-ok">✓</span><div><b>Valentina llegó a clases</b><small>Hoy a las 7:54</small></div></div>
+        <div class="ps-grid">
+          <div class="ps-tile"><small>ASISTENCIA</small><b>96%</b></div>
+          <div class="ps-tile"><small>PROMEDIO</small><b>78</b></div>
+          <div class="ps-tile"><small>CITACIONES</small><b>0</b></div>
+          <div class="ps-tile"><small>SANCIONES ACTIVAS</small><b>0</b></div>
+        </div>
+        <div class="ps-card ps-blue"><small>CLASE EN CURSO <i>AHORA</i></small><b>Matemática</b><span>8:45 a 9:30, Prof. Rojas</span></div>
+        <div class="ps-btn ps-outline">VER HORARIO</div>
+      </>
+    )}
+
+    {screen === 'teacher' && (
+      <>
+        <div class="ps-grid ps-grid-3">
+          <div class="ps-tile"><small>CLASES HOY</small><b>4</b></div>
+          <div class="ps-tile"><small>ESTUDIANTES</small><b>126</b></div>
+          <div class="ps-tile"><small>CURSOS</small><b>5</b></div>
+        </div>
+        <div class="ps-card ps-blue"><small>PRÓXIMA CLASE</small><b>Física, 5.º B</b><span>10:15, aula 12</span></div>
+        <div class="ps-btn ps-solid"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4M8 12h8" stroke-linecap="round" /></svg>TOMAR ASISTENCIA (QR)</div>
+        <p class="ps-label">HORARIO DE HOY</p>
+        <ul class="ps-list">
+          <li><time>7:30</time><span>Física, 6.º A</span><em class="ps-chip ps-done">CERRADO</em></li>
+          <li><time>8:45</time><span>Química, 4.º C</span><em class="ps-chip ps-open">ABIERTO</em></li>
+          <li><time>10:15</time><span>Física, 5.º B</span><em class="ps-chip">PRÓXIMA</em></li>
+        </ul>
+      </>
+    )}
+
+    {screen === 'porter' && (
+      <>
+        <div class="ps-card ps-big"><small>SALIDAS HOY</small><b>23</b><span class="ps-chip ps-open">Todos con pase</span></div>
+        <div class="ps-btn ps-solid ps-tall"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="4" y="4" width="6" height="6" rx="1" /><rect x="14" y="4" width="6" height="6" rx="1" /><rect x="4" y="14" width="6" height="6" rx="1" /><path d="M14 14h2v2h-2zM18 18h2v2h-2zM14 18h2" /></svg>ESCANEAR SALIDA</div>
+        <p class="ps-label">ÚLTIMAS SALIDAS</p>
+        <ul class="ps-list ps-people">
+          <li><img src="/avatars/boy.svg" alt="" width="28" height="28" loading="lazy" /><span><b>Mateo Flores</b><small>Con su madre</small></span><time>12:04</time></li>
+          <li><img src="/avatars/girl.svg" alt="" width="28" height="28" loading="lazy" /><span><b>Lucía Mamani</b><small>Con pase: su tío</small></span><time>12:02</time></li>
+          <li><img src="/avatars/student.svg" alt="" width="28" height="28" loading="lazy" /><span><b>Diego Quispe</b><small>Sale solo, autorizado</small></span><time>11:58</time></li>
+        </ul>
+      </>
+    )}
+  </div>
+
+  <nav class="ps-tabs" aria-hidden="true">
+    <span class="on"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 11 12 3l9 8v10h-6v-6H9v6H3z" /></svg></span>
+    <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="5" width="16" height="15" rx="2" /><path d="M4 10h16M9 3v4M15 3v4" /></svg></span>
+    <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2" /></svg></span>
+    <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4" /><path d="M4 21a8 8 0 0 1 16 0" /></svg></span>
+  </nav>
+</div>
+
+<style>
+  .ps {
+    --u: calc(100cqw / 300);
+    position: absolute; inset: 0; display: flex; flex-direction: column;
+    background: #fff; color: #111827; font-size: calc(12 * var(--u));
+  }
+  .ps-status { display: flex; align-items: center; justify-content: space-between; padding: calc(14 * var(--u)) calc(26 * var(--u)) calc(6 * var(--u)); font-weight: 600; font-size: calc(13 * var(--u)); }
+  .ps-island { position: absolute; left: 50%; top: calc(10 * var(--u)); width: calc(88 * var(--u)); height: calc(26 * var(--u)); translate: -50% 0; border-radius: 99px; background: #000; }
+  .ps-icons { display: flex; gap: calc(5 * var(--u)); }
+  .ps-icons svg { height: calc(10 * var(--u)); fill: currentColor; }
+  .ps-body { flex: 1; padding: calc(10 * var(--u)) calc(18 * var(--u)) 0; display: flex; flex-direction: column; gap: calc(10 * var(--u)); overflow: hidden; }
+  .ps-head { display: flex; align-items: center; gap: calc(10 * var(--u)); padding-bottom: calc(10 * var(--u)); border-bottom: 1px solid #e5e7eb; }
+  .ps-avatar { width: calc(46 * var(--u)); height: calc(46 * var(--u)); border-radius: 99px; box-shadow: 0 0 0 calc(2 * var(--u)) #fff, 0 calc(6 * var(--u)) calc(14 * var(--u)) calc(-4 * var(--u)) rgb(0 0 137 / .4); }
+  .ps-greet { font-size: calc(9 * var(--u)); letter-spacing: .2em; color: #6b7280; }
+  .ps-name { font-size: calc(22 * var(--u)); font-weight: 900; letter-spacing: -.03em; line-height: 1; color: #000089; }
+  .ps-bell { margin-left: auto; position: relative; width: calc(34 * var(--u)); height: calc(34 * var(--u)); display: grid; place-items: center; border-radius: 99px; background: #f4f5fb; color: #000089; }
+  .ps-bell svg { width: 50%; }
+  .ps-bell i { position: absolute; top: 22%; right: 24%; width: calc(7 * var(--u)); height: calc(7 * var(--u)); border-radius: 99px; background: #b91c1c; box-shadow: 0 0 0 calc(2 * var(--u)) #f4f5fb; }
+  .ps-child { display: flex; align-items: center; gap: calc(8 * var(--u)); padding: calc(6 * var(--u)) calc(10 * var(--u)) calc(6 * var(--u)) calc(6 * var(--u)); border-radius: 99px; background: #f4f5fb; font-size: calc(11 * var(--u)); color: #6b7280; }
+  .ps-child img { width: calc(26 * var(--u)); height: calc(26 * var(--u)); border-radius: 99px; }
+  .ps-child b { color: #111827; margin-right: calc(4 * var(--u)); }
+  .ps-child em { margin-left: auto; font-style: normal; }
+  .ps-toast { display: flex; gap: calc(10 * var(--u)); align-items: center; padding: calc(10 * var(--u)); border-radius: calc(14 * var(--u)); background: #ecfdf3; border: 1px solid #bbf7d0; }
+  .ps-toast b { display: block; font-size: calc(12 * var(--u)); }
+  .ps-toast small { color: #15803d; font-size: calc(10 * var(--u)); }
+  .ps-ok { display: grid; place-items: center; flex: none; width: calc(26 * var(--u)); height: calc(26 * var(--u)); border-radius: 99px; background: #15803d; color: #fff; font-weight: 700; }
+  .ps-grid { display: grid; grid-template-columns: 1fr 1fr; gap: calc(8 * var(--u)); }
+  .ps-grid-3 { grid-template-columns: repeat(3, 1fr); }
+  .ps-tile { padding: calc(10 * var(--u)); border: 1px solid #e5e7eb; border-radius: calc(12 * var(--u)); }
+  .ps-tile small, .ps-card small, .ps-label { display: block; font-size: calc(8 * var(--u)); letter-spacing: .14em; color: #6b7280; font-weight: 600; }
+  .ps-tile b { display: block; margin-top: calc(4 * var(--u)); font-size: calc(24 * var(--u)); font-weight: 900; letter-spacing: -.03em; color: #000089; line-height: 1; }
+  .ps-card { padding: calc(12 * var(--u)); border-radius: calc(14 * var(--u)); }
+  .ps-card b { display: block; margin-top: calc(4 * var(--u)); font-size: calc(18 * var(--u)); font-weight: 800; letter-spacing: -.02em; }
+  .ps-card span { font-size: calc(11 * var(--u)); opacity: .8; }
+  .ps-blue { background: #000089; color: #fff; }
+  .ps-blue small { color: rgb(255 255 255 / .7); }
+  .ps-blue small i { font-style: normal; margin-left: calc(6 * var(--u)); padding: calc(1 * var(--u)) calc(6 * var(--u)); border-radius: 99px; background: #2a35e8; color: #fff; }
+  .ps-big { border: 1px solid #e5e7eb; }
+  .ps-big b { font-size: calc(54 * var(--u)); font-weight: 900; color: #000089; line-height: 1; margin: calc(4 * var(--u)) 0 calc(8 * var(--u)); }
+  .ps-btn { display: flex; align-items: center; justify-content: center; gap: calc(8 * var(--u)); height: calc(42 * var(--u)); border-radius: 99px; font-weight: 700; font-size: calc(11 * var(--u)); letter-spacing: .08em; }
+  .ps-btn svg { width: calc(18 * var(--u)); }
+  .ps-solid { background: #000089; color: #fff; }
+  .ps-outline { box-shadow: inset 0 0 0 1.5px #000089; color: #000089; }
+  .ps-tall { height: calc(64 * var(--u)); font-size: calc(13 * var(--u)); }
+  .ps-tall svg { width: calc(26 * var(--u)); }
+  .ps-label { margin-top: calc(4 * var(--u)); }
+  .ps-list { display: flex; flex-direction: column; }
+  .ps-list li { display: flex; align-items: center; gap: calc(10 * var(--u)); padding: calc(8 * var(--u)) 0; border-bottom: 1px solid #eef0f4; }
+  .ps-list time { font-weight: 700; color: #000089; min-width: calc(34 * var(--u)); font-variant-numeric: tabular-nums; }
+  .ps-list span { flex: 1; }
+  .ps-people img { width: calc(30 * var(--u)); height: calc(30 * var(--u)); border-radius: 99px; }
+  .ps-people b { display: block; }
+  .ps-people small { color: #6b7280; font-size: calc(10 * var(--u)); }
+  .ps-people time { color: #6b7280; font-weight: 500; min-width: 0; }
+  .ps-chip { font-style: normal; font-size: calc(8 * var(--u)); font-weight: 700; letter-spacing: .08em; padding: calc(3 * var(--u)) calc(7 * var(--u)); border-radius: 99px; background: #f4f5fb; color: #000089; }
+  .ps-open { background: #dcfce7; color: #15803d; }
+  .ps-done { background: #f3f4f6; color: #6b7280; }
+  .ps-tabs { display: flex; justify-content: space-around; padding: calc(10 * var(--u)) calc(18 * var(--u)) calc(22 * var(--u)); border-top: 1px solid #eef0f4; color: #9ca3af; }
+  .ps-tabs svg { width: calc(20 * var(--u)); }
+  .ps-tabs .on { color: #000089; }
+</style>

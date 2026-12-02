@@ -1,60 +1,40 @@
 ---
-// src/components/Levels.astro
-const levels = [
-    {
-        id: "01", title: "Primaria", subtitle: "Bases sólidas",
-        desc: "Formación integral en ciencias, humanidades y valores desde el primer grado.",
-        details: ["Pensamiento lógico", "Robótica básica", "Deportes", "Lectura comprensiva"],
-        tone: "bg-white text-ink", chip: "border-ink/15 text-ink/70", num: "outline-text-dark",
-    },
-    {
-        id: "02", title: "Secundaria", subtitle: "Pre-universitario",
-        desc: "Preparación intensiva y orientación vocacional para la vida universitaria.",
-        details: ["Bachillerato bilingüe", "Laboratorios STEAM", "Liderazgo", "Orientación vocacional"],
-        tone: "bg-ink text-white", chip: "border-white/20 text-white/80", num: "outline-text",
-    },
-];
+import { Image } from 'astro:assets';
+import { howWeWork, levels, school } from '../data/site';
+import { photo } from '../lib/photos';
 ---
 
-<section id="niveles" class="relative bg-ivory py-28 lg:py-44">
-    <div class="mx-auto max-w-400 px-6 lg:px-12">
-        <div class="grid lg:grid-cols-12 gap-8 items-end mb-16 lg:mb-24">
-            <div class="lg:col-span-8">
-                <div class="eyebrow text-royal mb-8" data-reveal>Oferta académica</div>
-                <h2 data-split class="display text-[clamp(2.8rem,7vw,7rem)] uppercase">
-                    Niveles de <span class="serif-i normal-case text-royal">formación</span>
-                </h2>
-            </div>
-            <p data-reveal style="--d:3" class="lg:col-span-4 text-lg text-ink/60 leading-relaxed">
-                Un plan curricular integrado desde primaria hasta el bachillerato, pensado para acompañar cada etapa.
-            </p>
-        </div>
-
-        <div class="grid md:grid-cols-2 gap-6 lg:gap-8">
-            {levels.map((l, i) => (
-                <article data-reveal style={`--d:${i * 2}`} data-tilt="3" data-spot tabindex="0" class={`group relative ${l.tone} p-8 lg:p-14 min-h-136 flex flex-col justify-between border border-mist/60`}>
-                    <span class={`display absolute -top-6 right-4 text-[14rem] lg:text-[20rem] leading-none select-none ${l.num} transition-transform duration-1000 ease-expo group-hover:-translate-y-4`}>{l.id}</span>
-
-                    <div class="relative z-2">
-                        <span class="eyebrow text-crimson">Nivel {l.id}</span>
-                        <h3 class="display text-5xl lg:text-7xl uppercase mt-6">{l.title}</h3>
-                        <p class="serif-i text-2xl mt-3 opacity-70">{l.subtitle}</p>
-                    </div>
-
-                    <div class="relative z-2 mt-16">
-                        <p class="max-w-md opacity-70 leading-relaxed mb-8">{l.desc}</p>
-                        <ul class="flex flex-wrap gap-2 mb-10">
-                            {l.details.map((d) => (
-                                <li class={`border ${l.chip} rounded-full px-4 py-2 text-[11px] font-semibold uppercase tracking-[0.15em] transition-transform duration-500 ease-expo hover:-translate-y-1`}>{d}</li>
-                            ))}
-                        </ul>
-                        <a href={`/academico#${l.title.toLowerCase()}`} class="inline-flex items-center gap-4 text-xs font-bold uppercase tracking-[0.25em]">
-                            <span class="border-b border-current pb-1">Ver malla curricular</span>
-                            <span class="grid place-items-center w-11 h-11 rounded-full bg-crimson text-white transition-transform duration-700 ease-expo group-hover:translate-x-2 group-hover:rotate-[-45deg]">→</span>
-                        </a>
-                    </div>
-                </article>
-            ))}
-        </div>
+<section id="niveles" class="bg-tint py-24 lg:py-36">
+  <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-10">
+    <div class="flex flex-wrap items-end justify-between gap-6">
+      <h2 class="poster text-[clamp(2.5rem,7vw,5.5rem)] text-royal">
+        <span class="line"><span data-line>Dos niveles,</span></span>
+        <span class="line"><span data-line>un turno.</span></span>
+      </h2>
+      <p class="max-w-sm text-lg text-muted" data-rise>{school.levels}, en {school.shift.toLowerCase()}. Doce años, del primer cuaderno al bachillerato.</p>
     </div>
+
+    <div class="mt-14 grid gap-6 lg:grid-cols-2 lg:gap-8">
+      {levels.map((l) => (
+        <article class="group relative isolate flex min-h-[30rem] flex-col justify-end overflow-hidden rounded-[2rem] p-7 text-white lg:min-h-[38rem] lg:p-10 on-blue" data-tilt>
+          <div class="absolute inset-0 -z-10 overflow-hidden">
+            <Image src={photo(l.photo)} alt="" widths={[640, 960, 1280]} sizes="(min-width: 1024px) 50vw, 100vw" class="h-[120%] w-full object-cover" data-parallax="-10" loading="lazy" />
+          </div>
+          <div class="absolute inset-0 -z-10 bg-linear-to-t from-ink via-ink/55 to-ink/0"></div>
+          <p class="text-sm font-medium text-white/80">{l.grades}</p>
+          <h3 class="poster mt-2 text-[clamp(2.6rem,11vw,4.75rem)] lg:text-[clamp(3rem,5.4vw,5.25rem)]">{l.name}</h3>
+          <p class="mt-4 max-w-md text-lg leading-relaxed text-white/85">{l.text}</p>
+        </article>
+      ))}
+    </div>
+
+    <ul class="mt-16 grid gap-10 border-t border-royal/15 pt-12 md:grid-cols-3 lg:mt-24">
+      {howWeWork.map((h) => (
+        <li data-rise>
+          <h3 class="text-xl font-semibold text-royal">{h.title}</h3>
+          <p class="mt-2 leading-relaxed text-muted">{h.text}</p>
+        </li>
+      ))}
+    </ul>
+  </div>
 </section>
