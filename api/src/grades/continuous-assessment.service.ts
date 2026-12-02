@@ -21,6 +21,7 @@ import {
   GradingMode,
 } from '../../prisma/generated/client';
 import { GradeExtensionsService } from './grade-extensions.service';
+import { assertGradeAccess, GradeAccessMode } from './grade-access';
 
 /** Puntaje máximo oficial de cada dimensión (Ser 10, Saber 45, Hacer 40, Autoevaluación 5). */
 export const DIMENSION_MAX: Record<AssessmentDimension, number> = {
@@ -94,20 +95,23 @@ export class ContinuousAssessmentService {
   // ==========================================
   // GUARDAS
   // ==========================================
-  private verifyOwnership(assignment: { teacherId: string }, user: AuthenticatedUser) {
-    const permissions = user.permissions || [];
-    const isPowerUser =
-      permissions.includes(SystemPermissions.MANAGE_ALL) ||
-      permissions.includes(SystemPermissions.READ_ALL_GRADE) ||
-      permissions.includes(SystemPermissions.UPDATE_ALL_STUDENT);
+  /** Titular sin suplencia, o el suplente mientras dure; el titular cubierto solo lee. */
+  private verifyOwnership(
+    assignment: { id: string; teacherId: string },
+    user: AuthenticatedUser,
+    mode: GradeAccessMode = 'write',
+  ) {
+    return assertGradeAccess(this.prisma, assignment, user, mode);
+  }
 
-    if (isPowerUser) return;
-
-    if (assignment.teacherId !== user.userId) {
-      throw new ForbiddenException(
-        'Privacidad: No tienes permiso para registrar actividades en una materia que no dictas.',
-      );
-    }
+  /** Promedios y resumen de una materia: solo quien puede ver sus notas. */
+  async assertCanRead(teacherAssignmentId: string, user: AuthenticatedUser) {
+    const assignment = await this.prisma.teacherAssignment.findUnique({
+      where: { id: teacherAssignmentId },
+      select: { id: true, teacherId: true },
+    });
+    if (!assignment) throw new NotFoundException('Asignación docente no encontrada.');
+    await this.verifyOwnership(assignment, user, 'read');
   }
 
   /** Modo de calificación de la gestión a la que pertenece el trimestre. */
@@ -162,7 +166,7 @@ export class ContinuousAssessmentService {
     if (!assignment) {
       throw new NotFoundException('Asignación docente no encontrada.');
     }
-    this.verifyOwnership(assignment, user);
+    await this.verifyOwnership(assignment, user);
     await this.assertCanWrite(assignment, dto.trimesterId);
 
     const kind = dto.kind ?? ContinuousItemKind.ACTIVITY;
@@ -205,7 +209,7 @@ export class ContinuousAssessmentService {
     if (!item) {
       throw new NotFoundException('Actividad no encontrada.');
     }
-    this.verifyOwnership(item.teacherAssignment, user);
+    await this.verifyOwnership(item.teacherAssignment, user);
     await this.assertCanWrite(item.teacherAssignment, item.trimesterId);
 
     const deleted = await this.prisma.continuousAssessmentItem.delete({
@@ -243,7 +247,7 @@ export class ContinuousAssessmentService {
     if (!assignment) {
       throw new NotFoundException('Asignación docente no encontrada.');
     }
-    this.verifyOwnership(assignment, user);
+    await this.verifyOwnership(assignment, user, 'read');
 
     const [items, gradingMode] = await Promise.all([
       this.prisma.continuousAssessmentItem.findMany({
@@ -285,7 +289,7 @@ export class ContinuousAssessmentService {
     if (!item) {
       throw new NotFoundException('Actividad no encontrada.');
     }
-    this.verifyOwnership(item.teacherAssignment, user);
+    await this.verifyOwnership(item.teacherAssignment, user);
     await this.assertCanWrite(item.teacherAssignment, item.trimesterId);
 
     const newlyNotDelivered: string[] = [];
@@ -447,7 +451,7 @@ export class ContinuousAssessmentService {
   async syncContinuousToTrimesterGrade(teacherAssignmentId: string, trimesterId: string, user: AuthenticatedUser) {
     const assignment = await this.prisma.teacherAssignment.findUnique({ where: { id: teacherAssignmentId } });
     if (!assignment) throw new NotFoundException('Asignación docente no encontrada.');
-    this.verifyOwnership(assignment, user);
+    await this.verifyOwnership(assignment, user);
     if ((await this.gradingModeOf(trimesterId)) !== GradingMode.PEDAGOGICAL_NOTEBOOK) {
       throw new BadRequestException(
         'Esta gestión usa la planilla trimestral directa: no hay cuaderno que consolidar.',
