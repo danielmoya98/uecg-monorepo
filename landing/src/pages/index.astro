@@ -2,26 +2,25 @@
 import Layout from '../layouts/Layout.astro';
 import Navbar from '../components/Navbar.astro';
 import Hero from '../components/Hero.astro';
-import About from '../components/About.astro'; // Antes Academics
-import Stats from '../components/Stats.astro';
+import About from '../components/About.astro';
 import Levels from '../components/Levels.astro';
-import News from '../components/News.astro';
+import AppShowcase from '../components/AppShowcase.astro';
+import SchoolLife from '../components/SchoolLife.astro';
+import Notices from '../components/Notices.astro';
+import Contact from '../components/Contact.astro';
 import Footer from '../components/Footer.astro';
-import Adminssions from  '../components/Admissions.astro';
-import Acadamic from '../components/Academic.astro';
 ---
 
-<Layout title="U.E. Ernesto CHE Guevara | Inicio">
-
-	<Navbar />
-	<Hero />
-	<div>
-		<About />
-		<Stats />
-		<Levels/>
-		<Adminssions/>
-		<Acadamic/>
-		<News />
-	</div>
-	<Footer/>
+<Layout title="U.E. Ernesto Che Guevara | Sucre">
+  <Navbar />
+  <main>
+    <Hero />
+    <About />
+    <Levels />
+    <AppShowcase />
+    <SchoolLife />
+    <Notices />
+    <Contact />
+  </main>
+  <Footer />
 </Layout>

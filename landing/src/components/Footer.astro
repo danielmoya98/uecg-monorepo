@@ -1,85 +1,20 @@
 ---
-// src/components/Footer.astro
-import logoSVG from '../assets/lg.svg?raw';
+import Escudo from './Escudo.astro';
+import { nav, school } from '../data/site';
 const year = new Date().getFullYear();
 ---
 
-<footer class="relative bg-ink text-white overflow-hidden grain">
-    <div class="absolute inset-0 gridlines opacity-50 pointer-events-none"></div>
-    <div class="blob b1 opacity-30!"></div>
-
-    <!-- CTA -->
-    <div class="relative z-10 border-b border-white/10 py-24 lg:py-40">
-        <div class="mx-auto max-w-400 px-6 lg:px-12">
-            <div class="eyebrow text-white/60 mb-8" data-reveal>El siguiente capítulo empieza aquí</div>
-            <a href="/admisiones" data-cursor class="group block">
-                <h2 data-split class="display text-[clamp(3rem,11vw,12rem)] uppercase">
-                    Hablemos de <span class="serif-i normal-case text-crimson">su</span> futuro
-                </h2>
-            </a>
-            <div class="mt-12 flex flex-wrap gap-4" data-reveal style="--d:6">
-                <a href="/admisiones" data-magnetic class="btn btn-red"><span>Iniciar admisión</span><span class="arr">→</span></a>
-                <a href="/contacto" data-magnetic class="btn btn-ghost"><span>Contactarnos</span></a>
-            </div>
-        </div>
-    </div>
-
-    <!-- Columnas -->
-    <div class="relative z-10 mx-auto max-w-400 px-6 lg:px-12 py-20 grid sm:grid-cols-2 lg:grid-cols-12 gap-12">
-        <div class="lg:col-span-4">
-            <a href="/" class="flex items-center gap-5 group w-fit">
-                <div class="footer-logo w-16 h-16 text-white transition-transform duration-700 ease-expo group-hover:rotate-[-8deg]"><Fragment set:html={logoSVG} /></div>
-                <span class="display text-3xl uppercase">U.E. Che<br />Guevara</span>
-            </a>
-            <p class="mt-8 text-white/50 max-w-xs leading-relaxed">Honor y perseverancia. Formamos líderes con carácter, criterio y valores.</p>
-        </div>
-
-        <div class="lg:col-span-3">
-            <span class="text-[10px] font-bold uppercase tracking-[0.3em] text-crimson">Ubicación</span>
-            <address class="not-italic mt-6 text-white/80 leading-relaxed">Av. Las Américas #123<br />Zona Central<br />Sucre, Bolivia</address>
-            <a href="https://goo.gl/maps/x" target="_blank" rel="noopener" class="inline-block mt-6 text-xs font-bold uppercase tracking-[0.2em] border-b border-white/30 pb-1 hover:border-crimson hover:text-crimson transition-colors">Ver en Google Maps</a>
-        </div>
-
-        <div class="lg:col-span-2">
-            <span class="text-[10px] font-bold uppercase tracking-[0.3em] text-crimson">Explorar</span>
-            <ul class="mt-6 space-y-3">
-                {[["Nosotros", "/nosotros"], ["Académico", "/academico"], ["Vida estudiantil", "/proyectos"], ["Noticias", "/noticias"], ["Portal padres", "/padres"]].map(([n, h]) => (
-                    <li><a href={h} class="group inline-flex items-center gap-2 text-white/70 hover:text-white transition-colors"><span class="w-0 group-hover:w-4 h-px bg-crimson transition-all duration-500 ease-expo"></span>{n}</a></li>
-                ))}
-            </ul>
-        </div>
-
-        <div class="lg:col-span-3">
-            <span class="text-[10px] font-bold uppercase tracking-[0.3em] text-crimson">Contacto</span>
-            <ul class="mt-6 space-y-3">
-                <li><a href="mailto:info@uecg.edu.bo" class="text-white/80 hover:text-white transition-colors">info@uecg.edu.bo</a></li>
-                <li><a href="tel:+59146451234" class="text-white/80 hover:text-white transition-colors">+591 4 645-1234</a></li>
-            </ul>
-            <div class="mt-8 flex gap-3">
-                {[["FB", "Facebook"], ["IG", "Instagram"], ["YT", "YouTube"]].map(([s, l]) => (
-                    <a href="#" aria-label={l} data-magnetic class="grid place-items-center w-12 h-12 rounded-full border border-white/20 text-xs font-bold hover:bg-white hover:text-royal transition-colors">{s}</a>
-                ))}
-            </div>
-        </div>
-    </div>
-
-    <!-- Wordmark -->
-    <div class="relative z-10 overflow-hidden select-none pointer-events-none" aria-hidden="true">
-        <div class="display text-[clamp(6rem,27vw,30rem)] leading-[0.8] text-center outline-text -mb-[0.12em]">UECG</div>
-    </div>
-
-    <div class="relative z-10 border-t border-white/10">
-        <div class="mx-auto max-w-400 px-6 lg:px-12 py-6 flex flex-col md:flex-row items-center justify-between gap-4 text-[11px] text-white/40 uppercase tracking-[0.2em]">
-            <p>© {year} U.E.C.G. — Todos los derechos reservados</p>
-            <div class="flex gap-6">
-                <a href="#" class="hover:text-white transition-colors">Privacidad</a>
-                <a href="#" class="hover:text-white transition-colors">Cookies</a>
-            </div>
-        </div>
-    </div>
+<footer class="bg-ink text-white/70 on-blue">
+  <div class="mx-auto flex max-w-7xl flex-col gap-10 px-4 py-14 sm:px-6 lg:flex-row lg:items-center lg:justify-between lg:px-10">
+    <a href="#top" class="flex items-center gap-4 text-white">
+      <Escudo class="h-12 w-auto" aria-hidden="true" />
+      <span class="leading-tight font-semibold">{school.name}<br /><span class="font-normal text-white/60">{school.address.city}</span></span>
+    </a>
+    <ul class="flex flex-wrap gap-x-6 gap-y-2">
+      {nav.map((l) => <li><a href={l.href} class="hover:text-white">{l.label}</a></li>)}
+    </ul>
+  </div>
+  <div class="border-t border-white/10">
+    <p class="mx-auto max-w-7xl px-4 py-6 text-sm sm:px-6 lg:px-10">© {year} {school.name}</p>
+  </div>
 </footer>
-
-<style is:global>
-    .footer-logo svg { width: 100%; height: 100%; display: block; }
-    .footer-logo svg path, .footer-logo svg g { fill: currentColor; }
-</style>

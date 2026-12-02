@@ -1,0 +1,17 @@
+---
+// Escudo del colegio como máscara: un solo archivo (/favicon.svg) para todas sus apariciones,
+// pintado con el color del texto (currentColor).
+interface Props { class?: string; [attr: string]: unknown }
+const { class: cls, ...rest } = Astro.props;
+---
+
+<span class:list={['escudo', cls]} aria-hidden="true" {...rest}></span>
+
+<style>
+  .escudo {
+    display: inline-block;
+    aspect-ratio: 1200 / 864;
+    background-color: currentColor;
+    mask: url('/favicon.svg') center / contain no-repeat;
+  }
+</style>

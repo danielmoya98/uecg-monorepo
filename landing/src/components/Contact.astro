@@ -1,0 +1,71 @@
+---
+import { mapsLink, school, whatsappLink } from '../data/site';
+
+const { lat, lng } = school.coords;
+const embed = `https://www.google.com/maps?q=${lat},${lng}&z=16&output=embed`;
+---
+
+<!-- Cierre de afiche: la única forma de pedir información es hablar con Dirección. -->
+<section id="contacto" class="poster-bg on-blue relative overflow-hidden text-white">
+  <div class="mx-auto max-w-7xl px-4 py-24 sm:px-6 lg:px-10 lg:py-36">
+    <h2 class="poster text-[clamp(3rem,11vw,9.5rem)]">
+      <span class="line"><span data-line>¿Tienes</span></span>
+      <span class="line"><span data-line>preguntas?</span></span>
+      <span class="line"><span data-line>Habla con</span></span>
+      <span class="line"><span data-line>Dirección.</span></span>
+    </h2>
+
+    <div class="mt-14 grid gap-12 lg:mt-20 lg:grid-cols-12">
+      <div class="space-y-8 lg:col-span-5">
+        <p class="max-w-md text-lg leading-relaxed text-white/80" data-rise>
+          Información sobre cupos, horarios o la app: escríbenos o pasa por el colegio en horario de atención.
+        </p>
+        <a href={whatsappLink()} target="_blank" rel="noopener" class="pill pill-light" data-rise>
+          <span class="dot"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Z" /></svg></span>
+          Escribir por WhatsApp
+          <span class="arrow" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 18 18" fill="none"><path d="M3 9h12m-5-5 5 5-5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></svg></span>
+        </a>
+        <dl class="grid gap-6 border-t border-white/20 pt-8 sm:grid-cols-2 lg:grid-cols-1" data-rise>
+          <div>
+            <dt class="text-sm text-white/60">Atención en Dirección</dt>
+            <dd class="mt-1 text-lg">{school.hours.days}<br />{school.hours.time}</dd>
+          </div>
+          <div>
+            <dt class="text-sm text-white/60">Dónde estamos</dt>
+            <dd class="mt-1 text-lg">{school.address.street}<br />{school.address.area}<br />{school.address.city}</dd>
+          </div>
+        </dl>
+      </div>
+
+      <!-- El mapa se carga solo cuando lo piden: la página no carga Google Maps al abrir. -->
+      <div class="relative min-h-[22rem] overflow-hidden rounded-[2rem] bg-ink/60 lg:col-span-7" data-map data-src={embed}>
+        <div class="absolute inset-0 opacity-30 [background-image:linear-gradient(rgb(255_255_255/.12)_1px,transparent_1px),linear-gradient(90deg,rgb(255_255_255/.12)_1px,transparent_1px)] [background-size:44px_44px]" aria-hidden="true"></div>
+        <div class="relative flex h-full min-h-[22rem] flex-col items-center justify-center gap-5 p-8 text-center" data-map-facade>
+          <span class="grid h-16 w-16 place-items-center rounded-full bg-white text-royal shadow-[0_20px_40px_-12px_rgb(0_0_40/.6)]">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7Zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5Z" /></svg>
+          </span>
+          <p class="text-lg">Molle Molle, Bajo Catalla</p>
+          <div class="flex flex-wrap justify-center gap-3">
+            <button type="button" class="rounded-full bg-white px-5 py-2.5 font-semibold text-royal" data-map-load>Ver mapa aquí</button>
+            <a href={mapsLink} target="_blank" rel="noopener" class="rounded-full px-5 py-2.5 font-semibold text-white ring-1 ring-white/50 hover:bg-white/10">Abrir en Google Maps</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-map]').forEach((box) => {
+    box.querySelector('[data-map-load]')?.addEventListener('click', () => {
+      const frame = document.createElement('iframe');
+      frame.src = box.dataset.src!;
+      frame.title = 'Mapa de la ubicación del colegio';
+      frame.className = 'absolute inset-0 h-full w-full border-0';
+      frame.referrerPolicy = 'no-referrer-when-downgrade';
+      box.querySelector('[data-map-facade]')?.remove();
+      box.append(frame);
+      frame.focus();
+    });
+  });
+</script>
