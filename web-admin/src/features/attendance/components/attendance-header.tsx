@@ -144,7 +144,8 @@ export const AttendanceHeader = ({
             onClick={toggleMenu}
             aria-haspopup="menu"
             aria-expanded={menuOpen}
-            className={`flex items-center gap-2 px-5 py-4 font-black uppercase tracking-widest text-caption whitespace-nowrap outline-none cursor-pointer transition-colors ${
+            aria-label={activeTool ? activeTool.label : 'Más herramientas'}
+            className={`flex items-center gap-2 px-3 sm:px-5 py-4 font-black uppercase tracking-widest text-caption whitespace-nowrap outline-none cursor-pointer transition-colors ${
               activeTool
                 ? 'text-uecg-blue bg-white shadow-[0_2px_8px_rgba(0,0,0,0.06)] border-b-2 border-uecg-blue'
                 : 'text-uecg-gray hover:text-uecg-dark'
@@ -152,10 +153,15 @@ export const AttendanceHeader = ({
           >
             {activeTool ? (
               <>
-                <activeTool.icon className="w-4 h-4" /> {activeTool.label}
+                <activeTool.icon className="w-4 h-4" />{' '}
+                <span className="hidden sm:inline">{activeTool.label}</span>
               </>
             ) : (
-              'Más herramientas'
+              <>
+                {/* En celular, las pestañas necesitan el ancho: el botón se acorta. */}
+                <span className="hidden sm:inline">Más herramientas</span>
+                <span className="sm:hidden">Más</span>
+              </>
             )}
             <ChevronDown className={`w-4 h-4 transition-transform ${menuOpen ? 'rotate-180' : ''}`} />
           </button>
