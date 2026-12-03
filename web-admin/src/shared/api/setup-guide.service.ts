@@ -1,8 +1,13 @@
 import { api } from '@/shared/api/client'
 
 export type SetupGuideState = 'COMPLETED' | 'DISMISSED'
-/** { [gestiónId | 'initial-setup']: estado } guardado en la cuenta del usuario. */
+/** { [gestiónId | 'initial-setup' | 'welcome-tour']: estado } guardado en la cuenta del usuario. */
 export type SetupGuideMap = Record<string, SetupGuideState>
+
+/** Guía de bienvenida por rol: se ve una vez por cuenta, en cualquier equipo. */
+export const WELCOME_TOUR_KEY = 'welcome-tour'
+/** Misma consulta para la guía de dirección y la de bienvenida. */
+export const setupGuideQueryKey = (userId: string | null | undefined) => ['setupGuide', userId] as const
 
 export const SetupGuideService = {
   get: async (): Promise<SetupGuideMap> => {

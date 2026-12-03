@@ -12,7 +12,7 @@ export function TopNav({ search }: { search?: ReactNode }) {
   // 🟢 Consumo de seguridad síncrono inyectado desde el Layout
   const { user } = useRouteContext({ from: '/_authenticated' });
   const toggleNav = useMobileNav((s) => s.toggle);
-  const isAdmin = user?.role === "ADMINISTRADOR" || user?.role === "SUPER_ADMIN";
+  const isAdmin = user?.role === "SUPER_ADMIN";
 
   return (
     <header className="flex h-[64px] sm:h-[72px] w-full items-center justify-between gap-2 border-b border-uecg-line bg-white px-3 sm:px-6 relative z-30 transition-colors duration-300 shadow-[0_4px_24px_rgba(0,0,0,0.02)]">

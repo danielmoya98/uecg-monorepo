@@ -16,8 +16,6 @@ const ROLE_INTRO: Record<string, string> = {
     'Desde aquí sigues la asistencia del colegio, registras la disciplina y citas a los padres. Te mostramos dónde está cada cosa.',
   DIRECTOR:
     'Desde aquí diriges la gestión escolar: planificación, personal, seguimiento y cierre del año. Te mostramos dónde está cada cosa.',
-  ADMINISTRADOR:
-    'Desde aquí administras cuentas, permisos y la configuración del colegio. Te mostramos dónde está cada cosa.',
   SUPER_ADMIN:
     'Desde aquí administras cuentas, permisos y la configuración del colegio. Te mostramos dónde está cada cosa.',
 }

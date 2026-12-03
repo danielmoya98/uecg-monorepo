@@ -6,7 +6,7 @@ import { driver, type Driver } from 'driver.js'
 import { useTourStore } from '../store/use-tour-store'
 import { DIRECTOR_TOUR_STEPS } from '../constants/tour-steps'
 import { AcademicYearsService } from '../api/academic-years.service'
-import { SetupGuideService } from '../api/setup-guide.service'
+import { SetupGuideService, setupGuideQueryKey } from '@/shared/api/setup-guide.service'
 import type { AcademicYearReadinessResponse, ReadinessStep } from '../types/academic-years.types'
 
 /** Clave del recorrido de primer arranque (todavía no hay gestión escolar). */
@@ -33,10 +33,7 @@ export function TourOrchestrator() {
   const selectedYearId = working.isClosed ? null : (wy?.id ?? null)
   const selectedYear = wy?.year != null ? String(wy?.year) : null
 
-  const isDirectorOrAdmin =
-    user?.role === 'ADMINISTRADOR' ||
-    user?.role === 'SUPER_ADMIN' ||
-    user?.role === 'DIRECTOR'
+  const isDirectorOrAdmin = user?.role === 'SUPER_ADMIN' || user?.role === 'DIRECTOR'
 
   const {
     isActive,
@@ -59,7 +56,7 @@ export function TourOrchestrator() {
   // así no reaparece en cada equipo ni pasa de una cuenta a otra.
   const userId = user?.id ?? null
   const { data: savedGuide } = useQuery({
-    queryKey: ['setupGuide', userId],
+    queryKey: setupGuideQueryKey(userId),
     queryFn: SetupGuideService.get,
     staleTime: Infinity,
     enabled: Boolean(isDirectorOrAdmin && userId),

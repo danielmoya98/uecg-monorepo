@@ -491,6 +491,18 @@ describe('UsersService - Pruebas Unitarias y de Jerarquía ABAC', () => {
       await expect(service.setSetupGuide('u1', { key: YEAR, state: null })).resolves.toEqual({});
     });
 
+    it('la guía de bienvenida se conserva aunque se llegue al tope de gestiones', async () => {
+      const years = Object.fromEntries(
+        Array.from({ length: 25 }, (_, i) => [`00000000-0000-0000-0000-${String(i).padStart(12, '0')}`, 'COMPLETED']),
+      );
+      mockPrisma.user.findUnique.mockResolvedValue({ setupGuide: { 'welcome-tour': 'COMPLETED', ...years } });
+      mockPrisma.user.update.mockResolvedValue({});
+      const next = await service.setSetupGuide('u1', { key: YEAR, state: 'DISMISSED' });
+      expect(Object.keys(next)).toHaveLength(20);
+      expect(next['welcome-tour']).toBe('COMPLETED');
+      expect(next[YEAR]).toBe('DISMISSED');
+    });
+
     it('sin datos previos (null) devuelve un estado vacío', async () => {
       mockPrisma.user.findUnique.mockResolvedValue({ setupGuide: null });
       await expect(service.getSetupGuide('u1')).resolves.toEqual({});
