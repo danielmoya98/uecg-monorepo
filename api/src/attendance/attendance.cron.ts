@@ -257,6 +257,16 @@ export class AttendanceCronService {
 
       if (absentEnrollments.length === 0) return;
 
+      // 🔥 SALVAVIDAS: si NADIE del turno tiene registro, no hubo toma de asistencia
+      // (día sin clases no cargado en el calendario, portería sin usar, corte de luz...).
+      // Marcar ausente a todo el turno llenaría el panel y los boletines de faltas falsas.
+      if (absentEnrollments.length === activeEnrollments.length) {
+        this.logger.warn(
+          `[CRON ${shift}] Sin faltas automáticas: ningún estudiante del turno tiene registro hoy en ${firstPeriod.name}.`,
+        );
+        return;
+      }
+
       // 🔥 3. Buscar licencias/justificaciones aprobadas vigentes para hoy
       const activeJustifications =
         await this.prisma.attendanceJustification.findMany({
