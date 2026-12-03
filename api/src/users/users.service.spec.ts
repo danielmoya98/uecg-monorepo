@@ -10,6 +10,7 @@ import {
 import { AuthenticatedUser } from '../auth/interfaces/authenticated-user.interface';
 import * as bcrypt from 'bcrypt';
 import { EventEmitter2 } from '@nestjs/event-emitter';
+import { InstitutionConfigService } from '../institutions/institution-config.service';
 
 // Mock bcrypt for fast password validation tests
 jest.mock('bcrypt', () => ({
@@ -32,6 +33,12 @@ describe('UsersService - Pruebas Unitarias y de Jerarquía ABAC', () => {
     userSession: {
       deleteMany: jest.fn(),
     },
+    institution: { findFirst: jest.fn(), update: jest.fn() },
+    academicYear: { updateMany: jest.fn() },
+    teacherAssignment: { findMany: jest.fn(), updateMany: jest.fn() },
+    scheduleSlot: { updateMany: jest.fn() },
+    classroom: { findMany: jest.fn(), updateMany: jest.fn() },
+    teacherSubstitution: { count: jest.fn(), updateMany: jest.fn() },
     role: {
       findUnique: jest.fn(),
     },
@@ -51,6 +58,8 @@ describe('UsersService - Pruebas Unitarias y de Jerarquía ABAC', () => {
     emit: jest.fn(),
   };
 
+  const mockInstitutionConfig = { invalidate: jest.fn() };
+
   beforeEach(async () => {
     const module: TestingModule = await Test.createTestingModule({
       providers: [
@@ -58,6 +67,7 @@ describe('UsersService - Pruebas Unitarias y de Jerarquía ABAC', () => {
         { provide: PrismaService, useValue: mockPrisma },
         { provide: EncryptionService, useValue: mockEncryption },
         { provide: EventEmitter2, useValue: mockEventEmitter },
+        { provide: InstitutionConfigService, useValue: mockInstitutionConfig },
       ],
     }).compile();
 
@@ -484,6 +494,61 @@ describe('UsersService - Pruebas Unitarias y de Jerarquía ABAC', () => {
     it('sin datos previos (null) devuelve un estado vacío', async () => {
       mockPrisma.user.findUnique.mockResolvedValue({ setupGuide: null });
       await expect(service.getSetupGuide('u1')).resolves.toEqual({});
+    });
+  });
+  describe('Cambio de personal', () => {
+    const director = { userId: 'dir', role: 'DIRECTOR', permissions: ['manage:all:User'] } as unknown as AuthenticatedUser;
+    const docente = { id: 't1', role: { name: 'DOCENTE' }, status: 'ACTIVE' };
+    const nuevo = { status: 'ACTIVE', role: { name: 'DOCENTE' } };
+
+    it('lista lo que el docente tiene a cargo en gestiones abiertas', async () => {
+      mockPrisma.user.findUnique.mockResolvedValue(docente);
+      mockPrisma.teacherAssignment.findMany.mockResolvedValue([
+        { id: 'a1', subject: { name: 'Lenguaje' }, classroom: { grade: 'SEGUNDO', section: 'A', level: 'SECUNDARIA' } },
+      ]);
+      mockPrisma.classroom.findMany.mockResolvedValue([{ id: 'c1', grade: 'SEGUNDO', section: 'A', level: 'SECUNDARIA' }]);
+      mockPrisma.teacherSubstitution.count.mockResolvedValue(1);
+      mockPrisma.institution.findFirst.mockResolvedValue({ directorId: 'otro' });
+
+      const r = await service.getResponsibilities('t1', director);
+      expect(r.assignments).toEqual([{ id: 'a1', subject: 'Lenguaje', classroom: 'SEGUNDO "A" SECUNDARIA' }]);
+      expect(r.advisorOf).toHaveLength(1);
+      expect(r.activeSubstitutions).toBe(1);
+      expect(r.isDirectorTitular).toBe(false);
+    });
+
+    it('traspasa materias con su horario, asesorías y suplencias a otro docente activo', async () => {
+      mockPrisma.user.findUnique.mockResolvedValueOnce(docente).mockResolvedValueOnce(nuevo);
+      mockPrisma.teacherAssignment.findMany.mockResolvedValue([{ id: 'a1' }, { id: 'a2' }]);
+      mockPrisma.classroom.updateMany.mockResolvedValue({ count: 1 });
+      mockPrisma.teacherSubstitution.updateMany.mockResolvedValue({ count: 0 });
+
+      const r = await service.handover('t1', 't2', director);
+      expect(r).toMatchObject({ assignments: 2, advisorOf: 1, substitutions: 0 });
+      expect(mockPrisma.teacherAssignment.updateMany).toHaveBeenCalledWith({ where: { id: { in: ['a1', 'a2'] } }, data: { teacherId: 't2' } });
+      expect(mockPrisma.scheduleSlot.updateMany).toHaveBeenCalledWith({ where: { teacherAssignmentId: { in: ['a1', 'a2'] } }, data: { teacherId: 't2' } });
+    });
+
+    it('no traspasa a una cuenta inactiva o que no es docente', async () => {
+      mockPrisma.user.findUnique.mockResolvedValueOnce(docente).mockResolvedValueOnce({ status: 'INACTIVE', role: { name: 'DOCENTE' } });
+      await expect(service.handover('t1', 't2', director)).rejects.toThrow(BadRequestException);
+      expect(mockPrisma.teacherAssignment.updateMany).not.toHaveBeenCalled();
+    });
+
+    it('dar de baja al director titular deja el cargo vacante y guarda su nombre en las gestiones cerradas', async () => {
+      const superAdmin = { userId: 'root', role: 'SUPER_ADMIN', permissions: ['manage:all:all'] } as unknown as AuthenticatedUser;
+      mockPrisma.user.findUnique.mockResolvedValue({ id: 'd1', role: { name: 'DIRECTOR' }, status: 'ACTIVE' });
+      mockPrisma.institution.findFirst
+        .mockResolvedValueOnce({ id: 'inst', directorId: 'd1' })
+        .mockResolvedValueOnce({ director: { fullName: 'Lic. Saliente' } });
+
+      await service.remove('d1', superAdmin);
+      expect(mockPrisma.academicYear.updateMany).toHaveBeenCalledWith({
+        where: { status: 'CLOSED', directorName: null },
+        data: { directorName: 'Lic. Saliente' },
+      });
+      expect(mockPrisma.institution.update).toHaveBeenCalledWith({ where: { id: 'inst' }, data: { directorId: null } });
+      expect(mockInstitutionConfig.invalidate).toHaveBeenCalled();
     });
   });
 });

@@ -1,4 +1,5 @@
 import { PowerOff, UserCheck, Key } from 'lucide-react'
+import type { ReactNode } from 'react'
 import { Spinner, Button } from '@/shared/ui'
 
 interface UserActionConfirmProps {
@@ -8,6 +9,10 @@ interface UserActionConfirmProps {
   onConfirm: () => void
   isSubmitting: boolean
   isGeneratingPDF?: boolean
+  /** Contenido extra antes de los botones (p. ej. el traspaso al inactivar). */
+  children?: ReactNode
+  /** Texto del botón de confirmar, si cambia según lo elegido. */
+  confirmText?: string
 }
 
 export default function UserActionConfirm({
@@ -17,6 +22,8 @@ export default function UserActionConfirm({
   onConfirm,
   isSubmitting,
   isGeneratingPDF,
+  children,
+  confirmText,
 }: UserActionConfirmProps) {
   const isProcessing = isSubmitting || isGeneratingPDF
 
@@ -74,6 +81,8 @@ export default function UserActionConfirm({
         </p>
       </div>
 
+      {children}
+
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-1">
         <Button variant="secondary" size="lg"
           onClick={onCancel}
@@ -92,7 +101,7 @@ export default function UserActionConfirm({
               <Spinner size="sm" label="" /> Procesando...
             </>
           ) : (
-            <>{btnText}</>
+            <>{confirmText ?? btnText}</>
           )}
         </button>
       </div>

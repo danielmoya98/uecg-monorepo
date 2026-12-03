@@ -42,7 +42,8 @@ const RULES: Rule[] = [
 
   // ── Usuarios y roles ──────────────────────────────────
   ['POST', /\/users\/[^/]+\/reset-password$/, 'USUARIOS Y ROLES', 'USER_RESET_PASSWORD', 'Restableció la contraseña de un usuario'],
-  ['PATCH', /\/users\/[^/]+\/reactivate$/, 'USUARIOS Y ROLES', 'USER_REACTIVATE', 'Reactivó una cuenta de usuario'],
+  ['POST', /\/users\/[^/]+\/handover$/, 'USUARIOS Y ROLES', 'USER_HANDOVER', 'Traspasó materias y asesorías a otro docente'],
+  ['PATCH', /\/users\/[^/]+\/reactivate$/,'USUARIOS Y ROLES', 'USER_REACTIVATE', 'Reactivó una cuenta de usuario'],
   ['POST', /\/users$/, 'USUARIOS Y ROLES', 'USER_CREATE', 'Creó un usuario'],
   ['PATCH', /\/users\/[^/]+$/, 'USUARIOS Y ROLES', 'USER_UPDATE', 'Actualizó un usuario'],
   ['DELETE', /\/users\/[^/]+$/, 'USUARIOS Y ROLES', 'USER_DEACTIVATE', 'Desactivó una cuenta de usuario'],

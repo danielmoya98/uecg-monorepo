@@ -3955,6 +3955,7 @@ export const AcademicYearScalarFieldEnum = {
   status: 'status',
   gradingMode: 'gradingMode',
   continuityConfirmedAt: 'continuityConfirmedAt',
+  directorName: 'directorName',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const

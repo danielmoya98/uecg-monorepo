@@ -30,6 +30,7 @@ describe("AcademicYearsService - Pruebas Unitarias", () => {
     classroom: {
       count: jest.fn(),
     },
+    institution: { findFirst: jest.fn().mockResolvedValue({ director: { fullName: "Lic. Titular" } }) },
     trimester: {
       deleteMany: jest.fn(),
     },
@@ -362,7 +363,8 @@ describe("AcademicYearsService - Pruebas Unitarias", () => {
       await service.create(dto);
 
       expect(mockPrisma.academicYear.updateMany).toHaveBeenCalledWith(
-        expect.objectContaining({ data: { status: AcademicStatus.CLOSED } }),
+        // La gestión cerrada guarda al director que la cerró para sus planillas.
+        expect.objectContaining({ data: { status: AcademicStatus.CLOSED, directorName: "Lic. Titular" } }),
       );
       expect(mockPrisma.academicYear.create).toHaveBeenCalled();
     });

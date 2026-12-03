@@ -11,6 +11,7 @@ import { PrismaService } from '../prisma/prisma.service';
 import { PaginationDto } from '../common/dto/pagination.dto';
 import { NotificationChannel } from '../../prisma/generated/client';
 import { InstitutionConfigService } from './institution-config.service';
+import { keepOutgoingDirectorOnClosedYears } from '../academic-years/director-snapshot';
 import {
   INSTITUTION_EVENTS,
   InstitutionCreatedEvent,
@@ -155,14 +156,22 @@ export class InstitutionsService {
       await this.validateDirectorRole(updateData.directorId);
     }
 
-    const updated = await this.prisma.institution.update({
-      where: { id },
-      data: updateData,
-      include: {
-        director: {
-          select: { id: true, fullName: true, email: true, ci: true },
+    const directorChanges =
+      updateData.directorId !== undefined &&
+      (updateData.directorId || null) !== institution.directorId;
+
+    const updated = await this.prisma.$transaction(async (tx) => {
+      // Las gestiones ya cerradas conservan en sus planillas al director saliente.
+      if (directorChanges) await keepOutgoingDirectorOnClosedYears(tx);
+      return tx.institution.update({
+        where: { id },
+        data: updateData,
+        include: {
+          director: {
+            select: { id: true, fullName: true, email: true, ci: true },
+          },
         },
-      },
+      });
     });
     this.institutionConfig.invalidate();
 

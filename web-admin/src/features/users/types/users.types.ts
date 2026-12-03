@@ -30,3 +30,11 @@ export interface UpdateUserPayload {
   fullName: string
   role: string
 }
+
+/** Lo que una persona tiene a cargo en las gestiones abiertas (antes de darla de baja). */
+export interface StaffResponsibilities {
+  assignments: { id: string; subject: string; classroom: string }[]
+  advisorOf: { id: string; classroom: string }[]
+  activeSubstitutions: number
+  isDirectorTitular: boolean
+}

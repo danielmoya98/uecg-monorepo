@@ -324,6 +324,8 @@ model AcademicYear {
   gradingMode GradingMode @default(DIRECT_SHEET) @map("grading_mode")
   /// Cierre: cuándo Dirección confirmó quién continúa la gestión siguiente.
   continuityConfirmedAt DateTime? @map("continuity_confirmed_at")
+  /// Director titular al cerrar la gestión: sus planillas lo imprimen aunque después cambie.
+  directorName String? @map("director_name")
 
   classrooms Classroom[]
 

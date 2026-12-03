@@ -45,7 +45,9 @@ describe('InstitutionsService', () => {
     notificationFrequency: 'ALERTS_ONLY',
   };
 
-  const mockPrisma = {
+  const mockPrisma: any = {
+    $transaction: jest.fn((cb: (tx: unknown) => unknown) => cb(mockPrisma)),
+    academicYear: { updateMany: jest.fn() },
     institution: {
       findUnique: jest.fn(),
       findFirst: jest.fn(),

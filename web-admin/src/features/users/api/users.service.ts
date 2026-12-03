@@ -1,6 +1,12 @@
 import { newUuid } from '@/shared/utils/uuid'
 import { api } from '@/shared/api/client'
-import type { User, CreateUserPayload, UpdateUserPayload, UsersResponse } from '../types/users.types'
+import type {
+  User,
+  CreateUserPayload,
+  UpdateUserPayload,
+  UsersResponse,
+  StaffResponsibilities,
+} from '../types/users.types'
 
 export const UsersService = {
   getAll: async (
@@ -48,6 +54,21 @@ export const UsersService = {
   delete: async (id: string): Promise<User> => {
     const response = await api.delete(`/users/${id}`)
     return response.data.data !== undefined ? response.data.data : response.data
+  },
+
+  /** Materias, asesorías y suplencias a cargo en gestiones abiertas, y si es director titular. */
+  getResponsibilities: async (id: string): Promise<StaffResponsibilities> => {
+    const response = await api.get(`/users/${id}/responsibilities`)
+    return response.data
+  },
+
+  /** Pasa a otro docente todo lo que la persona tiene a cargo en gestiones abiertas. */
+  handover: async (
+    id: string,
+    toUserId: string,
+  ): Promise<{ assignments: number; advisorOf: number; substitutions: number }> => {
+    const response = await api.post(`/users/${id}/handover`, { toUserId })
+    return response.data
   },
 
   reactivate: async (id: string): Promise<User> => {
