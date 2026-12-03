@@ -42,7 +42,12 @@ export const QRScannerView = ({
 
   return (
     <div className="animate-in fade-in duration-300">
-      <QRScanner classPeriodIds={selectedBlock.classPeriodIds} />
+      {/* Con curso y materia, el servidor valida la clase exacta del bloque. */}
+      <QRScanner
+        classPeriodIds={selectedBlock.classPeriodIds}
+        classroomId={selectedBlock.classroomId}
+        teacherAssignmentId={selectedBlock.teacherAssignmentId}
+      />
     </div>
   )
 }

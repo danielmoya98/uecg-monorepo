@@ -69,6 +69,7 @@ class AppRouter {
                   .toList(),
               courseTitle: extra?['courseTitle'] as String?,
               classroomId: extra?['classroomId'] as String?,
+              teacherAssignmentId: extra?['teacherAssignmentId'] as String?,
             ),
           );
         },

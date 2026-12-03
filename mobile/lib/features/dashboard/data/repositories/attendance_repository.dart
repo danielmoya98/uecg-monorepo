@@ -188,12 +188,15 @@ class AttendanceRepository {
     required String qrToken,
     required List<String> classPeriodIds,
     String? classroomId,
+    String? teacherAssignmentId,
   }) async {
     try {
       final payload = {
         'qrToken': qrToken,
         if (classroomId != null && classroomId.isNotEmpty)
           'classroomId': classroomId,
+        if (teacherAssignmentId != null && teacherAssignmentId.isNotEmpty)
+          'teacherAssignmentId': teacherAssignmentId,
         'method': 'QR',
         'classPeriodIds': classPeriodIds,
         if (classPeriodIds.isNotEmpty) 'classPeriodId': classPeriodIds.first,
@@ -206,9 +209,10 @@ class AttendanceRepository {
           : data as Map<String, dynamic>;
       return QRAttendanceResultModel.fromJson(map);
     } on DioException catch (e) {
-      final message =
-          apiErrorMessage(e, 'Error al validar carnet QR');
-      throw Exception(message);
+      throw ScanRejected(
+        apiErrorMessage(e, 'Error al validar carnet QR'),
+        apiErrorCode(e),
+      );
     }
   }
 
@@ -302,4 +306,17 @@ class AttendanceRepository {
     }
     return OfflineSyncResult(synced: syncedCount, pending: remainingQueue.length, rejected: rejected);
   }
+}
+
+/// Lectura QR rechazada por la API, con su código (p. ej. `STUDENT_NOT_IN_CLASS`,
+/// `SCAN_TOO_EARLY`, `SCAN_CLASS_ENDED`) para mostrar el aviso adecuado.
+class ScanRejected implements Exception {
+  final String message;
+  final String? code;
+  const ScanRejected(this.message, this.code);
+
+  bool get isForeignStudent => code == 'STUDENT_NOT_IN_CLASS';
+
+  @override
+  String toString() => message;
 }

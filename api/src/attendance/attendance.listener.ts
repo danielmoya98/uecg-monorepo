@@ -6,7 +6,9 @@ import { SystemNotificationsService } from '../system-notifications/system-notif
 import {
   AttendanceStatus,
   NotificationFrequency,
+  SystemNotificationType,
 } from '../../prisma/generated/client';
+import { SystemPermissions } from '../auth/constants/permissions.constant';
 
 @Injectable()
 export class AttendanceListener {
@@ -33,6 +35,31 @@ export class AttendanceListener {
         `Error enviando notificación Push para enrollment ${payload.enrollmentId}`,
         error,
       );
+    }
+  }
+
+  /**
+   * Un carnet de otro curso en el escáner de una clase: no se registró, y Dirección
+   * (quien gestiona la asistencia) recibe el aviso en la campana y en el celular.
+   */
+  @OnEvent('attendance.qr.foreign-student', { async: true })
+  async handleForeignStudentScan(p: {
+    studentName: string;
+    ownLabel: string;
+    blockLabel: string;
+    subjectName: string;
+    time: string;
+  }) {
+    try {
+      await this.notificationsService.notifyPermission([SystemPermissions.MANAGE_ALL_ATTENDANCE], {
+        type: SystemNotificationType.WARNING,
+        title: 'Carnet de otro curso en clase',
+        message: `${p.studentName} (${p.ownLabel}) intentó registrar asistencia en ${p.subjectName} de ${p.blockLabel} a las ${p.time}. No se registró.`,
+        link: '/attendance',
+        metadata: { type: 'QR_FOREIGN_STUDENT' },
+      });
+    } catch (error) {
+      this.logger.error('No se pudo avisar del carnet de otro curso', error);
     }
   }
 

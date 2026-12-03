@@ -68,12 +68,16 @@ class QRAttendanceResultModel {
   final String message;
   final DateTime timestamp;
 
+  /// El estudiante ya tenía registro en esta clase: no se volvió a marcar.
+  final bool alreadyRegistered;
+
   const QRAttendanceResultModel({
     required this.status,
     required this.studentName,
     required this.rudeCode,
     required this.message,
     required this.timestamp,
+    this.alreadyRegistered = false,
   });
 
   factory QRAttendanceResultModel.fromJson(Map<String, dynamic> json) {
@@ -90,9 +94,12 @@ class QRAttendanceResultModel {
       rudeCode: (dataMap['rudeCode'] as String?) ??
           (json['rudeCode'] as String?) ??
           '',
-      message: (json['message'] as String?) ?? 'Asistencia registrada',
+      message: (dataMap['message'] as String?) ??
+          (json['message'] as String?) ??
+          'Asistencia registrada',
       timestamp: DateTime.tryParse(dataMap['timestamp']?.toString() ?? '') ??
           DateTime.now(),
+      alreadyRegistered: dataMap['alreadyRegistered'] == true,
     );
   }
 }
