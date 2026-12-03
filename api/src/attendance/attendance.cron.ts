@@ -1,4 +1,6 @@
-import { Injectable, Logger } from '@nestjs/common';
+import { Inject, Injectable, Logger } from '@nestjs/common';
+import { CACHE_MANAGER } from '@nestjs/cache-manager';
+import type { Cache } from 'cache-manager';
 import { Cron } from '@nestjs/schedule';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { PrismaService } from '../prisma/prisma.service';
@@ -18,7 +20,22 @@ export class AttendanceCronService {
     private prisma: PrismaService,
     private seasons: CalendarSeasonsService,
     private eventEmitter: EventEmitter2,
+    @Inject(CACHE_MANAGER) private cache: Cache,
   ) {}
+
+  /** Un aviso por curso, periodo y día: sin esto el docente recibía el mismo push cada 15 min. */
+  private static readonly ALERT_TTL_MS = 24 * 60 * 60 * 1000;
+
+  private async firstAlertToday(key: string): Promise<boolean> {
+    try {
+      if (await this.cache.get(key)) return false;
+      await this.cache.set(key, 1, AttendanceCronService.ALERT_TTL_MS);
+    } catch (error) {
+      // Sin Redis preferimos avisar de más a no avisar.
+      this.logger.warn(`No se pudo consultar el registro de avisos: ${String(error)}`);
+    }
+    return true;
+  }
 
   @Cron('0 14 * * 1-5')
   async handleMorningClosing() {
@@ -31,11 +48,12 @@ export class AttendanceCronService {
   }
 
   /**
-   * ⏰ Cron Vigilante: Monitorea cada 15 minutos en horario escolar (Lunes a Viernes 08:00 - 18:00)
+   * ⏰ Cron Vigilante: Monitorea cada 15 minutos en horario escolar (Lunes a Viernes 07:00 - 20:45,
+   * para cubrir los periodos finales del turno tarde).
    * Detecta periodos de clase que concluyeron hace más de 15 minutos sin registro de asistencia.
    * Usa las horas del horario de invierno cuando hay una temporada vigente.
    */
-  @Cron('*/15 8-18 * * 1-5')
+  @Cron('*/15 7-20 * * 1-5')
   async monitorUnregisteredClassPeriods() {
     // 1. Validar trimestre activo
     const activeTrimester = await this.prisma.trimester.findFirst({
@@ -125,7 +143,8 @@ export class AttendanceCronService {
         },
       });
 
-      if (!existingAttendance) {
+      const alertKey = `attendance:unregistered-alert:${dateOnly.toISOString().slice(0, 10)}:${slot.classroomId}:${slot.classPeriodId}`;
+      if (!existingAttendance && (await this.firstAlertToday(alertKey))) {
         // Buscar si existe un suplente activo hoy para esta materia
         const activeSub = await this.prisma.teacherSubstitution.findFirst({
           where: {
