@@ -26,6 +26,7 @@ import { TrimestersService } from "../trimesters/trimesters.service";
 import { PaginationDto } from "../common/dto/pagination.dto";
 
 import { AcademicStatus } from "../../prisma/generated/client";
+import { directorNameFor } from "./director-snapshot";
 
 @Injectable()
 export class AcademicYearsService {
@@ -135,8 +136,17 @@ export class AcademicYearsService {
 
       data: {
         status: AcademicStatus.CLOSED,
+        // Sus planillas seguirán firmadas por quien la cerró aunque cambie el titular.
+        directorName: await this.currentDirectorName(tx),
       },
     });
+  }
+
+  private async currentDirectorName(tx: any): Promise<string | null> {
+    const institution = await tx.institution.findFirst({
+      select: { director: { select: { fullName: true } } },
+    });
+    return directorNameFor(null, institution?.director?.fullName);
   }
 
   // ======================================================
@@ -475,10 +485,16 @@ export class AcademicYearsService {
         await this.deactivateOtherActiveYears(tx, id);
       }
 
+      const closing =
+        data.status === AcademicStatus.CLOSED &&
+        currentYear.status !== AcademicStatus.CLOSED;
+
       return tx.academicYear.update({
         where: { id },
 
-        data,
+        data: closing
+          ? { ...data, directorName: await this.currentDirectorName(tx) }
+          : data,
       });
     });
 

@@ -17,6 +17,8 @@ import { AuthenticatedUser } from '../auth/interfaces/authenticated-user.interfa
 import { SystemPermissions } from '../auth/constants/permissions.constant';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { getAccountStanding } from '../common/account-standing';
+import { InstitutionConfigService } from '../institutions/institution-config.service';
+import { keepOutgoingDirectorOnClosedYears } from '../academic-years/director-snapshot';
 import {
   SETUP_GUIDE_STATES,
   type SetSetupGuideDto,
@@ -42,6 +44,7 @@ export class UsersService {
     private prisma: PrismaService,
     private encryptionService: EncryptionService, // 🔥 INYECTADO
     private eventEmitter: EventEmitter2,
+    private institutionConfig: InstitutionConfigService,
   ) {}
 
   // ==========================================
@@ -454,18 +457,129 @@ export class UsersService {
     };
   }
 
+  /**
+   * Lo que una persona tiene a cargo en las gestiones abiertas: antes de darla de
+   * baja se traspasa, o sus cursos quedan sin quien tome lista ni cargue notas.
+   */
+  async getResponsibilities(id: string, requestingUser: AuthenticatedUser) {
+    await this.findUserOrFailAndValidate(id, requestingUser);
+    const openYear = { academicYear: { status: { not: 'CLOSED' as const } } };
+    const label = (c: { grade: string; section: string; level: string }) =>
+      `${c.grade} "${c.section}" ${c.level}`;
+
+    const [assignments, advisorOf, substitutions, institution] = await Promise.all([
+      this.prisma.teacherAssignment.findMany({
+        where: { teacherId: id, classroom: openYear },
+        select: {
+          id: true,
+          subject: { select: { name: true } },
+          classroom: { select: { grade: true, section: true, level: true } },
+        },
+      }),
+      this.prisma.classroom.findMany({
+        where: { advisorId: id, ...openYear },
+        select: { id: true, grade: true, section: true, level: true },
+      }),
+      this.prisma.teacherSubstitution.count({
+        where: { substituteTeacherId: id, status: 'ACTIVE' },
+      }),
+      this.prisma.institution.findFirst({ select: { directorId: true } }),
+    ]);
+
+    return {
+      assignments: assignments.map((a) => ({
+        id: a.id,
+        subject: a.subject.name,
+        classroom: label(a.classroom),
+      })),
+      advisorOf: advisorOf.map((c) => ({ id: c.id, classroom: label(c) })),
+      activeSubstitutions: substitutions,
+      isDirectorTitular: institution?.directorId === id,
+    };
+  }
+
+  /**
+   * Pasa a otro docente todo lo que alguien tiene a cargo en las gestiones abiertas:
+   * sus materias (con su horario), sus asesorías y las suplencias que cubre. Lo ya
+   * registrado (notas, asistencia, auditoría) sigue a nombre de quien lo hizo.
+   */
+  async handover(id: string, toUserId: string, requestingUser: AuthenticatedUser) {
+    await this.findUserOrFailAndValidate(id, requestingUser);
+    if (id === toUserId) throw new BadRequestException('Elige a otra persona para el traspaso.');
+
+    const target = await this.prisma.user.findUnique({
+      where: { id: toUserId },
+      select: { status: true, role: { select: { name: true } } },
+    });
+    if (!target || target.status !== 'ACTIVE' || target.role?.name !== 'DOCENTE') {
+      throw new BadRequestException('El traspaso solo puede ir a un docente con la cuenta activa.');
+    }
+
+    const openYear = { academicYear: { status: { not: 'CLOSED' as const } } };
+    const result = await this.prisma.$transaction(async (tx) => {
+      const assignmentIds = (
+        await tx.teacherAssignment.findMany({
+          where: { teacherId: id, classroom: openYear },
+          select: { id: true },
+        })
+      ).map((a) => a.id);
+
+      await tx.teacherAssignment.updateMany({
+        where: { id: { in: assignmentIds } },
+        data: { teacherId: toUserId },
+      });
+      // El horario de cada materia va con ella.
+      await tx.scheduleSlot.updateMany({
+        where: { teacherAssignmentId: { in: assignmentIds } },
+        data: { teacherId: toUserId },
+      });
+      const advisor = await tx.classroom.updateMany({
+        where: { advisorId: id, ...openYear },
+        data: { advisorId: toUserId },
+      });
+      const substitutions = await tx.teacherSubstitution.updateMany({
+        where: { substituteTeacherId: id, status: 'ACTIVE' },
+        data: { substituteTeacherId: toUserId },
+      });
+      return {
+        assignments: assignmentIds.length,
+        advisorOf: advisor.count,
+        substitutions: substitutions.count,
+      };
+    });
+
+    this.eventEmitter.emit('user.updated', {
+      action: 'HANDOVER_USER',
+      performedById: requestingUser.userId,
+      targetUserId: id,
+      changes: { toUserId, ...result },
+      description: `Traspaso de materias y asesorías a otro docente`,
+    });
+
+    return { message: 'Traspaso realizado', ...result };
+  }
+
   async remove(id: string, requestingUser: AuthenticatedUser) {
     await this.findUserOrFailAndValidate(id, requestingUser);
 
-    await this.prisma.$transaction([
-      this.prisma.user.update({
+    const vacatedDirector = await this.prisma.$transaction(async (tx) => {
+      await tx.user.update({
         where: { id },
         data: { status: 'INACTIVE' },
-      }),
-      this.prisma.userSession.deleteMany({
+      });
+      await tx.userSession.deleteMany({
         where: { userId: id },
-      }),
-    ]);
+      });
+      // Director titular dado de baja: el cargo queda vacante (y el panel lo avisa).
+      const institution = await tx.institution.findFirst({ select: { id: true, directorId: true } });
+      if (institution?.directorId === id) {
+        await keepOutgoingDirectorOnClosedYears(tx);
+        await tx.institution.update({ where: { id: institution.id }, data: { directorId: null } });
+        return true;
+      }
+      return false;
+    });
+    if (vacatedDirector) this.institutionConfig.invalidate();
 
     this.eventEmitter.emit('user.deactivated', {
       action: 'DEACTIVATE_USER',

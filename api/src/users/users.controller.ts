@@ -20,6 +20,7 @@ import { UpdateUserDto } from './dto/update-user.dto';
 import { ChangePasswordDto } from './dto/change-password.dto';
 import { FindAllUsersDto } from './dto/find-all-users.dto';
 import { SetSetupGuideDto } from './dto/setup-guide.dto';
+import { HandoverDto } from './dto/handover.dto';
 import {
   ApiTags,
   ApiOperation,
@@ -184,6 +185,25 @@ export class UsersController {
     @CurrentUser() user: AuthenticatedUser,
   ) {
     return this.usersService.update(id, updateUserDto, user);
+  }
+
+  @Get(':id/responsibilities')
+  @RequirePermissions(SystemPermissions.MANAGE_ALL_USER)
+  @ApiOperation({ summary: 'Materias, asesorías y suplencias a cargo (gestiones abiertas) y si es director titular' })
+  getResponsibilities(@Param('id') id: string, @CurrentUser() user: AuthenticatedUser) {
+    return this.usersService.getResponsibilities(id, user);
+  }
+
+  @Post(':id/handover')
+  @RequirePermissions(SystemPermissions.MANAGE_ALL_USER)
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({ summary: 'Traspasa a otro docente sus materias, asesorías y suplencias de las gestiones abiertas' })
+  handover(
+    @Param('id') id: string,
+    @Body() dto: HandoverDto,
+    @CurrentUser() user: AuthenticatedUser,
+  ) {
+    return this.usersService.handover(id, dto.toUserId, user);
   }
 
   @Delete(':id')

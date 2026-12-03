@@ -14,6 +14,7 @@ import { InstitutionConfigService } from '../institutions/institution-config.ser
 import { SystemPermissions } from '../auth/constants/permissions.constant';
 import type { AuthenticatedUser } from '../auth/interfaces/authenticated-user.interface';
 import { AttendanceSheetExportDto } from './dto/attendance-sheet.dto';
+import { directorNameFor } from '../academic-years/director-snapshot';
 import {
   AttendanceSheetPdf,
   type AttendanceSheetClassroom,
@@ -361,7 +362,8 @@ export class AttendanceSheetService {
         rueCode: institution?.rueCode,
         district: institution?.district,
         municipality: institution?.municipality,
-        directorName: (institution as any)?.director?.fullName ?? null,
+        // Gestión cerrada: firma quien la cerró, aunque hoy el titular sea otro.
+        directorName: directorNameFor(classrooms[0]?.academicYear, (institution as any)?.director?.fullName),
       },
       periodTitle: `PLANILLA DE ASISTENCIA — ${title}`,
       rangeLabel:

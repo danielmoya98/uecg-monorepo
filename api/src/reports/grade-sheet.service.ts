@@ -13,6 +13,7 @@ import { InstitutionConfigService } from '../institutions/institution-config.ser
 import { SystemPermissions } from '../auth/constants/permissions.constant';
 import type { AuthenticatedUser } from '../auth/interfaces/authenticated-user.interface';
 import { GradeSheetExportDto } from './dto/grade-sheet.dto';
+import { directorNameFor } from '../academic-years/director-snapshot';
 import {
   GradeSheetPdf,
   type GradeSheetData,
@@ -121,7 +122,8 @@ export class GradeSheetService {
         rueCode: institution?.rueCode,
         district: institution?.district,
         municipality: institution?.municipality,
-        directorName: (institution as any)?.director?.fullName ?? null,
+        // Gestión cerrada: firma quien la cerró, aunque hoy el titular sea otro.
+        directorName: directorNameFor(classroom.academicYear, (institution as any)?.director?.fullName),
       },
       classroom: {
         title: `${cap(classroom.grade)} "${classroom.section}"`,

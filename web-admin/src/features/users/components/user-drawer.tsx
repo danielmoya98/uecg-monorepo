@@ -11,6 +11,10 @@ import type { DrawerMode } from '../hooks/use-users-data'
 import type { User } from '../types/users.types'
 
 import UserActionConfirm from './user-action-confirm'
+import StaffHandover from './staff-handover'
+import { useStaffHandover } from '../hooks/use-staff-handover'
+import { UsersService } from '../api/users.service'
+import { apiErrorMessage } from '@/shared/api/api-error'
 import UserForm from './user-form'
 import { logger } from '@/shared/utils/logger'
 import type { useUsersData } from '../hooks/use-users-data'
@@ -55,6 +59,11 @@ export default function UserDrawer({
   const [generatedEmail, setGeneratedEmail] = useState('')
   const [generatedPassword, setGeneratedPassword] = useState('')
   const [isGeneratingPDF, setIsGeneratingPDF] = useState(false)
+  // Inactivar: lo que tiene a cargo y a quién se traspasa antes de la baja.
+  const [handoverTo, setHandoverTo] = useState('')
+  const [isHandingOver, setIsHandingOver] = useState(false)
+  const handover = useStaffHandover(userData?.id, isOpen && mode === 'delete')
+  useResetOnChange([userData?.id, mode, isOpen], () => setHandoverTo(''))
 
   // 1. Formulario Reactivo con RHF + Zod
   const {
@@ -198,12 +207,24 @@ export default function UserDrawer({
     if (!userData?.id) return
 
     if (mode === 'delete') {
-      onDeactivate(userData.id, {
-        onSuccess: () => {
-          if (onSuccess) onSuccess()
-          onClose()
-        },
-      })
+      const userId = userData.id
+      const deactivate = () =>
+        onDeactivate(userId, {
+          onSuccess: () => {
+            if (onSuccess) onSuccess()
+            onClose()
+          },
+        })
+      if (!handoverTo) return deactivate()
+      // Primero el traspaso: si falla, la cuenta sigue activa y no queda nada huérfano.
+      setIsHandingOver(true)
+      UsersService.handover(userId, handoverTo)
+        .then((r) => {
+          toast.success(`Traspaso hecho: ${r.assignments} materia(s), ${r.advisorOf} asesoría(s)`)
+          deactivate()
+        })
+        .catch((e) => toast.error(apiErrorMessage(e, 'No se pudo hacer el traspaso')))
+        .finally(() => setIsHandingOver(false))
     } else if (mode === 'reactivate') {
       onReactivate(userData.id, {
         onSuccess: () => {
@@ -246,7 +267,8 @@ export default function UserDrawer({
     updateMutation.isPending ||
     deleteMutation.isPending ||
     reactivateMutation.isPending ||
-    resetPasswordMutation.isPending
+    resetPasswordMutation.isPending ||
+    isHandingOver
 
   const titles = {
     create: 'Nuevo Usuario',
@@ -298,7 +320,25 @@ export default function UserDrawer({
             onConfirm={handleConfirmAction}
             isSubmitting={isSubmitting}
             isGeneratingPDF={isGeneratingPDF}
-          />
+            confirmText={
+              mode === 'delete' && handover.hasTeaching
+                ? handoverTo
+                  ? 'Traspasar e inactivar'
+                  : 'Inactivar sin traspaso'
+                : undefined
+            }
+          >
+            {mode === 'delete' && (
+              <StaffHandover
+                duties={handover.duties}
+                isLoading={handover.isLoading}
+                hasTeaching={handover.hasTeaching}
+                teachers={handover.teachers}
+                toUserId={handoverTo}
+                onChange={setHandoverTo}
+              />
+            )}
+          </UserActionConfirm>
         ) : (
           <UserForm
             mode={mode}
