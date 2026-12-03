@@ -7,7 +7,9 @@ import {
   ForbiddenException,
   ConflictException,
   Inject,
+  HttpStatus,
 } from '@nestjs/common';
+import { AppException } from '../common/exceptions/app.exception';
 import { PrismaService } from '../prisma/prisma.service';
 import { IdentityService } from '../identity/identity.service';
 import {
@@ -33,6 +35,13 @@ import {
   CalendarSeasonsService,
   toIso,
 } from '../calendar-seasons/calendar-seasons.service';
+
+const STATUS_ES: Record<AttendanceStatus, string> = {
+  PRESENT: 'presente',
+  LATE: 'atraso',
+  ABSENT: 'falta',
+  EXCUSED: 'licencia',
+};
 
 /** Marca que deja el personal al justificar fuera de los 5 días hábiles. */
 const OUT_OF_TIME_TAG = '[Fuera de plazo]';
@@ -603,9 +612,19 @@ export class AttendanceService {
   // ==========================================
   // REGISTRO QR
   // ==========================================
+  /**
+   * Reglas del escaneo (todas en el servidor, no se confía en el cliente):
+   * 1. Solo en un día lectivo: trimestre abierto, sin feriado ni suspensión.
+   * 2. Solo en un bloque del horario de HOY que esté a cargo de quien escanea
+   *    (titular o suplente) y dentro de su hora del campanario: se abre
+   *    SCAN_OPENS_EARLY_MIN minutos antes del inicio y se cierra al terminar.
+   * 3. Solo estudiantes inscritos en el curso de ese bloque; si es de otro curso
+   *    no se registra y se avisa a Dirección.
+   * 4. Doble marcado: lo ya registrado no se pisa; una falta previa (lista manual
+   *    o cierre automático) se corrige si el estudiante llega dentro de la clase.
+   */
   async registerScan(dto: RegisterAttendanceDto, user: AuthenticatedUser) {
-    await this.ensureActiveTrimesterExists();
-
+    const trimester = await this.ensureActiveTrimesterExists();
     const institution = await this.getInstitutionRules();
 
     if (
@@ -617,133 +636,319 @@ export class AttendanceService {
       );
     }
 
-    const studentId = await this.identityService.validateQrToken(dto.qrToken);
+    const now = new Date();
+    const today = this.boliviaToday();
+    const todayIso = today.toISOString().slice(0, 10);
+    const nowMin = this.boliviaMinutes(now);
 
-    const enrollment = await this.prisma.enrollment.findFirst({
-      where: {
-        studentId,
-        status: 'INSCRITO',
-        academicYear: { status: 'ACTIVE' },
-      },
-      include: { student: true },
-    });
+    await this.assertNotHoliday(today, trimester.academicYearId);
+    const block = await this.resolveScanBlock(dto, user, todayIso, nowMin);
 
-    if (!enrollment)
-      throw new BadRequestException(
-        'El estudiante no tiene una inscripción activa.',
-      );
-
-    await this.verifyTeacherClassroomAccess(user, enrollment.classroomId);
-    await this.assertNotCoveredBySubstitute(
-      user,
-      dto.teacherAssignmentId,
-      this.getSafeLocalDate(new Date()),
-    );
-
-    // Excepción: el estudiante escaneado no pertenece al curso del bloque activo
-    if (dto.classroomId && dto.classroomId !== enrollment.classroomId) {
-      const own = await this.prisma.classroom.findUnique({
-        where: { id: enrollment.classroomId },
-        select: { grade: true, section: true },
-      });
-      throw new BadRequestException(
-        `${enrollment.student.names} ${enrollment.student.lastNamePaterno ?? ''} pertenece a otro curso${
-          own ? ` (${own.grade} "${own.section}")` : ''
-        }. No se registró su asistencia en esta clase.`.replace(/\s+/g, ' '),
+    if (block.coveredBy) {
+      throw new ForbiddenException(
+        `Esta clase está a cargo de ${block.coveredBy} por suplencia: la asistencia la registra el suplente.`,
       );
     }
 
-    const periodIds: string[] =
-      dto.classPeriodIds || (dto.classPeriodId ? [dto.classPeriodId] : []);
-    const firstPeriod = await this.prisma.classPeriod.findUnique({
-      where: { id: periodIds[0] },
+    // ⏰ Solo dentro de la hora del bloque en el campanario.
+    const start = this.toMinutes(block.startTime);
+    const end = this.toMinutes(block.endTime);
+    const opensAt = start - AttendanceService.SCAN_OPENS_EARLY_MIN;
+    if (nowMin < opensAt) {
+      throw new AppException(
+        'SCAN_TOO_EARLY',
+        `${block.subjectName} empieza a las ${block.startTime}: el registro por QR se abre a las ${this.fromMinutes(opensAt)}.`,
+      );
+    }
+    if (nowMin > end) {
+      throw new AppException(
+        'SCAN_CLASS_ENDED',
+        `${block.subjectName} terminó a las ${block.endTime}: ya no se registra asistencia por QR.`,
+      );
+    }
+
+    const studentId = await this.identityService.validateQrToken(dto.qrToken);
+    const enrollment = await this.prisma.enrollment.findFirst({
+      where: { studentId, status: 'INSCRITO', academicYear: { status: 'ACTIVE' } },
+      include: {
+        student: true,
+        classroom: { select: { grade: true, section: true, level: true } },
+      },
     });
+    if (!enrollment) {
+      throw new BadRequestException('El estudiante no tiene una inscripción activa en esta gestión.');
+    }
 
-    if (!firstPeriod)
-      throw new NotFoundException('Periodo de clase no encontrado.');
+    const studentName = `${enrollment.student.names.split(' ')[0]} ${enrollment.student.lastNamePaterno ?? enrollment.student.lastNameMaterno ?? ''}`.trim();
+    const blockLabel = this.classroomLabel(block.classroom);
 
-    // 📅 Sin clases en descanso/suspensión; en invierno el atraso se mide con la hora de la temporada
-    const today = this.getSafeLocalDate(new Date());
-    await this.ensureSchoolDay(today, firstPeriod.shift);
-    const effectiveStartTime = (await this.seasons.forDay(today)).time(firstPeriod).startTime;
+    // 🚫 Estudiante de otro curso: no se registra y se avisa.
+    if (enrollment.classroomId !== block.classroomId) {
+      const ownLabel = this.classroomLabel(enrollment.classroom);
+      await this.reportForeignScan({
+        todayIso,
+        studentId,
+        studentName,
+        ownLabel,
+        blockId: block.id,
+        blockLabel,
+        subjectName: block.subjectName,
+        time: this.fromMinutes(nowMin),
+        scannedBy: user.userId,
+      });
+      throw new AppException(
+        'STUDENT_NOT_IN_CLASS',
+        `${studentName} no pertenece a esta clase: es de ${ownLabel}. No se registró su asistencia.`,
+        HttpStatus.CONFLICT,
+        { studentName, studentClassroom: ownLabel, classroom: blockLabel },
+      );
+    }
 
-    const calculatedStatus = this.calculateAttendanceStatus(
-      effectiveStartTime,
-      institution.lateToleranceMinutes,
-      institution.absentToleranceMinutes,
-    );
+    // Estado por la hora de llegada respecto al inicio del bloque.
+    const minutesLate = Math.max(0, nowMin - start);
+    let status: AttendanceStatus =
+      minutesLate > institution.absentToleranceMinutes
+        ? AttendanceStatus.ABSENT
+        : minutesLate > institution.lateToleranceMinutes
+          ? AttendanceStatus.LATE
+          : AttendanceStatus.PRESENT;
 
-    const now = new Date();
-    const dateOnly = this.getSafeLocalDate(now);
-
-    // 🏥 Comprobar si tiene justificación aprobada vigente
-    const activeJustification =
-      await this.prisma.attendanceJustification.findFirst({
+    // 🏥 Licencia vigente: si está presente cuenta su presencia; si llegó fuera
+    // de tolerancia, la licencia la justifica.
+    let justificationId: string | null = null;
+    let justificationText: string | null = null;
+    if (status === AttendanceStatus.ABSENT) {
+      const license = await this.prisma.attendanceJustification.findFirst({
         where: {
           enrollmentId: enrollment.id,
           status: 'APPROVED',
-          startDate: { lte: dateOnly },
-          endDate: { gte: dateOnly },
+          startDate: { lte: today },
+          endDate: { gte: today },
         },
       });
+      if (license) {
+        status = AttendanceStatus.EXCUSED;
+        justificationId = license.id;
+        justificationText = `Licencia aprobada: ${license.reason}`;
+      }
+    }
 
-    const status = activeJustification
-      ? AttendanceStatus.EXCUSED
-      : calculatedStatus;
-    const justificationId = activeJustification
-      ? activeJustification.id
-      : null;
-    const justificationText = activeJustification
-      ? `Licencia aprobada: ${activeJustification.reason}`
-      : null;
+    // 🔁 Doble marcado.
+    const periodIds: string[] = block.classPeriodIds;
+    const existing = await this.prisma.attendanceRecord.findMany({
+      where: { enrollmentId: enrollment.id, date: today, classPeriodId: { in: periodIds } },
+      select: { id: true, classPeriodId: true, status: true, timestamp: true },
+    });
+    const byPeriod = new Map(existing.map((r) => [r.classPeriodId, r]));
+    const toCreate = periodIds.filter((p) => !byPeriod.has(p));
+    // Una falta previa se corrige si llega dentro de la clase (no si su llegada también es falta).
+    const toUpgrade =
+      status === AttendanceStatus.ABSENT
+        ? []
+        : existing.filter((r) => r.status === AttendanceStatus.ABSENT);
 
+    const alreadyRegistered = () => {
+      const first = periodIds.map((p) => byPeriod.get(p)).find(Boolean) ?? existing[0];
+      const prevStatus = first?.status ?? status;
+      return this.buildScannerResponse(
+        enrollment.student,
+        prevStatus,
+        `${studentName} ya tiene registro en esta clase: ${STATUS_ES[prevStatus]}${
+          first ? ` a las ${this.fromMinutes(this.boliviaMinutes(first.timestamp))}` : ''
+        }.`,
+        {
+          alreadyRegistered: true,
+          registeredAt: first?.timestamp?.toISOString() ?? null,
+          classroom: blockLabel,
+          subjectName: block.subjectName,
+        },
+      );
+    };
+
+    if (toCreate.length === 0 && toUpgrade.length === 0) return alreadyRegistered();
+
+    const record = {
+      status,
+      method: dto.method || AttendanceMethod.QR,
+      timestamp: now,
+      markedById: user.userId,
+      teacherAssignmentId: block.teacherAssignmentId ?? null,
+      justificationId,
+      justification: justificationText,
+    };
     try {
-      await this.prisma.$transaction(
-        periodIds.map((pId) =>
+      await this.prisma.$transaction([
+        ...toCreate.map((classPeriodId) =>
           this.prisma.attendanceRecord.create({
-            data: {
-              enrollmentId: enrollment.id,
-              classPeriodId: pId,
-              date: dateOnly,
-              status: status,
-              method: dto.method || AttendanceMethod.QR,
-              timestamp: now,
-              markedById: user.userId,
-              teacherAssignmentId: dto.teacherAssignmentId || null,
-              justificationId: justificationId,
-              justification: justificationText,
-            },
+            data: { ...record, enrollmentId: enrollment.id, classPeriodId, date: today },
           }),
         ),
-      );
-
-      // 🔥 Disparamos el evento para encolar la notificación Push
-      this.eventEmitter.emit('attendance.qr.scanned', {
-        enrollmentId: enrollment.id,
-        status: status,
-        timestamp: now,
-        institutionRules: institution,
-      });
+        ...toUpgrade.map((r) =>
+          this.prisma.attendanceRecord.update({ where: { id: r.id }, data: record }),
+        ),
+      ]);
     } catch (error: any) {
-      if (error.code === 'P2002') {
-        this.logger.warn(
-          `Escaneo duplicado ignorado para ${enrollment.student.names}`,
-        );
-        const dup = this.buildScannerResponse(
-          enrollment.student,
-          status,
-          'Ya Registrado en este Bloque',
-        );
-        return { ...dup, data: { ...dup.data, alreadyRegistered: true } };
+      // Dos lectores leyeron el mismo carnet a la vez: el otro ya lo registró.
+      if (error?.code === 'P2002') {
+        this.logger.warn(`Escaneo simultáneo ignorado para ${studentName}`);
+        return alreadyRegistered();
       }
       throw error;
     }
 
-    return this.buildScannerResponse(
-      enrollment.student,
+    this.eventEmitter.emit('attendance.qr.scanned', {
+      enrollmentId: enrollment.id,
       status,
-      'Asistencia Exitosa',
+      timestamp: now,
+      institutionRules: institution,
+    });
+
+    const message =
+      toUpgrade.length > 0
+        ? `${studentName} tenía falta y llegó: se corrigió a ${STATUS_ES[status]}.`
+        : status === AttendanceStatus.LATE
+          ? `Atraso: llegó ${minutesLate} min después del inicio.`
+          : status === AttendanceStatus.ABSENT
+            ? `Llegó ${minutesLate} min tarde: pasa la tolerancia y cuenta como falta.`
+            : status === AttendanceStatus.EXCUSED
+              ? 'Llegó fuera de tolerancia, con licencia vigente.'
+              : 'Asistencia registrada.';
+
+    return this.buildScannerResponse(enrollment.student, status, message, {
+      alreadyRegistered: false,
+      corrected: toUpgrade.length > 0,
+      minutesLate,
+      classroom: blockLabel,
+      subjectName: block.subjectName,
+    });
+  }
+
+  /** Minutos antes del inicio del bloque en que ya se acepta el carnet (entrada al aula). */
+  static readonly SCAN_OPENS_EARLY_MIN = 10;
+
+  /** Hora actual de Bolivia en minutos desde la medianoche. */
+  private boliviaMinutes(at: Date = new Date()): number {
+    const [h, m] = new Intl.DateTimeFormat('en-GB', {
+      timeZone: 'America/La_Paz',
+      hour: '2-digit',
+      minute: '2-digit',
+      hour12: false,
+    })
+      .format(at)
+      .split(':')
+      .map(Number);
+    return (h % 24) * 60 + m;
+  }
+
+  private toMinutes(hhmm: string): number {
+    const [h, m] = hhmm.split(':').map(Number);
+    return h * 60 + m;
+  }
+
+  private fromMinutes(total: number): string {
+    return `${String(Math.floor(total / 60)).padStart(2, '0')}:${String(total % 60).padStart(2, '0')}`;
+  }
+
+  private classroomLabel(c: { grade: unknown; section: string; level?: unknown } | null | undefined) {
+    return c ? `${String(c.grade)} "${c.section}"${c.level ? ` ${String(c.level)}` : ''}` : 'otro curso';
+  }
+
+  /** Feriados del día (fecha exacta o recurrentes cada año en el mismo día y mes). */
+  private async assertNotHoliday(dateOnly: Date, academicYearId: string) {
+    const iso = dateOnly.toISOString().slice(0, 10);
+    const holidays = await this.prisma.holiday.findMany({
+      where: {
+        AND: [
+          { OR: [{ academicYearId }, { academicYearId: null }] },
+          { OR: [{ date: dateOnly }, { isRecurring: true }] },
+        ],
+      },
+      select: { name: true, date: true, isRecurring: true },
+    });
+    const hit = holidays.find((h) => {
+      const d = h.date.toISOString().slice(0, 10);
+      return d === iso || (h.isRecurring && d.slice(5) === iso.slice(5));
+    });
+    if (hit) {
+      throw new AppException('NO_CLASSES_TODAY', `Hoy no hay clases (${hit.name}): no se registra asistencia.`);
+    }
+  }
+
+  /**
+   * El bloque de HOY que se está escaneando, tomado del horario del servidor (con
+   * suspensiones por turno y horario de invierno ya aplicados). Si el cliente no
+   * eligió clase, es la clase en curso de quien escanea.
+   */
+  private async resolveScanBlock(
+    dto: RegisterAttendanceDto,
+    user: AuthenticatedUser,
+    todayIso: string,
+    nowMin: number,
+  ) {
+    const requested = dto.classPeriodIds?.length
+      ? dto.classPeriodIds
+      : dto.classPeriodId
+        ? [dto.classPeriodId]
+        : [];
+    const blocks: any[] = await this.getDailySchedule(todayIso, user);
+    const candidates = blocks.filter(
+      (b) =>
+        (!dto.classroomId || b.classroomId === dto.classroomId) &&
+        (!dto.teacherAssignmentId || b.teacherAssignmentId === dto.teacherAssignmentId) &&
+        requested.every((id) => b.classPeriodIds.includes(id)),
     );
+
+    if (requested.length === 0) {
+      const open = candidates.filter(
+        (b) =>
+          nowMin >= this.toMinutes(b.startTime) - AttendanceService.SCAN_OPENS_EARLY_MIN &&
+          nowMin <= this.toMinutes(b.endTime),
+      );
+      if (open.length === 1) return open[0];
+      if (open.length === 0) {
+        throw new AppException(
+          'NO_CLASS_NOW',
+          `No hay una clase tuya en curso ahora. El registro por QR se abre ${AttendanceService.SCAN_OPENS_EARLY_MIN} minutos antes de cada clase del horario.`,
+        );
+      }
+      throw new AppException('CHOOSE_CLASS', 'Hay varias clases en curso: elige la clase antes de escanear.');
+    }
+
+    if (candidates.length === 0) {
+      throw new AppException(
+        'CLASS_NOT_SCHEDULED',
+        'Esa clase no está en el horario de hoy o no está a tu cargo: no se registra asistencia.',
+      );
+    }
+    if (candidates.length > 1) {
+      throw new AppException('CHOOSE_CLASS', 'Indica el curso de la clase que estás escaneando.');
+    }
+    return candidates[0];
+  }
+
+  /** Avisa a Dirección (una vez por estudiante y clase al día) de un carnet de otro curso. */
+  private async reportForeignScan(p: {
+    todayIso: string;
+    studentId: string;
+    studentName: string;
+    ownLabel: string;
+    blockId: string;
+    blockLabel: string;
+    subjectName: string;
+    time: string;
+    scannedBy: string;
+  }) {
+    this.logger.warn(
+      `[QR AJENO] ${p.studentName} (${p.ownLabel}) intentó registrarse en ${p.subjectName} de ${p.blockLabel} a las ${p.time}`,
+    );
+    const key = `attendance:foreign-scan:${p.todayIso}:${p.studentId}:${p.blockId}`;
+    try {
+      if (await this.cacheManager.get(key)) return;
+      await this.cacheManager.set(key, 1, 24 * 60 * 60 * 1000);
+    } catch {
+      /* sin caché se avisa igual */
+    }
+    this.eventEmitter.emit('attendance.qr.foreign-student', p);
   }
 
   // ==========================================
@@ -1522,29 +1727,14 @@ export class AttendanceService {
   // ==========================================
   // FUNCIONES PRIVADAS DE CÁLCULO
   // ==========================================
-  private calculateAttendanceStatus(
-    startTimeStr: string,
-    lateTol: number,
-    absentTol: number,
-  ): AttendanceStatus {
-    const now = new Date();
-    const currentMinutes = now.getHours() * 60 + now.getMinutes();
-    const [startH, startM] = startTimeStr.split(':').map(Number);
-    const startTotalMinutes = startH * 60 + startM;
-    const diffMinutes = currentMinutes - startTotalMinutes;
-
-    if (diffMinutes > absentTol) return AttendanceStatus.ABSENT;
-    if (diffMinutes > lateTol) return AttendanceStatus.LATE;
-    return AttendanceStatus.PRESENT;
-  }
-
   private buildScannerResponse(
     student: any,
     status: AttendanceStatus,
     message: string,
+    extra: Record<string, unknown> = {},
   ) {
     const firstName = student.names.split(' ')[0];
-    const lastName = student.lastNamePaterno || '';
+    const lastName = student.lastNamePaterno || student.lastNameMaterno || '';
     return {
       success: true,
       message,
@@ -1552,6 +1742,8 @@ export class AttendanceService {
         studentName: `${firstName} ${lastName}`.trim(),
         status,
         timestamp: new Date().toISOString(),
+        message,
+        ...extra,
       },
     };
   }

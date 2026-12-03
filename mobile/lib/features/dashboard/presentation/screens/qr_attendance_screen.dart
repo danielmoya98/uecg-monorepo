@@ -6,6 +6,7 @@ import '../../../../core/widgets/qr_camera_view.dart';
 import '../../../../core/utils/platform_support.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../data/models/institution_model.dart';
+import '../../data/repositories/attendance_repository.dart' show ScanRejected;
 import '../providers/attendance_provider.dart';
 import '../providers/institution_provider.dart';
 
@@ -14,8 +15,10 @@ class QRAttendanceScreen extends ConsumerStatefulWidget {
   final List<String>? classPeriodIds;
   final String? courseTitle;
 
-  /// Si se indica, el API rechaza credenciales de estudiantes de otro curso.
+  /// Curso y materia del bloque. Sin bloque (acceso directo), el servidor usa
+  /// la clase en curso del docente según el horario.
   final String? classroomId;
+  final String? teacherAssignmentId;
 
   const QRAttendanceScreen({
     super.key,
@@ -23,6 +26,7 @@ class QRAttendanceScreen extends ConsumerStatefulWidget {
     this.classPeriodIds,
     this.courseTitle,
     this.classroomId,
+    this.teacherAssignmentId,
   });
 
   @override
@@ -82,42 +86,54 @@ class _QRAttendanceScreenState extends ConsumerState<QRAttendanceScreen> {
         qrToken: rawValue,
         classPeriodIds: periodIds,
         classroomId: widget.classroomId,
+        teacherAssignmentId: widget.teacherAssignmentId,
       );
 
       HapticFeedback.mediumImpact();
 
       if (mounted) {
-        setState(() {
-          _scannedRecords.insert(0, result);
-        });
+        // Doble marcado: no se suma otra vez a la lista, solo se avisa.
+        if (!result.alreadyRegistered) {
+          setState(() => _scannedRecords.insert(0, result));
+        }
 
         final spanishStatus = _formatStatus(result.status);
-        final statusColor = _getStatusColor(result.status);
+        final statusColor = result.alreadyRegistered
+            ? AppTheme.slateGray
+            : _getStatusColor(result.status);
+        // Atraso, falta por llegar tarde o "ya registrado": el texto del servidor explica.
+        final text = result.alreadyRegistered || result.status != 'PRESENT'
+            ? '${result.studentName} — ${result.message}'
+            : '${result.studentName} — $spanishStatus';
 
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(
-              '${result.studentName} — $spanishStatus',
-              style: const TextStyle(fontWeight: FontWeight.bold),
-            ),
+            content: Text(text, style: const TextStyle(fontWeight: FontWeight.bold)),
             backgroundColor: AppTheme.isDark ? Color.lerp(statusColor, Colors.black, 0.45) : statusColor,
-            duration: const Duration(seconds: 2),
+            duration: Duration(seconds: result.status == 'PRESENT' && !result.alreadyRegistered ? 2 : 4),
             behavior: SnackBarBehavior.floating,
           ),
         );
       }
     } catch (e) {
       HapticFeedback.heavyImpact();
+      final foreign = e is ScanRejected && e.isForeignStudent;
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(e.toString().replaceAll('Exception: ', '')),
-            backgroundColor: Colors.red.shade800,
-            duration: const Duration(seconds: 2),
+            content: Text(
+              foreign ? '⚠ NO ES DE ESTA CLASE\n$e' : e.toString().replaceAll('Exception: ', ''),
+              style: const TextStyle(fontWeight: FontWeight.bold),
+            ),
+            backgroundColor: foreign ? Colors.orange.shade900 : Colors.red.shade800,
+            duration: Duration(seconds: foreign ? 5 : 3),
             behavior: SnackBarBehavior.floating,
           ),
         );
       }
+      // Un rechazo (antes de hora, otro curso, sin conexión) no deja el carnet bloqueado:
+      // se puede volver a leer pasados unos segundos.
+      Future.delayed(const Duration(seconds: 4), () => _scannedTokens.remove(rawValue));
     } finally {
       await Future.delayed(const Duration(milliseconds: 1200));
       if (mounted) {

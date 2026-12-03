@@ -35,6 +35,17 @@ String apiErrorMessage(Object error, [String fallback = 'Ocurrió un error inesp
   return text.isEmpty ? fallback : text;
 }
 
+/// Código de error de la API (`error.code`), p. ej. `STUDENT_NOT_IN_CLASS`.
+String? apiErrorCode(Object error) {
+  if (error is! DioException) return null;
+  final data = error.response?.data;
+  if (data is Map && data['error'] is Map) {
+    final code = (data['error'] as Map)['code'];
+    return code is String ? code : null;
+  }
+  return null;
+}
+
 String? _firstValidationDetail(dynamic details) {
   if (details is! List) return null;
   for (final d in details) {

@@ -299,6 +299,7 @@ class TeacherAttendanceView extends ConsumerWidget {
                                 'classPeriodId': block.firstClassPeriodId,
                                 'classPeriodIds': block.classPeriodIds,
                                 'classroomId': block.classroomId,
+                                'teacherAssignmentId': block.teacherAssignmentId,
                                 'courseTitle': '${block.subjectName} (${block.grade} ${block.section})',
                               },
                             ),
