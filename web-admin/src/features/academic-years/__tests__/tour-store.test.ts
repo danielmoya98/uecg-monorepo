@@ -1,7 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 const setMock = vi.fn().mockResolvedValue({})
-vi.mock('../api/setup-guide.service', () => ({
+vi.mock('@/shared/api/setup-guide.service', () => ({
+  WELCOME_TOUR_KEY: 'welcome-tour',
   SetupGuideService: { get: vi.fn(), set: (...args: unknown[]) => setMock(...args) },
 }))
 

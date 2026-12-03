@@ -15,5 +15,5 @@ export const useWelcomeTourRequest = create<WelcomeTourRequest>((set) => ({
   request: () => set((s) => ({ requestId: s.requestId + 1 })),
 }))
 
-/** Clave por usuario: cada persona ve la guía una vez en este navegador. */
+/** Dónde se recordaba antes (por navegador). Ahora se guarda en la cuenta; esto solo se migra. */
 export const welcomeTourSeenKey = (userId: string) => `uecg_welcome_tour_seen:${userId}`

@@ -16,10 +16,7 @@ export default function SetupGuideMenuItem({ onSelect }: { onSelect: () => void 
   const { user } = useRouteContext({ from: '/_authenticated' })
   const { startTour, resetTourForYear } = useTourStore()
 
-  const isDirectorOrAdmin =
-    user?.role === 'ADMINISTRADOR' ||
-    user?.role === 'SUPER_ADMIN' ||
-    user?.role === 'DIRECTOR'
+  const isDirectorOrAdmin = user?.role === 'SUPER_ADMIN' || user?.role === 'DIRECTOR'
 
   const { data: wizardData } = useQuery({
     queryKey: ['academicYearSetupWizard', selectedYearId],

@@ -1,7 +1,14 @@
 import { useCallback, useEffect, useRef } from 'react'
 import { useLocation, useRouteContext } from '@tanstack/react-router'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { driver, type Driver } from 'driver.js'
 import { useWelcomeTourRequest, welcomeTourSeenKey } from '@/shared/ui/layout/welcome-tour.store'
+import {
+  SetupGuideService,
+  WELCOME_TOUR_KEY,
+  setupGuideQueryKey,
+  type SetupGuideMap,
+} from '@/shared/api/setup-guide.service'
 import { buildWelcomeSteps } from '../lib/welcome-tour-steps'
 
 /**
@@ -9,27 +16,25 @@ import { buildWelcomeSteps } from '../lib/welcome-tour-steps'
  * (readiness), que aparece sola; a ellos esta guía no se les abre sola, pero la
  * pueden ver desde el menú de perfil.
  */
-const SETUP_GUIDE_ROLES = new Set(['DIRECTOR', 'ADMINISTRADOR', 'SUPER_ADMIN'])
+const SETUP_GUIDE_ROLES = new Set(['DIRECTOR', 'SUPER_ADMIN'])
 
-const readSeen = (key: string) => {
+/** Lo que este navegador recordaba antes de guardarse en la cuenta; se lee y se borra. */
+const takeLegacySeen = (userId: string) => {
   try {
-    return localStorage.getItem(key) === '1'
+    const key = welcomeTourSeenKey(userId)
+    const seen = localStorage.getItem(key) === '1'
+    localStorage.removeItem(key)
+    return seen
   } catch {
-    return true // Sin almacenamiento no se insiste en cada visita.
-  }
-}
-const writeSeen = (key: string) => {
-  try {
-    localStorage.setItem(key, '1')
-  } catch {
-    /* sin almacenamiento */
+    return false
   }
 }
 
 /**
  * Guía de bienvenida por rol: recorre las secciones del menú que la persona ve y
- * los controles de la barra superior. Se abre sola una vez por usuario (en su
- * primer ingreso al panel) y se repite desde "Guía de uso" en el menú de perfil.
+ * los controles de la barra superior. Se abre sola una vez por CUENTA (en su
+ * primer ingreso al panel, desde cualquier equipo) y se repite desde "Guía de uso"
+ * en el menú de perfil.
  */
 export function WelcomeTour() {
   const { user } = useRouteContext({ from: '/_authenticated' })
@@ -40,6 +45,25 @@ export function WelcomeTour() {
 
   const userId = user?.id
   const role = user?.role
+  const autoOpens = Boolean(userId && role && !SETUP_GUIDE_ROLES.has(role))
+
+  const queryClient = useQueryClient()
+  const { data: savedGuide } = useQuery({
+    queryKey: setupGuideQueryKey(userId),
+    queryFn: SetupGuideService.get,
+    staleTime: Infinity,
+    enabled: autoOpens,
+  })
+
+  const markSeen = useCallback(() => {
+    if (!userId) return
+    const key = setupGuideQueryKey(userId)
+    // Optimista: no vuelve a abrirse en esta sesión aunque la red falle.
+    queryClient.setQueryData<SetupGuideMap>(key, (m) => ({ ...(m ?? {}), [WELCOME_TOUR_KEY]: 'COMPLETED' }))
+    SetupGuideService.set(WELCOME_TOUR_KEY, 'COMPLETED')
+      .then((map) => queryClient.setQueryData(key, map))
+      .catch(() => {})
+  }, [userId, queryClient])
 
   const run = useCallback(() => {
     if (!userId || driverRef.current) return
@@ -58,22 +82,24 @@ export function WelcomeTour() {
         popover: { title: s.title, description: s.description, side: 'right', align: 'start' },
       })),
       onDestroyed: () => {
-        // Terminada o cerrada, cuenta como vista: no vuelve a abrirse sola.
-        writeSeen(welcomeTourSeenKey(userId))
+        // Terminada o cerrada, cuenta como vista: no vuelve a abrirse sola en ningún equipo.
+        markSeen()
         driverRef.current = null
       },
     })
     driverRef.current = d
     d.drive()
-  }, [userId, role])
+  }, [userId, role, markSeen])
 
   // Primera vez en el panel: se abre sola (con un respiro para que cargue el menú).
+  // Solo con la respuesta de la cuenta a la vista: sin ella (red caída) no se insiste.
   useEffect(() => {
-    if (!userId || !role || SETUP_GUIDE_ROLES.has(role) || pathname !== '/dashboard') return
-    if (readSeen(welcomeTourSeenKey(userId))) return
+    if (!autoOpens || !userId || !savedGuide || pathname !== '/dashboard') return
+    if (savedGuide[WELCOME_TOUR_KEY]) return
+    if (takeLegacySeen(userId)) return markSeen() // ya la vio en este navegador antes del cambio
     const t = setTimeout(run, 800)
     return () => clearTimeout(t)
-  }, [userId, role, pathname, run])
+  }, [autoOpens, userId, savedGuide, pathname, run, markSeen])
 
   // "Guía de uso" desde el menú de perfil.
   useEffect(() => {

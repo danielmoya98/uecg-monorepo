@@ -39,7 +39,7 @@ export function Sidebar() {
   // 🟢 Cargamos la sesión e instrumentación ABAC directo de la memoria del Layout Padre
   const { user, can, canAny } = useRouteContext({ from: '/_authenticated' });
 
-  const isAdmin = user?.role === "ADMINISTRADOR" || user?.role === "SUPER_ADMIN";
+  const isAdmin = user?.role === "SUPER_ADMIN";
 
   // Función de filtrado ABAC por ítem
   const isItemAllowed = (link: NavItem): boolean => {

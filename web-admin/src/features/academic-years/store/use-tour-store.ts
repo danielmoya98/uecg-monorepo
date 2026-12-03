@@ -1,5 +1,10 @@
 import { create } from 'zustand'
-import { SetupGuideService, type SetupGuideMap, type SetupGuideState } from '../api/setup-guide.service'
+import {
+  SetupGuideService,
+  WELCOME_TOUR_KEY,
+  type SetupGuideMap,
+  type SetupGuideState,
+} from '@/shared/api/setup-guide.service'
 
 /** Clave antigua: la guía se recordaba por navegador, no por cuenta. */
 const LEGACY_STORAGE_KEY = 'uecg_director_tour_storage'
@@ -64,7 +69,8 @@ export const useTourStore = create<TourState>()((set, get) => ({
 
   hydrate: (userId, serverMap) => {
     let map = serverMap
-    if (Object.keys(serverMap).length === 0) {
+    // La guía de bienvenida no cuenta: lo que se migra es la de preparación.
+    if (Object.keys(serverMap).every((k) => k === WELCOME_TOUR_KEY)) {
       map = takeLegacyState()
       for (const [k, v] of Object.entries(map)) save(k, v)
     }

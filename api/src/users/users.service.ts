@@ -21,6 +21,7 @@ import { InstitutionConfigService } from '../institutions/institution-config.ser
 import { keepOutgoingDirectorOnClosedYears } from '../academic-years/director-snapshot';
 import {
   SETUP_GUIDE_STATES,
+  SETUP_GUIDE_WELCOME_KEY,
   type SetSetupGuideDto,
   type SetupGuideMap,
   type SetupGuideState,
@@ -149,9 +150,13 @@ export class UsersService {
     const map = await this.getSetupGuide(userId);
     if (state) map[key] = state;
     else delete map[key];
-    // Una entrada por gestión: con un tope se evita que crezca sin límite.
-    const entries = Object.entries(map).slice(-SETUP_GUIDE_MAX_KEYS);
-    const next = Object.fromEntries(entries) as SetupGuideMap;
+    // Una entrada por gestión: con un tope se evita que crezca sin límite. La guía
+    // de bienvenida no es de una gestión y nunca se descarta.
+    const { [SETUP_GUIDE_WELCOME_KEY]: welcome, ...years } = map;
+    const next = Object.fromEntries(
+      Object.entries(years).slice(-(SETUP_GUIDE_MAX_KEYS - 1)),
+    ) as SetupGuideMap;
+    if (welcome) next[SETUP_GUIDE_WELCOME_KEY] = welcome;
     await this.prisma.user.update({ where: { id: userId }, data: { setupGuide: next } });
     return next;
   }
