@@ -86,3 +86,15 @@ flowchart LR
   - Cálculo de promedio anual: $\text{Promedio} = (T1 + T2 + T3) / 3$.
   - Periodo extraordinario de reforzamiento/recuperatorio en diciembre (`recoveryScore`).
   - Motor de promoción automática: estudiantes aprobados avanzan al grado siguiente; retenidos se mantienen en el grado; 6to de secundaria egresa como Bachiller.
+
+#### ⏳ Pendiente (TODO futuro): promoción automática en Primaria
+* **Regla:** en **Primaria** el estudiante **no repite**: siempre queda `PROMOVIDO`, aunque tenga materias con promedio menor a 51. En **Secundaria** una sola materia menor a 51 lo deja `RETENIDO` (ya implementado).
+* **Estado actual:** `generatePromotionDictamen` (`api/src/annual-closure/annual-closure.service.ts`) no distingue el nivel, así que hoy un estudiante de Primaria con una materia reprobada quedaría retenido. El punto está marcado con `TODO(promocion-primaria)`.
+* **Qué falta (sin cambios de base de datos, ~2–3 h con pruebas):**
+  1. Dictamen: en Primaria siempre `PROMOVIDO`; la nota del dictamen nombra las materias con refuerzo (ej. "Promovido. Requiere refuerzo en: Matemática").
+  2. Recuperatorio de diciembre: excluir Primaria de la validación que bloquea el dictamen, de la lista de exámenes pendientes y del paso del asistente (no cambia el resultado).
+  3. Textos del asistente de cierre (web-admin `closure-wizard.tsx`): "retenido" aplica solo a Secundaria; en Primaria la promoción es automática.
+  4. Aviso a padres del dictamen de Primaria: "Promovido" + materias con refuerzo.
+  5. Pruebas: Primaria con reprobadas → promovido; Primaria con recuperatorio activado no bloquea; Secundaria con una < 51 → retenido; 6.º Secundaria aprobado → egresado; el paso de gestión nunca deja repitiendo a Primaria.
+* **Por decidir:** etiqueta de la materia < 51 en la libreta de Primaria ("Reprobada", "En proceso" o "Con refuerzo"). Inicial no entra en esta regla.
+* La app móvil solo muestra el estado que entrega la API; verificar igualmente (verificación cruzada).

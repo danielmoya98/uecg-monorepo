@@ -402,6 +402,8 @@ export class AnnualClosureService {
       const requiredSubjectsCount = en.classroom.subjectAssignments.length;
       const summaries = en.annualSubjectSummaries;
 
+      // TODO(promocion-primaria): en Primaria no hay retención; debe quedar PROMOVIDO
+      // aunque tenga materias < 51. Ver docs/ROADMAP_FASES_SISTEMA.md (Fase 6, pendientes).
       // Todas las materias tienen resultado (validado arriba): ¿alguna reprobada?
       const failed = summaries.filter((s) => !s.isApproved);
       const hasFailedSubjects = failed.length > 0 || summaries.length < requiredSubjectsCount;
