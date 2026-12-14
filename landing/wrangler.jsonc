@@ -1,0 +1,15 @@
+// Landing en Cloudflare Workers, solo archivos estáticos (plan gratis). Guía: docs/DESPLIEGUE_GRATIS.md
+// Build: `npm run build` (genera dist) · Deploy: `npx wrangler deploy`
+// El contenido editable se lee de la API al compilar (PUBLIC_API_URL, variable de build).
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "uecg-landing",
+  "compatibility_date": "2026-12-01",
+  // Dirección pública https://uecg-landing.<tu-subdominio>.workers.dev
+  "workers_dev": true,
+  "preview_urls": false,
+  "assets": {
+    "directory": "./dist",
+    "not_found_handling": "404-page"
+  }
+}
