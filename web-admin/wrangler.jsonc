@@ -1,0 +1,24 @@
+// Panel web en Cloudflare Workers (plan gratis). Guía: docs/DESPLIEGUE_GRATIS.md
+// Build: `npm run build` (genera dist) · Deploy: `npx wrangler deploy`
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "uecg-panel",
+  "main": "worker/index.ts",
+  "compatibility_date": "2026-12-01",
+  // Dirección pública https://uecg-panel.<tu-subdominio>.workers.dev
+  "workers_dev": true,
+  "preview_urls": false,
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    // Rutas del panel (TanStack Router): cualquier ruta desconocida devuelve index.html.
+    "not_found_handling": "single-page-application",
+    // /api/* lo atiende el Worker (reenvío a Render), nunca los archivos estáticos.
+    "run_worker_first": ["/api/*"]
+  },
+  "vars": {
+    // No es secreto: es la dirección pública de la API.
+    "API_ORIGIN": "https://uecg-api.onrender.com"
+  },
+  "observability": { "enabled": true }
+}
