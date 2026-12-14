@@ -10,6 +10,19 @@ const DEAD_TOKEN_CODES = new Set([
   'messaging/invalid-registration-token',
 ]);
 
+/**
+ * Clave privada de la cuenta de servicio tal como llega por variable de entorno.
+ * En el .env los saltos de línea vienen escapados (\\n); en paneles como el de Render
+ * es fácil pegarla con las comillas del .env, y entonces Firebase no la reconoce.
+ */
+export function normalizePrivateKey(raw: string): string {
+  let key = raw.trim();
+  if (key.length > 1 && (key[0] === '"' || key[0] === "'") && key.endsWith(key[0])) {
+    key = key.slice(1, -1);
+  }
+  return key.replace(/\\n/g, '\n').replace(/\r/g, '');
+}
+
 @Injectable()
 export class FirebaseService {
   private readonly logger = new Logger(FirebaseService.name);
@@ -66,8 +79,7 @@ export class FirebaseService {
         account: {
           projectId: FIREBASE_PROJECT_ID,
           clientEmail: FIREBASE_CLIENT_EMAIL,
-          // En el .env los saltos de línea de la clave vienen escapados.
-          privateKey: FIREBASE_PRIVATE_KEY.replace(/\\n/g, '\n'),
+          privateKey: normalizePrivateKey(FIREBASE_PRIVATE_KEY),
         },
         source: 'variables de entorno',
       };

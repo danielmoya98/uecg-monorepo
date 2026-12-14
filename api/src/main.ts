@@ -12,6 +12,7 @@ import cookieParser from 'cookie-parser';
 import { ResponseInterceptor } from './common/interceptors/response.interceptor';
 import { AllExceptionsFilter } from './common/filters/http-exception.filter';
 import { getCorsConfig } from './common/configs/cors.config';
+import { parseTrustProxy } from './common/configs/trust-proxy.config';
 import { AppValidationException } from './common/exceptions/app-validation.exception';
 
 async function bootstrap() {
@@ -21,9 +22,9 @@ async function bootstrap() {
   // Ejecución local: sin proxy delante. Confiar en X-Forwarded-For permitiría a
   // cualquiera de la red inventar su IP (y saltarse el límite de intentos de login).
   // Solo si se publica detrás de un proxy real: TRUST_PROXY=1.
-  const trustProxy = process.env.TRUST_PROXY;
-  if (trustProxy && trustProxy !== '0' && trustProxy !== 'false') {
-    app.getHttpAdapter().getInstance().set('trust proxy', Number(trustProxy) || trustProxy);
+  const trustProxy = parseTrustProxy(process.env.TRUST_PROXY);
+  if (trustProxy !== undefined) {
+    app.getHttpAdapter().getInstance().set('trust proxy', trustProxy);
   }
 
   // Middleware base
