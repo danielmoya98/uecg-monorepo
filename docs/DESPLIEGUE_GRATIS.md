@@ -1,0 +1,137 @@
+# Despliegue de demostración en planes gratis
+
+Guía para tener el sistema completo en línea para la defensa, sin costo. El desarrollo sigue siendo local; esto es una copia en la nube para mostrar.
+
+## Mapa
+
+| Parte | Servicio | Dirección de ejemplo |
+|---|---|---|
+| API (NestJS) | Render · Web Service Free | `https://uecg-api.onrender.com` |
+| Colas BullMQ | Render · Key Value Free (Valkey) | interna, solo la ve la API |
+| Base de datos | Neon · Free (PostgreSQL) | — |
+| Panel web | Cloudflare Pages | `https://uecg-panel.pages.dev` |
+| Landing | Cloudflare Pages | `https://uecg-landing.pages.dev` |
+| Avisos push | Firebase Cloud Messaging | — |
+| Mantener despierta la API | cron-job.org | — |
+
+```
+Navegador ──► uecg-panel.pages.dev ──(/api/*, functions/api)──► uecg-api.onrender.com ──► Neon
+                                                                       │
+App móvil ─────────────────────────────────────────────────────────────┘──► Valkey (colas)
+```
+
+**Por qué el panel reenvía `/api` en lugar de llamar directo a Render:** la sesión vive en cookies HttpOnly. Si el panel (`pages.dev`) llamara a otro dominio (`onrender.com`), esas cookies serían de terceros y Safari o Chrome en incógnito las bloquearían: el inicio de sesión fallaría. Con la función `web-admin/functions/api/[[path]].ts` todo sale del mismo dominio. La app móvil no usa cookies (token Bearer), así que llama directo a Render.
+
+## Límites que importan
+
+- **Render Free** se duerme tras 15 min sin visitas y tarda hasta 1 min en despertar; tiene 750 h/mes (alcanza para un servicio encendido todo el mes). Los archivos generados (ZIP de carnets, PDF de horarios) se borran al reiniciarse: se descargan en el momento.
+- **Valkey Free**: 25 MB, sin persistencia. Las tareas terminadas se borran solas (`removeOnComplete`).
+- **Neon Free**: 1 GB, 100 h de cómputo al mes, se duerme tras 5 min y despierta en menos de un segundo. No vence.
+- **Cloudflare Pages Free**: 500 publicaciones al mes; las funciones, 100 000 peticiones al día.
+
+## 1. Base de datos (Neon)
+
+1. Crear el proyecto en neon.com (región `US East (N. Virginia)`, la misma que Render).
+2. Copiar dos cadenas de conexión:
+   - **Pooled** (el host tiene `-pooler`) → `DATABASE_URL`.
+   - **Direct** (sin `-pooler`) → `DIRECT_URL` (la usan las migraciones).
+   Ambas con `?sslmode=require`.
+3. **Datos para la demostración** (opcional, recomendado): copiar la base local.
+   ```powershell
+   pg_dump -Fc -d "postgresql://postgres:postgres@localhost:5432/uecg_db" -f uecg.dump
+   ```
+   ```powershell
+   pg_restore --no-owner --no-acl -d "<DIRECT_URL de Neon>" uecg.dump
+   ```
+   **Importante:** los datos personales (CI, etc.) están cifrados con `ENCRYPTION_KEY`. Si se copia la base local, en Render hay que poner **la misma** `ENCRYPTION_KEY` del `api/.env` local; con otra clave no se podrán leer.
+   Sin copia: la base queda vacía y la API aplica las migraciones al arrancar; se entra por el asistente de configuración inicial.
+
+## 2. API y colas (Render)
+
+1. En render.com: **New → Blueprint**, elegir el repositorio y la rama. Render lee `render.yaml` y crea `uecg-api` y `uecg-redis`.
+2. Completar las variables marcadas como `sync: false`:
+
+| Variable | Valor |
+|---|---|
+| `DATABASE_URL` | Pooled de Neon |
+| `DIRECT_URL` | Direct de Neon |
+| `ENCRYPTION_KEY` | La del `api/.env` local si se copió la base; si no, una nueva (`openssl rand -hex 32`) |
+| `FRONTEND_URL` | `https://uecg-panel.pages.dev` (enlaces del formulario RUDE y CORS) |
+| `APP_URL` | `https://uecg-api.onrender.com` |
+| `FIREBASE_PROJECT_ID`, `FIREBASE_CLIENT_EMAIL`, `FIREBASE_PRIVATE_KEY` | De la cuenta de servicio de Firebase (la clave con sus `\n`) |
+| `LANDING_DEPLOY_HOOK_URL` | Se completa en el paso 4 |
+
+   `JWT_SECRET` y `JWT_REFRESH_SECRET` los genera Render. `REDIS_URL` se conecta sola a `uecg-redis`.
+3. Desplegar. Comprobar `https://uecg-api.onrender.com/api/v1` → `{"status":"UP"}`.
+
+El build usa `npm ci --include=dev && npm run build` (Nest CLI y Prisma son dependencias de desarrollo) y arranca con `npx prisma migrate deploy && npm run start:prod`.
+
+## 3. Panel web (Cloudflare Pages)
+
+1. Cloudflare → **Workers & Pages → Create → Pages → Connect to Git**.
+2. Configuración:
+   - Directorio raíz: `web-admin`
+   - Comando de build: `npm run build`
+   - Directorio de salida: `dist`
+3. Variables de entorno (Production):
+
+| Variable | Valor |
+|---|---|
+| `VITE_API_URL` | `/api/v1` |
+| `VITE_LANDING_URL` | `https://uecg-landing.pages.dev` |
+| `API_ORIGIN` | `https://uecg-api.onrender.com` (la usa la función de `/api`) |
+| `NODE_VERSION` | `24` |
+
+4. Desplegar. La carpeta `web-admin/functions` se publica sola como función. Las rutas del panel funcionan al recargar porque Pages sirve `index.html` cuando no hay `404.html`.
+
+## 4. Landing (Cloudflare Pages)
+
+1. Otro proyecto de Pages con directorio raíz `landing`, build `npm run build`, salida `dist`.
+2. Variables: `PUBLIC_API_URL=https://uecg-api.onrender.com/api/v1`, `PUBLIC_MAPBOX_TOKEN` (opcional), `NODE_VERSION=24`.
+3. La landing toma el contenido del módulo «Sitio web» **al construirse**. Para que los cambios del panel se publiquen solos:
+   - En el proyecto de la landing: **Settings → Builds → Deploy hooks → Add**, copiar la URL.
+   - Pegarla en Render como `LANDING_DEPLOY_HOOK_URL`.
+   - Al guardar una sección, la API espera 60 s (agrupa varios guardados) y pide una nueva publicación. Tarda 1–2 min en verse.
+   - Al construir, la landing espera hasta 90 s a que la API despierte; si no responde, usa el contenido de `site.ts`.
+
+## 5. Mantener despierta la API (cron-job.org)
+
+Crear un trabajo que haga `GET https://uecg-api.onrender.com/api/v1` **cada 10 minutos**. Así no se duerme, corren los procesos programados (asistencia, avisos) y no hay esperas de un minuto. Encendida todo el mes usa ~744 de las 750 h.
+
+## 6. App móvil
+
+```powershell
+Copy-Item mobile/env/demo.example.json mobile/env/demo.json
+```
+Ajustar `API_URL` si el servicio tiene otro nombre y compilar:
+```powershell
+flutter build apk --release --dart-define-from-file=env/demo.json
+```
+
+## Tiempo real (SSE) en línea
+
+El panel recibe avisos por una conexión SSE (`/api/v1/realtime/events`) que pasa por Cloudflare y Render. Se puede cortar al reiniciarse Render, al publicar una versión nueva o si un proxy la deja colgada. El cliente (`web-admin/src/features/identity/providers/socket-provider.tsx`) se recupera solo:
+
+| Situación | Qué hace el panel |
+|---|---|
+| Corte breve de red | El navegador reintenta solo |
+| El servidor cierra (reinicio, token vencido) | Renueva la sesión y reconecta con espera creciente (2 s → 30 s máx.) |
+| Conexión abierta pero muda 45 s (sin los latidos de cada 15 s) | La da por muerta y abre otra |
+| Pestaña oculta | Suelta la conexión a los 10 s y la reabre al volver |
+| Recupera la red o vuelve a la pestaña | Reconecta en el acto |
+| Tras cualquier reconexión | Emite `sse-reconnected` y se recargan los avisos que pudieron perderse |
+
+Los avisos del celular van por Firebase (push), no por SSE.
+
+## Antes de presentar
+
+- [ ] Abrir el panel y la API 10 minutos antes (cron-job.org activo).
+- [ ] Entrar con cada rol de la demostración y comprobar el tablero.
+- [ ] Probar en el celular: inicio de sesión, aviso push y escaneo QR.
+- [ ] Tener a mano la grabación o capturas por si falla la red del lugar.
+
+## Limitaciones
+
+- La demostración depende del internet del lugar y de los planes gratuitos (Render puede reiniciar el servicio en cualquier momento; el panel se reconecta solo).
+- `TRUST_PROXY=true` toma la IP del encabezado `X-Forwarded-For`: suficiente para la demostración, no para producción.
+- Para una puesta en marcha real del colegio ver la propuesta de la sección 5.4 del documento (servidor propio y respaldos).

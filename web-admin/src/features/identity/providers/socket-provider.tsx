@@ -39,6 +39,13 @@ const MAX_BACKOFF_MS = 30_000
  * ninguna petición más salía y todo el panel quedaba esperando.
  */
 export const HIDDEN_GRACE_MS = 10_000
+/**
+ * La API manda un latido cada 15 s. En línea hay proxies delante (Cloudflare, Render)
+ * que pueden dejar la conexión «colgada» sin cerrarla: el navegador no se entera y los
+ * avisos dejan de llegar. Si pasan STALE_MS sin ningún mensaje, se abre una conexión nueva.
+ */
+export const STALE_MS = 45_000
+const WATCHDOG_EVERY_MS = 15_000
 
 /**
  * Por defecto, ante una respuesta no válida (401 al vencer el token de acceso de 15 min)
@@ -59,11 +66,15 @@ class RealtimeSSEClientImpl implements RealtimeSSEClient {
   private hideTimer: ReturnType<typeof setTimeout> | null = null
   /** Mientras devuelva true la conexión no se suelta (p. ej. una exportación en curso). */
   private readonly mustStayConnected: () => boolean
+  /** Último mensaje recibido (latido o evento) de la conexión abierta; null si aún no abre. */
+  private lastActivity: number | null = null
+  private watchdog: ReturnType<typeof setInterval> | null = null
 
   constructor(url: string, mustStayConnected: () => boolean = () => false) {
     this.url = url
     this.mustStayConnected = mustStayConnected
     this.open()
+    this.watchdog = setInterval(this.checkStale, WATCHDOG_EVERY_MS)
     document.addEventListener('visibilitychange', this.onVisible)
     document.addEventListener('visibilitychange', this.onHidden)
     window.addEventListener('online', this.onVisible)
@@ -88,6 +99,19 @@ class RealtimeSSEClientImpl implements RealtimeSSEClient {
     if (!this.disposed) this.pause()
   }
 
+  private touch = (): void => {
+    this.lastActivity = Date.now()
+  }
+
+  /** Conexión abierta pero muda más allá del margen: se da por muerta y se reabre. */
+  private checkStale = (): void => {
+    if (this.disposed || this.paused || !this.eventSource || this.lastActivity === null) return
+    if (Date.now() - this.lastActivity < STALE_MS) return
+    logger.warn('🟠 [SSE] Sin latidos del servidor: se abre una conexión nueva.')
+    this.lastActivity = null
+    this.scheduleReconnect(0)
+  }
+
   private pause(): void {
     if (this.retryTimer) {
       clearTimeout(this.retryTimer)
@@ -106,8 +130,10 @@ class RealtimeSSEClientImpl implements RealtimeSSEClient {
     // Send cookies (HttpOnly uecg_access_token) with the EventSource request
     const es = new EventSource(this.url, { withCredentials: true })
     this.eventSource = es
+    this.lastActivity = null
 
     es.onopen = () => {
+      this.touch()
       if (this.hadConnection) {
         logger.debug('🟢 [SSE] Conexión restablecida.')
         this.trigger(SSE_RECONNECTED, null)
@@ -123,8 +149,12 @@ class RealtimeSSEClientImpl implements RealtimeSSEClient {
       this.scheduleReconnect()
     }
 
+    // El latido solo sirve para saber que la conexión sigue viva.
+    es.addEventListener('heartbeat', this.touch)
+
     EVENT_TYPES.forEach((type) => {
       es.addEventListener(type, (event) => {
+        this.touch()
         try {
           const parsed = JSON.parse((event as MessageEvent).data)
           const payload = parsed?.data !== undefined ? parsed.data : parsed
@@ -142,6 +172,7 @@ class RealtimeSSEClientImpl implements RealtimeSSEClient {
 
     // Fallback dual para mensajes no tipados o encapsulados
     es.onmessage = (event) => {
+      this.touch()
       try {
         const parsed = JSON.parse(event.data)
         const type = parsed?.type
@@ -237,6 +268,10 @@ class RealtimeSSEClientImpl implements RealtimeSSEClient {
 
   disconnect(): void {
     this.disposed = true
+    if (this.watchdog) {
+      clearInterval(this.watchdog)
+      this.watchdog = null
+    }
     if (this.retryTimer) {
       clearTimeout(this.retryTimer)
       this.retryTimer = null

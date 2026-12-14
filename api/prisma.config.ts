@@ -7,7 +7,8 @@ export default defineConfig({
   migrations: {
     path: 'prisma/migrations',
   },
+  // Migraciones: en Neon se usa la conexión directa (DIRECT_URL); la API usa la del pooler.
   datasource: {
-    url: process.env.DATABASE_URL || 'postgresql://postgres:postgres@localhost:5432/uecg_db?schema=public',
+    url: process.env.DIRECT_URL || process.env.DATABASE_URL || 'postgresql://postgres:postgres@localhost:5432/uecg_db?schema=public',
   },
 });

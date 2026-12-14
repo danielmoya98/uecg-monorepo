@@ -21,6 +21,9 @@ export interface SiteContent {
 }
 
 const API_URL = (import.meta.env.PUBLIC_API_URL || 'http://localhost:4000/api/v1').replace(/\/+$/, '');
+// En desarrollo se consulta en cada visita: corto. Al construir para publicar (Cloudflare Pages),
+// la API gratuita de Render puede estar dormida y tarda hasta un minuto en despertar.
+const FETCH_TIMEOUT_MS = import.meta.env.PROD ? 90_000 : 3000;
 
 const fallback: SiteContent = {
   contact: { whatsapp: site.school.whatsapp, days: site.school.hours.days, hours: site.school.hours.time },
@@ -33,7 +36,7 @@ const fallback: SiteContent = {
 
 async function fetchContent(): Promise<SiteContent> {
   try {
-    const res = await fetch(`${API_URL}/public/website`, { signal: AbortSignal.timeout(3000) });
+    const res = await fetch(`${API_URL}/public/website`, { signal: AbortSignal.timeout(FETCH_TIMEOUT_MS) });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const body = await res.json();
     const d = body?.data ?? body;

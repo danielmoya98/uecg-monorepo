@@ -1,6 +1,7 @@
 import { plainToInstance } from 'class-transformer';
 import { validate } from 'class-validator';
 import { WebsiteService } from '../website.service';
+import { LANDING_REBUILD_DELAY_MS, LandingRebuildService } from '../landing-rebuild.service';
 import { WEBSITE_DEFAULTS } from '../website.constants';
 import {
   WebsiteActivitiesDto,
@@ -15,6 +16,7 @@ import { classifyAudit } from '../../audit/audit-classifier';
 describe('WebsiteService', () => {
   let prisma: any;
   let service: WebsiteService;
+  let landing: { schedule: jest.Mock };
 
   beforeEach(() => {
     prisma = {
@@ -25,7 +27,8 @@ describe('WebsiteService', () => {
       },
       user: { findMany: jest.fn().mockResolvedValue([{ id: 'u1', fullName: 'Julieta Arciénaga' }]) },
     };
-    service = new WebsiteService(prisma);
+    landing = { schedule: jest.fn() };
+    service = new WebsiteService(prisma, landing as any);
   });
 
   it('publica el contenido provisional de las secciones que nunca se editaron', async () => {
@@ -78,6 +81,59 @@ describe('WebsiteService', () => {
     const r = await service.reset('testimonials');
     expect(prisma.websiteSection.deleteMany).toHaveBeenCalledWith({ where: { key: 'testimonials' } });
     expect(r.data).toBe(WEBSITE_DEFAULTS.testimonials);
+  });
+
+  it('guardar o restablecer pide volver a publicar la landing', async () => {
+    await service.save('contact', { whatsapp: '59170000000', days: 'L-V', hours: '8-12' }, 'u1');
+    await service.reset('testimonials');
+    expect(landing.schedule).toHaveBeenCalledTimes(2);
+  });
+});
+
+describe('LandingRebuildService', () => {
+  const realFetch = global.fetch;
+  let fetchMock: jest.Mock;
+
+  beforeEach(() => {
+    jest.useFakeTimers();
+    fetchMock = jest.fn().mockResolvedValue({ ok: true, status: 200 });
+    global.fetch = fetchMock as any;
+  });
+
+  afterEach(() => {
+    jest.useRealTimers();
+    global.fetch = realFetch;
+    delete process.env.LANDING_DEPLOY_HOOK_URL;
+  });
+
+  it('sin deploy hook (ejecución local) no llama a nada', () => {
+    const svc = new LandingRebuildService();
+    svc.schedule();
+    jest.advanceTimersByTime(LANDING_REBUILD_DELAY_MS);
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it('agrupa varios guardados seguidos en una sola publicación', () => {
+    process.env.LANDING_DEPLOY_HOOK_URL = 'https://hooks.example/deploy';
+    const svc = new LandingRebuildService();
+    svc.schedule();
+    jest.advanceTimersByTime(LANDING_REBUILD_DELAY_MS - 1000);
+    svc.schedule();
+    svc.schedule();
+    expect(fetchMock).not.toHaveBeenCalled();
+    jest.advanceTimersByTime(LANDING_REBUILD_DELAY_MS);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(fetchMock).toHaveBeenCalledWith('https://hooks.example/deploy', expect.objectContaining({ method: 'POST' }));
+  });
+
+  it('si el hook falla no lanza error', async () => {
+    process.env.LANDING_DEPLOY_HOOK_URL = 'https://hooks.example/deploy';
+    fetchMock.mockRejectedValue(new Error('sin red'));
+    const svc = new LandingRebuildService();
+    svc.schedule();
+    jest.advanceTimersByTime(LANDING_REBUILD_DELAY_MS);
+    await Promise.resolve();
+    expect(fetchMock).toHaveBeenCalledTimes(1);
   });
 });
 
