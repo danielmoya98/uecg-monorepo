@@ -10,7 +10,7 @@ Guía para tener el sistema completo en línea para la defensa, sin costo. El de
 | Colas BullMQ | Render · Key Value Free (Valkey) | interna, solo la ve la API |
 | Base de datos | Neon · Free (PostgreSQL) | — |
 | Panel web | Cloudflare Workers (archivos estáticos) | `https://uecg-panel.<subdominio>.workers.dev` |
-| Landing | Cloudflare Pages | `https://uecg-landing.pages.dev` |
+| Landing | Cloudflare Workers (archivos estáticos) | `https://uecg-landing.<subdominio>.workers.dev` |
 | Avisos push | Firebase Cloud Messaging | — |
 | Mantener despierta la API | Cron del Worker del panel | — |
 
