@@ -65,6 +65,7 @@ mobile/integration_test/it_env.json
 
 # IP local de la API para compilar la app móvil (cambia según la red)
 mobile/env/local.json
+mobile/env/demo.json
 
 # Caché del generador de rutas de TanStack y volcados locales de estado de BD
 web-admin/.tanstack/

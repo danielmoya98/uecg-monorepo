@@ -32,7 +32,7 @@ vi.stubGlobal('EventSource', FakeEventSource)
 const apiGet = vi.hoisted(() => vi.fn())
 vi.mock('@/shared/api/client', () => ({ api: { get: apiGet } }))
 
-import { SocketProvider, useSocket, SSE_RECONNECTED } from '../providers/socket-provider'
+import { SocketProvider, useSocket, SSE_RECONNECTED, STALE_MS } from '../providers/socket-provider'
 
 function Listener({ event, onData }: { event: string; onData: (d: unknown) => void }) {
   const socket = useSocket()
@@ -114,6 +114,47 @@ describe('SocketProvider (SSE)', () => {
 
       act(() => second.emit('notification-received', { id: 'n2' }))
       expect(notified).toHaveBeenCalledWith({ id: 'n2' })
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
+  it('si la conexión queda muda (sin latidos), abre otra y avisa para recargar', async () => {
+    // Cliente nuevo: el de las pruebas anteriores tiene su vigilancia con relojes reales.
+    localStorage.removeItem('uecg_user')
+    render(<SocketProvider>{null}</SocketProvider>).unmount()
+    localStorage.setItem('uecg_user', '{}')
+    vi.useFakeTimers()
+    try {
+      apiGet.mockResolvedValue({ data: {} })
+      const reconnected = vi.fn()
+      render(
+        <SocketProvider>
+          <Listener event={SSE_RECONNECTED} onData={reconnected} />
+        </SocketProvider>,
+      )
+      const first = FakeEventSource.last!
+      act(() => first.onopen?.())
+
+      // Con latidos cada 15 s la conexión se mantiene.
+      for (let i = 0; i < 4; i++) {
+        await act(async () => {
+          await vi.advanceTimersByTimeAsync(15_000)
+        })
+        act(() => first.emit('heartbeat', 'keep-alive'))
+      }
+      expect(FakeEventSource.last).toBe(first)
+      expect(first.closed).toBe(false)
+
+      // Proxy colgado: no llega nada más.
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(STALE_MS + 15_000)
+      })
+      expect(first.closed).toBe(true)
+      const second = FakeEventSource.last!
+      expect(second).not.toBe(first)
+      act(() => second.onopen?.())
+      expect(reconnected).toHaveBeenCalledTimes(1)
     } finally {
       vi.useRealTimers()
     }

@@ -9,6 +9,7 @@ import {
   WEBSITE_SECTIONS,
   WebsiteSectionKey,
 } from './website.constants';
+import { LandingRebuildService } from './landing-rebuild.service';
 
 type Dated = { date: string };
 
@@ -27,7 +28,10 @@ function normalize(key: WebsiteSectionKey, data: any): unknown {
 
 @Injectable()
 export class WebsiteService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly landing: LandingRebuildService,
+  ) {}
 
   /** Contenido publicado: lo guardado y, lo que no, el contenido provisional. */
   async content(): Promise<Record<WebsiteSectionKey, unknown>> {
@@ -74,12 +78,14 @@ export class WebsiteService {
       create: { key, data: value, updatedById: userId },
       update: { data: value, updatedById: userId },
     });
+    this.landing.schedule();
     return { key, data: row.data, updatedAt: row.updatedAt };
   }
 
   /** Vuelve una sección al contenido provisional. */
   async reset(key: WebsiteSectionKey) {
     await this.prisma.websiteSection.deleteMany({ where: { key } });
+    this.landing.schedule();
     return { key, data: WEBSITE_DEFAULTS[key] };
   }
 }
