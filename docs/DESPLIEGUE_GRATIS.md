@@ -12,7 +12,7 @@ Guía para tener el sistema completo en línea para la defensa, sin costo. El de
 | Panel web | Cloudflare Workers (archivos estáticos) | `https://uecg-panel.<subdominio>.workers.dev` |
 | Landing | Cloudflare Pages | `https://uecg-landing.pages.dev` |
 | Avisos push | Firebase Cloud Messaging | — |
-| Mantener despierta la API | cron-job.org | — |
+| Mantener despierta la API | Cron del Worker del panel | — |
 
 ```
 Navegador ──► uecg-panel.workers.dev ──(/api/*, worker/)──► uecg-api.onrender.com ──► Neon
@@ -90,19 +90,18 @@ El panel se publica como **Worker con archivos estáticos** (`web-admin/wrangler
 
 Alternativa con Cloudflare Pages: la misma lógica está en `web-admin/functions/api/[[path]].ts`; en ese caso `API_ORIGIN` va en las variables del proyecto de Pages.
 
-## 4. Landing (Cloudflare Pages)
+## 4. Landing (Cloudflare Workers, solo archivos estáticos)
 
-1. Otro proyecto de Pages con directorio raíz `landing`, build `npm run build`, salida `dist`.
-2. Variables: `PUBLIC_API_URL=https://uecg-api.onrender.com/api/v1`, `PUBLIC_MAPBOX_TOKEN` (opcional), `NODE_VERSION=24`.
-3. La landing toma el contenido del módulo «Sitio web» **al construirse**. Para que los cambios del panel se publiquen solos:
-   - En el proyecto de la landing: **Settings → Builds → Deploy hooks → Add**, copiar la URL.
-   - Pegarla en Render como `LANDING_DEPLOY_HOOK_URL`.
-   - Al guardar una sección, la API espera 60 s (agrupa varios guardados) y pide una nueva publicación. Tarda 1–2 min en verse.
+1. **Workers & Pages → Create → Import a repository**, mismo repositorio, nombre `uecg-landing` (igual que `name` en `landing/wrangler.jsonc`).
+   - Root directory: `landing` · Build command: `npm run build` · Deploy command: `npx wrangler deploy` · rama `develop`.
+2. Build variables: `PUBLIC_API_URL=https://uecg-api.onrender.com/api/v1`, `NODE_VERSION=24`, `PUBLIC_MAPBOX_TOKEN` (opcional; sin él se muestra el enlace a Google Maps).
+3. Dirección: `https://uecg-landing.<subdominio>.workers.dev`. Ponerla en el panel como `VITE_LANDING_URL` (variable de build) y volver a desplegar el panel.
+4. La landing toma el contenido del módulo «Sitio web» **al construirse**. Para que los cambios del panel se publiquen solos, crear un deploy hook del build de la landing (si la cuenta lo ofrece en Settings → Build) y pegarlo en Render como `LANDING_DEPLOY_HOOK_URL`: al guardar una sección la API espera 60 s (agrupa varios guardados) y pide una nueva publicación. Sin hook, volver a ejecutar el build a mano desde **Deployments**.
    - Al construir, la landing espera hasta 90 s a que la API despierte; si no responde, usa el contenido de `site.ts`.
 
-## 5. Mantener despierta la API (cron-job.org)
+## 5. Mantener despierta la API
 
-Crear un trabajo que haga `GET https://uecg-api.onrender.com/api/v1` **cada 10 minutos**. Así no se duerme, corren los procesos programados (asistencia, avisos) y no hay esperas de un minuto. Encendida todo el mes usa ~744 de las 750 h.
+El Worker del panel tiene un cron (`triggers.crons` en `web-admin/wrangler.jsonc`) que llama a `GET /api/v1` **cada 10 minutos**: la API no se duerme, corren los procesos programados (asistencia, avisos) y no hay esperas de un minuto. Encendida todo el mes usa ~744 de las 750 h gratis. Se ve en el Worker → **Settings → Trigger events**; los resultados, en **Observability** (`keep-alive API: 200`).
 
 ## 6. App móvil
 
@@ -131,7 +130,7 @@ Los avisos del celular van por Firebase (push), no por SSE.
 
 ## Antes de presentar
 
-- [ ] Abrir el panel y la API 10 minutos antes (cron-job.org activo).
+- [ ] Abrir el panel y la API 10 minutos antes (cron del Worker activo).
 - [ ] Entrar con cada rol de la demostración y comprobar el tablero.
 - [ ] Probar en el celular: inicio de sesión, aviso push y escaneo QR.
 - [ ] Tener a mano la grabación o capturas por si falla la red del lugar.

@@ -20,5 +20,7 @@
     // No es secreto: es la dirección pública de la API.
     "API_ORIGIN": "https://uecg-api.onrender.com"
   },
+  // Cada 10 minutos llama a la API para que Render no la duerma (ver worker/index.ts).
+  "triggers": { "crons": ["*/10 * * * *"] },
   "observability": { "enabled": true }
 }
