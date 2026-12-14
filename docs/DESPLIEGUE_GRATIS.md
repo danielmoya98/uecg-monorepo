@@ -9,13 +9,13 @@ Guía para tener el sistema completo en línea para la defensa, sin costo. El de
 | API (NestJS) | Render · Web Service Free | `https://uecg-api.onrender.com` |
 | Colas BullMQ | Render · Key Value Free (Valkey) | interna, solo la ve la API |
 | Base de datos | Neon · Free (PostgreSQL) | — |
-| Panel web | Cloudflare Pages | `https://uecg-panel.pages.dev` |
+| Panel web | Cloudflare Workers (archivos estáticos) | `https://uecg-panel.<subdominio>.workers.dev` |
 | Landing | Cloudflare Pages | `https://uecg-landing.pages.dev` |
 | Avisos push | Firebase Cloud Messaging | — |
 | Mantener despierta la API | cron-job.org | — |
 
 ```
-Navegador ──► uecg-panel.pages.dev ──(/api/*, functions/api)──► uecg-api.onrender.com ──► Neon
+Navegador ──► uecg-panel.workers.dev ──(/api/*, worker/)──► uecg-api.onrender.com ──► Neon
                                                                        │
 App móvil ─────────────────────────────────────────────────────────────┘──► Valkey (colas)
 ```
@@ -66,23 +66,29 @@ App móvil ───────────────────────
 
 El build usa `npm ci --include=dev && npm run build` (Nest CLI y Prisma son dependencias de desarrollo) y arranca con `npx prisma migrate deploy && npm run start:prod`.
 
-## 3. Panel web (Cloudflare Pages)
+## 3. Panel web (Cloudflare Workers)
 
-1. Cloudflare → **Workers & Pages → Create → Pages → Connect to Git**.
-2. Configuración:
-   - Directorio raíz: `web-admin`
-   - Comando de build: `npm run build`
-   - Directorio de salida: `dist`
-3. Variables de entorno (Production):
+El panel se publica como **Worker con archivos estáticos** (`web-admin/wrangler.jsonc`): el Worker (`web-admin/worker/index.ts`) reenvía `/api/*` a Render y sirve el resto desde `dist`, con `index.html` para las rutas del panel.
+
+1. Cloudflare → **Workers & Pages → Create → Import a repository**, elegir el repositorio.
+2. Configuración del build:
+   - Project name: `uecg-panel` (debe coincidir con `name` en `wrangler.jsonc`)
+   - Production branch: `develop`
+   - Root directory (Advanced): `web-admin`
+   - Build command: `npm run build`
+   - Deploy command: `npx wrangler deploy`
+3. **Build variables** (Settings → Build → Variables and secrets), se usan al compilar:
 
 | Variable | Valor |
 |---|---|
 | `VITE_API_URL` | `/api/v1` |
-| `VITE_LANDING_URL` | `https://uecg-landing.pages.dev` |
-| `API_ORIGIN` | `https://uecg-api.onrender.com` (la usa la función de `/api`) |
+| `VITE_LANDING_URL` | dirección de la landing |
 | `NODE_VERSION` | `24` |
 
-4. Desplegar. La carpeta `web-admin/functions` se publica sola como función. Las rutas del panel funcionan al recargar porque Pages sirve `index.html` cuando no hay `404.html`.
+   `API_ORIGIN` (la dirección de Render) ya viene en `wrangler.jsonc` → `vars`; si el servicio de Render tiene otro nombre, cambiarla ahí.
+4. La dirección pública queda en **Settings → Domains & Routes** como `https://uecg-panel.<subdominio>.workers.dev` (`workers_dev: true`). Ponerla en Render como `FRONTEND_URL`.
+
+Alternativa con Cloudflare Pages: la misma lógica está en `web-admin/functions/api/[[path]].ts`; en ese caso `API_ORIGIN` va en las variables del proyecto de Pages.
 
 ## 4. Landing (Cloudflare Pages)
 
