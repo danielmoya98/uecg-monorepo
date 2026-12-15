@@ -98,3 +98,17 @@ flowchart LR
   5. Pruebas: Primaria con reprobadas → promovido; Primaria con recuperatorio activado no bloquea; Secundaria con una < 51 → retenido; 6.º Secundaria aprobado → egresado; el paso de gestión nunca deja repitiendo a Primaria.
 * **Por decidir:** etiqueta de la materia < 51 en la libreta de Primaria ("Reprobada", "En proceso" o "Con refuerzo"). Inicial no entra en esta regla.
 * La app móvil solo muestra el estado que entrega la API; verificar igualmente (verificación cruzada).
+
+---
+
+### 🧪 Calidad y pruebas
+
+#### ⏳ Pendiente (TODO futuro): certificaciones de QA que no prueban nada
+* **Problema:** `api/scripts/qa-certify-21-modules.ts` y `api/scripts/qa-certify-director-modules.ts` no consultan la base de datos ni la API: cada resultado se escribe a mano como `true`, así que siempre salen aprobados. Son la fuente de las figuras 5.12 (integración de 21 módulos) y 5.14 (certificación del director) del documento de grado. Ambos archivos están marcados con `TODO(qa-certify)`.
+* **Pruebas reales que ya cubren lo mismo** (usadas como evidencia en la presentación de defensa):
+  - Integración: `mobile/integration_test/api_integration_test.dart` (35 pruebas contra la API local, Postgres y Redis, con las cuentas `it.<rol>`).
+  - Permisos del director: `api/src/auth/__tests__/director-abac-integration.spec.ts` (7 pruebas: módulos permitidos, `/dashboard/root` y matriz de roles denegados, rol protegido).
+* **Qué falta:**
+  1. Reescribir ambos scripts para que cada caso haga una llamada real (API con sesión del rol, o servicio + Prisma contra una base de prueba) y compare la respuesta (200/403/409, filas creadas o rechazadas). Si no se reescriben, eliminarlos.
+  2. Cubrir los casos de la tabla 5.4 del documento: rol fundacional protegido (403), borrado de paralelo con estudiantes (400), choque de horario (409), búsqueda por CI con Blind Index (200) y sobrecupo con `FOR UPDATE` al llegar a 35 (400).
+  3. Actualizar en el documento de grado las figuras 5.10, 5.12 y 5.14 y las cifras (la ejecución de las suites centrales hoy da 69/69, no 34).
