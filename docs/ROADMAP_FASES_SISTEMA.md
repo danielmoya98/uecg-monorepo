@@ -112,3 +112,16 @@ flowchart LR
   1. Reescribir ambos scripts para que cada caso haga una llamada real (API con sesión del rol, o servicio + Prisma contra una base de prueba) y compare la respuesta (200/403/409, filas creadas o rechazadas). Si no se reescriben, eliminarlos.
   2. Cubrir los casos de la tabla 5.4 del documento: rol fundacional protegido (403), borrado de paralelo con estudiantes (400), choque de horario (409), búsqueda por CI con Blind Index (200) y sobrecupo con `FOR UPDATE` al llegar a 35 (400).
   3. Actualizar en el documento de grado las figuras 5.10, 5.12 y 5.14 y las cifras (la ejecución de las suites centrales hoy da 69/69, no 34).
+
+---
+
+### 🔐 Seguridad
+
+#### ⏳ Pendiente (TODO futuro): tokens de la app móvil también en texto plano
+* **Problema:** `mobile/lib/core/services/secure_storage_service.dart` guarda el access token, el refresh token y el perfil del usuario en `flutter_secure_storage` (Keystore/Keychain), pero además deja una copia en `shared_preferences` (sin cifrar) para leerlos al instante al abrir la app. `getToken()` y `getRefreshToken()` leen primero esa copia. El PIN rápido sí se guarda solo cifrado. Marcado con `TODO(token-storage)`.
+* **Impacto en el documento de grado:** la frase "las credenciales se almacenan cifradas (Keystore/Keychain)" del canal móvil no es del todo exacta mientras exista la copia.
+* **Qué falta:**
+  1. Dejar de escribir `uecg_jwt_token`, `uecg_refresh_token` y `uecg_cached_user_profile` en `shared_preferences`; precargarlos en memoria desde `flutter_secure_storage` en `init()`.
+  2. Al iniciar, migrar: si existe la copia en `shared_preferences`, pasarla al almacenamiento cifrado y borrarla (igual que ya se hace con el PIN).
+  3. Medir el arranque en un celular de gama baja (no debe notarse demora al abrir la app).
+  4. Pruebas: inicio de sesión, renovación del token, cierre de sesión, reapertura con sesión guardada y `flutter test integration_test` con las cuentas IT.
