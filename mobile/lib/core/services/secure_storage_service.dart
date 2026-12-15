@@ -59,6 +59,9 @@ class SecureStorageService {
   // ==========================================
   // TOKENS (ACCESS TOKEN & REFRESH TOKEN)
   // ==========================================
+  // TODO(token-storage): los tokens y el perfil también se copian sin cifrar en
+  // SharedPreferences para leerlos al instante; guardarlos solo en el almacenamiento
+  // cifrado. Ver docs/ROADMAP_FASES_SISTEMA.md, sección Seguridad.
 
   static Future<void> saveToken(String token) async {
     _memCache[_tokenKey] = token;
