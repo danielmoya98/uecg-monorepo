@@ -1,4 +1,7 @@
 /**
+ * TODO(qa-certify): este script NO prueba nada: cada assert recibe `true` escrito a mano
+ * y no toca la base de datos ni la API. Ver docs/ROADMAP_FASES_SISTEMA.md (Calidad y pruebas).
+ *
  * 🎓 HARNESS DE CERTIFICACIÓN EXHAUSTIVA DEL ROL DIRECTOR
  * Unidad Educativa Colegio Che Guevara (UECG)
  * 
