@@ -112,14 +112,37 @@ describe('AnnualClosureService', () => {
         expect.objectContaining({ annualAverage: null, needsDecemberExam: false, finalAnnualScore: null }),
       );
     });
+
+    it('en Primaria una materia < 51 queda con refuerzo, sin recuperatorio pendiente', async () => {
+      mockPrisma.academicYear.findUnique.mockResolvedValue(year);
+      mockPrisma.enrollment.findMany.mockResolvedValue([
+        {
+          id: 'enr-p',
+          classroom: { level: EducationLevel.PRIMARIA, subjectAssignments: [{ id: 'a-1', subjectId: 'sub-1' }] },
+          grades: grades([40, 45, 47]),
+          annualSubjectSummaries: [],
+        },
+      ]);
+
+      await service.calculateAnnualAverages({ academicYearId: 'ay' } as any);
+
+      const args = mockPrisma.annualSubjectSummary.upsert.mock.calls[0][0];
+      expect(args.create).toEqual(
+        expect.objectContaining({ annualAverage: 44, needsDecemberExam: false, finalAnnualScore: 44, isApproved: false }),
+      );
+    });
   });
 
   describe('recordDecemberExam', () => {
-    const summary = (annualAverage: number | null) => ({
+    const summary = (annualAverage: number | null, level: EducationLevel = EducationLevel.SECUNDARIA) => ({
       id: 'sum-1',
       annualAverage,
       subject: { name: 'Física' },
-      enrollment: { student: { names: 'Mateo', lastNamePaterno: 'Pérez' }, academicYear: { year: 2026, status: 'ACTIVE' } },
+      enrollment: {
+        student: { names: 'Mateo', lastNamePaterno: 'Pérez' },
+        academicYear: { year: 2026, status: 'ACTIVE' },
+        classroom: { level },
+      },
     });
 
     it('aprueba con 51 definitivos si el examen es >= 51', async () => {
@@ -156,6 +179,15 @@ describe('AnnualClosureService', () => {
         service.recordDecemberExam({ enrollmentId: 'e', subjectId: 's', decemberScore: 60 } as any),
       ).rejects.toThrow(/faltan notas/);
     });
+
+    it('rechaza el recuperatorio en Primaria (pasa de grado con refuerzo)', async () => {
+      mockPrisma.annualSubjectSummary.findUnique.mockResolvedValue(summary(40, EducationLevel.PRIMARIA));
+
+      await expect(
+        service.recordDecemberExam({ enrollmentId: 'e', subjectId: 's', decemberScore: 60 } as any),
+      ).rejects.toThrow(/En Primaria no hay examen de diciembre/);
+      expect(mockPrisma.annualSubjectSummary.update).not.toHaveBeenCalled();
+    });
   });
 
   describe('generatePromotionDictamen', () => {
@@ -164,11 +196,14 @@ describe('AnnualClosureService', () => {
       grade: SchoolGrade,
       summaries: { subjectId: string; annualAverage: number | null; isApproved: boolean; decemberExamScore?: number | null; needsDecemberExam?: boolean }[],
       promotionStatus: PromotionStatus = PromotionStatus.PENDING,
+      level: EducationLevel = EducationLevel.SECUNDARIA,
+      promotionNotes: string | null = null,
     ) => ({
       id,
       promotionStatus,
+      promotionNotes,
       classroom: {
-        level: EducationLevel.SECUNDARIA,
+        level,
         grade,
         subjectAssignments: [
           { id: 'a-1', subjectId: 'mat', subject: { id: 'mat', name: 'Matemáticas' } },
@@ -274,6 +309,74 @@ describe('AnnualClosureService', () => {
 
       await expect(service.generatePromotionDictamen({ academicYearId: 'ay' })).rejects.toThrow(ConflictException);
       await expect(service.generatePromotionDictamen({ academicYearId: 'ay' })).rejects.toThrow(/recuperatorio/);
+    });
+
+    it('Primaria con materias reprobadas: PROMOVIDO con refuerzo, nunca retenido', async () => {
+      mockPrisma.enrollment.findMany.mockResolvedValue([
+        enrollment(
+          'enr-p',
+          SchoolGrade.TERCERO,
+          [
+            { subjectId: 'mat', annualAverage: 40, isApproved: false },
+            { subjectId: 'fis', annualAverage: 45, isApproved: false },
+          ],
+          PromotionStatus.PENDING,
+          EducationLevel.PRIMARIA,
+        ),
+      ]);
+
+      const res = await service.generatePromotionDictamen({ academicYearId: 'ay' });
+
+      expect(res).toEqual(expect.objectContaining({ promotedCount: 1, retainedCount: 0 }));
+      expect(mockPrisma.enrollment.update).toHaveBeenCalledWith(
+        expect.objectContaining({
+          data: expect.objectContaining({
+            promotionStatus: PromotionStatus.PROMOVIDO,
+            promotionNotes:
+              'Promovido al grado superior con seguimiento pedagógico. Requiere refuerzo en: Matemáticas, Física.',
+          }),
+        }),
+      );
+      expect(mockEvents.emit).toHaveBeenCalledWith('annual-closure.dictamen.issued', {
+        academicYearId: 'ay',
+        results: [{ enrollmentId: 'enr-p', status: PromotionStatus.PROMOVIDO, reinforcement: ['Matemáticas', 'Física'] }],
+      });
+    });
+
+    it('6.º de Primaria con reprobadas también pasa (a 1.º de Secundaria), no egresa', async () => {
+      mockPrisma.enrollment.findMany.mockResolvedValue([
+        enrollment('enr-6p', SchoolGrade.SEXTO, [ok('mat'), { subjectId: 'fis', annualAverage: 30, isApproved: false }],
+          PromotionStatus.PENDING, EducationLevel.PRIMARIA),
+      ]);
+
+      const res = await service.generatePromotionDictamen({ academicYearId: 'ay' });
+
+      expect(res).toEqual(expect.objectContaining({ promotedCount: 1, retainedCount: 0, graduatedCount: 0 }));
+    });
+
+    it('en Primaria un recuperatorio sin nota no bloquea el dictamen', async () => {
+      mockPrisma.enrollment.findMany.mockResolvedValue([
+        enrollment('enr-p', SchoolGrade.PRIMERO, [
+          ok('mat'),
+          { subjectId: 'fis', annualAverage: 44, isApproved: false, needsDecemberExam: true, decemberExamScore: null },
+        ], PromotionStatus.PENDING, EducationLevel.PRIMARIA),
+      ]);
+
+      const res = await service.generatePromotionDictamen({ academicYearId: 'ay' });
+
+      expect(res.promotedCount).toBe(1);
+    });
+
+    it('Secundaria sigue reteniendo con una sola materia < 51 aunque haya Primaria en el mismo dictamen', async () => {
+      mockPrisma.enrollment.findMany.mockResolvedValue([
+        enrollment('enr-p', SchoolGrade.SEGUNDO, [ok('mat'), { subjectId: 'fis', annualAverage: 40, isApproved: false }],
+          PromotionStatus.PENDING, EducationLevel.PRIMARIA),
+        enrollment('enr-s', SchoolGrade.SEGUNDO, [ok('mat'), { subjectId: 'fis', annualAverage: 40, isApproved: false }]),
+      ]);
+
+      const res = await service.generatePromotionDictamen({ academicYearId: 'ay' });
+
+      expect(res).toEqual(expect.objectContaining({ promotedCount: 1, retainedCount: 1 }));
     });
 
     it('volver a dictaminar sin cambios no repite el aviso', async () => {

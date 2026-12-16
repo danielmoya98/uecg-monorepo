@@ -3,6 +3,7 @@ import { PrismaService } from '../prisma/prisma.service';
 import { SystemNotificationsService } from '../system-notifications/system-notifications.service';
 import { InstitutionConfigService } from '../institutions/institution-config.service';
 import { ClosureRolloverService, closureYearId } from './closure-rollover.service';
+import { promotesWithoutRetention } from './annual-closure.service';
 import { AcademicYearsService } from '../academic-years/academic-years.service';
 import {
   AcademicStatus,
@@ -290,7 +291,13 @@ export class ClosureWizardService {
       }),
       this.prisma.annualSubjectSummary.findMany({
         where: { enrollment: { academicYearId: year.id, status: EnrollmentStatus.INSCRITO } },
-        select: { annualAverage: true, isApproved: true, needsDecemberExam: true, decemberExamScore: true },
+        select: {
+          annualAverage: true,
+          isApproved: true,
+          needsDecemberExam: true,
+          decemberExamScore: true,
+          enrollment: { select: { classroom: { select: { level: true } } } },
+        },
       }),
       this.prisma.enrollment.count({
         where: {
@@ -458,14 +465,20 @@ export class ClosureWizardService {
     });
 
     // 6. Examen de diciembre (solo con instructivo distrital)
-    const pendingDecember = summaries.filter((s) => s.needsDecemberExam && s.decemberExamScore === null).length;
+    // Primaria no rinde recuperatorio: pasa de grado con refuerzo (RM 0001/2026).
+    const pendingDecember = summaries.filter(
+      (s) =>
+        s.needsDecemberExam &&
+        s.decemberExamScore === null &&
+        !promotesWithoutRetention(s.enrollment.classroom.level),
+    ).length;
     steps.push({
       id: 'december',
       title: 'Examen de diciembre',
       status: !settings.enableDecemberExam ? 'off' : pendingDecember > 0 ? 'todo' : 'done',
       who: 'Docentes y Dirección',
       summary: !settings.enableDecemberExam
-        ? 'Desactivado: la norma 2026 no lo contempla. Con una materia reprobada el estudiante queda retenido.'
+        ? 'Desactivado: la norma 2026 no lo contempla. En Secundaria, con una materia reprobada el estudiante queda retenido; en Primaria es promovido con refuerzo.'
         : pendingDecember > 0
           ? `${pendingDecember} examen(es) sin nota.`
           : 'No hay exámenes pendientes.',

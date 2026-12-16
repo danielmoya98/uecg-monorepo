@@ -25,6 +25,7 @@ export class AnnualClosureListener {
   async onDictamen(e: DictamenIssuedEvent) {
     try {
       const statusById = new Map(e.results.map((r) => [r.enrollmentId, r.status]));
+      const reinforcementById = new Map(e.results.map((r) => [r.enrollmentId, r.reinforcement ?? []]));
       const enrollments = await this.prisma.enrollment.findMany({
         where: { id: { in: [...statusById.keys()] } },
         select: {
@@ -49,6 +50,11 @@ export class AnnualClosureListener {
         const type = status === 'RETENIDO' ? 'WARNING' : 'SUCCESS';
         const metadata = { type: 'ANNUAL_DICTAMEN', studentId: en.student.id, status };
         const firstName = en.student.names.split(' ')[0];
+        // Primaria: promovido con refuerzo en las materias con promedio menor a 51.
+        const reinforcement = reinforcementById.get(en.id) ?? [];
+        const refuerzo = reinforcement.length > 0
+          ? ` Requiere refuerzo pedagógico en: ${reinforcement.join(', ')}.`
+          : '';
 
         const own = en.student.user;
         if (own?.id && own.status === 'ACTIVE') {
@@ -56,7 +62,7 @@ export class AnnualClosureListener {
             this.notifications.createNotification(own.id, {
               type,
               title: `Resultado de la gestión ${year}: ${label}`,
-              message: 'Ya puedes ver tu boletín anual con la nota final de cada materia.',
+              message: `Ya puedes ver tu boletín anual con la nota final de cada materia.${refuerzo}`,
               metadata,
             } as any),
           );
@@ -68,7 +74,7 @@ export class AnnualClosureListener {
             this.notifications.createNotification(user.id, {
               type,
               title: `${firstName}: ${label} en la gestión ${year}`,
-              message: `Ya puede ver el boletín anual de ${firstName} con la nota final de cada materia.`,
+              message: `Ya puede ver el boletín anual de ${firstName} con la nota final de cada materia.${refuerzo}`,
               metadata,
             } as any),
           );

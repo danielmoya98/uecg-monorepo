@@ -43,6 +43,36 @@ describe('AnnualClosureListener', () => {
     expect(calls[1][1].title).toBe('Ana: Retenido en la gestión 2026');
   });
 
+  it('en Primaria el aviso de promovido nombra las materias con refuerzo', async () => {
+    prisma.enrollment.findMany.mockResolvedValue([
+      {
+        id: 'enr-p',
+        academicYear: { year: 2026 },
+        student: {
+          id: 'stu-p',
+          names: 'Luis',
+          user: null,
+          guardians: [{ guardian: { user: { id: 'u-mama', status: 'ACTIVE' } } }],
+        },
+      },
+    ]);
+
+    await listener.onDictamen({
+      academicYearId: 'ay',
+      results: [{ enrollmentId: 'enr-p', status: PromotionStatus.PROMOVIDO, reinforcement: ['Matemáticas'] }],
+    });
+
+    const [[userId, body]] = notifications.createNotification.mock.calls;
+    expect(userId).toBe('u-mama');
+    expect(body).toEqual(
+      expect.objectContaining({
+        type: 'SUCCESS',
+        title: 'Luis: Promovido en la gestión 2026',
+        message: 'Ya puede ver el boletín anual de Luis con la nota final de cada materia. Requiere refuerzo pedagógico en: Matemáticas.',
+      }),
+    );
+  });
+
   it('un fallo de base de datos no rompe el dictamen', async () => {
     prisma.enrollment.findMany.mockRejectedValue(new Error('db caída'));
     await expect(

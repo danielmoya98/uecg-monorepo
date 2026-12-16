@@ -150,6 +150,17 @@ describe('ClosureWizardService', () => {
     expect(steps.december.status).toBe('done');
   });
 
+  it('el examen de diciembre no cuenta materias de Primaria (pasan con refuerzo)', async () => {
+    const pending = (level: string) => ({
+      annualAverage: 40, isApproved: false, needsDecemberExam: true, decemberExamScore: null,
+      enrollment: { classroom: { level } },
+    });
+    const { service } = build({ enableDecemberExam: true, summaries: [pending('PRIMARIA'), pending('SECUNDARIA')] });
+    const steps = Object.fromEntries((await service.getStatus()).steps.map((x) => [x.id, x]));
+    expect(steps.december.status).toBe('todo');
+    expect(steps.december.summary).toBe('1 examen(es) sin nota.');
+  });
+
   it('avisa a cada docente con el detalle de lo que le falta', async () => {
     const { service, notifications } = build();
     const r = await service.remindTeachers(undefined);
