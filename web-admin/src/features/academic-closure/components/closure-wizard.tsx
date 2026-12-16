@@ -71,17 +71,17 @@ const GUIDE: Record<WizardStepId, { icon: typeof GraduationCap; why: string; nor
   },
   averages: {
     icon: Calculator,
-    why: 'El sistema calcula el promedio anual de cada materia con los tres trimestres. Una materia con promedio menor a 51 queda reprobada.',
+    why: 'El sistema calcula el promedio anual de cada materia con los tres trimestres. Una materia con promedio menor a 51 queda reprobada (en Primaria, con refuerzo pedagógico).',
     norm: 'Reglamento, art. 51 y 58.',
   },
   december: {
     icon: GraduationCap,
-    why: 'La norma 2026 no contempla un examen de recuperación anual: el reforzamiento se hace dentro de cada trimestre. Actívalo en Ajustes solo si un instructivo distrital lo autoriza.',
+    why: 'La norma 2026 no contempla un examen de recuperación anual: el reforzamiento se hace dentro de cada trimestre. Actívalo en Ajustes solo si un instructivo distrital lo autoriza. No aplica a Primaria.',
     norm: 'Reglamento, art. 6.II.',
   },
   dictamen: {
     icon: GraduationCap,
-    why: 'Define quién es promovido, retenido (una o más materias con menos de 51) o egresado (6.º de Secundaria aprobado). Estudiantes y tutores reciben el aviso en la app.',
+    why: 'Define quién es promovido, retenido o egresado (6.º de Secundaria aprobado). En Secundaria, una o más materias con menos de 51 lo dejan retenido; en Primaria siempre es promovido, con refuerzo en esas materias (RM 0001/2026). Estudiantes y tutores reciben el aviso en la app.',
     norm: 'Reglamento, art. 51.',
   },
   'next-year': {
@@ -686,7 +686,7 @@ function SettingsPanel({ data, onSaved }: { data: ClosureWizardStatus; onSaved: 
         <div className="min-w-0">
           <p className="text-caption font-bold text-uecg-text">Examen de recuperación de diciembre</p>
           <p className="text-micro text-uecg-gray">
-            La RM 0001/2026 y el Reglamento no lo contemplan. Actívalo solo si un instructivo de la Dirección Distrital lo autoriza.
+            La RM 0001/2026 y el Reglamento no lo contemplan. Actívalo solo si un instructivo de la Dirección Distrital lo autoriza. No aplica a Primaria.
           </p>
         </div>
         <button

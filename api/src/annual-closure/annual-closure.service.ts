@@ -56,8 +56,17 @@ export function resolveAnnualOutcome(annualAverage: number | null, decemberScore
 
 export interface DictamenIssuedEvent {
   academicYearId: string;
-  results: { enrollmentId: string; status: PromotionStatus }[];
+  /** reinforcement: materias con promedio menor a 51 de un promovido de Primaria. */
+  results: { enrollmentId: string; status: PromotionStatus; reinforcement?: string[] }[];
 }
+
+/**
+ * RM 0001/2026: en Primaria el estudiante no repite. Pasa al grado superior con
+ * seguimiento pedagógico en las materias con promedio menor a 51, así que no
+ * rinde recuperatorio de diciembre ni puede quedar retenido.
+ */
+export const promotesWithoutRetention = (level: EducationLevel) =>
+  level === EducationLevel.PRIMARIA;
 
 @Injectable()
 export class AnnualClosureService {
@@ -180,10 +189,12 @@ export class AnnualClosureService {
         const previousDecember =
           enrollment.annualSubjectSummaries.find((x) => x.subjectId === subjectId)
             ?.decemberExamScore ?? null;
-        const { needsDecemberExam, finalAnnualScore, isApproved } = resolveAnnualOutcome(
-          annualAverage,
-          previousDecember,
-        );
+        const outcome = resolveAnnualOutcome(annualAverage, previousDecember);
+        const { finalAnnualScore, isApproved } = outcome;
+        // Primaria no tiene recuperatorio: la materia queda con refuerzo, no pendiente.
+        const needsDecemberExam = promotesWithoutRetention(enrollment.classroom.level)
+          ? false
+          : outcome.needsDecemberExam;
 
         summariesToUpsert.push({
           enrollmentId: enrollment.id,
@@ -264,6 +275,7 @@ export class AnnualClosureService {
           include: {
             student: true,
             academicYear: { select: { year: true, status: true } },
+            classroom: { select: { level: true } },
           },
         },
       },
@@ -275,6 +287,12 @@ export class AnnualClosureService {
       );
     }
     assertClosureOpen(summary.enrollment.academicYear);
+
+    if (promotesWithoutRetention(summary.enrollment.classroom.level)) {
+      throw new BadRequestException(
+        'En Primaria no hay examen de diciembre: el estudiante es promovido con seguimiento pedagógico en las materias con promedio menor a 51.',
+      );
+    }
 
     if (summary.annualAverage === null) {
       throw new BadRequestException(
@@ -373,7 +391,11 @@ export class AnnualClosureService {
         const sm = bySubject.get(a.subjectId);
         if (!sm || sm.annualAverage === null) {
           incomplete.push(`${name} (${a.subject.name})`);
-        } else if (sm.needsDecemberExam && sm.decemberExamScore === null) {
+        } else if (
+          sm.needsDecemberExam &&
+          sm.decemberExamScore === null &&
+          !promotesWithoutRetention(en.classroom.level)
+        ) {
           pendingDecember.push(`${name} (${a.subject.name})`);
         }
       }
@@ -402,16 +424,24 @@ export class AnnualClosureService {
       const requiredSubjectsCount = en.classroom.subjectAssignments.length;
       const summaries = en.annualSubjectSummaries;
 
-      // TODO(promocion-primaria): en Primaria no hay retención; debe quedar PROMOVIDO
-      // aunque tenga materias < 51. Ver docs/ROADMAP_FASES_SISTEMA.md (Fase 6, pendientes).
       // Todas las materias tienen resultado (validado arriba): ¿alguna reprobada?
       const failed = summaries.filter((s) => !s.isApproved);
       const hasFailedSubjects = failed.length > 0 || summaries.length < requiredSubjectsCount;
+      const failedNames = failed.map((s) => s.subject.name);
 
       let status: PromotionStatus = PromotionStatus.PROMOVIDO;
       let notes = 'Promovido satisfactoriamente al grado superior.';
+      let reinforcement: string[] | undefined;
 
-      if (
+      if (promotesWithoutRetention(en.classroom.level)) {
+        // Primaria: siempre promovido; las materias < 51 quedan con refuerzo.
+        status = PromotionStatus.PROMOVIDO;
+        if (failedNames.length > 0) {
+          reinforcement = failedNames;
+          notes = `Promovido al grado superior con seguimiento pedagógico. Requiere refuerzo en: ${failedNames.join(', ')}.`;
+        }
+        promotedCount++;
+      } else if (
         en.classroom.level === EducationLevel.SECUNDARIA &&
         en.classroom.grade === SchoolGrade.SEXTO &&
         !hasFailedSubjects
@@ -424,13 +454,14 @@ export class AnnualClosureService {
         promotedCount++;
       } else {
         status = PromotionStatus.RETENIDO;
-        notes = `Retenido por ${failed.length} asignatura(s) reprobada(s): ${failed
-          .map((s) => s.subject.name)
-          .join(', ')}.`;
+        notes = `Retenido por ${failed.length} asignatura(s) reprobada(s): ${failedNames.join(', ')}.`;
         retainedCount++;
       }
 
-      if (en.promotionStatus !== status) changed.push({ enrollmentId: en.id, status });
+      // En Primaria también avisa si cambian las materias con refuerzo.
+      if (en.promotionStatus !== status || (reinforcement && en.promotionNotes !== notes)) {
+        changed.push({ enrollmentId: en.id, status, ...(reinforcement ? { reinforcement } : {}) });
+      }
 
       return this.prisma.enrollment.update({
         where: { id: en.id },

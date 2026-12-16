@@ -43,8 +43,11 @@ export function DecemberExamsStep({ academicYearId, onChanged }: { academicYearI
     enabled: !!classroomId,
   })
 
+  // Primaria no rinde recuperatorio: pasa de grado con refuerzo (RM 0001/2026).
+  const isPrimaria = sheet.data?.classroom.level === 'PRIMARIA'
   const candidates = useMemo<Candidate[]>(() => {
     const out: Candidate[] = []
+    if (sheet.data?.classroom.level === 'PRIMARIA') return out
     for (const s of sheet.data?.students ?? [])
       for (const g of s.gradesBySubject)
         if (g.needsDecemberExam || (g.annualAverage !== null && g.annualAverage < 51))
@@ -99,6 +102,10 @@ export function DecemberExamsStep({ academicYearId, onChanged }: { academicYearI
         <div className="flex justify-center py-6">
           <Spinner />
         </div>
+      ) : isPrimaria ? (
+        <p className="border border-uecg-line p-3 text-caption text-uecg-gray">
+          En Primaria no hay examen de diciembre: el estudiante es promovido con refuerzo pedagógico en las materias con promedio menor a 51.
+        </p>
       ) : candidates.length === 0 ? (
         <p className="border border-uecg-line p-3 text-caption text-uecg-gray">En este curso nadie tiene materias con promedio menor a 51.</p>
       ) : (
