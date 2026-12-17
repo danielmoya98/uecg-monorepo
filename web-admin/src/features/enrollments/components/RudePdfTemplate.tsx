@@ -356,6 +356,33 @@ export default function RudePdfTemplate({ data }: Props) {
       </Document>
     );
 
+  const stu = buildRudeModel(data).student;
+  return (
+    <Document
+      title={`RUDE ${stu.lastNamePaterno} ${stu.names}`.trim()}
+      author="Unidad Educativa"
+    >
+      <RudePages data={data} />
+    </Document>
+  );
+}
+
+/**
+ * Varios formularios RUDE en un solo PDF (exportación masiva desde Población
+ * escolar): cada estudiante ocupa sus 3 hojas, una a continuación de otra.
+ */
+export function RudeBatchPdfTemplate({ items }: { items: EnrollmentDetails[] }) {
+  return (
+    <Document title={`RUDE - ${items.length} estudiantes`} author="Unidad Educativa">
+      {items.map((d) => (
+        <RudePages key={d.id} data={d} />
+      ))}
+    </Document>
+  );
+}
+
+/** Las 3 hojas del formulario RUDE de un estudiante (anverso, reverso y ayuda). */
+function RudePages({ data }: { data: EnrollmentDetails }) {
   const m = buildRudeModel(data);
   const s = m.studentRaw;
   const r = m.rude;
@@ -383,10 +410,7 @@ export default function RudePdfTemplate({ data }: Props) {
   const worked = r.didWork === "SI";
 
   return (
-    <Document
-      title={`RUDE ${stu.lastNamePaterno} ${stu.names}`.trim()}
-      author="Unidad Educativa"
-    >
+    <>
       {/* ═════════════════════════════ ANVERSO ═════════════════════════════ */}
       <Page size="A4" style={st.page}>
         {/* Las secciones se reparten en la hoja, como en el formulario impreso. */}
@@ -1602,7 +1626,7 @@ export default function RudePdfTemplate({ data }: Props) {
           </View>
         ))}
       </Page>
-    </Document>
+    </>
   );
 }
 
