@@ -46,6 +46,8 @@ services:
         sync: false
       - key: ENCRYPTION_KEY
         sync: false
+      - key: QR_SECRET
+        sync: false
       - key: FRONTEND_URL
         sync: false
       - key: APP_URL
