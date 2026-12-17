@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { BellRing, CheckCheck, Save } from 'lucide-react'
 import { toast } from 'sonner'
-import { DrawerShell, DrawerBody } from '@/shared/ui/drawer-shell'
+import { DrawerShell, DrawerBody, DrawerActions } from '@/shared/ui/drawer-shell'
 import { GradesService } from '../api/grades.service'
 import type {
   ContinuousAssessmentItem,
@@ -305,7 +305,7 @@ export const RecordContinuousScoresModal = ({
             </div>
           )}
 
-          <div className="flex justify-between items-center pt-3 border-t border-uecg-line">
+          <DrawerActions className="flex justify-between items-center">
             <Button variant="secondary" onClick={onClose}>
               Cerrar
             </Button>
@@ -315,7 +315,7 @@ export const RecordContinuousScoresModal = ({
                 Guardar registro{changed.length > 0 ? ` (${changed.length})` : ''}
               </Button>
             )}
-          </div>
+          </DrawerActions>
         </div>
       </DrawerBody>
     </DrawerShell>

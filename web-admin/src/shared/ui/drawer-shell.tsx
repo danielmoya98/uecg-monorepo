@@ -253,4 +253,26 @@ export function DrawerBody({
   )
 }
 
+/**
+ * Pie de acciones de un drawer (Cancelar / Guardar...). Queda pegado al fondo
+ * mientras el contenido desplaza, así los botones siempre están a la vista.
+ * Va como último hijo del contenido con scroll (DrawerBody o un contenedor con
+ * `p-4 sm:p-6`): los márgenes negativos lo llevan de borde a borde.
+ */
+export function DrawerActions({
+  children,
+  className = '',
+}: {
+  children: React.ReactNode
+  className?: string
+}) {
+  return (
+    <div
+      className={`sticky -bottom-4 sm:-bottom-6 z-10 -mx-4 -mb-4 sm:-mx-6 sm:-mb-6 px-4 sm:px-6 py-4 border-t border-uecg-line bg-uecg-surface ${className}`}
+    >
+      {children}
+    </div>
+  )
+}
+
 export default DrawerShell

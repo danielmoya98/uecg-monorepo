@@ -2,7 +2,7 @@ import { useEffect } from 'react'
 import { AlertTriangle, Info } from 'lucide-react'
 import { useForm, useWatch } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { DrawerShell } from '@/shared/ui/drawer-shell'
+import { DrawerShell, DrawerActions } from '@/shared/ui/drawer-shell'
 import { academicYearFormSchema, type AcademicYearFormValues } from '../schemas/academic-years.schema'
 import { GRADING_MODE_LABEL, type AcademicYearData, type AcademicYearPayload } from '../types/academic-years.types'
 import { Spinner, Button, DateField } from '@/shared/ui'
@@ -280,16 +280,18 @@ export default function AcademicYearDrawer({
                     </div>
                   )}
 
-                  <Button variant="primary" size="lg"
-                    type="submit"
-                    disabled={isSubmitting} className="mt-4 w-full"
-                  >
-                    {isSubmitting ? (
-                      <Spinner size="sm" label="" />
-                    ) : (
-                      <>Guardar Cambios</>
-                    )}
-                  </Button>
+                  <DrawerActions>
+                    <Button variant="primary" size="lg"
+                      type="submit"
+                      disabled={isSubmitting} className="w-full"
+                    >
+                      {isSubmitting ? (
+                        <Spinner size="sm" label="" />
+                      ) : (
+                        <>Guardar Cambios</>
+                      )}
+                    </Button>
+                  </DrawerActions>
                 </form>
               )}
             </div>

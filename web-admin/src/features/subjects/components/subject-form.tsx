@@ -9,7 +9,7 @@ import {
 import type { SubjectFormValues } from '../schemas/subject.schema'
 import type { Subject } from '../types/subjects.types'
 import SwissSelect from './swiss-select'
-import { Spinner, Button } from '@/shared/ui'
+import { Spinner, Button, DrawerActions } from '@/shared/ui'
 
 const LEVEL_LABELS: Record<string, string> = {
   INICIAL: 'Inicial',
@@ -79,7 +79,7 @@ export default function SubjectForm({
   }, [isOpen, mode, initialData, reset, allowedLevels])
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-5 h-full pb-6">
+    <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-5">
       {/* Input oculto para registro con RHF */}
       <input type="hidden" {...register('level')} />
 
@@ -210,17 +210,19 @@ export default function SubjectForm({
       )}
 
       {/* Botón de Guardado */}
-      <Button variant="primary" size="lg"
-        type="submit"
-        disabled={isSubmitting || allowedLevels.length === 0} className="mt-auto w-full"
-      >
-        {isSubmitting ? (
-          <Spinner size="md" label="" />
-        ) : (
-          <Save className="w-4 h-4" />
-        )}
-        {mode === 'create' ? 'Guardar Materia' : 'Actualizar Materia'}
-      </Button>
+      <DrawerActions>
+        <Button variant="primary" size="lg"
+          type="submit"
+          disabled={isSubmitting || allowedLevels.length === 0} className="w-full"
+        >
+          {isSubmitting ? (
+            <Spinner size="md" label="" />
+          ) : (
+            <Save className="w-4 h-4" />
+          )}
+          {mode === 'create' ? 'Guardar Materia' : 'Actualizar Materia'}
+        </Button>
+      </DrawerActions>
     </form>
   )
 }

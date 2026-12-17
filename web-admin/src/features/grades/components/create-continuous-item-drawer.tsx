@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 
 import { toast } from 'sonner'
-import { DrawerShell, DrawerBody } from '@/shared/ui/drawer-shell'
+import { DrawerShell, DrawerBody, DrawerActions } from '@/shared/ui/drawer-shell'
 import { GradesService } from '../api/grades.service'
 import type { AssessmentDimension, ContinuousItemKind, CreateContinuousItemPayload } from '../types/grades.types'
 import { Spinner, Button, DateField } from '@/shared/ui'
@@ -258,7 +258,7 @@ export const CreateContinuousItemDrawer = ({
           />
         </div>
 
-        <div className="flex justify-end gap-2 pt-4 border-t border-uecg-line mt-2">
+        <DrawerActions className="flex justify-end gap-2">
           <Button variant="secondary"
             onClick={onClose}
           >
@@ -271,7 +271,7 @@ export const CreateContinuousItemDrawer = ({
             {createMutation.isPending && <Spinner size="sm" label="" />}
             Crear Actividad
           </Button>
-        </div>
+        </DrawerActions>
       </form>
       </DrawerBody>
     </DrawerShell>

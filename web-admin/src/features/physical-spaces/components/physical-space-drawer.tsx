@@ -4,7 +4,7 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { Save, MapPin, ChevronDown } from 'lucide-react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner'
-import { DrawerShell } from '@/shared/ui/drawer-shell'
+import { DrawerShell, DrawerActions } from '@/shared/ui/drawer-shell'
 import { PhysicalSpacesService } from '../api/physical-spaces.service'
 import { physicalSpaceSchema, type PhysicalSpaceFormValues } from '../schemas/physical-space.schema'
 import type { PhysicalSpace, PhysicalSpacePayload } from '../types/physical-spaces.types'
@@ -355,7 +355,7 @@ export default function PhysicalSpaceDrawer({ isOpen, onClose, mode, data }: Phy
               </label>
 
               {/* FOOTER BUTTONS */}
-              <div className="mt-auto pt-6 flex gap-3">
+              <DrawerActions className="mt-auto flex gap-3">
                 <button
                   type="button"
                   onClick={onClose}
@@ -375,7 +375,7 @@ export default function PhysicalSpaceDrawer({ isOpen, onClose, mode, data }: Phy
                   )}
                   {mode === 'create' ? 'Guardar' : 'Actualizar'}
                 </Button>
-              </div>
+              </DrawerActions>
             </form>
     </DrawerShell>
   )

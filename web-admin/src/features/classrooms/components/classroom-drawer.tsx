@@ -3,7 +3,7 @@ import { Trash2, AlertTriangle, MapPin, UserCheck, Layers } from 'lucide-react'
 import { useForm, useWatch } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
-import { DrawerShell } from '@/shared/ui/drawer-shell'
+import { DrawerShell, DrawerActions } from '@/shared/ui/drawer-shell'
 import { classroomFormSchema, type ClassroomFormValues } from '../schemas/classroom.schema'
 import { CustomSelect } from './custom-select'
 import { ClassroomsService } from '../api/classrooms.service'
@@ -244,7 +244,7 @@ export const ClassroomDrawer = ({
       maxWidth="max-w-[460px]"
     >
       {/* Contenido / Cuerpo con Scroll */}
-      <div className="p-4 sm:p-6 overflow-y-auto flex-1 custom-scrollbar pb-10">
+      <div className="p-4 sm:p-6 overflow-y-auto flex-1 custom-scrollbar">
               {mode === 'delete' ? (
                 <div className="flex flex-col gap-4">
                   <div className="border border-red-200 bg-red-50 p-6 flex flex-col items-center text-center gap-3 shadow-sm">
@@ -440,7 +440,7 @@ export const ClassroomDrawer = ({
                   )}
 
                   {/* Acciones del Formulario */}
-                  <div className="flex gap-4 border-t border-uecg-line pt-6 mt-4">
+                  <DrawerActions className="flex gap-4">
                     <Button variant="secondary" size="lg"
                       onClick={onClose}
                       disabled={isSubmitting} className="flex-1"
@@ -458,7 +458,7 @@ export const ClassroomDrawer = ({
                       )}
                       {isSubmitting ? 'Procesando...' : mode === 'create' ? 'Registrar Curso' : 'Guardar Cambios'}
                     </Button>
-                  </div>
+                  </DrawerActions>
                 </form>
               )}
             </div>

@@ -1,5 +1,5 @@
 import { AlertTriangle, Trash2, MapPin } from 'lucide-react'
-import { DrawerShell } from '@/shared/ui/drawer-shell'
+import { DrawerShell, DrawerActions } from '@/shared/ui/drawer-shell'
 import type { PhysicalSpace } from '../types/physical-spaces.types'
 import { Spinner, Button } from '@/shared/ui'
 
@@ -59,7 +59,7 @@ export default function DeletePhysicalSpaceDrawer({
         </div>
 
         {/* FOOTER BUTTONS */}
-        <div className="mt-auto pt-4 flex gap-3">
+        <DrawerActions className="mt-auto flex gap-3">
           <button
             type="button"
             onClick={onClose}
@@ -75,7 +75,7 @@ export default function DeletePhysicalSpaceDrawer({
             {isDeleting ? <Spinner size="md" label="" /> : <Trash2 className="w-4 h-4" />}
             Eliminar Definitivo
           </Button>
-        </div>
+        </DrawerActions>
       </div>
     </DrawerShell>
   )

@@ -5,7 +5,7 @@ import type { EnrollmentDetails } from "../types/enrollments.types";
 import { useMutation, useQueryClient, useQuery } from "@tanstack/react-query";
 import { DrawerShell } from "@/shared/ui/drawer-shell";
 import { EnrollmentsService } from "../api/enrollments.service";
-import { Spinner, Button } from '@/shared/ui'
+import { Spinner, Button, DrawerActions } from '@/shared/ui'
 import { logger } from '@/shared/utils/logger'
 import { apiErrorMessage } from '@/shared/api/api-error'
 
@@ -285,6 +285,9 @@ export default function ApproveEnrollmentDrawer({ isOpen, onClose, enrollment }:
                     )}
                   </div>
 
+                </div>
+
+                <DrawerActions>
                   <Button variant="success" size="lg"
                     type="submit"
                     disabled={
@@ -302,7 +305,7 @@ export default function ApproveEnrollmentDrawer({ isOpen, onClose, enrollment }:
                         ? "Generando PDF..."
                         : "Confirmar e Inscribir"}
                   </Button>
-                </div>
+                </DrawerActions>
               </form>
             </div>
     </DrawerShell>
