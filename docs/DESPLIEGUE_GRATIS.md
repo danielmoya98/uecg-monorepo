@@ -56,6 +56,7 @@ App móvil ───────────────────────
 | `DATABASE_URL` | Pooled de Neon |
 | `DIRECT_URL` | Direct de Neon |
 | `ENCRYPTION_KEY` | La del `api/.env` local si se copió la base; si no, una nueva (`openssl rand -hex 32`) |
+| `QR_SECRET` | La del `api/.env` local si se copió la base (los carnets emitidos se firmaron con ella); si no, una nueva (`openssl rand -hex 32`). Sin ella no se generan carnets |
 | `FRONTEND_URL` | `https://uecg-panel.pages.dev` (enlaces del formulario RUDE y CORS) |
 | `APP_URL` | `https://uecg-api.onrender.com` |
 | `FIREBASE_PROJECT_ID`, `FIREBASE_CLIENT_EMAIL`, `FIREBASE_PRIVATE_KEY` | De la cuenta de servicio de Firebase (la clave con sus `\n`) |
