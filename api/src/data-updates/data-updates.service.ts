@@ -425,8 +425,22 @@ export class DataUpdatesService {
     return { message: 'Entrega física registrada.' };
   }
 
+  /**
+   * Los envíos (enlace, push o WhatsApp) solo salen con la campaña abierta:
+   * con el interruptor apagado el tutor recibiría un enlace que no abre.
+   */
+  private async assertCampaignOpen() {
+    const institution = await this.institutionConfig.getOrNull();
+    if (!institution?.enableDigitalRudeUpdates) {
+      throw new BadRequestException(
+        'La campaña de actualización RUDE está cerrada. Actívala en Configuración para enviar enlaces o avisos.',
+      );
+    }
+  }
+
   // Delegaciones al servicio de difusión
   async generateUpdateToken(id: string) {
+    await this.assertCampaignOpen();
     // No se firma un enlace para una inscripción que no existe (el enlace saldría «válido» igual).
     const exists = await this.prisma.enrollment.findUnique({
       where: { id },
@@ -436,12 +450,15 @@ export class DataUpdatesService {
     return this.broadcastService.generateUpdateToken(id);
   }
   async broadcastUpdateCampaign(id: string) {
+    await this.assertCampaignOpen();
     return this.broadcastService.broadcastUpdateCampaign(id);
   }
   async broadcastToClassroom(id: string) {
+    await this.assertCampaignOpen();
     return this.broadcastService.broadcastToClassroom(id);
   }
   async broadcastToAll() {
+    await this.assertCampaignOpen();
     return this.broadcastService.broadcastToAll();
   }
   async previewClassroomBroadcast(id: string) {

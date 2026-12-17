@@ -1,5 +1,7 @@
 import { useRef, useEffect, useState } from "react";
-import { Megaphone, Users, AlertTriangle, MessageCircle, Search, Info, ChevronDown } from "lucide-react";
+import { Megaphone, Users, AlertTriangle, MessageCircle, Search, Info, ChevronDown, PowerOff } from "lucide-react";
+import { Link } from "@tanstack/react-router";
+import { useCampaignSettings } from "@/features/institutions";
 import { useBroadcastCenter } from "../hooks/use-broadcast-center";
 
 import BroadcastHelpDrawer from "./broadcast-help-drawer";
@@ -106,6 +108,9 @@ export const BroadcastCommandCenter = () => {
     handleExecuteConfirmed,
     handleExecuteMassive,
   } = useBroadcastCenter();
+  // Con la campaña apagada no se envían enlaces ni avisos (la API también lo bloquea).
+  const { settings, isLoading: isLoadingCampaign } = useCampaignSettings();
+  const campaignClosed = !isLoadingCampaign && !settings?.enableDigitalRudeUpdates;
 
   return (
     <section className="bg-white border border-uecg-line mb-4 shadow-sm relative z-20" aria-label="Motor de difusión de actualizaciones">
@@ -119,6 +124,20 @@ export const BroadcastCommandCenter = () => {
           <Info className="w-4 h-4" />
         </IconButton>
       </header>
+
+      {campaignClosed && (
+        <div role="status" className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-6 py-4 border-b border-yellow-200 bg-yellow-50 text-yellow-800">
+          <p className="text-micro font-black uppercase tracking-widest flex items-center gap-2">
+            <PowerOff className="w-4 h-4 shrink-0" /> Campaña RUDE cerrada: no se pueden enviar enlaces ni avisos.
+          </p>
+          <Link
+            to="/settings"
+            className="text-micro font-black uppercase tracking-widest underline underline-offset-4 hover:text-yellow-900 shrink-0"
+          >
+            Activarla en Configuración
+          </Link>
+        </div>
+      )}
 
       <div className="grid grid-cols-1 md:grid-cols-2">
         {/* TARJETA 1: SEGMENTADA */}
@@ -146,7 +165,7 @@ export const BroadcastCommandCenter = () => {
             />
             <Button variant="dark"
               onClick={() => selectedClassroomId && analyzeClassroom(selectedClassroomId)}
-              disabled={!selectedClassroomId || isAnalyzing}
+              disabled={!selectedClassroomId || isAnalyzing || campaignClosed}
               aria-label="Analizar curso seleccionado"
             >
               {isAnalyzing ? (
@@ -184,7 +203,7 @@ export const BroadcastCommandCenter = () => {
               })
               if (ok) handleExecuteMassive()
             }}
-            disabled={isExecuting}
+            disabled={isExecuting || campaignClosed}
             className="w-full py-4 mt-auto border border-red-200 bg-white text-red-600 text-caption font-black uppercase tracking-widest hover:bg-red-600 hover:text-white transition-colors flex justify-center items-center gap-2 shadow-sm disabled:opacity-50 relative z-10 cursor-pointer focus:outline-none"
           >
             {isExecuting ? (
@@ -239,6 +258,7 @@ export const BroadcastCommandCenter = () => {
         previewData={previewData}
         onExecute={handleExecuteConfirmed}
         isExecuting={isExecuting}
+        isBlocked={campaignClosed}
       />
 
       <BroadcastHelpDrawer isOpen={showHelpDrawer} onClose={() => setShowHelpDrawer(false)} />
