@@ -1,4 +1,4 @@
-# Decisiones UX del panel web: selección en tablas, deshacer, atajos de teclado y sidebar
+# Decisiones UX del panel web: selección en tablas, deshacer, atajos, sidebar y Regencia
 
 > Estado: **propuesta aprobada para documentar** (16-dic-2026). Aún no implementada salvo donde se indica «Hoy».
 > Alcance: `web-admin`. No afecta la API salvo donde se marca «requiere API».
@@ -159,7 +159,38 @@ Reglas comunes:
 - El pie no repite nombre ni cierre de sesión (ya están en la barra superior).
 - Verificar en ambos temas y con el sidebar expandido y colapsado.
 
-## 5. Orden de implementación propuesto
+## 5. Regencia y Disciplina: controles estándar y reglas de citación
+
+### 5.1 Buscador y filtros fuera del estándar
+
+`features/discipline/components/discipline-page.tsx` arma sus controles a mano, a diferencia de Población escolar, Inscripciones, Cursos, Espacios, Materias, Roles, Sesiones y Auditoría:
+
+| Elemento | Hoy | Decisión |
+|---|---|---|
+| Buscador | `<input>` con la lupa superpuesta al texto (se ve «Ǫscar»), sin Ctrl K | `SwissSearchInput` |
+| Filtro de falta (kárdex) y de estado (citaciones) | `<select>` nativo con embudo suelto, tipografía mono y formato de título | `SwissSelect` |
+| Columna «Cumplimiento» | `<select>` nativo dentro de la fila (la lista la dibuja el sistema operativo) | Selector compacto estandarizado o menú de acción del panel |
+
+Regla general: **ninguna pantalla del panel usa `<input>` ni `<select>` nativos para buscar o filtrar**; se usan `SwissSearchInput` y `SwissSelect`.
+
+### 5.2 «Citar al tutor» según el estado de la falta
+
+Hoy el botón aparece en toda fila y la API (`discipline.service.ts`, creación de citación) no valida el estado de la falta ni que pertenezca al mismo estudiante.
+
+| Estado de la falta | ¿Citar desde la fila? | Motivo |
+|---|---|---|
+| Vigente | **Sí** | Caso normal |
+| Cumplida | **No** | La sanción terminó. Un seguimiento se cita desde el botón general de citación, sin ligarla a la falta |
+| Anulada | **No** | La falta quedó sin efecto; la citación llega como push al tutor y no se puede retirar |
+
+Decisiones:
+
+1. **Web:** «Citar al tutor» solo en faltas **vigentes**; en las demás se oculta o se deshabilita con su motivo.
+2. **API:** rechazar una citación ligada a una falta cumplida o anulada, o a una falta de otro estudiante (protege también a la app móvil).
+3. **Cambio de estado** (vigente / cumplida / anulada): es reversible y no notifica → **con «Deshacer», sin confirmación** (regla de la sección 2.2).
+4. **Al anular una falta con citaciones pendientes:** preguntar si también se cancelan.
+
+## 6. Orden de implementación propuesto
 
 1. Preferencias de atajos (mostrar teclas / activar atajos) + registro central + ayuda «?».
 2. Unificar Ctrl+K y migrar Población escolar / Inscripciones a `PageHeaderButton`.
@@ -167,3 +198,4 @@ Reglas comunes:
 4. Deshacer en salida autónoma, sanciones y continuidad (sin cambios de API).
 5. Deshacer en folder físico y cursos/espacios (requiere API).
 6. Rediseño del encabezado y pie del sidebar (tras elegir A o B y la variante chica del escudo).
+7. Regencia: controles estándar, «Citar al tutor» solo en faltas vigentes (web + API), deshacer en el cambio de estado y cancelación de citaciones al anular.
