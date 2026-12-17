@@ -416,6 +416,35 @@ describe('DataUpdatesService - Pruebas Unitarias', () => {
     });
   });
 
+  describe('envíos de la campaña (interruptor de Configuración)', () => {
+    const sends: Array<[string, (s: DataUpdatesService) => Promise<unknown>, keyof typeof mockBroadcastService]> = [
+      ['generar enlace', (s) => s.generateUpdateToken('enr-1'), 'generateUpdateToken'],
+      ['envío individual', (s) => s.broadcastUpdateCampaign('enr-1'), 'broadcastUpdateCampaign'],
+      ['envío por curso', (s) => s.broadcastToClassroom('cls-1'), 'broadcastToClassroom'],
+      ['push a todos', (s) => s.broadcastToAll(), 'broadcastToAll'],
+    ];
+
+    it.each(sends)('%s: se bloquea con la campaña apagada', async (_name, send, method) => {
+      mockPrisma.institution.findFirst.mockResolvedValue({ enableDigitalRudeUpdates: false });
+      await expect(send(service)).rejects.toThrow(BadRequestException);
+      expect(mockBroadcastService[method]).not.toHaveBeenCalled();
+    });
+
+    it.each(sends)('%s: sale con la campaña activa', async (_name, send, method) => {
+      mockPrisma.institution.findFirst.mockResolvedValue({ enableDigitalRudeUpdates: true });
+      mockPrisma.enrollment.findUnique.mockResolvedValue({ id: 'enr-1' });
+      mockBroadcastService[method].mockResolvedValue('ok');
+      await expect(send(service)).resolves.toBe('ok');
+      expect(mockBroadcastService[method]).toHaveBeenCalled();
+    });
+
+    it('la vista previa por curso no depende del interruptor', async () => {
+      mockPrisma.institution.findFirst.mockResolvedValue({ enableDigitalRudeUpdates: false });
+      mockBroadcastService.previewClassroomBroadcast.mockResolvedValue({ total: 0 });
+      await expect(service.previewClassroomBroadcast('cls-1')).resolves.toEqual({ total: 0 });
+    });
+  });
+
   describe('markPhysicalDelivery (Registrar Carpeta Física)', () => {
     it('debe actualizar el contador de actualizaciones superando el maxUpdates configurado', async () => {
       mockPrisma.institution.findFirst.mockResolvedValue({

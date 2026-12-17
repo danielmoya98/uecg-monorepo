@@ -9,6 +9,8 @@ interface BroadcastPreviewDrawerProps {
   previewData: BroadcastPreviewData | null;
   onExecute: () => void;
   isExecuting: boolean;
+  /** Campaña cerrada en Configuración: no se puede confirmar el envío. */
+  isBlocked?: boolean;
 }
 
 export const BroadcastPreviewDrawer = ({
@@ -17,6 +19,7 @@ export const BroadcastPreviewDrawer = ({
   previewData,
   onExecute,
   isExecuting,
+  isBlocked = false,
 }: BroadcastPreviewDrawerProps) => {
   if (!previewData) return null;
 
@@ -108,7 +111,7 @@ export const BroadcastPreviewDrawer = ({
           </button>
           <Button variant="dark" size="lg"
             onClick={onExecute}
-            disabled={isExecuting || previewData.total === 0} className="flex-[2]"
+            disabled={isExecuting || isBlocked || previewData.total === 0} className="flex-[2]"
           >
             {isExecuting ? <Spinner size="md" label="" /> : <Play className="w-4 h-4" />}
             {isExecuting ? "Desplegando..." : "Confirmar Disparo"}
