@@ -643,7 +643,8 @@ export default function DisciplinePage() {
           />
         }
       >
-        <form onSubmit={handleCreateRecord} className="p-6 flex flex-col gap-4 text-xs font-sans">
+        <form onSubmit={handleCreateRecord} className="flex flex-col flex-1 min-h-0 text-xs font-sans">
+          <div className="flex-1 min-h-0 overflow-y-auto custom-scrollbar p-6 flex flex-col gap-4">
           <div>
             <label className="block font-bold text-uecg-black uppercase text-caption mb-1">
               Estudiante *
@@ -752,7 +753,9 @@ export default function DisciplinePage() {
             />
           </div>
 
-          <div className="pt-4 border-t border-uecg-line flex justify-end gap-2">
+          </div>
+
+          <div className="shrink-0 px-6 py-4 border-t border-uecg-line bg-uecg-surface flex justify-end gap-2">
             <Button variant="secondary"
               onClick={() => setIsRecordDrawerOpen(false)}
             >
@@ -783,7 +786,8 @@ export default function DisciplinePage() {
           />
         }
       >
-        <form onSubmit={handleCreateCitation} className="p-6 flex flex-col gap-4 text-xs font-sans">
+        <form onSubmit={handleCreateCitation} className="flex flex-col flex-1 min-h-0 text-xs font-sans">
+          <div className="flex-1 min-h-0 overflow-y-auto custom-scrollbar p-6 flex flex-col gap-4">
           <div>
             <label className="block font-bold text-uecg-black uppercase text-caption mb-1">
               Estudiante *
@@ -900,7 +904,9 @@ export default function DisciplinePage() {
             </p>
           </div>
 
-          <div className="pt-4 border-t border-uecg-line flex justify-end gap-2">
+          </div>
+
+          <div className="shrink-0 px-6 py-4 border-t border-uecg-line bg-uecg-surface flex justify-end gap-2">
             <Button variant="secondary"
               onClick={() => setIsCitationDrawerOpen(false)}
             >
@@ -931,7 +937,8 @@ export default function DisciplinePage() {
           />
         }
       >
-        <form onSubmit={handleResolveCitation} className="p-6 flex flex-col gap-4 text-xs font-sans">
+        <form onSubmit={handleResolveCitation} className="flex flex-col flex-1 min-h-0 text-xs font-sans">
+          <div className="flex-1 min-h-0 overflow-y-auto custom-scrollbar p-6 flex flex-col gap-4">
           <div className="p-3 bg-uecg-surface border border-uecg-line flex flex-col gap-1">
             <div className="font-bold text-uecg-black">
               Estudiante: {studentFullName(selectedCitationForResolve?.student)}
@@ -980,7 +987,9 @@ export default function DisciplinePage() {
             />
           </div>
 
-          <div className="pt-4 border-t border-uecg-line flex justify-end gap-2">
+          </div>
+
+          <div className="shrink-0 px-6 py-4 border-t border-uecg-line bg-uecg-surface flex justify-end gap-2">
             <Button variant="secondary"
               onClick={() => setSelectedCitationForResolve(null)}
             >
