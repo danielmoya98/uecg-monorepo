@@ -1,9 +1,11 @@
 import { useMemo } from 'react'
+import { DrawerActions } from '@/shared/ui/drawer-shell'
 import { useQuery } from '@tanstack/react-query'
 import { UsersService } from '../api/users.service'
 import { CheckCircle2, FileText, Edit } from 'lucide-react'
 import type { UseFormRegister, FieldErrors } from 'react-hook-form'
-import type { UserFormValues } from '../schemas/user.schema'
+import type { UserFormValues } from '../schemas/user.schema'
+
 import { Button } from '@/shared/ui'
 
 interface UserFormProps {
@@ -143,32 +145,34 @@ export default function UserForm({
         </div>
       )}
 
-      <Button variant="primary" size="lg"
-        type="submit"
-        disabled={fullNameValue.length < 3 || isProcessing} className="mt-4"
-      >
-        {mode === 'create' ? (
-          <>
-            {isProcessing ? (
-              'Procesando...'
-            ) : (
-              <>
-                <FileText className="w-3.5 h-3.5" /> Crear y Exportar PDF
-              </>
-            )}
-          </>
-        ) : (
-          <>
-            {isSubmitting ? (
-              'Guardando...'
-            ) : (
-              <>
-                <Edit className="w-3.5 h-3.5" /> Guardar Cambios
-              </>
-            )}
-          </>
-        )}
-      </Button>
+      <DrawerActions>
+        <Button variant="primary" size="lg"
+          type="submit"
+          disabled={fullNameValue.length < 3 || isProcessing} className="w-full"
+        >
+          {mode === 'create' ? (
+            <>
+              {isProcessing ? (
+                'Procesando...'
+              ) : (
+                <>
+                  <FileText className="w-3.5 h-3.5" /> Crear y Exportar PDF
+                </>
+              )}
+            </>
+          ) : (
+            <>
+              {isSubmitting ? (
+                'Guardando...'
+              ) : (
+                <>
+                  <Edit className="w-3.5 h-3.5" /> Guardar Cambios
+                </>
+              )}
+            </>
+          )}
+        </Button>
+      </DrawerActions>
     </form>
   )
 }

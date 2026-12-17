@@ -5,7 +5,7 @@ import { CheckCircle2 } from 'lucide-react'
 import { AcademicClosureService } from '../api/academic-closure.service'
 import { ClassroomsService } from '@/features/classrooms/api/classrooms.service'
 import { classroomLabel } from '@/features/discipline/lib/classroom-label'
-import { DrawerShell, DrawerHeader } from '@/shared/ui/drawer-shell'
+import { DrawerShell, DrawerHeader, DrawerActions } from '@/shared/ui/drawer-shell'
 import { Button, Spinner } from '@/shared/ui'
 import { apiErrorMessage, asApiError } from '@/shared/api/api-error'
 
@@ -141,7 +141,7 @@ export function DecemberExamsStep({ academicYearId, onChanged }: { academicYearI
         maxWidth="max-w-[440px]"
         header={<DrawerHeader title="Examen de diciembre" kicker={editing?.subjectName ?? ''} onClose={() => setEditing(null)} variant="default" />}
       >
-        <form onSubmit={submit} className="p-6 flex flex-col gap-4 text-xs">
+        <form onSubmit={submit} className="p-4 sm:p-6 flex flex-col gap-4 text-xs">
           <div className="p-3 bg-uecg-surface border border-uecg-line">
             <p className="font-bold text-uecg-text">{editing?.studentName}</p>
             <p className="text-uecg-danger font-bold">Promedio anual: {editing?.average}</p>
@@ -163,14 +163,14 @@ export function DecemberExamsStep({ academicYearId, onChanged }: { academicYearI
             <span className="font-bold text-uecg-text uppercase text-caption">Observaciones (opcional)</span>
             <textarea rows={3} value={notes} onChange={(e) => setNotes(e.target.value)} className="uecg-field" />
           </label>
-          <div className="pt-4 border-t border-uecg-line flex justify-end gap-2">
+          <DrawerActions className="flex justify-end gap-2">
             <Button variant="secondary" type="button" onClick={() => setEditing(null)}>
               Cancelar
             </Button>
             <Button variant="primary" type="submit" disabled={save.isPending}>
               {save.isPending ? <Spinner /> : <CheckCircle2 className="w-4 h-4" />} Guardar nota
             </Button>
-          </div>
+          </DrawerActions>
         </form>
       </DrawerShell>
     </div>

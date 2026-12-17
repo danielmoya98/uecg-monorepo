@@ -6,8 +6,9 @@ import {
   passwordSchema,
   type PasswordFormValues,
 } from "../schemas/profile.schema";
-import { useChangePassword } from "../hooks/use-change-password";
-import { Button } from '@/shared/ui'
+import { useChangePassword } from "../hooks/use-change-password";
+
+import { Button, DrawerActions } from '@/shared/ui'
 
 
 interface ChangePasswordDrawerProps {
@@ -164,18 +165,20 @@ export default function ChangePasswordDrawer({
                   )}
                 </div>
 
-                <Button variant="dark" size="lg"
-                  type="submit"
-                  disabled={isSubmitting} className="mt-4 w-full"
-                >
-                  {isSubmitting ? (
-                    <Loader2 className="w-3.5 h-3.5 animate-spin" aria-hidden="true" />
-                  ) : (
-                    <>
-                      <Save className="w-3.5 h-3.5" aria-hidden="true" /> Actualizar Contraseña
-                    </>
-                  )}
-                </Button>
+                <DrawerActions>
+                  <Button variant="dark" size="lg"
+                    type="submit"
+                    disabled={isSubmitting} className="w-full"
+                  >
+                    {isSubmitting ? (
+                      <Loader2 className="w-3.5 h-3.5 animate-spin" aria-hidden="true" />
+                    ) : (
+                      <>
+                        <Save className="w-3.5 h-3.5" aria-hidden="true" /> Actualizar Contraseña
+                      </>
+                    )}
+                  </Button>
+                </DrawerActions>
               </form>
             </div>
     </DrawerShell>
