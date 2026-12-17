@@ -3,19 +3,28 @@ import React from 'react'
 export interface SwissKbdProps {
   children: React.ReactNode
   className?: string
+  /**
+   * `default`: sobre fondos claros/tarjetas (sigue el tema claro u oscuro).
+   * `inverse`: sobre un botón de color sólido (oscuro, primario, ámbar...): tecla
+   * translúcida con texto del color del botón, igual en ambos temas.
+   */
+  tone?: 'default' | 'inverse'
 }
+
+const BASE =
+  'hidden sm:inline-flex items-center justify-center font-mono text-micro font-black uppercase tracking-wider px-1.5 py-0.5 border select-none pointer-events-none'
+
+const TONES = {
+  default:
+    'border-uecg-line bg-gray-100 text-uecg-gray dark:bg-uecg-surface dark:border-uecg-line-strong dark:text-uecg-text shadow-[1px_1px_0px_0px_rgba(0,0,0,0.12)]',
+  inverse: 'border-current/40 bg-current/15 text-current',
+} as const
 
 /**
  * Insignia de atajo de teclado geométrica estilo Swiss Brutalism.
  */
-export function SwissKbd({ children, className = '' }: SwissKbdProps) {
-  return (
-    <kbd
-      className={`hidden sm:inline-flex items-center justify-center font-mono text-micro font-black uppercase tracking-wider px-1.5 py-0.5 border border-uecg-line bg-gray-100 dark:bg-uecg-surface dark:border-uecg-line-strong text-uecg-gray dark:text-uecg-text shadow-[1px_1px_0px_0px_rgba(0,0,0,0.12)] select-none pointer-events-none ${className}`}
-    >
-      {children}
-    </kbd>
-  )
+export function SwissKbd({ children, className = '', tone = 'default' }: SwissKbdProps) {
+  return <kbd className={`${BASE} ${TONES[tone]} ${className}`}>{children}</kbd>
 }
 
 export default SwissKbd

@@ -1,7 +1,6 @@
 import { FileText, ArrowLeft } from "lucide-react";
 import { Link } from "@tanstack/react-router";
 import { PageHeader } from "@/shared/ui/page-header";
-import { SwissKbd } from "@/shared/ui/swiss-kbd";
 
 export const NewEnrollmentHeader = () => (
     <PageHeader
@@ -19,7 +18,6 @@ export const NewEnrollmentHeader = () => (
         >
             <ArrowLeft className="w-4 h-4" />
             <span>Volver a Bandeja</span>
-            <SwissKbd className="ml-1 opacity-70">ESC</SwissKbd>
         </Link>
     </PageHeader>
 );

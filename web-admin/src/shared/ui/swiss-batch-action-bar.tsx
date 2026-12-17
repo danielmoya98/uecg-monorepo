@@ -2,6 +2,7 @@ import React from 'react'
 import { m, AnimatePresence } from 'framer-motion'
 import { Trash2, X, CheckSquare, Download, AlertTriangle } from 'lucide-react'
 import { SwissKbd } from './swiss-kbd'
+import { useHotkey } from '../hooks/use-hotkey'
 
 export interface SwissBatchAction {
   label: string
@@ -34,6 +35,8 @@ export function SwissBatchActionBar({
   isDeleting = false,
 }: SwissBatchActionBarProps) {
   const isVisible = selectedCount > 0
+  // ESC limpia la selección (si no hay un drawer abierto ni se está escribiendo).
+  useHotkey('Escape', onClear, { enabled: isVisible })
 
   return (
     <AnimatePresence>
@@ -118,7 +121,7 @@ export function SwissBatchActionBar({
               title="Cancelar selección (ESC)"
             >
               <X className="w-3.5 h-3.5" />
-              <SwissKbd className="text-micro bg-white/10 border-white/20 text-white/80">
+              <SwissKbd tone="inverse" className="text-micro opacity-80">
                 ESC
               </SwissKbd>
             </button>

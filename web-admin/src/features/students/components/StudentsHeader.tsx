@@ -1,5 +1,6 @@
 import { GraduationCap, FileSpreadsheet, Plus } from "lucide-react";
-import { Link } from "@tanstack/react-router";
+import { Link, useNavigate } from "@tanstack/react-router";
+import { useHotkey } from "@/shared/hooks/use-hotkey";
 import { PageHeader } from "@/shared/ui/page-header";
 import { SwissKbd } from "@/shared/ui/swiss-kbd";
 import { Spinner } from '@/shared/ui'
@@ -19,6 +20,9 @@ export const StudentsHeader = ({
   isFetching,
   isPending,
 }: StudentsHeaderProps) => {
+  const navigate = useNavigate();
+  // N = Registrar alumno (la tecla que muestra el botón).
+  useHotkey("n", () => void navigate({ to: "/enrollments/new" }), { enabled: canCreateStudent && isLoaded });
   return (
     <div className="relative w-full">
       {(isFetching || isPending) && (
@@ -54,7 +58,7 @@ export const StudentsHeader = ({
           >
             <Plus className="w-4 h-4" />
             <span>Registrar Alumno</span>
-            <SwissKbd className="ml-1 opacity-80 border-white/20 bg-white/20 text-white">N</SwissKbd>
+            <SwissKbd tone="inverse" className="ml-1 opacity-80">N</SwissKbd>
           </Link>
         )}
       </PageHeader>

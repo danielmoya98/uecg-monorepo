@@ -1,5 +1,6 @@
 import { m } from 'framer-motion'
 import { SwissKbd } from './swiss-kbd'
+import { useHotkey } from '../hooks/use-hotkey'
 
 export interface SwissPaginationProps {
   page: number
@@ -19,6 +20,9 @@ export function SwissPagination({
   className = '',
 }: SwissPaginationProps) {
   const currentTotalPages = Math.max(1, totalPages || 1)
+  // ← → cambian de página, como indican las teclas de los botones.
+  useHotkey('ArrowLeft', () => onPageChange(page - 1), { enabled: page > 1 })
+  useHotkey('ArrowRight', () => onPageChange(page + 1), { enabled: page < currentTotalPages })
 
   return (
     <div
