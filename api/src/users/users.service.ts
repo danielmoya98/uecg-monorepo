@@ -26,6 +26,7 @@ import {
   type SetupGuideMap,
   type SetupGuideState,
 } from './dto/setup-guide.dto';
+import { everyWordIn } from '../common/helpers/search-words';
 
 const SETUP_GUIDE_MAX_KEYS = 20;
 
@@ -359,14 +360,10 @@ export class UsersService {
         requestingUser.role === 'DIRECTOR'
           ? { role: { name: { not: 'SUPER_ADMIN' } } }
           : {},
-        search
-          ? {
-              OR: [
-                { fullName: { contains: search, mode: 'insensitive' } },
-                { email: { contains: search, mode: 'insensitive' } },
-              ],
-            }
-          : {},
+        everyWordIn(search, (w) => [
+          { fullName: { contains: w, mode: 'insensitive' } },
+          { email: { contains: w, mode: 'insensitive' } },
+        ]) ?? {},
         role ? { role: { name: role } } : {},
       ],
     };

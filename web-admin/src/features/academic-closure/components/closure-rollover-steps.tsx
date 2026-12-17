@@ -8,6 +8,7 @@ import { cn } from '@/shared/utils/cn'
 import { apiErrorMessage, asApiError } from '@/shared/api/api-error'
 import { ClosureWizardService } from '../api/closure-wizard.service'
 import type { ContinuityStudent, PromotionOutcome, WizardStep } from '../types/closure-wizard.types'
+import { matchesWords } from '@/shared/lib/search'
 
 const OUTCOME: Record<PromotionOutcome, { label: string; tone: BadgeTone }> = {
   PENDING: { label: 'Sin dictamen', tone: 'neutral' },
@@ -68,12 +69,11 @@ export function ContinuityStep({ readOnly = false }: { readOnly?: boolean }) {
     return [...seen.entries()]
   }, [data])
   const rows = useMemo(() => {
-    const term = search.trim().toLowerCase()
     return (data?.students ?? []).filter(
       (s) =>
         (!classroom || s.classroomId === classroom) &&
         (!onlyLeaving || s.continuity === 'LEAVES') &&
-        (!term || s.name.toLowerCase().includes(term)),
+        matchesWords(s.name, search),
     )
   }, [data, classroom, search, onlyLeaving])
 

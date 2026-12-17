@@ -2,6 +2,7 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../../prisma/prisma.service';
 import { Prisma } from '../../../prisma/generated/client';
 import { QueryAdminSessionsDto } from '../dto/query-admin-sessions.dto';
+import { everyWordIn } from '../../common/helpers/search-words';
 
 @Injectable()
 export class AdminSessionsService {
@@ -18,15 +19,17 @@ export class AdminSessionsService {
     if (deviceType === 'MOBILE') and.push({ deviceType: { startsWith: 'MOBILE' } });
     if (deviceType === 'WEB') and.push({ NOT: { deviceType: { startsWith: 'MOBILE' } } });
     if (search) {
-      const contains = { contains: search, mode: 'insensitive' as const };
-      and.push({
-        OR: [
-          { deviceName: contains },
-          { ipAddress: contains },
-          { user: { fullName: contains } },
-          { user: { email: contains } },
-        ],
-      });
+      and.push(
+        everyWordIn(search, (w) => {
+          const contains = { contains: w, mode: 'insensitive' as const };
+          return [
+            { deviceName: contains },
+            { ipAddress: contains },
+            { user: { fullName: contains } },
+            { user: { email: contains } },
+          ];
+        }) ?? {},
+      );
     }
     const where: Prisma.UserSessionWhereInput = and.length ? { AND: and } : {};
 
