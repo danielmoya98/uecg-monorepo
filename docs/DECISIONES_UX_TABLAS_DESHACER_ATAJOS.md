@@ -1,4 +1,4 @@
-# Decisiones UX del panel web: selección en tablas, deshacer y atajos de teclado
+# Decisiones UX del panel web: selección en tablas, deshacer, atajos de teclado y sidebar
 
 > Estado: **propuesta aprobada para documentar** (16-dic-2026). Aún no implementada salvo donde se indica «Hoy».
 > Alcance: `web-admin`. No afecta la API salvo donde se marca «requiere API».
@@ -129,10 +129,41 @@ Reglas:
 
 ---
 
-## 4. Orden de implementación propuesto
+## 4. Encabezado y pie del sidebar (propuesta, pendiente de elegir)
+
+### 4.1 Situación actual (`shared/ui/layout/sidebar.tsx`)
+
+- **Encabezado:** solo texto «PANEL OPERATIVO / U.E.C.G.» (o «Sistema Raíz» para SUPER_ADMIN). Colapsado muestra una «U» con un cuadrito: no se reconoce.
+- **Pie:** insignia «BO» **fija para todo rol que no sea admin** (no significa nada para el usuario) + «Nivel de acceso» con el código interno del rol (`DIRECTOR`, sin traducir).
+- El nombre del usuario y «Cerrar sesión» ya están en el menú de usuario de la barra superior; el pie no debe repetirlos.
+
+### 4.2 Uso del escudo (`web-admin/src/assets/logo.svg`)
+
+- Ya se usa en login, pantalla de carga, asistente inicial y configuración: llevarlo al sidebar unifica la identidad.
+- Hoy viene con relleno negro fijo (`fill="#000000"`). Para el sidebar azul se necesita una versión con `fill="currentColor"`, incrustada como componente React (pesa 14 KB; no duplicarla), que funcione en tema claro y oscuro sin filtros CSS.
+- A 32 px (sidebar colapsado) el rostro pierde detalle. Se propone una **variante simplificada** (p. ej. solo la antorcha) para tamaños chicos. **Decisión de identidad institucional:** validar con Dirección.
+
+### 4.3 Propuestas
+
+| | Encabezado | Pie | Colapsado |
+|---|---|---|---|
+| **A (recomendada)** | Escudo 40 px + «U.E.C.G.» y «Che Guevara» en fila | **Gestión activa y trimestre** (p. ej. «2026 · 3er trimestre») + rol traducido como etiqueta (Director, Secretaría, Docente) | Solo el escudo |
+| **B** | Escudo centrado 56–64 px, «U.E.C.G.» y «Panel operativo» debajo | Estado de conexión + gestión + versión del sistema (sobrio) | Solo el escudo |
+
+Motivo de A: la gestión y el trimestre activos importan a diario (sobre todo en el cierre de gestión) y hoy no siempre están a la vista.
+
+Reglas comunes:
+
+- Quitar la insignia «BO» y mostrar el rol con su nombre en español.
+- SUPER_ADMIN conserva su distintivo «Sistema Raíz» y el selector de ámbito.
+- El pie no repite nombre ni cierre de sesión (ya están en la barra superior).
+- Verificar en ambos temas y con el sidebar expandido y colapsado.
+
+## 5. Orden de implementación propuesto
 
 1. Preferencias de atajos (mostrar teclas / activar atajos) + registro central + ayuda «?».
 2. Unificar Ctrl+K y migrar Población escolar / Inscripciones a `PageHeaderButton`.
 3. Acciones en lote de Población escolar (boletines, carnets) y de Usuarios (o retirar sus casillas).
 4. Deshacer en salida autónoma, sanciones y continuidad (sin cambios de API).
 5. Deshacer en folder físico y cursos/espacios (requiere API).
+6. Rediseño del encabezado y pie del sidebar (tras elegir A o B y la variante chica del escudo).
