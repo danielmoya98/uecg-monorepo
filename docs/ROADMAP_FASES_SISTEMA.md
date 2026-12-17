@@ -110,6 +110,14 @@ flowchart LR
 
 ---
 
+### 💡 Ideas futuras
+
+#### ⏳ Pendiente (TODO futuro): banco de ideas para después de la defensa
+* Momentos clave con la mascota **Kuntur**, cuaderno de comunicados digital con autorizaciones, modo auditor (antes/después), chat por curso, subida de archivos, RUDE desde una foto, búsqueda por voz y mejoras de la API, el panel y la landing, cada una con su dificultad (1-10).
+* Detalle y orden sugerido en [IDEAS_FUTURAS.md](IDEAS_FUTURAS.md). Bocetos en [ideas/kuntur/](ideas/kuntur/).
+
+---
+
 ### 🔐 Seguridad
 
 #### ⏳ Pendiente (TODO futuro): tokens de la app móvil también en texto plano
