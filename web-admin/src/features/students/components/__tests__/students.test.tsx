@@ -9,7 +9,8 @@ import { StudentsHeader } from '../StudentsHeader'
 vi.mock('@tanstack/react-router', () => ({
   Link: ({ children, to }: { children: React.ReactNode, to: string }) => (
     <a href={to} data-testid="mock-link">{children}</a>
-  )
+  ),
+  useNavigate: () => vi.fn(),
 }))
 
 describe('Módulo Students - Pruebas Unitarias y de Humo', () => {

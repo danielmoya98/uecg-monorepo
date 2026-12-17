@@ -2,6 +2,7 @@ import React, { useRef, useEffect } from 'react'
 import { Search, X, List, LayoutGrid } from 'lucide-react'
 import { SwissMorphIcon as MorphIcon } from './morph-icon'
 import { SwissKbd } from './swiss-kbd'
+import { modKeyLabel } from '../hooks/use-hotkey'
 
 
 export interface SwissSearchInputProps {
@@ -23,7 +24,7 @@ export function SwissSearchInput({
   value,
   onChange,
   placeholder = 'BUSCAR ESTUDIANTE...',
-  hotkeyHint = '⌘K',
+  hotkeyHint = `${modKeyLabel()} K`,
   viewMode,
   onViewModeChange,
   showViewToggle = false,

@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { BookOpen, Loader2, Save, FileSpreadsheet, NotebookPen, ShieldCheck, Calculator } from 'lucide-react'
 import { MorphIcon, SwissKbd, Skeleton, Button, Tabs } from '@/shared/ui'
+import { useHotkey, modKeyLabel } from '@/shared/hooks/use-hotkey'
 
 // Hooks SRP
 import { useGradesWorkspace } from '../hooks/use-grades-workspace'
@@ -77,6 +78,15 @@ export default function GradesPage() {
 
   // Inyectamos todo el cerebro de operaciones
   const workspace = useGradesWorkspace()
+  // Ctrl+S (⌘S en Mac) guarda la planilla, también con el foco en una celda.
+  useHotkey(
+    's',
+    (e) => {
+      e.preventDefault()
+      void workspace.handleBulkSave()
+    },
+    { mod: true, allowInInputs: true, enabled: workspace.canEdit && !workspace.isSaving },
+  )
   const gradeSheetExport = useGradeSheetExport()
 
   // Si no tiene acceso, el useEffect del hook lo redirecciona mientras muestra skeleton
@@ -229,7 +239,7 @@ export default function GradesPage() {
                 />
                 <span>{workspace.isSaving ? 'Guardando Planilla...' : 'Guardar Planilla Completa'}</span>
                 {!workspace.isSaving && (
-                  <SwissKbd className="ml-1 opacity-80 border-white/20 bg-white/20 text-white">⌘S</SwissKbd>
+                  <SwissKbd tone="inverse" className="ml-1 opacity-80">{modKeyLabel()} S</SwissKbd>
                 )}
               </Button>
             </div>

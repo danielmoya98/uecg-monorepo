@@ -1,5 +1,6 @@
 import { FileText, Plus } from "lucide-react";
-import { Link } from "@tanstack/react-router";
+import { Link, useNavigate } from "@tanstack/react-router";
+import { useHotkey } from "@/shared/hooks/use-hotkey";
 import { PageHeader } from "@/shared/ui/page-header";
 import { SwissKbd } from "@/shared/ui/swiss-kbd";
 import { Spinner } from '@/shared/ui'
@@ -14,7 +15,11 @@ export const EnrollmentsHeader = ({
     canManageEnrollments,
     isFetching = false,
     isPending = false,
-}: EnrollmentsHeaderProps) => (
+}: EnrollmentsHeaderProps) => {
+    const navigate = useNavigate();
+    // N = Inscripción manual (la tecla que muestra el botón).
+    useHotkey("n", () => void navigate({ to: "/enrollments/new" }), { enabled: canManageEnrollments });
+    return (
     <div className="relative w-full">
         {isFetching && !isPending && (
             <div className="absolute top-0 right-0 flex items-center gap-2 text-uecg-blue text-micro font-bold uppercase tracking-widest bg-blue-50 px-3 py-1.5 animate-pulse rounded-sm z-20 border border-blue-100 shadow-sm">
@@ -39,9 +44,10 @@ export const EnrollmentsHeader = ({
                 >
                     <Plus className="w-4 h-4" />
                     <span>Inscripción Manual</span>
-                    <SwissKbd className="ml-1 opacity-80 border-white/20 bg-white/20 text-white">N</SwissKbd>
+                    <SwissKbd tone="inverse" className="ml-1 opacity-80">N</SwissKbd>
                 </Link>
             )}
         </PageHeader>
     </div>
-);
+    );
+};

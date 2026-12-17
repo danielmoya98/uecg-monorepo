@@ -2,6 +2,7 @@ import React from 'react'
 import { Link } from '@tanstack/react-router'
 import { ChevronRight, type LucideIcon } from 'lucide-react'
 import { SwissKbd } from './swiss-kbd'
+import { useHotkey } from '../hooks/use-hotkey'
 
 export interface BreadcrumbItem {
   label: string
@@ -134,9 +135,15 @@ export function PageHeaderButton({
 }: PageHeaderButtonProps) {
   // Mismos colores y estados que <Button> (tokens: claro y oscuro).
   const kitVariant = variant === 'secondary' ? 'secondary' : variant === 'danger' ? 'danger' : variant === 'primary' ? 'primary' : 'dark'
+  // La tecla que se muestra también funciona: al pulsarla se hace clic en el botón.
+  const buttonRef = React.useRef<HTMLButtonElement>(null)
+  useHotkey(hotkey ?? '', () => buttonRef.current?.click(), {
+    enabled: !!hotkey && hotkey.length === 1 && !disabled && !isLoading,
+  })
 
   return (
     <m.button
+      ref={buttonRef}
       type="button"
       whileHover={!disabled && !isLoading ? { y: -1 } : undefined}
       whileTap={!disabled && !isLoading ? { scale: 0.98 } : undefined}
@@ -159,13 +166,7 @@ export function PageHeaderButton({
       ) : null}
       <span>{isLoading && loadingText ? loadingText : children}</span>
       {hotkey && !isLoading && (
-        <SwissKbd
-          className={
-            kitVariant === 'secondary'
-              ? 'ml-1 opacity-80'
-              : 'ml-1 opacity-80 border-white/20 bg-white/20 text-white'
-          }
-        >
+        <SwissKbd tone={kitVariant === 'secondary' ? 'default' : 'inverse'} className="ml-1 opacity-80">
           {hotkey}
         </SwissKbd>
       )}

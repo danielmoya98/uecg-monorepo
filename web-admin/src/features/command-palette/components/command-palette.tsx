@@ -25,6 +25,7 @@ import { clearRecents, pushRecent, readRecents } from '../lib/recents'
 import { fold, looksLikeCi } from '../lib/text'
 import type { PaletteGroup, PaletteItem } from '../model/types'
 import { Highlight } from './highlight'
+import { isMacPlatform } from '@/shared/hooks/use-hotkey'
 
 const LIST_ID = 'uecg-palette-list'
 const optionId = (key: string) => `uecg-palette-opt-${key.replace(/[^\w-]/g, '_')}`
@@ -267,7 +268,7 @@ export function CommandPalette({ extraActions = [] }: CommandPaletteProps) {
             Buscar en el sistema
           </span>
           <kbd className="hidden sm:flex absolute right-2.5 items-center gap-1 font-sans text-micro font-black uppercase bg-uecg-card border border-uecg-line px-1.5 py-0.5 text-uecg-gray">
-            <Command className="w-2.5 h-2.5" /> K
+            {isMacPlatform() ? <Command className="w-2.5 h-2.5" /> : 'Ctrl'} K
           </kbd>
         </button>
       </RadixDialog.Trigger>
