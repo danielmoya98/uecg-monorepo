@@ -222,8 +222,12 @@ export function DrawerShell({
               />
             ) : null}
 
-            {/* Contenedor del Cuerpo */}
-            {children}
+            {/* Cuerpo: ocupa solo el alto bajo el encabezado. Si el contenido no
+                trae su propia zona con scroll, desplaza aquí y el pie no queda
+                fuera de la pantalla. */}
+            <div className="flex-1 min-h-0 flex flex-col overflow-y-auto custom-scrollbar">
+              {children}
+            </div>
           </m.div>
         </div>
       )}
