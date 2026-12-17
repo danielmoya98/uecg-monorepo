@@ -10,6 +10,7 @@ import {
   CreateGuardianLinkDto,
   UpdateGuardianLinkDto,
 } from './dto/guardian-link.dto';
+import { everyWordIn } from '../common/helpers/search-words';
 
 const guardianSelect = {
   id: true,
@@ -98,13 +99,11 @@ export class GuardianLinksService {
     }
 
     const rows = await this.prisma.guardian.findMany({
-      where: {
-        OR: [
-          { names: { contains: term, mode: 'insensitive' } },
-          { lastNamePaterno: { contains: term, mode: 'insensitive' } },
-          { lastNameMaterno: { contains: term, mode: 'insensitive' } },
-        ],
-      },
+      where: everyWordIn(term, (w) => [
+        { names: { contains: w, mode: 'insensitive' as const } },
+        { lastNamePaterno: { contains: w, mode: 'insensitive' as const } },
+        { lastNameMaterno: { contains: w, mode: 'insensitive' as const } },
+      ]),
       select: guardianSelect,
       take: 15,
     });

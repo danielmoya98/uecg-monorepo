@@ -13,6 +13,7 @@ import { Prisma } from '../../prisma/generated/client';
 import { EncryptionService } from '../common/services/encryption.service';
 import { SystemPermissions } from '../auth/constants/permissions.constant';
 import { AuthenticatedUser } from '../auth/interfaces/authenticated-user.interface';
+import { everyWordIn } from '../common/helpers/search-words';
 
 @Injectable()
 export class EnrollmentsService {
@@ -251,10 +252,13 @@ export class EnrollmentsService {
           ...(search && {
             student: {
               OR: [
-                { names: { contains: search, mode: 'insensitive' } },
-                { lastNamePaterno: { contains: search, mode: 'insensitive' } },
-                { lastNameMaterno: { contains: search, mode: 'insensitive' } },
-                { rudeCode: { contains: search, mode: 'insensitive' } },
+                // «Mamani Arias», «Valentina Mamani»...: cada palabra en algún campo.
+                everyWordIn(search, (w) => [
+                  { names: { contains: w, mode: 'insensitive' as const } },
+                  { lastNamePaterno: { contains: w, mode: 'insensitive' as const } },
+                  { lastNameMaterno: { contains: w, mode: 'insensitive' as const } },
+                  { rudeCode: { contains: w, mode: 'insensitive' as const } },
+                ]) ?? {},
                 ...(searchHashes.length ? [{ ciHash: { in: searchHashes } }] : []),
               ],
             },

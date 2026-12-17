@@ -13,6 +13,7 @@ import { QueryAuditDto } from './dto/query-audit.dto';
 import { AUDIT_CATEGORIES } from './audit-classifier';
 
 import type { AuditEvent } from './interfaces/audit-event.interface';
+import { everyWordIn } from '../common/helpers/search-words';
 
 @Injectable()
 export class AuditService {
@@ -140,15 +141,19 @@ export class AuditService {
 
     // Búsqueda multi-campo: descripción, ruta, actor (usuario o instantánea) y método.
     if (search) {
-      const contains = { contains: search, mode: 'insensitive' as const };
       and.push({
         OR: [
-          { description: contains },
-          { route: contains },
-          { actorLabel: contains },
-          { method: { equals: search.toUpperCase() } },
-          { user: { fullName: contains } },
-          { user: { email: contains } },
+          { method: { equals: search.trim().toUpperCase() } },
+          everyWordIn(search, (w) => {
+            const contains = { contains: w, mode: 'insensitive' as const };
+            return [
+              { description: contains },
+              { route: contains },
+              { actorLabel: contains },
+              { user: { fullName: contains } },
+              { user: { email: contains } },
+            ];
+          }) ?? {},
         ],
       });
     }

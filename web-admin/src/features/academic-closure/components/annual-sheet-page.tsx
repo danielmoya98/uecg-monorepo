@@ -13,6 +13,7 @@ import { PageHeader } from '@/shared/ui/page-header'
 import { SwissEmptyState } from '@/shared/ui/swiss-empty-state'
 import { Badge, Button, type BadgeTone } from '@/shared/ui'
 import { cn } from '@/shared/utils/cn'
+import { matchesWords } from '@/shared/lib/search'
 
 /** Curso (y, opcionalmente, estudiante) que se abre desde el asistente. */
 export interface SheetTarget {
@@ -87,10 +88,8 @@ export default function AnnualSheetPage({
 
   const students = useMemo(() => {
     if (!data) return []
-    const norm = (x: string) => x.toLowerCase().replace(/\s+/g, ' ').trim()
-    const q = norm(search)
-    if (!q) return data.students
-    return data.students.filter((s) => norm(s.fullName).includes(q) || s.rudeCode?.toLowerCase().includes(q))
+    if (!search.trim()) return data.students
+    return data.students.filter((s) => matchesWords(`${s.fullName} ${s.rudeCode ?? ''}`, search))
   }, [data, search])
 
   const stats = useMemo(() => {

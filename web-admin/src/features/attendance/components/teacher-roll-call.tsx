@@ -8,6 +8,7 @@ import { ReportIncidentDialog } from './report-incident-dialog'
 import { Spinner, Button, IconButton } from '@/shared/ui'
 import { useResetOnChange } from '@/shared/hooks/use-reset-on-change'
 import { apiErrorMessage } from '@/shared/api/api-error'
+import { matchesWords } from '@/shared/lib/search'
 
 type Status = 'PRESENT' | 'LATE' | 'ABSENT' | 'EXCUSED'
 
@@ -135,8 +136,7 @@ export function TeacherRollCall({ block }: { block: DailyBlock }) {
     )
   }
 
-  const q = search.trim().toLowerCase()
-  const visible = q ? rows.filter((r) => fullName(r.student).toLowerCase().includes(q)) : rows
+  const visible = search.trim() ? rows.filter((r) => matchesWords(fullName(r.student), search)) : rows
 
   return (
     <div className="flex flex-col gap-4 pb-24">

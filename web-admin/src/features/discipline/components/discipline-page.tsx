@@ -28,6 +28,7 @@ import { classroomLabel } from '../lib/classroom-label';
 import { Spinner, Button, DateField, Tabs } from '@/shared/ui'
 import { logger } from '@/shared/utils/logger'
 import { asApiError, apiErrorMessage } from '@/shared/api/api-error'
+import { matchesWords } from '@/shared/lib/search'
 
 interface GuardianOption {
   id: string;
@@ -152,22 +153,18 @@ export default function DisciplinePage() {
 
   // Filtrado de Kárdex
   const filteredRecords = useMemo(() => {
-    const q = search.toLowerCase();
     return records.filter((r) => {
-      const hay =
-        `${studentFullName(r.student)} ${r.student?.rudeCode || ''} ${r.title} ${r.description}`.toLowerCase();
-      return (!q || hay.includes(q)) && (faultFilter === 'ALL' || r.faultType === faultFilter);
+      const hay = `${studentFullName(r.student)} ${r.student?.rudeCode || ''} ${r.title} ${r.description}`;
+      return matchesWords(hay, search) && (faultFilter === 'ALL' || r.faultType === faultFilter);
     });
   }, [records, search, faultFilter]);
 
   // Filtrado de Citaciones
   const filteredCitations = useMemo(() => {
-    const q = search.toLowerCase();
     return citations.filter((c) => {
-      const hay =
-        `${c.citationNumber} ${studentFullName(c.student)} ${c.guardian?.names || ''} ${c.guardian?.lastNamePaterno || ''} ${c.title}`.toLowerCase();
+      const hay = `${c.citationNumber} ${studentFullName(c.student)} ${c.guardian?.names || ''} ${c.guardian?.lastNamePaterno || ''} ${c.title}`;
       return (
-        (!q || hay.includes(q)) &&
+        matchesWords(hay, search) &&
         (citationStatusFilter === 'ALL' || c.status === citationStatusFilter)
       );
     });
