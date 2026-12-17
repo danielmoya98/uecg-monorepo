@@ -229,9 +229,9 @@ export const CloneAssignmentsDrawer = ({
       isSubmitting={isSubmitting}
       maxWidth="max-w-[500px]"
     >
-      <div className="flex flex-col h-full relative">
+      <div className="flex flex-col flex-1 min-h-0">
 
-            <div className="p-4 sm:p-6 overflow-y-auto flex-1 custom-scrollbar flex flex-col gap-6 pb-20">
+            <div className="p-4 sm:p-6 overflow-y-auto flex-1 min-h-0 custom-scrollbar flex flex-col gap-6">
               {/* Materias a clonar */}
               <section aria-labelledby="section-subjects">
                 <h3
@@ -347,7 +347,7 @@ export const CloneAssignmentsDrawer = ({
             </div>
 
             {/* BOTONES ACCIÓN */}
-            <div className="p-5 border-t border-uecg-line bg-gray-50 flex gap-3 shrink-0 absolute bottom-0 left-0 w-full z-20">
+            <div className="p-5 border-t border-uecg-line bg-gray-50 flex gap-3 shrink-0">
               <button
                 type="button"
                 onClick={onClose}
@@ -367,7 +367,7 @@ export const CloneAssignmentsDrawer = ({
                 ) : (
                   <Copy className="w-3.5 h-3.5" />
                 )}
-                Clonar Carga
+                Clonar Malla
               </Button>
             </div>
           </div>

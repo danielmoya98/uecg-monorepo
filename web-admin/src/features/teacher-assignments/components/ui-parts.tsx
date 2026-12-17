@@ -1,20 +1,13 @@
-import { AlertTriangle, CalendarRange, Copy } from 'lucide-react'
-import { PageHeader, PageHeaderButton } from '@/shared/ui/page-header'
+import { AlertTriangle, CalendarRange } from 'lucide-react'
+import { PageHeader } from '@/shared/ui/page-header'
 import { Skeleton } from '@/shared/ui'
 
 interface HeaderProps {
   year: number | string
   canManage: boolean
-  onOpenClone?: () => void
-  isCloneDisabled?: boolean
 }
 
-export const AssignmentsHeader = ({
-  year,
-  canManage,
-  onOpenClone,
-  isCloneDisabled = false,
-}: HeaderProps) => {
+export const AssignmentsHeader = ({ year, canManage }: HeaderProps) => {
   return (
     <PageHeader
       breadcrumbs={[
@@ -25,31 +18,12 @@ export const AssignmentsHeader = ({
       title="Carga Horaria"
       description="Asignación de materias y plantel docente para la gestión escolar."
     >
-      <div className="flex items-center gap-3">
-        <span
-          className={`px-3 py-2 text-micro font-black uppercase tracking-widest border ${
-            canManage
-              ? 'bg-green-50 border-green-200 text-green-700'
-              : 'bg-yellow-50 border-yellow-200 text-yellow-700'
-          }`}
-        >
-          {canManage ? 'Modo Editor' : 'Modo Lector'}
+      {/* Quien puede editar no necesita aviso; quien solo consulta, sí. */}
+      {!canManage && (
+        <span className="px-3 py-2 text-micro font-black uppercase tracking-widest border bg-yellow-50 border-yellow-200 text-yellow-700">
+          Modo Lector
         </span>
-
-        {canManage && onOpenClone && (
-          <PageHeaderButton
-            id="btn-clone-assignments-header"
-            data-tour="btn-clone-assignments"
-            onClick={onOpenClone}
-            disabled={isCloneDisabled}
-            icon={Copy}
-            variant="dark"
-            hotkey="C"
-          >
-            Clonar Carga
-          </PageHeaderButton>
-        )}
-      </div>
+      )}
     </PageHeader>
   )
 }
