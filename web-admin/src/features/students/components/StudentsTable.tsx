@@ -5,6 +5,8 @@ import { useBatchSelection } from "@/shared/hooks";
 import { Spinner, Skeleton, IconButton, ActionMenu } from '@/shared/ui'
 import type { StudentRow } from '../types/student-row'
 import { FULL_CAPABILITIES, type StudentCapabilities } from "../constants/capabilities";
+import { toast } from "sonner";
+import { exportRudeBatch, RUDE_BATCH_MAX } from "../lib/export-rude-batch";
 
 /** Qué acciones del menú puede usar el rol actual (el API igual las valida) */
 
@@ -210,6 +212,30 @@ export default function StudentsTable({
   capabilities = FULL_CAPABILITIES,
 }: StudentsTableProps) {
   const batchSelection = useBatchSelection(enrollments);
+  const [isExportingRude, setIsExportingRude] = useState(false);
+
+  // Un solo PDF con el formulario RUDE de cada estudiante seleccionado.
+  const handleExportRude = async () => {
+    const ids = batchSelection.selectedIds.map(String);
+    if (!ids.length || isExportingRude) return;
+    if (ids.length > RUDE_BATCH_MAX) {
+      toast.warning(`Se exportarán los primeros ${RUDE_BATCH_MAX} de ${ids.length} seleccionados (máximo por lote).`);
+    }
+    setIsExportingRude(true);
+    const toastId = "rude-batch";
+    toast.loading("Preparando formularios RUDE...", { id: toastId });
+    try {
+      const count = await exportRudeBatch(ids, (done, total) =>
+        toast.loading(`Obteniendo datos ${done} de ${total}...`, { id: toastId }),
+      );
+      toast.success(`RUDE de ${count} estudiante(s) descargado en un PDF.`, { id: toastId });
+      batchSelection.clearSelection();
+    } catch {
+      toast.error("No se pudo generar el PDF de los RUDE. Intenta de nuevo.", { id: toastId });
+    } finally {
+      setIsExportingRude(false);
+    }
+  };
 
   return (
     <>
@@ -311,15 +337,18 @@ export default function StudentsTable({
         selectedCount={batchSelection.selectedCount}
         itemLabel="estudiantes"
         onClear={batchSelection.clearSelection}
-        actions={[
-          {
-            label: "Exportar RUDE",
-            variant: "primary",
-            onClick: () => {
-              // Acción masiva de exportación
-            },
-          },
-        ]}
+        actions={
+          capabilities.manage
+            ? [
+                {
+                  label: isExportingRude ? "Generando..." : "Exportar RUDE",
+                  variant: "primary",
+                  onClick: () => void handleExportRude(),
+                  isLoading: isExportingRude,
+                },
+              ]
+            : []
+        }
       />
     </>
   );
