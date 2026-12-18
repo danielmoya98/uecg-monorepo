@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
-import { ClipboardCheck, ClipboardList, QrCode, Clock, FileDown } from 'lucide-react'
+import { ClipboardList, QrCode, Clock, FileDown } from 'lucide-react'
 import { PageHeader } from '@/shared/ui/page-header'
 import { useAttendanceData } from '../hooks/use-attendance-data'
 import type { DailyBlock } from '../types/attendance.types'
@@ -58,10 +58,6 @@ export function TeacherAttendanceView() {
   return (
     <div className="flex flex-col gap-6 w-full pb-16 animate-in fade-in duration-300">
       <PageHeader
-        breadcrumbs={[
-          { label: 'GESTIÓN DE AULA' },
-          { label: 'TOMAR ASISTENCIA', icon: ClipboardCheck },
-        ]}
         title="Tomar Asistencia"
         description="Elige tu clase y marca a tus estudiantes."
       >

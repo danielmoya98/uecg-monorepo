@@ -52,7 +52,7 @@ export default function SettingsPage() {
 
   return (
     <div className="flex flex-col gap-8 w-full pb-20 animate-in fade-in duration-300">
-      <SettingsHeader />
+      <SettingsHeader section={SETTINGS_TABS.find((t) => t.id === activeTab)?.label} />
 
       {/* Pestañas de Navegación Suizas */}
       <Tabs

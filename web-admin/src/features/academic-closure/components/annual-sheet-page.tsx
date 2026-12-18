@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
-import { ArrowRight, FileText, Info, Search, Table2 } from 'lucide-react'
+import { ArrowRight, FileText, Info, Search } from 'lucide-react'
 import { AcademicClosureService } from '../api/academic-closure.service'
 import { AcademicYearsService } from '@/features/academic-years/api/academic-years.service'
 import { ClassroomsService } from '@/features/classrooms/api/classrooms.service'
@@ -116,10 +116,9 @@ export default function AnnualSheetPage({
   return (
     <div className="flex flex-col gap-4">
       <PageHeader
-        kickerIcon={Table2}
-        kicker="Solo consulta"
+        trail={[{ label: 'Sábana por curso' }]}
         title="Sábana por curso"
-        description="Notas de los tres trimestres, promedio anual y resultado de cada estudiante. Para calcular promedios o emitir el dictamen usa el asistente de cierre."
+        description="Solo consulta. Notas de los tres trimestres, promedio anual y resultado de cada estudiante. Para calcular promedios o emitir el dictamen usa el asistente de cierre."
       >
         <div className="flex flex-wrap items-end gap-3 bg-uecg-card p-2 border border-uecg-line">
           <label className="flex flex-col">

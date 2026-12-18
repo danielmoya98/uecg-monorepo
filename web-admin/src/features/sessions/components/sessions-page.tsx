@@ -45,7 +45,6 @@ export default function SessionsPage() {
   return (
     <div className="flex flex-col gap-6 w-full">
       <PageHeader
-        breadcrumbs={[{ label: 'SISTEMA' }, { label: 'SEGURIDAD' }, { label: 'SESIONES', href: '/sessions', icon: MonitorSmartphone }]}
         title="Sesiones Activas"
         description="Dispositivos con sesión abierta. Cerrar una sesión invalida el acceso en menos de un minuto."
       >

@@ -3,6 +3,7 @@ import { Link } from '@tanstack/react-router'
 import { ChevronRight, type LucideIcon } from 'lucide-react'
 import { SwissKbd } from './swiss-kbd'
 import { useHotkey } from '../hooks/use-hotkey'
+import { useNavBreadcrumbs } from '../hooks/use-nav-breadcrumbs'
 
 export interface BreadcrumbItem {
   label: string
@@ -11,8 +12,13 @@ export interface BreadcrumbItem {
 }
 
 export interface PageHeaderProps {
-  /** Migas de pan interactivas */
+  /**
+   * Migas de pan propias. Si se omite (y no hay kicker), se arman solas desde el menú
+   * lateral: «Categoría › Pantalla», más `trail`.
+   */
   breadcrumbs?: BreadcrumbItem[]
+  /** Niveles internos que siguen a la pantalla del menú (pestaña, asistente, subpantalla). */
+  trail?: BreadcrumbItem[]
   /** Texto o elemento superior pequeño (Kicker / Tag) si no se usan breadcrumbs */
   kicker?: React.ReactNode
   /** Icono opcional para acompañar el kicker */
@@ -32,7 +38,8 @@ export interface PageHeaderProps {
  * Soporta Breadcrumbs interactivos y Kicker clásico con soporte de atajos.
  */
 export function PageHeader({
-  breadcrumbs,
+  breadcrumbs: customBreadcrumbs,
+  trail,
   kicker,
   kickerIcon: KickerIcon,
   title,
@@ -40,6 +47,8 @@ export function PageHeader({
   children,
   className = '',
 }: PageHeaderProps) {
+  const navBreadcrumbs = useNavBreadcrumbs(trail)
+  const breadcrumbs = customBreadcrumbs ?? (kicker ? undefined : navBreadcrumbs)
   return (
     <header
       className={`flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-uecg-line pb-6 mt-4 relative overflow-hidden ${className}`}

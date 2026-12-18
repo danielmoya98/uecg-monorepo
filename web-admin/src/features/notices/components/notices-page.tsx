@@ -80,7 +80,6 @@ export default function NoticesPage() {
   return (
     <div className="flex flex-col gap-6 w-full">
       <PageHeader
-        breadcrumbs={[{ label: 'SECRETARÍA' }, { label: 'AVISOS', href: '/notices', icon: Megaphone }]}
         title="Avisos y Comunicados"
         description="Envía un aviso a roles o cursos: llega como notificación push al celular y queda en su bandeja de notificaciones."
       />

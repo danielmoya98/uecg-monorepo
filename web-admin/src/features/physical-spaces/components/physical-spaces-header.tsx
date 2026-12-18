@@ -1,4 +1,4 @@
-import { Plus, MapPin } from 'lucide-react'
+import { Plus } from 'lucide-react'
 import { PageHeader, PageHeaderButton } from '@/shared/ui/page-header'
 
 interface PhysicalSpacesHeaderProps {
@@ -12,11 +12,6 @@ export function PhysicalSpacesHeader({
 }: PhysicalSpacesHeaderProps) {
   return (
     <PageHeader
-      breadcrumbs={[
-        { label: 'ADMINISTRACIÓN' },
-        { label: 'INFRAESTRUCTURA', href: '/physical-spaces' },
-        { label: 'ESPACIOS FÍSICOS', icon: MapPin },
-      ]}
       title="Espacios Físicos"
       description="Gestión de aulas, laboratorios, canchas y ambientes escolares."
     >

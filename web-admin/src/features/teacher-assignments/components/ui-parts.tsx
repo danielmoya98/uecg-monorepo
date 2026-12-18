@@ -1,4 +1,4 @@
-import { AlertTriangle, CalendarRange } from 'lucide-react'
+import { AlertTriangle } from 'lucide-react'
 import { PageHeader } from '@/shared/ui/page-header'
 import { Skeleton } from '@/shared/ui'
 
@@ -7,14 +7,9 @@ interface HeaderProps {
   canManage: boolean
 }
 
-export const AssignmentsHeader = ({ year, canManage }: HeaderProps) => {
+export const AssignmentsHeader = ({ canManage }: HeaderProps) => {
   return (
     <PageHeader
-      breadcrumbs={[
-        { label: 'ADMINISTRACIÓN' },
-        { label: `GESTIÓN ${year}`, href: '/academic-years' },
-        { label: 'CARGA HORARIA', icon: CalendarRange },
-      ]}
       title="Carga Horaria"
       description="Asignación de materias y plantel docente para la gestión escolar."
     >
@@ -32,11 +27,6 @@ export const TeacherAssignmentsSkeleton = () => {
   return (
     <div className="flex flex-col gap-6 w-full animate-in fade-in duration-300">
       <PageHeader
-        breadcrumbs={[
-          { label: 'ADMINISTRACIÓN' },
-          { label: 'GESTIÓN ESCOLAR', href: '/academic-years' },
-          { label: 'CARGA HORARIA', icon: CalendarRange },
-        ]}
         title="Carga Horaria"
         description="Asignación de materias y plantel docente para la gestión escolar."
       />

@@ -3,7 +3,6 @@ import { useQuery } from '@tanstack/react-query'
 import {
   LayoutDashboard,
   FileDown,
-  ClipboardCheck,
   Users,
   QrCode,
   UserCheck,
@@ -105,11 +104,6 @@ export const AttendanceHeader = ({
   return (
     <>
       <PageHeader
-        breadcrumbs={[
-          { label: 'CONTROL ESCOLAR' },
-          { label: 'ASISTENCIAS', href: '/attendance' },
-          { label: 'MONITOREO Y REGISTRO', icon: ClipboardCheck },
-        ]}
         title="Gestión de Asistencia"
         description="Monitoreo de ingresos en tiempo real, lector de credenciales y registro de licencias."
       >

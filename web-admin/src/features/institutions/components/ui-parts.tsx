@@ -1,14 +1,11 @@
-import { Building2, AlertTriangle } from "lucide-react";
+import { AlertTriangle } from "lucide-react";
 import { PageHeader } from "@/shared/ui/page-header";
 import { Skeleton } from '@/shared/ui'
 
-export const SettingsHeader = () => (
+/** `section`: pestaña activa, como último nivel de las migas. */
+export const SettingsHeader = ({ section }: { section?: string }) => (
   <PageHeader
-    breadcrumbs={[
-      { label: 'SISTEMA' },
-      { label: 'CONFIGURACIÓN', href: '/settings' },
-      { label: 'GESTIÓN INSTITUCIONAL (RUE)', icon: Building2 },
-    ]}
+    trail={section ? [{ label: section }] : undefined}
     title="Gestión Institucional (RUE)"
     description="Central de configuraciones modulares del colegio. Estos datos impactan libretas y reportes oficiales SIE."
   />

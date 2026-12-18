@@ -2,7 +2,7 @@ import { useWorkingYear } from '@/features/academic-years/hooks/use-working-year
 import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { useRouteContext } from '@tanstack/react-router'
-import { AlertTriangle, LayoutGrid, Download } from 'lucide-react'
+import { AlertTriangle, Download } from 'lucide-react'
 
 
 
@@ -48,11 +48,6 @@ export function TimetablesPage() {
     return (
       <div className="flex flex-col gap-6 w-full pb-20 animate-in fade-in duration-300">
         <PageHeader
-          breadcrumbs={[
-            { label: 'ADMINISTRACIÓN' },
-            { label: 'PLANIFICACIÓN ACADÉMICA', href: '/timetables' },
-            { label: 'HORARIOS Y AULAS', icon: LayoutGrid },
-          ]}
           title="Planificación Horaria"
           description="Diseño de bloques pedagógicos y control de colisiones docentes."
         />
@@ -84,11 +79,6 @@ export function TimetablesPage() {
     <div className="flex flex-col gap-8 w-full pb-20 animate-in fade-in duration-300">
 
       <PageHeader
-        breadcrumbs={[
-          { label: 'ADMINISTRACIÓN' },
-          { label: `GESTIÓN ${currentYear.year}`, href: '/academic-years' },
-          { label: 'MATRIZ DE HORARIOS', icon: LayoutGrid },
-        ]}
         title="Matriz de Horarios"
         description="Diseño de bloques pedagógicos y control de colisiones docentes."
       >

@@ -1,4 +1,4 @@
-import { Terminal, RefreshCw } from "lucide-react";
+import { RefreshCw } from "lucide-react";
 import { PageHeader } from "@/shared/ui/page-header";
 
 interface AuditHeaderProps {
@@ -7,11 +7,6 @@ interface AuditHeaderProps {
 
 export const AuditHeader = ({ isFetching = false }: AuditHeaderProps) => (
   <PageHeader
-    breadcrumbs={[
-      { label: 'SISTEMA' },
-      { label: 'SEGURIDAD', href: '/audit' },
-      { label: 'AUDITORÍA GLOBAL', icon: Terminal },
-    ]}
     title="Auditoría Global"
     description="Registro inmutable de transacciones, mutaciones de datos y eventos de seguridad."
   >

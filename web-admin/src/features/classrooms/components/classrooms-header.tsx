@@ -1,4 +1,4 @@
-import { Plus, Layers, Landmark } from 'lucide-react'
+import { Plus, Layers } from 'lucide-react'
 import { PageHeader, PageHeaderButton } from '@/shared/ui/page-header'
 import { Spinner } from '@/shared/ui'
 
@@ -13,7 +13,6 @@ interface ClassroomsHeaderProps {
 
 export const ClassroomsHeader = ({
   canManageClassrooms,
-  currentYearName,
   onOpenCreate,
   onOpenBulkCreate,
   isPending = false,
@@ -29,11 +28,6 @@ export const ClassroomsHeader = ({
       )}
 
       <PageHeader
-        breadcrumbs={[
-          { label: 'ADMINISTRACIÓN' },
-          { label: currentYearName ? `GESTIÓN ${currentYearName}` : 'GESTIÓN ACADÉMICA', href: '/academic-years' },
-          { label: 'AULAS Y CURSOS', icon: Landmark },
-        ]}
         title="Aulas y Cursos"
         description="Organización de niveles, turnos, grados y paralelos institucionales."
       >

@@ -1,4 +1,4 @@
-import { ScanFace, Users, ShieldCheck, Download } from 'lucide-react'
+import { Users, ShieldCheck, Download } from 'lucide-react'
 import { PageHeader } from '@/shared/ui/page-header'
 import { CustomSelect } from './custom-select'
 import type { Option } from '../types/identity.types'
@@ -6,11 +6,6 @@ import { Spinner, Skeleton, Button } from '@/shared/ui'
 
 export const IdentityHeader = () => (
   <PageHeader
-    breadcrumbs={[
-      { label: 'CONTROL ESCOLAR' },
-      { label: 'IDENTIDAD DIGITAL', href: '/identity' },
-      { label: 'CENTRO DE CARNETIZACIÓN', icon: ScanFace },
-    ]}
     title="Centro de Carnetización"
     description="Generación masiva de Identidades Digitales (QR) y credenciales impresas."
   />

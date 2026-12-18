@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { GraduationCap, ListChecks, Table2 } from 'lucide-react'
+import { ListChecks, Table2 } from 'lucide-react'
 import { PageHeader, Tabs } from '@/shared/ui'
 import AnnualSheetPage, { type SheetTarget } from './annual-sheet-page'
 import { ClosureWizard } from './closure-wizard'
@@ -28,10 +28,9 @@ export default function ClosureHubPage() {
       {tab === 'wizard' ? (
         <>
           <PageHeader
-            kickerIcon={GraduationCap}
-            kicker="RM 0001/2026 · Reglamento de Evaluación"
+            trail={[{ label: 'Asistente de cierre' }]}
             title="Cierre de gestión"
-            description="Te guía paso a paso: qué falta, quién debe hacerlo y qué bloquea el cierre. Cada paso se revisa con los datos reales del sistema."
+            description="Según la RM 0001/2026 (Reglamento de Evaluación). Te guía paso a paso: qué falta, quién debe hacerlo y qué bloquea el cierre. Cada paso se revisa con los datos reales del sistema."
           />
           <ClosureWizard
             key={wizardStep ?? 'auto'}

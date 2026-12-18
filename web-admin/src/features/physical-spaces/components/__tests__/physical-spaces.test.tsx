@@ -100,7 +100,6 @@ describe('Módulo Physical Spaces - Pruebas Unitarias y de Humo', () => {
       )
 
       expect(screen.getByText('Espacios Físicos')).toBeInTheDocument()
-      expect(screen.getByText('INFRAESTRUCTURA')).toBeInTheDocument()
     })
 
     it('debe renderizar el botón de registro si tiene permisos y llamar al callback', () => {
