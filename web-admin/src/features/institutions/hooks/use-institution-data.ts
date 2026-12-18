@@ -5,6 +5,7 @@ import { toast } from 'sonner';
 import { useSocket } from '@/features/identity/providers/socket-provider';
 import { InstitutionsService } from '../api/institutions.service';
 import type { Institution, InstitutionPayload } from '../types/institutions.types';
+import { useSaveFeedback } from '@/shared/hooks/use-save-feedback';
 
 interface ApiErrorResponse {
   error?: {
@@ -33,6 +34,7 @@ export const useInstitutionData = () => {
     };
   }, [socket, queryClient]);
 
+  const saveFeedback = useSaveFeedback();
   const saveMutation = useMutation<Institution, Error, InstitutionPayload>({
     mutationFn: (payload: InstitutionPayload) => {
       if (currentInstitution?.id) {
@@ -59,6 +61,8 @@ export const useInstitutionData = () => {
     currentInstitution,
     isLoading,
     isSubmitting: saveMutation.isPending,
-    saveInstitution: saveMutation.mutate,
+    // «Guardando…» → «✓ Guardado» (1,5 s): la página de configuración no se cierra al guardar.
+    isSaved: saveFeedback.saved,
+    saveInstitution: (data: InstitutionPayload) => void saveFeedback.track(saveMutation.mutateAsync(data)),
   };
 };

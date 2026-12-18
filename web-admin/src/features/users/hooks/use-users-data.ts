@@ -94,7 +94,7 @@ export const useUsersData = () => {
     onSuccess: () => {
       toast.success('PERFIL ACTUALIZADO EXITOSAMENTE')
       queryClient.invalidateQueries({ queryKey: ['users'] })
-      closeDrawer()
+      // El drawer se cierra solo tras mostrar «✓ Guardado» (user-drawer, useSaveAndClose).
     },
     onError: (error: ApiError) => {
       const msg = apiErrorMessage(error, 'Error al actualizar perfil')

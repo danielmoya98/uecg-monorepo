@@ -5,6 +5,7 @@ import { SwissEmptyState, Spinner, Button } from '@/shared/ui'
 import { DrawerShell, DrawerBody } from '@/shared/ui/drawer-shell'
 import { useAudienceOptions, useNoticeHistory, usePreviewAudience, useSendNotice } from '../hooks/use-notices'
 import type { AudiencePreview, ClassroomTarget, NoticeType } from '../types/notices.types'
+import { useSaveAndClose } from '@/shared/hooks/use-save-feedback'
 
 const TYPE_OPTIONS: { value: NoticeType; label: string; tone: string }[] = [
   { value: 'INFO', label: 'Información', tone: 'bg-blue-50 text-uecg-blue border-uecg-line' },
@@ -61,19 +62,20 @@ export default function NoticesPage() {
     previewMutation.mutate(audience, { onSuccess: setPreview })
   }
 
+  // Enviado: «✓ Enviado» en el botón y, al cerrarse la confirmación, el formulario queda limpio.
+  const { saved: sent, done: sentAndClose } = useSaveAndClose(!!preview, () => {
+    setPreview(null)
+    setTitle('')
+    setMessage('')
+    setRoles([])
+    setClassroomIds([])
+    setPage(1)
+  })
+
   const handleSend = () => {
     sendMutation.mutate(
       { title: title.trim(), message: message.trim(), type, ...audience },
-      {
-        onSuccess: () => {
-          setPreview(null)
-          setTitle('')
-          setMessage('')
-          setRoles([])
-          setClassroomIds([])
-          setPage(1)
-        },
-      },
+      { onSuccess: sentAndClose },
     )
   }
 
@@ -168,9 +170,12 @@ export default function NoticesPage() {
 
           <Button variant="primary" size="lg"
             type="submit"
-            disabled={!canReview || previewMutation.isPending}
+            loading={previewMutation.isPending}
+            loadingText="Contando destinatarios…"
+            leftIcon={<Send className="w-4 h-4" />}
+            disabled={!canReview}
+            disabledReason="Escribe el título y el mensaje, y elige a quién va dirigido"
           >
-            {previewMutation.isPending ? <Spinner size="md" label="" /> : <Send className="w-4 h-4" />}
             Revisar y enviar
           </Button>
         </form>
@@ -254,9 +259,13 @@ export default function NoticesPage() {
           </button>
           <Button variant="primary" size="lg"
             onClick={handleSend}
-            disabled={sendMutation.isPending || (preview?.total ?? 0) === 0}
+            loading={sendMutation.isPending}
+            loadingText="Enviando…"
+            saved={sent}
+            savedText="Enviado"
+            disabled={(preview?.total ?? 0) === 0}
+            disabledReason="Nadie recibiría el aviso con estos destinatarios"
           >
-            {sendMutation.isPending && <Spinner size="md" label="" />}
             Enviar a {preview?.total ?? 0}
           </Button>
         </div>

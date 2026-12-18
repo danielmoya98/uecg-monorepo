@@ -9,7 +9,7 @@ import {
 import type { SubjectFormValues } from '../schemas/subject.schema'
 import type { Subject } from '../types/subjects.types'
 import SwissSelect from './swiss-select'
-import { Spinner, Button, DrawerActions } from '@/shared/ui'
+import { Button, DrawerActions } from '@/shared/ui'
 
 const LEVEL_LABELS: Record<string, string> = {
   INICIAL: 'Inicial',
@@ -22,6 +22,8 @@ interface SubjectFormProps {
   initialData?: Subject | null
   allowedLevels: string[]
   isSubmitting: boolean
+  /** Recién guardado: el botón muestra «✓ Guardado» antes de cerrar. */
+  saved?: boolean
   onSubmit: (data: SubjectFormValues) => void
   isOpen: boolean
 }
@@ -31,6 +33,7 @@ export default function SubjectForm({
   initialData,
   allowedLevels,
   isSubmitting,
+  saved = false,
   onSubmit,
   isOpen,
 }: SubjectFormProps) {
@@ -213,13 +216,14 @@ export default function SubjectForm({
       <DrawerActions>
         <Button variant="primary" size="lg"
           type="submit"
-          disabled={isSubmitting || allowedLevels.length === 0} className="w-full"
+          loading={isSubmitting}
+          loadingText="Guardando…"
+          saved={saved}
+          leftIcon={<Save className="w-4 h-4" />}
+          disabled={allowedLevels.length === 0}
+          disabledReason="No hay niveles habilitados en la institución"
+          className="w-full"
         >
-          {isSubmitting ? (
-            <Spinner size="md" label="" />
-          ) : (
-            <Save className="w-4 h-4" />
-          )}
           {mode === 'create' ? 'Guardar Materia' : 'Actualizar Materia'}
         </Button>
       </DrawerActions>

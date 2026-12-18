@@ -29,6 +29,7 @@ export default function SettingsPage() {
     currentInstitution,
     isLoading: isInstLoading,
     isSubmitting: isInstSubmitting,
+    isSaved: isInstSaved,
     saveInstitution,
   } = useInstitutionData();
 
@@ -36,6 +37,7 @@ export default function SettingsPage() {
     settings: campaignSettings,
     isLoading: isCampLoading,
     isSubmitting: isCampSubmitting,
+    isSaved: isCampSaved,
     saveSettings: saveCampaign,
   } = useCampaignSettings();
 
@@ -43,6 +45,7 @@ export default function SettingsPage() {
     settings: attendanceSettings,
     isLoading: isAttLoading,
     isSubmitting: isAttSubmitting,
+    isSaved: isAttSaved,
     saveSettings: saveAttendance,
   } = useAttendanceSettings();
 
@@ -67,6 +70,7 @@ export default function SettingsPage() {
         <InstitutionForm
           initialData={currentInstitution || null}
           isSubmitting={isInstSubmitting}
+          saved={isInstSaved}
           onSubmit={saveInstitution}
           activeTab="identity"
         />
@@ -76,6 +80,7 @@ export default function SettingsPage() {
         <InstitutionForm
           initialData={currentInstitution || null}
           isSubmitting={isInstSubmitting}
+          saved={isInstSaved}
           onSubmit={saveInstitution}
           activeTab="location"
         />
@@ -86,6 +91,7 @@ export default function SettingsPage() {
           <InstitutionForm
             initialData={currentInstitution || null}
             isSubmitting={isInstSubmitting}
+          saved={isInstSaved}
             onSubmit={saveInstitution}
             activeTab="operation"
           />
@@ -102,11 +108,13 @@ export default function SettingsPage() {
           <CampaignSettingsPanel
             initialData={campaignSettings || null}
             isSubmitting={isCampSubmitting}
+            saved={isCampSaved}
             onSubmit={saveCampaign}
           />
           <AttendanceSettingsPanel
             initialData={attendanceSettings || null}
             isSubmitting={isAttSubmitting}
+            saved={isAttSaved}
             onSubmit={saveAttendance}
           />
         </div>

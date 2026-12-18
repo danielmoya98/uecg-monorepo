@@ -18,6 +18,7 @@ import {
 } from '../types/classrooms.types'
 import { Spinner, Button } from '@/shared/ui'
 import type { User } from '@/features/users/types/users.types'
+import { useSaveAndClose } from '@/shared/hooks/use-save-feedback'
 
 
 interface ClassroomDrawerProps {
@@ -153,6 +154,8 @@ export const ClassroomDrawer = ({
   }, [currentLevel, mode, setValue])
 
   // 4. Mutaciones
+  // Guardar: «✓ Guardado» en el botón y el drawer se cierra solo.
+  const { saved, done } = useSaveAndClose(isOpen, onClose)
   const saveMutation = useMutation({
     mutationFn: (payload: ClassroomPayload) => {
       if (mode === 'create') return ClassroomsService.create(payload)
@@ -160,7 +163,7 @@ export const ClassroomDrawer = ({
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['classrooms'] })
-      onClose()
+      done()
     },
   })
 
@@ -449,14 +452,15 @@ export const ClassroomDrawer = ({
                     </Button>
                     <Button variant="primary" size="lg"
                       type="submit"
-                      disabled={isSubmitting || (isFixedBaseMode && !currentBaseRoom)} className="flex-1"
+                      loading={isSubmitting}
+                      loadingText="Guardando…"
+                      saved={saved}
+                      leftIcon={<Layers className="w-3.5 h-3.5" />}
+                      disabled={isFixedBaseMode && !currentBaseRoom}
+                      disabledReason="Elige el aula fija del curso"
+                      className="flex-1"
                     >
-                      {isSubmitting ? (
-                        <Spinner size="sm" label="" />
-                      ) : (
-                        <Layers className="w-3.5 h-3.5" />
-                      )}
-                      {isSubmitting ? 'Procesando...' : mode === 'create' ? 'Registrar Curso' : 'Guardar Cambios'}
+                      {mode === 'create' ? 'Registrar Curso' : 'Guardar Cambios'}
                     </Button>
                   </DrawerActions>
                 </form>

@@ -18,6 +18,8 @@ interface AcademicYearDrawerProps {
   onSubmit: (payload: AcademicYearPayload) => void
   onDelete: (id: string) => void
   isSubmitting: boolean
+  /** Recién guardado: el botón muestra «✓ Guardado» antes de cerrar. */
+  saved?: boolean
 }
 
 export default function AcademicYearDrawer({
@@ -29,6 +31,7 @@ export default function AcademicYearDrawer({
   onSubmit,
   onDelete,
   isSubmitting,
+  saved = false,
 }: AcademicYearDrawerProps) {
   const {
     register,
@@ -301,13 +304,12 @@ export default function AcademicYearDrawer({
                   <DrawerActions>
                     <Button variant="primary" size="lg"
                       type="submit"
-                      disabled={isSubmitting} className="w-full"
+                      loading={isSubmitting}
+                      loadingText="Guardando…"
+                      saved={saved}
+                      className="w-full"
                     >
-                      {isSubmitting ? (
-                        <Spinner size="sm" label="" />
-                      ) : (
-                        <>Guardar Cambios</>
-                      )}
+                      Guardar Cambios
                     </Button>
                   </DrawerActions>
                 </form>

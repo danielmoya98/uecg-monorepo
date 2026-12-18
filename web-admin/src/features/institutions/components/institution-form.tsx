@@ -13,12 +13,14 @@ import {
 } from '../schemas/setup-wizard.schema';
 import type { Institution, InstitutionPayload } from '../types/institutions.types';
 import SwissSelect from './swiss-select';
-import { Spinner, Button } from '@/shared/ui'
+import { Button } from '@/shared/ui'
 import logoSvg from '@/assets/logo.svg'
 
 interface InstitutionFormProps {
   initialData: Institution | null;
   isSubmitting: boolean;
+  /** Recién guardado: el botón muestra «✓ Guardado» (1,5 s). */
+  saved?: boolean;
   onSubmit: (data: InstitutionPayload) => void;
   activeTab?: 'identity' | 'location' | 'operation';
 }
@@ -38,6 +40,7 @@ const LEVELS_CONFIG = [
 export default function InstitutionForm({
   initialData,
   isSubmitting,
+  saved = false,
   onSubmit,
   activeTab,
 }: InstitutionFormProps) {
@@ -764,18 +767,12 @@ export default function InstitutionForm({
       <div className="flex justify-end pt-2">
         <Button variant="primary" size="lg"
           type="submit"
-          disabled={isSubmitting}
+          loading={isSubmitting}
+          loadingText="Guardando…"
+          saved={saved}
+          leftIcon={<Save className="w-4 h-4" />}
         >
-          {isSubmitting ? (
-            <>
-              <Spinner size="md" label="" /> Guardando Cambios...
-            </>
-          ) : (
-            <>
-              <Save className="w-4 h-4" />{' '}
-              {initialData ? 'Actualizar Ficha Institucional' : 'Registrar Colegio'}
-            </>
-          )}
+          {initialData ? 'Actualizar Ficha Institucional' : 'Registrar Colegio'}
         </Button>
       </div>
     </form>

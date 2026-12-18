@@ -5,6 +5,7 @@ import { useSocket } from '@/features/identity/providers/socket-provider';
 import { InstitutionsService } from '../api/institutions.service';
 import type { CampaignSettingsPayload } from '../types/institutions.types';
 import { apiErrorMessage } from '@/shared/api/api-error'
+import { useSaveFeedback } from '@/shared/hooks/use-save-feedback';
 
 export const useCampaignSettings = () => {
   const queryClient = useQueryClient();
@@ -26,6 +27,7 @@ export const useCampaignSettings = () => {
     };
   }, [socket, queryClient]);
 
+  const saveFeedback = useSaveFeedback();
   const mutation = useMutation<CampaignSettingsPayload, Error, CampaignSettingsPayload>({
     mutationFn: InstitutionsService.updateCampaignSettings,
     onSuccess: () => {
@@ -41,6 +43,8 @@ export const useCampaignSettings = () => {
     settings,
     isLoading,
     isSubmitting: mutation.isPending,
-    saveSettings: mutation.mutate,
+    // «Guardando…» → «✓ Guardado» (1,5 s): la página de configuración no se cierra al guardar.
+    isSaved: saveFeedback.saved,
+    saveSettings: (data: CampaignSettingsPayload) => void saveFeedback.track(mutation.mutateAsync(data)),
   };
 };

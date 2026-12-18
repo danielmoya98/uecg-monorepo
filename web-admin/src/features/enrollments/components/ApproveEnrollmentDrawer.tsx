@@ -282,22 +282,17 @@ export default function ApproveEnrollmentDrawer({ isOpen, onClose, enrollment }:
                 </div>
 
                 <DrawerActions>
+                  {/* Sin «✓ Guardado»: al aprobar se abre la ficha RUDE en el visor y el drawer se cierra. */}
                   <Button variant="success" size="lg"
                     type="submit"
-                    disabled={
-                      approveMutation.isPending || isGeneratingPdf || isButtonDisabled || isLoadingDetails
-                    } className="w-full"
+                    loading={approveMutation.isPending || isGeneratingPdf}
+                    loadingText={approveMutation.isPending ? "Inscribiendo…" : "Generando la ficha RUDE…"}
+                    leftIcon={<CheckCircle className="w-4 h-4" />}
+                    disabled={isButtonDisabled || isLoadingDetails}
+                    disabledReason={isLoadingDetails ? "Cargando los datos de la solicitud" : "Escribe el código RUDE (al menos 5 caracteres)"}
+                    className="w-full"
                   >
-                    {approveMutation.isPending || isGeneratingPdf ? (
-                      <Spinner size="md" label="" />
-                    ) : (
-                      <CheckCircle className="w-4 h-4" />
-                    )}
-                    {approveMutation.isPending
-                      ? "Inscribiendo..."
-                      : isGeneratingPdf
-                        ? "Generando PDF..."
-                        : "Confirmar e Inscribir"}
+                    Confirmar e Inscribir
                   </Button>
                 </DrawerActions>
               </form>

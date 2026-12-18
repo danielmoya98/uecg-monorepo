@@ -8,9 +8,10 @@ import { DrawerShell, DrawerActions } from '@/shared/ui/drawer-shell'
 import { PhysicalSpacesService } from '../api/physical-spaces.service'
 import { physicalSpaceSchema, type PhysicalSpaceFormValues } from '../schemas/physical-space.schema'
 import type { PhysicalSpace, PhysicalSpacePayload } from '../types/physical-spaces.types'
-import { Spinner, Button } from '@/shared/ui'
+import { Button } from '@/shared/ui'
 import type { ApiError } from '@/shared/api/api-error'
 import { apiErrorMessage } from '@/shared/api/api-error'
+import { useSaveAndClose } from '@/shared/hooks/use-save-feedback'
 
 
 interface Option {
@@ -152,6 +153,8 @@ export default function PhysicalSpaceDrawer({ isOpen, onClose, mode, data }: Phy
   }, [isOpen, mode, data, reset])
 
   // Mutación
+  // Guardar: «✓ Guardado» en el botón y el drawer se cierra solo.
+  const { saved, done } = useSaveAndClose(isOpen, onClose)
   const mutation = useMutation({
     mutationFn: (payload: PhysicalSpacePayload) => {
       return mode === 'edit' && data
@@ -161,7 +164,7 @@ export default function PhysicalSpaceDrawer({ isOpen, onClose, mode, data }: Phy
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['physicalSpaces'] })
       toast.success(mode === 'edit' ? 'Espacio actualizado' : 'Espacio registrado con éxito')
-      onClose()
+      done()
     },
     onError: (error: ApiError) => {
       const msg = apiErrorMessage(error, 'Ocurrió un error al procesar la solicitud')
@@ -366,13 +369,12 @@ export default function PhysicalSpaceDrawer({ isOpen, onClose, mode, data }: Phy
                 </button>
                 <Button variant="primary" size="lg"
                   type="submit"
-                  disabled={mutation.isPending} className="flex-1"
+                  loading={mutation.isPending}
+                  loadingText="Guardando…"
+                  saved={saved}
+                  leftIcon={<Save className="w-4 h-4" />}
+                  className="flex-1"
                 >
-                  {mutation.isPending ? (
-                    <Spinner size="md" label="" />
-                  ) : (
-                    <Save className="w-4 h-4" />
-                  )}
                   {mode === 'create' ? 'Guardar' : 'Actualizar'}
                 </Button>
               </DrawerActions>

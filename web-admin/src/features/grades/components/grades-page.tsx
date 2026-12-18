@@ -1,6 +1,6 @@
 import { useState } from 'react'
-import { BookOpen, Loader2, Save, FileSpreadsheet, NotebookPen, ShieldCheck, Calculator } from 'lucide-react'
-import { MorphIcon, SwissKbd, Skeleton, Button, Tabs } from '@/shared/ui'
+import { BookOpen, Save, FileSpreadsheet, NotebookPen, ShieldCheck, Calculator } from 'lucide-react'
+import { SwissKbd, Skeleton, Button, Tabs } from '@/shared/ui'
 import { useHotkey, modKeyLabel } from '@/shared/hooks/use-hotkey'
 
 // Hooks SRP
@@ -229,18 +229,16 @@ export default function GradesPage() {
             <div className="flex justify-end">
               <Button variant="dark" size="lg"
                 onClick={workspace.handleBulkSave}
-                disabled={workspace.isSaving || !workspace.canEdit}
+                loading={workspace.isSaving}
+                loadingText="Guardando planilla…"
+                saved={workspace.isSaved}
+                savedText="Planilla guardada"
+                leftIcon={<Save size={18} strokeWidth={2} className="text-white" />}
+                disabled={!workspace.canEdit}
+                disabledReason="El trimestre está cerrado y no tienes una prórroga activa"
               >
-                <MorphIcon
-                  icon={workspace.isSaving ? Loader2 : Save}
-                  size={18}
-                  strokeWidth={2}
-                  className={workspace.isSaving ? 'animate-spin text-blue-300' : 'text-white'}
-                />
-                <span>{workspace.isSaving ? 'Guardando Planilla...' : 'Guardar Planilla Completa'}</span>
-                {!workspace.isSaving && (
-                  <SwissKbd tone="inverse" className="ml-1 opacity-80">{modKeyLabel()} S</SwissKbd>
-                )}
+                <span>Guardar Planilla Completa</span>
+                <SwissKbd tone="inverse" className="ml-1 opacity-80">{modKeyLabel()} S</SwissKbd>
               </Button>
             </div>
           )}
