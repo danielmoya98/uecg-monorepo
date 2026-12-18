@@ -9,6 +9,7 @@ import { cn } from '@/shared/utils/cn'
 import { playUiSound, useUiSounds } from '@/shared/lib/ui-sounds'
 import { shouldReduceMotion, useMotionPreference, type MotionPreference } from '@/shared/lib/motion-preference'
 import { useHotkeyPreferences, useShortcutsHelp } from '@/shared/lib/hotkey-preferences'
+import { Tooltip } from '../../tooltip'
 
 const OPTIONS: { mode: ThemeMode; label: string; icon: typeof Sun }[] = [
   { mode: 'light', label: 'Claro', icon: Sun },
@@ -78,17 +79,18 @@ export default function ThemeSwitcher() {
 
   return (
     <div ref={rootRef} className="relative">
+      <Tooltip content={open ? undefined : `Tema: ${currentPalette?.name ?? current.label}`}>
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
         aria-haspopup="menu"
         aria-expanded={open}
         aria-label={`Tema: ${current.label}${currentPalette ? ` (${currentPalette.name})` : ''}. Cambiar tema`}
-        title={`Tema: ${currentPalette?.name ?? current.label}`}
         className="w-9 h-9 flex items-center justify-center border shadow-sm bg-uecg-card border-uecg-line text-uecg-gray hover:border-uecg-blue hover:text-uecg-blue transition-colors cursor-pointer"
       >
         <MorphIcon icon={ButtonIcon} size={16} strokeWidth={2} className={theme === 'dark' ? 'text-amber-400' : 'text-uecg-dark'} />
       </button>
+      </Tooltip>
 
       <AnimatePresence>
         {open && (

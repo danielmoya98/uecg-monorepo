@@ -32,6 +32,8 @@ export interface IconButtonProps extends Omit<ButtonHTMLAttributes<HTMLButtonEle
   /** `false` para no mostrar tooltip (p. ej. cuando ya hay texto visible al lado). */
   tooltip?: boolean
   tooltipSide?: 'top' | 'right' | 'bottom' | 'left'
+  /** Por qué está deshabilitado («El trimestre está cerrado»). Se muestra en el tooltip. */
+  disabledReason?: string
 }
 
 /** Botón de solo icono del sistema: tamaño táctil, foco visible y tooltip accesible. */
@@ -45,6 +47,7 @@ export const IconButton = forwardRef<HTMLButtonElement, IconButtonProps>(functio
     shortcut,
     tooltip = true,
     tooltipSide,
+    disabledReason,
     disabled,
     className,
     type = 'button',
@@ -71,7 +74,15 @@ export const IconButton = forwardRef<HTMLButtonElement, IconButtonProps>(functio
       {loading ? <Spinner size="sm" label="" /> : children}
     </button>
   )
-  if (!tooltip || disabled) return button
+  if (!tooltip) return button
+  // Deshabilitado: el botón no recibe el mouse; el tooltip va en un envoltorio y explica por qué.
+  if (disabled && !loading) {
+    return (
+      <Tooltip content={disabledReason ? `${label}: ${disabledReason}` : label} side={tooltipSide} wrap>
+        {button}
+      </Tooltip>
+    )
+  }
   return (
     <Tooltip content={label} shortcut={shortcut} side={tooltipSide}>
       {button}

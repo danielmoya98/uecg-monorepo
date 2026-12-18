@@ -12,6 +12,7 @@ import { GuardianJustificationRequests } from './guardian-justification-requests
 import { EnrollmentsService } from '@/features/enrollments/api/enrollments.service'
 import type { AttendanceRecord } from '../types/attendance.types'
 import { apiErrorMessage } from '@/shared/api/api-error'
+import { Tooltip } from '@/shared/ui/tooltip'
 
 
 interface Enrollment {
@@ -281,12 +282,13 @@ export const JustificationsPanel = () => {
                                 {isAbsent ? 'FALTA INJUSTIFICADA' : 'ATRASO SEVERO'}
                               </span>
                               {isOutOfTime(record.date) && (
-                                <span
-                                  className="text-micro font-black uppercase tracking-widest px-2 py-0.5 border text-uecg-gray bg-gray-50 border-uecg-line"
-                                  title={`Plazo de ${justificationWindow?.workingDays ?? 5} días hábiles vencido`}
-                                >
-                                  Fuera de plazo
-                                </span>
+                                <Tooltip content={`Plazo de ${justificationWindow?.workingDays ?? 5} días hábiles vencido`}>
+                                  <span
+                                    className="text-micro font-black uppercase tracking-widest px-2 py-0.5 border text-uecg-gray bg-gray-50 border-uecg-line" tabIndex={0}
+                                  >
+                                    Fuera de plazo
+                                  </span>
+                                </Tooltip>
                               )}
                             </div>
                           </div>

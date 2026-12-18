@@ -1,6 +1,7 @@
 import { forwardRef, type ButtonHTMLAttributes, type ReactNode } from 'react'
 import { cn } from '@/shared/utils/cn'
 import { Spinner } from './spinner'
+import { Tooltip } from './tooltip'
 
 import { buttonClasses, type ButtonSize, type ButtonVariant } from './button-styles'
 
@@ -16,6 +17,8 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   leftIcon?: ReactNode
   rightIcon?: ReactNode
   fullWidth?: boolean
+  /** Por qué está deshabilitado («El trimestre está cerrado»): se muestra en un tooltip. */
+  disabledReason?: string
 }
 
 /**
@@ -31,6 +34,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
     leftIcon,
     rightIcon,
     fullWidth,
+    disabledReason,
     disabled,
     className,
     children,
@@ -39,7 +43,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
   },
   ref,
 ) {
-  return (
+  const button = (
     <button
       ref={ref}
       type={type}
@@ -54,4 +58,12 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
       {!loading && rightIcon}
     </button>
   )
+  if (disabled && !loading && disabledReason) {
+    return (
+      <Tooltip content={disabledReason} wrap>
+        {button}
+      </Tooltip>
+    )
+  }
+  return button
 })

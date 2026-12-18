@@ -9,6 +9,7 @@ import { Spinner, Button } from '@/shared/ui'
 import type { ApiError } from '@/shared/api/api-error'
 import { useResetOnChange } from '@/shared/hooks/use-reset-on-change'
 import { apiErrorMessage } from '@/shared/api/api-error'
+import { Tooltip } from '@/shared/ui/tooltip'
 
 interface StudentAttendanceItem {
   enrollmentId: string;
@@ -239,42 +240,48 @@ export const ExceptionAttendanceDrawer = ({
                       </span>
                     ) : (
                       <div className="flex items-center gap-1 bg-gray-100 p-1 rounded-sm border border-gray-200">
-                        <button
-                          type="button"
-                          onClick={() => handleSetStatus(item.enrollmentId, 'PRESENT')}
-                          className={`px-2.5 py-1 text-micro font-black rounded-2xs uppercase transition-all cursor-pointer ${
-                            currentStatus === 'PRESENT'
-                              ? 'bg-green-600 text-white shadow-xs'
-                              : 'text-gray-500 hover:text-green-700 hover:bg-white'
-                          }`}
-                          title="Presente"
-                        >
-                          P
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => handleSetStatus(item.enrollmentId, 'LATE')}
-                          className={`px-2.5 py-1 text-micro font-black rounded-2xs uppercase transition-all cursor-pointer ${
-                            currentStatus === 'LATE'
-                              ? 'bg-yellow-500 text-white shadow-xs'
-                              : 'text-gray-500 hover:text-yellow-700 hover:bg-white'
-                          }`}
-                          title="Atraso"
-                        >
-                          A
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => handleSetStatus(item.enrollmentId, 'ABSENT')}
-                          className={`px-2.5 py-1 text-micro font-black rounded-2xs uppercase transition-all cursor-pointer ${
-                            currentStatus === 'ABSENT'
-                              ? 'bg-red-600 text-white shadow-xs'
-                              : 'text-gray-500 hover:text-red-700 hover:bg-white'
-                          }`}
-                          title="Falta"
-                        >
-                          F
-                        </button>
+                        <Tooltip content={"Presente"}>
+                          <button
+                            type="button"
+                            onClick={() => handleSetStatus(item.enrollmentId, 'PRESENT')}
+                            aria-label="Presente"
+                            className={`px-2.5 py-1 text-micro font-black rounded-2xs uppercase transition-all cursor-pointer ${
+                              currentStatus === 'PRESENT'
+                                ? 'bg-green-600 text-white shadow-xs'
+                                : 'text-gray-500 hover:text-green-700 hover:bg-white'
+                            }`}
+                          >
+                            P
+                          </button>
+                        </Tooltip>
+                        <Tooltip content={"Atraso"}>
+                          <button
+                            type="button"
+                            onClick={() => handleSetStatus(item.enrollmentId, 'LATE')}
+                            aria-label="Atraso"
+                            className={`px-2.5 py-1 text-micro font-black rounded-2xs uppercase transition-all cursor-pointer ${
+                              currentStatus === 'LATE'
+                                ? 'bg-yellow-500 text-white shadow-xs'
+                                : 'text-gray-500 hover:text-yellow-700 hover:bg-white'
+                            }`}
+                          >
+                            A
+                          </button>
+                        </Tooltip>
+                        <Tooltip content={"Falta"}>
+                          <button
+                            type="button"
+                            onClick={() => handleSetStatus(item.enrollmentId, 'ABSENT')}
+                            aria-label="Falta"
+                            className={`px-2.5 py-1 text-micro font-black rounded-2xs uppercase transition-all cursor-pointer ${
+                              currentStatus === 'ABSENT'
+                                ? 'bg-red-600 text-white shadow-xs'
+                                : 'text-gray-500 hover:text-red-700 hover:bg-white'
+                            }`}
+                          >
+                            F
+                          </button>
+                        </Tooltip>
                       </div>
                     )}
                   </div>

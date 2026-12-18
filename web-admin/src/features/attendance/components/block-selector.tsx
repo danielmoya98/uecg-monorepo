@@ -3,6 +3,7 @@ import { CalendarDays } from 'lucide-react'
 import { m } from 'framer-motion'
 import type { DailyBlock } from '../types/attendance.types'
 import { Skeleton } from '@/shared/ui'
+import { Tooltip } from '@/shared/ui/tooltip'
 
 interface BlockSelectorProps {
   dailyBlocks: DailyBlock[]
@@ -69,11 +70,14 @@ export const BlockSelector = ({
             const covered = !isPowerUser && !!block.coveredBy
 
             return (
-              <m.button
+              <Tooltip
                 key={block.id}
+                content={covered ? `Hoy dicta esta clase ${block.coveredBy} por suplencia: la asistencia la registra el suplente.` : undefined}
+                wrap={covered}
+              >
+              <m.button
                 type="button"
                 disabled={covered}
-                title={covered ? `Hoy dicta esta clase ${block.coveredBy} por suplencia: la asistencia la registra el suplente.` : undefined}
                 onClick={() => setSelectedBlock(block)}
                 whileHover={{ scale: 1.01 }}
                 whileTap={{ scale: 0.99 }}
@@ -114,28 +118,30 @@ export const BlockSelector = ({
                       </span>
                     )}
                     {block.isWinterSchedule && (
-                      <span
-                        className={`text-micro font-black uppercase tracking-wider px-1.5 py-0.5 border ${
-                          isSelected
-                            ? 'bg-blue-800 text-white border-blue-400'
-                            : 'bg-sky-50 text-sky-700 border-sky-200'
-                        }`}
-                        title={`${block.season?.name ?? 'Horario de invierno'} (horario regular: ${block.originalStartTime} - ${block.originalEndTime})`}
-                      >
-                        ❄️ Invierno
-                      </span>
+                      <Tooltip content={`${block.season?.name ?? 'Horario de invierno'} (horario regular: ${block.originalStartTime} - ${block.originalEndTime})`}>
+                        <span
+                          className={`text-micro font-black uppercase tracking-wider px-1.5 py-0.5 border ${
+                            isSelected
+                              ? 'bg-blue-800 text-white border-blue-400'
+                              : 'bg-sky-50 text-sky-700 border-sky-200'
+                          }`} tabIndex={0}
+                        >
+                          ❄️ Invierno
+                        </span>
+                      </Tooltip>
                     )}
                     {block.isSubstitution && (
-                      <span
-                        className={`text-micro font-black uppercase tracking-wider px-1.5 py-0.5 border ${
-                          isSelected
-                            ? 'bg-amber-600 text-white border-amber-400'
-                            : 'bg-amber-50 text-amber-800 border-amber-200'
-                        }`}
-                        title="Clase asignada como docente suplente activo"
-                      >
-                        🔁 Suplencia
-                      </span>
+                      <Tooltip content={"Clase asignada como docente suplente activo"}>
+                        <span
+                          className={`text-micro font-black uppercase tracking-wider px-1.5 py-0.5 border ${
+                            isSelected
+                              ? 'bg-amber-600 text-white border-amber-400'
+                              : 'bg-amber-50 text-amber-800 border-amber-200'
+                          }`} tabIndex={0}
+                        >
+                          🔁 Suplencia
+                        </span>
+                      </Tooltip>
                     )}
                     {covered && (
                       <span className="text-micro font-black uppercase tracking-wider px-1.5 py-0.5 border bg-amber-50 text-amber-800 border-amber-200">
@@ -177,6 +183,7 @@ export const BlockSelector = ({
                   {block.classroom.grade} "{block.classroom.section}" - {block.classroom.level}
                 </p>
               </m.button>
+              </Tooltip>
             )
           })}
         </div>

@@ -2,6 +2,7 @@ import { AnimatedNumber } from '@/shared/ui'
 import { Link } from "@tanstack/react-router";
 import { ShieldAlert, MonitorSmartphone, BellRing, Flame, Plug, Megaphone, ArrowRight } from "lucide-react";
 import type { RootStats } from "../types/dashboard.types";
+import { Tooltip } from "@/shared/ui/tooltip";
 
 interface Props {
   stats: RootStats | undefined;
@@ -46,7 +47,8 @@ export default function RootSecurityPanel({ stats }: Props) {
             const errorShare = d.total > 0 ? (d.errors / d.total) * 100 : 0;
             const label = new Date(`${d.day}T12:00:00`).toLocaleDateString("es-BO", { weekday: "short", day: "numeric" });
             return (
-              <div key={d.day} className="flex flex-1 flex-col items-center gap-1.5" title={`${d.total} acciones · ${d.errors} con error`}>
+              <Tooltip key={d.day} content={`${d.total} acciones · ${d.errors} con error`}>
+              <div className="flex flex-1 flex-col items-center gap-1.5 outline-none focus-visible:ring-2 focus-visible:ring-uecg-blue" tabIndex={0}>
                 <span className="text-micro font-mono font-bold text-uecg-gray">{d.total}</span>
                 <div className="relative w-full flex-1 min-h-28">
                   <div className="absolute inset-x-0 bottom-0 overflow-hidden bg-uecg-blue/80 transition-all duration-500 hover:bg-uecg-blue" style={{ height: `${height}%` }}>
@@ -55,6 +57,7 @@ export default function RootSecurityPanel({ stats }: Props) {
                 </div>
                 <span className="text-micro font-black uppercase tracking-widest text-uecg-gray">{label}</span>
               </div>
+              </Tooltip>
             );
           })}
         </div>

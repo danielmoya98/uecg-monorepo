@@ -11,6 +11,9 @@ import { statusLabel } from '../utils/continuous-status'
 
 import type { ApiError } from '@/shared/api/api-error'
 import { apiErrorMessage } from '@/shared/api/api-error'
+import { Tooltip } from '@/shared/ui/tooltip'
+import { Hint } from '@/shared/ui/tooltip'
+import { GRADE_TERMS } from '@/shared/constants/glossary'
 
 interface ContinuousAssessmentTabProps {
   teacherAssignmentId: string
@@ -232,23 +235,24 @@ export const ContinuousAssessmentTab = ({
 
                     <div className="flex items-center gap-1.5">
                       {isEditable && (
-                        <button
-                          type="button"
-                          onClick={async () => {
-                            const ok = await confirm({
-                              title: `¿Eliminar la actividad «${item.title}»?`,
-                              consequences: ['Se borran las notas registradas en esa actividad.', 'La planilla se recalcula.'],
-                              confirmLabel: 'Eliminar actividad',
-                              tone: 'danger',
-                            })
-                            if (ok) deleteMutation.mutate(item.id)
-                          }}
-                          className="p-1.5 text-gray-400 hover:text-red-600 transition-colors"
-                          title="Eliminar actividad"
-                          aria-label={`Eliminar actividad ${item.title}`}
-                        >
-                          <Trash2 className="w-4 h-4" />
-                        </button>
+                        <Tooltip content={"Eliminar actividad"}>
+                          <button
+                            type="button"
+                            onClick={async () => {
+                              const ok = await confirm({
+                                title: `¿Eliminar la actividad «${item.title}»?`,
+                                consequences: ['Se borran las notas registradas en esa actividad.', 'La planilla se recalcula.'],
+                                confirmLabel: 'Eliminar actividad',
+                                tone: 'danger',
+                              })
+                              if (ok) deleteMutation.mutate(item.id)
+                            }}
+                            className="p-1.5 text-gray-400 hover:text-red-600 transition-colors"
+                            aria-label={`Eliminar actividad ${item.title}`}
+                          >
+                            <Trash2 className="w-4 h-4" />
+                          </button>
+                        </Tooltip>
                       )}
                       <Button variant="dark" size="sm"
                         onClick={() => setSelectedItemForGrading(item)}
@@ -288,11 +292,11 @@ export const ContinuousAssessmentTab = ({
               <thead className="bg-uecg-dark text-white text-micro font-black uppercase tracking-widest">
                 <tr>
                   <th className="p-2.5 border-r border-white/20">Estudiante</th>
-                  <th className="p-2.5 text-center border-r border-white/20 w-20">SER (/10)</th>
-                  <th className="p-2.5 text-center border-r border-white/20 w-20">SABER (/45)</th>
-                  <th className="p-2.5 text-center border-r border-white/20 w-20">HACER (/40)</th>
-                  <th className="p-2.5 text-center border-r border-white/20 w-20">AUTO (/5)</th>
-                  <th className="p-2.5 text-center border-r border-white/20 w-24 bg-blue-700">TOTAL (/100)</th>
+                  <th className="p-2.5 text-center border-r border-white/20 w-20"><Hint content={GRADE_TERMS.SER}>SER (/10)</Hint></th>
+                  <th className="p-2.5 text-center border-r border-white/20 w-20"><Hint content={GRADE_TERMS.SABER}>SABER (/45)</Hint></th>
+                  <th className="p-2.5 text-center border-r border-white/20 w-20"><Hint content={GRADE_TERMS.HACER}>HACER (/40)</Hint></th>
+                  <th className="p-2.5 text-center border-r border-white/20 w-20"><Hint content={GRADE_TERMS.AUTO}>AUTO (/5)</Hint></th>
+                  <th className="p-2.5 text-center border-r border-white/20 w-24 bg-blue-700"><Hint content={GRADE_TERMS.TOTAL}>TOTAL (/100)</Hint></th>
                   <th className="p-2.5 text-center w-28">Estado Planilla</th>
                 </tr>
               </thead>
@@ -332,9 +336,11 @@ export const ContinuousAssessmentTab = ({
                           <CheckCheck className="w-3.5 h-3.5" /> En planilla
                         </span>
                       ) : (
-                        <span className="text-micro font-bold text-gray-400" title="Nota bloqueada o aún sin actividades evaluadas">
-                          Sin aplicar
-                        </span>
+                        <Tooltip content={"Nota bloqueada o aún sin actividades evaluadas"}>
+                          <span className="text-micro font-bold text-gray-400" tabIndex={0}>
+                            Sin aplicar
+                          </span>
+                        </Tooltip>
                       )}
                     </td>
                   </tr>

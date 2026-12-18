@@ -6,6 +6,9 @@ import { GradesService } from '../api/grades.service'
 import { DrawerShell, DrawerBody } from '@/shared/ui/drawer-shell'
 import type { PreSieMatrixResponse } from '../types/grades.types'
 import { Spinner, Button } from '@/shared/ui'
+import { Tooltip } from '@/shared/ui/tooltip'
+import { Hint } from '@/shared/ui/tooltip'
+import { GRADE_TERMS } from '@/shared/constants/glossary'
 
 // Columnas fijas a la izquierda: anchos exactos (contenido + p-2) para que los
 // desplazamientos `left` coincidan y nada se solape al desplazar en horizontal.
@@ -379,14 +382,14 @@ export const PreSieMatrixTab = ({ classroomId, trimesterId }: PreSieMatrixTabPro
 
                 {subjects.map((sub) => (
                   <Fragment key={`cols-${sub.id}`}>
-                    <th className="p-1 text-center border-r border-white/10 w-9">SER</th>
-                    <th className="p-1 text-center border-r border-white/10 w-9">SAB</th>
-                    <th className="p-1 text-center border-r border-white/10 w-9">HAC</th>
-                    <th className="p-1 text-center border-r border-white/10 w-9">AUT</th>
-                    <th className="p-1 text-center border-r border-white/10 w-9 text-gray-400">TOT</th>
-                    <th className="p-1 text-center border-r border-white/10 w-9 text-red-300">REC</th>
+                    <th className="p-1 text-center border-r border-white/10 w-9"><Hint content={GRADE_TERMS.SER}>SER</Hint></th>
+                    <th className="p-1 text-center border-r border-white/10 w-9"><Hint content={GRADE_TERMS.SABER}>SAB</Hint></th>
+                    <th className="p-1 text-center border-r border-white/10 w-9"><Hint content={GRADE_TERMS.HACER}>HAC</Hint></th>
+                    <th className="p-1 text-center border-r border-white/10 w-9"><Hint content={GRADE_TERMS.AUTO}>AUT</Hint></th>
+                    <th className="p-1 text-center border-r border-white/10 w-9 text-gray-400"><Hint content={GRADE_TERMS.TOTAL}>TOT</Hint></th>
+                    <th className="p-1 text-center border-r border-white/10 w-9 text-red-300"><Hint content={GRADE_TERMS.REC}>REC</Hint></th>
                     <th className="p-1 text-center border-r border-white/20 w-10 text-white font-black bg-blue-900/60">
-                      FIN
+                      <Hint content={GRADE_TERMS.FINAL}>FIN</Hint>
                     </th>
                   </Fragment>
                 ))}
@@ -463,17 +466,23 @@ export const PreSieMatrixTab = ({ classroomId, trimesterId }: PreSieMatrixTabPro
 
                   <td className="p-2 text-center">
                     {st.overallStatus === 'CONFORME' ? (
-                      <span className="text-emerald-600" title="Conforme Ley 070">
-                        🟢
-                      </span>
+                      <Tooltip content={"Conforme Ley 070"}>
+                        <span className="text-emerald-600" tabIndex={0}>
+                          🟢
+                        </span>
+                      </Tooltip>
                     ) : st.overallStatus === 'ADVERTENCIA' ? (
-                      <span className="text-amber-500" title="Advertencia">
-                        🟡
-                      </span>
+                      <Tooltip content={"Advertencia"}>
+                        <span className="text-amber-500" tabIndex={0}>
+                          🟡
+                        </span>
+                      </Tooltip>
                     ) : (
-                      <span className="text-red-600" title="Crítico / Inconsistente">
-                        🔴
-                      </span>
+                      <Tooltip content={"Crítico / Inconsistente"}>
+                        <span className="text-red-600" tabIndex={0}>
+                          🔴
+                        </span>
+                      </Tooltip>
                     )}
                   </td>
                 </tr>

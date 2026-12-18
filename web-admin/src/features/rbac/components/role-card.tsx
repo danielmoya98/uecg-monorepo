@@ -2,6 +2,7 @@ import { ShieldCheck, Settings2, Users } from 'lucide-react'
 import type { Role } from '../api/rbac.service'
 import type { RoleDrawerMode } from './role-drawer'
 import { PROTECTED_ROLES } from '../constants/protected-roles'
+import { Tooltip } from '@/shared/ui/tooltip'
 
 
 interface RoleCardProps {
@@ -38,22 +39,24 @@ export const RoleCard = ({ role, onAction }: RoleCardProps) => {
         </p>
 
         <div className="flex gap-4 mt-4">
-          <div
-            className="flex items-center gap-1.5"
-            title={`${userCount} usuarios asignados a este perfil`}
-          >
-            <Users className="w-3.5 h-3.5 text-uecg-blue" />
-            <span className="text-xs font-black text-uecg-dark">{userCount}</span>
-            <span className="sr-only">usuarios asignados</span>
-          </div>
-          <div
-            className="flex items-center gap-1.5"
-            title={`${permCount} permisos activos en la matriz`}
-          >
-            <ShieldCheck className="w-3.5 h-3.5 text-uecg-gray" />
-            <span className="text-xs font-black text-uecg-dark">{permCount}</span>
-            <span className="sr-only">permisos concedidos</span>
-          </div>
+          <Tooltip content={`${userCount} usuarios asignados a este perfil`}>
+            <div
+              className="flex items-center gap-1.5" tabIndex={0}
+            >
+              <Users className="w-3.5 h-3.5 text-uecg-blue" />
+              <span className="text-xs font-black text-uecg-dark">{userCount}</span>
+              <span className="sr-only">usuarios asignados</span>
+            </div>
+          </Tooltip>
+          <Tooltip content={`${permCount} permisos activos en la matriz`}>
+            <div
+              className="flex items-center gap-1.5" tabIndex={0}
+            >
+              <ShieldCheck className="w-3.5 h-3.5 text-uecg-gray" />
+              <span className="text-xs font-black text-uecg-dark">{permCount}</span>
+              <span className="sr-only">permisos concedidos</span>
+            </div>
+          </Tooltip>
         </div>
       </div>
 

@@ -15,6 +15,7 @@ import type {
   SeasonPeriodTime,
   ShiftValue,
 } from '../types/academic-years.types'
+import { Tooltip } from '@/shared/ui/tooltip'
 
 const TRIMESTER_LABEL: Record<string, string> = {
   PRIMER_TRIMESTRE: '1er trimestre',
@@ -564,30 +565,35 @@ export default function CalendarSeasonsDrawer({ isOpen, onClose, academicYear, c
               </div>
               {canManage && (
                 <div className="flex shrink-0">
-                  <button type="button" aria-label={`Avisar sobre ${s.name}`} title="Avisar a padres" onClick={() => setNoticeFor(noticeFor === s.id ? null : s.id)} className="p-2 text-uecg-gray hover:text-uecg-blue cursor-pointer">
-                    <BellRing className="w-4 h-4" />
-                  </button>
-                  <button type="button" aria-label={`Modificar ${s.name}`} title="Modificar" onClick={() => { setEditing(s); setFormOpen(true) }} className="p-2 text-uecg-gray hover:text-uecg-blue cursor-pointer">
-                    <Pencil className="w-4 h-4" />
-                  </button>
-                  <button
-                    type="button"
-                    aria-label={`Eliminar ${s.name}`}
-                    title="Eliminar"
-                    disabled={data.isRemoving}
-                    onClick={async () => {
-                      const ok = await confirm({
-                        title: `¿Eliminar la temporada «${s.name}»?`,
-                        description: 'Dejará de aplicarse. El cambio queda en el historial.',
-                        tone: 'danger',
-                        confirmLabel: 'Eliminar temporada',
-                      })
-                      if (ok) await withReason((reason) => data.removeSeason({ id: s.id, reason }))
-                    }}
-                    className="p-2 text-uecg-gray hover:text-red-600 disabled:opacity-40 cursor-pointer"
-                  >
-                    <Trash2 className="w-4 h-4" />
-                  </button>
+                  <Tooltip content={"Avisar a padres"}>
+                    <button type="button" aria-label={`Avisar sobre ${s.name}`} onClick={() => setNoticeFor(noticeFor === s.id ? null : s.id)} className="p-2 text-uecg-gray hover:text-uecg-blue cursor-pointer">
+                      <BellRing className="w-4 h-4" />
+                    </button>
+                  </Tooltip>
+                  <Tooltip content={"Modificar"}>
+                    <button type="button" aria-label={`Modificar ${s.name}`} onClick={() => { setEditing(s); setFormOpen(true) }} className="p-2 text-uecg-gray hover:text-uecg-blue cursor-pointer">
+                      <Pencil className="w-4 h-4" />
+                    </button>
+                  </Tooltip>
+                  <Tooltip content={"Eliminar"}>
+                    <button
+                      type="button"
+                      aria-label={`Eliminar ${s.name}`}
+                      disabled={data.isRemoving}
+                      onClick={async () => {
+                        const ok = await confirm({
+                          title: `¿Eliminar la temporada «${s.name}»?`,
+                          description: 'Dejará de aplicarse. El cambio queda en el historial.',
+                          tone: 'danger',
+                          confirmLabel: 'Eliminar temporada',
+                        })
+                        if (ok) await withReason((reason) => data.removeSeason({ id: s.id, reason }))
+                      }}
+                      className="p-2 text-uecg-gray hover:text-red-600 disabled:opacity-40 cursor-pointer"
+                    >
+                      <Trash2 className="w-4 h-4" />
+                    </button>
+                  </Tooltip>
                 </div>
               )}
             </div>

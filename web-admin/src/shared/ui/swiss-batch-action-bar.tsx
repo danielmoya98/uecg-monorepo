@@ -3,6 +3,7 @@ import { m, AnimatePresence } from 'framer-motion'
 import { Trash2, X, CheckSquare, Download, AlertTriangle } from 'lucide-react'
 import { SwissKbd } from './swiss-kbd'
 import { useHotkey } from '../hooks/use-hotkey'
+import { Tooltip } from './tooltip'
 
 export interface SwissBatchAction {
   label: string
@@ -114,17 +115,18 @@ export function SwissBatchActionBar({
               )
             })}
 
-            <button
-              type="button"
-              onClick={onClear}
-              className="flex items-center gap-1 px-2.5 py-1.5 hover:bg-white/10 text-white/60 hover:text-white text-micro font-bold uppercase tracking-widest transition-colors cursor-pointer ml-1"
-              title="Cancelar selección (ESC)"
-            >
-              <X className="w-3.5 h-3.5" />
-              <SwissKbd tone="inverse" className="text-micro opacity-80">
-                ESC
-              </SwissKbd>
-            </button>
+            <Tooltip content={"Cancelar selección (ESC)"}>
+              <button
+                type="button"
+                onClick={onClear}
+                className="flex items-center gap-1 px-2.5 py-1.5 hover:bg-white/10 text-white/60 hover:text-white text-micro font-bold uppercase tracking-widest transition-colors cursor-pointer ml-1"
+              >
+                <X className="w-3.5 h-3.5" />
+                <SwissKbd tone="inverse" className="text-micro opacity-80">
+                  ESC
+                </SwissKbd>
+              </button>
+            </Tooltip>
           </div>
         </m.div>
       )}

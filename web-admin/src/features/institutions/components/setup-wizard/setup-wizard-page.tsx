@@ -23,6 +23,7 @@ import { useDocumentTitle } from '@/shared/hooks/use-document-title'
 import { logger } from '@/shared/utils/logger'
 import { apiErrorMessage } from '@/shared/api/api-error'
 import { previewPdf } from '@/shared/lib/pdf-preview'
+import { Tooltip } from '@/shared/ui/tooltip'
 
 const STEPS = [
   {
@@ -892,22 +893,24 @@ export default function SetupWizardPage() {
                     >
                       ✓ Turno Mañana (Activo)
                     </Button>
-                    <button
-                      type="button"
-                      disabled
-                      title="No habilitado en este establecimiento"
-                      className="px-4 py-2 text-xs font-black uppercase tracking-wider border bg-gray-100 text-gray-400 border-gray-200 cursor-not-allowed opacity-60"
-                    >
-                      Turno Tarde (No Habilitado)
-                    </button>
-                    <button
-                      type="button"
-                      disabled
-                      title="No habilitado en este establecimiento"
-                      className="px-4 py-2 text-xs font-black uppercase tracking-wider border bg-gray-100 text-gray-400 border-gray-200 cursor-not-allowed opacity-60"
-                    >
-                      Turno Noche (No Habilitado)
-                    </button>
+                    <Tooltip content={"No habilitado en este establecimiento"} wrap>
+                      <button
+                        type="button"
+                        disabled
+                        className="px-4 py-2 text-xs font-black uppercase tracking-wider border bg-gray-100 text-gray-400 border-gray-200 cursor-not-allowed opacity-60"
+                      >
+                        Turno Tarde (No Habilitado)
+                      </button>
+                    </Tooltip>
+                    <Tooltip content={"No habilitado en este establecimiento"} wrap>
+                      <button
+                        type="button"
+                        disabled
+                        className="px-4 py-2 text-xs font-black uppercase tracking-wider border bg-gray-100 text-gray-400 border-gray-200 cursor-not-allowed opacity-60"
+                      >
+                        Turno Noche (No Habilitado)
+                      </button>
+                    </Tooltip>
                   </div>
                 </div>
 
@@ -920,14 +923,15 @@ export default function SetupWizardPage() {
                     <span className="text-micro text-gray-500">Solo Primaria y Secundaria autorizados en la UECG</span>
                   </div>
                   <div className="flex flex-wrap gap-2">
-                    <button
-                      type="button"
-                      disabled
-                      title="Nivel Inicial no autorizado en este establecimiento"
-                      className="px-4 py-2 text-xs font-black uppercase tracking-wider border bg-gray-100 text-gray-400 border-gray-200 cursor-not-allowed opacity-60 flex items-center gap-1.5"
-                    >
-                      Inicial en Familia Comunitaria (No Autorizado)
-                    </button>
+                    <Tooltip content={"Nivel Inicial no autorizado en este establecimiento"} wrap>
+                      <button
+                        type="button"
+                        disabled
+                        className="px-4 py-2 text-xs font-black uppercase tracking-wider border bg-gray-100 text-gray-400 border-gray-200 cursor-not-allowed opacity-60 flex items-center gap-1.5"
+                      >
+                        Inicial en Familia Comunitaria (No Autorizado)
+                      </button>
+                    </Tooltip>
                     {[
                       { id: 'PRIMARIA', label: 'Primaria Comunitaria Vocacional' },
                       { id: 'SECUNDARIA', label: 'Secundaria Comunitaria Productiva' },
