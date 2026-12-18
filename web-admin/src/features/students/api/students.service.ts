@@ -145,9 +145,10 @@ export const StudentsService = {
         return response.data;
     },
 
-    markPhysicalReceived: async (enrollmentId: string) => {
+    /** Marca (`true`) o desmarca (`false`) la entrega del folder físico. */
+    setPhysicalFolder: async (enrollmentId: string, received: boolean) => {
         const response = await api.patch(`/enrollments/${enrollmentId}`, {
-            receivedDocuments: { physicalFolder: true }
+            receivedDocuments: { physicalFolder: received }
         });
         return response.data;
     },

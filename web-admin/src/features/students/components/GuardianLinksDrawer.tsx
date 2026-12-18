@@ -4,9 +4,10 @@ import { Plus, Search, Trash2, Users } from 'lucide-react'
 import { toast } from 'sonner'
 import { DrawerShell, DrawerBody } from '@/shared/ui/drawer-shell'
 import { GuardianLinksService, type GuardianLink } from '../api/guardian-links.service'
-import { confirm, Badge, Button, SkeletonList } from '@/shared/ui'
+import { Badge, Button, SkeletonList } from '@/shared/ui'
 import type { StudentRow } from '../types/student-row'
 import { apiErrorMessage } from '@/shared/api/api-error'
+import { offerUndo } from '@/shared/lib/optimistic'
 
 interface Props {
   isOpen: boolean
@@ -59,9 +60,25 @@ export default function GuardianLinksDrawer({ isOpen, onClose, enrollment }: Pro
     onSuccess: refresh,
     onError: (e) => toast.error(errorMessage(e, 'No se pudo actualizar')),
   })
+  // Quitar el vínculo no avisa a nadie: sin confirmación y con «Deshacer», que vuelve a
+  // crearlo con el mismo parentesco y permiso de retiro (DECISIONES_UX §2.2).
   const removeMutation = useMutation({
-    mutationFn: (guardianId: string) => GuardianLinksService.remove(studentId as string, guardianId),
-    onSuccess: () => { toast.success('Tutor desvinculado'); refresh() },
+    mutationFn: (link: GuardianLink) => GuardianLinksService.remove(studentId as string, link.guardianId),
+    onSuccess: (_d, link) => {
+      refresh()
+      offerUndo({
+        message: `${link.guardian.fullName} ya no está vinculado a ${studentName}`,
+        description: 'Dejó de verlo en la app y ya no puede retirarlo del colegio.',
+        undo: () =>
+          GuardianLinksService.create(studentId as string, {
+            guardianId: link.guardianId,
+            relationship: link.relationship,
+            canPickUp: link.canPickUp,
+            ...(link.pickupNotes ? { pickupNotes: link.pickupNotes } : {}),
+          }).then(refresh),
+        undoneMessage: `${link.guardian.fullName} vuelve a estar vinculado`,
+      })
+    },
     onError: (e) => toast.error(errorMessage(e, 'No se pudo desvincular')),
   })
 
@@ -99,15 +116,7 @@ export default function GuardianLinksDrawer({ isOpen, onClose, enrollment }: Pro
                     type="button"
                     disabled={busy}
                     aria-label="Desvincular tutor"
-                    onClick={async () => {
-                      const ok = await confirm({
-                        title: `¿Desvincular a ${l.guardian.fullName} de ${studentName}?`,
-                        consequences: ['Dejará de ver al estudiante en la app.', 'Ya no podrá retirarlo del colegio.'],
-                        tone: 'danger',
-                        confirmLabel: 'Desvincular tutor',
-                      })
-                      if (ok) removeMutation.mutate(l.guardianId)
-                    }}
+                    onClick={() => removeMutation.mutate(l)}
                     className="p-2 text-red-600 hover:bg-red-50 cursor-pointer disabled:opacity-40"
                   >
                     <Trash2 className="w-4 h-4" />

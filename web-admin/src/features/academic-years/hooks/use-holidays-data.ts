@@ -1,8 +1,9 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner'
 import { HolidaysService } from '../api/holidays.service'
-import type { HolidayPayload } from '../types/academic-years.types'
+import type { Holiday, HolidayPayload } from '../types/academic-years.types'
 import { apiErrorMessage } from '@/shared/api/api-error'
+import { offerUndo } from '@/shared/lib/optimistic'
 
 const errorMessage = (error: unknown, fallback: string) => {
   const err = error as { response?: { data?: { message?: string | string[]; error?: { message?: string } } } }
@@ -29,11 +30,23 @@ export const useHolidaysData = (academicYearId?: string, enabled = false) => {
     onError: (e) => toast.error(errorMessage(e, 'No se pudo registrar el feriado')),
   })
 
+  // Borrar un feriado no avisa a nadie: sin confirmación y con «Deshacer», que lo vuelve a
+  // crear con los mismos datos (DECISIONES_UX §2.2).
   const removeMutation = useMutation({
-    mutationFn: (id: string) => HolidaysService.remove(id),
-    onSuccess: () => {
-      toast.success('Feriado eliminado')
+    mutationFn: (holiday: Holiday) => HolidaysService.remove(holiday.id),
+    onSuccess: (_d, h) => {
       queryClient.invalidateQueries({ queryKey: key })
+      offerUndo({
+        message: `Feriado «${h.name}» eliminado`,
+        undo: () =>
+          HolidaysService.create({
+            name: h.name,
+            date: h.date.slice(0, 10),
+            academicYearId: h.academicYearId ?? academicYearId,
+            isRecurring: h.isRecurring,
+          }).then(() => queryClient.invalidateQueries({ queryKey: key })),
+        undoneMessage: `Feriado «${h.name}» restaurado`,
+      })
     },
     onError: (e) => toast.error(errorMessage(e, 'No se pudo eliminar el feriado')),
   })

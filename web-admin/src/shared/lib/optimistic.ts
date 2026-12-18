@@ -37,3 +37,31 @@ export function toastWithUndo(message: string, onUndo: () => void, description?:
     action: { label: 'Deshacer', onClick: onUndo },
   })
 }
+
+/**
+ * Regla de Deshacer (DECISIONES_UX §2.2): acciones reversibles y sin efectos externos se
+ * guardan al instante, sin confirmación previa, y el aviso ofrece «Deshacer» 6 s con el
+ * nombre del registro. `undo` ejecuta la acción inversa; si falla, se avisa.
+ */
+export function offerUndo({
+  message,
+  description,
+  undo,
+  undoneMessage = 'Se deshizo el cambio',
+}: {
+  message: string
+  description?: string
+  undo: () => Promise<unknown>
+  undoneMessage?: string
+}) {
+  toastWithUndo(
+    message,
+    () => {
+      undo().then(
+        () => toast.info(undoneMessage),
+        () => toast.error('No se pudo deshacer. Revisa el registro y corrígelo a mano.'),
+      )
+    },
+    description,
+  )
+}

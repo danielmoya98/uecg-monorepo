@@ -3,7 +3,7 @@ import { CalendarOff, Plus, Repeat, Trash2 } from 'lucide-react'
 import { DrawerShell, DrawerBody } from '@/shared/ui/drawer-shell'
 import { useHolidaysData } from '../hooks/use-holidays-data'
 import type { AcademicYearData } from '../types/academic-years.types'
-import { confirm, Button, DateField, SkeletonList } from '@/shared/ui'
+import { Button, DateField, SkeletonList } from '@/shared/ui'
 
 interface HolidaysDrawerProps {
   isOpen: boolean
@@ -133,15 +133,7 @@ export default function HolidaysDrawer({ isOpen, onClose, academicYear }: Holida
                 </div>
                 <button
                   type="button"
-                  onClick={async () => {
-                    const ok = await confirm({
-                      title: `¿Eliminar el feriado «${h.name}»?`,
-                      description: 'Dejará de figurar en el calendario y en las apps de tutores y estudiantes.',
-                      tone: 'danger',
-                      confirmLabel: 'Eliminar feriado',
-                    })
-                    if (ok) removeHoliday(h.id)
-                  }}
+                  onClick={() => removeHoliday(h)}
                   disabled={isRemoving}
                   className="shrink-0 p-2 text-uecg-gray transition-colors hover:text-red-600 disabled:opacity-40 cursor-pointer"
                   aria-label={`Eliminar ${h.name}`}
