@@ -5,6 +5,8 @@ import { Eye, Printer, QrCode, Users, Bell, FolderCheck, Trash2, Award } from "l
 import { SwissEmptyState } from "@/shared/ui";
 import { Spinner, Skeleton, IconButton } from '@/shared/ui'
 import type { StudentRow } from '../types/student-row'
+import { levelClasses } from '@/shared/lib/level-colors'
+import { LevelBadge } from '@/shared/ui/level-badge'
 
 
 interface StudentCardProps {
@@ -34,7 +36,9 @@ const StudentCard = ({
 }: StudentCardProps) => {
   const [isGenerating, setIsGenerating] = useState(false);
   const initials = student.studentName.substring(0, 2).toUpperCase();
-  const avatarBg = student.gender === "FEMENINO" ? "bg-pink-100 text-pink-700" : "bg-blue-100 text-uecg-blue";
+  // El avatar toma el color del nivel del curso (IDEAS §11); el género va como texto.
+  const avatarBg = levelClasses(student.classroom, "soft");
+  const genderShort = student.gender === "FEMENINO" ? "F" : student.gender === "MASCULINO" ? "M" : "";
 
   const getStatusStyles = (status: string) => {
     switch (status) {
@@ -64,7 +68,7 @@ const StudentCard = ({
     >
       {/* Header del Card */}
       <div className="p-5 flex items-start gap-4">
-        <div className={`w-12 h-12 flex items-center justify-center font-black text-lg shadow-inner shrink-0 ${avatarBg}`}>
+        <div className={`w-12 h-12 flex items-center justify-center font-black text-lg shadow-inner shrink-0 border ${avatarBg}`}>
           {initials}
         </div>
         <div className="flex-1 min-w-0">
@@ -72,11 +76,11 @@ const StudentCard = ({
             {student.studentName}
           </p>
           <p className="text-micro font-bold text-uecg-gray uppercase tracking-widest mt-0.5 truncate">
-            CI: {student.ci}
+            CI: {student.ci}{genderShort && <span title={student.gender}> • {genderShort}</span>}
           </p>
-          <p className="text-micro font-black text-uecg-text uppercase tracking-widest mt-1.5">
+          <LevelBadge level={student.classroom} className="mt-1.5 max-w-full truncate">
             {student.classroom}
-          </p>
+          </LevelBadge>
         </div>
       </div>
 

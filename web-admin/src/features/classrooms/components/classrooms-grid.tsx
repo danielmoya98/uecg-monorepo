@@ -3,6 +3,7 @@ import { ArrowRight, BookOpen, MapPin, Trash2, UserCheck, Users } from 'lucide-r
 import { SwissEmptyState, Skeleton, Button, IconButton } from '@/shared/ui'
 import { GRADE_DISPLAY_MAP, type Classroom } from '../types/classrooms.types'
 import { shiftLabel } from '@/shared/lib/shift-label'
+import { levelClasses } from '@/shared/lib/level-colors'
 
 interface ClassroomsGridProps {
   classrooms: Classroom[]
@@ -16,17 +17,9 @@ interface ClassroomsGridProps {
 }
 
 
-const getBadgeStyles = (level: string) => {
-  if (level === 'INICIAL') return 'bg-yellow-500 text-white border-yellow-500'
-  if (level === 'PRIMARIA') return 'bg-uecg-blue text-white border-uecg-blue'
-  return 'bg-purple-600 text-white border-purple-600'
-}
-
-const getLabelStyles = (level: string) => {
-  if (level === 'INICIAL') return 'bg-yellow-50 text-yellow-700 border-yellow-200'
-  if (level === 'PRIMARIA') return 'bg-blue-50 text-uecg-blue border-blue-100'
-  return 'bg-purple-50 text-purple-700 border-purple-200'
-}
+// Colores por nivel desde un solo origen (IDEAS §11).
+const getBadgeStyles = (level: string) => levelClasses(level, 'solid')
+const getLabelStyles = (level: string) => levelClasses(level, 'soft')
 
 export function ClassroomsGrid({
   classrooms,
