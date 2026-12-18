@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import { ArrowRight, BookOpen, Trash2 } from 'lucide-react'
 import { SwissEmptyState, Skeleton, IconButton } from '@/shared/ui'
 import type { Subject } from '../types/subjects.types'
@@ -10,6 +11,8 @@ interface SubjectsGridProps {
   onAction: (mode: DrawerMode, subject: Subject) => void
   onToggleStatus?: (subject: Subject) => void
   canManage: boolean
+  /** Estado vacío que arma la página (sin datos o sin resultados con filtros). */
+  emptyState?: ReactNode
 }
 
 export default function SubjectsGrid({
@@ -18,6 +21,7 @@ export default function SubjectsGrid({
   isFetching,
   onAction,
   canManage,
+  emptyState,
 }: SubjectsGridProps) {
   return (
     <div
@@ -34,11 +38,11 @@ export default function SubjectsGrid({
         </div>
       ) : subjects.length === 0 ? (
         <div className="border border-uecg-line bg-white shadow-sm">
-          <SwissEmptyState
+          {emptyState ?? (<SwissEmptyState
             icon={BookOpen}
             title="Sin materias encontradas"
             description="No se hallaron asignaturas en el catálogo para los filtros actuales."
-          />
+          />)}
         </div>
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 animate-in fade-in duration-300">

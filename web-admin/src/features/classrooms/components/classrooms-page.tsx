@@ -1,6 +1,6 @@
+import { ListEmptyState, SwissEmptyState } from '@/shared/ui'
 import { useWorkingYear } from '@/features/academic-years/hooks/use-working-year'
 import { useRouteContext } from '@tanstack/react-router'
-import { ShieldAlert } from 'lucide-react'
 
 // Hooks Co-localizados
 import { useClassroomsData } from '../hooks/use-classrooms-data'
@@ -58,19 +58,26 @@ export default function ClassroomsPage() {
   const canReadClassrooms = can('manage:all', 'Classroom') || can('read:all', 'Classroom')
   if (!canReadClassrooms) {
     return (
-      <div className="flex flex-col items-center justify-center p-12 text-center border border-red-200 bg-red-50/50 shadow-sm w-full min-h-[400px]">
-        <div className="w-16 h-16 bg-red-50 border border-red-200 rounded-full flex items-center justify-center mb-5 animate-pulse">
-          <ShieldAlert className="w-8 h-8 text-red-600" />
-        </div>
-        <h3 className="text-xl font-black uppercase tracking-tighter text-red-800 mb-2">
-          Acceso Restringido
-        </h3>
-        <p className="text-xs text-red-700 font-bold uppercase tracking-widest max-w-md leading-relaxed">
-          Tu cuenta no cuenta con las facultades operativas suficientes para listar o gestionar las aulas del colegio.
-        </p>
+      <div className="border border-uecg-line bg-uecg-card w-full min-h-[400px] flex items-center justify-center">
+        <SwissEmptyState variant="no-permission" title="Tu rol no tiene acceso a los cursos y paralelos" />
       </div>
     )
   }
+
+  // Estado vacío: «sin resultados» si hay filtros, «sin datos» en el primer uso.
+  const emptyState = (
+    <ListEmptyState
+      entity="cursos"
+      filtered={searchTerm.trim() !== '' || selectedLevel !== '' || selectedShift !== ''}
+      onClearFilters={() => {
+        setSearchTerm('')
+        setSelectedLevel('')
+        setSelectedShift('')
+      }}
+      noDataDescription="Esta gestión todavía no tiene cursos y paralelos."
+      createAction={canManageClassrooms ? { label: 'Crear curso', onClick: () => handleAction('create') } : undefined}
+    />
+  )
 
   return (
     <div className="flex flex-col gap-6 w-full relative animate-in fade-in duration-300 min-h-[calc(100vh-140px)] justify-between pb-8">
@@ -103,7 +110,7 @@ export default function ClassroomsPage() {
         {/* Renderizado de Vistas (Lista / Tarjetas) */}
         <div className="w-full mt-2">
           {viewMode === 'table' ? (
-            <ClassroomsTable
+            <ClassroomsTable emptyState={emptyState}
               classrooms={classrooms}
               isPending={isPending}
               isFetching={isFetching}
@@ -112,7 +119,7 @@ export default function ClassroomsPage() {
               canManage={canManageClassrooms}
             />
           ) : (
-            <ClassroomsGrid
+            <ClassroomsGrid emptyState={emptyState}
               classrooms={classrooms}
               isPending={isPending}
               isFetching={isFetching}

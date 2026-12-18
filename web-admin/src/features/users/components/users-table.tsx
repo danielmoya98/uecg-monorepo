@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import { Edit, Key, PowerOff, UserCheck, CheckSquare, Square } from 'lucide-react'
 import { SwissTableContainer, SwissEmptyState, SwissBatchActionBar, Skeleton, IconButton, ActionMenu } from '@/shared/ui'
 import { useBatchSelection } from '@/shared/hooks'
@@ -9,9 +10,11 @@ interface UsersTableProps {
   isPending: boolean
   isFetching: boolean
   onAction: (action: DrawerMode, user: DisplayUser) => void
+  /** Estado vacío que arma la página (sin datos o sin resultados con filtros). */
+  emptyState?: ReactNode
 }
 
-export default function UsersTable({ users, isPending, isFetching, onAction }: UsersTableProps) {
+export default function UsersTable({ users, isPending, isFetching, onAction, emptyState }: UsersTableProps) {
   const batchSelection = useBatchSelection(users)
   const getInitials = (name: string) => {
     const parts = name.trim().split(' ')
@@ -91,10 +94,10 @@ export default function UsersTable({ users, isPending, isFetching, onAction }: U
             ) : users.length === 0 ? (
               <tr>
                 <td colSpan={6} className="p-0">
-                  <SwissEmptyState
+                  {emptyState ?? (<SwissEmptyState
                     title="Sin coincidencias"
                     description="No se hallaron usuarios para los filtros seleccionados."
-                  />
+                  />)}
                 </td>
               </tr>
             ) : (

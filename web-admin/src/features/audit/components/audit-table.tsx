@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import { ServerCrash } from 'lucide-react'
 import { SwissTableContainer, SwissEmptyState, Skeleton } from '@/shared/ui'
 import type { AuditLog } from '../types/audit.types'
@@ -6,6 +7,8 @@ import { parseAuditAction } from '../lib/parse-audit-action'
 interface AuditTableProps {
   logs: AuditLog[]
   isLoading: boolean
+  /** Estado vacío que arma la página (sin datos o sin resultados con filtros). */
+  emptyState?: ReactNode
 }
 
 
@@ -45,7 +48,7 @@ const formatAuditDate = (dateString: string) => {
   return `${day}/${month}/${year} ${hours}:${minutes}:${seconds}`
 }
 
-export const AuditTable = ({ logs, isLoading }: AuditTableProps) => {
+export const AuditTable = ({ logs, isLoading, emptyState }: AuditTableProps) => {
   return (
     <SwissTableContainer isPending={isLoading}>
       <table className="w-full text-left border-collapse" aria-busy={isLoading}>
@@ -103,11 +106,11 @@ export const AuditTable = ({ logs, isLoading }: AuditTableProps) => {
           ) : logs.length === 0 ? (
             <tr>
               <td colSpan={6} className="p-0">
-                <SwissEmptyState
+                {emptyState ?? (<SwissEmptyState
                   icon={ServerCrash}
                   title="Sistema en Blanco"
                   description="No hay eventos registrados en el servidor."
-                />
+                />)}
               </td>
             </tr>
           ) : (

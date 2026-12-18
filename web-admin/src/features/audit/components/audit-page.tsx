@@ -1,3 +1,4 @@
+import { ListEmptyState } from '@/shared/ui'
 import { useState } from "react";
 import { toast } from "sonner";
 import { useAuditData } from "../hooks/use-audit-data";
@@ -43,6 +44,19 @@ export const AuditPage = () => {
     }
   };
 
+  // Estado vacío: «sin resultados» si hay filtros, «sin datos» si el registro está vacío.
+  const emptyState = (
+    <ListEmptyState
+      entity="eventos"
+      filtered={searchTerm.trim() !== '' || Object.values(filters).some((v) => v !== undefined && v !== '')}
+      onClearFilters={() => {
+        setSearchTerm('')
+        setFilters({})
+      }}
+      noDataDescription="Las acciones del personal quedarán registradas aquí."
+    />
+  )
+
   return (
     <div className="flex flex-col gap-6 w-full min-h-[calc(100vh-140px)] justify-between relative animate-in fade-in duration-300">
       <div className="flex flex-col gap-6 w-full">
@@ -62,7 +76,7 @@ export const AuditPage = () => {
         />
 
         {/* Tabla presentacional pura con skeletons suizos y a11y */}
-        <AuditTable logs={logs} isLoading={isLoading} />
+        <AuditTable emptyState={emptyState} logs={logs} isLoading={isLoading} />
       </div>
 
       {/* Navegación y paginación semántica WCAG 2.1 */}

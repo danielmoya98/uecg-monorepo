@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import { FULL_CAPABILITIES, type StudentCapabilities } from "../constants/capabilities";
 import { useState } from "react";
 import { Eye, Printer, QrCode, Users, Bell, FolderCheck, Trash2, Award } from "lucide-react";
@@ -176,6 +177,8 @@ interface StudentsGridProps {
   onOpenAnnualReport?: (student: StudentRow) => void;
   onDownloadBulletin: (id: string, name: string) => void;
   capabilities?: StudentCapabilities;
+  /** Estado vacío que arma la página (sin datos o sin resultados con filtros). */
+  emptyState?: ReactNode;
 }
 
 export default function StudentsGrid({
@@ -190,6 +193,7 @@ export default function StudentsGrid({
   onOpenAnnualReport,
   onDownloadBulletin,
   capabilities = FULL_CAPABILITIES,
+  emptyState,
 }: StudentsGridProps) {
   return (
     <div className={`transition-opacity duration-200 pb-16 ${isFetching && !isPending ? "opacity-50 pointer-events-none" : "opacity-100"}`}>
@@ -202,10 +206,10 @@ export default function StudentsGrid({
         </div>
       ) : enrollments.length === 0 ? (
         <div className="border border-uecg-line bg-white dark:bg-uecg-card shadow-sm">
-          <SwissEmptyState
+          {emptyState ?? (<SwissEmptyState
             title="Búsqueda sin resultados"
             description="No se encontraron estudiantes para los filtros actuales."
-          />
+          />)}
         </div>
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">

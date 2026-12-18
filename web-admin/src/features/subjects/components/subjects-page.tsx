@@ -1,5 +1,4 @@
 import { useRouteContext } from '@tanstack/react-router'
-import { ShieldAlert } from 'lucide-react'
 import { useSubjectsData } from '../hooks/use-subjects-data'
 import { SubjectsHeader } from './subjects-header'
 import SubjectsFilters from './subjects-filters'
@@ -7,7 +6,7 @@ import SubjectsTable from './subjects-table'
 import SubjectsGrid from './subjects-grid'
 import SubjectsPagination from './subjects-pagination'
 import SubjectDrawer from './subject-drawer'
-import { Spinner } from '@/shared/ui'
+import { Spinner, ListEmptyState, SwissEmptyState } from '@/shared/ui'
 
 export default function SubjectsPage() {
   // 1. Doble Escudo de Seguridad ABAC (Router Context)
@@ -49,19 +48,25 @@ export default function SubjectsPage() {
   // Guard de acceso restringido en UI en caso de bypass del router
   if (!canReadSubjects) {
     return (
-      <div className="flex flex-col items-center justify-center p-12 text-center border border-red-200 bg-red-50/50 shadow-sm w-full min-h-[400px]">
-        <div className="w-16 h-16 bg-red-50 border border-red-200 rounded-full flex items-center justify-center mb-5 animate-pulse">
-          <ShieldAlert className="w-8 h-8 text-red-600" />
-        </div>
-        <h3 className="text-xl font-black uppercase tracking-tighter text-red-800 mb-2">
-          Acceso Restringido
-        </h3>
-        <p className="text-xs text-red-700 font-bold uppercase tracking-widest max-w-md leading-relaxed">
-          Tu cuenta no cuenta con las facultades operativas suficientes para consultar el catálogo de materias.
-        </p>
+      <div className="border border-uecg-line bg-uecg-card w-full min-h-[400px] flex items-center justify-center">
+        <SwissEmptyState variant="no-permission" title="Tu rol no tiene acceso al catálogo de materias" />
       </div>
     )
   }
+
+  // Estado vacío: «sin resultados» si hay filtros, «sin datos» en el primer uso.
+  const emptyState = (
+    <ListEmptyState
+      entity="materias"
+      filtered={searchTerm.trim() !== '' || selectedLevel !== '' || selectedStatus !== 'all'}
+      onClearFilters={() => {
+        setSearchTerm('')
+        setSelectedLevel('')
+        setSelectedStatus('all')
+      }}
+      createAction={canManageSubjects ? { label: 'Crear materia', onClick: () => handleAction('create') } : undefined}
+    />
+  )
 
   return (
     <div className="flex flex-col gap-6 w-full relative animate-in fade-in duration-300 min-h-[calc(100vh-140px)] justify-between pb-8">
@@ -98,7 +103,7 @@ export default function SubjectsPage() {
         {/* CONTENIDOS DE LAS VISTAS (Condicional Tabla/Grid) */}
         <div className="w-full mt-2">
           {viewMode === 'table' ? (
-            <SubjectsTable
+            <SubjectsTable emptyState={emptyState}
               subjects={subjects}
               isPending={isPending}
               isFetching={isFetching}
@@ -112,7 +117,7 @@ export default function SubjectsPage() {
               canManage={canManageSubjects}
             />
           ) : (
-            <SubjectsGrid
+            <SubjectsGrid emptyState={emptyState}
               subjects={subjects}
               isPending={isPending}
               isFetching={isFetching}

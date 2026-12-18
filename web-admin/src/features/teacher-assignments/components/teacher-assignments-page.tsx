@@ -1,7 +1,7 @@
+import { SwissEmptyState } from '@/shared/ui'
 import { useWorkingYear } from '@/features/academic-years/hooks/use-working-year'
 import { useState } from 'react'
 import { useRouteContext } from '@tanstack/react-router'
-import { ShieldAlert } from 'lucide-react'
 import { useAssignmentsData } from '../hooks/use-assignments-data'
 import { useClassroomSelection } from '../hooks/use-classroom-selection'
 import { useClassroomAssignments } from '../hooks/use-classroom-assignments'
@@ -98,16 +98,8 @@ export const TeacherAssignmentsPage = () => {
   // Guard de acceso restringido en UI en caso de bypass del router
   if (!canReadAssignments) {
     return (
-      <div className="flex flex-col items-center justify-center p-12 text-center border border-red-200 bg-red-50/50 shadow-sm w-full min-h-[400px]">
-        <div className="w-16 h-16 bg-red-50 border border-red-200 rounded-full flex items-center justify-center mb-5 animate-pulse">
-          <ShieldAlert className="w-8 h-8 text-red-600" />
-        </div>
-        <h3 className="text-xl font-black uppercase tracking-tighter text-red-800 mb-2">
-          Acceso Restringido
-        </h3>
-        <p className="text-xs text-red-700 font-bold uppercase tracking-widest max-w-md leading-relaxed">
-          Tu cuenta no cuenta con las facultades operativas suficientes para consultar la carga horaria.
-        </p>
+      <div className="border border-uecg-line bg-uecg-card w-full min-h-[400px] flex items-center justify-center">
+        <SwissEmptyState variant="no-permission" title="Tu rol no tiene acceso a la carga horaria" />
       </div>
     )
   }

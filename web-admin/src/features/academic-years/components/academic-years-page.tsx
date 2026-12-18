@@ -13,7 +13,7 @@ import CalendarSeasonsDrawer from './calendar-seasons-drawer'
 import { useAcademicYearsData } from '../hooks/use-academic-years-data'
 import { useAcademicYearsDrawers } from '../hooks/use-academic-years-drawers'
 
-import { Button, confirm } from '@/shared/ui'
+import { Button, confirm, ListEmptyState } from '@/shared/ui'
 
 export default function AcademicYearsPage() {
   const {
@@ -49,6 +49,16 @@ export default function AcademicYearsPage() {
   const { can } = useRouteContext({ from: '/_authenticated' })
   const canManageSeasons = can('manage:all', 'CalendarSeason')
 
+  // Estado vacío: «sin resultados» si hay búsqueda, «sin datos» en el primer uso.
+  const emptyState = (
+    <ListEmptyState
+      entity="gestiones"
+      filtered={searchTerm.trim() !== ''}
+      onClearFilters={() => setSearchTerm('')}
+      createAction={{ label: 'Crear gestión', onClick: () => openForm('create') }}
+    />
+  )
+
   return (
     <div className="flex flex-col gap-6 w-full min-h-[calc(100vh-140px)] justify-between">
       <div className="flex flex-col gap-6 w-full">
@@ -60,7 +70,7 @@ export default function AcademicYearsPage() {
           onResetPage={() => setPage(1)}
         />
 
-        <AcademicYearsTable
+        <AcademicYearsTable emptyState={emptyState}
           years={years}
           isLoadingData={isLoadingData}
           onEdit={(y) => openForm('edit', y)}

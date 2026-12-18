@@ -1,3 +1,4 @@
+import { ListEmptyState } from '@/shared/ui'
 import { useState } from 'react'
 import { useRouteContext } from '@tanstack/react-router'
 
@@ -49,6 +50,19 @@ export default function PhysicalSpacesPage() {
     closeDelete,
   } = usePhysicalSpacesDrawers(canManageSpaces)
 
+  // Estado vacío: «sin resultados» si hay filtros, «sin datos» en el primer uso.
+  const emptyState = (
+    <ListEmptyState
+      entity="espacios"
+      filtered={searchTerm.trim() !== '' || selectedType !== ''}
+      onClearFilters={() => {
+        setSearchTerm('')
+        setSelectedType('')
+      }}
+      createAction={canManageSpaces ? { label: 'Registrar espacio', onClick: openCreate } : undefined}
+    />
+  )
+
   return (
     <div className="flex flex-col gap-6 w-full relative animate-in fade-in duration-300">
       {/* Cabecera */}
@@ -67,7 +81,7 @@ export default function PhysicalSpacesPage() {
 
       {/* Renderizado Condicional de Vistas */}
       {viewMode === 'table' ? (
-        <PhysicalSpacesTable
+        <PhysicalSpacesTable emptyState={emptyState}
           spaces={spaces}
           isPending={isPending}
           onEdit={openEdit}
@@ -75,7 +89,7 @@ export default function PhysicalSpacesPage() {
           canManage={canManageSpaces}
         />
       ) : (
-        <PhysicalSpacesGrid
+        <PhysicalSpacesGrid emptyState={emptyState}
           spaces={spaces}
           isPending={isPending}
           onEdit={openEdit}

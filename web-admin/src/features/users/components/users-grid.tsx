@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import { ArrowRight, ShieldAlert, Key, PowerOff, UserCheck } from 'lucide-react'
 import { SwissEmptyState, Skeleton, IconButton } from '@/shared/ui'
 import type { DrawerMode } from '../hooks/use-users-data'
@@ -15,9 +16,11 @@ interface UsersGridProps {
   isPending: boolean
   isFetching: boolean
   onAction: (action: DrawerMode, user: DisplayUser) => void
+  /** Estado vacío que arma la página (sin datos o sin resultados con filtros). */
+  emptyState?: ReactNode
 }
 
-export default function UsersGrid({ users, isPending, isFetching, onAction }: UsersGridProps) {
+export default function UsersGrid({ users, isPending, isFetching, onAction, emptyState }: UsersGridProps) {
   const getInitials = (name: string) => {
     const parts = name.trim().split(' ')
     if (parts.length >= 2) return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase()
@@ -46,10 +49,10 @@ export default function UsersGrid({ users, isPending, isFetching, onAction }: Us
         </div>
       ) : users.length === 0 ? (
         <div className="border border-uecg-line bg-white dark:bg-uecg-card shadow-sm">
-          <SwissEmptyState
+          {emptyState ?? (<SwissEmptyState
             title="Sin coincidencias"
             description="No se hallaron usuarios en el servidor para los filtros actuales."
-          />
+          />)}
         </div>
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 animate-in fade-in duration-300">

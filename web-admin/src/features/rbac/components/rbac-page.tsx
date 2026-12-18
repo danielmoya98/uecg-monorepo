@@ -10,7 +10,7 @@ import { RoleTable } from './role-table'
 import { RoleGrid } from './role-grid'
 import { RbacMatrix } from './rbac-matrix'
 import RoleDrawer from './role-drawer'
-import { Tabs } from '@/shared/ui'
+import { Tabs, ListEmptyState } from '@/shared/ui'
 
 export default function RbacPage() {
   // 1. Doble escudo de seguridad: validamos sesión y habilidades ABAC síncronas del router
@@ -47,6 +47,16 @@ export default function RbacPage() {
       role.description?.toLowerCase().includes(searchTerm.toLowerCase())
   )
 
+  // Estado vacío: «sin resultados» si hay búsqueda, «sin datos» en el primer uso.
+  const emptyState = (
+    <ListEmptyState
+      entity="roles"
+      filtered={searchTerm.trim() !== ''}
+      onClearFilters={() => setSearchTerm('')}
+      createAction={{ label: 'Crear rol', onClick: () => handleAction('create') }}
+    />
+  )
+
   return (
     <div className="flex flex-col gap-6 w-full relative animate-in fade-in duration-300 min-h-[calc(100vh-140px)] justify-between pb-8">
       <div className="flex flex-col gap-6 w-full">
@@ -81,9 +91,9 @@ export default function RbacPage() {
               />
 
               {viewMode === 'table' ? (
-                <RoleTable roles={filteredRoles} isPending={isLoading} onAction={handleAction} />
+                <RoleTable emptyState={emptyState} roles={filteredRoles} isPending={isLoading} onAction={handleAction} />
               ) : (
-                <RoleGrid roles={filteredRoles} isPending={isLoading} onAction={handleAction} />
+                <RoleGrid emptyState={emptyState} roles={filteredRoles} isPending={isLoading} onAction={handleAction} />
               )}
 
             </div>
