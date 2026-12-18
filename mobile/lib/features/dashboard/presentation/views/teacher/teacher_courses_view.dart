@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:uecg_app/core/network/api_error.dart';
 import 'package:uecg_app/core/theme/app_theme.dart';
+import 'package:uecg_app/core/widgets/level_badge.dart';
 import 'package:uecg_app/core/widgets/app_state_views.dart';
 import 'package:uecg_app/core/widgets/reveal.dart';
 import 'package:uecg_app/core/widgets/skeleton.dart';
@@ -107,6 +108,8 @@ class _CourseTile extends StatelessWidget {
                   if (hasPending) StatusPill(text: 'SIN SINCRONIZAR', color: AppTheme.warning, soft: AppTheme.warningSoft),
                 ],
               ),
+              const SizedBox(height: 6),
+              LevelBadge(level: course.level),
               if (course.substitution != null) ...[
                 const SizedBox(height: 6),
                 _Meta(icon: Icons.swap_horiz_rounded, text: course.substitution!.note),
@@ -117,7 +120,7 @@ class _CourseTile extends StatelessWidget {
                 runSpacing: 6,
                 children: [
                   _Meta(icon: Icons.groups_outlined, text: '${course.enrolledCount} / ${course.capacity} estudiantes'),
-                  _Meta(icon: Icons.schedule_outlined, text: '${course.shift} · ${course.level}'),
+                  _Meta(icon: Icons.schedule_outlined, text: course.shift),
                   if (course.baseRoomName != null) _Meta(icon: Icons.meeting_room_outlined, text: course.baseRoomName!),
                 ],
               ),

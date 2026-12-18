@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:uecg_app/core/theme/app_theme.dart';
+import 'package:uecg_app/core/widgets/level_badge.dart';
 import 'package:uecg_app/core/widgets/reveal.dart';
 import 'package:uecg_app/core/widgets/swiss_card.dart';
 import 'package:uecg_app/features/auth/presentation/providers/auth_provider.dart';
@@ -131,6 +132,10 @@ class ParentProfileView extends ConsumerWidget {
                                   Text(children[i].fullName,
                                       style: textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
                                   Text(children[i].course, style: textTheme.bodyLarge?.copyWith(fontSize: 12.5)),
+                                  if (children[i].level != null) ...[
+                                    const SizedBox(height: 4),
+                                    LevelBadge(level: children[i].level),
+                                  ],
                                 ],
                               ),
                             ),

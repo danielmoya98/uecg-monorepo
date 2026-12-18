@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../../../../core/theme/app_theme.dart';
 import '../../../../../core/widgets/swiss_card.dart';
+import '../../../../../core/widgets/level_badge.dart';
 import '../../providers/attendance_provider.dart';
 
 class TeacherAttendanceView extends ConsumerWidget {
@@ -212,12 +213,20 @@ class TeacherAttendanceView extends ConsumerWidget {
                     content: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        Text(
-                          'Nivel: ${block.level} | Horario: ${block.timeRange}',
-                          style: textTheme.bodySmall?.copyWith(
-                            color: AppTheme.slateGray,
-                            fontWeight: FontWeight.w600,
-                          ),
+                        Row(
+                          children: [
+                            LevelBadge(level: block.level),
+                            const SizedBox(width: 8),
+                            Expanded(
+                              child: Text(
+                                'Horario: ${block.timeRange}',
+                                style: textTheme.bodySmall?.copyWith(
+                                  color: AppTheme.slateGray,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                            ),
+                          ],
                         ),
                         if (block.isWinterSchedule || block.isSubstitution) ...[
                           const SizedBox(height: 8),

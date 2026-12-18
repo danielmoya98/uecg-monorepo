@@ -6,6 +6,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:uecg_app/core/motion/app_motion.dart';
 import 'package:uecg_app/core/network/api_error.dart';
 import 'package:uecg_app/core/theme/app_theme.dart';
+import 'package:uecg_app/core/widgets/level_badge.dart';
+import 'package:uecg_app/core/theme/education_level.dart';
 import 'package:uecg_app/core/widgets/animated_counter.dart';
 import 'package:uecg_app/core/widgets/app_state_views.dart';
 import 'package:uecg_app/core/widgets/reveal.dart';
@@ -119,7 +121,11 @@ class _ClassroomChips extends StatelessWidget {
         spacing: 8,
         runSpacing: 8,
         children: [
-          if (classroom.trim().isNotEmpty) chip(classroom.toUpperCase(), filled: true),
+          // El curso lleva el color de su nivel (IDEAS §11); sin nivel reconocido, el azul de marca.
+          if (classroom.trim().isNotEmpty)
+            EducationLevel.tryParse(classroom) != null
+                ? LevelBadge(level: classroom, text: classroom, filled: true)
+                : chip(classroom.toUpperCase(), filled: true),
           if (year.trim().isNotEmpty) chip('GESTIÓN $year'),
         ],
       ),
