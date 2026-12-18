@@ -3,6 +3,7 @@ import { useQuery } from '@tanstack/react-query'
 import { toast } from 'sonner'
 import { api } from '@/shared/api/client'
 import { apiErrorMessage } from '@/shared/api/api-error'
+import { fileNameFromDisposition, previewPdf } from '@/shared/lib/pdf-preview'
 
 export type AttendanceRangeType = 'DAY' | 'WEEK' | 'MONTH' | 'RANGE'
 
@@ -35,7 +36,7 @@ export function useAttendanceExportOptions(enabled: boolean, academicYearId?: st
   })
 }
 
-/** Descarga la planilla de asistencia en PDF (el API limita el alcance por rol). */
+/** Genera la planilla de asistencia en PDF y la abre en el visor (el API limita el alcance por rol). */
 export function useAttendanceSheetExport() {
   const [isExporting, setIsExporting] = useState(false)
 
@@ -50,20 +51,9 @@ export function useAttendanceSheetExport() {
         timeout: 120000,
       })
       const blob = new Blob([response.data], { type: 'application/pdf' })
-      const disposition: string = response.headers?.['content-disposition'] ?? ''
-      const match = /filename="?([^";]+)"?/i.exec(disposition)
-      const fileName = match?.[1] ?? 'Planilla_asistencia.pdf'
-
-      const url = window.URL.createObjectURL(blob)
-      const link = document.createElement('a')
-      link.href = url
-      link.setAttribute('download', fileName)
-      document.body.appendChild(link)
-      link.click()
-      link.parentNode?.removeChild(link)
-      window.URL.revokeObjectURL(url)
-
-      toast.success('Planilla descargada.', { id: toastId })
+      const fileName = fileNameFromDisposition(response.headers?.['content-disposition'], 'Planilla_asistencia.pdf')
+      previewPdf(blob, fileName, 'Planilla de asistencia')
+      toast.dismiss(toastId)
       return true
     } catch (error) {
       toast.error(apiErrorMessage(error, 'No se pudo generar la planilla en PDF.'), { id: toastId })

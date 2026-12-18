@@ -198,7 +198,7 @@ export class GradeSheetService {
         kind: 'TRIMESTER',
         periodLabel,
         isDraft: trimester.isOpen,
-        draftReason: trimester.isOpen ? 'Trimestre abierto' : undefined,
+        draftReason: trimester.isOpen ? 'Trimestre en curso' : undefined,
         students,
       };
       element = React.createElement(GradeSheetPdf, { data });

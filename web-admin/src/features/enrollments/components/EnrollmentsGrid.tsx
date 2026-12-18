@@ -109,7 +109,7 @@ export default function EnrollmentsGrid({
 
                 {/* Botones de acción */}
                 <div className="p-3 bg-white flex items-center justify-between gap-2">
-                  <IconButton label="Imprimir RUDE" size="sm"
+                  <IconButton label="Ver ficha RUDE" size="sm"
                     onClick={() => onPrint(req.id)}
                     disabled={generatingPdfId === req.id}
                   >

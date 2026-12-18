@@ -10,6 +10,7 @@ import { ConnectionBanner } from '@/shared/ui/connection-banner'
 import { ErrorScreen } from '@/shared/ui/route-error'
 import { installToastSounds } from '@/shared/lib/ui-sounds'
 import { framerReducedMotion, useMotionPreference } from '@/shared/lib/motion-preference'
+import { PdfPreviewDialog } from '@/shared/ui/pdf-preview-dialog'
 
 /** El motor de animación se descarga aparte (no infla el bundle inicial). */
 // Cada tipo de aviso (éxito, error, advertencia, info) suena distinto; se puede silenciar en Apariencia.
@@ -55,6 +56,8 @@ export function App() {
               <ThemedToaster />
               {/* Diálogos de confirmación y motivo (confirm() / prompt() del kit). */}
               <ConfirmDialogHost />
+              {/* Visor previo de reportes PDF (nada se descarga solo). */}
+              <PdfPreviewDialog />
             </QueryProvider>
           </TooltipProvider>
           </LazyMotion>

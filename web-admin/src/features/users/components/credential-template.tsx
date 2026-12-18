@@ -310,8 +310,8 @@ export const CredentialTemplate = ({
                   <Text style={styles.institutionTitle}>{institutionName}</Text>
                   <Text style={styles.documentTitle}>
                     {isReset
-                      ? 'Acta Oficial de Restauración de Acceso'
-                      : 'Credencial Oficial de Acceso al Sistema'}
+                      ? 'Restauración de acceso al sistema'
+                      : 'Credencial de acceso al sistema'}
                   </Text>
                   <Text style={styles.documentSubtitle}>
                     Acreditación Ministerial & Puesta en Marcha Digital • Sucre, Bolivia
@@ -320,7 +320,6 @@ export const CredentialTemplate = ({
               </View>
 
               <View style={styles.headerRight}>
-                <Text style={styles.badgeOfficial}>Documento Oficial</Text>
                 <Text style={styles.headerOfficeText}>Administración / SIE</Text>
                 <Text style={styles.headerRueText}>SIE: 80480061</Text>
               </View>
@@ -426,7 +425,7 @@ export const CredentialTemplate = ({
 
             <View style={styles.footer}>
               <Text style={styles.footerLeft}>
-                Emisión Oficial: {issuedAt} • Plataforma Digital UECG
+                Generado por el sistema UECG: {issuedAt}
               </Text>
               <Text style={styles.footerRight}>
                 Ley N° 070 Avelino Siñani - Elizardo Pérez

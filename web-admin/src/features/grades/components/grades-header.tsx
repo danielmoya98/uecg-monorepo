@@ -33,7 +33,7 @@ export const GradesHeader = ({
   if (canExport && onExport) {
     actions.push({
       key: 'grade-sheet-export',
-      label: 'Exportar PDF',
+      label: 'Ver sábana PDF',
       icon: FileDown,
       isLoading: isExporting,
       items: [

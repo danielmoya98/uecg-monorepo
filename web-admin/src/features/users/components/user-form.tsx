@@ -172,7 +172,7 @@ export default function UserForm({
                 'Procesando...'
               ) : (
                 <>
-                  <FileText className="w-3.5 h-3.5" /> Crear y Exportar PDF
+                  <FileText className="w-3.5 h-3.5" /> Crear y ver credencial
                 </>
               )}
             </>

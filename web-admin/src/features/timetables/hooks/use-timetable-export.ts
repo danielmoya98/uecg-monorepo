@@ -3,6 +3,7 @@ import { toast } from 'sonner'
 import { api } from '@/shared/api/client'
 import { useExportsStore } from '@/shared/store/use-exports-store'
 import { useTimetableVariant } from './use-timetable-variant'
+import { previewPdf } from '@/shared/lib/pdf-preview'
 
 export function useTimetableExport(academicYearId?: string) {
   const [isDownloadingPdf, setIsDownloadingPdf] = useState(false)
@@ -32,7 +33,7 @@ export function useTimetableExport(academicYearId?: string) {
   }
 
   /**
-   * Descarga de PDF individual de forma directa
+   * PDF del horario de un curso: se abre en el visor previo
    */
   const handleDownloadIndividualPDF = async (
     classroomId: string,
@@ -43,7 +44,7 @@ export function useTimetableExport(academicYearId?: string) {
     if (!classroomId) return
 
     const loadingToast = toast.loading('Generando PDF...', {
-      description: 'Compilando visualización oficial de horarios...',
+      description: 'Armando el horario del curso.',
     })
     setIsDownloadingPdf(true)
 
@@ -54,17 +55,13 @@ export function useTimetableExport(academicYearId?: string) {
       })
 
       const blob = new Blob([response.data], { type: 'application/pdf' })
-      const url = window.URL.createObjectURL(blob)
-      const link = document.createElement('a')
-      link.href = url
       const winter = /_Invierno\.pdf/.test(String(response.headers?.['content-disposition'] ?? ''))
-      link.setAttribute('download', `Horario_${grade}_${section}_${level}${winter ? '_Invierno' : ''}.pdf`)
-      document.body.appendChild(link)
-      link.click()
-      link.parentNode?.removeChild(link)
-      window.URL.revokeObjectURL(url)
-
-      toast.success('PDF descargado exitosamente.', { id: loadingToast })
+      previewPdf(
+        blob,
+        `Horario_${grade}_${section}_${level}${winter ? '_Invierno' : ''}.pdf`,
+        `Horario · ${grade} "${section}" ${level}${winter ? ' (invierno)' : ''}`,
+      )
+      toast.dismiss(loadingToast)
     } catch {
       toast.error('Error al generar PDF del aula.', { id: loadingToast })
     } finally {

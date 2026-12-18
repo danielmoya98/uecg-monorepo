@@ -7,7 +7,7 @@ import type { DailyBlock } from '../types/attendance.types'
 import { BlockSelector } from './block-selector'
 import { TeacherRollCall } from './teacher-roll-call'
 import { QRScanner } from './qr-scanner'
-import { AttendanceExportDialog } from './attendance-export-dialog'
+import { AttendanceExportDialog } from './attendance-export-dialog'
 import { Button } from '@/shared/ui'
 import { useResetOnChange } from '@/shared/hooks/use-reset-on-change'
 
@@ -64,7 +64,7 @@ export function TeacherAttendanceView() {
         <Button variant="secondary"
           onClick={() => setExportOpen(true)}
         >
-          <FileDown className="w-4 h-4" /> Exportar PDF
+          <FileDown className="w-4 h-4" /> Ver planilla PDF
         </Button>
       </PageHeader>
       <AttendanceExportDialog

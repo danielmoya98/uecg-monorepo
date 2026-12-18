@@ -8,6 +8,7 @@ import { EnrollmentsService } from "../api/enrollments.service";
 import { Spinner, Button, DrawerActions } from '@/shared/ui'
 import { logger } from '@/shared/utils/logger'
 import { apiErrorMessage } from '@/shared/api/api-error'
+import { previewPdf } from '@/shared/lib/pdf-preview'
 
 
 // DICCIONARIO OFICIAL (Intacto)
@@ -93,20 +94,13 @@ export default function ApproveEnrollmentDrawer({ isOpen, onClose, enrollment }:
   // PDF GEN (Intacto, corregida la ruta del template)
   const generatePDF = async (filename: string, pdfData: EnrollmentDetails) => {
     setIsGeneratingPdf(true);
-    toast("Compilando Documento Oficial...", { icon: <FileText className="w-4 h-4" /> });
+    toast("Generando la ficha RUDE...", { icon: <FileText className="w-4 h-4" /> });
     try {
       const { pdf } = await import("@react-pdf/renderer");
       const { default: RudePdfTemplate } = await import("./RudePdfTemplate");
       const blob = await pdf(<RudePdfTemplate data={pdfData} />).toBlob();
-      const url = URL.createObjectURL(blob);
-      const link = document.createElement("a");
-      link.href = url;
-      link.download = filename;
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-      URL.revokeObjectURL(url);
-      toast.success("Proceso de inscripción cerrado y completado.");
+      previewPdf(blob, filename, "Ficha RUDE");
+      toast.success("Inscripción aprobada.");
       onClose();
     } catch (error) {
       logger.error(error);
