@@ -71,7 +71,7 @@ export default function RbacPage() {
           onValueChange={(v) => setActiveTab(v as typeof activeTab)}
           items={[
             { value: 'list', label: 'Perfiles Registrados', icon: <Layers className="w-4 h-4 shrink-0" /> },
-            { value: 'matrix', label: 'Matriz de Permisos Global', icon: <ShieldCheck className="w-4 h-4 shrink-0" /> },
+            { value: 'matrix', label: 'Permisos por rol', icon: <ShieldCheck className="w-4 h-4 shrink-0" /> },
           ]}
         />
 

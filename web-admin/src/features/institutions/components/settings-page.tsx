@@ -17,7 +17,7 @@ const SETTINGS_TABS = [
   { id: 'identity', label: 'Identidad & Dirección', icon: Building2 },
   { id: 'location', label: 'Ubicación & Contacto', icon: MapPin },
   { id: 'operation', label: 'Operación & Campanario', icon: GraduationCap },
-  { id: 'services', label: 'Bóveda RUDE & Asistencia', icon: Sliders },
+  { id: 'services', label: 'Fichas RUDE y asistencia', icon: Sliders },
 ] as const;
 
 type SettingsTab = (typeof SETTINGS_TABS)[number]['id'];

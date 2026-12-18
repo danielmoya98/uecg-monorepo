@@ -3,6 +3,7 @@ import { ServerCrash } from 'lucide-react'
 import { SwissTableContainer, SwissEmptyState, Skeleton } from '@/shared/ui'
 import type { AuditLog } from '../types/audit.types'
 import { parseAuditAction } from '../lib/parse-audit-action'
+import { roleLabel } from '@/shared/constants/role-labels'
 
 interface AuditTableProps {
   logs: AuditLog[]
@@ -53,7 +54,7 @@ export const AuditTable = ({ logs, isLoading, emptyState }: AuditTableProps) => 
     <SwissTableContainer isPending={isLoading}>
       <table className="w-full text-left border-collapse" aria-busy={isLoading}>
         <caption className="sr-only">
-          Trazabilidad y registro de auditoría global del sistema
+          Registro de lo que se hizo en el sistema
         </caption>
         <thead className="sticky top-0 z-20 bg-gray-50 dark:bg-uecg-card border-b border-uecg-line shadow-sm">
           <tr className="bg-gray-50 dark:bg-uecg-card border-b border-uecg-line">
@@ -122,7 +123,7 @@ export const AuditTable = ({ logs, isLoading, emptyState }: AuditTableProps) => 
                 action: log.description || legacy.action,
                 badgeColor: legacy.badgeColor,
               }
-              const actorRole = (log.user?.role?.name || log.actorRole || '').replace(/_/g, ' ')
+              const actorRole = log.user?.role?.name || log.actorRole ? roleLabel(log.user?.role?.name || log.actorRole) : ''
               return (
                 <tr
                   key={log.id}

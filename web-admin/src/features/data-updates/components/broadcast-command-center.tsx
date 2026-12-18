@@ -113,12 +113,12 @@ export const BroadcastCommandCenter = () => {
   const campaignClosed = !isLoadingCampaign && !settings?.enableDigitalRudeUpdates;
 
   return (
-    <section className="bg-white border border-uecg-line mb-4 shadow-sm relative z-20" aria-label="Motor de difusión de actualizaciones">
+    <section className="bg-white border border-uecg-line mb-4 shadow-sm relative z-20" aria-label="Pedir actualización de datos">
       <header className="p-5 border-b border-uecg-line bg-uecg-dark flex justify-between items-center text-white">
         <h2 className="text-caption font-black uppercase tracking-widest flex items-center gap-2">
-          <Megaphone className="w-4 h-4 text-uecg-blue animate-pulse" /> Motor de Difusión Omnicanal
+          <Megaphone className="w-4 h-4 text-uecg-blue" /> Pedir actualización
         </h2>
-        <IconButton label="Ver manual del sistema de difusión" variant="inverse" size="xs"
+        <IconButton label="Cómo funciona" variant="inverse" size="xs"
           onClick={() => setShowHelpDrawer(true)}
         >
           <Info className="w-4 h-4" />

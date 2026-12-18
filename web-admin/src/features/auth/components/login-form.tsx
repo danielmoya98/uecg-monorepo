@@ -99,12 +99,12 @@ export function LoginForm() {
           />
 
           <span className="text-micro font-black uppercase tracking-widest">
-            Portal de Acceso
+            Panel del colegio
           </span>
         </div>
 
         <h2 className="text-3xl font-black tracking-tighter uppercase text-uecg-dark leading-none">
-          Identificación
+          Iniciar sesión
         </h2>
 
         {/* SELECTOR DE PESTAÑAS SUIZO */}
@@ -190,7 +190,7 @@ export function LoginForm() {
               <LockKeyhole className="w-4 h-4" />
             )}
 
-            {loginMutation.isPending ? 'Validando...' : 'Autorizar Ingreso'}
+            {loginMutation.isPending ? 'Ingresando…' : 'Iniciar sesión'}
           </Button>
         </form>
       ) : (

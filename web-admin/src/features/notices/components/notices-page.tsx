@@ -18,7 +18,7 @@ const ROLE_LABELS: Record<string, string> = {
   DOCENTE: 'Docentes',
   DIRECTOR: 'Dirección',
   PORTERO: 'Portería',
-  SUPER_ADMIN: 'Super Admin',
+  SUPER_ADMIN: 'Administrador del sistema',
 }
 
 const TARGETS: { value: ClassroomTarget; label: string }[] = [

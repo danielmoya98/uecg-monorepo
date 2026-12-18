@@ -5,6 +5,7 @@ import { m, AnimatePresence } from 'framer-motion'
 import { MASTER_SIDEBAR_CATEGORIES, type NavItem } from "@/shared/constants/navigation";
 import { useMobileNav } from "./mobile-nav.store";
 import { useResetOnChange } from '@/shared/hooks/use-reset-on-change'
+import { roleLabel } from "@/shared/constants/role-labels";
 
 export function Sidebar() {
   const location = useLocation();
@@ -119,7 +120,8 @@ export function Sidebar() {
     }));
   };
 
-  const accessLevel = isAdmin ? "ROOT / ADMIN" : user?.role || "GUEST";
+  const accessLevel = roleLabel(user?.role);
+  const initials = (user?.fullName ?? "").split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join("").toUpperCase() || "U";
 
   return (
     <>
@@ -160,7 +162,7 @@ export function Sidebar() {
           } ${isAdmin ? "text-white font-bold" : "text-white/60"}`}
         >
           {isAdmin && <ShieldCheck className="w-3 h-3 text-blue-400" />}
-          {isAdmin ? "Sistema Raíz" : "Panel Operativo"}
+          {isAdmin ? "Administración del sistema" : "Panel del colegio"}
         </span>
         <h2 className="text-2xl mt-0.5 text-white font-black tracking-tighter flex items-center gap-1">
           {isExpanded ? "U.E.C.G." : "U"}
@@ -329,7 +331,7 @@ export function Sidebar() {
         })}
       </nav>
 
-      {/* Footer de Nivel de Acceso */}
+      {/* Pie: quién está conectado y con qué rol */}
       <div
         className={`relative z-10 border-t border-white/10 p-5 whitespace-nowrap bg-black/20 ${
           isExpanded ? "text-left" : "text-center px-0 p-4"
@@ -340,10 +342,10 @@ export function Sidebar() {
             <div
               className="w-8 h-8 bg-white/5 border border-white/10 flex items-center justify-center shrink-0 text-white"
             >
-              <span className="text-micro font-black">{isAdmin ? "SA" : "BO"}</span>
+              <span className="text-micro font-black">{initials}</span>
             </div>
             <div className="flex flex-col overflow-hidden">
-              <span className="text-micro font-black uppercase tracking-[0.2em] text-white/50 block">Nivel de Acceso</span>
+              <span className="text-micro font-black uppercase tracking-[0.2em] text-white/50 block truncate max-w-[170px]">{user?.fullName ?? "Tu cuenta"}</span>
               <span className="text-micro font-black mt-0.5 text-white/90 block tracking-widest uppercase truncate max-w-[170px]">
                 {accessLevel}
               </span>
@@ -352,9 +354,9 @@ export function Sidebar() {
         ) : (
           <div
             className="w-8 h-8 mx-auto bg-white/5 border border-white/10 flex items-center justify-center hover:bg-white/10 cursor-help"
-            title={`Nivel de Acceso: ${accessLevel}`}
+            title={`${user?.fullName ?? "Tu cuenta"} · ${accessLevel}`}
           >
-            <span className="text-micro font-black text-white">{isAdmin ? "SA" : "BO"}</span>
+            <span className="text-micro font-black text-white">{initials}</span>
           </div>
         )}
       </div>

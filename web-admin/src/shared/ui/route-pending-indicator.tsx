@@ -18,7 +18,7 @@ export function RoutePendingIndicator() {
       <div className="fixed bottom-6 right-6 z-[99999] pointer-events-none animate-in fade-in slide-in-from-bottom-2 duration-200">
         <div className="bg-uecg-dark text-white text-micro font-black uppercase tracking-widest px-3.5 py-2 shadow-2xl border border-white/20 flex items-center gap-2">
           <Spinner size="sm" label="" className="text-uecg-blue" />
-          <span>Cargando módulo...</span>
+          <span>Cargando…</span>
         </div>
       </div>
 

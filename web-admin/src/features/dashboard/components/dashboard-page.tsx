@@ -95,7 +95,7 @@ export default function DashboardPage() {
                   : 'text-uecg-gray hover:text-uecg-text'
               }`}
             >
-              <Server className="w-3.5 h-3.5" /> Centro de Mando
+              <Server className="w-3.5 h-3.5" /> Estado del sistema
             </button>
             <button
               type="button"

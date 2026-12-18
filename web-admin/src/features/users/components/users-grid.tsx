@@ -2,6 +2,7 @@ import type { ReactNode } from 'react'
 import { ArrowRight, ShieldAlert, Key, PowerOff, UserCheck } from 'lucide-react'
 import { SwissEmptyState, Skeleton, IconButton } from '@/shared/ui'
 import type { DrawerMode } from '../hooks/use-users-data'
+import { roleLabel } from '@/shared/constants/role-labels'
 
 export interface DisplayUser {
   id: string
@@ -96,7 +97,7 @@ export default function UsersGrid({ users, isPending, isFetching, onAction, empt
                             : 'bg-gray-200 dark:bg-uecg-surface text-gray-500 dark:text-uecg-gray border-gray-300 dark:border-uecg-line-strong'
                         }`}
                       >
-                        {user.role}
+                        {roleLabel(user.role)}
                       </span>
                       {!isActive && (
                         <span className="flex items-center gap-1 text-micro font-black text-red-600 dark:text-red-400 uppercase tracking-widest">

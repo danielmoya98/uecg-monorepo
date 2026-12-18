@@ -24,7 +24,7 @@ describe('LoginForm Component', () => {
 
     expect(screen.getByLabelText(/Correo Institucional/i, { selector: 'input' })).toBeInTheDocument()
     expect(screen.getByLabelText(/Contraseña/i, { selector: 'input' })).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: /Autorizar Ingreso/i })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /Iniciar sesión/i })).toBeInTheDocument()
   })
 
   it('debe alternar la visibilidad de la contraseña al hacer clic en el botón de visibilidad', () => {
@@ -46,7 +46,7 @@ describe('LoginForm Component', () => {
   it('debe mostrar errores de validación si los campos se envían vacíos', async () => {
     render(<LoginForm />)
 
-    const submitBtn = screen.getByRole('button', { name: /Autorizar Ingreso/i })
+    const submitBtn = screen.getByRole('button', { name: /Iniciar sesión/i })
     fireEvent.click(submitBtn)
 
     await waitFor(() => {
@@ -67,7 +67,7 @@ describe('LoginForm Component', () => {
       target: { value: 'password123' },
     })
 
-    const submitBtn = screen.getByRole('button', { name: /Autorizar Ingreso/i })
+    const submitBtn = screen.getByRole('button', { name: /Iniciar sesión/i })
     fireEvent.click(submitBtn)
 
     await waitFor(() => {

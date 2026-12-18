@@ -80,6 +80,7 @@ export default function UserDrawer({
     },
   })
   const watchedFullName = useWatch({ control, name: 'fullName' })
+  const watchedRole = useWatch({ control, name: 'role' })
 
   // 2. Sincronización de Campos al Abrir
   useEffect(() => {
@@ -343,6 +344,7 @@ export default function UserDrawer({
           <UserForm
             mode={mode}
             currentUserRole={currentUserRole}
+            selectedRole={watchedRole}
             register={register}
             errors={errors}
             fullNameValue={fullNameValue}

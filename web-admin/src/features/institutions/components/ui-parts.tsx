@@ -7,7 +7,7 @@ export const SettingsHeader = ({ section }: { section?: string }) => (
   <PageHeader
     trail={section ? [{ label: section }] : undefined}
     title="Gestión Institucional (RUE)"
-    description="Central de configuraciones modulares del colegio. Estos datos impactan libretas y reportes oficiales SIE."
+    description="Datos del colegio que salen en boletines y reportes oficiales del SIE."
   />
 );
 

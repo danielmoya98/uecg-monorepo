@@ -24,6 +24,7 @@ import { m } from 'framer-motion'
 import type { RootStats } from "../types/dashboard.types";
 import RootSecurityPanel from "./root-security-panel";
 import { Skeleton, AnimatedNumber } from '@/shared/ui'
+import { roleLabel } from '@/shared/constants/role-labels'
 
 interface RootMetricsWidgetProps {
   stats: RootStats | undefined;
@@ -68,19 +69,19 @@ export default function RootMetricsWidget({ stats, isLoading }: RootMetricsWidge
       aria-labelledby="root-metrics-title"
       className="flex flex-col gap-8 transition-all duration-500"
     >
-      {/* Encabezado del Centro de Mando */}
+      {/* Encabezado: estado del sistema */}
       <div className="flex flex-col sm:flex-row sm:items-end justify-between border-b border-uecg-line pb-3 gap-2">
         <div>
           <span className="text-micro font-black uppercase tracking-widest text-uecg-gray block mb-1">
-            Supervisión del Sistema Central
+            Administración del sistema
           </span>
           <h2 id="root-metrics-title" className="text-2xl font-black tracking-tighter uppercase text-uecg-text leading-none">
-            Centro de Mando Root
+            Estado del sistema
           </h2>
         </div>
         <div className="flex items-center gap-2 text-micro font-mono text-uecg-gray uppercase tracking-widest">
           <Activity className="w-3.5 h-3.5 text-emerald-600 animate-pulse" />
-          <span>Monitor en Vivo • Bolivia UTC-4</span>
+          <span>Se actualiza solo · hora de Bolivia</span>
         </div>
       </div>
 
@@ -218,7 +219,7 @@ export default function RootMetricsWidget({ stats, isLoading }: RootMetricsWidge
           aria-labelledby="server-label"
         >
           <span id="server-label" className="text-micro font-black uppercase tracking-widest text-white/50 relative z-10">
-            Estado Servidor
+            Servidor
           </span>
           <div className="mt-auto relative z-10" aria-live="polite" aria-busy={isLoading}>
             {isLoading ? (
@@ -331,7 +332,7 @@ export default function RootMetricsWidget({ stats, isLoading }: RootMetricsWidge
               <div className="flex items-center gap-2">
                 <Cpu className="w-4 h-4 text-uecg-blue" />
                 <h3 className="text-xs font-black uppercase tracking-widest text-uecg-text">
-                  Salud de Infraestructura y Servicios
+                  Servicios conectados
                 </h3>
               </div>
               {stats?.servicesHealth?.redis === "OFFLINE" || stats?.servicesHealth?.database === "OFFLINE" ? (
@@ -518,7 +519,7 @@ export default function RootMetricsWidget({ stats, isLoading }: RootMetricsWidge
                         {log.user?.fullName || log.actorLabel || "Sin sesión / Sistema"}
                       </td>
                       <td className="py-2.5 px-3 text-micro text-uecg-gray">
-                        {(log.user?.role || log.actorRole || "--").replace(/_/g, " ")}
+                        {log.user?.role || log.actorRole ? roleLabel(log.user?.role || log.actorRole) : "--"}
                       </td>
                       <td className="py-2.5 px-3 font-mono text-micro">
                         <span className={log.statusCode < 400 ? "text-emerald-700 font-bold" : "text-rose-700 font-bold"}>

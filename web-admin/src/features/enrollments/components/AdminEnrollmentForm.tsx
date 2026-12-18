@@ -97,7 +97,7 @@ export default function AdminEnrollmentForm() {
     mutationFn: (data: RudePayload) => StudentsService.registerPublicRude(yearId!, data),
     onSuccess: () => setIsSuccess(true),
     onError: (error: ApiError) => {
-      const msg = apiErrorMessage(error, "Ocurrió un error al registrar en ventanilla");
+      const msg = apiErrorMessage(error, "No se pudo registrar la inscripción");
       toast.error(typeof msg === "string" ? msg : msg[0]);
     },
   });
@@ -199,7 +199,7 @@ export default function AdminEnrollmentForm() {
             (data) => mutation.mutate(data as RudePayload),
             (formErrors) => {
               logger.error("🛑 FORMULARIO RECHAZADO POR:", formErrors);
-              toast.error("Faltan datos obligatorios o hay errores de formato. Revisa la consola (F12).");
+              toast.error("Faltan datos obligatorios o hay datos con formato incorrecto. Revisa los campos marcados en rojo.");
             }
           )}
           className="p-8 flex-1 flex flex-col"

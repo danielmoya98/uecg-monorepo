@@ -79,7 +79,7 @@ export function TimetablesPage() {
     <div className="flex flex-col gap-8 w-full pb-20 animate-in fade-in duration-300">
 
       <PageHeader
-        title="Matriz de Horarios"
+        title="Horarios"
         description="Diseño de bloques pedagógicos y control de colisiones docentes."
       >
 

@@ -5,6 +5,7 @@ import { useWelcomeTourRequest } from "../welcome-tour.store";
 import SetupGuideMenuItem from "./setup-guide-menu-item";
 import { AuthService } from "@/features/auth/api/auth.service";
 import { useAuthStore } from "@/features/auth/store/auth.store";
+import { roleLabel } from "@/shared/constants/role-labels";
 
 export default function UserProfileDropdown() {
   const [isOpen, setIsOpen] = useState(false);
@@ -40,8 +41,8 @@ export default function UserProfileDropdown() {
         aria-label="Menú de perfil de usuario"
       >
         <div className="text-right hidden md:block">
-          <span className="label-swiss !mb-0 !text-micro text-uecg-gray tracking-widest uppercase">Credencial Activa</span>
-          <span className="font-black text-uecg-text text-micro uppercase group-hover:text-uecg-blue transition-colors block mt-0.5 tracking-widest">{user?.role || "GUEST"}</span>
+          <span className="label-swiss !mb-0 !text-micro text-uecg-gray tracking-widest uppercase block truncate max-w-[180px]">{user?.fullName ?? "Tu cuenta"}</span>
+          <span className="font-black text-uecg-text text-micro uppercase group-hover:text-uecg-blue transition-colors block mt-0.5 tracking-widest">{roleLabel(user?.role)}</span>
         </div>
         <div 
           id="topbar-avatar-initials"
@@ -55,7 +56,7 @@ export default function UserProfileDropdown() {
       {isOpen && (
         <div className="absolute right-0 top-full mt-4 w-64 border border-uecg-line bg-white shadow-2xl z-50 transition-all duration-200">
           <div className="p-5 border-b border-uecg-line bg-uecg-dark text-white relative overflow-hidden">
-            <p className="text-micro uppercase tracking-widest text-blue-200 font-bold mb-1">Sesión Autorizada</p>
+            <p className="text-micro uppercase tracking-widest text-blue-200 font-bold mb-1">Sesión iniciada</p>
             <p 
               id="dropdown-user-fullname"
               className="text-sm font-black text-white uppercase tracking-tight truncate leading-none"

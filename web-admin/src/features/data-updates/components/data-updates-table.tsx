@@ -64,7 +64,7 @@ export const DataUpdatesTable = ({
               <td colSpan={columnCount} className="p-0">
                 <SwissEmptyState
                   icon={Inbox}
-                  title="Bandeja Limpia"
+                  title="No hay solicitudes pendientes"
                   description="No hay actualizaciones de datos pendientes por revisar."
                 />
               </td>

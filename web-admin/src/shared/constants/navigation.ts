@@ -230,7 +230,7 @@ export const MASTER_SIDEBAR_CATEGORIES: NavCategory[] = [
         name: "Control de Accesos",
         href: "/rbac",
         icon: ShieldAlert,
-        desc: "Roles y Matriz de Permisos",
+        desc: "Roles y permisos",
         permissions: ["manage:all:Role"],
       },
       {

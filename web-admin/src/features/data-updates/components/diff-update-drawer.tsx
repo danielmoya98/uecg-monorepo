@@ -88,7 +88,7 @@ export const DiffUpdateDrawer = ({ isOpen, onClose, request, onSuccess, canManag
   const approveMutation = useMutation({
     mutationFn: () => DataUpdatesService.approve(request!.id),
     onSuccess: () => {
-      toast.success("Expediente fusionado correctamente.");
+      toast.success("Datos actualizados en la ficha.");
       queryClient.invalidateQueries({ queryKey: ["enrollments"] });
       queryClient.invalidateQueries({ queryKey: ["data_updates_pending"] });
       onSuccess();
