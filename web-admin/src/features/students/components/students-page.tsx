@@ -1,4 +1,4 @@
-import { ListEmptyState } from '@/shared/ui'
+import { FilterChips, ListEmptyState } from '@/shared/ui'
 import { useWorkingYear } from '@/features/academic-years/hooks/use-working-year'
 import { useEffect, useState } from "react";
 import { useNavigate, useRouteContext, useSearch } from "@tanstack/react-router";
@@ -25,6 +25,8 @@ import GuardianLinksDrawer from "./GuardianLinksDrawer";
 import AnnualReportDrawer from "./AnnualReportDrawer";
 import { logger } from '@/shared/utils/logger'
 import type { StudentRow } from '../types/student-row'
+import { classroomLabel } from '@/features/discipline/lib/classroom-label'
+import { GENDER_OPTIONS, levelLabel, optionLabel, SHIFT_OPTIONS, STATUS_OPTIONS } from '../lib/student-filter-options'
 import { studentsPagePermissions } from '../lib/students-permissions'
 import { previewPdf } from '@/shared/lib/pdf-preview'
 
@@ -40,26 +42,18 @@ export default function StudentsPage() {
 
   // 2. Inyección de Estado y Consultas (TanStack Query)
   const {
-    searchTerm,
-    setSearchTerm,
-    debouncedSearch,
-    page,
-    setPage,
-    statusFilter,
-    setStatusFilter,
-    levelFilter,
-    setLevelFilter,
-    classroomFilter,
-    setClassroomFilter,
+    list,
     currentYear,
     allowedLevels,
     availableClassrooms,
+    classrooms,
     enrollments,
     meta,
     isPending,
     isFetching,
     refetch,
   } = useStudentsData();
+  const { values: filters, page, setPage } = list;
 
   // Estados visuales locales
   const [viewMode, setViewMode] = useState<"table" | "grid">("table");
@@ -87,32 +81,29 @@ export default function StudentsPage() {
     closeCarnet,
   } = useStudentDrawers();
 
-  // 3b. Enlaces profundos desde el buscador Ctrl+K (?q, ?classroom, ?enrollment&open).
-  //     Se aplican una vez por URL (ajuste de estado durante el render, sin efecto) y luego
-  //     se limpian de la barra de direcciones para que recargar no vuelva a abrir el cajón.
+  // 3b. Enlaces del buscador Ctrl+K que abren un cajón (?enrollment&open). La búsqueda y los
+  //     filtros se quedan en la URL; lo que abre el cajón se quita una vez aplicado, para que
+  //     recargar no lo vuelva a abrir.
   const deepLink = useSearch({ from: "/_authenticated/students/" });
   const navigate = useNavigate();
-  const deepKey = deepLink.q || deepLink.classroom || deepLink.enrollment ? JSON.stringify(deepLink) : "";
+  const deepKey = deepLink.enrollment ? `${deepLink.enrollment}|${deepLink.open ?? ""}` : "";
   const [appliedKey, setAppliedKey] = useState("");
-  const [pendingOpen, setPendingOpen] = useState<{ id: string; open: "kardex" | "carnet" | "annual"; q: string } | null>(null);
-  if (deepKey && deepKey !== appliedKey) {
+  const [pendingOpen, setPendingOpen] = useState<{ id: string; open: "kardex" | "carnet" | "annual" } | null>(null);
+  if (deepKey !== appliedKey) {
     setAppliedKey(deepKey);
-    if (deepLink.classroom) {
-      setLevelFilter("");
-      setClassroomFilter(deepLink.classroom);
-      setSearchTerm(deepLink.q ?? "");
-    } else if (deepLink.q !== undefined) {
-      setClassroomFilter("");
-      setSearchTerm(deepLink.q);
-    }
-    setPendingOpen(deepLink.enrollment ? { id: deepLink.enrollment, open: deepLink.open ?? "kardex", q: deepLink.q ?? "" } : null);
+    if (deepLink.enrollment) setPendingOpen({ id: deepLink.enrollment, open: deepLink.open ?? "kardex" });
   }
   useEffect(() => {
-    if (deepKey) void navigate({ to: "/students", search: {}, replace: true });
+    if (!deepKey) return;
+    void navigate({
+      to: "/students",
+      search: (prev) => ({ ...prev, enrollment: undefined, open: undefined }),
+      replace: true,
+    });
   }, [deepKey, navigate]);
 
   // Abrir el cajón pedido cuando el estudiante ya está en la lista filtrada.
-  if (pendingOpen && debouncedSearch === pendingOpen.q && !isFetching && !isPending) {
+  if (pendingOpen && !isFetching && !isPending) {
     const row = enrollments.find((e: { id: string }) => e.id === pendingOpen.id);
     setPendingOpen(null);
     if (!row) toast.error("No se encontró al estudiante en la gestión activa.");
@@ -162,16 +153,16 @@ export default function StudentsPage() {
   };
 
   // Estado vacío: «sin resultados» si hay filtros, «sin datos» en el primer uso.
+  const classroomName = (id: string) => {
+    const c = classrooms.find((x) => x.id === id);
+    return c ? classroomLabel(c) : "No está en esta gestión";
+  };
+
   const emptyState = (
     <ListEmptyState
       entity="estudiantes"
-      filtered={searchTerm.trim() !== '' || statusFilter !== 'TODOS' || levelFilter !== '' || classroomFilter !== ''}
-      onClearFilters={() => {
-        setSearchTerm('')
-        setStatusFilter('TODOS')
-        setLevelFilter('')
-        setClassroomFilter('')
-      }}
+      filtered={list.isFiltered}
+      onClearFilters={list.clear}
       noDataDescription="Inscribe al primero o importa la lista desde el Excel del SIE."
       createAction={canCreateStudent ? { label: 'Importar desde Excel', to: '/students/import' } : undefined}
     />
@@ -189,21 +180,60 @@ export default function StudentsPage() {
       />
 
       <StudentsFilters
-        searchTerm={searchTerm}
-        onSearchChange={setSearchTerm}
-        levelFilter={levelFilter}
-        onLevelChange={(val) => {
-          setLevelFilter(val);
-          setClassroomFilter("");
-        }}
-        classroomFilter={classroomFilter}
-        onClassroomChange={setClassroomFilter}
-        statusFilter={statusFilter}
-        onStatusChange={setStatusFilter}
+        searchTerm={list.text}
+        onSearchChange={list.setText}
+        values={filters}
+        onChange={list.set}
         allowedLevels={allowedLevels}
         availableClassrooms={availableClassrooms}
         viewMode={viewMode}
         onViewModeChange={setViewMode}
+      />
+
+      <FilterChips
+        total={meta.total}
+        entity={["estudiante", "estudiantes"]}
+        isFetching={isFetching}
+        onClearAll={list.clear}
+        chips={[
+          list.q && { key: "q", label: "Búsqueda", value: list.q, onRemove: list.clearText },
+          filters.level && {
+            key: "level",
+            label: "Nivel",
+            value: levelLabel(filters.level),
+            onRemove: () => list.set({ level: "" }),
+          },
+          filters.classroom && {
+            key: "classroom",
+            label: "Curso",
+            value: classroomName(filters.classroom),
+            onRemove: () => list.set({ classroom: "" }),
+          },
+          filters.shift && {
+            key: "shift",
+            label: "Turno",
+            value: optionLabel(SHIFT_OPTIONS, filters.shift),
+            onRemove: () => list.set({ shift: "" }),
+          },
+          filters.status !== "TODOS" && {
+            key: "status",
+            label: "Estado",
+            value: optionLabel(STATUS_OPTIONS, filters.status),
+            onRemove: () => list.set({ status: "" }),
+          },
+          filters.gender && {
+            key: "gender",
+            label: "Género",
+            value: optionLabel(GENDER_OPTIONS, filters.gender),
+            onRemove: () => list.set({ gender: "" }),
+          },
+          filters.folder && {
+            key: "folder",
+            label: "Folder físico",
+            value: filters.folder === "delivered" ? "Entregado" : "Pendiente",
+            onRemove: () => list.set({ folder: "" }),
+          },
+        ]}
       />
 
       {/* RENDERIZADO CONDICIONAL DE VISTAS */}

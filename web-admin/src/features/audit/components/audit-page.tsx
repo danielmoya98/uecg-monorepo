@@ -1,4 +1,6 @@
-import { ListEmptyState } from '@/shared/ui'
+import { FilterChips, ListEmptyState } from '@/shared/ui'
+import { dayLabel } from '@/shared/lib/bolivia-day'
+import { METHODS, RESULTS } from '../lib/audit-filter-options'
 import { useState } from "react";
 import { toast } from "sonner";
 import { useAuditData } from "../hooks/use-audit-data";
@@ -15,14 +17,12 @@ export const AuditPage = () => {
     meta,
     isLoading,
     isFetching,
-    page,
-    setPage,
-    searchTerm,
-    setSearchTerm,
+    isPlaceholderData,
+    list,
     filters,
-    setFilters,
     filterOptions,
   } = useAuditData();
+  const { values, page, setPage } = list;
 
   const [isExporting, setIsExporting] = useState(false);
 
@@ -30,7 +30,7 @@ export const AuditPage = () => {
   const handleExport = async () => {
     setIsExporting(true);
     try {
-      const result = await AuditService.getLogs(1, 500, searchTerm, filters);
+      const result = await AuditService.getLogs(1, 500, list.q, filters);
       if (!result.data.length) {
         toast.info("No hay eventos para exportar con los filtros actuales.");
         return;
@@ -48,11 +48,8 @@ export const AuditPage = () => {
   const emptyState = (
     <ListEmptyState
       entity="eventos"
-      filtered={searchTerm.trim() !== '' || Object.values(filters).some((v) => v !== undefined && v !== '')}
-      onClearFilters={() => {
-        setSearchTerm('')
-        setFilters({})
-      }}
+      filtered={list.isFiltered}
+      onClearFilters={list.clear}
       noDataDescription="Las acciones del personal quedarán registradas aquí."
     />
   )
@@ -65,14 +62,46 @@ export const AuditPage = () => {
 
         {/* Barra de herramientas con buscador debounced */}
         <AuditToolbar
-          searchTerm={searchTerm}
-          onSearchChange={setSearchTerm}
-          onResetPage={() => setPage(1)}
-          filters={filters}
-          onFiltersChange={setFilters}
+          searchTerm={list.text}
+          onSearchChange={list.setText}
+          filters={values}
+          onFiltersChange={list.set}
           options={filterOptions}
           onExport={handleExport}
           isExporting={isExporting}
+        />
+
+        {/* La tabla se refresca sola cada 15 s: «Buscando…» solo al cambiar de filtro. */}
+        <FilterChips
+          total={meta.total}
+          entity={['evento', 'eventos']}
+          isFetching={isPlaceholderData}
+          onClearAll={list.clear}
+          chips={[
+            list.q && { key: 'q', label: 'Búsqueda', value: list.q, onRemove: list.clearText },
+            values.category && { key: 'category', label: 'Categoría', value: values.category, onRemove: () => list.set({ category: '' }) },
+            values.userId && {
+              key: 'userId',
+              label: 'Persona',
+              value: filterOptions?.actors.find((a) => a.id === values.userId)?.label ?? 'Elegida',
+              onRemove: () => list.set({ userId: '' }),
+            },
+            values.role && { key: 'role', label: 'Rol', value: values.role.replace(/_/g, ' '), onRemove: () => list.set({ role: '' }) },
+            values.method && {
+              key: 'method',
+              label: 'Método',
+              value: METHODS.find((m) => m.id === values.method)?.label ?? values.method,
+              onRemove: () => list.set({ method: '' }),
+            },
+            values.result && {
+              key: 'result',
+              label: 'Resultado',
+              value: RESULTS.find((r) => r.id === values.result)?.label ?? values.result,
+              onRemove: () => list.set({ result: '' }),
+            },
+            values.from && { key: 'from', label: 'Desde', value: dayLabel(values.from), onRemove: () => list.set({ from: '' }) },
+            values.to && { key: 'to', label: 'Hasta', value: dayLabel(values.to), onRemove: () => list.set({ to: '' }) },
+          ]}
         />
 
         {/* Tabla presentacional pura con skeletons suizos y a11y */}

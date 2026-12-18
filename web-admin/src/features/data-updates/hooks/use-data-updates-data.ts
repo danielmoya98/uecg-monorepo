@@ -1,20 +1,15 @@
-import { useState, useEffect, useMemo } from "react";
+import { useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
+import { useUrlFilters } from "@/shared/hooks/use-url-filters";
+import { matchesWords } from "@/shared/lib/search";
 import { DataUpdatesService } from "../api/data-updates.service";
 import type { DataUpdateRequest } from "../types/data-updates.types";
 
+/** Solo búsqueda, que vive en la URL. */
+const NO_FILTERS = {};
+
 export const useDataUpdatesData = (canReadRude: boolean) => {
-  const [searchTerm, setSearchTerm] = useState("");
-  const [debouncedSearch, setDebouncedSearch] = useState("");
-
-  // Debouncing de búsqueda (300ms) para máxima fluidez y performance
-  useEffect(() => {
-    const handler = setTimeout(() => {
-      setDebouncedSearch(searchTerm);
-    }, 300);
-
-    return () => clearTimeout(handler);
-  }, [searchTerm]);
+  const list = useUrlFilters(NO_FILTERS);
 
   const {
     data: rawResponse,
@@ -40,23 +35,19 @@ export const useDataUpdatesData = (canReadRude: boolean) => {
   }, [rawResponse]);
 
   const filteredRequests = useMemo(() => {
-    if (!debouncedSearch.trim()) return pendingRequests;
-
-    const lowerSearch = debouncedSearch.toLowerCase().trim();
+    if (!list.q) return pendingRequests;
     return pendingRequests.filter((req) => {
       const student = req?.enrollment?.student;
       if (!student) return false;
-
-      const fullName = `${student.names || ""} ${student.lastNamePaterno || ""} ${student.lastNameMaterno || ""}`.toLowerCase();
-      const ci = (student.ci || "").toLowerCase();
-
-      return fullName.includes(lowerSearch) || ci.includes(lowerSearch);
+      return matchesWords(
+        `${student.names || ""} ${student.lastNamePaterno || ""} ${student.lastNameMaterno || ""} ${student.ci || ""}`,
+        list.q,
+      );
     });
-  }, [pendingRequests, debouncedSearch]);
+  }, [pendingRequests, list.q]);
 
   return {
-    searchTerm,
-    setSearchTerm,
+    list,
     pendingRequests,
     stats,
     isStatsLoading,

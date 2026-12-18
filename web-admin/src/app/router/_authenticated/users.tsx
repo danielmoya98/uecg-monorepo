@@ -1,5 +1,6 @@
 import { createFileRoute, redirect } from '@tanstack/react-router'
 import { notifyAccessDenied } from '@/shared/lib/access-denied'
+import { listSearch } from '@/shared/lib/url-filters'
 
 export const Route = createFileRoute('/_authenticated/users')({
   beforeLoad: ({ context }) => {
@@ -10,5 +11,6 @@ export const Route = createFileRoute('/_authenticated/users')({
       throw redirect({ to: '/dashboard' })
     }
   },
+  validateSearch: listSearch('role', 'status'),
   gcTime: 0,
 })

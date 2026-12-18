@@ -1,3 +1,4 @@
+import { FilterChips } from "@/shared/ui";
 // Hooks
 import { useRudeProtection } from "../hooks/use-rude-protection";
 import { useDataUpdatesData } from "../hooks/use-data-updates-data";
@@ -17,8 +18,7 @@ export const DataUpdatesPage = () => {
 
   // 2. Datos y Filtros
   const {
-    searchTerm,
-    setSearchTerm,
+    list,
     pendingRequests,
     filteredRequests,
     stats,
@@ -47,13 +47,22 @@ export const DataUpdatesPage = () => {
         isStatsLoading={isStatsLoading}
       />
 
-      <DataUpdatesToolbar searchTerm={searchTerm} onSearchChange={setSearchTerm} onRefresh={refetch} />
+      <DataUpdatesToolbar searchTerm={list.text} onSearchChange={list.setText} onRefresh={refetch} />
+
+      <FilterChips
+        total={filteredRequests.length}
+        entity={["solicitud", "solicitudes"]}
+        isFetching={isLoading}
+        onClearAll={list.clear}
+        chips={[list.q && { key: "q", label: "Búsqueda", value: list.q, onRemove: list.clearText }]}
+      />
 
       <DataUpdatesTable
         requests={filteredRequests}
         isLoading={isLoading}
         onAudit={openDiffDrawer}
         canManage={canManageRude}
+        filtered={list.isFiltered}
       />
 
       <DiffUpdateDrawer

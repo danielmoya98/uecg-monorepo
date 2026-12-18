@@ -1,3 +1,4 @@
+import { dayEnd, dayStart } from '@/shared/lib/bolivia-day'
 import { api } from "@/shared/api/client";
 import type { EnrollmentDetails } from "../types/enrollments.types";
 
@@ -13,7 +14,7 @@ export interface PendingEnrollment {
 
 export const EnrollmentsService = {
   // 🔥 Ahora pasamos los parámetros de búsqueda al servidor
-  getPending: async (page: number, search?: string, type?: string) => {
+  getPending: async (page: number, search?: string, type?: string, from?: string, to?: string) => {
     const params: Record<string, string | number> = {
       status: "REVISION_SIE",
       limit: 10,
@@ -22,6 +23,8 @@ export const EnrollmentsService = {
 
     if (search) params.search = search;
     if (type && type.toUpperCase() !== "TODOS") params.enrollmentType = type;
+    if (from) params.from = dayStart(from);
+    if (to) params.to = dayEnd(to);
 
     const response = await api.get("/enrollments", { params });
     return response.data;
@@ -80,6 +83,10 @@ export const EnrollmentsService = {
     status?: string;
     level?: string;
     classroomId?: string;
+    shift?: string;
+    gender?: string;
+    /** `true` = folder físico entregado, `false` = pendiente. */
+    physicalFolder?: string;
   }) => {
     const queryParams: Record<string, string | number> = {
       page: params.page,
@@ -92,6 +99,9 @@ export const EnrollmentsService = {
     // Pasamos el nivel y el curso si existen
     if (params.level) queryParams.level = params.level;
     if (params.classroomId) queryParams.classroomId = params.classroomId;
+    if (params.shift) queryParams.shift = params.shift;
+    if (params.gender) queryParams.gender = params.gender;
+    if (params.physicalFolder) queryParams.physicalFolder = params.physicalFolder;
 
     // 🔥 CAMBIO CLAVE PARA EL ESTADO:
     if (params.status && params.status !== "TODOS") {

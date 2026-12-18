@@ -1,4 +1,5 @@
-import { ListEmptyState, SwissEmptyState } from '@/shared/ui'
+import { FilterChips, ListEmptyState, SwissEmptyState } from '@/shared/ui'
+import { ROLE_OPTIONS, USER_STATUS_OPTIONS } from '../lib/user-filter-options'
 import { useRouteContext } from '@tanstack/react-router'
 
 import { useUsersData } from '../hooks/use-users-data'
@@ -17,12 +18,7 @@ export default function UsersPage() {
   // 2. Consumimos el Hook Co-localizado Autónomo
   const {
     // Filtros y Paginación
-    page,
-    setPage,
-    searchTerm,
-    setSearchTerm,
-    filterRole,
-    setFilterRole,
+    list,
     viewMode,
     setViewMode,
 
@@ -49,6 +45,7 @@ export default function UsersPage() {
     reactivateUser,
     resetPasswordMutation,
   } = useUsersData()
+  const { values: filters, page, setPage } = list
 
   // Alerta de Acceso Restringido síncrono
   if (!canManageUsers) {
@@ -63,11 +60,8 @@ export default function UsersPage() {
   const emptyState = (
     <ListEmptyState
       entity="usuarios"
-      filtered={searchTerm.trim() !== '' || filterRole !== 'Todos'}
-      onClearFilters={() => {
-        setSearchTerm('')
-        setFilterRole('Todos')
-      }}
+      filtered={list.isFiltered}
+      onClearFilters={list.clear}
       createAction={{ label: 'Registrar usuario', onClick: () => handleAction('create') }}
     />
   )
@@ -85,12 +79,36 @@ export default function UsersPage() {
 
         {/* FILTROS (Buscador, Toggle y Rol Combobox) */}
         <UsersFilters
-          searchTerm={searchTerm}
-          onSearchChange={setSearchTerm}
-          filterRole={filterRole}
-          onRoleChange={setFilterRole}
+          searchTerm={list.text}
+          onSearchChange={list.setText}
+          filterRole={filters.role}
+          onRoleChange={(role) => list.set({ role })}
+          filterStatus={filters.status}
+          onStatusChange={(status) => list.set({ status })}
           viewMode={viewMode}
           onViewModeChange={setViewMode}
+        />
+
+        <FilterChips
+          total={meta.total}
+          entity={['usuario', 'usuarios']}
+          isFetching={isFetching}
+          onClearAll={list.clear}
+          chips={[
+            list.q && { key: 'q', label: 'Búsqueda', value: list.q, onRemove: list.clearText },
+            filters.role !== 'Todos' && {
+              key: 'role',
+              label: 'Rol',
+              value: ROLE_OPTIONS.find((r) => r.id === filters.role)?.label ?? filters.role,
+              onRemove: () => list.set({ role: '' }),
+            },
+            filters.status && {
+              key: 'status',
+              label: 'Estado',
+              value: USER_STATUS_OPTIONS.find((o) => o.id === filters.status)?.label ?? filters.status,
+              onRemove: () => list.set({ status: '' }),
+            },
+          ]}
         />
 
         {/* CONTENIDOS DE VISTAS (Condicional Tabla/Grid) */}

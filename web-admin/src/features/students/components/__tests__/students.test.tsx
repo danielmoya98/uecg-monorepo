@@ -60,12 +60,8 @@ describe('Módulo Students - Pruebas Unitarias y de Humo', () => {
     const defaultProps = {
       searchTerm: "",
       onSearchChange: () => {},
-      levelFilter: "",
-      onLevelChange: () => {},
-      classroomFilter: "",
-      onClassroomChange: () => {},
-      statusFilter: "",
-      onStatusChange: () => {},
+      values: { level: "", classroom: "", shift: "", status: "TODOS", gender: "", folder: "" },
+      onChange: () => {},
       allowedLevels: ["PRIMARIA", "SECUNDARIA"],
       availableClassrooms: [
         { id: "1", level: "SECUNDARIA", grade: "1", section: "A" },
@@ -101,6 +97,20 @@ describe('Módulo Students - Pruebas Unitarias y de Humo', () => {
       fireEvent.change(input, { target: { value: 'MARIA' } })
 
       expect(handleSearchChange).toHaveBeenCalledWith('MARIA')
+    })
+
+    it('cambiar de nivel quita el curso elegido', () => {
+      const handleChange = vi.fn()
+      render(
+        <StudentsFilters
+          {...defaultProps}
+          values={{ ...defaultProps.values, classroom: '1' }}
+          onChange={handleChange}
+        />
+      )
+      fireEvent.click(screen.getByRole('button', { name: /Todos los niveles/i }))
+      fireEvent.click(screen.getByRole('option', { name: 'Primaria' }))
+      expect(handleChange).toHaveBeenCalledWith({ level: 'PRIMARIA', classroom: '' })
     })
   })
 

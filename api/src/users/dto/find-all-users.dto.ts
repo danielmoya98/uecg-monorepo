@@ -1,6 +1,7 @@
 import { ApiPropertyOptional } from '@nestjs/swagger';
-import { IsOptional, IsString } from 'class-validator';
+import { IsEnum, IsOptional, IsString } from 'class-validator';
 import { PaginationDto } from '../../common/dto/pagination.dto';
+import { UserStatus } from '../../../prisma/generated/client';
 
 export class FindAllUsersDto extends PaginationDto {
   @ApiPropertyOptional({
@@ -9,4 +10,9 @@ export class FindAllUsersDto extends PaginationDto {
   @IsOptional()
   @IsString()
   role?: string;
+
+  @ApiPropertyOptional({ enum: UserStatus, description: 'Cuentas activas o inactivas' })
+  @IsOptional()
+  @IsEnum(UserStatus)
+  status?: UserStatus;
 }

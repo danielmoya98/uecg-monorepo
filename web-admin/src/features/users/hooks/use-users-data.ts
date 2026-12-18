@@ -2,32 +2,29 @@ import { useState } from 'react'
 import { useQuery, useMutation, useQueryClient, keepPreviousData } from '@tanstack/react-query'
 import { toast } from 'sonner'
 import { patchRowOptimistically, toastWithUndo } from '@/shared/lib/optimistic'
-import { useDebounce } from '@/shared/hooks/use-debounce'
+import { useUrlFilters } from '@/shared/hooks/use-url-filters'
 import { UsersService } from '../api/users.service'
 import type { User, CreateUserPayload, UpdateUserPayload } from '../types/users.types'
 import type { ApiError } from '@/shared/api/api-error'
-import { useResetOnChange } from '@/shared/hooks/use-reset-on-change'
 import { apiErrorMessage } from '@/shared/api/api-error'
 
 export type DrawerMode = 'create' | 'edit' | 'delete' | 'reset' | 'reactivate'
+
+/** Filtros de Usuarios (viven en la URL). */
+const USER_FILTERS = { role: 'Todos', status: '' }
 
 export const useUsersData = () => {
   const queryClient = useQueryClient()
 
   // 1. Estados de Filtros y Paginación
-  const [page, setPage] = useState(1)
-  const [searchTerm, setSearchTerm] = useState('')
-  const debouncedSearch = useDebounce(searchTerm, 500)
-  const [filterRole, setFilterRole] = useState('Todos')
+  const list = useUrlFilters(USER_FILTERS)
+  const { page, q, values: filters } = list
   const [viewMode, setViewMode] = useState<'table' | 'grid'>('table')
 
   // 2. Estados del Cajón (Drawer)
   const [isDrawerOpen, setIsDrawerOpen] = useState(false)
   const [drawerMode, setDrawerMode] = useState<DrawerMode>('create')
   const [selectedUser, setSelectedUser] = useState<User | null>(null)
-
-  // Reiniciar paginación al cambiar filtros
-  useResetOnChange([debouncedSearch, filterRole], () => setPage(1))
 
   // 3. Obtención de Datos (React Query)
   const {
@@ -36,13 +33,14 @@ export const useUsersData = () => {
     isFetching,
     refetch,
   } = useQuery({
-    queryKey: ['users', page, debouncedSearch, filterRole],
+    queryKey: ['users', page, q, filters],
     queryFn: () =>
       UsersService.getAll(
         page,
         10,
-        debouncedSearch,
-        filterRole !== 'Todos' ? filterRole : undefined
+        q,
+        filters.role !== 'Todos' ? filters.role : undefined,
+        filters.status
       ),
     staleTime: 60 * 1000,
     placeholderData: keepPreviousData,
@@ -175,12 +173,7 @@ export const useUsersData = () => {
 
   return {
     // Paginación y Filtros
-    page,
-    setPage,
-    searchTerm,
-    setSearchTerm,
-    filterRole,
-    setFilterRole,
+    list,
     viewMode,
     setViewMode,
 
