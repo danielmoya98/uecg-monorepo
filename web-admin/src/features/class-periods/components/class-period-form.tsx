@@ -4,9 +4,12 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { classPeriodSchema, type ClassPeriodFormValues } from '../schemas/class-periods.schema'
 import type { ClassPeriod, ClassPeriodPayload, ShiftType } from '../types/class-periods.types'
 import { Button } from '@/shared/ui'
+import { nextBlockFrom } from '../lib/next-block'
 
 interface ClassPeriodFormProps {
   initialData?: ClassPeriod | null
+  /** Duplicar: bloque nuevo con la misma duración, que empieza donde termina este. */
+  template?: ClassPeriod | null
   onSubmit: (payload: ClassPeriodPayload) => void
   onCancel?: () => void
   isPending: boolean
@@ -16,6 +19,7 @@ interface ClassPeriodFormProps {
 
 export default function ClassPeriodForm({
   initialData,
+  template,
   onSubmit,
   onCancel,
   isPending,
@@ -54,6 +58,8 @@ export default function ClassPeriodForm({
         order: initialData.order,
         isActive: initialData.isActive ?? true,
       })
+    } else if (template) {
+      reset({ ...nextBlockFrom(template), shift: template.shift, order: defaultOrder, isActive: true })
     } else {
       reset({
         name: '',
@@ -65,7 +71,7 @@ export default function ClassPeriodForm({
         isActive: true,
       })
     }
-  }, [initialData, selectedShift, defaultOrder, reset])
+  }, [initialData, template, selectedShift, defaultOrder, reset])
 
   const handleFormSubmit = (data: ClassPeriodFormValues) => {
     onSubmit(data)

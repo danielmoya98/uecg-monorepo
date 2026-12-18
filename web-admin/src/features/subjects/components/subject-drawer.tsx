@@ -32,7 +32,7 @@ export default function SubjectDrawer({
   saved = false,
 }: SubjectDrawerProps) {
   const handleFormSubmit = (formData: SubjectPayload) => {
-    if (mode === 'create') {
+    if (mode === 'create' || mode === 'duplicate') {
       createMutation.mutate(formData)
     } else if (mode === 'edit' && subjectData?.id) {
       updateMutation.mutate({ id: subjectData.id, data: formData })
@@ -51,6 +51,7 @@ export default function SubjectDrawer({
   const titles = {
     create: 'Nueva Materia',
     edit: 'Editar Materia',
+    duplicate: 'Duplicar Materia',
     delete: 'Eliminar Materia',
   }
 

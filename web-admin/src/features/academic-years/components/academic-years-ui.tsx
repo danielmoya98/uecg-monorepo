@@ -2,7 +2,7 @@ import type { ReactNode } from 'react'
 import { m } from 'framer-motion'
 import { CalendarCheck, CalendarDays, CalendarX, Plus, Edit, Settings2, CalendarOff, CalendarRange, Power, PowerOff, RefreshCcw, Trash2 } from 'lucide-react'
 
-import { SwissSearchInput, SwissTableContainer, SwissEmptyState, Spinner, Skeleton, ActionMenu } from '@/shared/ui'
+import { SwissSearchInput, SwissTableContainer, SwissEmptyState, Spinner, Skeleton, RowActions } from '@/shared/ui'
 import { GRADING_MODE_LABEL, type AcademicYearData } from '../types/academic-years.types'
 import { PageHeader, PageHeaderButton } from '@/shared/ui/page-header'
 
@@ -173,12 +173,12 @@ export const AcademicYearsTable = ({
                         <Spinner size="md" label="" />
                       </span>
                     ) : (
-                      <ActionMenu
-                        label={`Opciones de gestión para ${y.name}`}
-                        title="Opciones"
+                      <RowActions
+                        name={y.name}
+                        menuLabel={`Opciones de gestión para ${y.name}`}
                         disabled={isUpdatingStatus}
-                        items={[
-                          { label: 'Editar datos', icon: <Edit />, onSelect: () => onEdit(y) },
+                        primary={[{ label: 'Editar datos', icon: <Edit />, onSelect: () => onEdit(y) }]}
+                        more={[
                           {
                             label: 'Configurar trimestres',
                             icon: <Settings2 />,

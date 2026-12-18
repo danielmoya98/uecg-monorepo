@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import { Edit, Key, PowerOff, UserCheck, CheckSquare, Square } from 'lucide-react'
-import { SwissTableContainer, SwissEmptyState, SwissBatchActionBar, Skeleton, IconButton, ActionMenu } from '@/shared/ui'
+import { SwissTableContainer, SwissEmptyState, SwissBatchActionBar, Skeleton, IconButton, RowActions } from '@/shared/ui'
 import { useBatchSelection } from '@/shared/hooks'
 import type { DisplayUser } from './users-grid'
 import type { DrawerMode } from '../hooks/use-users-data'
@@ -202,11 +202,12 @@ export default function UsersTable({ users, isPending, isFetching, onAction, emp
 
                     {/* 5. Acciones */}
                     <td className="px-5 py-3.5 text-center">
-                      <ActionMenu
-                        label={`Acciones para ${user.name}`}
-                        title="Operaciones de la cuenta"
-                        items={[
-                          { label: 'Editar perfil', icon: <Edit />, onSelect: () => onAction('edit', user) },
+                      <RowActions
+                        name={user.name}
+                        menuLabel={`Acciones para ${user.name}`}
+                        menuTitle="Operaciones de la cuenta"
+                        primary={[{ label: 'Editar perfil', icon: <Edit />, onSelect: () => onAction('edit', user) }]}
+                        more={[
                           { label: 'Nueva contraseña', icon: <Key />, onSelect: () => onAction('reset', user) },
                           user.status === 'Activo'
                             ? { label: 'Inactivar cuenta', icon: <PowerOff />, tone: 'danger', separatorBefore: true, onSelect: () => onAction('delete', user) }

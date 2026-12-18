@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
-import { Edit3, Trash2, ShieldAlert, MapPin, UserCheck, Users } from 'lucide-react'
-import { SwissTableContainer, SwissEmptyState, Skeleton, IconButton } from '@/shared/ui'
+import { Copy, Edit3, Trash2, ShieldAlert, MapPin, UserCheck, Users } from 'lucide-react'
+import { SwissTableContainer, SwissEmptyState, Skeleton, RowActions } from '@/shared/ui'
 import { GRADE_DISPLAY_MAP, type Classroom } from '../types/classrooms.types'
 import { levelClasses } from '@/shared/lib/level-colors'
 
@@ -9,7 +9,7 @@ interface ClassroomsTableProps {
   isPending: boolean
   isFetching: boolean
   currentYearExists: boolean
-  onAction: (action: 'edit' | 'delete', classroom: Classroom) => void
+  onAction: (action: 'edit' | 'parallel' | 'delete', classroom: Classroom) => void
   canManage: boolean
   /** Estado vacío que arma la página (sin datos o sin resultados con filtros). */
   emptyState?: ReactNode
@@ -163,18 +163,14 @@ export const ClassroomsTable = ({
                 {/* Acciones */}
                 {canManage && (
                   <td className="px-6 py-4 text-center">
-                    <div className="flex items-center justify-center gap-2">
-                      <IconButton label="Editar Curso" variant="secondary" size="sm"
-                        onClick={() => onAction('edit', c)}
-                      >
-                        <Edit3 className="w-3.5 h-3.5" />
-                      </IconButton>
-                      <IconButton label="Eliminar Curso" variant="danger" size="sm"
-                        onClick={() => onAction('delete', c)}
-                      >
-                        <Trash2 className="w-3.5 h-3.5" />
-                      </IconButton>
-                    </div>
+                    <RowActions
+                      name={`${GRADE_DISPLAY_MAP[c.grade] || c.grade} "${c.section}"`}
+                      primary={[{ label: 'Editar', icon: <Edit3 />, onSelect: () => onAction('edit', c) }]}
+                      more={[
+                        { label: 'Crear paralelo', icon: <Copy />, hint: 'Mismo grado y turno, letra siguiente', onSelect: () => onAction('parallel', c) },
+                        { label: 'Eliminar', icon: <Trash2 />, tone: 'danger', onSelect: () => onAction('delete', c) },
+                      ]}
+                    />
                   </td>
                 )}
               </tr>

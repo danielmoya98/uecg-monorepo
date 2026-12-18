@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
-import { ShieldCheck, Settings2 } from 'lucide-react'
-import { SwissTableContainer, SwissEmptyState, Skeleton, ActionMenu } from '@/shared/ui'
+import { Copy, ShieldCheck, Settings2, Trash2 } from 'lucide-react'
+import { SwissTableContainer, SwissEmptyState, Skeleton, RowActions } from '@/shared/ui'
 import type { Role } from '../api/rbac.service'
 import type { RoleDrawerMode } from './role-drawer'
 import { PROTECTED_ROLES } from '../constants/protected-roles'
@@ -123,10 +123,15 @@ export const RoleTable = ({ roles, isPending = false, onAction, emptyState }: Ro
 
                     {/* 5. Dropdown de Operaciones */}
                     <td className="px-5 py-3.5 text-center">
-                      <ActionMenu
-                        label={`Acciones para el rol ${role.name}`}
-                        title="Operaciones del rol"
-                        items={[{ label: 'Matriz de permisos', icon: <Settings2 />, onSelect: () => onAction('edit_permissions', role) }]}
+                      <RowActions
+                        name={role.name}
+                        primary={[{ label: 'Matriz de permisos', icon: <Settings2 />, onSelect: () => onAction('edit_permissions', role) }]}
+                        more={[
+                          { label: 'Duplicar', icon: <Copy />, hint: 'Rol nuevo con los mismos permisos', onSelect: () => onAction('duplicate', role) },
+                          ...(isProtected
+                            ? []
+                            : [{ label: 'Eliminar', icon: <Trash2 />, tone: 'danger' as const, onSelect: () => onAction('delete', role) }]),
+                        ]}
                       />
                     </td>
                   </tr>

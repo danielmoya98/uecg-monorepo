@@ -17,7 +17,8 @@ import type { ApiError } from '@/shared/api/api-error'
 import { useResetOnChange } from '@/shared/hooks/use-reset-on-change'
 import { apiErrorMessage } from '@/shared/api/api-error'
 
-export type RoleDrawerMode = 'create' | 'edit_permissions' | 'delete'
+/** `duplicate`: rol nuevo con los mismos permisos que `roleData`. */
+export type RoleDrawerMode = 'create' | 'duplicate' | 'edit_permissions' | 'delete'
 
 interface RoleDrawerProps {
   isOpen: boolean
@@ -95,7 +96,15 @@ export default function RoleDrawer({
   // reset() es de react-hook-form (estado externo): se queda en un efecto.
   useEffect(() => {
     if (isOpen && mode === 'create') reset({ name: '', description: '', templateName: '' })
-  }, [isOpen, mode, reset])
+    if (isOpen && mode === 'duplicate' && roleData) {
+      // El nombre admite 25 caracteres: se recorta el original para que quepa «_COPIA».
+      reset({
+        name: `${roleData.name.slice(0, 19)}_COPIA`,
+        description: roleData.description?.trim() || `Copia de ${roleData.name}`,
+        templateName: '',
+      })
+    }
+  }, [isOpen, mode, roleData, reset])
 
   // Escape lo maneja DrawerShell (respeta isSubmitting): un segundo listener cerraba dos veces y saltaba esa protección.
 
@@ -155,15 +164,19 @@ export default function RoleDrawer({
   // 6. Mutación del Drawer
   const actionMutation = useMutation({
     mutationFn: async (formData?: RoleFormValues) => {
-      if (mode === 'create' && formData) {
+      if ((mode === 'create' || mode === 'duplicate') && formData) {
         // Normalizamos el código del rol: Mayúsculas y con guiones bajos en vez de espacios
         const normalizedName = formData.name.trim().toUpperCase().replace(/ /g, '_')
         await RbacService.createRole({
           name: normalizedName,
           description: formData.description.trim(),
-          templateName: formData.templateName || undefined,
+          ...(mode === 'duplicate' && roleData
+            ? { permissionIds: roleData.permissions.map((p) => p.permission.id) }
+            : { templateName: formData.templateName || undefined }),
         })
-        return 'Política de acceso creada de forma exitosa.'
+        return mode === 'duplicate'
+          ? `Rol duplicado con ${roleData?.permissions.length ?? 0} permisos.`
+          : 'Política de acceso creada de forma exitosa.'
       } else if (mode === 'edit_permissions' && roleData) {
         await RbacService.updateRolePermissions(roleData.id, Array.from(localPermissions))
         return 'Permisos guardados.'
@@ -233,7 +246,7 @@ export default function RoleDrawer({
   }
 
   const renderContent = () => {
-    if (mode === 'create') {
+    if (mode === 'create' || mode === 'duplicate') {
       return (
         <form
           id="create-role-form"
@@ -267,6 +280,12 @@ export default function RoleDrawer({
             )}
           </div>
 
+          {mode === 'duplicate' && roleData ? (
+            <p className="border border-uecg-line bg-uecg-surface p-3 text-caption text-uecg-text">
+              Se copiarán los <strong>{roleData.permissions.length} permisos</strong> de {roleData.name}. Podrás ajustarlos
+              después en su matriz de permisos.
+            </p>
+          ) : (
           <div>
             <label
               htmlFor="role-template-select"
@@ -285,6 +304,7 @@ export default function RoleDrawer({
               <option value="REGENTE">Regencia</option>
             </select>
           </div>
+          )}
 
           <div>
             <label
@@ -436,9 +456,12 @@ export default function RoleDrawer({
     }
   }
 
+  const isFormMode = mode === 'create' || mode === 'duplicate'
   const title =
     mode === 'create'
       ? 'Definir Rol'
+      : mode === 'duplicate'
+      ? 'Duplicar rol'
       : mode === 'delete'
       ? 'Eliminar rol'
       : 'Permisos del rol'
@@ -480,9 +503,9 @@ export default function RoleDrawer({
 
           {mode !== 'delete' || (mode === 'delete' && userCount === 0) ? (
             <button
-              type={mode === 'create' ? 'submit' : 'button'}
-              form={mode === 'create' ? 'create-role-form' : undefined}
-              onClick={mode !== 'create' ? () => actionMutation.mutate(undefined) : undefined}
+              type={isFormMode ? 'submit' : 'button'}
+              form={isFormMode ? 'create-role-form' : undefined}
+              onClick={!isFormMode ? () => actionMutation.mutate(undefined) : undefined}
               disabled={isSubmitting || !deleteNameOk}
               className={`px-5 py-3 text-micro font-black uppercase tracking-widest flex items-center gap-2 text-white transition-all shadow-[4px_4px_0px_rgba(0,0,0,0.15)] hover:shadow-[4px_4px_0px_rgba(0,0,0,0.35)] disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer outline-none focus:ring-2
                 ${

@@ -11,7 +11,8 @@ import type { ApiError } from '@/shared/api/api-error'
 import { useResetOnChange } from '@/shared/hooks/use-reset-on-change'
 import { apiErrorMessage } from '@/shared/api/api-error'
 
-export type DrawerMode = 'create' | 'edit' | 'delete'
+/** `duplicate`: formulario de alta precargado con los datos de otra materia. */
+export type DrawerMode = 'create' | 'edit' | 'duplicate' | 'delete'
 
 export const useSubjectsData = () => {
   const queryClient = useQueryClient()

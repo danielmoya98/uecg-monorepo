@@ -2,6 +2,7 @@ import type { ReactNode } from 'react'
 import * as Menu from '@radix-ui/react-dropdown-menu'
 import { MoreVertical } from 'lucide-react'
 import { cn } from '@/shared/utils/cn'
+import { orderMenuItems } from './action-menu-order'
 
 export interface ActionMenuItem {
   label: string
@@ -36,7 +37,8 @@ export interface ActionMenuProps {
  * se reposiciona solo cerca de los bordes y funciona dentro de cajones y tablas con scroll.
  */
 export function ActionMenu({ label, items, trigger, align = 'end', title, triggerClassName, disabled }: ActionMenuProps) {
-  const visible = items.filter(Boolean)
+  // Regla (DECISIONES_UX §12): las destructivas siempre al final, en rojo y separadas.
+  const visible = orderMenuItems(items.filter(Boolean))
   return (
     <Menu.Root modal={false}>
       <Menu.Trigger asChild disabled={disabled}>

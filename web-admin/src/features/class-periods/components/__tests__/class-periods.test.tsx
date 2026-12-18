@@ -88,7 +88,7 @@ describe('Módulo Class Periods - Pruebas Unitarias', () => {
         />
       )
 
-      const editButtons = screen.getAllByRole('button', { name: /Editar periodo/i })
+      const editButtons = screen.getAllByRole('button', { name: /Editar: Periodo/i })
       fireEvent.click(editButtons[0])
 
       expect(onEditMock).toHaveBeenCalledWith(mockPeriods[0])
@@ -106,8 +106,9 @@ describe('Módulo Class Periods - Pruebas Unitarias', () => {
         />
       )
 
-      const deleteButtons = screen.getAllByRole('button', { name: /Eliminar periodo/i })
-      fireEvent.click(deleteButtons[0])
+      // Eliminar vive en el menú ⋮ de la fila (DECISIONES_UX §12).
+      fireEvent.keyDown(screen.getAllByRole('button', { name: /Más acciones: Periodo/i })[0], { key: 'Enter' })
+      fireEvent.click(screen.getByRole('menuitem', { name: /Eliminar/i }))
 
       expect(onDeleteMock).toHaveBeenCalledWith(mockPeriods[0])
     })

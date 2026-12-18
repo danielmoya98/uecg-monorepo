@@ -1,7 +1,6 @@
 import type { ReactNode } from 'react'
-import { useState, useRef, useEffect } from 'react'
-import { MoreVertical, Edit, Trash2 } from 'lucide-react'
-import { SwissTableContainer, SwissEmptyState, Skeleton, IconButton } from '@/shared/ui'
+import { Copy, Edit, Trash2 } from 'lucide-react'
+import { SwissTableContainer, SwissEmptyState, Skeleton, RowActions } from '@/shared/ui'
 import type { Subject } from '../types/subjects.types'
 import type { DrawerMode } from '../hooks/use-subjects-data'
 
@@ -113,21 +112,6 @@ interface SubjectsTableRowProps {
 }
 
 function SubjectsTableRow({ subject, index, onAction, canManage }: SubjectsTableRowProps) {
-  const [isOpen, setIsOpen] = useState(false)
-  const menuRef = useRef<HTMLDivElement>(null)
-
-  useEffect(() => {
-    function handleClickOutside(e: MouseEvent) {
-      if (menuRef.current && !menuRef.current.contains(e.target as Node)) {
-        setIsOpen(false)
-      }
-    }
-    if (isOpen) {
-      document.addEventListener('mousedown', handleClickOutside)
-    }
-    return () => document.removeEventListener('mousedown', handleClickOutside)
-  }, [isOpen])
-
   return (
     <tr
       className={`border-b border-uecg-line hover:bg-blue-50/20 transition-colors duration-150 animate-in fade-in slide-in-from-bottom-2 fill-mode-both ${
@@ -182,43 +166,14 @@ function SubjectsTableRow({ subject, index, onAction, canManage }: SubjectsTable
       {/* Acciones */}
       {canManage && (
         <td className="px-5 py-3.5 text-center">
-          <div ref={menuRef} className="relative inline-block text-left">
-            <IconButton label={`Opciones para ${subject.name}`} size="sm"
-              onClick={() => setIsOpen(!isOpen)}
-            >
-              <MoreVertical className="w-4 h-4 mx-auto" />
-            </IconButton>
-
-            {isOpen && (
-              <div className="absolute right-0 mt-1 w-44 bg-white border border-uecg-line shadow-2xl z-20 flex flex-col text-left animate-in fade-in zoom-in-95 duration-150">
-                <div className="px-3.5 py-2 border-b border-uecg-line bg-gray-50">
-                  <span className="text-micro font-black uppercase tracking-widest text-uecg-gray">
-                    Operación
-                  </span>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setIsOpen(false)
-                    onAction('edit', subject)
-                  }}
-                  className="flex items-center gap-2.5 px-3.5 py-2.5 text-micro font-black uppercase tracking-widest hover:bg-uecg-blue hover:text-white transition-all text-uecg-dark cursor-pointer"
-                >
-                  <Edit className="w-3.5 h-3.5" /> Editar
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setIsOpen(false)
-                    onAction('delete', subject)
-                  }}
-                  className="flex items-center gap-2.5 px-3.5 py-2.5 text-micro font-black uppercase tracking-widest text-red-600 hover:bg-red-600 hover:text-white transition-all border-t border-uecg-line cursor-pointer"
-                >
-                  <Trash2 className="w-3.5 h-3.5" /> Eliminar
-                </button>
-              </div>
-            )}
-          </div>
+          <RowActions
+            name={subject.name}
+            primary={[{ label: 'Editar', icon: <Edit />, onSelect: () => onAction('edit', subject) }]}
+            more={[
+              { label: 'Duplicar', icon: <Copy />, hint: 'Nueva materia con el mismo nivel y área', onSelect: () => onAction('duplicate', subject) },
+              { label: 'Eliminar', icon: <Trash2 />, tone: 'danger', onSelect: () => onAction('delete', subject) },
+            ]}
+          />
         </td>
       )}
     </tr>

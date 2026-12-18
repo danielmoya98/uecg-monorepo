@@ -34,6 +34,7 @@ export default function ClassPeriodsSettingsPanel({ authorizedShifts }: ClassPer
 
   const [isFormOpen, setIsFormOpen] = useState(false)
   const [editingPeriod, setEditingPeriod] = useState<ClassPeriod | null>(null)
+  const [duplicateFrom, setDuplicateFrom] = useState<ClassPeriod | null>(null)
   const [periodToDelete, setPeriodToDelete] = useState<ClassPeriod | null>(null)
 
   const handleFormSubmit = (data: ClassPeriodPayload) => {
@@ -51,19 +52,28 @@ export default function ClassPeriodsSettingsPanel({ authorizedShifts }: ClassPer
       createMutation.mutate(data, {
         onSuccess: () => {
           setIsFormOpen(false)
+          setDuplicateFrom(null)
         },
       })
     }
   }
 
   const handleEdit = (period: ClassPeriod) => {
+    setDuplicateFrom(null)
     setEditingPeriod(period)
+    setIsFormOpen(true)
+  }
+
+  const handleDuplicate = (period: ClassPeriod) => {
+    setEditingPeriod(null)
+    setDuplicateFrom(period)
     setIsFormOpen(true)
   }
 
   const handleCancelForm = () => {
     setIsFormOpen(false)
     setEditingPeriod(null)
+    setDuplicateFrom(null)
   }
 
   const handleDeletePrompt = (period: ClassPeriod) => {
@@ -121,6 +131,7 @@ export default function ClassPeriodsSettingsPanel({ authorizedShifts }: ClassPer
                 handleCancelForm()
               } else {
                 setEditingPeriod(null)
+                setDuplicateFrom(null)
                 setIsFormOpen(true)
               }
             }}
@@ -145,6 +156,7 @@ export default function ClassPeriodsSettingsPanel({ authorizedShifts }: ClassPer
             >
               <ClassPeriodForm
                 initialData={editingPeriod}
+                template={duplicateFrom}
                 onSubmit={handleFormSubmit}
                 onCancel={handleCancelForm}
                 isPending={createMutation.isPending || updateMutation.isPending}
@@ -161,6 +173,7 @@ export default function ClassPeriodsSettingsPanel({ authorizedShifts }: ClassPer
           isLoading={isLoading}
           isDeleting={removeMutation.isPending}
           onEdit={handleEdit}
+          onDuplicate={handleDuplicate}
           onDelete={handleDeletePrompt}
         />
 
