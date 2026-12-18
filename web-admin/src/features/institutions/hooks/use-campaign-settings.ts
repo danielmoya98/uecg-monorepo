@@ -45,6 +45,7 @@ export const useCampaignSettings = () => {
     isSubmitting: mutation.isPending,
     // «Guardando…» → «✓ Guardado» (1,5 s): la página de configuración no se cierra al guardar.
     isSaved: saveFeedback.saved,
-    saveSettings: (data: CampaignSettingsPayload) => void saveFeedback.track(mutation.mutateAsync(data)),
+    saveSettings: (data: CampaignSettingsPayload) =>
+      saveFeedback.track(mutation.mutateAsync(data).then(() => true)).then((ok) => ok === true),
   };
 };

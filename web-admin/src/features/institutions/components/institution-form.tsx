@@ -15,13 +15,16 @@ import type { Institution, InstitutionPayload } from '../types/institutions.type
 import SwissSelect from './swiss-select';
 import { Button } from '@/shared/ui'
 import logoSvg from '@/assets/logo.svg'
+import { useUnsavedChanges } from '@/shared/hooks/use-unsaved-changes'
+import { formSaver } from '@/shared/lib/unsaved-changes'
 
 interface InstitutionFormProps {
   initialData: Institution | null;
   isSubmitting: boolean;
   /** Recién guardado: el botón muestra «✓ Guardado» (1,5 s). */
   saved?: boolean;
-  onSubmit: (data: InstitutionPayload) => void;
+  /** Resuelve `true` si quedó guardado (lo usa el aviso de cambios sin guardar). */
+  onSubmit: (data: InstitutionPayload) => void | Promise<boolean>;
   activeTab?: 'identity' | 'location' | 'operation';
 }
 
@@ -64,7 +67,7 @@ export default function InstitutionForm({
     control,
     getValues,
     setValue,
-    formState: { errors },
+    formState: { errors, isDirty },
   } = useForm<InstitutionFormValues>({
     resolver: zodResolver(institutionSchema) as Resolver<InstitutionFormValues>,
     defaultValues: {
@@ -159,8 +162,11 @@ export default function InstitutionForm({
       directorId: data.directorId ? data.directorId : null,
       motto: data.motto || null,
     };
-    onSubmit(payload);
+    return onSubmit(payload);
   };
+
+  // Aviso al cerrar o salir con cambios sin guardar (DECISIONES_UX §12).
+  useUnsavedChanges(isDirty, { label: 'la ficha institucional', save: formSaver(handleSubmit, handleFormSubmit) });
 
   const showIdentity = !activeTab || activeTab === 'identity';
   const showLocation = !activeTab || activeTab === 'location';

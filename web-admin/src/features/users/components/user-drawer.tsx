@@ -22,6 +22,8 @@ import type { CredentialTemplateProps } from './credential-template'
 import { useResetOnChange } from '@/shared/hooks/use-reset-on-change'
 import { previewPdf } from '@/shared/lib/pdf-preview'
 import { useSaveAndClose } from '@/shared/hooks/use-save-feedback'
+import { useUnsavedChanges } from '@/shared/hooks/use-unsaved-changes'
+import { formSaver } from '@/shared/lib/unsaved-changes'
 
 type UsersData = ReturnType<typeof useUsersData>
 
@@ -75,7 +77,7 @@ export default function UserDrawer({
     handleSubmit,
     reset,
     control,
-    formState: { errors },
+    formState: { errors, isDirty },
   } = useForm<UserFormValues>({
     resolver: zodResolver(userSchema),
     defaultValues: {
@@ -200,6 +202,9 @@ export default function UserDrawer({
       )
     }
   }
+
+  // Aviso al cerrar o salir con cambios sin guardar (DECISIONES_UX §12).
+  useUnsavedChanges(isDirty, { label: 'la cuenta', save: formSaver(handleSubmit, handleFormSubmit) })
 
   const handleConfirmAction = () => {
     if (!userData?.id) return

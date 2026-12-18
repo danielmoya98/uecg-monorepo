@@ -5,6 +5,7 @@ import { TourOrchestrator } from '@/features/academic-years/components/tour-orch
 import { BackgroundExportsOrchestrator } from '@/features/exports'
 import { WelcomeTour } from '@/features/onboarding/components/welcome-tour'
 import { usePermissionSync } from '@/features/auth/hooks/use-permission-sync'
+import { UnsavedChangesGuard } from '@/shared/ui/unsaved-changes'
 
 // Eliminamos los prefijos visuales y centralizamos la aduana de red
 export const Route = createFileRoute('/_authenticated')({
@@ -27,6 +28,8 @@ function AuthenticatedRouteComponent() {
   usePermissionSync()
   return (
     <SocketProvider>
+      {/* Pregunta antes de salir de una página con cambios sin guardar. */}
+      <UnsavedChangesGuard />
       <TourOrchestrator />
       <WelcomeTour />
       <BackgroundExportsOrchestrator />

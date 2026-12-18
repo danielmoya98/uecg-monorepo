@@ -22,6 +22,7 @@ import { Button, SkeletonDetail } from '@/shared/ui'
 import { logger } from '@/shared/utils/logger'
 import type { ApiError } from '@/shared/api/api-error'
 import { apiErrorMessage } from '@/shared/api/api-error'
+import { useUnsavedChanges } from "@/shared/hooks/use-unsaved-changes";
 
 const STEPS = [
   {
@@ -86,7 +87,9 @@ export default function AdminEnrollmentForm() {
   });
 
   // 🔥 SISTEMA DE RASTREO DE ERRORES (CHIVATO)
-  const { errors } = methods.formState;
+  const { errors, isDirty } = methods.formState;
+  // Ficha de varios pasos: el aviso solo ofrece seguir editando o salir (DECISIONES_UX §12).
+  useUnsavedChanges(isDirty && !isSuccess, { label: "la ficha de inscripción" });
   useEffect(() => {
     if (Object.keys(errors).length > 0) {
       logger.debug("🛑 ERRORES DE VALIDACIÓN ZOD QUE BLOQUEAN EL SUBMIT:", errors);

@@ -9,6 +9,8 @@ import {
 import { useChangePassword } from "../hooks/use-change-password";
 
 import { Button, DrawerActions } from '@/shared/ui'
+import { useUnsavedChanges } from '@/shared/hooks/use-unsaved-changes';
+import { formSaver } from '@/shared/lib/unsaved-changes';
 
 
 interface ChangePasswordDrawerProps {
@@ -24,7 +26,7 @@ export default function ChangePasswordDrawer({
     register,
     handleSubmit,
     reset,
-    formState: { errors },
+    formState: { errors, isDirty },
   } = useForm<PasswordFormValues>({
     resolver: zodResolver(passwordSchema),
     defaultValues: {
@@ -47,6 +49,9 @@ export default function ChangePasswordDrawer({
       newPassword: data.newPassword,
     });
   };
+
+  // Aviso al cerrar o salir con cambios sin guardar (DECISIONES_UX §12).
+  useUnsavedChanges(isDirty, { label: 'la nueva contraseña', save: formSaver(handleSubmit, onSubmit) });
 
   const handleClose = () => {
     reset();

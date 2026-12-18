@@ -10,6 +10,8 @@ import type { SubjectFormValues } from '../schemas/subject.schema'
 import type { Subject } from '../types/subjects.types'
 import SwissSelect from './swiss-select'
 import { Button, DrawerActions } from '@/shared/ui'
+import { useUnsavedChanges } from '@/shared/hooks/use-unsaved-changes'
+import { formSaver } from '@/shared/lib/unsaved-changes'
 
 const LEVEL_LABELS: Record<string, string> = {
   INICIAL: 'Inicial',
@@ -43,10 +45,13 @@ export default function SubjectForm({
     reset,
     control,
     setValue,
-    formState: { errors },
+    formState: { errors, isDirty },
   } = useForm<SubjectFormValues>({
     resolver: zodResolver(subjectSchema),
   })
+
+  // Aviso al cerrar o salir con cambios sin guardar (DECISIONES_UX §12).
+  useUnsavedChanges(isDirty, { label: 'la materia', save: formSaver(handleSubmit, onSubmit) })
   const watchedIsActive = useWatch({ control, name: 'isActive' })
   const watchedLevel = useWatch({ control, name: 'level' })
 

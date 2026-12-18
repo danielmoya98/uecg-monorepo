@@ -4,7 +4,7 @@ import { Toaster, toast } from 'sonner'
 import { QueryProvider } from './providers/query-provider'
 import { ThemeProvider, useTheme } from './providers/theme-provider'
 import { AppRouter } from './router/router'
-import { ConfirmDialogHost, TooltipProvider } from '@/shared/ui'
+import { ConfirmDialogHost, TooltipProvider, UnsavedChangesDialog } from '@/shared/ui'
 import { SuccessCheck } from '@/shared/ui/success-check'
 import { ConnectionBanner } from '@/shared/ui/connection-banner'
 import { ErrorScreen } from '@/shared/ui/route-error'
@@ -56,6 +56,8 @@ export function App() {
               <ThemedToaster />
               {/* Diálogos de confirmación y motivo (confirm() / prompt() del kit). */}
               <ConfirmDialogHost />
+              {/* «Tienes cambios sin guardar» (drawers, navegación y cierre de pestaña). */}
+              <UnsavedChangesDialog />
               {/* Visor previo de reportes PDF (nada se descarga solo). */}
               <PdfPreviewDialog />
             </QueryProvider>

@@ -6,6 +6,8 @@ import { DrawerShell, DrawerActions } from '@/shared/ui/drawer-shell'
 import { academicYearFormSchema, type AcademicYearFormValues } from '../schemas/academic-years.schema'
 import { GRADING_MODE_LABEL, type AcademicYearData, type AcademicYearPayload } from '../types/academic-years.types'
 import { Spinner, Button, DateField, TypeToConfirmInput, matchesConfirmText } from '@/shared/ui'
+import { useUnsavedChanges } from '@/shared/hooks/use-unsaved-changes'
+import { formSaver } from '@/shared/lib/unsaved-changes'
 
 export type DrawerMode = 'create' | 'edit' | 'delete'
 
@@ -38,7 +40,7 @@ export default function AcademicYearDrawer({
     handleSubmit,
     reset,
     control,
-    formState: { errors },
+    formState: { errors, isDirty },
   } = useForm<AcademicYearFormValues>({
     resolver: zodResolver(academicYearFormSchema),
     defaultValues: { status: 'PLANNING', gradingMode: 'DIRECT_SHEET' },
@@ -92,6 +94,9 @@ export default function AcademicYearDrawer({
     }
     onSubmit(payload)
   }
+
+  // Aviso al cerrar o salir con cambios sin guardar (DECISIONES_UX §12).
+  useUnsavedChanges(isDirty, { label: 'la gestión', save: formSaver(handleSubmit, handleFormSubmit) })
 
   const titles = { create: 'Nueva Gestión', edit: 'Editar Gestión', delete: 'Eliminar Gestión' }
 

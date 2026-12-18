@@ -19,6 +19,8 @@ import {
 import { Spinner, Button } from '@/shared/ui'
 import type { User } from '@/features/users/types/users.types'
 import { useSaveAndClose } from '@/shared/hooks/use-save-feedback'
+import { useUnsavedChanges } from '@/shared/hooks/use-unsaved-changes'
+import { formSaver } from '@/shared/lib/unsaved-changes'
 
 
 interface ClassroomDrawerProps {
@@ -93,7 +95,7 @@ export const ClassroomDrawer = ({
     reset,
     control,
     setValue,
-    formState: { errors },
+    formState: { errors, isDirty },
   } = useForm<ClassroomFormValues>({
     resolver: zodResolver(classroomFormSchema),
     defaultValues: {
@@ -203,6 +205,9 @@ export const ClassroomDrawer = ({
     }
     saveMutation.mutate(payload)
   }
+
+  // Aviso al cerrar o salir con cambios sin guardar (DECISIONES_UX §12).
+  useUnsavedChanges(isDirty, { label: 'el curso', save: formSaver(handleSubmit, handleFormSubmit) })
 
   const isSubmitting = saveMutation.isPending || deleteMutation.isPending
 

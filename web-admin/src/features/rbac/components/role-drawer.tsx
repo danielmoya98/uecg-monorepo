@@ -16,6 +16,8 @@ import { confirm, Button, TypeToConfirmInput, matchesConfirmText } from '@/share
 import type { ApiError } from '@/shared/api/api-error'
 import { useResetOnChange } from '@/shared/hooks/use-reset-on-change'
 import { apiErrorMessage } from '@/shared/api/api-error'
+import { useUnsavedChanges } from '@/shared/hooks/use-unsaved-changes'
+import { formSaver } from '@/shared/lib/unsaved-changes'
 
 /** `duplicate`: rol nuevo con los mismos permisos que `roleData`. */
 export type RoleDrawerMode = 'create' | 'duplicate' | 'edit_permissions' | 'delete'
@@ -66,7 +68,7 @@ export default function RoleDrawer({
     register,
     handleSubmit,
     reset,
-    formState: { errors },
+    formState: { errors, isDirty },
   } = useForm<RoleFormValues>({
     resolver: zodResolver(roleSchema),
     defaultValues: {
@@ -244,6 +246,9 @@ export default function RoleDrawer({
   const handleFormSubmit = (data: RoleFormValues) => {
     actionMutation.mutate(data)
   }
+
+  // Aviso al cerrar o salir con cambios sin guardar (DECISIONES_UX §12).
+  useUnsavedChanges(isDirty, { label: 'el rol', save: formSaver(handleSubmit, handleFormSubmit) })
 
   const renderContent = () => {
     if (mode === 'create' || mode === 'duplicate') {

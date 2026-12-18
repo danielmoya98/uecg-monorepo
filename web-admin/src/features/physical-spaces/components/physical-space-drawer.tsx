@@ -12,6 +12,8 @@ import { Button } from '@/shared/ui'
 import type { ApiError } from '@/shared/api/api-error'
 import { apiErrorMessage } from '@/shared/api/api-error'
 import { useSaveAndClose } from '@/shared/hooks/use-save-feedback'
+import { useUnsavedChanges } from '@/shared/hooks/use-unsaved-changes'
+import { formSaver } from '@/shared/lib/unsaved-changes'
 
 
 interface Option {
@@ -108,7 +110,7 @@ export default function PhysicalSpaceDrawer({ isOpen, onClose, mode, data }: Phy
     reset,
     control,
     setValue,
-    formState: { errors },
+    formState: { errors, isDirty },
   } = useForm<PhysicalSpaceFormValues>({
     resolver: zodResolver(physicalSpaceSchema),
     defaultValues: {
@@ -171,6 +173,9 @@ export default function PhysicalSpaceDrawer({ isOpen, onClose, mode, data }: Phy
       toast.error(typeof msg === 'string' ? msg : msg[0])
     },
   })
+
+  // Aviso al cerrar o salir con cambios sin guardar (DECISIONES_UX §12).
+  useUnsavedChanges(isDirty, { label: 'el espacio', save: formSaver(handleSubmit, (d) => mutation.mutate(d as unknown as PhysicalSpacePayload)) })
 
   // Accesibilidad: Focus Trapping y cerrar con Escape
   useEffect(() => {

@@ -45,6 +45,7 @@ export const useAttendanceSettings = () => {
     isSubmitting: mutation.isPending,
     // «Guardando…» → «✓ Guardado» (1,5 s): la página de configuración no se cierra al guardar.
     isSaved: saveFeedback.saved,
-    saveSettings: (data: AttendanceSettingsPayload) => void saveFeedback.track(mutation.mutateAsync(data)),
+    saveSettings: (data: AttendanceSettingsPayload) =>
+      saveFeedback.track(mutation.mutateAsync(data).then(() => true)).then((ok) => ok === true),
   };
 };

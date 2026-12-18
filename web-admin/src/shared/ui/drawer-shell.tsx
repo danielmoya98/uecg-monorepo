@@ -1,4 +1,5 @@
-import React, { useEffect } from 'react'
+import React, { useEffect, useId } from 'react'
+import { confirmDrawerClose, dirtySources, UnsavedScopeContext } from '@/shared/lib/unsaved-changes'
 import { createPortal } from 'react-dom'
 import { m, AnimatePresence } from 'framer-motion'
 import { X } from 'lucide-react'
@@ -161,12 +162,22 @@ export function DrawerShell({
   className = '',
   overlayClassName = '',
 }: DrawerShellProps) {
+  // Los formularios de adentro marcan sus cambios con useUnsavedChanges; ✕, Esc y el
+  // clic afuera preguntan antes de descartarlos (DECISIONES_UX §12).
+  const scope = useId()
+  const requestClose = React.useCallback(() => {
+    if (dirtySources(scope).length === 0) return onClose()
+    void confirmDrawerClose(scope).then((canClose) => {
+      if (canClose) onClose()
+    })
+  }, [scope, onClose])
+
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
       // Con un diálogo abierto encima, Escape solo cierra el diálogo.
       if (document.querySelector('[data-uecg-modal="open"]')) return
       if (event.key === 'Escape' && isOpen && !isSubmitting) {
-        onClose()
+        requestClose()
       }
     }
     if (isOpen) {
@@ -175,7 +186,7 @@ export function DrawerShell({
     return () => {
       document.removeEventListener('keydown', handleKeyDown)
     }
-  }, [isOpen, isSubmitting, onClose])
+  }, [isOpen, isSubmitting, requestClose])
 
   if (typeof document === 'undefined') return null
 
@@ -195,7 +206,7 @@ export function DrawerShell({
             exit={{ opacity: 0 }}
             transition={{ duration: 0.15, ease: 'easeOut' }}
             className={`absolute inset-0 bg-uecg-dark/70 will-change-[opacity] transform-gpu cursor-pointer ${overlayClassName}`}
-            onClick={!isSubmitting ? onClose : undefined}
+            onClick={!isSubmitting ? requestClose : undefined}
           />
 
           {/* Panel Lateral Drawer Suizo Brutalista */}
@@ -216,7 +227,7 @@ export function DrawerShell({
                 kicker={kicker}
                 icon={icon}
                 variant={headerVariant}
-                onClose={onClose}
+                onClose={requestClose}
                 isSubmitting={isSubmitting}
                 showCloseButton={showCloseButton}
               />
@@ -226,7 +237,7 @@ export function DrawerShell({
                 trae su propia zona con scroll, desplaza aquí y el pie no queda
                 fuera de la pantalla. */}
             <div className="flex-1 min-h-0 flex flex-col overflow-y-auto custom-scrollbar">
-              {children}
+              <UnsavedScopeContext.Provider value={scope}>{children}</UnsavedScopeContext.Provider>
             </div>
           </m.div>
         </div>
