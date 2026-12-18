@@ -68,7 +68,6 @@ export default function WebsitePage() {
   return (
     <div className="flex w-full flex-col gap-6">
       <PageHeader
-        breadcrumbs={[{ label: 'SECRETARÍA' }, { label: 'SITIO WEB', href: '/website', icon: Globe }]}
         title="Sitio Web"
         description="Lo que ven las familias en la página pública del colegio. Las fotos se eligen del catálogo de la landing: para cambiar una imagen se reemplaza su archivo."
       >

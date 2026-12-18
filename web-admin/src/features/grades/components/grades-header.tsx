@@ -1,4 +1,4 @@
-import { GraduationCap, BellDot, Clock, FileDown, FileSpreadsheet, CalendarRange } from 'lucide-react'
+import { BellDot, Clock, FileDown, FileSpreadsheet, CalendarRange } from 'lucide-react'
 import { PageHeader } from '@/shared/ui/page-header'
 import { PageHeaderActions, type PageHeaderAction } from '@/shared/ui/page-header-actions'
 
@@ -76,11 +76,6 @@ export const GradesHeader = ({
 
   return (
     <PageHeader
-      breadcrumbs={[
-        { label: 'EVALUACIÓN' },
-        { label: 'CALIFICACIONES', href: '/grades' },
-        { label: 'PLANILLAS TRIMESTRALES', icon: GraduationCap },
-      ]}
       title="Planillas de Calificación"
       description="Registro y centralización de calificaciones trimestrales y promedios anuales según Ley 070."
     >

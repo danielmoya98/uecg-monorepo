@@ -1,14 +1,10 @@
-import { FileText, ArrowLeft } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 import { Link } from "@tanstack/react-router";
 import { PageHeader } from "@/shared/ui/page-header";
 
 export const NewEnrollmentHeader = () => (
     <PageHeader
-        breadcrumbs={[
-            { label: 'SECRETARÍA' },
-            { label: 'BANDEJA DE INSCRIPCIONES', href: '/enrollments' },
-            { label: 'NUEVA INSCRIPCIÓN', icon: FileText },
-        ]}
+        trail={[{ label: 'Nueva inscripción' }]}
         title="Nueva Inscripción Manual"
         description="Transcripción directa de fólders físicos entregados por los padres de familia."
     >

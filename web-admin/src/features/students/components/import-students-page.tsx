@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { FileSpreadsheet, HelpCircle } from "lucide-react";
+import { HelpCircle } from "lucide-react";
 import { PageHeader, PageHeaderButton } from "@/shared/ui";
 
 
@@ -52,11 +52,7 @@ export default function ImportStudentsPage() {
     <div className="flex flex-col gap-6 w-full relative animate-in fade-in duration-300 min-h-[calc(100vh-140px)]">
       {/* HEADER SUIZO CON BREADCRUMBS */}
       <PageHeader
-        breadcrumbs={[
-          { label: 'ADMINISTRACIÓN' },
-          { label: 'POBLACIÓN ESTUDIANTIL', href: '/students' },
-          { label: 'MIGRACIÓN EXCEL', icon: FileSpreadsheet },
-        ]}
+        trail={[{ label: 'Importar desde Excel' }]}
         title="Migración por Curso"
         description="Carga masiva de nómina y asignación de RUDE mediante planillas estandarizadas."
       >

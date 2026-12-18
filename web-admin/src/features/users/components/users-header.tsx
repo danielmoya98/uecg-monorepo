@@ -1,4 +1,4 @@
-import { UserCog, Plus } from 'lucide-react'
+import { Plus } from 'lucide-react'
 import { PageHeader, PageHeaderButton } from '@/shared/ui/page-header'
 import { Spinner } from '@/shared/ui'
 
@@ -22,11 +22,6 @@ export function UsersHeader({
       )}
 
       <PageHeader
-        breadcrumbs={[
-          { label: 'SEGURIDAD' },
-          { label: 'CONTROL DE ACCESO', href: '/users' },
-          { label: 'USUARIOS DEL SISTEMA', icon: UserCog },
-        ]}
         title="Usuarios del Sistema"
         description="Gestión de cuentas, roles de acceso y credenciales de docentes y personal."
       >

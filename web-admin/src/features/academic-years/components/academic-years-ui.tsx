@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import { m } from 'framer-motion'
-import { Calendar, CalendarCheck, CalendarDays, CalendarX, Plus, Edit, Settings2, CalendarOff, CalendarRange, Power, PowerOff, RefreshCcw, Trash2 } from 'lucide-react'
+import { CalendarCheck, CalendarDays, CalendarX, Plus, Edit, Settings2, CalendarOff, CalendarRange, Power, PowerOff, RefreshCcw, Trash2 } from 'lucide-react'
 
 import { SwissSearchInput, SwissTableContainer, SwissEmptyState, Spinner, Skeleton, ActionMenu } from '@/shared/ui'
 import { GRADING_MODE_LABEL, type AcademicYearData } from '../types/academic-years.types'
@@ -12,11 +12,6 @@ export interface AcademicYearsHeaderProps {
 
 export const AcademicYearsHeader = ({ onOpenCreate }: AcademicYearsHeaderProps) => (
   <PageHeader
-    breadcrumbs={[
-      { label: 'ADMINISTRACIÓN' },
-      { label: 'ESTRUCTURA ACADÉMICA', href: '/academic-years' },
-      { label: 'GESTIONES ESCOLARES', icon: Calendar },
-    ]}
     title="Años Lectivos"
     description="Configuración y administración de gestiones escolares y periodos trimestrales."
   >

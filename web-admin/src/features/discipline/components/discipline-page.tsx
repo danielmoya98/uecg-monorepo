@@ -1,6 +1,6 @@
 import { useWorkingYear } from '@/features/academic-years/hooks/use-working-year'
 import React, { useState, useMemo } from 'react';
-import { ShieldAlert, FileText, UserCheck, AlertTriangle, Clock, Search, Plus, CheckCircle2, XCircle, MessageSquare, Filter, Send } from 'lucide-react';
+import { FileText, UserCheck, AlertTriangle, Clock, Search, Plus, CheckCircle2, XCircle, MessageSquare, Filter, Send } from 'lucide-react';
 import { toast } from 'sonner';
 import { useQuery } from '@tanstack/react-query';
 import { useResetOnChange } from '@/shared/hooks/use-reset-on-change';
@@ -301,8 +301,7 @@ export default function DisciplinePage() {
     <div className="flex flex-col gap-6 w-full pb-16 animate-in fade-in duration-300">
       {/* HEADER PRINCIPAL */}
       <PageHeader
-        kickerIcon={ShieldAlert}
-        kicker="Módulo de Regencia & Convivencia Escolar"
+        trail={[{ label: activeTab === 'kardex' ? 'Kárdex disciplinario' : 'Citaciones a padres' }]}
         title="Kárdex Disciplinario & Citaciones"
         description="Gestión integral de faltas normadas, seguimiento de acciones reparatorias, citaciones con acuse digital y actas de compromiso."
       >

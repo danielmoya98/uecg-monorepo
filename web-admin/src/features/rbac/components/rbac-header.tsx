@@ -1,15 +1,10 @@
-import { ShieldAlert, AlertTriangle } from 'lucide-react'
+import { AlertTriangle } from 'lucide-react'
 import { PageHeader } from '@/shared/ui/page-header'
 import { Spinner } from '@/shared/ui'
 
 export const RbacHeader = () => {
   return (
     <PageHeader
-      breadcrumbs={[
-        { label: 'SEGURIDAD' },
-        { label: 'CONTROL DE ACCESO', href: '/rbac' },
-        { label: 'GESTIÓN DE ROLES', icon: ShieldAlert },
-      ]}
       title="Gestión de Roles y Políticas"
       description="Catálogo inmutable de roles protegidos del establecimiento. Configure la matriz de permisos granulares."
     />

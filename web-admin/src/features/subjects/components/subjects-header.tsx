@@ -1,4 +1,4 @@
-import { BookMarked, Plus } from 'lucide-react'
+import { Plus } from 'lucide-react'
 import { PageHeader, PageHeaderButton } from '@/shared/ui/page-header'
 import { Spinner } from '@/shared/ui'
 
@@ -24,11 +24,6 @@ export const SubjectsHeader = ({
       )}
 
       <PageHeader
-        breadcrumbs={[
-          { label: 'ADMINISTRACIÓN' },
-          { label: 'PLAN DE ESTUDIOS', href: '/subjects' },
-          { label: 'CATÁLOGO DE MATERIAS', icon: BookMarked },
-        ]}
         title="Materias y Asignaturas"
         description="Malla curricular institucional, códigos oficiales y áreas del conocimiento."
       >

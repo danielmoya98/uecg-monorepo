@@ -262,3 +262,24 @@ export const MASTER_SIDEBAR_CATEGORIES: NavCategory[] = [
 export const MASTER_SIDEBAR_LINKS: NavItem[] = MASTER_SIDEBAR_CATEGORIES.flatMap(
   (cat) => cat.items
 );
+
+/**
+ * Entrada del menú que corresponde a una ruta, con su categoría. Si una ruta aparece en
+ * dos categorías (p. ej. /attendance para docente y para Secretaría), elige la que el rol
+ * puede ver. Lo usan el título de la pestaña y las migas de pan.
+ */
+export function findNavMatch(
+  pathname: string,
+  permissions: string[],
+): { category: NavCategory; item: NavItem } | undefined {
+  const root = permissions.includes("manage:all:all");
+  const candidates = MASTER_SIDEBAR_CATEGORIES.flatMap((category) =>
+    category.items
+      .filter((item) => pathname === item.href || pathname.startsWith(`${item.href}/`))
+      .map((item) => ({ category, item })),
+  );
+  const visible = (item: NavItem) =>
+    (root || item.permissions.some((p) => permissions.includes(p))) &&
+    !(item.hideIfHas ?? []).some((p) => permissions.includes(p));
+  return candidates.find(({ item }) => visible(item)) ?? candidates[0];
+}

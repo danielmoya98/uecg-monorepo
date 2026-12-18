@@ -1,4 +1,4 @@
-import { GraduationCap, FileSpreadsheet, Plus } from "lucide-react";
+import { FileSpreadsheet, Plus } from "lucide-react";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useHotkey } from "@/shared/hooks/use-hotkey";
 import { PageHeader } from "@/shared/ui/page-header";
@@ -14,7 +14,6 @@ interface StudentsHeaderProps {
 }
 
 export const StudentsHeader = ({
-  currentYearName,
   canCreateStudent,
   isLoaded,
   isFetching,
@@ -32,11 +31,6 @@ export const StudentsHeader = ({
       )}
 
       <PageHeader
-        breadcrumbs={[
-          { label: 'ADMINISTRACIÓN' },
-          { label: currentYearName ? `GESTIÓN ${currentYearName}` : 'GESTIÓN ACADÉMICA', href: '/academic-years' },
-          { label: 'POBLACIÓN ESTUDIANTIL', icon: GraduationCap },
-        ]}
         title="Población Escolar"
         description="Administración integral de estudiantes, expedientes RUDE y boletines de notas (informativos)."
       >

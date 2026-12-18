@@ -11,6 +11,9 @@ vi.mock('@tanstack/react-router', () => ({
     <a href={to} data-testid="mock-link">{children}</a>
   ),
   useNavigate: () => vi.fn(),
+  // PageHeader arma las migas desde el menú con la ruta actual.
+  useRouterState: ({ select }: { select: (s: unknown) => unknown }) => select({ location: { pathname: '/students' } }),
+  useRouteContext: () => ({ user: { permissions: ['read:all:Student'] } }),
 }))
 
 describe('Módulo Students - Pruebas Unitarias y de Humo', () => {
@@ -113,9 +116,10 @@ describe('Módulo Students - Pruebas Unitarias y de Humo', () => {
         />
       )
 
-      expect(screen.getByText('Población Escolar')).toBeInTheDocument()
-      expect(screen.getByText('GESTIÓN 2026')).toBeInTheDocument()
-      
+      // Migas desde el menú lateral: categoría y pantalla, con el mismo nombre del sidebar.
+      expect(screen.getByRole('navigation', { name: 'Breadcrumb' })).toHaveTextContent('Secretaría & Alumnos')
+      expect(screen.getAllByText('Población Escolar').length).toBeGreaterThan(0)
+
       // Los boletines se consultan en la app móvil: no hay exportación por curso.
       expect(screen.queryByRole('button', { name: /Boletines por Curso/i })).toBeNull()
     })

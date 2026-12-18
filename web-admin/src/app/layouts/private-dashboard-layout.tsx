@@ -7,7 +7,7 @@ import { TopNav } from '@/shared/ui/layout/topnav'
 import { useResponsiveTables } from '@/shared/hooks/use-responsive-tables'
 import { CommandPalette, type PaletteItem } from '@/features/command-palette'
 import { useTheme } from '@/app/providers/theme-provider'
-import { MASTER_SIDEBAR_LINKS } from '@/shared/constants/navigation'
+import { findNavMatch } from '@/shared/constants/navigation'
 import { THEME_PALETTES } from '@/shared/constants/theme-palettes'
 import { useDocumentTitle } from '@/shared/hooks/use-document-title'
 import { SeasonBanner, WorkingYearBanner } from '@/features/academic-years'
@@ -23,10 +23,7 @@ const EXTRA_TITLES: Array<[RegExp, string]> = [
 function screenTitle(pathname: string, permissions: string[]): string | undefined {
   const extra = EXTRA_TITLES.find(([rx]) => rx.test(pathname))
   if (extra) return extra[1]
-  const root = permissions.includes('manage:all:all')
-  const candidates = MASTER_SIDEBAR_LINKS.filter((l) => pathname === l.href || pathname.startsWith(`${l.href}/`))
-  const allowed = candidates.find((l) => root || l.permissions.some((p) => permissions.includes(p)))
-  return (allowed ?? candidates[0])?.name
+  return findNavMatch(pathname, permissions)?.item.name
 }
 
 interface Props {

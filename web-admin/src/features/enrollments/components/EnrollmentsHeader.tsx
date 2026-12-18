@@ -1,4 +1,4 @@
-import { FileText, Plus } from "lucide-react";
+import { Plus } from "lucide-react";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useHotkey } from "@/shared/hooks/use-hotkey";
 import { PageHeader } from "@/shared/ui/page-header";
@@ -27,11 +27,6 @@ export const EnrollmentsHeader = ({
             </div>
         )}
         <PageHeader
-            breadcrumbs={[
-                { label: 'SECRETARÍA' },
-                { label: 'MATRÍCULA ESCOLAR', href: '/enrollments' },
-                { label: canManageEnrollments ? 'BANDEJA DE INSCRIPCIONES' : 'MI POBLACIÓN', icon: FileText },
-            ]}
             title={canManageEnrollments ? "Bandeja de Inscripciones" : "Mi Población Estudiantil"}
             description="Revisión y validación de postulaciones y solicitudes de matrícula escolar."
         >
