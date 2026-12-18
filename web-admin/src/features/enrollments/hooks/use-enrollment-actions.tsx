@@ -20,13 +20,13 @@ export const useEnrollmentActions = (canManageEnrollments: boolean, refetch: () 
 
   const closeApproveDrawer = () => setIsApproveDrawerOpen(false);
 
-  const handleReject = async (id: string) => {
+  const handleReject = async (id: string, studentName?: string) => {
     if (!canManageEnrollments) return toast.error("No tienes permisos para rechazar inscripciones.");
     const ok = await confirm({
-      title: '¿Rechazar esta inscripción?',
-      description: 'La solicitud quedará rechazada y bloqueada. El tutor deberá iniciar una nueva.',
+      title: studentName ? `¿Rechazar la inscripción de ${studentName}?` : '¿Rechazar esta inscripción?',
+      consequences: ['La solicitud queda rechazada y bloqueada.', 'El tutor deberá iniciar una nueva.'],
       tone: 'danger',
-      confirmLabel: 'Rechazar',
+      confirmLabel: 'Rechazar inscripción',
     });
     if (!ok) return;
 

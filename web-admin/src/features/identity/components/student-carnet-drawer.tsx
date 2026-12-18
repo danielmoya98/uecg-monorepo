@@ -62,7 +62,9 @@ export const StudentCarnetDrawer = ({
 
   const handleRevokeConfirm = async () => {
     const ok = await confirm({
-      title: 'Anular carnet sin reponer',
+      title: enrollment
+        ? `¿Anular el carnet de ${enrollment.student.names} ${enrollment.student.lastNamePaterno} sin reponerlo?`
+        : '¿Anular el carnet sin reponerlo?',
       description:
         'El QR actual dejará de funcionar y el estudiante no podrá ingresar hasta que se emita uno nuevo. Si lo perdió, usa mejor "Reponer carnet": anula y emite en un solo paso.',
       confirmLabel: 'Anular carnet',

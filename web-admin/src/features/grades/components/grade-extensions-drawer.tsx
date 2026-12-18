@@ -391,9 +391,9 @@ export const GradeExtensionsDrawer = ({
                           type="button"
                           onClick={async () => {
                             const ok = await confirm({
-                              title: 'Revocar prórroga',
-                              description: 'El docente dejará de poder editar las notas de inmediato.',
-                              confirmLabel: 'Revocar',
+                              title: `¿Revocar la prórroga de ${ext.teacher?.fullName || 'este docente'}?`,
+                              description: 'Dejará de poder editar las notas de inmediato.',
+                              confirmLabel: 'Revocar prórroga',
                               tone: 'danger',
                             })
                             if (ok) revokeMutation.mutate(ext.id)

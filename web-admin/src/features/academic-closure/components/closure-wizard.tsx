@@ -313,7 +313,7 @@ function StepDetail({
           <ActionButton
             icon={<GraduationCap className="w-4 h-4" />}
             label="Emitir dictamen"
-            confirmTitle="¿Emitir el dictamen de promoción?"
+            confirmTitle={`¿Emitir el dictamen de promoción de ${data.academicYear.year}?`}
             confirmText="Estudiantes y tutores recibirán el resultado en la app."
             run={() => AcademicClosureService.generatePromotionDictamen({ academicYearId: data.academicYear.id })}
             onDone={onChanged}
@@ -328,7 +328,13 @@ function StepDetail({
             icon={<CheckCircle2 className="w-4 h-4" />}
             label={`Activar ${data.academicYear.year + 1}`}
             confirmTitle={`¿Activar ${data.academicYear.year + 1} y cerrar ${data.academicYear.year}?`}
-            confirmText={`${data.academicYear.year} queda cerrada y solo se podrá consultar. La app pasa a mostrar ${data.academicYear.year + 1}; egresados y tutores sin hijos inscritos quedan en solo lectura. No se puede deshacer desde el asistente.`}
+            consequences={[
+              `${data.academicYear.year} queda cerrada y solo se podrá consultar.`,
+              `La app pasa a mostrar ${data.academicYear.year + 1}.`,
+              'Egresados y tutores sin hijos inscritos quedan en solo lectura.',
+              'No se puede deshacer desde el asistente.',
+            ]}
+            typeToConfirm={String(data.academicYear.year + 1)}
             run={() => ClosureWizardService.activateNextYear()}
             onDone={onChanged}
           />
@@ -343,6 +349,8 @@ function ActionButton({
   label,
   confirmTitle,
   confirmText,
+  consequences,
+  typeToConfirm,
   run,
   onDone,
   disabled,
@@ -350,7 +358,11 @@ function ActionButton({
   icon: ReactNode
   label: string
   confirmTitle: string
-  confirmText: string
+  confirmText?: string
+  /** Efectos de la acción, una línea cada uno (en lugar de confirmText). */
+  consequences?: string[]
+  /** Texto que hay que escribir para confirmar (solo acciones críticas). */
+  typeToConfirm?: string
   run: () => Promise<unknown>
   onDone: () => void
   disabled?: boolean
@@ -369,7 +381,7 @@ function ActionButton({
         variant="primary"
         disabled={disabled || mutation.isPending}
         onClick={async () => {
-          if (await confirm({ title: confirmTitle, description: confirmText, confirmLabel: label })) mutation.mutate()
+          if (await confirm({ title: confirmTitle, description: confirmText, consequences, typeToConfirm, confirmLabel: label })) mutation.mutate()
         }}
       >
         {mutation.isPending ? <Spinner /> : icon} {label}

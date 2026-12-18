@@ -196,7 +196,7 @@ export const BroadcastCommandCenter = () => {
             type="button"
             onClick={async () => {
               const ok = await confirm({
-                title: '¿Enviar a toda la institución?',
+                title: '¿Pedir la actualización RUDE a toda la institución?',
                 description: 'Se notificará a todos los tutores con solicitud de actualización RUDE pendiente. No se puede deshacer.',
                 tone: 'danger',
                 confirmLabel: 'Enviar a todos',

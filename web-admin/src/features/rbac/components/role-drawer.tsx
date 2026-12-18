@@ -12,7 +12,7 @@ import { RbacService } from '../api/rbac.service'
 import type { Role, Permission } from '../api/rbac.service'
 import { PERMISSIONS_DICT } from '../utils/permissions-dictionary'
 import { PROTECTED_ROLES } from '../constants/protected-roles'
-import { confirm, Button } from '@/shared/ui'
+import { confirm, Button, TypeToConfirmInput, matchesConfirmText } from '@/shared/ui'
 import type { ApiError } from '@/shared/api/api-error'
 import { useResetOnChange } from '@/shared/hooks/use-reset-on-change'
 import { apiErrorMessage } from '@/shared/api/api-error'
@@ -87,6 +87,11 @@ export default function RoleDrawer({
   useResetOnChange([isOpen, mode, roleData?.id, activePermIds], () => {
     if (isOpen && mode === 'edit_permissions' && roleData) setLocalPermissions(new Set(activePermIds))
   }, { immediate: true })
+  // Eliminar un rol es crítico: hay que escribir su nombre para habilitar el botón.
+  const [typedRoleName, setTypedRoleName] = useState('')
+  const roleDisplayName = roleData?.name.replace(/_/g, ' ') ?? ''
+  useResetOnChange([isOpen, mode, roleData?.id], () => setTypedRoleName(''))
+  const deleteNameOk = mode !== 'delete' || matchesConfirmText(typedRoleName, roleDisplayName)
   // reset() es de react-hook-form (estado externo): se queda en un efecto.
   useEffect(() => {
     if (isOpen && mode === 'create') reset({ name: '', description: '', templateName: '' })
@@ -215,10 +220,10 @@ export default function RoleDrawer({
 
   const handleReset = async () => {
     const ok = await confirm({
-      title: '¿Restablecer permisos de fábrica?',
-      description: 'El rol vuelve a sus permisos por defecto y se pierden los cambios hechos en RBAC.',
+      title: `¿Restablecer los permisos de ${roleData?.name.replace(/_/g, ' ') ?? 'este rol'}?`,
+      consequences: ['El rol vuelve a sus permisos de fábrica.', 'Se pierden los cambios hechos a mano en sus permisos.'],
       tone: 'danger',
-      confirmLabel: 'Restablecer',
+      confirmLabel: 'Restablecer permisos',
     })
     if (ok) resetMutation.mutate()
   }
@@ -338,10 +343,13 @@ export default function RoleDrawer({
               </p>
             </div>
           ) : (
-            <p className="text-xs text-uecg-gray font-medium uppercase tracking-wide mt-2 leading-relaxed">
-              Esta acción es irreversible y purgará los privilegios del rol en la base de datos. Ningún usuario
-              se verá afectado debido a que el rol está vacío.
-            </p>
+            <div className="w-full flex flex-col gap-4 text-left">
+              <p className="text-xs text-uecg-gray font-medium uppercase tracking-wide mt-2 leading-relaxed text-center">
+                Esta acción es irreversible y purgará los privilegios del rol en la base de datos. Ningún usuario
+                se verá afectado debido a que el rol está vacío.
+              </p>
+              <TypeToConfirmInput expected={roleDisplayName} value={typedRoleName} onChange={setTypedRoleName} />
+            </div>
           )}
         </div>
       )
@@ -475,7 +483,7 @@ export default function RoleDrawer({
               type={mode === 'create' ? 'submit' : 'button'}
               form={mode === 'create' ? 'create-role-form' : undefined}
               onClick={mode !== 'create' ? () => actionMutation.mutate(undefined) : undefined}
-              disabled={isSubmitting}
+              disabled={isSubmitting || !deleteNameOk}
               className={`px-5 py-3 text-micro font-black uppercase tracking-widest flex items-center gap-2 text-white transition-all shadow-[4px_4px_0px_rgba(0,0,0,0.15)] hover:shadow-[4px_4px_0px_rgba(0,0,0,0.35)] disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer outline-none focus:ring-2
                 ${
                   mode === 'delete'

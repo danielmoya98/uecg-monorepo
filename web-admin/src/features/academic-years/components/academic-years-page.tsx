@@ -70,18 +70,26 @@ export default function AcademicYearsPage() {
           onOpenSeasons={setSeasonsYear}
           onStatusChange={async (id, status) => {
             // Activar o cerrar una gestión afecta a todo el colegio y no vuelve a planificación.
+            const year = years.find((y) => y.id === id)?.year
+            const label = year ? `la gestión ${year}` : 'esta gestión'
             const ok = await confirm(
               status === 'ACTIVE'
                 ? {
-                    title: '¿Activar esta gestión?',
-                    description:
-                      'Pasa a ser la gestión vigente para todo el personal (asistencia, notas, inscripciones). Una gestión activa ya no vuelve a planificación.',
-                    confirmLabel: 'Activar gestión',
+                    title: `¿Activar ${label}?`,
+                    consequences: [
+                      'Pasa a ser la gestión vigente para todo el personal: asistencia, notas e inscripciones.',
+                      'Una gestión activa ya no vuelve a planificación.',
+                    ],
+                    confirmLabel: year ? `Activar ${year}` : 'Activar gestión',
                   }
                 : {
-                    title: '¿Cerrar esta gestión?',
-                    description: 'Deja de admitir asistencia, notas e inscripciones. Podrá reactivarse si hace falta.',
-                    confirmLabel: 'Cerrar gestión',
+                    title: `¿Cerrar ${label}?`,
+                    consequences: [
+                      'Deja de admitir asistencia, notas e inscripciones.',
+                      'Podrá reactivarse si hace falta.',
+                    ],
+                    typeToConfirm: year ? String(year) : undefined,
+                    confirmLabel: year ? `Cerrar ${year}` : 'Cerrar gestión',
                     tone: 'danger',
                   },
             )

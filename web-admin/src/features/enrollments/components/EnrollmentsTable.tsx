@@ -30,7 +30,7 @@ interface EnrollmentsTableRowProps {
     generatingPdfId: string | null;
     onPrint: (id: string) => void;
     onApprove: (enrollment: EnrollmentRow) => void;
-    onReject: (id: string) => void;
+    onReject: (id: string, studentName?: string) => void;
     canManage: boolean;
 }
 
@@ -95,7 +95,7 @@ const EnrollmentsTableRow = ({
                             items={[
                                 { label: 'Imprimir RUDE', icon: <Printer />, onSelect: () => onPrint(req.id) },
                                 { label: 'Aprobar', icon: <Check />, onSelect: () => onApprove(req) },
-                                { label: 'Rechazar', icon: <X />, tone: 'danger', separatorBefore: true, onSelect: () => onReject(req.id) },
+                                { label: 'Rechazar', icon: <X />, tone: 'danger', separatorBefore: true, onSelect: () => onReject(req.id, req.studentName) },
                             ]}
                         />
                     )}
@@ -115,7 +115,7 @@ interface EnrollmentsTableProps {
     generatingPdfId: string | null;
     onPrint: (id: string) => void;
     onApprove: (enrollment: EnrollmentRow) => void;
-    onReject: (id: string) => void;
+    onReject: (id: string, studentName?: string) => void;
     canManage: boolean;
 }
 

@@ -1,11 +1,11 @@
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { AlertTriangle, Info } from 'lucide-react'
 import { useForm, useWatch } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { DrawerShell, DrawerActions } from '@/shared/ui/drawer-shell'
 import { academicYearFormSchema, type AcademicYearFormValues } from '../schemas/academic-years.schema'
 import { GRADING_MODE_LABEL, type AcademicYearData, type AcademicYearPayload } from '../types/academic-years.types'
-import { Spinner, Button, DateField } from '@/shared/ui'
+import { Spinner, Button, DateField, TypeToConfirmInput, matchesConfirmText } from '@/shared/ui'
 
 export type DrawerMode = 'create' | 'edit' | 'delete'
 
@@ -44,6 +44,15 @@ export default function AcademicYearDrawer({
 
   const currentStatus = watchedStatus
   const isCreating = mode === 'create'
+  // Eliminar una gestión es crítico: hay que escribir el año para habilitar el botón.
+  const [typedYear, setTypedYear] = useState('')
+  const [lastOpenKey, setLastOpenKey] = useState('')
+  const openKey = `${isOpen}-${mode}-${data?.id ?? ''}`
+  if (openKey !== lastOpenKey) {
+    setLastOpenKey(openKey)
+    setTypedYear('')
+  }
+  const deleteYearOk = !!data && matchesConfirmText(typedYear, String(data.year))
 
   // Sincronizar formulario al cambiar datos o modo
   useEffect(() => {
@@ -112,6 +121,15 @@ export default function AcademicYearDrawer({
                       Esta acción es irreversible.
                     </p>
                   </div>
+                  {data && (
+                    <TypeToConfirmInput
+                      expected={String(data.year)}
+                      value={typedYear}
+                      onChange={setTypedYear}
+                      onEnter={() => deleteYearOk && !isSubmitting && onDelete(data.id)}
+                      autoFocus
+                    />
+                  )}
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-2">
                     <Button variant="secondary"
                       onClick={onClose}
@@ -121,12 +139,12 @@ export default function AcademicYearDrawer({
                     </Button>
                     <Button variant="danger"
                       onClick={() => data?.id && onDelete(data.id)}
-                      disabled={isSubmitting}
+                      disabled={isSubmitting || !deleteYearOk}
                     >
                       {isSubmitting ? (
                         <Spinner size="sm" label="" />
                       ) : (
-                        <>Eliminar</>
+                        <>Eliminar gestión</>
                       )}
                     </Button>
                   </div>

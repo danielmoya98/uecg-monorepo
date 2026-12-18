@@ -188,7 +188,14 @@ describe('Módulo Academic Years - Pruebas Unitarias y de Humo', () => {
       expect(screen.getByRole('heading', { name: /¿ELIMINAR GESTIÓN\?/i })).toBeInTheDocument()
       expect(screen.getByText(yearToDelete.name)).toBeInTheDocument()
 
-      const deleteBtn = screen.getByRole('button', { name: /Eliminar/i })
+      // Acción crítica: el botón se habilita solo al escribir el año.
+      const deleteBtn = screen.getByRole('button', { name: /Eliminar gestión/i })
+      expect(deleteBtn).toBeDisabled()
+      fireEvent.click(deleteBtn)
+      expect(mockOnDelete).not.toHaveBeenCalled()
+
+      fireEvent.change(screen.getByTestId('confirm-type'), { target: { value: String(yearToDelete.year) } })
+      expect(deleteBtn).toBeEnabled()
       fireEvent.click(deleteBtn)
 
       expect(mockOnDelete).toHaveBeenCalledWith(yearToDelete.id)

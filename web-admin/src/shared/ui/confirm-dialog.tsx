@@ -5,8 +5,17 @@ import { Dialog } from './dialog'
 import { Button } from './button'
 
 interface BaseOptions {
+  /** Nombrar el registro: «¿Retirar a Juan Pérez de 3.º B?», no «¿Está seguro?». */
   title: ReactNode
   description?: ReactNode
+  /** Lo que pasará al confirmar, una línea por efecto («Se avisará a 2 tutores»). */
+  consequences?: ReactNode[]
+  /**
+   * Texto que hay que escribir para habilitar el botón (acciones críticas: cerrar o
+   * eliminar una gestión, eliminar un rol). Se compara sin distinguir mayúsculas.
+   */
+  typeToConfirm?: string
+  /** Verbo exacto de la acción («Retirar estudiante»), nunca «Aceptar». */
   confirmLabel?: string
   cancelLabel?: string
   /** `danger` para acciones irreversibles (eliminar, rechazar, anular). */
@@ -80,7 +89,9 @@ function RequestDialog({ request: current, onDone: next }: { request: Request; o
   const isPrompt = current.kind === 'prompt'
   const p = isPrompt ? (o as PromptOptions) : null
   const danger = o.tone === 'danger'
-  const canConfirm = !p?.required || value.trim().length > 0
+  const [typed, setTyped] = useState('')
+  const typedOk = !o.typeToConfirm || matchesConfirmText(typed, o.typeToConfirm)
+  const canConfirm = (!p?.required || value.trim().length > 0) && typedOk
 
   const finish = (accepted: boolean) => {
     if (settled.current) return
@@ -111,7 +122,7 @@ function RequestDialog({ request: current, onDone: next }: { request: Request; o
             variant={danger ? 'danger' : 'primary'}
             onClick={() => finish(true)}
             disabled={!canConfirm}
-            autoFocus={!isPrompt}
+            autoFocus={!isPrompt && !o.typeToConfirm}
             data-testid="confirm-accept"
           >
             {o.confirmLabel ?? (danger ? 'Sí, continuar' : 'Aceptar')}
@@ -119,6 +130,18 @@ function RequestDialog({ request: current, onDone: next }: { request: Request; o
         </>
       }
     >
+      {o.consequences && o.consequences.length > 0 && (
+        <ConsequenceList items={o.consequences} danger={danger} />
+      )}
+      {o.typeToConfirm && (
+        <TypeToConfirmInput
+          expected={o.typeToConfirm}
+          value={typed}
+          onChange={setTyped}
+          onEnter={() => canConfirm && finish(true)}
+          autoFocus={!isPrompt}
+        />
+      )}
       {p && (
         <label className="block">
           {p.label && (
@@ -153,5 +176,69 @@ function RequestDialog({ request: current, onDone: next }: { request: Request; o
         </label>
       )}
     </Dialog>
+  )
+}
+
+/** Compara lo escrito con el texto pedido, sin distinguir mayúsculas ni espacios de más. */
+// eslint-disable-next-line react-refresh/only-export-components
+export function matchesConfirmText(typed: string, expected: string): boolean {
+  const norm = (t: string) => t.trim().replace(/\s+/g, ' ').toLocaleLowerCase('es')
+  return norm(typed) === norm(expected)
+}
+
+/** Lista de efectos de una acción: «Qué va a pasar». */
+export function ConsequenceList({ items, danger = false }: { items: ReactNode[]; danger?: boolean }) {
+  return (
+    <div className="mb-3">
+      <p className="mb-1.5 text-micro font-black uppercase tracking-widest text-uecg-gray">Qué va a pasar</p>
+      <ul className="flex flex-col gap-1">
+        {items.map((item, i) => (
+          <li key={i} className="flex gap-2 text-sm text-uecg-text leading-snug">
+            <span aria-hidden="true" className={danger ? 'text-rose-600' : 'text-uecg-blue'}>
+              •
+            </span>
+            <span>{item}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  )
+}
+
+/**
+ * Campo «Escribe X para confirmar» de las acciones críticas. Sirve también fuera del
+ * diálogo (drawers de eliminar gestión o rol) junto con `matchesConfirmText`.
+ */
+export function TypeToConfirmInput({
+  expected,
+  value,
+  onChange,
+  onEnter,
+  autoFocus,
+}: {
+  expected: string
+  value: string
+  onChange: (v: string) => void
+  onEnter?: () => void
+  autoFocus?: boolean
+}) {
+  const ok = matchesConfirmText(value, expected)
+  return (
+    <label className="block">
+      <span className="block mb-1.5 text-micro font-black uppercase tracking-widest text-uecg-gray">
+        Para confirmar, escribe <span className="text-uecg-text normal-case tracking-normal">«{expected}»</span>
+      </span>
+      <input
+        autoFocus={autoFocus}
+        value={value}
+        autoComplete="off"
+        spellCheck={false}
+        aria-invalid={value.length > 0 && !ok}
+        onChange={(e) => onChange(e.target.value)}
+        onKeyDown={(e) => e.key === 'Enter' && onEnter?.()}
+        data-testid="confirm-type"
+        className="w-full h-10 border border-uecg-line bg-uecg-card px-3 text-sm text-uecg-text placeholder:text-uecg-gray focus:border-uecg-blue focus:outline-none aria-[invalid=true]:border-rose-500"
+      />
+    </label>
   )
 }

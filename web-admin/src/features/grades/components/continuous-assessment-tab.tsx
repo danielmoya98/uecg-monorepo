@@ -236,9 +236,9 @@ export const ContinuousAssessmentTab = ({
                           type="button"
                           onClick={async () => {
                             const ok = await confirm({
-                              title: 'Eliminar actividad',
-                              description: `Se eliminará "${item.title}" con su registro y la planilla se recalculará.`,
-                              confirmLabel: 'Eliminar',
+                              title: `¿Eliminar la actividad «${item.title}»?`,
+                              consequences: ['Se borran las notas registradas en esa actividad.', 'La planilla se recalcula.'],
+                              confirmLabel: 'Eliminar actividad',
                               tone: 'danger',
                             })
                             if (ok) deleteMutation.mutate(item.id)
