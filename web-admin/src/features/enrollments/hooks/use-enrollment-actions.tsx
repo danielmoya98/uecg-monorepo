@@ -6,6 +6,7 @@ import { confirm } from '@/shared/ui'
 import { logger } from '@/shared/utils/logger'
 import { asApiError, apiErrorMessage } from '@/shared/api/api-error'
 import type { EnrollmentRow } from "../types/enrollments.types";
+import { previewPdf } from "@/shared/lib/pdf-preview"
 
 export const useEnrollmentActions = (canManageEnrollments: boolean, refetch: () => void) => {
   const [isApproveDrawerOpen, setIsApproveDrawerOpen] = useState(false);
@@ -49,7 +50,7 @@ export const useEnrollmentActions = (canManageEnrollments: boolean, refetch: () 
 
     try {
       const fullData = await EnrollmentsService.getDetails(id);
-      toast.loading("Generando documento oficial...", { id: "pdf-toast" });
+      toast.loading("Generando la ficha RUDE...", { id: "pdf-toast" });
 
       // Importaciones dinámicas para no bloquear el bundle inicial
       const { pdf } = await import("@react-pdf/renderer");
@@ -57,16 +58,13 @@ export const useEnrollmentActions = (canManageEnrollments: boolean, refetch: () 
 
       const blob = await pdf(<RudePdfTemplate data={fullData} />).toBlob();
 
-      const url = URL.createObjectURL(blob);
-      const link = document.createElement("a");
-      link.href = url;
-      link.download = `RUDE_2026_${fullData.student?.names.replace(/\s+/g, "_") || "Estudiante"}.pdf`;
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-      URL.revokeObjectURL(url);
-
-      toast.success("Proceso de impresión finalizado.", { id: "pdf-toast" });
+      const studentName = [fullData.student?.names, fullData.student?.lastNamePaterno].filter(Boolean).join(" ");
+      previewPdf(
+        blob,
+        `RUDE_2026_${fullData.student?.names.replace(/\s+/g, "_") || "Estudiante"}.pdf`,
+        `Ficha RUDE${studentName ? ` · ${studentName}` : ""}`,
+      );
+      toast.dismiss("pdf-toast");
     } catch (caught) {
       const error = asApiError(caught);
       logger.error(error);

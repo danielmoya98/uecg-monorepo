@@ -194,7 +194,7 @@ export function AttendanceExportDialog({ open, onClose, defaultClassroomId }: Pr
           </button>
           <Button variant="primary" size="lg" onClick={submit} disabled={!canSubmit} className="flex-1">
             {isExporting ? <Spinner size="md" label="" /> : <FileDown className="w-4 h-4" />}
-            Descargar PDF
+            Ver PDF
           </Button>
         </div>
       </div>

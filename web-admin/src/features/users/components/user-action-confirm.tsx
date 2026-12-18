@@ -53,7 +53,7 @@ export default function UserActionConfirm({
       iconColor: 'text-uecg-blue',
       title: '¿RESTAURAR CREDENCIALES?',
       subtitle:
-        'Se generará una contraseña temporal aleatoria de primer ingreso y se descargará automáticamente la Credencial Oficial en formato PDF para el titular.',
+        'Se generará una contraseña temporal aleatoria de primer ingreso y se abrirá para ver o descargar la Credencial Oficial en formato PDF para el titular.',
       btnText: 'Generar Nueva Clave',
       btnClass:
         'bg-uecg-blue text-white hover:bg-uecg-dark border border-uecg-blue hover:border-uecg-dark',

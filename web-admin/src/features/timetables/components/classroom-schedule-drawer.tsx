@@ -234,7 +234,7 @@ export function ClassroomScheduleDrawer({
                 <FileText className="w-4 h-4" />
               )}
               <span className="hidden sm:block">
-                {isDownloadingPdf ? 'Generando...' : 'Generar PDF'}
+                {isDownloadingPdf ? 'Generando...' : 'Ver PDF'}
               </span>
             </Button>
             <IconButton label="Cerrar cajón" variant="danger" size="sm"

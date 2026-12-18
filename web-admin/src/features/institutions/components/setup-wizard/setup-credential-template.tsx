@@ -326,7 +326,6 @@ export const SetupCredentialTemplate = ({ data }: { data: SetupCredentialData })
               </View>
 
               <View style={styles.headerRight}>
-                <Text style={styles.badgeOfficial}>Documento Oficial</Text>
                 <Text style={styles.headerOfficeText}>Despacho de Dirección</Text>
                 <Text style={styles.headerRueText}>RUE/SIE: {data.rueCode}</Text>
               </View>
@@ -343,7 +342,7 @@ export const SetupCredentialTemplate = ({ data }: { data: SetupCredentialData })
                   <Text style={styles.value}>{data.institutionName}</Text>
                 </View>
                 <View style={styles.gridCol2}>
-                  <Text style={styles.label}>Código RUE / SIE Oficial</Text>
+                  <Text style={styles.label}>Código RUE / SIE</Text>
                   <Text style={styles.value}>{data.rueCode}</Text>
                 </View>
                 <View style={styles.gridCol2}>
@@ -460,14 +459,14 @@ export const SetupCredentialTemplate = ({ data }: { data: SetupCredentialData })
               </View>
               <View style={styles.signatureBox}>
                 <View style={styles.signatureLine} />
-                <Text style={styles.signatureLabel}>Sello Oficial del Establecimiento</Text>
+                <Text style={styles.signatureLabel}>Sello del establecimiento</Text>
                 <Text style={styles.signatureSub}>Unidad Educativa Colegio Che Guevara</Text>
               </View>
             </View>
 
             <View style={styles.footer}>
               <Text style={styles.footerLeft}>
-                Emisión Oficial: {data.issuedAt} &bull; Plataforma Digital UECG
+                Generado por el sistema UECG: {data.issuedAt}
               </Text>
               <Text style={styles.footerRight}>
                 Ley N° 070 Avelino Siñani - Elizardo Pérez

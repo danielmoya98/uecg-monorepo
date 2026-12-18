@@ -169,7 +169,7 @@ const StudentsTableRow = ({
               ...(capabilities.identity ? [{ label: 'Generar credencial', icon: <QrCode />, onSelect: () => onOpenCarnet(student) }] : []),
               ...(onOpenGuardians ? [{ label: 'Tutores vinculados', icon: <Users />, onSelect: () => onOpenGuardians(student) }] : []),
               ...(onOpenAnnualReport ? [{ label: 'Boletín anual', icon: <Award />, onSelect: () => onOpenAnnualReport(student) }] : []),
-              ...(capabilities.bulletin ? [{ label: 'Descargar boletín', icon: <Printer />, onSelect: () => void handleDownload() }] : []),
+              ...(capabilities.bulletin ? [{ label: 'Ver boletín', icon: <Printer />, onSelect: () => void handleDownload() }] : []),
               ...(capabilities.manage
                 ? [
                     {

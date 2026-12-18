@@ -20,6 +20,7 @@ import { logger } from '@/shared/utils/logger'
 import type { useUsersData } from '../hooks/use-users-data'
 import type { CredentialTemplateProps } from './credential-template'
 import { useResetOnChange } from '@/shared/hooks/use-reset-on-change'
+import { previewPdf } from '@/shared/lib/pdf-preview'
 
 type UsersData = ReturnType<typeof useUsersData>
 
@@ -140,20 +141,13 @@ export default function UserDrawer({
   // Compilar Credencial PDF
   const generatePDF = async (filename: string, pdfData: CredentialTemplateProps) => {
     setIsGeneratingPDF(true)
-    toast('Compilando Credencial PDF...', { icon: <FileText className="w-4 h-4" /> })
+    toast('Generando la credencial...', { icon: <FileText className="w-4 h-4" /> })
 
     try {
       const { pdf } = await import('@react-pdf/renderer')
       const { CredentialTemplate } = await import('./credential-template')
       const blob = await pdf(<CredentialTemplate {...pdfData} />).toBlob()
-      const url = URL.createObjectURL(blob)
-      const link = document.createElement('a')
-      link.href = url
-      link.download = filename
-      document.body.appendChild(link)
-      link.click()
-      document.body.removeChild(link)
-      URL.revokeObjectURL(url)
+      previewPdf(blob, filename, `Credencial · ${pdfData.fullName ?? filename}`)
     } catch (error) {
       logger.error(error)
       toast.error('Error al compilar el PDF')

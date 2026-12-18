@@ -26,6 +26,7 @@ import AnnualReportDrawer from "./AnnualReportDrawer";
 import { logger } from '@/shared/utils/logger'
 import type { StudentRow } from '../types/student-row'
 import { studentsPagePermissions } from '../lib/students-permissions'
+import { previewPdf } from '@/shared/lib/pdf-preview'
 
 export default function StudentsPage() {
   // 1. Permisos ABAC síncronos desde TanStack Router Context
@@ -143,18 +144,9 @@ export default function StudentsPage() {
 
       const blob = await pdf(<BolivianLibreta data={bulletinData} />).toBlob();
 
-      const url = URL.createObjectURL(blob);
-      const link = document.createElement("a");
-      link.href = url;
       const safeName = studentName.replace(/[^a-zA-Z0-9]/g, "_");
-      link.download = `Boletin_Notas_${safeName}.pdf`;
-
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-      URL.revokeObjectURL(url);
-
-      toast.success("¡Boletín de notas descargado!", { id: toastId });
+      previewPdf(blob, `Boletin_Notas_${safeName}.pdf`, `Boletín de notas · ${studentName}`);
+      toast.dismiss(toastId);
     } catch (error) {
       logger.error("Error descargando libreta:", error);
       toast.error("Ocurrió un error al compilar el PDF de calificaciones.", { id: toastId });

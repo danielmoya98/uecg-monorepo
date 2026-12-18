@@ -94,7 +94,7 @@ const EnrollmentsTableRow = ({
                             title={req.rudeCode ? 'Revisión RUDE · con código SIE' : 'Revisión RUDE'}
                             disabled={generatingPdfId !== null}
                             items={[
-                                { label: 'Imprimir RUDE', icon: <Printer />, onSelect: () => onPrint(req.id) },
+                                { label: 'Ver ficha RUDE', icon: <Printer />, onSelect: () => onPrint(req.id) },
                                 { label: 'Aprobar', icon: <Check />, onSelect: () => onApprove(req) },
                                 { label: 'Rechazar', icon: <X />, tone: 'danger', separatorBefore: true, onSelect: () => onReject(req.id, req.studentName) },
                             ]}

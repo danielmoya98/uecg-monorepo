@@ -210,15 +210,6 @@ const styles = StyleSheet.create({
     fontSize: 6.5,
     color: GRAY,
   },
-  watermark: {
-    position: 'absolute',
-    top: 210,
-    left: 150,
-    fontSize: 64,
-    fontFamily: 'Helvetica-Bold',
-    color: '#E6E8EE',
-    transform: 'rotate(-18deg)',
-  },
 });
 
 /* ───────────────────────── Utilidades de diseño ───────────────────────── */
@@ -294,7 +285,7 @@ function buildLayout(data: GradeSheetData<any>) {
 /* ───────────────────────── Componentes ───────────────────────── */
 
 function Header({ data }: { data: GradeSheetData<any> }) {
-  const badgeColor = data.isDraft ? RED : '#067647';
+  const badgeColor = '#4b5563';
   return (
     <View>
       <View style={styles.header}>
@@ -312,14 +303,15 @@ function Header({ data }: { data: GradeSheetData<any> }) {
               .join('  ·  ')}
           </Text>
         </View>
-        <View style={[styles.badge, { borderColor: badgeColor }]}>
-          <Text style={[styles.badgeText, { color: badgeColor }]}>
-            {data.isDraft ? 'BORRADOR' : 'DOCUMENTO OFICIAL'}
-          </Text>
-          {data.isDraft && data.draftReason ? (
-            <Text style={{ fontSize: 6, color: badgeColor, marginTop: 1 }}>{data.draftReason}</Text>
-          ) : null}
-        </View>
+        {/* Sin sello de estado (IDEAS §13). Con el periodo abierto, un dato neutro: a qué fecha son las notas. */}
+        {data.isDraft ? (
+          <View style={[styles.badge, { borderColor: badgeColor }]}>
+            <Text style={[styles.badgeText, { color: badgeColor }]}>NOTAS AL {data.emittedAt.split(',')[0].trim()}</Text>
+            {data.draftReason ? (
+              <Text style={{ fontSize: 6, color: badgeColor, marginTop: 1 }}>{data.draftReason}</Text>
+            ) : null}
+          </View>
+        ) : null}
       </View>
 
       <View style={styles.titleBand}>
@@ -527,7 +519,6 @@ export function GradeSheetPdf({ data }: { data: GradeSheetData<any> }) {
         const isLast = pageIdx === pages.length - 1;
         return (
           <Page key={pageIdx} size="A4" orientation="landscape" style={styles.page}>
-            {data.isDraft ? <Text style={styles.watermark} fixed>BORRADOR</Text> : null}
             <Header data={data} />
             <View style={styles.tableWrap}>
               <TableHead data={data} layout={layout} />

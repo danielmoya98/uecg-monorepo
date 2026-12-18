@@ -2,11 +2,12 @@ import { useState } from 'react'
 import { toast } from 'sonner'
 import { api } from '@/shared/api/client'
 import { apiErrorMessage } from '@/shared/api/api-error'
+import { fileNameFromDisposition, previewPdf } from '@/shared/lib/pdf-preview'
 
 export type GradeSheetType = 'TRIMESTER' | 'ANNUAL'
 
 /**
- * Descarga la sábana de notas en PDF con el formato oficial de la unidad educativa.
+ * Genera la sábana de notas en PDF y la abre en el visor previo.
  * El API limita el contenido: los docentes solo reciben sus materias.
  */
 export function useGradeSheetExport() {
@@ -27,7 +28,7 @@ export function useGradeSheetExport() {
     }
 
     const toastId = toast.loading('Generando PDF...', {
-      description: 'Armando la sábana con el formato oficial.',
+      description: 'Armando la sábana de notas.',
     })
     setIsExporting(true)
     try {
@@ -37,21 +38,12 @@ export function useGradeSheetExport() {
       })
       const blob = new Blob([response.data], { type: 'application/pdf' })
 
-      const disposition: string = response.headers?.['content-disposition'] ?? ''
-      const match = /filename="?([^";]+)"?/i.exec(disposition)
-      const fileName =
-        match?.[1] ?? `Sabana_${params.type === 'ANNUAL' ? 'anual' : 'trimestral'}.pdf`
-
-      const url = window.URL.createObjectURL(blob)
-      const link = document.createElement('a')
-      link.href = url
-      link.setAttribute('download', fileName)
-      document.body.appendChild(link)
-      link.click()
-      link.parentNode?.removeChild(link)
-      window.URL.revokeObjectURL(url)
-
-      toast.success('Sábana descargada.', { id: toastId })
+      const fileName = fileNameFromDisposition(
+        response.headers?.['content-disposition'],
+        `Sabana_${params.type === 'ANNUAL' ? 'anual' : 'trimestral'}.pdf`,
+      )
+      previewPdf(blob, fileName, params.type === 'ANNUAL' ? 'Sábana anual de notas' : 'Sábana trimestral de notas')
+      toast.dismiss(toastId)
     } catch (error) {
       toast.error(apiErrorMessage(error, 'No se pudo generar la sábana en PDF.'), { id: toastId })
     } finally {

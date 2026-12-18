@@ -22,6 +22,7 @@ import { useDocumentTitle } from '@/shared/hooks/use-document-title'
 
 import { logger } from '@/shared/utils/logger'
 import { apiErrorMessage } from '@/shared/api/api-error'
+import { previewPdf } from '@/shared/lib/pdf-preview'
 
 const STEPS = [
   {
@@ -142,15 +143,7 @@ export default function SetupWizardPage() {
       const { pdf } = await import('@react-pdf/renderer');
       const { SetupCredentialTemplate } = await import('./setup-credential-template');
       const blob = await pdf(<SetupCredentialTemplate data={enrichedData} />).toBlob();
-      const url = URL.createObjectURL(blob);
-      const link = document.createElement('a');
-      link.href = url;
-      link.download = `Acta_Inicial_UECG_${dataToDownload.rueCode}.pdf`;
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-      URL.revokeObjectURL(url);
-      toast.success('Acta oficial descargada con éxito');
+      previewPdf(blob, `Acta_Inicial_UECG_${dataToDownload.rueCode}.pdf`, 'Acta inicial y credencial de acceso');
     } catch (err) {
       logger.error('Error al compilar PDF:', err);
       toast.error('Error al compilar el PDF de credencial');
@@ -465,7 +458,7 @@ export default function SetupWizardPage() {
               className="w-full sm:w-auto px-6 py-3 text-xs font-black uppercase tracking-wider border-2 border-uecg-blue text-uecg-blue hover:bg-blue-50 transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
             >
               <FileText className="w-4 h-4" />
-              {isGeneratingPdf ? 'Generando PDF...' : 'Descargar Acta Oficial en PDF'}
+              {isGeneratingPdf ? 'Generando PDF...' : 'Ver acta inicial (PDF)'}
             </button>
 
             <Button variant="success" size="lg"

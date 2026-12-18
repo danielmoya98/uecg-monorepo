@@ -4,6 +4,7 @@ import { numeroALetras } from "@/shared/utils/number-to-letters";
 import { QUALITATIVE_LEGEND, qualitativeOf } from "@/shared/utils/qualitative-scale";
 import { GRADE_DISPLAY_MAP } from "@/features/classrooms/types/classrooms.types";
 import { shiftLabel } from "@/shared/lib/shift-label";
+import { generatedLine } from "@/shared/lib/pdf-preview";
 
 // Interfaces estrictas para erradicar el tipo 'any'
 export interface Asignatura {
@@ -132,6 +133,8 @@ const styles = StyleSheet.create({
   tableCell: { margin: "auto", marginTop: 2, fontSize: 7 },
 });
 
+
+
 export const BolivianLibreta = ({ data }: BolivianLibretaProps) => {
   const student = data?.student || { names: "", lastNamePaterno: "", lastNameMaterno: "", rudeCode: "" };
   const institution = data?.institution || { name: "", rueCode: "", district: "", department: "", dependencyType: "" };
@@ -147,7 +150,7 @@ export const BolivianLibreta = ({ data }: BolivianLibretaProps) => {
           <View style={styles.headerCenter}>
             <Text style={styles.titleMain}>Boletín de Notas</Text>
             <Text style={styles.titleSub}>
-              Documento informativo · Educación {classroom.level || "Primaria"} Comunitaria Vocacional
+              Educación {classroom.level || "Primaria"} Comunitaria Vocacional
             </Text>
           </View>
         </View>
@@ -288,25 +291,10 @@ export const BolivianLibreta = ({ data }: BolivianLibretaProps) => {
           Valoración cualitativa (Reglamento de Evaluación, art. 50): {QUALITATIVE_LEGEND}
         </Text>
 
-        {/* Aviso: no es el documento oficial (la libreta oficial la emite el SIE). */}
-        <View
-          style={{
-            marginTop: 18,
-            padding: 8,
-            borderWidth: 1,
-            borderColor: "#9ca3af",
-            borderStyle: "dashed",
-            backgroundColor: "#fafafa",
-          }}
-        >
-          <Text style={{ fontSize: 7, fontWeight: "bold", color: "#111827", textAlign: "center" }}>
-            DOCUMENTO INFORMATIVO — SIN VALOR OFICIAL
-          </Text>
-          <Text style={{ fontSize: 6.5, color: "#4b5563", textAlign: "center", marginTop: 3 }}>
-            Resumen de las notas registradas en el sistema de la Unidad Educativa a la fecha de emisión.
-            No reemplaza a la Libreta Escolar Electrónica oficial emitida por el SIE del Ministerio de Educación.
-          </Text>
-        </View>
+        {/* Sin leyenda de estado (IDEAS §13): solo cuándo salió, para que se sepa a qué fecha son las notas. */}
+        <Text style={{ fontSize: 6.5, color: "#6b7280", textAlign: "center", marginTop: 18 }}>
+          {generatedLine()}
+        </Text>
       </Page>
     </Document>
   );
