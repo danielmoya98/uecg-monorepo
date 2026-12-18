@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:uecg_app/core/motion/app_motion.dart';
 import 'package:uecg_app/core/theme/app_theme.dart';
+import 'package:uecg_app/core/widgets/level_badge.dart';
 import '../providers/guardian_providers.dart';
 
 /// Selector global de hijo. Con un solo hijo muestra su nombre y curso; con
@@ -60,14 +61,21 @@ class ChildSwitcher extends ConsumerWidget {
                           color: isSelected ? AppTheme.onBlue : AppTheme.inkBlack,
                         ),
                       ),
-                      Text(
-                        child.course,
-                        style: textTheme.bodyLarge?.copyWith(
-                          fontSize: 10.5,
-                          color: isSelected
-                              ? AppTheme.onBlue.withValues(alpha: 0.75)
-                              : AppTheme.slateGray,
-                        ),
+                      Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          LevelDot(level: child.level ?? child.course, size: 7),
+                          const SizedBox(width: 5),
+                          Text(
+                            child.course,
+                            style: textTheme.bodyLarge?.copyWith(
+                              fontSize: 10.5,
+                              color: isSelected
+                                  ? AppTheme.onBlue.withValues(alpha: 0.75)
+                                  : AppTheme.slateGray,
+                            ),
+                          ),
+                        ],
                       ),
                     ],
                   ),
