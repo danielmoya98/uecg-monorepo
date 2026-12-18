@@ -9,13 +9,16 @@ import {
 import type { AttendanceSettingsPayload } from '../types/institutions.types';
 import SwissSelect from './swiss-select';
 import { Button } from '@/shared/ui'
+import { useUnsavedChanges } from '@/shared/hooks/use-unsaved-changes'
+import { formSaver } from '@/shared/lib/unsaved-changes'
 
 interface AttendanceSettingsPanelProps {
   initialData: AttendanceSettingsPayload | null;
   isSubmitting: boolean;
   /** Recién guardado: el botón muestra «✓ Guardado» (1,5 s). */
   saved?: boolean;
-  onSubmit: (data: AttendanceSettingsPayload) => void;
+  /** Resuelve `true` si quedó guardado (lo usa el aviso de cambios sin guardar). */
+  onSubmit: (data: AttendanceSettingsPayload) => void | Promise<boolean>;
 }
 
 export default function AttendanceSettingsPanel({
@@ -30,7 +33,7 @@ export default function AttendanceSettingsPanel({
     reset,
     control,
     setValue,
-    formState: { errors },
+    formState: { errors, isDirty },
   } = useForm<AttendanceSettingsFormValues>({
     resolver: zodResolver(attendanceSettingsSchema) as Resolver<AttendanceSettingsFormValues>,
     defaultValues: {
@@ -56,8 +59,11 @@ export default function AttendanceSettingsPanel({
   const notifFreq = watchedNotificationFrequency;
 
   const handleFormSubmit = (data: AttendanceSettingsFormValues) => {
-    onSubmit(data);
+    return onSubmit(data);
   };
+
+  // Aviso al cerrar o salir con cambios sin guardar (DECISIONES_UX §12).
+  useUnsavedChanges(isDirty, { label: 'la configuración de asistencia', save: formSaver(handleSubmit, handleFormSubmit) });
 
   return (
     <section className="bg-white border border-uecg-line shadow-sm">

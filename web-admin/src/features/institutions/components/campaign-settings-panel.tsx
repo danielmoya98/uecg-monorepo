@@ -8,13 +8,16 @@ import {
 } from '../schemas/institutions.schema';
 import type { CampaignSettingsPayload } from '../types/institutions.types';
 import { Button } from '@/shared/ui'
+import { useUnsavedChanges } from '@/shared/hooks/use-unsaved-changes'
+import { formSaver } from '@/shared/lib/unsaved-changes'
 
 interface CampaignSettingsPanelProps {
   initialData: CampaignSettingsPayload | null;
   isSubmitting: boolean;
   /** Recién guardado: el botón muestra «✓ Guardado» (1,5 s). */
   saved?: boolean;
-  onSubmit: (data: CampaignSettingsPayload) => void;
+  /** Resuelve `true` si quedó guardado (lo usa el aviso de cambios sin guardar). */
+  onSubmit: (data: CampaignSettingsPayload) => void | Promise<boolean>;
 }
 
 export default function CampaignSettingsPanel({
@@ -29,7 +32,7 @@ export default function CampaignSettingsPanel({
     reset,
     control,
     setValue,
-    formState: { errors },
+    formState: { errors, isDirty },
   } = useForm<CampaignSettingsFormValues>({
     resolver: zodResolver(campaignSettingsSchema) as Resolver<CampaignSettingsFormValues>,
     defaultValues: {
@@ -59,8 +62,11 @@ export default function CampaignSettingsPanel({
   };
 
   const handleFormSubmit = (data: CampaignSettingsFormValues) => {
-    onSubmit(data);
+    return onSubmit(data);
   };
+
+  // Aviso al cerrar o salir con cambios sin guardar (DECISIONES_UX §12).
+  useUnsavedChanges(isDirty, { label: 'las políticas de campaña RUDE', save: formSaver(handleSubmit, handleFormSubmit) });
 
   return (
     <section className="bg-white border border-uecg-line shadow-sm">

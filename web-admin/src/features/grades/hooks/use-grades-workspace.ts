@@ -1,5 +1,7 @@
 import { useWorkingYear } from '@/features/academic-years/hooks/use-working-year'
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useMemo } from 'react'
+import { useUnsavedChanges } from '@/shared/hooks/use-unsaved-changes'
+import { leaveThen } from '@/shared/lib/unsaved-changes'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { useNavigate, useRouteContext } from '@tanstack/react-router'
 import { toast } from 'sonner'
@@ -66,22 +68,27 @@ export const useGradesWorkspace = () => {
   })
 
   // 5. Sincronización del Diccionario Local
+  // Lo que dice el servidor: base para saber si hay notas sin guardar.
+  const savedDict = useMemo(() => {
+    const dict: Record<string, GradeInput> = {}
+    studentsGrades?.forEach((s) => {
+      dict[s.enrollmentId] = {
+        ser: s.grade?.scoreSer?.toString() ?? '',
+        saber: s.grade?.scoreSaber?.toString() ?? '',
+        hacer: s.grade?.scoreHacer?.toString() ?? '',
+        auto: s.grade?.scoreAuto?.toString() ?? '',
+        recovery: s.grade?.recoveryScore?.toString() ?? '',
+      }
+    })
+    return dict
+  }, [studentsGrades])
+
   useEffect(() => {
     if (studentsGrades) {
-      const initialDict: Record<string, GradeInput> = {}
-      studentsGrades.forEach((s) => {
-        initialDict[s.enrollmentId] = {
-          ser: s.grade?.scoreSer?.toString() ?? '',
-          saber: s.grade?.scoreSaber?.toString() ?? '',
-          hacer: s.grade?.scoreHacer?.toString() ?? '',
-          auto: s.grade?.scoreAuto?.toString() ?? '',
-          recovery: s.grade?.recoveryScore?.toString() ?? '',
-        }
-      })
       // eslint-disable-next-line react-hooks/set-state-in-effect
-      setGradesDict(initialDict)
+      setGradesDict(savedDict)
     }
-  }, [studentsGrades])
+  }, [studentsGrades, savedDict])
 
   const handleScoreChange = (enrollmentId: string, field: keyof GradeInput, value: string) => {
     setGradesDict((prev) => ({
@@ -111,7 +118,8 @@ export const useGradesWorkspace = () => {
   const gradingMode: GradingMode = currentYear?.gradingMode ?? 'DIRECT_SHEET'
   const isNotebookMode = gradingMode === 'PEDAGOGICAL_NOTEBOOK'
 
-  const handleBulkSave = () => {
+  /** Guarda la planilla; resuelve `true` si quedó guardada. */
+  const handleBulkSave = (): Promise<boolean> => {
     const withGrade = new Set((studentsGrades ?? []).filter((s) => s.grade).map((s) => s.enrollmentId))
     const payloadGrades = Object.entries(gradesDict)
       // En el cuaderno pedagógico la planilla se calcula sola: solo viajan reforzamiento y
@@ -132,16 +140,20 @@ export const useGradesWorkspace = () => {
       }))
     if (payloadGrades.length === 0) {
       toast.info('Aún no hay notas calculadas desde el cuaderno pedagógico.')
-      return
+      return Promise.resolve(false)
     }
 
-    void saveFeedback.track(
-      bulkSaveMutation.mutateAsync({
-        teacherAssignmentId: selectedAssignment,
-        trimesterId: selectedTrimester,
-        grades: payloadGrades,
-      }),
-    )
+    return saveFeedback
+      .track(
+        bulkSaveMutation
+          .mutateAsync({
+            teacherAssignmentId: selectedAssignment,
+            trimesterId: selectedTrimester,
+            grades: payloadGrades,
+          })
+          .then(() => true),
+      )
+      .then((ok) => ok === true)
   }
 
   // 7. Preparación de Opciones para UI
@@ -175,6 +187,15 @@ export const useGradesWorkspace = () => {
   const activeExtension = extensionCheck?.extension
   const canEdit = isCurrentTrimesterOpen || hasActiveExtension
 
+  // Aviso de cambios sin guardar (DECISIONES_UX §12): al salir de la página y al cambiar
+  // de curso, materia o trimestre, que también descartan lo escrito.
+  const isDirty = !!studentsGrades && JSON.stringify(gradesDict) !== JSON.stringify(savedDict)
+  useUnsavedChanges(isDirty, { label: 'la planilla de notas', save: canEdit ? handleBulkSave : undefined })
+  const guarded =
+    <T,>(set: (v: T) => void) =>
+    (v: T) =>
+      leaveThen(() => set(v))
+
   const classroomsOptions = (classroomsData?.data || []).map((c) => ({
     value: c.id,
     label: `${c.grade} "${c.section}" - ${c.level}`,
@@ -191,11 +212,11 @@ export const useGradesWorkspace = () => {
     hasAccess,
     canManageGrades,
     selectedTrimester,
-    setSelectedTrimester,
+    setSelectedTrimester: guarded(setSelectedTrimester),
     selectedClassroom,
-    setSelectedClassroom,
+    setSelectedClassroom: guarded(setSelectedClassroom),
     selectedAssignment,
-    setSelectedAssignment,
+    setSelectedAssignment: guarded(setSelectedAssignment),
     trimestersOptions,
     classroomsOptions,
     assignmentsOptions,

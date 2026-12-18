@@ -63,6 +63,7 @@ export const useInstitutionData = () => {
     isSubmitting: saveMutation.isPending,
     // «Guardando…» → «✓ Guardado» (1,5 s): la página de configuración no se cierra al guardar.
     isSaved: saveFeedback.saved,
-    saveInstitution: (data: InstitutionPayload) => void saveFeedback.track(saveMutation.mutateAsync(data)),
+    saveInstitution: (data: InstitutionPayload) =>
+      saveFeedback.track(saveMutation.mutateAsync(data).then(() => true)).then((ok) => ok === true),
   };
 };

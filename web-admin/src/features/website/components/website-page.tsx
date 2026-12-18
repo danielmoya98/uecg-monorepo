@@ -5,6 +5,8 @@ import { Button, SwissEmptyState, Tabs, confirm, SkeletonDetail } from '@/shared
 import { useResetWebsiteSection, useSaveWebsiteSection, useWebsite } from '../hooks/use-website'
 import { FieldInput, ListEditor, inputClass, labelClass, type Catalogs, type FieldDef } from './list-editor'
 import { missingFields } from '../lib/missing-fields'
+import { useUnsavedChanges } from '@/shared/hooks/use-unsaved-changes'
+import { leaveThen } from '@/shared/lib/unsaved-changes'
 import type {
   WebsiteAchievement,
   WebsiteActivity,
@@ -84,7 +86,10 @@ export default function WebsitePage() {
         <div className="border border-uecg-line bg-uecg-card">
           <Tabs
             value={tab}
-            onValueChange={(v) => setTab(v as WebsiteSectionKey)}
+            onValueChange={(v) =>
+              // Cambiar de pestaña desmonta la sección: pregunta si hay cambios sin publicar.
+              leaveThen(() => setTab(v as WebsiteSectionKey))
+            }
             aria-label="Secciones del sitio web"
             items={TABS.map((t) => ({ value: t.value, label: t.label, icon: t.icon }))}
           />
@@ -154,6 +159,9 @@ interface FooterProps {
 
 function SectionFooter({ section, meta, dirty, saving, onSave }: FooterProps) {
   const reset = useResetWebsiteSection(section)
+  const sectionName = TABS.find((t) => t.value === section)?.label ?? section
+  // Aviso al salir o cambiar de pestaña con cambios sin publicar (DECISIONES_UX §12).
+  useUnsavedChanges(dirty, { label: `la sección «${sectionName}» del sitio web` })
   const handleReset = async () => {
     const ok = await confirm({
       title: `¿Restablecer la sección «${TABS.find((t) => t.value === section)?.label ?? section}»?`,

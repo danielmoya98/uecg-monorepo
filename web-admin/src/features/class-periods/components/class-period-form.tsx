@@ -4,6 +4,7 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { classPeriodSchema, type ClassPeriodFormValues } from '../schemas/class-periods.schema'
 import type { ClassPeriod, ClassPeriodPayload, ShiftType } from '../types/class-periods.types'
 import { Button } from '@/shared/ui'
+import { useUnsavedChanges } from '@/shared/hooks/use-unsaved-changes'
 import { nextBlockFrom } from '../lib/next-block'
 
 interface ClassPeriodFormProps {
@@ -32,7 +33,7 @@ export default function ClassPeriodForm({
     register,
     handleSubmit,
     reset,
-    formState: { errors },
+    formState: { errors, isDirty },
   } = useForm<ClassPeriodFormValues>({
     resolver: zodResolver(classPeriodSchema),
     defaultValues: {
@@ -45,6 +46,9 @@ export default function ClassPeriodForm({
       isActive: initialData?.isActive ?? true,
     },
   })
+
+  // Aviso al salir con el bloque a medio escribir (DECISIONES_UX §12).
+  useUnsavedChanges(isDirty, { label: 'el bloque horario' })
 
   // Sincronizar los defaultValues del formulario cuando cambien las props del padre o initialData
   useEffect(() => {
