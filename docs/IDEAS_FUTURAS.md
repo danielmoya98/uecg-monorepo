@@ -18,11 +18,18 @@
 | 3 | Cuaderno de comunicados digital con autorizaciones firmadas | api + mobile + web | 6 |
 | 4 | ⚠️ Chat propio por curso | api + mobile + web | 8 |
 | 5 | Modo auditor: antes/después de cada dato | api + web | 6 |
-| 6 | ⚠️ Subida de archivos (justificaciones con foto) | api + mobile | 5 |
+| 6 | ⚠️ Subida de archivos (justificaciones con foto) en Neon Object Storage | api + mobile | 5 |
 | 7 | ⚠️ RUDE desde una foto (lectura asistida) | mobile + api | 7 (9 si fuera 100 % automático) |
 | 8 | Búsqueda y comandos por voz en el panel web | web | 3 (6 con comandos) |
 | 9 | Alertas tempranas de estudiantes en riesgo | api + web | 6 |
 | 10 | Eventos de dominio en la API | api | 4 |
+| 11 | App móvil del director (resumen y aprobaciones) | mobile + api | 6 |
+| 12 | Asesor de curso (docente con vista del curso completo) | api + web + mobile | 5 |
+| 13 | Doble factor para Super Admin y Director | api + web | 5 |
+| 14 | 🔑 **Delegación temporal de permisos** (observación de la defensa, prioridad alta) | api + web + mobile | 5 (6 con padres) |
+| 15 | 🎨 **Colores por nivel educativo** (observación de la defensa, prioridad alta) | web + mobile + landing | 3 |
+| 16 | 📱 **Recordar la última cuenta + huella** (observación de la defensa, prioridad alta) | mobile (+ api en el nivel B) | 4 (6 con el nivel B) |
+| 17 | 📄 **Visor de PDF antes de descargar + reportes sin leyendas de estado** (observación de la defensa, prioridad alta) | web (+ api) | 3 |
 
 El detalle de cada área está más abajo. El **orden sugerido** está al final.
 
@@ -191,14 +198,24 @@ Cambia la decisión vigente de usar solo push y WhatsApp manual.
 Cambia la decisión vigente de no subir archivos.
 
 * **Primer uso:** foto como respaldo de una justificación de falta. Después: adjuntos del cuaderno y del chat.
-* **Requisitos:**
-  - Almacenamiento compatible con S3 (MinIO en local, Cloudflare R2 en línea).
-  - URLs firmadas que vencen.
-  - Acceso con ABAC: solo el tutor, el docente del curso y la dirección.
-  - Compresión en el celular antes de subir (por ejemplo, máximo 1600 px y JPEG al 80 %).
-  - Validación de tipo y tamaño (imágenes y PDF; por ejemplo, máximo 5 MB).
-  - Borrado al vencer la retención.
-* **Privacidad:** son documentos de menores. Nunca se exponen con URLs públicas y todo acceso se registra en la auditoría.
+* **Almacenamiento recomendado: Neon Object Storage.** Es el mismo proyecto de Neon que ya se usa como staging (`us-east-1`, una de las regiones habilitadas).
+  - **Plan gratis:** 5 GB de archivos por proyecto, y 5 GB al mes de transferencia compartidos con la base de datos. En los planes pagos: USD 0,023 por GB al mes, sin costo por operación. Una foto comprimida pesa ~200 KB, así que entran ~25.000.
+  - **Compatible con S3:** funciona con `@aws-sdk/client-s3` (con `forcePathStyle: true`) o con `files-sdk` y su adaptador `neon`. Variables: `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_ENDPOINT_URL_S3` y `AWS_REGION`.
+  - **Se ramifica con la base de datos:** una rama de Neon recibe una copia de las filas **y de los archivos** a los que apuntan, sin duplicar espacio. Se puede probar en staging sin tocar los datos reales.
+  - **URLs firmadas** que vencen (de 5 minutos a 7 días), tanto para subir como para leer. No tiene CDN, pero para estos archivos no hace falta.
+  - **Verificar antes de usarlo** (la documentación no lo aclara al 2026-12-17):
+    - si el servicio es estable o beta;
+    - una subida de prueba desde la API, que corre fuera de Neon;
+    - si los archivos se cifran al guardarse y qué cubre el acuerdo de tratamiento de datos (DPA) para documentos de menores.
+* **Arquitectura (dificultad 5):**
+  1. **En la API:** un `StoragePort` con dos adaptadores, uno para Neon (staging y en línea) y otro para MinIO o una carpeta local (desarrollo en la PC, según la regla de ejecución 100 % local).
+  2. **Subida:** la app pide permiso a la API → la API revisa con ABAC si puede subir y devuelve una URL firmada de subida por 5 minutos → la app sube directo a Neon → la API guarda en Postgres **la clave del archivo**, no el archivo.
+  3. **Lectura:** la API revisa con ABAC (solo el tutor, el docente del curso y la dirección) y entrega una URL firmada de pocos minutos. Cada lectura se registra en la auditoría.
+  4. **En el celular:** comprimir antes de subir (máximo 1600 px y JPEG al 80 %) con `image_picker` y `flutter_image_compress`.
+  5. **Validaciones:** solo imágenes y PDF, de hasta 5 MB.
+  6. **Retención:** borrar los archivos al vencer su plazo.
+* **Alternativas:** MinIO en un servidor propio, o Cloudflare R2.
+* **Privacidad:** son documentos de menores. Nunca se exponen con URLs públicas y todo acceso queda en la auditoría.
 
 ### 6.4 ⚠️ RUDE desde una foto (dificultad 7; 9 si fuera 100 % automático)
 * **Realidad:** el RUDE es un formulario largo, muchas veces escrito a mano. Ningún OCR gratuito lo llena solo con fiabilidad.
@@ -206,16 +223,33 @@ Cambia la decisión vigente de no subir archivos.
   - Reconocimiento de texto **en el celular** con Google ML Kit: gratis, sin conexión y sin enviar la imagen a terceros.
   - Se extraen los campos claros (CI, nombres, fecha de nacimiento, códigos) y se **precarga el formulario** del sistema. Una persona revisa y confirma cada campo; los dudosos quedan resaltados.
   - La foto se guarda como respaldo (depende de 6.3).
-* **Primero:** juntar 10 a 20 RUDE reales (anonimizados) para medir qué campos se leen bien.
+* **Dos caminos para leer la imagen:**
+
+| | ML Kit en el celular (recomendado) | AI Gateway de Neon (modelo que entiende imágenes) |
+|---|---|---|
+| Costo | Gratis | ⚠️ Saldo prepago con tarjeta, mínimo USD 5, al precio de lista del modelo. Claude Haiku 5.5: USD 0,10 / 0,50 por millón de tokens de entrada / salida. Menos de un centavo por RUDE |
+| Sin internet | Sí | No |
+| Privacidad | La foto no sale del celular | La foto sale del colegio. Databricks puede guardar entradas y salidas hasta 30 días para control de abusos (no se dice si se puede desactivar) |
+| Calidad | Devuelve texto suelto: hay que programar qué es cada campo. Le cuesta la letra a mano | Entiende el formulario y devuelve los campos en JSON. Lee mejor la letra a mano |
+| Dificultad | 7 | 5 |
+
+* **Decisión sugerida:** empezar con ML Kit. Pasar al AI Gateway solo si la calidad no alcanza, y después de decidir dos cosas: pagar el saldo (hoy no se usan APIs de pago) y enviar fotos de menores a un tercero.
+* **Primero:** juntar 10 a 20 RUDE reales (anonimizados) para medir qué campos se leen bien con cada camino.
 
 ---
 
 ## 7. 🎙️ Búsqueda por voz en el panel web (dificultad 3; 6 con comandos)
 * **Etapa 1 (3/10):** un botón de micrófono en la búsqueda y en la paleta de comandos que dicta el texto, con la Web Speech API (gratis).
 * **Etapa 2 (6/10):** comandos con intención: "ir a asistencia de 3.º B", "buscar a Juan Pérez", "notas de Matemática de 5.º A".
-* **Limitaciones:**
-  - Funciona en Chrome y Edge, no en Firefox.
-  - En Chrome el audio se procesa en servidores de Google. Hay que avisarlo en la interfaz y no usarlo para dictar datos sensibles.
+* **Opciones de reconocimiento:**
+
+| Opción | Costo | Privacidad | Dificultad |
+|---|---|---|---|
+| Web Speech API (incluida en el navegador) | Gratis | En Chrome el audio va a servidores de Google. No funciona en Firefox | 3 |
+| Whisper dentro del navegador (`transformers.js`, modelo pequeño) | Gratis | El audio no sale de la PC | 5 (la primera vez descarga unos 40 a 150 MB; después queda en caché) |
+
+* **Neon no sirve para esto:** el AI Gateway no tiene ningún modelo de transcripción en su catálogo (revisado el 2026-12-17).
+* **Recomendación:** Web Speech API para buscar y navegar, avisando en la interfaz que el audio pasa por Google. Si la privacidad pesa más, Whisper en el navegador. En ningún caso se usa para dictar datos sensibles.
 
 ---
 
@@ -233,12 +267,331 @@ Cambia la decisión vigente de no subir archivos.
 
 ---
 
+## 9. 👥 Ideas por rol
+
+Basado en lo que cada rol puede hacer hoy (`api/src/auth/constants/role-defaults.constant.ts`, los
+dashboards de `web-admin/src/features/dashboard` y las vistas de `mobile/lib/features/dashboard`).
+
+### 9.1 Super Admin
+**Hoy:** todos los permisos, panel de seguridad (acciones por día, Firebase, clave PII), métricas del sistema y roles.
+
+| Idea | Dificultad | Nota |
+|---|---|---|
+| Doble factor (TOTP) obligatorio para Super Admin y Director | 5 | Con apps gratuitas como Google Authenticator. Son las cuentas con más poder |
+| Alertas de seguridad: intentos fallidos repetidos, inicio de sesión desde un dispositivo nuevo | 4 | Push al Super Admin |
+| Estado de las colas (`api/src/queues`): trabajos fallidos, reintentar, vaciar | 4 | Hoy un push que falla no se ve desde el panel |
+| Respaldos programados de la base de datos con historial y descarga | 5 | La restauración se queda por consola, sin subir archivos |
+| Modo mantenimiento: aviso en web y app, solo lectura | 3 | Útil para el cierre de gestión |
+| Activar o desactivar módulos (cuaderno, chat, Momentos clave) | 4 | Permite estrenar funciones de a poco |
+| "Ver como" otro usuario (solo lectura y auditado) | 6 | Para soporte: ver lo mismo que ve un padre o un docente |
+| Rotación guiada de claves (JWT, clave PII) | 7 | Con el re-cifrado de los datos protegidos |
+| ⚠️ Varias instituciones en la misma instalación | 9 | Solo si el sistema se ofrece a otros colegios |
+
+### 9.2 Director
+**Hoy:** casi todo el panel, incluidas Secretaría y Regencia. Tiene un panel de pendientes (inscripciones, actualizaciones de datos, cambios de nota, citaciones y justificaciones). **En la app móvil solo ve la pantalla "usar la web".**
+
+| Idea | Dificultad | Nota |
+|---|---|---|
+| **App móvil del director**: resumen del día y aprobación de pendientes (cambios de nota, prórrogas, justificaciones) | 6 | El mayor vacío actual: hoy todo exige una computadora |
+| Resumen diario por push: asistencia del día, docentes sin registrar asistencia, citaciones | 4 | A una hora fija; se puede desactivar |
+| Cumplimiento docente: quién no tomó asistencia hoy, quién está atrasado con las notas del trimestre | 4 | Mismos datos que `teacher-pending-grades`, vistos para todos los docentes |
+| Suplencias: docente ausente → sugerir suplentes con hora libre en ese bloque | 6 | Ampliando lo que ya existe en "mis suplencias" del docente |
+| Fichas de acompañamiento pedagógico (visita al aula, solo texto) | 5 | Historial por docente |
+| Indicadores para la Distrital: matrícula por sexo y nivel, aprobación, abandono | 5 | Exportable |
+| **Delegación temporal de permisos** a un docente o un padre puntual, con vencimiento | 5-6 | Observación de la defensa. Ver sección 10 |
+| Reuniones de padres con confirmación de asistencia | 5 | Reutiliza el cuaderno (6.1) |
+
+### 9.3 Docente
+**Hoy:** panel del día, notas pendientes, vista anual, asistencia (manual y QR), evaluación continua, solicitudes de prórroga y de cambio de nota, y suplencias, en la web y en la app.
+
+| Idea | Dificultad | Nota |
+|---|---|---|
+| **Asesor de curso**: un docente ve su curso completo (todas las materias, faltas y conducta) | 5 | Figura habitual en los colegios bolivianos. Hoy cada docente ve solo sus materias |
+| Plan de desarrollo curricular (PDC) por semana, en texto | 6 | Requisito del Ministerio; con plantillas y copia entre paralelos |
+| Copiar actividades evaluativas a otro paralelo de la misma materia | 3 | Ahorra tiempo de carga |
+| Banco de actividades reutilizables de un año para otro | 4 | |
+| Observaciones de seguimiento por estudiante (registro anecdótico) | 4 | Privadas para el docente, el asesor y la dirección |
+| "¿Cuánto le falta para aprobar?" por estudiante y trimestre | 3 | Calculado con la regla de 51 |
+| Estudiantes en riesgo de sus cursos | 3 | Vista de las alertas tempranas (sección 3) |
+| Horario de atención a padres con reservas | 5 | |
+| Comunicados y autorizaciones a su curso | — | Ver 6.1 |
+
+### 9.4 Otros roles (en corto)
+
+| Rol | Idea | Dificultad |
+|---|---|---|
+| Secretaría | Constancias de inscripción en PDF con un QR que las valida | 5 |
+| Secretaría | Lista de espera de inscripciones cuando el curso llega al cupo | 4 |
+| Portero | Validar QR sin conexión (lista firmada que se descarga al iniciar el turno) | 5 |
+| Portero | Registro de visitantes (nombre, CI, a quién visita, hora de entrada y salida) | 3 |
+| Padre | Autorizaciones y cuaderno (6.1), resumen semanal (sección 2) | — |
+| Estudiante | Agenda de exámenes y actividades con recordatorios | 3 |
+| Estudiante | Momentos clave (1.1) | — |
+
+---
+
+## 10. 🔑 Delegación temporal de permisos (observación de la defensa)
+
+> **Prioridad alta.** Observación del tribunal en la defensa (2026-12-17). Solo documentada, sin implementar.
+
+### 10.1 Qué se pide
+La dirección da a **una persona puntual** permiso para una tarea, **por un tiempo limitado**, y se lo quita después:
+* **Docente:** por ejemplo, revisar inscripciones o publicar avisos durante una semana, sin dar ese permiso a todos los docentes ni cambiarle el rol. Al terminar vuelve a ser un docente normal.
+* **Padre o madre:** a veces ayudan en reuniones o actividades. La cuenta de padre ya existe, pero hoy no entra al panel web. Con la delegación, la directora le abre el panel solo para esa tarea y solo esos días.
+
+### 10.2 Estado actual del código (revisado el 2026-12-17)
+**A favor:**
+* `api/src/auth/strategies` (JWT) **calcula los permisos en cada petición** a partir del rol, con caché en Redis (`rolePermissionsCacheKey`). Si ahí se suman los permisos delegados, se aplican y se quitan **al instante**, sin volver a iniciar sesión.
+* `api/src/auth/guards/permissions.guard.ts` decide **por permiso, no por rol**: no hay que cambiarlo.
+* Varios services ya filtran por permiso (`read:all` frente a `read:own`): asistencia, cursos, disciplina, inscripciones, notas y asignaciones docentes.
+
+**En contra:**
+* El usuario tiene **un solo rol** (`User.roleId`). No existen permisos por usuario.
+* Hay **13 lugares de la API que preguntan por el nombre del rol** en vez del permiso. Hay que revisarlos para cada tarea delegable:
+  - `api/src/common/account-standing.ts` (líneas 19, 20, 33 y 49)
+  - `api/src/institutions/institutions.service.ts` (43)
+  - `api/src/timetables/timetables.service.ts` (385, 501, 525 y 559)
+  - `api/src/users/users.service.ts` (280, 294, 359 y 415)
+* **El panel web bloquea a los padres por rol:** `web-admin/src/features/auth/hooks/use-login.ts` tiene `MOBILE_ONLY_ROLES = ['PADRE', 'ESTUDIANTE', 'PORTERO']`.
+* **El dashboard web se elige por rol** (`web-admin/src/features/dashboard/components/dashboard-page.tsx`): un padre delegado no tendría pantalla de inicio.
+
+### 10.3 Diseño propuesto
+**Modelo (Prisma):** `PermissionGrant` con:
+* `userId` (quién recibe) y `grantedById` (quién delega);
+* los permisos de la tarea (tabla puente con `Permission`, o el nombre de un paquete);
+* `startsAt`, `expiresAt` y `reason`;
+* `revokedAt` y `revokedById` (si se quita antes de tiempo).
+
+**Permisos efectivos** = permisos del rol + permisos de las delegaciones vigentes (`startsAt ≤ ahora < expiresAt` y sin `revokedAt`).
+* Se calculan en la estrategia JWT, con una caché por usuario que se borra al dar o quitar una delegación.
+* **El vencimiento es automático:** se filtra por fecha en cada petición. No depende de un cron ni de que alguien lo quite. La caché debe vencer antes que el permiso.
+
+**Tareas en lenguaje simple:** la directora no elige permisos técnicos, sino paquetes predefinidos:
+
+| Tarea | Permisos | ¿Para padres? |
+|---|---|---|
+| Revisar inscripciones | `read:all:Enrollment`, `write:any:Enrollment` | No |
+| Publicar avisos | `manage:all:Notice` | No |
+| Editar el sitio web | `manage:all:Website` | Sí |
+| Asistencia general / justificaciones | `read:all:Attendance`, `manage:all:Attendance` | No |
+| Apoyo en reuniones de padres | Permiso nuevo y acotado (por ejemplo, registrar la asistencia de la reunión) | Sí |
+
+**Reglas de seguridad:**
+1. **Nadie delega lo que no tiene.** Así no se pueden escalar privilegios.
+2. **Lo que nunca se delega:** `manage:all:all`, roles, usuarios, instituciones y auditoría.
+3. **Duración máxima de 30 días**, renovable con una delegación nueva.
+4. **Padres:** solo tareas que no muestran notas, faltas ni datos personales de otros estudiantes (están marcadas en la tabla de arriba).
+5. **Auditoría:** se registra quién delegó, a quién, qué, desde y hasta cuándo, y quién lo quitó. Lo que hace el delegado ya queda con su propio usuario.
+6. **Si quien delegó pierde el permiso o deja el cargo**, sus delegaciones se cancelan.
+7. **Las cuentas suspendidas** (`account-standing.ts`) no usan delegaciones.
+
+### 10.4 Pantallas
+* **Web, dirección:** en Usuarios, el botón **"Delegar tarea"** (persona → tarea → desde y hasta → motivo), una lista de **delegaciones activas** con el botón **"Quitar"** y un historial de vencidas.
+* **Web, delegado:** un aviso fijo ("Tienes acceso a *Publicar avisos* hasta el 20/03") y un menú que solo muestra lo delegado.
+* **Web, padre delegado:** se cambia `MOBILE_ONLY_ROLES` por "entra quien tenga al menos un permiso del panel", y se le da una pantalla de inicio simple con sus tareas delegadas.
+* **App:** push al recibir la delegación, el día antes de que venza y al quitarse. Si la tarea es solo del panel, se aclara que se hace en la web.
+
+### 10.5 Trabajo y dificultad
+
+| Parte | Dificultad |
+|---|---|
+| API: modelo, endpoints para dar, quitar y listar, permisos efectivos en la estrategia JWT y caché por usuario | 3 |
+| API: revisar los 13 chequeos por nombre de rol en las tareas delegables, más tests (escalada, vencimiento, revocación) | 2 |
+| Web: pantalla de delegaciones y aviso para el delegado | 2 |
+| Web: acceso de padres delegados y su pantalla de inicio | 2 |
+| Móvil: avisos push y mensaje "se hace en la web" | 1 |
+| **Total** | **5/10 solo docentes · 6/10 con padres** |
+
+* **Verificación cruzada:** el cambio toca la autenticación, así que hay que probarlo en web-admin **y** en mobile (regla del monorepo).
+* **Pruebas mínimas:**
+  - el docente delegado puede hacer la tarea y, al vencer, recibe 403 sin cerrar sesión;
+  - nadie puede delegar un permiso que no tiene;
+  - el padre delegado no ve datos de otros estudiantes.
+
+---
+
+## 11. 🎨 Colores por nivel educativo (observación de la defensa)
+
+> **Prioridad alta.** Observación del tribunal en la defensa (2026-12-17). Solo documentada, sin implementar.
+
+### 11.1 Qué se pide
+Que el color ayude a leer la interfaz. Hoy, en la población escolar, el color distingue el género, pero no el nivel. Debería haber un color para Primaria, otro para Secundaria (y otro para Inicial), aplicado **igual en todas las pantallas** donde sirva.
+
+### 11.2 Estado actual (revisado el 2026-12-17, solo leyendo el código)
+
+| Lugar | Inicial | Primaria | Secundaria |
+|---|---|---|---|
+| `web-admin/src/features/classrooms/components/classrooms-table.tsx:15` y `classrooms-grid.tsx:16` | amarillo | azul | morado |
+| `web-admin/src/features/teacher-assignments/components/classroom-selector.tsx:7` | **verde** | azul de la marca | **azul oscuro** |
+| Población escolar (`StudentsTable.tsx:19`, `StudentsGrid.tsx:36`) | sin color de nivel | sin color de nivel | sin color de nivel |
+| App móvil | sin color de nivel | sin color de nivel | sin color de nivel |
+
+**Problemas:**
+1. **Un mismo nivel con colores distintos** según la pantalla.
+2. **Choque con los colores de estado:** `web-admin/src/index.css` redefine el amarillo de Tailwind como *advertencia* y el verde como *éxito*. Inicial se ve como "advertencia" en una pantalla y como "aprobado" en otra.
+3. **El azul significa tres cosas:** la marca (botones y acciones), "masculino" en los avatares y "Primaria" en los cursos.
+4. **En población escolar, el único color es el del género** (rosa = F, azul = M). Usa un estereotipo y gasta el color en el dato menos útil para gestionar.
+
+### 11.3 Propuesta
+
+| Nivel | Color (modo claro) | Fondo / texto del chip | Modo oscuro |
+|---|---|---|---|
+| Inicial | magenta `#db2777` | `#fdf2f8` / `#9d174d` | `#ec4899` |
+| Primaria | celeste `#0284c7` | `#f0f9ff` / `#075985` | `#0ea5e9` |
+| Secundaria | violeta `#7c3aed` | `#f5f3ff` / `#5b21b6` | `#8b5cf6` |
+
+* **Validación** con un script de color (separación con visión normal y con daltonismo, contraste ≥ 3:1):
+  - Los tres pasan en modo claro (fondo blanco) y en modo oscuro (`#0b0f1a`). El par más cercano es Primaria y Secundaria (ΔE 19,8 con visión normal y 9,2 con deuteranopía), dentro de lo aceptable.
+  - Se descartaron el verde azulado y el naranja porque se confundían con el verde de *éxito* y el ámbar de *advertencia*.
+  - **Riesgo aceptado:** el magenta de Inicial se parece un poco al rojo de *peligro* con visión normal (ΔE 13,1). Se acepta porque Inicial siempre lleva su etiqueta escrita y los estados siempre llevan ícono.
+* **Reglas:**
+  1. **Un solo origen.** Tokens `uecg-level-inicial`, `uecg-level-primaria` y `uecg-level-secundaria` (más sus variantes `-soft` y `-ink`) en `web-admin/src/index.css` y en `mobile/lib/core/theme/app_theme.dart`. Un componente `<LevelBadge level>` en web (y su equivalente en Flutter) reemplaza los mapas copiados en cada pantalla.
+  2. **El color nunca va solo:** siempre acompaña al texto ("Primaria") o al código del curso ("3B").
+  3. **Colores reservados:** el azul `#000089` solo para marca y acciones. Verde, ámbar y rojo solo para estados (siempre con ícono).
+  4. **Género sin rosa y azul:** el avatar del estudiante toma el **color de su nivel**, y el género se muestra como texto ("F" o "M") o en una columna con filtro.
+* **Dónde aplicarlo:**
+  - **Panel web:** población escolar (avatar y columna de curso), cursos, asignación docente, inscripciones, notas, asistencia, cierre de gestión, filtros por nivel y dashboards con conteos por nivel.
+  - **App móvil:** chips de curso (docente y padre).
+  - **Landing:** `landing/src/components/Levels.astro`.
+* **Dificultad: 3/10.** Tokens y componente, más reemplazar unos 10 a 15 lugares. Hay que verlo en el navegador en modo claro y oscuro, y en la app en un celular chico y uno grande.
+
+---
+
+## 12. 📱 Recordar la última cuenta e iniciar sesión con huella (observación de la defensa)
+
+> **Prioridad alta.** Observación y recomendación del tribunal en la defensa (2026-12-17). Solo documentada, sin implementar.
+
+### 12.1 Qué se pide
+1. **Recordar la última cuenta:** la app muestra la cuenta con la que se entró la última vez. La persona la toca y **solo escribe la contraseña**.
+2. **Huella:** poder activar el inicio de sesión con huella (o Face ID).
+
+### 12.2 Estado actual (revisado el 2026-12-17)
+* **Login:** `mobile/lib/features/auth/presentation/screens/login_screen.dart` siempre pide usuario y contraseña desde cero.
+* **Mientras no se cierre sesión, la sesión ya queda guardada:** el refresh token la mantiene viva y el PIN rápido (`mobile/lib/features/auth/presentation/widgets/pin_lock_gate.dart`) bloquea la app al abrirla o después de 2 minutos en segundo plano.
+* **Al cerrar sesión se borra todo:** `SecureStorageService.deleteToken()` (`mobile/lib/core/services/secure_storage_service.dart`) elimina los tokens, el perfil guardado (`uecg_cached_user_profile`) y el PIN. Por eso la app no recuerda a nadie.
+* **No hay huella:** falta el paquete `local_auth`. El `enableBiometricAttendance` de `institution_model.dart` es un ajuste de asistencia de la institución, no tiene que ver con el login.
+* **Android:** `MainActivity` extiende `FlutterActivity`, pero `local_auth` exige `FlutterFragmentActivity`. `minSdk = 24` alcanza.
+
+### 12.3 Recordar la última cuenta (dificultad 2)
+* **Al cerrar sesión** se guarda una **tarjeta de cuenta sin nada secreto**: nombre, rol, iniciales y el usuario. Va en el almacenamiento cifrado, con una clave propia que `deleteToken()` no borra.
+* **En el login** aparece **"Continuar como María P. · Docente"**. Al tocarla, el usuario ya viene cargado y solo se pide la contraseña.
+* **Opciones:** "Usar otra cuenta" y "Olvidar esta cuenta".
+* **Hasta 3 cuentas recordadas**, porque en las familias es común compartir el celular (padre e hijo). Se ordenan por el último uso.
+* **Privacidad:**
+  - El usuario se muestra parcialmente oculto (`ma•••@…`, o el CI con los dígitos ocultos).
+  - **Nunca se guarda la contraseña.**
+  - Al borrar los datos de la app desaparecen las tarjetas.
+* **No toca la API**, así que web-admin no se ve afectado.
+
+### 12.4 Huella
+
+| Nivel | Qué hace | Dificultad | ¿Toca la API? |
+|---|---|---|---|
+| **A. Huella en vez del PIN** (recomendado primero) | Desbloquea la sesión guardada; el PIN queda como respaldo | 3 | No |
+| **B. Volver a entrar con huella** | Después de cerrar sesión o de que venza, la tarjeta "Continuar como…" entra con huella, sin contraseña | 5 | Sí |
+
+**Nivel A:**
+* Agregar `local_auth`.
+* **Android:** cambiar `MainActivity` a `FlutterFragmentActivity` y agregar el permiso `USE_BIOMETRIC`.
+* **iOS:** agregar `NSFaceIDUsageDescription` en `Info.plist`.
+* En `PinLockGate`: primero se intenta con huella y, si falla o se cancela, se pide el PIN. Se mantiene el límite actual de 5 intentos del PIN.
+* **Solo si la persona quiere:** se ofrece después del primer login (o al configurar el PIN) y se puede apagar en el perfil.
+* En celulares sin sensor, la opción no se muestra.
+
+**Nivel B:**
+* La API emite un **token propio del dispositivo** (de larga duración, revocable, ligado al equipo).
+* Ese token se guarda protegido por biometría en el almacenamiento cifrado.
+* Se revoca desde "Dispositivos conectados" (`connected_devices_modal.dart`, que ya existe) y al cambiar la contraseña.
+* **La contraseña nunca se guarda.**
+* Como toca la autenticación de la API, hay que **verificarlo también en web-admin** (regla del monorepo).
+
+**Riesgos y reglas:**
+* **Prerrequisito:** resolver `TODO(token-storage)` (los tokens también se copian sin cifrar en `shared_preferences`). Si no, la huella protege la puerta, pero la llave queda copiada afuera.
+* **Celular compartido:** cualquier huella registrada en el equipo desbloquea la app. Hay que avisarlo al activarla.
+* **Huella nueva en el celular:** si se agrega una huella nueva, la app vuelve a pedir la contraseña (cambia el conjunto biométrico del equipo).
+* **Pruebas:** en un celular con sensor y en uno sin sensor, con la huella cancelada, con huellas fallidas, al volver de segundo plano y al cerrar sesión (la tarjeta queda y la huella se desactiva).
+
+### 12.5 Resumen
+
+| Función | Dificultad |
+|---|---|
+| Prerrequisito: tokens solo cifrados (`TODO(token-storage)`) | 3 |
+| Recordar la última cuenta (hasta 3) | 2 |
+| Huella, nivel A (desbloqueo) | 3 |
+| Huella, nivel B (volver a entrar) | 5 |
+| **Recomendado: recordar cuenta + huella A** | **4** |
+
+---
+
+## 13. 📄 Visor de PDF y reportes sin leyendas de estado (observación de la defensa)
+
+> **Prioridad alta.** Corrección pedida por el tribunal en la defensa (2026-12-17). Solo documentada, sin implementar.
+
+### 13.1 Qué se pide
+1. **Ver antes de descargar:** al pedir un reporte, primero se abre un **visor de PDF dentro del sistema**. Descargarlo es opcional.
+2. **Sin estado del documento:** el reporte no dice si es "oficial", "informativo" ni "sin valor oficial". Solo muestra el contenido.
+
+### 13.2 Estado actual (revisado el 2026-12-17)
+**Todo se descarga directo** (se crea un enlace con `download` y se hace clic automáticamente). La app móvil no genera PDF.
+
+| Documento | Se genera en | Se descarga en |
+|---|---|---|
+| Boletín de notas | Navegador (`web-admin/src/features/reports/components/BolivianLibreta.tsx`) | `web-admin/src/features/students/components/students-page.tsx:143` |
+| Sábana de notas | API (`api/src/reports/templates/GradeSheetPdf.tsx`) | `web-admin/src/features/grades/hooks/use-grade-sheet-export.ts:45` |
+| Planilla de asistencia | API (`api/src/reports/templates/AttendanceSheetPdf.tsx`) | `web-admin/src/features/attendance/hooks/use-attendance-sheet-export.ts:57` |
+| Horario por aula | API | `web-admin/src/features/timetables/hooks/use-timetable-export.ts:61` |
+| RUDE | Navegador (`RudePdfTemplate`) | `web-admin/src/features/enrollments/hooks/use-enrollment-actions.tsx:58` |
+| Credencial de usuario | Navegador | `web-admin/src/features/users/components/user-drawer.tsx` y el asistente de configuración |
+| Carnet | Navegador | **Ya tiene visor** (`web-admin/src/features/identity/components/student-carnet-pdf.tsx`, con `PDFViewer`) |
+
+* **La API** responde con `Content-Disposition: attachment` en `api/src/reports/reports.controller.ts` (líneas 62 y 111).
+* **Leyendas de estado que hay que quitar:**
+  - Boletín: "Documento informativo · Educación…" (`BolivianLibreta.tsx:150`) y el recuadro "DOCUMENTO INFORMATIVO — SIN VALOR OFICIAL / No reemplaza a la Libreta… del SIE" (`BolivianLibreta.tsx:303-307`).
+  - Sábana de notas: el sello "DOCUMENTO OFICIAL" / "BORRADOR" (`GradeSheetPdf.tsx:317`) y la marca de agua "BORRADOR" (`GradeSheetPdf.tsx:530`).
+  - Credenciales: el sello "Documento Oficial" (`web-admin/src/features/users/components/credential-template.tsx:323` y `web-admin/src/features/institutions/components/setup-wizard/setup-credential-template.tsx:329`).
+* **Textos de la interfaz:**
+  - "Compilando Documento Oficial…" (`ApproveEnrollmentDrawer.tsx:96`).
+  - "Generando documento oficial…" (`use-enrollment-actions.tsx:52`).
+  - "(informativos)" en `StudentsHeader.tsx:37` y en el `@ApiTags` de `reports.controller.ts`.
+
+### 13.3 Propuesta
+* **Un visor único:** `web-admin/src/shared/ui/pdf-preview-dialog.tsx`, que recibe un `Blob` (generado en el navegador o traído de la API).
+  - Lo muestra con el visor del navegador (un `iframe` con la URL del archivo). No hace falta otra librería.
+  - Arriba: **Descargar** (opcional, con el nombre de archivo actual), **Imprimir** y **Cerrar**.
+  - Al cerrar se libera la URL (`URL.revokeObjectURL`).
+* **Botones:** "Descargar" pasa a decir **"Ver"** en los 6 lugares de la tabla. El carnet se adapta al mismo visor, para que todo se vea igual.
+* **API:** `Content-Disposition` pasa a `inline`, y se mantiene el nombre de archivo para cuando se descarga.
+* **En lugar de las leyendas:** una línea neutra al pie, por ejemplo "Generado por el sistema UECG el 17/12/2026 a las 10:32". No dice nada sobre si es oficial, pero mantiene el registro de cuándo salió.
+* **Sábana con el trimestre abierto:** en vez de "BORRADOR", un dato neutro, por ejemplo "Notas al 17/12/2026 · 3.er trimestre en curso". Así nadie imprime notas provisorias creyendo que son definitivas.
+* **Se queda como descarga directa:** la exportación masiva de horarios en ZIP, porque un ZIP no se puede previsualizar.
+* **Cambio de decisión:** antes el boletín se presentaba como "informativo" porque la libreta oficial la emite el SIE. Con esta corrección pasa a ser un reporte sin estado. La línea de fecha ayuda a que no se confunda con la libreta oficial.
+
+### 13.4 Trabajo y dificultad
+
+| Parte | Esfuerzo |
+|---|---|
+| Componente `PdfPreviewDialog` | 1 |
+| Conectar los 6 lugares que hoy descargan directo, y el carnet | 1,5 |
+| Quitar leyendas y sellos, agregar la línea de fecha y ajustar los textos | 0,5 |
+| **Total** | **3/10** |
+
+* **Pruebas:**
+  - El visor abre cada reporte, y los botones Descargar e Imprimir funcionan.
+  - Nada se descarga solo.
+  - Ningún PDF contiene "oficial", "informativo" ni "borrador".
+  - Probar en Chrome, Edge y Firefox, porque el visor depende del navegador.
+* Al 2026-12-17 ninguna prueba busca esos textos. Agregar una que confirme que no aparecen.
+
+---
+
 ## 🧭 Orden sugerido
 
+0. **Observaciones de la defensa:** delegación temporal de permisos (5-6, sección 10), colores por nivel (3, sección 11), recordar cuenta + huella (4, sección 12, después de `TODO(token-storage)`) y visor de PDF sin leyendas de estado (3, sección 13). Van primero.
 1. **Eventos de dominio (4).** Es infraestructura que habilita lo demás.
 2. **Modo auditor (6).** Da confianza y es la base de la trazabilidad del cuaderno.
 3. **Cuaderno de comunicados con autorizaciones (6).** Mayor impacto diario para el colegio.
-4. **Momentos clave + Kuntur (6 + 5).** Identidad y experiencia.
-5. **Alertas tempranas (6).**
-6. ⚠️ **Subida de archivos (5)**, luego **RUDE asistido (7)**.
-7. ⚠️ **Canal de anuncios por curso (5)**, y el **chat bidireccional (8)** solo si hace falta.
+4. **App móvil del director (6)** y **asesor de curso (5)**. Cubren los vacíos más grandes por rol.
+5. **Momentos clave + Kuntur (6 + 5).** Identidad y experiencia.
+6. **Alertas tempranas (6).**
+7. ⚠️ **Subida de archivos (5)**, luego **RUDE asistido (7)**.
+8. ⚠️ **Canal de anuncios por curso (5)**, y el **chat bidireccional (8)** solo si hace falta.
