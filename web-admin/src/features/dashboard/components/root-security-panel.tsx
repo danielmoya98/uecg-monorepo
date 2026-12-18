@@ -1,3 +1,4 @@
+import { AnimatedNumber } from '@/shared/ui'
 import { Link } from "@tanstack/react-router";
 import { ShieldAlert, MonitorSmartphone, BellRing, Flame, Plug, Megaphone, ArrowRight } from "lucide-react";
 import type { RootStats } from "../types/dashboard.types";
@@ -72,12 +73,12 @@ export default function RootSecurityPanel({ stats }: Props) {
           <div className="grid grid-cols-2 gap-3">
             <div className="border border-uecg-line p-3">
               <p className={`text-2xl font-black ${(security?.failedLogins24h ?? 0) >= 10 ? "text-rose-700" : "text-uecg-text"}`}>
-                {security?.failedLogins24h ?? 0}
+                <AnimatedNumber value={security?.failedLogins24h ?? 0} />
               </p>
               <p className="text-micro font-black uppercase tracking-widest text-uecg-gray">Fallidos 24 h</p>
             </div>
             <div className="border border-uecg-line p-3">
-              <p className="text-2xl font-black text-uecg-text">{security?.activeSessions ?? 0}</p>
+              <p className="text-2xl font-black text-uecg-text"><AnimatedNumber value={security?.activeSessions ?? 0} /></p>
               <p className="flex items-center gap-1 text-micro font-black uppercase tracking-widest text-uecg-gray">
                 <MonitorSmartphone className="w-3 h-3" /> {security?.webSessions ?? 0} web · {security?.mobileSessions ?? 0} móvil
               </p>

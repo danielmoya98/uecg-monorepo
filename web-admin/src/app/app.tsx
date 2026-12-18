@@ -9,6 +9,7 @@ import { SuccessCheck } from '@/shared/ui/success-check'
 import { ConnectionBanner } from '@/shared/ui/connection-banner'
 import { ErrorScreen } from '@/shared/ui/route-error'
 import { installToastSounds } from '@/shared/lib/ui-sounds'
+import { framerReducedMotion, useMotionPreference } from '@/shared/lib/motion-preference'
 
 /** El motor de animación se descarga aparte (no infla el bundle inicial). */
 // Cada tipo de aviso (éxito, error, advertencia, info) suena distinto; se puede silenciar en Apariencia.
@@ -33,10 +34,11 @@ function ThemedToaster() {
 }
 
 export function App() {
+  const motionPreference = useMotionPreference((s) => s.preference)
   return (
       <ThemeProvider>
-        {/* Las animaciones de Framer Motion respetan «reducir movimiento» del sistema. */}
-        <MotionConfig reducedMotion="user">
+        {/* Animaciones: preferencia personal (Preferencias → Animaciones); por defecto sigue al sistema. */}
+        <MotionConfig reducedMotion={framerReducedMotion(motionPreference)}>
           {/* strict: un `motion.*` suelto fallaría en desarrollo en vez de volver a cargar todo el motor. */}
           <LazyMotion features={loadMotionFeatures} strict>
           <TooltipProvider>

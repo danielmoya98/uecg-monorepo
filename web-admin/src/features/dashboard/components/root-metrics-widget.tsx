@@ -23,7 +23,7 @@ import {
 import { m } from 'framer-motion'
 import type { RootStats } from "../types/dashboard.types";
 import RootSecurityPanel from "./root-security-panel";
-import { Skeleton } from '@/shared/ui'
+import { Skeleton, AnimatedNumber } from '@/shared/ui'
 
 interface RootMetricsWidgetProps {
   stats: RootStats | undefined;
@@ -136,7 +136,7 @@ export default function RootMetricsWidget({ stats, isLoading }: RootMetricsWidge
             ) : (
               <>
                 <span className="text-4xl font-black text-uecg-text tracking-tighter block leading-none">
-                  {stats?.accounts ?? 0}
+                  <AnimatedNumber value={stats?.accounts ?? 0} />
                 </span>
                 <span className="text-micro font-bold text-uecg-gray uppercase tracking-widest mt-1 block">
                   {stats?.accountStatus?.active ?? 0} Activas • {stats?.accountStatus?.inactive ?? 0} Inactivas
@@ -168,7 +168,7 @@ export default function RootMetricsWidget({ stats, isLoading }: RootMetricsWidge
             ) : (
               <>
                 <span className="text-4xl font-black text-uecg-text tracking-tighter block leading-none">
-                  {stats?.roles ?? 0}
+                  <AnimatedNumber value={stats?.roles ?? 0} />
                 </span>
                 <span className="text-micro font-bold text-uecg-gray uppercase tracking-widest mt-1 block">
                   Matriz de Autorización

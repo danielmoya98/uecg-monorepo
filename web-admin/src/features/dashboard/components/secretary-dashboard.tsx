@@ -12,7 +12,7 @@ import {
   GraduationCap,
   ArrowRight,
 } from 'lucide-react'
-import { Skeleton } from '@/shared/ui'
+import { Skeleton, AnimatedNumber, MetricValue } from '@/shared/ui'
 import { useWorkingYear } from '@/features/academic-years'
 import { useSecretaryStats } from '../hooks/use-dashboard-stats'
 import { pendingItems, type PendingKey } from '../lib/secretary-pending'
@@ -46,7 +46,7 @@ function Tile({ label, value, hint, icon }: { label: string; value: number; hint
         {icon}
       </div>
       <div className="mt-auto">
-        <span className="text-3xl sm:text-4xl font-black text-uecg-blue tracking-tighter block leading-none tabular-nums">{value}</span>
+        <span className="text-3xl sm:text-4xl font-black text-uecg-blue tracking-tighter block leading-none tabular-nums"><AnimatedNumber value={value} /></span>
         <span className="text-micro font-bold text-uecg-gray uppercase tracking-widest mt-1 block">{hint}</span>
       </div>
     </div>
@@ -151,7 +151,7 @@ export default function SecretaryDashboard() {
                     <span className="block text-sm font-bold text-uecg-text">{p.label}</span>
                     <span className="block text-xs text-uecg-secondary">{p.hint}</span>
                   </span>
-                  <span className="text-2xl font-black tabular-nums text-uecg-blue">{p.count}</span>
+                  <span className="text-2xl font-black tabular-nums text-uecg-blue"><MetricValue value={p.count} /></span>
                   {p.allowed && <ArrowRight className="w-4 h-4 text-uecg-gray" aria-hidden="true" />}
                 </>
               )

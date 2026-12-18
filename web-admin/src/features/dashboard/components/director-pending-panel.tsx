@@ -1,3 +1,4 @@
+import { MetricValue } from '@/shared/ui'
 import { Link } from '@tanstack/react-router'
 import {
   ArrowRight,
@@ -104,7 +105,7 @@ export function DirectorPendingPanel({ stats, isLoading }: Props) {
               <span
                 className={`text-2xl font-black tabular-nums ${active ? 'text-uecg-text' : 'text-uecg-gray'}`}
               >
-                {isLoading ? '–' : item.count}
+                {isLoading ? '–' : <MetricValue value={item.count} />}
               </span>
               <span className="text-micro font-black uppercase tracking-wider text-uecg-text leading-tight">
                 {item.label}

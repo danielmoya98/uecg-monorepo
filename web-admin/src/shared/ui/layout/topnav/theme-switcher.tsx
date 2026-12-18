@@ -1,12 +1,13 @@
 import { useEffect, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
-import { Check, Monitor, Moon, Sun, Volume2, VolumeX } from 'lucide-react'
+import { Check, Monitor, Moon, Sparkles, Sun, Volume2, VolumeX } from 'lucide-react'
 import { AnimatePresence, m } from 'framer-motion'
 import { useTheme, type ThemeMode } from '@/app/providers/theme-provider'
 import { THEME_PALETTES, paletteById, type ThemePalette } from '@/shared/constants/theme-palettes'
 import { MorphIcon } from '@/shared/ui'
 import { cn } from '@/shared/utils/cn'
 import { playUiSound, useUiSounds } from '@/shared/lib/ui-sounds'
+import { shouldReduceMotion, useMotionPreference, type MotionPreference } from '@/shared/lib/motion-preference'
 
 const OPTIONS: { mode: ThemeMode; label: string; icon: typeof Sun }[] = [
   { mode: 'light', label: 'Claro', icon: Sun },
@@ -14,13 +15,11 @@ const OPTIONS: { mode: ThemeMode; label: string; icon: typeof Sun }[] = [
   { mode: 'system', label: 'Sistema', icon: Monitor },
 ]
 
-const prefersReducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
-
 /** Cambia el tema revelándolo con un círculo desde el clic (View Transitions API). */
 function withThemeTransition(event: React.MouseEvent, apply: () => void) {
   const root = document.documentElement
   const doc = document as Document & { startViewTransition?: (cb: () => void) => { finished: Promise<void> } }
-  if (!doc.startViewTransition || prefersReducedMotion()) {
+  if (!doc.startViewTransition || shouldReduceMotion()) {
     apply()
     return
   }
@@ -167,10 +166,58 @@ export default function ThemeSwitcher() {
               </p>
             )}
 
+            <MotionSelector />
+
             <SoundToggle />
           </m.div>
         )}
       </AnimatePresence>
+    </div>
+  )
+}
+
+const MOTION_OPTIONS: { value: MotionPreference; label: string }[] = [
+  { value: 'system', label: 'Sistema' },
+  { value: 'on', label: 'Activadas' },
+  { value: 'reduce', label: 'Reducidas' },
+]
+
+/**
+ * Animaciones de la interfaz (contadores, transiciones, entradas). «Sistema» sigue
+ * «reducir movimiento» de Windows; «Reducidas» las quita aunque el sistema no lo pida.
+ */
+function MotionSelector() {
+  const preference = useMotionPreference((s) => s.preference)
+  const setPreference = useMotionPreference((s) => s.setPreference)
+  return (
+    <div role="group" aria-label="Animaciones" className="flex flex-col gap-2 border-t border-uecg-line pt-3">
+      <span className="flex items-center gap-2 min-w-0">
+        <Sparkles className={cn('w-4 h-4 shrink-0', preference === 'reduce' ? 'text-uecg-gray' : 'text-uecg-blue')} aria-hidden="true" />
+        <span className="flex flex-col min-w-0">
+          <span className="text-micro font-black uppercase tracking-widest text-uecg-text">Animaciones</span>
+          <span className="text-micro text-uecg-gray">Contadores, transiciones y entradas de los paneles</span>
+        </span>
+      </span>
+      <div className="grid grid-cols-3 border border-uecg-line">
+        {MOTION_OPTIONS.map((o) => {
+          const active = o.value === preference
+          return (
+            <button
+              key={o.value}
+              type="button"
+              role="menuitemradio"
+              aria-checked={active}
+              onClick={() => setPreference(o.value)}
+              className={cn(
+                'h-8 text-micro font-black uppercase tracking-widest transition-colors cursor-pointer border-r border-uecg-line last:border-r-0',
+                active ? 'bg-uecg-blue text-uecg-on-blue' : 'text-uecg-text hover:bg-uecg-surface',
+              )}
+            >
+              {o.label}
+            </button>
+          )
+        })}
+      </div>
     </div>
   )
 }
