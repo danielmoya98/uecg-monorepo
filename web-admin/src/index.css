@@ -173,6 +173,9 @@
    Su versión oscura vive en shared/styles/dark-palette.css. */
 @theme {
     --font-sans: "Jost Variable", "Jost", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    /* Una sola fuente en el panel (DECISIONES_UX §6.2): si alguien usa `font-mono`, sigue
+       siendo Jost. Para alinear cifras se usa `tabular-nums`. */
+    --font-mono: var(--font-sans);
 
     --color-red-50: #fdecec;
     --color-red-100: #fad7d7;

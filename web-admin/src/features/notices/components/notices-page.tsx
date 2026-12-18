@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import { Megaphone, Send, Smartphone, Users, History, AlertTriangle } from 'lucide-react'
 import { PageHeader } from '@/shared/ui/page-header'
-import { SwissEmptyState, Spinner, Button } from '@/shared/ui'
+import { SwissEmptyState, Spinner, Button, SwissTextarea } from '@/shared/ui'
 import { DrawerShell, DrawerBody } from '@/shared/ui/drawer-shell'
 import { useAudienceOptions, useNoticeHistory, usePreviewAudience, useSendNotice } from '../hooks/use-notices'
 import type { AudiencePreview, ClassroomTarget, NoticeType } from '../types/notices.types'
@@ -95,8 +95,7 @@ export default function NoticesPage() {
 
           <div>
             <label htmlFor="notice-message" className={labelClass}>Mensaje</label>
-            <textarea id="notice-message" value={message} onChange={(e) => setMessage(e.target.value)} maxLength={1000} rows={5} placeholder="Escribe el comunicado…" className={`${inputClass} resize-none font-medium`} />
-            <p className="mt-1 text-right text-micro font-bold tracking-widest text-uecg-gray">{message.length}/1000</p>
+            <SwissTextarea showCount id="notice-message" value={message} onChange={(e) => setMessage(e.target.value)} maxLength={1000} rows={5} placeholder="Escribe el comunicado…" className={`${inputClass} resize-none font-medium`} />
           </div>
 
           <div>

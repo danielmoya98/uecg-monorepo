@@ -117,10 +117,10 @@ export default function AnnualReportDrawer({ isOpen, onClose, enrollment }: Prop
                       {r.subjects.map((s) => (
                         <tr key={s.subjectId} className={s.isApproved === false ? 'bg-red-50/60' : ''}>
                           <td className="py-2.5 px-3 font-bold text-uecg-dark">{s.subjectName}</td>
-                          <td className="py-2.5 px-3 text-center font-mono">{cell(s.t1)}</td>
-                          <td className="py-2.5 px-3 text-center font-mono">{cell(s.t2)}</td>
-                          <td className="py-2.5 px-3 text-center font-mono">{cell(s.t3)}</td>
-                          <td className="py-2.5 px-3 text-center font-mono">{s.needsDecemberExam ? cell(s.decemberScore) : '—'}</td>
+                          <td className="py-2.5 px-3 text-center tabular-nums">{cell(s.t1)}</td>
+                          <td className="py-2.5 px-3 text-center tabular-nums">{cell(s.t2)}</td>
+                          <td className="py-2.5 px-3 text-center tabular-nums">{cell(s.t3)}</td>
+                          <td className="py-2.5 px-3 text-center tabular-nums">{s.needsDecemberExam ? cell(s.decemberScore) : '—'}</td>
                           <td className={`py-2.5 px-3 text-center font-black ${s.isApproved === false ? 'text-red-700' : 'text-uecg-blue'}`}>
                             {cell(s.finalScore ?? s.annualAverage)}
                           </td>

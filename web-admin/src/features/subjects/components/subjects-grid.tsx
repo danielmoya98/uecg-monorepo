@@ -77,7 +77,7 @@ export default function SubjectsGrid({
                       {(s.code || s.name).substring(0, 2).toUpperCase()}
                     </div>
                     <div className="flex flex-col items-end gap-1">
-                      <span className="font-mono text-micro font-bold text-uecg-blue bg-blue-50 px-2 py-0.5 border border-blue-200">
+                      <span className="tabular-nums text-micro font-bold text-uecg-blue bg-blue-50 px-2 py-0.5 border border-blue-200">
                         {s.code || 'S/C'}
                       </span>
                       <span

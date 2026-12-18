@@ -30,6 +30,29 @@ export default defineConfig([
     rules: { 'react-refresh/only-export-components': 'off' },
   },
   {
+    // Sistema de diseño (DECISIONES_UX §11.5): controles de shared/ui y una sola fuente.
+    files: ['src/**/*.tsx'],
+    ignores: [
+      'src/shared/ui/**',
+      '**/__tests__/**',
+      // Formulario público RUDE: en celular, el selector nativo es más cómodo.
+      'src/features/students/components/public-form/**',
+      // Buscador global: tiene diseño propio a propósito.
+      'src/features/command-palette/**',
+    ],
+    rules: {
+      'no-restricted-syntax': [
+        'error',
+        { selector: "JSXOpeningElement[name.name='select']", message: 'Usa SwissFormSelect (formularios) o SwissSelect (filtros) de @/shared/ui.' },
+        { selector: "JSXOpeningElement[name.name='textarea']", message: 'Usa SwissTextarea de @/shared/ui.' },
+        { selector: "JSXOpeningElement[name.name='kbd']", message: 'Usa SwissKbd de @/shared/ui.' },
+        { selector: "JSXOpeningElement[name.name='input'] > JSXAttribute[name.name='type'][value.value='date']", message: 'Usa DateField de @/shared/ui.' },
+        { selector: 'Literal[value=/\\bfont-mono\\b/]', message: 'El panel usa solo Jost: para alinear cifras usa tabular-nums.' },
+        { selector: 'TemplateElement[value.raw=/\\bfont-mono\\b/]', message: 'El panel usa solo Jost: para alinear cifras usa tabular-nums.' },
+      ],
+    },
+  },
+  {
     // Los tests pueden escribir en consola libremente.
     files: ['**/__tests__/**', '**/*.test.{ts,tsx}', 'src/shared/tests/**'],
     rules: { 'no-console': 'off' },

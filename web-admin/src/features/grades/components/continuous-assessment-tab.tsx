@@ -194,7 +194,7 @@ export const ContinuousAssessmentTab = ({
                           {isActivity ? 'Con entrega' : 'Valoración'}
                         </span>
                       </div>
-                      <span className="text-micro font-mono text-gray-500">
+                      <span className="text-micro tabular-nums text-gray-500">
                         Base: <strong className="text-uecg-dark">{item.maxScore} pts</strong>
                       </span>
                     </div>

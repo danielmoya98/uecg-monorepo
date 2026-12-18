@@ -1,6 +1,6 @@
 import { useWorkingYear } from '@/features/academic-years/hooks/use-working-year'
 import React, { useState, useMemo } from 'react';
-import { FileText, UserCheck, AlertTriangle, Clock, Search, Plus, CheckCircle2, XCircle, MessageSquare, Filter, Send } from 'lucide-react';
+import { FileText, UserCheck, AlertTriangle, Clock, Plus, CheckCircle2, XCircle, MessageSquare, Filter, Send } from 'lucide-react';
 import { toast } from 'sonner';
 import { useQuery } from '@tanstack/react-query';
 import { useResetOnChange } from '@/shared/hooks/use-reset-on-change';
@@ -20,12 +20,13 @@ import type {
   CitationOutcome,
 } from '../types/discipline.types';
 import { DrawerShell, DrawerHeader } from '@/shared/ui/drawer-shell';
+import { SwissSearchInput } from '@/shared/ui/swiss-search-input';
 import { SwissTableContainer } from '@/shared/ui/swiss-table-container';
 import { PageHeader, PageHeaderButton } from '@/shared/ui/page-header';
 import { SwissEmptyState } from '@/shared/ui/swiss-empty-state';
 import { StudentPicker, type PickedStudent } from './student-picker'
 import { classroomLabel } from '../lib/classroom-label';
-import { Spinner, Button, DateField, Tabs } from '@/shared/ui'
+import { Spinner, Button, DateField, Tabs, SwissFormSelect, SwissTextarea } from '@/shared/ui'
 import { logger } from '@/shared/utils/logger'
 import { asApiError, apiErrorMessage } from '@/shared/api/api-error'
 import { matchesWords } from '@/shared/lib/search'
@@ -346,42 +347,38 @@ export default function DisciplinePage() {
 
       {/* BARRA DE BÚSQUEDA Y FILTROS */}
       <div className="flex flex-col sm:flex-row items-center gap-3 bg-white p-3 border border-uecg-line">
-        <div className="relative flex-1 w-full">
-          <Search className="w-4 h-4 text-uecg-secondary absolute left-3 top-1/2 -translate-y-1/2" />
-          <input
-            type="text"
-            placeholder={
-              activeTab === 'kardex'
-                ? 'Buscar por estudiante, RUDE o descripción...'
-                : 'Buscar por N° correlativo CIT, estudiante o apoderado...'
-            }
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            className="uecg-field w-full font-mono"
-          />
-        </div>
+        <SwissSearchInput
+          value={search}
+          onChange={setSearch}
+          placeholder={
+            activeTab === 'kardex'
+              ? 'Buscar por estudiante, RUDE o descripción...'
+              : 'Buscar por N° correlativo CIT, estudiante o apoderado...'
+          }
+          className="flex-1 w-full"
+        />
 
         {activeTab === 'kardex' ? (
           <div className="flex items-center gap-2 w-full sm:w-auto">
             <Filter className="w-3.5 h-3.5 text-uecg-secondary" />
-            <select
+            <SwissFormSelect
               value={faultFilter}
               onChange={(e) => setFaultFilter(e.target.value)}
-              className="uecg-field font-mono"
+              className="uecg-field tabular-nums"
             >
               <option value="ALL">Todas las Faltas</option>
               <option value="LEVE">Faltas Leves</option>
               <option value="GRAVE">Faltas Graves</option>
               <option value="MUY_GRAVE">Faltas Muy Graves</option>
-            </select>
+            </SwissFormSelect>
           </div>
         ) : (
           <div className="flex items-center gap-2 w-full sm:w-auto">
             <Filter className="w-3.5 h-3.5 text-uecg-secondary" />
-            <select
+            <SwissFormSelect
               value={citationStatusFilter}
               onChange={(e) => setCitationStatusFilter(e.target.value)}
-              className="uecg-field font-mono"
+              className="uecg-field tabular-nums"
             >
               <option value="ALL">Todos los Estados</option>
               <option value="PENDING">Pendientes de envío</option>
@@ -390,7 +387,7 @@ export default function DisciplinePage() {
               <option value="ATTENDED">Atendidas (con acta)</option>
               <option value="UNATTENDED">No asistió</option>
               <option value="CANCELLED">Canceladas</option>
-            </select>
+            </SwissFormSelect>
           </div>
         )}
       </div>
@@ -421,7 +418,7 @@ export default function DisciplinePage() {
                   <th className="py-2.5 px-3">Registrado Por</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-uecg-line text-xs font-mono">
+              <tbody className="divide-y divide-uecg-line text-xs tabular-nums">
                 {filteredRecords.map((r) => {
                   const classroom = classroomLabel(r.student?.enrollments?.[0]?.classroom);
                   const hasCitation = (r.citations?.length ?? 0) > 0;
@@ -434,7 +431,7 @@ export default function DisciplinePage() {
                         <div className="font-bold text-uecg-black">
                           {studentFullName(r.student)}
                         </div>
-                        <div className="text-micro text-uecg-secondary font-mono">
+                        <div className="text-micro text-uecg-secondary tabular-nums">
                           {classroom}
                           {r.student?.rudeCode ? ` • RUDE ${r.student.rudeCode}` : ''}
                         </div>
@@ -463,7 +460,7 @@ export default function DisciplinePage() {
                         {r.sanction || 'Ninguna especificada'}
                       </td>
                       <td className="py-3 px-3">
-                        <select
+                        <SwissFormSelect
                           value={r.sanctionStatus}
                           onChange={(e) =>
                             handleUpdateSanctionStatus(
@@ -471,7 +468,7 @@ export default function DisciplinePage() {
                               e.target.value as DisciplinarySanctionStatus
                             )
                           }
-                          className={`text-micro font-bold px-2 py-1 border rounded-none cursor-pointer ${
+                          className={`!min-h-0 min-w-28 text-micro font-bold px-2 py-1 ${
                             r.sanctionStatus === 'FULFILLED'
                               ? 'bg-emerald-50 text-emerald-800 border-emerald-300'
                               : r.sanctionStatus === 'CANCELLED'
@@ -482,7 +479,7 @@ export default function DisciplinePage() {
                           <option value="ACTIVE">VIGENTE</option>
                           <option value="FULFILLED">CUMPLIDA</option>
                           <option value="CANCELLED">ANULADA</option>
-                        </select>
+                        </SwissFormSelect>
                       </td>
                       <td className="py-3 px-3 text-caption font-sans text-uecg-secondary">
                         <div>{r.reportedBy?.fullName ?? 'Regencia'}</div>
@@ -529,7 +526,7 @@ export default function DisciplinePage() {
                   <th className="py-2.5 px-3">Acciones / Acta</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-uecg-line text-xs font-mono">
+              <tbody className="divide-y divide-uecg-line text-xs tabular-nums">
                 {filteredCitations.map((c) => {
                   const closed = isClosed(c.status);
                   const guardianName = c.guardian
@@ -559,12 +556,12 @@ export default function DisciplinePage() {
                         <div className="font-bold text-uecg-black">
                           {studentFullName(c.student)}
                         </div>
-                        <div className="text-micro text-uecg-secondary font-mono">
+                        <div className="text-micro text-uecg-secondary tabular-nums">
                           {classroomLabel(c.student?.enrollments?.[0]?.classroom)}
                         </div>
                         <div className="text-caption text-uecg-secondary">Tutor: {guardianName}</div>
                         {c.guardian?.phone && (
-                          <div className="text-micro text-uecg-secondary font-mono">
+                          <div className="text-micro text-uecg-secondary tabular-nums">
                             Tel: {c.guardian.phone}
                           </div>
                         )}
@@ -582,7 +579,7 @@ export default function DisciplinePage() {
                         <div className="font-bold text-uecg-black">
                           {formatDate(c.scheduledDate)}
                         </div>
-                        <div className="text-caption text-uecg-secondary font-mono">
+                        <div className="text-caption text-uecg-secondary tabular-nums">
                           {formatTime(c.scheduledDate)}
                         </div>
                         <div className="text-micro text-uecg-secondary">{c.location}</div>
@@ -673,7 +670,7 @@ export default function DisciplinePage() {
               <label className="block font-bold text-uecg-black uppercase text-caption mb-1">
                 Tipo de Falta *
               </label>
-              <select
+              <SwissFormSelect
                 value={faultType}
                 onChange={(e) => setFaultType(e.target.value as DisciplinaryFaultType)}
                 className="uecg-field w-full"
@@ -681,7 +678,7 @@ export default function DisciplinePage() {
                 <option value="LEVE">LEVE</option>
                 <option value="GRAVE">GRAVE</option>
                 <option value="MUY_GRAVE">MUY GRAVE</option>
-              </select>
+              </SwissFormSelect>
             </div>
             <div>
               <label className="block font-bold text-uecg-black uppercase text-caption mb-1">
@@ -691,7 +688,7 @@ export default function DisciplinePage() {
                 value={incidentDate}
                 onChange={(e) => setIncidentDate(e.target.value)}
                 max={todayLocal}
-                className="font-mono" wrapperClassName="w-full"
+                className="tabular-nums" wrapperClassName="w-full"
                 required
               />
             </div>
@@ -715,7 +712,7 @@ export default function DisciplinePage() {
             <label className="block font-bold text-uecg-black uppercase text-caption mb-1">
               Descripción de los Hechos *
             </label>
-            <textarea
+            <SwissTextarea
               rows={4}
               value={faultDescription}
               onChange={(e) => setFaultDescription(e.target.value)}
@@ -756,7 +753,7 @@ export default function DisciplinePage() {
             <label className="block font-bold text-uecg-black uppercase text-caption mb-1">
               Acción Reparatoria / Sanción Pedagógica
             </label>
-            <textarea
+            <SwissTextarea
               rows={2}
               value={reparatoryAction}
               onChange={(e) => setReparatoryAction(e.target.value)}
@@ -819,7 +816,7 @@ export default function DisciplinePage() {
             <label className="block font-bold text-uecg-black uppercase text-caption mb-1">
               Tutor Destinatario
             </label>
-            <select
+            <SwissFormSelect
               value={citationGuardianId}
               onChange={(e) => setCitationGuardianId(e.target.value)}
               disabled={!citationStudent || loadingGuardians}
@@ -833,7 +830,7 @@ export default function DisciplinePage() {
                   {g.label}
                 </option>
               ))}
-            </select>
+            </SwissFormSelect>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -841,7 +838,7 @@ export default function DisciplinePage() {
               <label className="block font-bold text-uecg-black uppercase text-caption mb-1">
                 Motivo *
               </label>
-              <select
+              <SwissFormSelect
                 value={citationReason}
                 onChange={(e) => setCitationReason(e.target.value as CitationReason)}
                 className="uecg-field w-full"
@@ -851,7 +848,7 @@ export default function DisciplinePage() {
                     {CITATION_REASON_LABELS[k]}
                   </option>
                 ))}
-              </select>
+              </SwissFormSelect>
             </div>
             <div>
               <label className="block font-bold text-uecg-black uppercase text-caption mb-1">
@@ -862,7 +859,7 @@ export default function DisciplinePage() {
                 value={citationDate}
                 min={`${todayLocal}T00:00`}
                 onChange={(e) => setCitationDate(e.target.value)}
-                className="uecg-field w-full font-mono"
+                className="uecg-field w-full tabular-nums"
                 required
               />
             </div>
@@ -898,7 +895,7 @@ export default function DisciplinePage() {
             <label className="block font-bold text-uecg-black uppercase text-caption mb-1">
               Detalle y Justificación *
             </label>
-            <textarea
+            <SwissTextarea
               rows={4}
               value={citationDetail}
               onChange={(e) => setCitationDetail(e.target.value)}
@@ -974,7 +971,7 @@ export default function DisciplinePage() {
             <label className="block font-bold text-uecg-black uppercase text-caption mb-1">
               Resultado de la Reunión *
             </label>
-            <select
+            <SwissFormSelect
               value={resolveStatus}
               onChange={(e) => setResolveStatus(e.target.value as CitationOutcome)}
               className="uecg-field w-full"
@@ -982,14 +979,14 @@ export default function DisciplinePage() {
               <option value="ATTENDED">REUNIÓN CONCRETADA Y ACTA SUSCRITA</option>
               <option value="UNATTENDED">APODERADO NO SE PRESENTÓ</option>
               <option value="CANCELLED">CITACIÓN CANCELADA</option>
-            </select>
+            </SwissFormSelect>
           </div>
 
           <div>
             <label className="block font-bold text-uecg-black uppercase text-caption mb-1">
               Acta de Conclusiones y Compromisos *
             </label>
-            <textarea
+            <SwissTextarea
               rows={8}
               value={meetingMinutes}
               onChange={(e) => setMeetingMinutes(e.target.value)}

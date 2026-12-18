@@ -6,7 +6,7 @@ import { CheckCircle2, FileText, Edit } from 'lucide-react'
 import type { UseFormRegister, FieldErrors } from 'react-hook-form'
 import type { UserFormValues } from '../schemas/user.schema'
 
-import { Button } from '@/shared/ui'
+import { Button, SwissFormSelect } from '@/shared/ui'
 import { roleLabel } from '@/shared/constants/role-labels'
 
 interface UserFormProps {
@@ -100,7 +100,7 @@ export default function UserForm({
         <label htmlFor="user-role-select" className="label-swiss !text-micro !mb-1.5 block">
           Rol
         </label>
-        <select
+        <SwissFormSelect
           id="user-role-select"
           {...register('role')}
           className="uecg-field w-full uppercase font-bold cursor-pointer"
@@ -113,7 +113,7 @@ export default function UserForm({
               {roleLabel(r.value)}
             </option>
           ))}
-        </select>
+        </SwissFormSelect>
         {selectedDescription && !errors.role && (
           <p id="role-description" className="text-micro text-uecg-gray mt-1.5 leading-relaxed">
             {selectedDescription}
@@ -155,7 +155,7 @@ export default function UserForm({
             </div>
             {generatedPassword && (
               <div>
-                <p className="font-mono bg-white border border-uecg-line px-2 py-1 inline-block font-bold tracking-widest text-xs">
+                <p className="tabular-nums bg-white border border-uecg-line px-2 py-1 inline-block font-bold tracking-widest text-xs">
                   {generatedPassword}
                 </p>
               </div>

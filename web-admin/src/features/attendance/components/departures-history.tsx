@@ -186,10 +186,10 @@ function DeparturesTable({ date }: { date: string }) {
                 const badge = DEPARTURE_BADGE[r.departureType] ?? DEPARTURE_BADGE.TUTOR_PICKUP
                 return (
                   <tr key={r.id} className="hover:bg-gray-50/80">
-                    <td className="py-3 px-4 font-mono font-bold whitespace-nowrap">{timeOf(r.timestamp)}</td>
+                    <td className="py-3 px-4 tabular-nums font-bold whitespace-nowrap">{timeOf(r.timestamp)}</td>
                     <td className="py-3 px-4">
                       <div className="font-black">{r.studentName}</div>
-                      {r.rudeCode && <div className="text-micro text-uecg-gray font-mono">RUDE {r.rudeCode}</div>}
+                      {r.rudeCode && <div className="text-micro text-uecg-gray tabular-nums">RUDE {r.rudeCode}</div>}
                     </td>
                     <td className="py-3 px-4 whitespace-nowrap text-caption font-bold text-uecg-blue">{r.classroom}</td>
                     <td className="py-3 px-4 whitespace-nowrap">
@@ -304,7 +304,7 @@ function PassesTable({ date }: { date: string }) {
               ) : (
                 items.map((p) => (
                   <tr key={p.id} className="hover:bg-gray-50/80">
-                    <td className="py-3 px-4 font-mono font-bold whitespace-nowrap">{timeOf(p.validUntil)}</td>
+                    <td className="py-3 px-4 tabular-nums font-bold whitespace-nowrap">{timeOf(p.validUntil)}</td>
                     <td className="py-3 px-4">
                       <div className="font-black">{p.studentName}</div>
                       <div className="text-micro text-uecg-blue font-bold">{p.classroom}</div>
@@ -399,7 +399,7 @@ function HallwayTable({ date }: { date: string }) {
                   const noClass = !r.expectedSubject || r.expectedSubject.toLowerCase().startsWith('sin asignatura')
                   return (
                     <tr key={r.id} className="hover:bg-gray-50/80">
-                      <td className="py-3 px-4 font-mono font-bold whitespace-nowrap">{timeOf(r.timestamp)}</td>
+                      <td className="py-3 px-4 tabular-nums font-bold whitespace-nowrap">{timeOf(r.timestamp)}</td>
                       <td className="py-3 px-4">
                         <div className="font-black">{r.studentName}</div>
                         <div className="text-micro text-uecg-blue font-bold">{r.classroom}</div>

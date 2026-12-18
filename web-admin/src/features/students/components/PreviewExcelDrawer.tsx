@@ -89,7 +89,7 @@ export default function PreviewExcelDrawer({
                       ) : (
                         <Circle className="w-4 h-4 text-uecg-gray/60 shrink-0" aria-hidden="true" />
                       )}
-                      <code className="text-caption font-mono font-bold text-uecg-text">{c.key}</code>
+                      <code className="text-caption tabular-nums font-bold text-uecg-text">{c.key}</code>
                       <span className="text-micro font-bold uppercase tracking-wider text-uecg-gray truncate flex-1">
                         {c.label}
                         {c.hint ? ` · ${c.hint}` : ""}

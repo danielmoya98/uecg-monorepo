@@ -1,5 +1,5 @@
 import { ArrowDown, ArrowUp, Plus, Trash2 } from 'lucide-react'
-import { Button } from '@/shared/ui'
+import { Button, SwissFormSelect, SwissTextarea } from '@/shared/ui'
 import type { CatalogOption } from '../types/website.types'
 
 export const labelClass = 'text-micro font-black uppercase tracking-widest text-uecg-gray mb-1.5 block'
@@ -38,19 +38,18 @@ export function FieldInput<T>({ field, value, onChange, catalogs, id }: FieldInp
   if (field.kind === 'photo' || field.kind === 'avatar') {
     const options = field.kind === 'photo' ? catalogs.photos : catalogs.avatars
     return (
-      <select id={id} value={text} onChange={(e) => onChange(e.target.value || null)} className={inputClass}>
+      <SwissFormSelect id={id} value={text} onChange={(e) => onChange(e.target.value || null)} className={inputClass}>
         {field.optional && <option value="">Sin foto</option>}
         {options.map((o) => (
           <option key={o.id} value={o.id}>{o.label}</option>
         ))}
-      </select>
+      </SwissFormSelect>
     )
   }
   if (field.kind === 'textarea') {
     return (
       <>
-        <textarea id={id} value={text} onChange={(e) => onChange(e.target.value)} maxLength={field.max} rows={3} placeholder={field.placeholder} className={`${inputClass} resize-y font-medium`} />
-        {field.max && <p className="mt-1 text-right text-micro font-bold tracking-widest text-uecg-gray">{text.length}/{field.max}</p>}
+        <SwissTextarea showCount id={id} value={text} onChange={(e) => onChange(e.target.value)} maxLength={field.max} rows={3} placeholder={field.placeholder} className={`${inputClass} resize-y font-medium`} />
       </>
     )
   }

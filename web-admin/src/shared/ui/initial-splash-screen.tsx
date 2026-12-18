@@ -27,7 +27,7 @@ export function InitialSplashScreen({
         <span className="text-micro font-black tracking-[0.25em] uppercase text-blue-200">
           U.E.C.G. &bull; SUCRE, BOLIVIA
         </span>
-        <span className="text-micro font-mono uppercase tracking-widest text-blue-300 bg-white/10 px-2 py-0.5 border border-white/20">
+        <span className="text-micro tabular-nums uppercase tracking-widest text-blue-300 bg-white/10 px-2 py-0.5 border border-white/20">
           ESTADO PLURINACIONAL
         </span>
       </header>

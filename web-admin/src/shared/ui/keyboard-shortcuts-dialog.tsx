@@ -14,7 +14,7 @@ const isTypingTarget = (t: EventTarget | null) => {
 function Key({ children }: { children: React.ReactNode }) {
   // Siempre visible: aquí la tecla es el contenido, no una insignia de botón.
   return (
-    <kbd className="inline-flex items-center justify-center min-w-6 font-mono text-micro font-black uppercase px-1.5 py-0.5 border border-uecg-line bg-uecg-surface text-uecg-text">
+    <kbd className="inline-flex items-center justify-center min-w-6 text-micro font-black uppercase px-1.5 py-0.5 border border-uecg-line bg-uecg-surface text-uecg-text">
       {children}
     </kbd>
   )

@@ -181,7 +181,7 @@ export const HallwayInspector = () => {
             value={manualCode}
             onChange={(e) => setManualCode(e.target.value)}
             placeholder="Escanear carnet QR con dispositivo USB o ingresar token de alumno..."
-            className="uecg-field w-full font-mono"
+            className="uecg-field w-full tabular-nums"
           />
         </div>
         <button

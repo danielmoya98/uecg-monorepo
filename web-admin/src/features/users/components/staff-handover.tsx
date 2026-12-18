@@ -1,5 +1,5 @@
 import { AlertTriangle, ArrowRightLeft, Crown } from 'lucide-react'
-import { Spinner } from '@/shared/ui'
+import { Spinner, SwissFormSelect } from '@/shared/ui'
 import type { StaffResponsibilities, User } from '../types/users.types'
 
 interface StaffHandoverProps {
@@ -59,7 +59,7 @@ export default function StaffHandover({ duties, isLoading, hasTeaching, teachers
             <label htmlFor="handover-to" className="label-swiss !text-micro !mb-1.5 block">
               Pasar todo a
             </label>
-            <select
+            <SwissFormSelect
               id="handover-to"
               value={toUserId}
               onChange={(e) => onChange(e.target.value)}
@@ -71,7 +71,7 @@ export default function StaffHandover({ duties, isLoading, hasTeaching, teachers
                   {t.fullName}
                 </option>
               ))}
-            </select>
+            </SwissFormSelect>
             <p className="mt-1.5 text-micro text-uecg-gray leading-relaxed">
               Las materias van con su horario. Notas, asistencia y auditoría ya registradas siguen a nombre de quien las hizo.
             </p>

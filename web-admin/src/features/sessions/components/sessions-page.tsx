@@ -119,7 +119,7 @@ export default function SessionsPage() {
                         </div>
                       </div>
                     </td>
-                    <td className="px-4 py-3 font-mono text-micro text-uecg-gray">{s.ipAddress || '—'}</td>
+                    <td className="px-4 py-3 tabular-nums text-micro text-uecg-gray">{s.ipAddress || '—'}</td>
                     <td className="px-4 py-3">
                       <span className="inline-flex items-center gap-2 text-micro font-bold uppercase tracking-widest text-uecg-text">
                         <i className={`h-2 w-2 rounded-full ${isRecent(s.lastActiveAt) ? 'bg-emerald-500 animate-pulse' : 'bg-gray-300'}`} />

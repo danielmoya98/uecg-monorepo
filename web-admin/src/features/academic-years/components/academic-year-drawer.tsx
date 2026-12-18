@@ -5,7 +5,7 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { DrawerShell, DrawerActions } from '@/shared/ui/drawer-shell'
 import { academicYearFormSchema, type AcademicYearFormValues } from '../schemas/academic-years.schema'
 import { GRADING_MODE_LABEL, type AcademicYearData, type AcademicYearPayload } from '../types/academic-years.types'
-import { Spinner, Button, DateField, TypeToConfirmInput, matchesConfirmText } from '@/shared/ui'
+import { Spinner, Button, DateField, TypeToConfirmInput, matchesConfirmText, SwissFormSelect } from '@/shared/ui'
 import { useUnsavedChanges } from '@/shared/hooks/use-unsaved-changes'
 import { formSaver } from '@/shared/lib/unsaved-changes'
 
@@ -239,7 +239,7 @@ export default function AcademicYearDrawer({
                     <label htmlFor="status-field" className="label-swiss !text-micro">
                       Estado de la Gestión
                     </label>
-                    <select
+                    <SwissFormSelect
                       id="status-field"
                       {...register('status')}
                       className="uecg-field w-full uppercase font-bold cursor-pointer"
@@ -248,7 +248,7 @@ export default function AcademicYearDrawer({
                       <option value="PLANNING">En Planificación (Futuro)</option>
                       <option value="ACTIVE">Activa (Gestión Actual)</option>
                       {!isCreating && <option value="CLOSED">Cerrada (Histórico)</option>}
-                    </select>
+                    </SwissFormSelect>
                   </div>
 
                   <fieldset className="flex flex-col gap-1.5">

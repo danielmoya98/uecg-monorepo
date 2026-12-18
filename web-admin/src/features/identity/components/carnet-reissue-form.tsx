@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { RefreshCcw, ShieldAlert } from 'lucide-react'
-import { Button, Spinner } from '@/shared/ui'
+import { Button, Spinner, SwissTextarea } from '@/shared/ui'
 import { cn } from '@/shared/utils/cn'
 import type { CarnetReissueReason } from '../types/identity.types'
 
@@ -72,7 +72,7 @@ export function CarnetReissueForm({ isSubmitting, onCancel, onSubmit }: CarnetRe
 
       <label className="flex flex-col gap-1.5">
         <span className="text-micro font-black uppercase tracking-widest text-uecg-gray">Detalle (opcional)</span>
-        <textarea
+        <SwissTextarea
           value={note}
           onChange={(e) => setNote(e.target.value)}
           maxLength={300}

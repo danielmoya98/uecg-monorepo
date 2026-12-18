@@ -130,7 +130,7 @@ export const AuditTable = ({ logs, isLoading, emptyState }: AuditTableProps) => 
                   className="border-b border-uecg-line hover:bg-blue-50/20 dark:hover:bg-uecg-surface/40 transition-colors group animate-in fade-in slide-in-from-bottom-2 fill-mode-both"
                   style={{ animationDelay: `${index * 25}ms` }}
                 >
-                  <td className="px-4 py-3 border-r border-uecg-line text-uecg-gray whitespace-nowrap font-mono text-micro">
+                  <td className="px-4 py-3 border-r border-uecg-line text-uecg-gray whitespace-nowrap tabular-nums text-micro">
                     {formatAuditDate(log.createdAt)}
                   </td>
                   <td className="px-4 py-3 border-r border-uecg-line">
@@ -174,7 +174,7 @@ export const AuditTable = ({ logs, isLoading, emptyState }: AuditTableProps) => 
                         </span>
                       </div>
                       <span
-                        className="font-mono text-micro text-uecg-gray truncate max-w-sm"
+                        className="tabular-nums text-micro text-uecg-gray truncate max-w-sm"
                         title={log.route}
                       >
                         {log.route}
@@ -189,11 +189,11 @@ export const AuditTable = ({ logs, isLoading, emptyState }: AuditTableProps) => 
                     </span>
                   </td>
                   <td
-                    className={`px-4 py-3 border-r border-uecg-line text-center font-black font-mono text-caption ${getStatusColor(log.statusCode)}`}
+                    className={`px-4 py-3 border-r border-uecg-line text-center font-black tabular-nums text-caption ${getStatusColor(log.statusCode)}`}
                   >
                     {log.statusCode}
                   </td>
-                  <td className="px-4 py-3 text-right text-uecg-gray font-mono text-micro">
+                  <td className="px-4 py-3 text-right text-uecg-gray tabular-nums text-micro">
                     {log.ipAddress?.replace('::ffff:', '') || 'Desconocida'}
                   </td>
                 </tr>

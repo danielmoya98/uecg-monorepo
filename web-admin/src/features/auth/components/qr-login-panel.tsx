@@ -146,7 +146,7 @@ export function QrLoginPanel() {
             <span className="text-xs font-black uppercase tracking-wider">
               ¡Acceso Autorizado!
             </span>
-            <span className="text-micro text-gray-400 font-mono">
+            <span className="text-micro text-gray-400 tabular-nums">
               Iniciando sesión...
             </span>
           </m.div>
@@ -195,7 +195,7 @@ export function QrLoginPanel() {
                     <span className="text-micro font-black uppercase tracking-wider text-uecg-dark mt-1">
                       Generando QR Seguro...
                     </span>
-                    <span className="text-micro font-mono text-uecg-gray tracking-tight">
+                    <span className="text-micro tabular-nums text-uecg-gray tracking-tight">
                       Cifrado de sesión único
                     </span>
                   </m.div>
@@ -226,7 +226,7 @@ export function QrLoginPanel() {
 
       {!isLoading && !isAuthorized && timeLeft > 0 && (
         <div className="flex flex-col items-center gap-2 w-full">
-          <div className="flex items-center justify-between w-full max-w-xs text-micro font-mono text-uecg-gray">
+          <div className="flex items-center justify-between w-full max-w-xs text-micro tabular-nums text-uecg-gray">
             <span>Expira en:</span>
             <span className="font-bold text-uecg-dark">{timeLeft}s</span>
           </div>

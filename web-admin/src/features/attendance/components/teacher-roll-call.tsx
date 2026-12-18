@@ -190,7 +190,7 @@ export function TeacherRollCall({ block }: { block: DailyBlock }) {
               }`}
             >
               <div className="min-w-0">
-                <span className="text-gray-400 font-mono text-caption mr-2">{index}.</span>
+                <span className="text-gray-400 tabular-nums text-caption mr-2">{index}.</span>
                 <span className="text-xs font-bold uppercase text-uecg-text">{fullName(r.student)}</span>
                 <IconButton label={`Reportar incidente: ${fullName(r.student)}`} variant="danger" size="sm"
                   onClick={() => setIncidentFor({ id: r.student.id, name: fullName(r.student) })} className="ml-2"

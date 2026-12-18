@@ -15,9 +15,8 @@ import {
   DISTRICTS_BY_DEPARTMENT,
   type SetupWizardFormValues,
 } from '../../schemas/setup-wizard.schema';
-import SwissSelect from '../swiss-select';
 import type { SetupCredentialData } from './setup-credential-template';
-import { Spinner, Button } from '@/shared/ui'
+import { Spinner, Button, SwissFormSelect } from '@/shared/ui'
 import { useDocumentTitle } from '@/shared/hooks/use-document-title'
 
 import { logger } from '@/shared/utils/logger'
@@ -435,11 +434,11 @@ export default function SetupWizardPage() {
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-left">
               <div>
                 <span className="text-micro font-black uppercase text-gray-500 block">Usuario / Correo Institucional</span>
-                <span className="text-sm font-bold font-mono text-gray-900">{completedData.email}</span>
+                <span className="text-sm font-bold tabular-nums text-gray-900">{completedData.email}</span>
               </div>
               <div>
                 <span className="text-micro font-black uppercase text-gray-500 block">Contraseña Maestra</span>
-                <span className="text-sm font-mono font-bold bg-white border border-gray-400 px-2 py-0.5 text-uecg-blue inline-block">
+                <span className="text-sm tabular-nums font-bold bg-white border border-gray-400 px-2 py-0.5 text-uecg-blue inline-block">
                   {completedData.passwordRaw}
                 </span>
               </div>
@@ -484,7 +483,7 @@ export default function SetupWizardPage() {
           <p className="text-micro text-blue-200 tracking-wider uppercase font-medium">
             Unidad Educativa Colegio Che Guevara &bull; Plataforma Integral de Gestión Académica
           </p>
-          <p className="text-micro text-blue-300/80 uppercase font-mono tracking-widest">
+          <p className="text-micro text-blue-300/80 uppercase tabular-nums tracking-widest">
             Ley 070 &bull; Avelino Siñani - Elizardo Pérez
           </p>
         </footer>
@@ -557,7 +556,7 @@ export default function SetupWizardPage() {
                 }`}
               >
                 <div className="flex items-center justify-between">
-                  <span className={`text-micro font-mono font-black uppercase tracking-widest ${isCurrent ? 'text-uecg-blue' : 'text-blue-200'}`}>
+                  <span className={`text-micro tabular-nums font-black uppercase tracking-widest ${isCurrent ? 'text-uecg-blue' : 'text-blue-200'}`}>
                     0{s.id}
                   </span>
                   <Icon className={`w-4 h-4 ${isCurrent ? 'text-uecg-blue' : isDone ? 'text-emerald-300' : 'text-white/40'}`} />
@@ -632,14 +631,14 @@ export default function SetupWizardPage() {
                           setValue('ciNumber', digitsOnly, { shouldValidate: true });
                         }}
                         placeholder="Ej. 1234567"
-                        className="w-full px-3 py-2.5 text-xs font-mono bg-gray-50 border border-gray-300 focus:border-uecg-blue focus:bg-white focus:outline-none transition-colors"
+                        className="w-full px-3 py-2.5 text-xs tabular-nums bg-gray-50 border border-gray-300 focus:border-uecg-blue focus:bg-white focus:outline-none transition-colors"
                       />
                     </div>
                     <div className="col-span-2">
-                      <SwissSelect
+                      <SwissFormSelect
                         value={formValues.ciExpedition ?? ''}
                         placeholder="Exp."
-                        onChange={(val) => setValue('ciExpedition', val as SetupWizardFormValues['ciExpedition'], { shouldValidate: true })}
+                        onChange={({ target: { value: val } }) => setValue('ciExpedition', val as SetupWizardFormValues['ciExpedition'], { shouldValidate: true })}
                         options={BOLIVIA_EXPEDITIONS.map((e) => ({
                           value: e.value,
                           label: e.label,
@@ -666,7 +665,7 @@ export default function SetupWizardPage() {
                       type="email"
                       {...register('email')}
                       readOnly
-                      className="uecg-field w-full font-mono cursor-not-allowed select-none"
+                      className="uecg-field w-full tabular-nums cursor-not-allowed select-none"
                     />
                   </div>
                   <span className="text-micro text-gray-500 block">Generado automáticamente bajo el dominio oficial <strong>@uecg.edu.bo</strong></span>
@@ -695,10 +694,10 @@ export default function SetupWizardPage() {
                   </label>
                   <div className="grid grid-cols-1 sm:grid-cols-4 gap-2">
                     <div className="sm:col-span-1">
-                      <SwissSelect
+                      <SwissFormSelect
                         value={formValues.phoneCountry ?? ''}
                         placeholder="País"
-                        onChange={(val) => setValue('phoneCountry', val)}
+                        onChange={({ target: { value: val } }) => setValue('phoneCountry', val)}
                         options={COUNTRY_CODES.map((c) => ({
                           value: c.code,
                           label: `${c.flag} ${c.name}`,
@@ -713,7 +712,7 @@ export default function SetupWizardPage() {
                           setValue('phoneNumber', digitsOnly, { shouldValidate: true });
                         }}
                         placeholder="Ej. 78901234 (solo números)"
-                        className="w-full px-3.5 py-2.5 text-xs font-mono bg-gray-50 border border-gray-300 focus:border-uecg-blue focus:bg-white focus:outline-none transition-colors"
+                        className="w-full px-3.5 py-2.5 text-xs tabular-nums bg-gray-50 border border-gray-300 focus:border-uecg-blue focus:bg-white focus:outline-none transition-colors"
                       />
                     </div>
                   </div>
@@ -752,7 +751,7 @@ export default function SetupWizardPage() {
                       setValue('rueCode', digitsOnly, { shouldValidate: true });
                     }}
                     placeholder="Ej. 80730145"
-                    className="w-full px-3.5 py-2.5 text-xs font-mono bg-gray-50 border border-gray-300 focus:border-uecg-blue focus:bg-white focus:outline-none transition-colors"
+                    className="w-full px-3.5 py-2.5 text-xs tabular-nums bg-gray-50 border border-gray-300 focus:border-uecg-blue focus:bg-white focus:outline-none transition-colors"
                   />
                   <span className="text-micro text-gray-500 block">Código oficial otorgado por la Dirección Distrital / MinEdu</span>
                   {errors.rueCode && <p className="text-micro font-bold text-red-500">{errors.rueCode.message}</p>}
@@ -792,10 +791,10 @@ export default function SetupWizardPage() {
                   <label className="text-micro font-black uppercase tracking-widest text-uecg-text block">
                     Departamento (Bolivia) <span className="text-red-500">*</span>
                   </label>
-                  <SwissSelect
+                  <SwissFormSelect
                     value={formValues.department ?? ''}
                     placeholder="Seleccione departamento..."
-                    onChange={handleDepartmentChange}
+                    onChange={(e) => handleDepartmentChange(e.target.value)}
                     options={[
                       { value: 'CHUQUISACA', label: 'Chuquisaca' },
                       { value: 'LA_PAZ', label: 'La Paz' },
@@ -815,10 +814,10 @@ export default function SetupWizardPage() {
                   <label className="text-micro font-black uppercase tracking-widest text-uecg-text block">
                     Municipio <span className="text-red-500">*</span>
                   </label>
-                  <SwissSelect
+                  <SwissFormSelect
                     value={formValues.municipality ?? ''}
                     placeholder="Seleccione municipio..."
-                    onChange={(val) => setValue('municipality', val, { shouldValidate: true })}
+                    onChange={({ target: { value: val } }) => setValue('municipality', val, { shouldValidate: true })}
                     options={[
                       ...currentMunicipalities.map((m) => ({ value: m, label: m })),
                       { value: 'OTRO', label: '+ OTRO MUNICIPIO...' },
@@ -843,10 +842,10 @@ export default function SetupWizardPage() {
                   <label className="text-micro font-black uppercase tracking-widest text-uecg-text block">
                     Distrito Educativo <span className="text-red-500">*</span>
                   </label>
-                  <SwissSelect
+                  <SwissFormSelect
                     value={formValues.district ?? ''}
                     placeholder="Seleccione distrito..."
-                    onChange={(val) => setValue('district', val, { shouldValidate: true })}
+                    onChange={({ target: { value: val } }) => setValue('district', val, { shouldValidate: true })}
                     options={[
                       ...currentDistricts.map((d) => ({ value: d, label: d })),
                       { value: 'OTRO', label: '+ OTRO DISTRITO...' },
@@ -1036,7 +1035,7 @@ export default function SetupWizardPage() {
                     max={180}
                     {...register('lateToleranceMinutes')}
                     placeholder="5"
-                    className="uecg-field w-full font-mono"
+                    className="uecg-field w-full tabular-nums"
                   />
                   <span className="text-micro text-gray-500 block">Margen de gracia tras el toque de timbre (Puntual vs Atraso)</span>
                   {errors.lateToleranceMinutes && <p className="text-micro font-bold text-red-500">{errors.lateToleranceMinutes.message}</p>}
@@ -1052,7 +1051,7 @@ export default function SetupWizardPage() {
                     max={180}
                     {...register('absentToleranceMinutes')}
                     placeholder="15"
-                    className="uecg-field w-full font-mono"
+                    className="uecg-field w-full tabular-nums"
                   />
                   <span className="text-micro text-gray-500 block">Pasado este tiempo el escáner marcará falta automática</span>
                   {errors.absentToleranceMinutes && <p className="text-micro font-bold text-red-500">{errors.absentToleranceMinutes.message}</p>}
@@ -1096,7 +1095,7 @@ export default function SetupWizardPage() {
                   </h4>
                   <p className="text-xs font-bold text-gray-900">{formValues.fullName}</p>
                   <p className="text-xs text-gray-600">CI: {formValues.ciNumber} {formValues.ciExpedition}</p>
-                  <p className="text-xs font-mono text-gray-700 font-semibold">{formValues.email}</p>
+                  <p className="text-xs tabular-nums text-gray-700 font-semibold">{formValues.email}</p>
                   {formValues.phoneNumber && (
                     <p className="text-xs text-gray-600">Tel: {formValues.phoneCountry} {formValues.phoneNumber}</p>
                   )}
@@ -1188,7 +1187,7 @@ export default function SetupWizardPage() {
         <p className="text-micro text-blue-200 tracking-wider uppercase font-medium">
           Unidad Educativa Colegio Che Guevara &bull; Plataforma Integral de Gestión Académica
         </p>
-        <p className="text-micro text-blue-300/80 uppercase font-mono tracking-widest">
+        <p className="text-micro text-blue-300/80 uppercase tabular-nums tracking-widest">
           Ley 070 &bull; Avelino Siñani - Elizardo Pérez
         </p>
       </footer>

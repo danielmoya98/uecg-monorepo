@@ -1,6 +1,7 @@
 import { Snowflake } from 'lucide-react'
 import { useCurrentSeasons } from '@/features/academic-years/hooks/use-calendar-seasons-data'
 import { useTimetableVariant, type TimetableVariant } from '../hooks/use-timetable-variant'
+import { SwissFormSelect } from '@/shared/ui'
 
 const fmt = (iso: string) => {
   const [y, m, d] = iso.slice(0, 10).split('-').map(Number)
@@ -32,7 +33,7 @@ export function TimetableVariantSelect({ tone = 'light' }: { tone?: 'light' | 'd
     <label className={`flex items-center gap-2 text-micro font-black uppercase tracking-widest ${tone === 'dark' ? 'text-white' : 'text-uecg-gray'}`}>
       <Snowflake className="h-4 w-4 shrink-0" aria-hidden />
       <span className="sr-only">Horario a exportar</span>
-      <select
+      <SwissFormSelect
         value={options.some((o) => o.value === variant) ? variant : 'auto'}
         onChange={(e) => setVariant(e.target.value as TimetableVariant)}
         className="uecg-field h-10 text-xs font-bold text-uecg-text"
@@ -41,7 +42,7 @@ export function TimetableVariantSelect({ tone = 'light' }: { tone?: 'light' | 'd
         {options.map((o) => (
           <option key={o.value} value={o.value}>{o.label}</option>
         ))}
-      </select>
+      </SwissFormSelect>
     </label>
   )
 }

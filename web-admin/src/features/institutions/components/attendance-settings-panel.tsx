@@ -7,8 +7,7 @@ import {
   type AttendanceSettingsFormValues,
 } from '../schemas/institutions.schema';
 import type { AttendanceSettingsPayload } from '../types/institutions.types';
-import SwissSelect from './swiss-select';
-import { Button } from '@/shared/ui'
+import { Button, SwissFormSelect } from '@/shared/ui'
 import { useUnsavedChanges } from '@/shared/hooks/use-unsaved-changes'
 import { formSaver } from '@/shared/lib/unsaved-changes'
 
@@ -198,10 +197,10 @@ export default function AttendanceSettingsPanel({
             <label htmlFor="notificationFrequency" className="text-caption font-black uppercase tracking-widest text-uecg-dark border-b border-uecg-line pb-2 flex items-center gap-2 block">
               <BellRing className="w-3.5 h-3.5 text-uecg-blue" /> Nivel de Intrusión (Push)
             </label>
-            <SwissSelect
+            <SwissFormSelect
               id="notificationFrequency"
               value={notifFreq}
-              onChange={(v) => setValue('notificationFrequency', v, { shouldValidate: true })}
+              onChange={({ target: { value: v } }) => setValue('notificationFrequency', v, { shouldValidate: true })}
               options={[
                 { value: 'ALERTS_ONLY', label: 'SOLO ALERTAS CRÍTICAS' },
                 { value: 'ENTRY_EXIT', label: 'INGRESO Y SALIDA' },
@@ -209,7 +208,7 @@ export default function AttendanceSettingsPanel({
               ]}
               placeholder="-- CONFIGURACIÓN --"
               disabled={isSubmitting}
-              hasError={!!errors.notificationFrequency}
+              aria-invalid={!!errors.notificationFrequency}
             />
             {errors.notificationFrequency && (
               <p className="text-micro text-red-500 font-bold uppercase mt-1">

@@ -6,7 +6,7 @@ import { DrawerShell, DrawerBody } from '@/shared/ui/drawer-shell'
 import { GradesService } from '../api/grades.service'
 import { UsersService } from '@/features/users/api/users.service'
 import type { CreateGradeExtensionPayload, GradeExtensionRequest, GradeSubmissionExtension } from '../types/grades.types'
-import { Spinner, confirm, Button, Tabs, SkeletonList } from '@/shared/ui'
+import { Spinner, confirm, Button, Tabs, SkeletonList, SwissFormSelect, SwissTextarea } from '@/shared/ui'
 import type { ApiError } from '@/shared/api/api-error'
 import type { User } from '@/features/users/types/users.types'
 import { apiErrorMessage } from '@/shared/api/api-error'
@@ -192,7 +192,7 @@ export const GradeExtensionsDrawer = ({
                     <div className="flex flex-col gap-2 pt-2 border-t border-gray-100">
                       {rejectingId === r.id ? (
                         <>
-                          <textarea
+                          <SwissTextarea
                             value={rejectNote}
                             onChange={(e) => setRejectNote(e.target.value)}
                             rows={2}
@@ -246,7 +246,7 @@ export const GradeExtensionsDrawer = ({
               <label className="block text-micro font-black uppercase tracking-widest text-uecg-gray mb-1.5">
                 Docente Rezagado *
               </label>
-              <select
+              <SwissFormSelect
                 value={selectedTeacherId}
                 onChange={(e) => setSelectedTeacherId(e.target.value)}
                 required
@@ -258,14 +258,14 @@ export const GradeExtensionsDrawer = ({
                     {t.fullName} ({t.email})
                   </option>
                 ))}
-              </select>
+              </SwissFormSelect>
             </div>
 
             <div>
               <label className="block text-micro font-black uppercase tracking-widest text-uecg-gray mb-1.5">
                 Trimestre *
               </label>
-              <select
+              <SwissFormSelect
                 value={selectedTrimesterId}
                 onChange={(e) => setSelectedTrimesterId(e.target.value)}
                 required
@@ -277,7 +277,7 @@ export const GradeExtensionsDrawer = ({
                     {opt.label}
                   </option>
                 ))}
-              </select>
+              </SwissFormSelect>
             </div>
 
             <div>
@@ -300,7 +300,7 @@ export const GradeExtensionsDrawer = ({
               <label className="block text-micro font-black uppercase tracking-widest text-uecg-gray mb-1.5">
                 Motivo / Justificación Legal *
               </label>
-              <textarea
+              <SwissTextarea
                 value={reason}
                 onChange={(e) => setReason(e.target.value)}
                 rows={3}

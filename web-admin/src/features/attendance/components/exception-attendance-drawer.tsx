@@ -212,7 +212,7 @@ export const ExceptionAttendanceDrawer = ({
                     }`}
                   >
                     <div className="flex items-center gap-2.5 min-w-0">
-                      <span className="text-micro font-mono text-gray-400 w-6 text-right select-none">
+                      <span className="text-micro tabular-nums text-gray-400 w-6 text-right select-none">
                         {index + 1}.
                       </span>
                       <div className="min-w-0">

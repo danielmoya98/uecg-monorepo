@@ -22,7 +22,7 @@ export function RbacMatrix() {
       <div
         role="status"
         aria-live="polite"
-        className="flex h-64 flex-col items-center justify-center font-mono text-xs uppercase tracking-[0.2em] text-uecg-dark dark:text-uecg-text animate-in fade-in duration-200"
+        className="flex h-64 flex-col items-center justify-center tabular-nums text-xs uppercase tracking-[0.2em] text-uecg-dark dark:text-uecg-text animate-in fade-in duration-200"
       >
         <Spinner size="xl" className="mb-4 text-uecg-blue" />
         Analizando Matriz de Políticas y Permisos ABAC...
@@ -133,7 +133,7 @@ export function RbacMatrix() {
                       ROL PROTEGIDO
                     </span>
                   )}
-                  <span className="text-micro font-mono font-bold text-uecg-gray">
+                  <span className="text-micro tabular-nums font-bold text-uecg-gray">
                     ID: {selectedRole.id.substring(0, 8)}...
                   </span>
                 </div>
@@ -174,7 +174,7 @@ export function RbacMatrix() {
               <div className="mb-4 p-3.5 bg-blue-50/60 dark:bg-blue-950/20 border border-blue-200 dark:border-blue-900 flex items-center gap-3">
                 <ShieldCheck className="w-5 h-5 text-uecg-blue dark:text-blue-400 shrink-0" />
                 <p className="text-micro font-bold text-uecg-dark dark:text-uecg-text uppercase tracking-wide leading-relaxed">
-                  El Superadministrador posee acceso supremo absoluto (<span className="font-mono text-uecg-blue dark:text-blue-400">manage:all</span>) a todos los módulos. Esta política es inmutable para asegurar la integridad del núcleo operativo.
+                  El Superadministrador posee acceso supremo absoluto (<span className="tabular-nums text-uecg-blue dark:text-blue-400">manage:all</span>) a todos los módulos. Esta política es inmutable para asegurar la integridad del núcleo operativo.
                 </p>
               </div>
             )}

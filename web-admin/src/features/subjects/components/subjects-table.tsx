@@ -133,7 +133,7 @@ function SubjectsTableRow({ subject, index, onAction, canManage }: SubjectsTable
 
       {/* Sigla */}
       <td className="px-5 py-3.5 border-r border-uecg-line text-center">
-        <span className="font-mono text-xs font-bold text-uecg-blue bg-blue-50 px-2 py-0.5 border border-blue-200">
+        <span className="tabular-nums text-xs font-bold text-uecg-blue bg-blue-50 px-2 py-0.5 border border-blue-200">
           {subject.code || 'S/C'}
         </span>
       </td>

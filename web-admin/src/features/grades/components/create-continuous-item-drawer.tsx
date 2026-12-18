@@ -5,7 +5,7 @@ import { toast } from 'sonner'
 import { DrawerShell, DrawerBody, DrawerActions } from '@/shared/ui/drawer-shell'
 import { GradesService } from '../api/grades.service'
 import type { AssessmentDimension, ContinuousItemKind, CreateContinuousItemPayload } from '../types/grades.types'
-import { Spinner, Button, DateField } from '@/shared/ui'
+import { Spinner, Button, DateField, SwissTextarea } from '@/shared/ui'
 import type { ApiError } from '@/shared/api/api-error'
 import { apiErrorMessage } from '@/shared/api/api-error'
 
@@ -249,7 +249,7 @@ export const CreateContinuousItemDrawer = ({
           <label className="block text-micro font-black uppercase tracking-widest text-uecg-gray mb-1.5">
             Descripción / Criterios Pedagógicos
           </label>
-          <textarea
+          <SwissTextarea
             value={description}
             onChange={(e) => setDescription(e.target.value)}
             rows={3}

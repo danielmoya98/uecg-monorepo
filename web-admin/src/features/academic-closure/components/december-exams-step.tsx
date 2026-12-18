@@ -6,7 +6,7 @@ import { AcademicClosureService } from '../api/academic-closure.service'
 import { ClassroomsService } from '@/features/classrooms/api/classrooms.service'
 import { classroomLabel } from '@/features/discipline/lib/classroom-label'
 import { DrawerShell, DrawerHeader, DrawerActions } from '@/shared/ui/drawer-shell'
-import { Button, Spinner, SkeletonList } from '@/shared/ui'
+import { Button, Spinner, SkeletonList, SwissFormSelect, SwissTextarea } from '@/shared/ui'
 import { apiErrorMessage, asApiError } from '@/shared/api/api-error'
 
 interface Candidate {
@@ -89,13 +89,13 @@ export function DecemberExamsStep({ academicYearId, onChanged }: { academicYearI
     <div className="flex flex-col gap-3">
       <label className="flex flex-col gap-1 max-w-xs">
         <span className="text-micro font-black uppercase tracking-wider text-uecg-secondary">Curso</span>
-        <select value={classroomId} onChange={(e) => setClassroomId(e.target.value)} className="uecg-field">
+        <SwissFormSelect value={classroomId} onChange={(e) => setClassroomId(e.target.value)} className="uecg-field">
           {(classrooms.data ?? []).map((c) => (
             <option key={c.id} value={c.id}>
               {classroomLabel(c)}
             </option>
           ))}
-        </select>
+        </SwissFormSelect>
       </label>
 
       {sheet.isLoading ? (
@@ -152,14 +152,14 @@ export function DecemberExamsStep({ academicYearId, onChanged }: { academicYearI
               max={100}
               value={score}
               onChange={(e) => setScore(Math.max(0, Math.min(100, parseInt(e.target.value) || 0)))}
-              className="uecg-field font-mono font-bold"
+              className="uecg-field tabular-nums font-bold"
               required
             />
             <span className="text-micro text-uecg-secondary">Con 51 o más la materia queda aprobada con 51.</span>
           </label>
           <label className="flex flex-col gap-1">
             <span className="font-bold text-uecg-text uppercase text-caption">Observaciones (opcional)</span>
-            <textarea rows={3} value={notes} onChange={(e) => setNotes(e.target.value)} className="uecg-field" />
+            <SwissTextarea rows={3} value={notes} onChange={(e) => setNotes(e.target.value)} className="uecg-field" />
           </label>
           <DrawerActions className="flex justify-end gap-2">
             <Button variant="secondary" type="button" onClick={() => setEditing(null)}>

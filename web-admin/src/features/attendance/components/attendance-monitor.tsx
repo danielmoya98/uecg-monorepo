@@ -231,7 +231,7 @@ export const AttendanceMonitor = ({
                   className="border-b border-uecg-line hover:bg-gray-50/50 transition-colors"
                 >
                   <td className="p-4">
-                    <span className="text-gray-400 font-mono mr-2">{index + 1}.</span>
+                    <span className="text-gray-400 tabular-nums mr-2">{index + 1}.</span>
                     {student.fullName}
                   </td>
                   <td className="p-4 text-center">
@@ -244,7 +244,7 @@ export const AttendanceMonitor = ({
                       {config.label}
                     </span>
                   </td>
-                  <td className="p-4 text-uecg-gray tracking-widest text-micro font-mono">
+                  <td className="p-4 text-uecg-gray tracking-widest text-micro tabular-nums">
                     {student.timestamp
                       ? new Date(student.timestamp).toLocaleTimeString('es-BO')
                       : '--:--:--'}

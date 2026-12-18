@@ -49,7 +49,7 @@ export function ForgotPasswordModal({ isOpen, onClose }: ForgotPasswordModalProp
           <div className="mb-6 border-b border-uecg-line pb-4">
             <div className="flex items-center gap-2 mb-1.5 text-uecg-blue">
               <KeyRound className="w-4 h-4" />
-              <span className="text-micro font-mono tracking-widest uppercase font-bold">Recuperación de acceso</span>
+              <span className="text-micro tabular-nums tracking-widest uppercase font-bold">Recuperación de acceso</span>
             </div>
             <h3 id="forgot-title" className="text-xl font-black uppercase tracking-tight text-uecg-dark">
               ¿Olvidaste tu contraseña?

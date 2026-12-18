@@ -1,3 +1,4 @@
+import { pickOption } from '@/shared/tests/pick-option'
 import { describe, it, expect, vi } from 'vitest'
 import { render, screen, fireEvent, waitFor } from '@testing-library/react'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
@@ -22,7 +23,7 @@ function setup() {
 }
 
 function fill(reason: string, name: string) {
-  fireEvent.change(screen.getByRole('combobox'), { target: { value: reason } })
+  pickOption(screen.getByRole('combobox'), reason)
   fireEvent.change(screen.getByPlaceholderText(/nombre completo/i), { target: { value: name } })
   fireEvent.click(screen.getByRole('button', { name: /confirmar retiro/i }))
 }

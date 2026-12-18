@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { BellRing, CalendarRange, History, Pencil, Plus, Snowflake, Trash2, Wand2 } from 'lucide-react'
 import { DrawerShell, DrawerBody } from '@/shared/ui/drawer-shell'
-import { Badge, Button, confirm, DateField, prompt, SkeletonList, Spinner, Tabs } from '@/shared/ui'
+import { Badge, Button, confirm, DateField, prompt, SkeletonList, Spinner, Tabs, SwissFormSelect, SwissTextarea } from '@/shared/ui'
 import { CalendarSeasonsService } from '../api/calendar-seasons.service'
 import { errorMessage, isReasonRequired, useCalendarSeasonsData } from '../hooks/use-calendar-seasons-data'
 import type {
@@ -329,7 +329,7 @@ function SeasonForm({ year, editing, saving, onCancel, onSubmit }: SeasonFormPro
         <>
           <div>
             <label htmlFor="season-shift" className={label}>Turno</label>
-            <select
+            <SwissFormSelect
               id="season-shift"
               value={shift}
               onChange={(e) => {
@@ -342,7 +342,7 @@ function SeasonForm({ year, editing, saving, onCancel, onSubmit }: SeasonFormPro
               {(Object.keys(SHIFT_LABEL) as ShiftValue[]).map((s) => (
                 <option key={s} value={s}>{SHIFT_LABEL[s]}</option>
               ))}
-            </select>
+            </SwissFormSelect>
           </div>
 
           <fieldset className="flex flex-col gap-2 border border-uecg-line bg-uecg-card p-3">
@@ -401,7 +401,7 @@ function SeasonForm({ year, editing, saving, onCancel, onSubmit }: SeasonFormPro
 
       <div>
         <label htmlFor="season-notes" className={label}>Observaciones (opcional)</label>
-        <textarea id="season-notes" value={notes} onChange={(e) => setNotes(e.target.value)} maxLength={1000} rows={2} className="uecg-field w-full" />
+        <SwissTextarea id="season-notes" value={notes} onChange={(e) => setNotes(e.target.value)} maxLength={1000} rows={2} className="uecg-field w-full" />
       </div>
 
       <div className="flex gap-2">
@@ -443,7 +443,7 @@ function NoticeForm({ season, sending, onCancel, onSend }: {
       </div>
       <div>
         <label htmlFor={`notice-msg-${season.id}`} className={label}>Mensaje</label>
-        <textarea id={`notice-msg-${season.id}`} value={notice.message} maxLength={1000} rows={4} onChange={(e) => setNotice({ ...notice, message: e.target.value })} className="uecg-field w-full" />
+        <SwissTextarea id={`notice-msg-${season.id}`} value={notice.message} maxLength={1000} rows={4} onChange={(e) => setNotice({ ...notice, message: e.target.value })} className="uecg-field w-full" />
       </div>
       <div className="flex flex-wrap gap-3">
         {AUDIENCES.map((a) => (

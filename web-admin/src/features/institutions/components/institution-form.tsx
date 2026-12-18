@@ -12,8 +12,7 @@ import {
   DISTRICTS_BY_DEPARTMENT,
 } from '../schemas/setup-wizard.schema';
 import type { Institution, InstitutionPayload } from '../types/institutions.types';
-import SwissSelect from './swiss-select';
-import { Button } from '@/shared/ui'
+import { Button, SwissFormSelect } from '@/shared/ui'
 import logoSvg from '@/assets/logo.svg'
 import { useUnsavedChanges } from '@/shared/hooks/use-unsaved-changes'
 import { formSaver } from '@/shared/lib/unsaved-changes'
@@ -235,10 +234,10 @@ export default function InstitutionForm({
                 <label htmlFor="dependencyType" className="label-swiss !mb-1.5 block">
                   Tipo de Dependencia
                 </label>
-                <SwissSelect
+                <SwissFormSelect
                   id="dependencyType"
                   value={currentDepType || 'FISCAL'}
-                  onChange={(val) =>
+                  onChange={({ target: { value: val } }) =>
                     setValue('dependencyType', val as 'FISCAL', {
                       shouldValidate: true,
                     })
@@ -248,7 +247,7 @@ export default function InstitutionForm({
                   ]}
                   placeholder="-- DEPENDENCIA --"
                   disabled={isSubmitting}
-                  hasError={!!errors.dependencyType}
+                  aria-invalid={!!errors.dependencyType}
                 />
                 <p className="mt-1 text-micro text-uecg-gray font-bold uppercase tracking-wider">
                   Régimen de acreditación oficial fiscal del Estado Plurinacional de Bolivia.
@@ -351,7 +350,7 @@ export default function InstitutionForm({
                   <p className="text-sm font-black uppercase text-uecg-text mt-1">
                     {initialData?.director?.fullName || 'No asignada / Vacante'}
                   </p>
-                  <div className="flex flex-wrap gap-4 mt-3 text-micro text-uecg-gray font-mono">
+                  <div className="flex flex-wrap gap-4 mt-3 text-micro text-uecg-gray tabular-nums">
                     <span>
                       <strong className="text-uecg-text">CI:</strong> {initialData?.director?.ci || 'Sin CI registrado'}
                     </span>
@@ -384,7 +383,7 @@ export default function InstitutionForm({
                       <label htmlFor="directorId" className="label-swiss !mb-1.5 block">
                         Reasignar Dirección Titular
                       </label>
-                      <select
+                      <SwissFormSelect
                         id="directorId"
                         {...register('directorId')}
                         disabled={isSubmitting || isLoadingDirectors}
@@ -396,7 +395,7 @@ export default function InstitutionForm({
                             {dir.fullName} ({dir.email})
                           </option>
                         ))}
-                      </select>
+                      </SwissFormSelect>
                       <p className="mt-2 text-micro text-uecg-gray font-bold uppercase tracking-wider leading-relaxed">
                         Al reasignar la Dirección, la nueva titular asumirá inmediatamente la jefatura del establecimiento sin alterar el histórico ni las actas previas.
                       </p>
@@ -437,10 +436,10 @@ export default function InstitutionForm({
               <label htmlFor="department" className="label-swiss !mb-1.5 block">
                 Departamento
               </label>
-              <SwissSelect
+              <SwissFormSelect
                 id="department"
                 value={currentDept || ''}
-                onChange={(val) => {
+                onChange={({ target: { value: val } }) => {
                   setValue('department', val as InstitutionFormValues['department'], { shouldValidate: true });
                   // Restablecer municipio y distrito según el nuevo departamento
                   const munis = MUNICIPALITIES_BY_DEPARTMENT[val] || [];
@@ -461,7 +460,7 @@ export default function InstitutionForm({
                 ]}
                 placeholder="-- DEPARTAMENTO --"
                 disabled={isSubmitting}
-                hasError={!!errors.department}
+                aria-invalid={!!errors.department}
               />
               {errors.department && (
                 <p className="mt-1 text-micro text-red-500 font-bold uppercase">
@@ -474,14 +473,14 @@ export default function InstitutionForm({
               <label htmlFor="municipality" className="label-swiss !mb-1.5 block">
                 Municipio
               </label>
-              <SwissSelect
+              <SwissFormSelect
                 id="municipality"
                 value={watchedMunicipality || ''}
-                onChange={(val) => setValue('municipality', val, { shouldValidate: true })}
+                onChange={({ target: { value: val } }) => setValue('municipality', val, { shouldValidate: true })}
                 options={availableMunicipalities}
                 placeholder="-- MUNICIPIO --"
                 disabled={isSubmitting}
-                hasError={!!errors.municipality}
+                aria-invalid={!!errors.municipality}
               />
               {errors.municipality && (
                 <p id="municipality-error" className="mt-1 text-micro text-red-500 font-bold uppercase">
@@ -494,14 +493,14 @@ export default function InstitutionForm({
               <label htmlFor="district" className="label-swiss !mb-1.5 block">
                 Distrito Educativo
               </label>
-              <SwissSelect
+              <SwissFormSelect
                 id="district"
                 value={watchedDistrict || ''}
-                onChange={(val) => setValue('district', val, { shouldValidate: true })}
+                onChange={({ target: { value: val } }) => setValue('district', val, { shouldValidate: true })}
                 options={availableDistricts}
                 placeholder="-- DISTRITO --"
                 disabled={isSubmitting}
-                hasError={!!errors.district}
+                aria-invalid={!!errors.district}
               />
               {errors.district && (
                 <p id="district-error" className="mt-1 text-micro text-red-500 font-bold uppercase">

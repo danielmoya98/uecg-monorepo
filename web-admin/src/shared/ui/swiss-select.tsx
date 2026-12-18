@@ -43,11 +43,13 @@ export function SwissSelect({
     if (!isOpen) return
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
+        // En captura y marcado como atendido: no debe cerrar también el cajón que lo contiene.
+        e.preventDefault()
         setIsOpen(false)
       }
     }
-    document.addEventListener('keydown', handleKeyDown)
-    return () => document.removeEventListener('keydown', handleKeyDown)
+    document.addEventListener('keydown', handleKeyDown, true)
+    return () => document.removeEventListener('keydown', handleKeyDown, true)
   }, [isOpen])
 
   const selectedOption = options.find((opt) => opt.id === value)

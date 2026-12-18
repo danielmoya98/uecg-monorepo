@@ -117,7 +117,7 @@ export function ErrorScreen({ error, onRetry, fullscreen }: ErrorScreenProps) {
                 Detalle técnico
               </button>
               {showDetails && (
-                <pre className="mt-2 max-h-40 overflow-auto bg-uecg-surface border border-uecg-line p-3 text-[11px] font-mono text-uecg-text whitespace-pre-wrap break-words">
+                <pre className="mt-2 max-h-40 overflow-auto bg-uecg-surface border border-uecg-line p-3 text-[11px] [font-family:ui-monospace,Consolas,monospace] text-uecg-text whitespace-pre-wrap break-words">
                   {message}
                 </pre>
               )}

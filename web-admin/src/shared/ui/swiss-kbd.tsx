@@ -18,7 +18,7 @@ export interface SwissKbdProps {
 }
 
 const BASE =
-  'hidden sm:inline-flex items-center justify-center font-mono text-micro font-black uppercase tracking-wider px-1.5 py-0.5 border select-none pointer-events-none'
+  'hidden sm:inline-flex items-center justify-center tabular-nums text-micro font-black uppercase tracking-wider px-1.5 py-0.5 border select-none pointer-events-none'
 
 const TONES = {
   default:

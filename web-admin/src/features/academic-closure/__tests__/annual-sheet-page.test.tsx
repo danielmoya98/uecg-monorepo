@@ -69,6 +69,7 @@ describe('AnnualSheetPage', () => {
     setup()
     await waitFor(() => expect(getAnnualSheet).toHaveBeenCalledWith('cl-1'))
     expect(await screen.findByText('Perez Juan')).toBeInTheDocument()
+    fireEvent.click(screen.getAllByRole('combobox')[0])
     expect(screen.getByRole('option', { name: '2026 · Activa' })).toBeInTheDocument()
     expect(screen.getByRole('option', { name: '2025 · Cerrada' })).toBeInTheDocument()
   })

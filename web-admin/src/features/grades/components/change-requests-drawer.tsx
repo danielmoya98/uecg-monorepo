@@ -31,7 +31,7 @@ const ScoreBadge = ({ label, oldScore, newScore }: ScoreBadgeProps) => {
       <span className="text-micro font-black uppercase tracking-widest text-uecg-gray leading-none mb-1">
         {label}
       </span>
-      <div className="flex items-center gap-1.5 font-mono text-xs tabular-nums">
+      <div className="flex items-center gap-1.5 text-xs tabular-nums">
         <span className="text-uecg-gray line-through opacity-60">{oldScore ?? '-'}</span>
         {changed && <span className="font-bold text-uecg-blue">→</span>}
         <span className={`font-bold ${changed ? 'text-uecg-blue dark:text-blue-400' : 'text-uecg-dark dark:text-uecg-text'}`}>
@@ -167,7 +167,7 @@ export default function ChangeRequestsDrawer({ isOpen, onClose }: ChangeRequests
                 {/* Sub-Header Tarjeta */}
                 <div className="flex justify-between items-start border-b border-uecg-line pb-3 gap-4">
                   <div className="flex flex-col">
-                    <span className="text-micro font-mono text-uecg-gray uppercase">
+                    <span className="text-micro tabular-nums text-uecg-gray uppercase">
                       {new Date(req.createdAt)
                         .toLocaleString('es-ES', {
                           day: '2-digit',
@@ -239,7 +239,7 @@ export default function ChangeRequestsDrawer({ isOpen, onClose }: ChangeRequests
                     <span className="text-micro font-black uppercase tracking-widest opacity-60 leading-none mb-1">
                       FINAL /100
                     </span>
-                    <div className="flex items-center gap-1 font-mono tabular-nums">
+                    <div className="flex items-center gap-1 tabular-nums">
                       <span className="text-xs line-through opacity-50">
                         {grade.finalScore ?? '-'}
                       </span>

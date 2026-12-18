@@ -8,8 +8,7 @@ import {
 } from '../schemas/subject.schema'
 import type { SubjectFormValues } from '../schemas/subject.schema'
 import type { Subject } from '../types/subjects.types'
-import SwissSelect from './swiss-select'
-import { Button, DrawerActions } from '@/shared/ui'
+import { Button, DrawerActions, SwissFormSelect } from '@/shared/ui'
 import { useUnsavedChanges } from '@/shared/hooks/use-unsaved-changes'
 import { formSaver } from '@/shared/lib/unsaved-changes'
 
@@ -150,16 +149,16 @@ export default function SubjectForm({
         <label htmlFor="subject-level-select" className="label-swiss !text-micro !mb-1.5 block">
           Nivel Educativo (Donde se dicta)
         </label>
-        <SwissSelect
+        <SwissFormSelect
           value={currentLevel || ''}
-          onChange={(v) => setValue('level', v as SubjectFormValues['level'], { shouldValidate: true })}
+          onChange={({ target: { value: v } }) => setValue('level', v as SubjectFormValues['level'], { shouldValidate: true })}
           options={allowedLevels.map((lvl) => ({
             value: lvl,
             label: LEVEL_LABELS[lvl] || lvl,
           }))}
           placeholder="Seleccione Nivel"
           disabled={isSubmitting || allowedLevels.length === 0}
-          hasError={!!errors.level}
+          aria-invalid={!!errors.level}
         />
         {errors.level && (
           <p className="text-micro text-red-500 mt-1.5 font-bold uppercase tracking-widest">
@@ -173,7 +172,7 @@ export default function SubjectForm({
         <label htmlFor="subject-area-select" className="label-swiss !text-micro !mb-1.5 block">
           Campo de Saberes y Conocimientos
         </label>
-        <select
+        <SwissFormSelect
           id="subject-area-select"
           {...register('area')}
           className="uecg-field w-full uppercase font-bold tracking-widest"
@@ -185,7 +184,7 @@ export default function SubjectForm({
               {area}
             </option>
           ))}
-        </select>
+        </SwissFormSelect>
         {errors.area && (
           <p className="text-micro font-bold text-red-600 mt-1">{errors.area.message}</p>
         )}
