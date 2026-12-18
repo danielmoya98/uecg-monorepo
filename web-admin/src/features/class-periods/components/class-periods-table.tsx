@@ -1,13 +1,15 @@
-import { Trash2, Pencil } from 'lucide-react'
+import { Copy, Trash2, Pencil } from 'lucide-react'
 import { m } from 'framer-motion'
 import type { ClassPeriod } from '../types/class-periods.types'
-import { Skeleton, IconButton } from '@/shared/ui'
+import { Skeleton, RowActions } from '@/shared/ui'
 
 interface ClassPeriodsTableProps {
   periods: ClassPeriod[]
   isLoading: boolean
   isDeleting: boolean
   onEdit: (period: ClassPeriod) => void
+  /** Sin él, no se ofrece «Duplicar». */
+  onDuplicate?: (period: ClassPeriod) => void
   onDelete: (period: ClassPeriod) => void
 }
 
@@ -16,6 +18,7 @@ export default function ClassPeriodsTable({
   isLoading,
   isDeleting,
   onEdit,
+  onDuplicate,
   onDelete,
 }: ClassPeriodsTableProps) {
   if (isLoading) {
@@ -142,19 +145,16 @@ export default function ClassPeriodsTable({
                 </span>
               </td>
               <td className="p-3 text-center">
-                <div className="flex items-center justify-center gap-2">
-                  <IconButton label={`Editar periodo ${period.order}`} size="sm"
-                    onClick={() => onEdit(period)}
-                  >
-                    <Pencil className="w-3.5 h-3.5" />
-                  </IconButton>
-                  <IconButton label={`Eliminar periodo ${period.order}`} variant="danger" size="sm"
-                    onClick={() => onDelete(period)}
-                    disabled={isDeleting}
-                  >
-                    <Trash2 className="w-3.5 h-3.5" />
-                  </IconButton>
-                </div>
+                <RowActions
+                  name={`Periodo ${period.order}`}
+                  primary={[{ label: 'Editar', icon: <Pencil />, onSelect: () => onEdit(period) }]}
+                  more={[
+                    ...(onDuplicate
+                      ? [{ label: 'Duplicar', icon: <Copy />, hint: 'Mismo largo, empieza al terminar este', onSelect: () => onDuplicate(period) }]
+                      : []),
+                    { label: 'Eliminar', icon: <Trash2 />, tone: 'danger' as const, disabled: isDeleting, onSelect: () => onDelete(period) },
+                  ]}
+                />
               </td>
             </m.tr>
           ))}

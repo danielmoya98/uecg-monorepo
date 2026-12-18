@@ -3,7 +3,7 @@ import { useState } from "react";
 import { Eye, Trash2, Printer, QrCode, Users, Bell, FolderCheck, CheckSquare, Square, Award } from "lucide-react";
 import { SwissTableContainer, SwissEmptyState, SwissBatchActionBar, SwissCopyButton } from "@/shared/ui";
 import { useBatchSelection } from "@/shared/hooks";
-import { Spinner, Skeleton, IconButton, ActionMenu } from '@/shared/ui'
+import { Spinner, Skeleton, IconButton, RowActions } from '@/shared/ui'
 import type { StudentRow } from '../types/student-row'
 import { FULL_CAPABILITIES, type StudentCapabilities } from "../constants/capabilities";
 import { toast } from "sonner";
@@ -169,11 +169,11 @@ const StudentsTableRow = ({
             <Spinner size="md" label="" />
           </span>
         ) : (
-          <ActionMenu
-            label={`Acciones para ${student.studentName}`}
-            title={student.studentName}
-            items={[
-              { label: 'Ver expediente RUDE', icon: <Eye />, onSelect: () => onOpenKardex(student.id) },
+          <RowActions
+            name={student.studentName}
+            menuLabel={`Acciones para ${student.studentName}`}
+            primary={[{ label: 'Ver expediente RUDE', icon: <Eye />, onSelect: () => onOpenKardex(student.id) }]}
+            more={[
               ...(capabilities.identity ? [{ label: 'Generar credencial', icon: <QrCode />, onSelect: () => onOpenCarnet(student) }] : []),
               ...(onOpenGuardians ? [{ label: 'Tutores vinculados', icon: <Users />, onSelect: () => onOpenGuardians(student) }] : []),
               ...(onOpenAnnualReport ? [{ label: 'Boletín anual', icon: <Award />, onSelect: () => onOpenAnnualReport(student) }] : []),

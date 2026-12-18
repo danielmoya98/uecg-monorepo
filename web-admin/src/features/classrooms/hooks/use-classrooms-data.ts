@@ -14,7 +14,8 @@ import type { ApiError } from '@/shared/api/api-error'
 import { useResetOnChange } from '@/shared/hooks/use-reset-on-change'
 import { apiErrorMessage } from '@/shared/api/api-error'
 
-export type ClassroomDrawerMode = 'create' | 'edit' | 'delete'
+/** `parallel`: alta de otro paralelo del mismo grado (copia nivel, turno, grado y cupo). */
+export type ClassroomDrawerMode = 'create' | 'edit' | 'parallel' | 'delete'
 
 export const useClassroomsData = () => {
   const queryClient = useQueryClient()

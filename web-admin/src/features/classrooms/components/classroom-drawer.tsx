@@ -24,7 +24,7 @@ import { useSaveAndClose } from '@/shared/hooks/use-save-feedback'
 interface ClassroomDrawerProps {
   isOpen: boolean
   onClose: () => void
-  mode: 'create' | 'edit' | 'delete'
+  mode: 'create' | 'edit' | 'parallel' | 'delete'
   data?: Classroom | null
   activeYearId?: string
 }
@@ -42,6 +42,8 @@ const SHIFT_LABELS: Record<string, string> = {
 }
 
 const SECTIONS = ['A', 'B', 'C', 'D', 'E']
+
+const LEVEL_NAMES: Record<string, string> = { INICIAL: 'Inicial', PRIMARIA: 'Primaria', SECUNDARIA: 'Secundaria' }
 
 export const ClassroomDrawer = ({
   isOpen,
@@ -132,6 +134,18 @@ export const ClassroomDrawer = ({
         advisorId: data.advisor?.id || null,
         baseRoomId: data.baseRoom?.id || null,
       })
+    } else if (isOpen && data && mode === 'parallel') {
+      // Nuevo paralelo: mismo grado, nivel, turno y cupo; la letra siguiente; sin asesor ni aula fija.
+      const next = SECTIONS[SECTIONS.indexOf(data.section) + 1] ?? data.section
+      reset({
+        level: data.level,
+        shift: data.shift,
+        grade: data.grade,
+        section: next,
+        capacity: data.capacity,
+        advisorId: null,
+        baseRoomId: null,
+      })
     } else if (isOpen && mode === 'create') {
       const defaultLevel = (allowedLevels[0] as ClassroomFormValues['level'] | undefined) || 'SECUNDARIA'
       reset({
@@ -158,7 +172,7 @@ export const ClassroomDrawer = ({
   const { saved, done } = useSaveAndClose(isOpen, onClose)
   const saveMutation = useMutation({
     mutationFn: (payload: ClassroomPayload) => {
-      if (mode === 'create') return ClassroomsService.create(payload)
+      if (mode === 'create' || mode === 'parallel') return ClassroomsService.create(payload)
       return ClassroomsService.update(data!.id, payload)
     },
     onSuccess: () => {
@@ -239,7 +253,7 @@ export const ClassroomDrawer = ({
     <DrawerShell
       isOpen={isOpen}
       onClose={onClose}
-      title={mode === 'create' ? 'Nueva Aula' : mode === 'edit' ? 'Editar Aula' : 'Eliminar Aula'}
+      title={mode === 'create' ? 'Nueva Aula' : mode === 'parallel' ? 'Nuevo Paralelo' : mode === 'edit' ? 'Editar Aula' : 'Eliminar Aula'}
       kicker="Estructura Académica"
       icon={mode === 'delete' ? '!' : currentSection || 'A'}
       headerVariant={mode === 'delete' ? 'danger' : 'default'}
@@ -349,7 +363,8 @@ export const ClassroomDrawer = ({
                         onChange={(v) => setValue('grade', v, { shouldValidate: true })}
                         options={availableGrades.map((g) => ({
                           value: g.value,
-                          label: `${g.shortLabel} de Secundaria (${GRADE_DISPLAY_MAP[g.value]})`,
+                          // El nivel elegido arriba (antes decía «Secundaria» siempre, también en Primaria).
+                          label: `${g.shortLabel} de ${LEVEL_NAMES[currentLevel] ?? 'Secundaria'} (${GRADE_DISPLAY_MAP[g.value]})`,
                         }))}
                         placeholder="Seleccione..."
                         disabled={isSubmitting}
@@ -460,7 +475,7 @@ export const ClassroomDrawer = ({
                       disabledReason="Elige el aula fija del curso"
                       className="flex-1"
                     >
-                      {mode === 'create' ? 'Registrar Curso' : 'Guardar Cambios'}
+                      {mode === 'edit' ? 'Guardar Cambios' : 'Registrar Curso'}
                     </Button>
                   </DrawerActions>
                 </form>

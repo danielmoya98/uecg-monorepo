@@ -18,7 +18,7 @@ const LEVEL_LABELS: Record<string, string> = {
 }
 
 interface SubjectFormProps {
-  mode: 'create' | 'edit'
+  mode: 'create' | 'edit' | 'duplicate'
   initialData?: Subject | null
   allowedLevels: string[]
   isSubmitting: boolean
@@ -56,10 +56,12 @@ export default function SubjectForm({
   // Hidratación reactiva del formulario al abrir
   useEffect(() => {
     if (isOpen) {
-      if (mode === 'edit' && initialData) {
+      if ((mode === 'edit' || mode === 'duplicate') && initialData) {
+        const duplicate = mode === 'duplicate'
         reset({
-          name: initialData.name,
-          code: initialData.code || '',
+          // Al duplicar: mismo nivel y área, nombre marcado como copia y sigla vacía (debe ser única).
+          name: duplicate ? `${initialData.name} (copia)` : initialData.name,
+          code: duplicate ? '' : initialData.code || '',
           level: initialData.level,
           area: (STANDARD_SUBJECT_AREAS as readonly string[]).includes(initialData.area ?? '')
             ? (initialData.area as (typeof STANDARD_SUBJECT_AREAS)[number])
@@ -224,7 +226,7 @@ export default function SubjectForm({
           disabledReason="No hay niveles habilitados en la institución"
           className="w-full"
         >
-          {mode === 'create' ? 'Guardar Materia' : 'Actualizar Materia'}
+          {mode === 'edit' ? 'Actualizar Materia' : 'Guardar Materia'}
         </Button>
       </DrawerActions>
     </form>

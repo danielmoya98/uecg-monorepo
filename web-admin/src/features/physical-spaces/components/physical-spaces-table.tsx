@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import { Edit2, Trash2 } from 'lucide-react'
-import { SwissTableContainer, SwissEmptyState, Skeleton, ActionMenu } from '@/shared/ui'
+import { SwissTableContainer, SwissEmptyState, Skeleton, RowActions } from '@/shared/ui'
 import type { PhysicalSpace } from '../types/physical-spaces.types'
 
 const SpaceBadge = ({ type }: { type: string }) => {
@@ -77,11 +77,11 @@ const PhysicalSpacesTableRow = ({ space, index, onEdit, onDeletePrompt, canManag
 
       {canManage && (
         <td className="px-4 py-3.5 text-center">
-          <ActionMenu
-            label={`Acciones del espacio ${space.name}`}
-            title="Acciones"
-            items={[
-              { label: 'Editar', icon: <Edit2 />, onSelect: () => onEdit(space) },
+          <RowActions
+            name={space.name}
+            menuLabel={`Acciones del espacio ${space.name}`}
+            primary={[{ label: 'Editar', icon: <Edit2 />, onSelect: () => onEdit(space) }]}
+            more={[
               { label: 'Eliminar', icon: <Trash2 />, tone: 'danger', separatorBefore: true, onSelect: () => onDeletePrompt(space) },
             ]}
           />

@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 import { Check, X, Printer } from "lucide-react";
 import { SwissTableContainer, SwissEmptyState } from "@/shared/ui";
-import { Spinner, Skeleton, ActionMenu } from '@/shared/ui'
+import { Spinner, Skeleton, RowActions } from '@/shared/ui'
 import type { EnrollmentRow } from "../types/enrollments.types";
 
 // ==========================================
@@ -89,13 +89,16 @@ const EnrollmentsTableRow = ({
                             <Spinner size="md" label="" />
                         </span>
                     ) : (
-                        <ActionMenu
-                            label={`Acciones de la solicitud de ${req.studentName}`}
-                            title={req.rudeCode ? 'Revisión RUDE · con código SIE' : 'Revisión RUDE'}
+                        <RowActions
+                            name={req.studentName}
+                            menuLabel={`Acciones de la solicitud de ${req.studentName}`}
+                            menuTitle={req.rudeCode ? 'Revisión RUDE · con código SIE' : 'Revisión RUDE'}
                             disabled={generatingPdfId !== null}
-                            items={[
-                                { label: 'Ver ficha RUDE', icon: <Printer />, onSelect: () => onPrint(req.id) },
+                            primary={[
                                 { label: 'Aprobar', icon: <Check />, onSelect: () => onApprove(req) },
+                                { label: 'Ver ficha RUDE', icon: <Printer />, onSelect: () => onPrint(req.id) },
+                            ]}
+                            more={[
                                 { label: 'Rechazar', icon: <X />, tone: 'danger', separatorBefore: true, onSelect: () => onReject(req.id, req.studentName) },
                             ]}
                         />
