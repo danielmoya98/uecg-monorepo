@@ -48,12 +48,12 @@ describe("Dashboard Module - Presentational Widgets Tests", () => {
       render(<RootMetricsWidget stats={undefined} isLoading={true} />);
       const loaders = screen.getAllByRole("region");
       expect(loaders.length).toBeGreaterThanOrEqual(4);
-      expect(screen.getByText("Centro de Mando Root")).toBeInTheDocument();
+      expect(screen.getByText("Estado del sistema")).toBeInTheDocument();
     });
 
     it("debe renderizar las métricas root con datos simulados", () => {
       render(<RootMetricsWidget stats={mockRootStats} isLoading={false} />);
-      expect(screen.getByText("Centro de Mando Root")).toBeInTheDocument();
+      expect(screen.getByText("Estado del sistema")).toBeInTheDocument();
       expect(screen.getByText("42")).toBeInTheDocument();
       expect(screen.getByText("5")).toBeInTheDocument();
       expect(screen.getByText("128 MB")).toBeInTheDocument();
@@ -83,7 +83,7 @@ describe("Dashboard Module - Presentational Widgets Tests", () => {
     it("debe renderizar métricas globales y secciones directivas", () => {
       render(<DirectorMetricsWidget stats={mockGlobalStats} isLoading={false} />);
       expect(screen.getByText("Estado del Colegio")).toBeInTheDocument();
-      expect(screen.getByText("Despacho Directivo: Notas y Plazos")).toBeInTheDocument();
+      expect(screen.getByText("Notas y plazos")).toBeInTheDocument();
       expect(screen.getByText("Supervisión del Plantel y Aulas")).toBeInTheDocument();
       expect(screen.getByText("Supervisión de Calificaciones")).toBeInTheDocument();
       expect(screen.getByText("Gestión y Periodos")).toBeInTheDocument();

@@ -1,8 +1,5 @@
 import { FileSpreadsheet, Plus } from "lucide-react";
-import { Link, useNavigate } from "@tanstack/react-router";
-import { useHotkey } from "@/shared/hooks/use-hotkey";
-import { PageHeader } from "@/shared/ui/page-header";
-import { SwissKbd } from "@/shared/ui/swiss-kbd";
+import { PageHeader, PageHeaderLink } from "@/shared/ui/page-header";
 import { Spinner } from '@/shared/ui'
 
 interface StudentsHeaderProps {
@@ -19,9 +16,6 @@ export const StudentsHeader = ({
   isFetching,
   isPending,
 }: StudentsHeaderProps) => {
-  const navigate = useNavigate();
-  // N = Registrar alumno (la tecla que muestra el botón).
-  useHotkey("n", () => void navigate({ to: "/enrollments/new" }), { enabled: canCreateStudent && isLoaded });
   return (
     <div className="relative w-full">
       {(isFetching || isPending) && (
@@ -32,28 +26,17 @@ export const StudentsHeader = ({
 
       <PageHeader
         title="Población Escolar"
-        description="Administración integral de estudiantes, expedientes RUDE y boletines de notas (informativos)."
+        description="Estudiantes inscritos, sus fichas RUDE y su historial."
       >
-        {/* Botón para Migración por Curso (Excel) */}
         {canCreateStudent && isLoaded && (
-          <Link
-            to="/students/import"
-            className="px-6 py-4 font-black uppercase tracking-widest text-caption flex items-center gap-3 shadow-sm transition-all cursor-pointer outline-none bg-white border border-uecg-line text-uecg-dark hover:bg-gray-50 select-none"
-          >
-            <FileSpreadsheet className="w-4 h-4" /> Migración Excel
-          </Link>
+          <PageHeaderLink to="/students/import" variant="secondary" icon={FileSpreadsheet}>
+            Importar desde Excel
+          </PageHeaderLink>
         )}
-
-        {/* Botón para Nueva Inscripción Manual */}
         {canCreateStudent && isLoaded && (
-          <Link
-            to="/enrollments/new"
-            className="px-6 py-4 font-black uppercase tracking-widest text-caption flex items-center gap-3 shadow-sm transition-all cursor-pointer outline-none bg-uecg-dark text-white hover:bg-uecg-blue border-none select-none"
-          >
-            <Plus className="w-4 h-4" />
-            <span>Registrar Alumno</span>
-            <SwissKbd tone="inverse" className="ml-1 opacity-80">N</SwissKbd>
-          </Link>
+          <PageHeaderLink to="/enrollments/new" icon={Plus} hotkey="N">
+            Registrar alumno
+          </PageHeaderLink>
         )}
       </PageHeader>
     </div>

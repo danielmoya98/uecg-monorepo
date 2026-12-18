@@ -7,10 +7,13 @@ import type { UseFormRegister, FieldErrors } from 'react-hook-form'
 import type { UserFormValues } from '../schemas/user.schema'
 
 import { Button } from '@/shared/ui'
+import { roleLabel } from '@/shared/constants/role-labels'
 
 interface UserFormProps {
   mode: 'create' | 'edit'
   currentUserRole?: string
+  /** Rol elegido en el desplegable: su descripción se muestra debajo. */
+  selectedRole?: string
   register: UseFormRegister<UserFormValues>
   errors: FieldErrors<UserFormValues>
   fullNameValue: string
@@ -24,6 +27,7 @@ interface UserFormProps {
 export default function UserForm({
   mode,
   currentUserRole,
+  selectedRole,
   register,
   errors,
   fullNameValue,
@@ -55,6 +59,13 @@ export default function UserForm({
       : base
   }, [apiRoles, currentUserRole])
 
+  // La opción dice solo el rol («Secretaría»); qué hace va debajo, sin el prefijo «Plantilla:».
+  const selectedDescription = useMemo(() => {
+    const desc = availableRoles.find((r) => r.value === selectedRole)?.label ?? ''
+    const clean = desc.replace(/^plantilla:\s*/i, '').trim()
+    return clean && clean.toLowerCase() !== roleLabel(selectedRole).toLowerCase() && clean !== selectedRole ? clean : ''
+  }, [availableRoles, selectedRole])
+
   return (
     <form onSubmit={onSubmit} className="flex flex-col gap-5">
       <div>
@@ -84,7 +95,7 @@ export default function UserForm({
 
       <div>
         <label htmlFor="user-role-select" className="label-swiss !text-micro !mb-1.5 block">
-          Rol en el Sistema
+          Rol
         </label>
         <select
           id="user-role-select"
@@ -92,14 +103,19 @@ export default function UserForm({
           className="uecg-field w-full uppercase font-bold cursor-pointer"
           disabled={isProcessing}
           aria-invalid={!!errors.role}
-          aria-describedby={errors.role ? 'role-error' : undefined}
+          aria-describedby={errors.role ? 'role-error' : selectedDescription ? 'role-description' : undefined}
         >
           {availableRoles.map((r) => (
             <option key={r.value} value={r.value}>
-              {r.label}
+              {roleLabel(r.value)}
             </option>
           ))}
         </select>
+        {selectedDescription && !errors.role && (
+          <p id="role-description" className="text-micro text-uecg-gray mt-1.5 leading-relaxed">
+            {selectedDescription}
+          </p>
+        )}
         {errors.role && (
           <span
             id="role-error"

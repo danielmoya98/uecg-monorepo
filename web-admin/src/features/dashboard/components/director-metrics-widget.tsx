@@ -56,7 +56,7 @@ export default function DirectorMetricsWidget({
               <div className="flex items-center gap-2">
                 <Clock className="w-4 h-4 text-uecg-blue" />
                 <h3 className="text-xs font-black uppercase tracking-widest text-uecg-text">
-                  Despacho Directivo: Notas y Plazos
+                  Notas y plazos
                 </h3>
               </div>
               <span className="text-micro font-mono font-bold uppercase text-emerald-700 bg-emerald-50 px-2 py-0.5 border border-emerald-200">

@@ -5,8 +5,8 @@ import { Spinner } from '@/shared/ui'
 export const RbacHeader = () => {
   return (
     <PageHeader
-      title="Gestión de Roles y Políticas"
-      description="Catálogo inmutable de roles protegidos del establecimiento. Configure la matriz de permisos granulares."
+      title="Roles y permisos"
+      description="Roles del colegio y qué puede hacer cada uno."
     />
   )
 }
@@ -19,7 +19,7 @@ export const RbacLoader = () => {
       className="flex h-64 flex-col items-center justify-center font-mono text-xs uppercase tracking-[0.2em] text-uecg-dark animate-in fade-in duration-300"
     >
       <Spinner size="md" label="" className="w-9 h-9 mb-4 text-uecg-blue" />
-      <span>Compilando Matriz de Políticas...</span>
+      <span>Cargando permisos…</span>
     </div>
   )
 }

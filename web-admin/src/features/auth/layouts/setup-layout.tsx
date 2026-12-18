@@ -11,7 +11,7 @@ const SETUP_SLIDES: AuthSlide[] = [
   {
     image: 'https://images.unsplash.com/photo-1555421689-491a97ff2040?auto=format&fit=crop&w=1600&q=80',
     tag: 'CONFIDENCIALIDAD DE DATOS',
-    text: 'Cifrado de extremo a extremo y auditoría de accesos conforme a la normativa de resguardo educativo boliviano.',
+    text: 'Conexión segura (HTTPS), contraseñas protegidas y registro de cada acceso al sistema.',
   },
   {
     image: 'https://images.unsplash.com/photo-1497633762265-9d179a990aa6?auto=format&fit=crop&w=1600&q=80',

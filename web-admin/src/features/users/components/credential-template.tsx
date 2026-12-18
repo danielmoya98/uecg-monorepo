@@ -398,12 +398,12 @@ export const CredentialTemplate = ({
                   <Text style={styles.value}>https://uecg.edu.bo/login</Text>
                 </View>
                 <View style={styles.gridCol2}>
-                  <Text style={styles.label}>Mecanismo de Control</Text>
-                  <Text style={styles.value}>ABAC (Attribute-Based Access Control)</Text>
+                  <Text style={styles.label}>Permisos</Text>
+                  <Text style={styles.value}>Según el rol asignado</Text>
                 </View>
                 <View style={styles.gridColFull}>
-                  <Text style={styles.label}>Dominio Corporativo Autorizado</Text>
-                  <Text style={styles.value}>@uecg.edu.bo (Google Workspace & SSO Integrado)</Text>
+                  <Text style={styles.label}>Correo de acceso</Text>
+                  <Text style={styles.value}>Correo personal registrado por el colegio</Text>
                 </View>
               </View>
             </View>

@@ -51,9 +51,10 @@ export function PageHeader({
   const breadcrumbs = customBreadcrumbs ?? (kicker ? undefined : navBreadcrumbs)
   return (
     <header
-      className={`flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-uecg-line pb-6 mt-4 relative overflow-hidden ${className}`}
+      className={`flex flex-col lg:flex-row lg:items-end justify-between gap-4 border-b border-uecg-line pb-6 mt-4 relative overflow-hidden ${className}`}
     >
-      <div className="relative z-10 flex flex-col gap-1.5">
+      {/* §9: el título se ajusta (min-w-0) y las acciones conservan su ancho (shrink-0). */}
+      <div className="relative z-10 flex flex-col gap-1.5 min-w-0">
         {/* BREADCRUMBS SUIZOS O KICKER */}
         {breadcrumbs && breadcrumbs.length > 0 ? (
           <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 flex-wrap">
@@ -103,14 +104,15 @@ export function PageHeader({
         </h1>
 
         {description && (
-          <p className="text-micro font-bold text-uecg-gray uppercase tracking-widest mt-1.5">
+          <p className="text-micro font-bold text-uecg-gray uppercase tracking-widest mt-1.5 max-w-prose">
             {description}
           </p>
         )}
       </div>
 
       {children && (
-        <div className="relative z-10 flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-3 [&>*]:w-full sm:[&>*]:w-auto">
+        // Si no caben en una fila, bajan alineados a la derecha y con el mismo ancho (§9.2).
+        <div className="relative z-10 shrink-0 grid grid-cols-1 sm:grid-flow-col sm:auto-cols-fr sm:self-end lg:self-auto gap-3 [&>*]:w-full [&>*]:justify-center">
           {children}
         </div>
       )}
@@ -186,5 +188,53 @@ export function PageHeaderButton({
     </m.button>
   )
 }
+/**
+ * Acción del encabezado que lleva a otra pantalla (Importar, Nueva inscripción): mismo
+ * aspecto y tecla que `PageHeaderButton`, pero es un enlace (se puede abrir en otra pestaña).
+ */
+export function PageHeaderLink({
+  to,
+  variant = 'dark',
+  icon: Icon,
+  hotkey,
+  children,
+  className = '',
+  ...props
+}: {
+  to: string
+  variant?: PageHeaderButtonProps['variant']
+  icon?: LucideIcon
+  hotkey?: string
+  children: React.ReactNode
+  className?: string
+} & Omit<React.AnchorHTMLAttributes<HTMLAnchorElement>, 'href'>) {
+  const kitVariant = variant === 'secondary' ? 'secondary' : variant === 'danger' ? 'danger' : variant === 'primary' ? 'primary' : 'dark'
+  const linkRef = React.useRef<HTMLAnchorElement>(null)
+  useHotkey(hotkey ?? '', (e) => {
+    e.preventDefault()
+    linkRef.current?.click()
+  }, { enabled: !!hotkey && hotkey.length === 1 })
+  return (
+    <Link
+      ref={linkRef}
+      to={to}
+      className={buttonClasses(
+        kitVariant,
+        'md',
+        `h-auto px-4 py-3 sm:px-6 sm:py-4 text-micro sm:text-caption gap-3 shadow-sm ${className}`,
+      )}
+      {...props}
+    >
+      {Icon && <Icon className="w-4 h-4 shrink-0" aria-hidden="true" />}
+      <span>{children}</span>
+      {hotkey && (
+        <SwissKbd tone={kitVariant === 'secondary' ? 'default' : 'inverse'} className="ml-1 opacity-80">
+          {hotkey}
+        </SwissKbd>
+      )}
+    </Link>
+  )
+}
+
 export default PageHeader
 

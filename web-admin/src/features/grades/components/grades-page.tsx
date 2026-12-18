@@ -183,7 +183,7 @@ export default function GradesPage() {
             ? [{ value: 'CONTINUOUS', label: 'Cuaderno Pedagógico', icon: <NotebookPen className="w-4 h-4" /> }]
             : []),
           { value: 'CONSOLIDATED', label: 'Planilla Trimestral (Ley 070)', icon: <FileSpreadsheet className="w-4 h-4" /> },
-          { value: 'PRE_SIE', label: 'Matriz Espejo Pre-SIE (Auditoría Ministerial)', icon: <ShieldCheck className="w-4 h-4" /> },
+          { value: 'PRE_SIE', label: 'Revisión antes del SIE', icon: <ShieldCheck className="w-4 h-4" /> },
         ]}
       />
 

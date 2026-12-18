@@ -166,7 +166,7 @@ export default function RoleDrawer({
         return 'Política de acceso creada de forma exitosa.'
       } else if (mode === 'edit_permissions' && roleData) {
         await RbacService.updateRolePermissions(roleData.id, Array.from(localPermissions))
-        return 'Matriz de seguridad de perfiles actualizada.'
+        return 'Permisos guardados.'
       } else if (mode === 'delete' && roleData) {
         await RbacService.deleteRole(roleData.id)
         return 'Política de acceso y perfil eliminados.'
@@ -440,8 +440,8 @@ export default function RoleDrawer({
     mode === 'create'
       ? 'Definir Rol'
       : mode === 'delete'
-      ? 'Auditoría de Rol'
-      : 'Matriz de Permisos'
+      ? 'Eliminar rol'
+      : 'Permisos del rol'
 
   return (
     <DrawerShell

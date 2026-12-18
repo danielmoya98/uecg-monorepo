@@ -76,9 +76,9 @@ export default function ImportGuideDrawer({ isOpen, onClose }: ImportGuideDrawer
           <div className="border border-green-200 bg-green-50/50 dark:bg-green-950/20 dark:border-green-900/40 p-4 flex gap-2.5">
             <CheckCircle2 className="w-5 h-5 text-green-700 dark:text-green-400 shrink-0 mt-0.5" />
             <div>
-              <span className="text-micro font-black uppercase tracking-tight text-green-700 dark:text-green-400 block">Sincronización en Vivo</span>
+              <span className="text-micro font-black uppercase tracking-tight text-green-700 dark:text-green-400 block">Se guarda al confirmar</span>
               <p className="text-micro font-bold text-uecg-gray uppercase tracking-widest leading-relaxed mt-0.5">
-                Una vez completado el procesamiento, los estudiantes aparecerán listos en el listado de población, con su credencial criptográfica de acceso e ingreso al colegio habilitada al instante.
+                Al confirmar la importación, los estudiantes aparecen en Población escolar y ya pueden usar su carnet para ingresar al colegio.
               </p>
             </div>
           </div>

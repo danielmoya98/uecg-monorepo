@@ -5,6 +5,7 @@ import { DrawerShell, DrawerBody } from '@/shared/ui/drawer-shell'
 import { SwissEmptyState, SwissPagination, SwissSearchInput, SwissSelect, SwissTableContainer, Spinner, Button } from '@/shared/ui'
 import { useSessions } from '../hooks/use-sessions'
 import type { AdminSession } from '../types/sessions.types'
+import { roleLabel } from '@/shared/constants/role-labels'
 
 type Pending = { kind: 'one' | 'user'; session: AdminSession } | null
 
@@ -100,7 +101,7 @@ export default function SessionsPage() {
                         <span className="font-black text-xs uppercase tracking-tight text-uecg-text">{s.user.fullName}</span>
                         <span className="text-micro font-bold tracking-widest text-uecg-gray">{s.user.email}</span>
                         <span className="mt-1 w-fit border border-uecg-line bg-gray-50 px-1.5 py-0.5 text-micro font-black uppercase tracking-widest text-uecg-blue">
-                          {(s.user.role || 'SIN ROL').replace(/_/g, ' ')}
+                          {roleLabel(s.user.role)}
                         </span>
                       </div>
                     </td>

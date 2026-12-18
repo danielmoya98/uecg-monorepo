@@ -114,7 +114,7 @@ export const ImportDropzone = ({
           <div className="border border-red-200 bg-red-50 p-4 flex gap-3">
             <AlertCircle className="w-5 h-5 text-red-600 shrink-0 mt-0.5" />
             <div>
-              <span className="text-micro font-black uppercase text-red-700 tracking-tight block">Advertencias del Motor Excel</span>
+              <span className="text-micro font-black uppercase text-red-700 tracking-tight block">Revisar antes de importar</span>
               <ul className="list-disc pl-4 mt-2 space-y-1.5 text-micro font-bold text-uecg-gray uppercase tracking-wider">
                 {uploadResult.errors.map((err: string, i: number) => (
                   <li key={`err-${i}`}>{err}</li>

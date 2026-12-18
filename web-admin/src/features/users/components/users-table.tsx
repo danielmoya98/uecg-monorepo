@@ -4,6 +4,7 @@ import { SwissTableContainer, SwissEmptyState, SwissBatchActionBar, Skeleton, Ic
 import { useBatchSelection } from '@/shared/hooks'
 import type { DisplayUser } from './users-grid'
 import type { DrawerMode } from '../hooks/use-users-data'
+import { roleLabel } from '@/shared/constants/role-labels'
 
 interface UsersTableProps {
   users: DisplayUser[]
@@ -182,7 +183,7 @@ export default function UsersTable({ users, isPending, isFetching, onAction, emp
                             : 'bg-gray-200 dark:bg-uecg-surface text-gray-500 dark:text-uecg-gray border-gray-300 dark:border-uecg-line-strong'
                         }`}
                       >
-                        {user.role}
+                        {roleLabel(user.role)}
                       </span>
                     </td>
 

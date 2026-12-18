@@ -53,7 +53,7 @@ export const PreSieMatrixTab = ({ classroomId, trimesterId }: PreSieMatrixTabPro
       <div className="flex flex-col items-center justify-center p-20 bg-white border border-uecg-line">
         <Spinner size="xl" className="text-uecg-dark mb-2" />
         <span className="text-xs font-bold uppercase tracking-widest text-gray-500">
-          Generando y Auditando Matriz Espejo Pre-SIE...
+          Preparando la revisión antes del SIE…
         </span>
       </div>
     )

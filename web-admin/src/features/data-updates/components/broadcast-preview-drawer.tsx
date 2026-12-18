@@ -27,8 +27,8 @@ export const BroadcastPreviewDrawer = ({
     <DrawerShell
       isOpen={isOpen}
       onClose={onClose}
-      title="Proyección de Impacto"
-      kicker="Motor Multicanal"
+      title="Vista previa del aviso"
+      kicker="Pedir actualización"
       icon={<ShieldCheck className="w-5 h-5 text-white" />}
       headerVariant="dark"
       isSubmitting={isExecuting}

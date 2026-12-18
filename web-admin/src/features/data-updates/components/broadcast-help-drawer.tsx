@@ -13,7 +13,7 @@ export const BroadcastHelpDrawer = ({ isOpen, onClose }: BroadcastHelpDrawerProp
     <DrawerShell
       isOpen={isOpen}
       onClose={onClose}
-      title="Guía del Motor"
+      title="Cómo funciona"
       kicker="Manual del Sistema"
       icon="?"
       headerVariant="blue"

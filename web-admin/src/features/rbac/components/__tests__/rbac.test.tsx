@@ -9,9 +9,9 @@ describe('Módulo RBAC - Pruebas Unitarias y de Humo', () => {
     it('debe renderizar el título correctamente', () => {
       render(<RbacHeader />)
       
-      const title = screen.getByText('Gestión de Roles y Políticas')
+      const title = screen.getByText('Roles y permisos')
       expect(title).toBeInTheDocument()
-      expect(screen.getByText(/Catálogo inmutable de roles protegidos/i)).toBeInTheDocument()
+      expect(screen.getByText(/qué puede hacer cada uno/i)).toBeInTheDocument()
     })
   })
 

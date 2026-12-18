@@ -11,7 +11,7 @@ export const Route = createFileRoute('/_authenticated/timetables')({
       context.can('manage:all', 'all')
 
     if (!canReadTimetables) {
-      notifyAccessDenied('ACCESO DENEGADO A LA MATRIZ DE HORARIOS')
+      notifyAccessDenied('Tu rol no tiene acceso a Horarios')
       throw redirect({ to: '/dashboard' })
     }
   },

@@ -36,7 +36,7 @@ export const DataUpdatesPage = () => {
       <DataUpdatesHeader />
 
 
-      {/* Solo los que pueden escribir ven el Centro de Mando Omnicanal (Push/WhatsApp) */}
+      {/* Solo los que pueden escribir ven el panel para pedir actualizaciones (Push/WhatsApp) */}
       {canManageRude && <BroadcastCommandCenter />}
 
       <DataUpdatesKPIs
