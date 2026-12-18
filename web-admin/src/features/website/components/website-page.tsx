@@ -157,9 +157,9 @@ function SectionFooter({ section, meta, dirty, saving, onSave }: FooterProps) {
   const reset = useResetWebsiteSection(section)
   const handleReset = async () => {
     const ok = await confirm({
-      title: 'Restablecer esta sección',
-      description: 'Vuelve al contenido provisional de la landing. Lo que guardaste aquí se pierde.',
-      confirmLabel: 'Restablecer',
+      title: `¿Restablecer la sección «${TABS.find((t) => t.value === section)?.label ?? section}»?`,
+      consequences: ['Vuelve al contenido provisional de la landing.', 'Lo que guardaste aquí se pierde.'],
+      confirmLabel: 'Restablecer sección',
       tone: 'danger',
     })
     if (ok) reset.mutate()

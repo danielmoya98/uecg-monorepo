@@ -137,10 +137,10 @@ export default function HolidaysDrawer({ isOpen, onClose, academicYear }: Holida
                   type="button"
                   onClick={async () => {
                     const ok = await confirm({
-                      title: '¿Eliminar este feriado?',
-                      description: `«${h.name}» dejará de figurar en el calendario y en las apps de tutores y estudiantes.`,
+                      title: `¿Eliminar el feriado «${h.name}»?`,
+                      description: 'Dejará de figurar en el calendario y en las apps de tutores y estudiantes.',
                       tone: 'danger',
-                      confirmLabel: 'Eliminar',
+                      confirmLabel: 'Eliminar feriado',
                     })
                     if (ok) removeHoliday(h.id)
                   }}

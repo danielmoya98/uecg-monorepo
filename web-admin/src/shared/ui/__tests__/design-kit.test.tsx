@@ -59,6 +59,32 @@ describe('confirm() / prompt()', () => {
     await expect(result!).resolves.toBe(false)
   })
 
+  it('muestra las consecuencias y exige escribir el texto en las acciones críticas', async () => {
+    render(<ConfirmDialogHost />)
+    let result: Promise<boolean>
+    act(() => {
+      result = confirm({
+        title: '¿Cerrar la gestión 2026?',
+        consequences: ['Deja de admitir asistencia, notas e inscripciones.'],
+        typeToConfirm: '2026',
+        confirmLabel: 'Cerrar 2026',
+        tone: 'danger',
+      })
+    })
+    const dialog = await screen.findByRole('alertdialog')
+    expect(dialog).toHaveTextContent('Qué va a pasar')
+    expect(dialog).toHaveTextContent('Deja de admitir asistencia, notas e inscripciones.')
+    const accept = screen.getByRole('button', { name: 'Cerrar 2026' })
+    expect(accept).toBeDisabled()
+    const input = screen.getByTestId('confirm-type')
+    fireEvent.change(input, { target: { value: '2025' } })
+    expect(accept).toBeDisabled()
+    fireEvent.change(input, { target: { value: ' 2026 ' } })
+    expect(accept).toBeEnabled()
+    fireEvent.click(accept)
+    await expect(result!).resolves.toBe(true)
+  })
+
   it('confirm es un alertdialog con la acción enfocada', async () => {
     render(<ConfirmDialogHost />)
     act(() => {

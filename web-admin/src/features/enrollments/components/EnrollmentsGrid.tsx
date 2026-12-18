@@ -10,7 +10,7 @@ interface EnrollmentsGridProps {
   generatingPdfId: string | null;
   onPrint: (id: string) => void;
   onApprove: (enrollment: EnrollmentRow) => void;
-  onReject: (id: string) => void;
+  onReject: (id: string, studentName?: string) => void;
   canManage: boolean;
 }
 
@@ -119,7 +119,7 @@ export default function EnrollmentsGrid({
                   {canManage && (
                     <div className="flex items-center gap-1.5">
                       <Button variant="danger-outline" size="sm"
-                        onClick={() => onReject(req.id)}
+                        onClick={() => onReject(req.id, req.studentName)}
                         title="Rechazar Inscripción"
                       >
                         <X className="w-3.5 h-3.5" /> Rechazar

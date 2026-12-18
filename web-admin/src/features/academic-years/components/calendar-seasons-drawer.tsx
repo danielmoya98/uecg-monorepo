@@ -577,10 +577,10 @@ export default function CalendarSeasonsDrawer({ isOpen, onClose, academicYear, c
                     disabled={data.isRemoving}
                     onClick={async () => {
                       const ok = await confirm({
-                        title: '¿Eliminar esta temporada?',
-                        description: `«${s.name}» dejará de aplicarse. El cambio queda en el historial.`,
+                        title: `¿Eliminar la temporada «${s.name}»?`,
+                        description: 'Dejará de aplicarse. El cambio queda en el historial.',
                         tone: 'danger',
-                        confirmLabel: 'Eliminar',
+                        confirmLabel: 'Eliminar temporada',
                       })
                       if (ok) await withReason((reason) => data.removeSeason({ id: s.id, reason }))
                     }}

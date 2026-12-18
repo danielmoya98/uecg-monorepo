@@ -101,10 +101,10 @@ export default function GuardianLinksDrawer({ isOpen, onClose, enrollment }: Pro
                     aria-label="Desvincular tutor"
                     onClick={async () => {
                       const ok = await confirm({
-                        title: '¿Desvincular tutor?',
-                        description: `${l.guardian.fullName} dejará de ver a este estudiante en la app y no podrá retirarlo.`,
+                        title: `¿Desvincular a ${l.guardian.fullName} de ${studentName}?`,
+                        consequences: ['Dejará de ver al estudiante en la app.', 'Ya no podrá retirarlo del colegio.'],
                         tone: 'danger',
-                        confirmLabel: 'Desvincular',
+                        confirmLabel: 'Desvincular tutor',
                       })
                       if (ok) removeMutation.mutate(l.guardianId)
                     }}
