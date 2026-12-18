@@ -130,7 +130,7 @@ export const JustificationsPanel = () => {
           <SwissSearchInput
             value={searchTerm}
             onChange={setSearchTerm}
-            placeholder="NOMBRE O CI... (CTRL+K)"
+            placeholder="NOMBRE O CI..."
           />
 
           <div className="mt-4 flex flex-col gap-2 max-h-[400px] overflow-y-auto custom-scrollbar">

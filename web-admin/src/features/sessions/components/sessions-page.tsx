@@ -58,7 +58,7 @@ export default function SessionsPage() {
 
       <div className="flex flex-col md:flex-row gap-4">
         <div className="flex-1">
-          <SwissSearchInput value={search} onChange={setSearch} placeholder="BUSCAR POR USUARIO, CORREO, DISPOSITIVO O IP... (CTRL+K)" />
+          <SwissSearchInput value={search} onChange={setSearch} placeholder="BUSCAR POR USUARIO, CORREO, DISPOSITIVO O IP..." />
         </div>
         <SwissSelect
           value={filters.deviceType || 'ALL'}

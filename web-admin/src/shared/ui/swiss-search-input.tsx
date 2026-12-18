@@ -1,8 +1,8 @@
-import React, { useRef, useEffect } from 'react'
+import React, { useRef } from 'react'
 import { Search, X, List, LayoutGrid } from 'lucide-react'
 import { SwissMorphIcon as MorphIcon } from './morph-icon'
 import { SwissKbd } from './swiss-kbd'
-import { modKeyLabel } from '../hooks/use-hotkey'
+import { useHotkey } from '../hooks/use-hotkey'
 
 
 export interface SwissSearchInputProps {
@@ -24,7 +24,7 @@ export function SwissSearchInput({
   value,
   onChange,
   placeholder = 'BUSCAR ESTUDIANTE...',
-  hotkeyHint = `${modKeyLabel()} K`,
+  hotkeyHint = 'F',
   viewMode,
   onViewModeChange,
   showViewToggle = false,
@@ -36,17 +36,11 @@ export function SwissSearchInput({
   const localRef = useRef<HTMLInputElement>(null)
   const inputRef = externalRef || localRef
 
-  // Atajo de teclado (CTRL+K / CMD+K) para enfocar búsqueda
-  useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
-        e.preventDefault()
-        inputRef.current?.focus()
-      }
-    }
-    document.addEventListener('keydown', handleKeyDown)
-    return () => document.removeEventListener('keydown', handleKeyDown)
-  }, [inputRef])
+  // F enfoca el buscador de la página (Ctrl+K queda solo para el buscador global).
+  useHotkey('f', (e) => {
+    e.preventDefault()
+    inputRef.current?.focus()
+  })
 
   // Restricción estricta de teclas: bloquear dígitos numéricos y símbolos si onlyLetters es true
   const handleInputKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {

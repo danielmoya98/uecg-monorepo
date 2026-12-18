@@ -59,7 +59,7 @@ export default function StudentsFilters({
       <SwissSearchInput
         value={searchTerm}
         onChange={onSearchChange}
-        placeholder="BUSCAR ESTUDIANTE (CTRL+K)..."
+        placeholder="BUSCAR ESTUDIANTE..."
         viewMode={viewMode}
         onViewModeChange={onViewModeChange}
         showViewToggle={true}

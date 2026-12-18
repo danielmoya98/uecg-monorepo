@@ -1,6 +1,7 @@
-import { useEffect, useRef } from "react";
+import { useRef } from "react";
 import { Search, RefreshCcw, X } from "lucide-react";
-import { Button, IconButton } from '@/shared/ui'
+import { Button, IconButton, SwissKbd } from '@/shared/ui'
+import { useHotkey } from '@/shared/hooks/use-hotkey'
 
 interface DataUpdatesToolbarProps {
   searchTerm: string;
@@ -15,17 +16,11 @@ export const DataUpdatesToolbar = ({
 }: DataUpdatesToolbarProps) => {
   const inputRef = useRef<HTMLInputElement>(null);
 
-  // ATAJO DE TECLADO (CTRL+K)
-  useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
-        e.preventDefault();
-        inputRef.current?.focus();
-      }
-    };
-    document.addEventListener("keydown", handleKeyDown);
-    return () => document.removeEventListener("keydown", handleKeyDown);
-  }, []);
+  // F enfoca el buscador de la página (Ctrl+K es el buscador global).
+  useHotkey("f", (e) => {
+    e.preventDefault();
+    inputRef.current?.focus();
+  });
 
   return (
     <div className="flex flex-col md:flex-row gap-0 border border-uecg-line bg-white shadow-sm">
@@ -43,9 +38,7 @@ export const DataUpdatesToolbar = ({
 
         <div className="absolute right-4 top-1/2 transform -translate-y-1/2 flex items-center gap-2">
           {!searchTerm && (
-            <kbd className="hidden md:inline-block px-1.5 py-0.5 border border-uecg-line bg-gray-50 text-micro font-black text-uecg-gray uppercase tracking-tighter select-none">
-              CTRL+K
-            </kbd>
+            <SwissKbd className="opacity-70">F</SwissKbd>
           )}
           {searchTerm && (
             <IconButton label="Limpiar búsqueda" variant="danger" size="xs"

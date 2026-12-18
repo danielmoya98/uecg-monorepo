@@ -47,7 +47,7 @@ export const AcademicYearsToolbar = ({
         onSearchChange(val)
         onResetPage()
       }}
-      placeholder="BUSCAR GESTIÓN... (CTRL+K)"
+      placeholder="BUSCAR GESTIÓN..."
     />
   </div>
 )

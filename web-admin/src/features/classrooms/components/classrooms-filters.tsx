@@ -59,7 +59,7 @@ export const ClassroomsFilters = ({
       <SwissSearchInput
         value={searchTerm}
         onChange={onSearchChange}
-        placeholder="BUSCAR CURSOS POR GRADO... (CTRL+K)"
+        placeholder="BUSCAR CURSOS POR GRADO..."
         viewMode={viewMode}
         onViewModeChange={onViewModeChange}
         showViewToggle={true}

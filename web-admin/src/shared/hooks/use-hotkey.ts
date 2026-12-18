@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react'
+import { useHotkeyPreferences } from '../lib/hotkey-preferences'
 
 /** ¿Equipo Apple? Ahí el modificador es ⌘; en Windows/Linux, Ctrl. */
 export const isMacPlatform = () =>
@@ -29,7 +30,11 @@ const isTypingTarget = (t: EventTarget | null) => {
  * para no chocar con lo que la persona está haciendo.
  */
 export function useHotkey(key: string, handler: (e: KeyboardEvent) => void, options: HotkeyOptions = {}) {
-  const { enabled = true, mod = false, allowInInputs = false } = options
+  const { enabled: enabledOption = true, mod = false, allowInInputs = false } = options
+  // Preferencia personal «Activar atajos de teclado». Escape (cerrar / limpiar) no es un
+  // atajo sino una salida: sigue funcionando aunque los atajos estén apagados.
+  const preferenceOn = useHotkeyPreferences((s) => s.enabled)
+  const enabled = enabledOption && (preferenceOn || key === 'Escape')
   const handlerRef = useRef(handler)
   useEffect(() => {
     handlerRef.current = handler
