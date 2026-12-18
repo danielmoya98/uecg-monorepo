@@ -2,7 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { CheckCircle, XCircle, Inbox, Calendar } from 'lucide-react'
 import { toast } from 'sonner'
 import { AttendanceService } from '../api/attendance.service'
-import { Spinner, Button } from '@/shared/ui'
+import { Spinner, Button, SkeletonList } from '@/shared/ui'
 import type { ApiError } from '@/shared/api/api-error'
 import { apiErrorMessage } from '@/shared/api/api-error'
 
@@ -50,9 +50,7 @@ export const GuardianJustificationRequests = () => {
       </header>
 
       {isLoading ? (
-        <div className="p-6 flex justify-center">
-          <Spinner size="md" label="" className="w-5 h-5 text-uecg-gray" />
-        </div>
+        <SkeletonList rows={2} className="p-4" label="Cargando solicitudes de justificación" />
       ) : data.length === 0 ? (
         <p className="p-6 text-micro text-center font-bold uppercase tracking-widest text-uecg-gray select-none">
           No hay solicitudes pendientes de los tutores.

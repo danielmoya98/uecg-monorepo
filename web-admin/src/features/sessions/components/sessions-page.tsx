@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { LogOut, MonitorSmartphone, Globe, Smartphone, BellRing, ShieldAlert, Users } from 'lucide-react'
 import { PageHeader } from '@/shared/ui/page-header'
 import { DrawerShell, DrawerBody } from '@/shared/ui/drawer-shell'
-import { SwissEmptyState, SwissPagination, SwissSearchInput, SwissSelect, SwissTableContainer, Spinner, Button } from '@/shared/ui'
+import { SwissEmptyState, SwissPagination, SwissSearchInput, SwissSelect, SwissTableContainer, Spinner, Button, SkeletonTableRows } from '@/shared/ui'
 import { useSessions } from '../hooks/use-sessions'
 import type { AdminSession } from '../types/sessions.types'
 import { roleLabel } from '@/shared/constants/role-labels'
@@ -84,7 +84,7 @@ export default function SessionsPage() {
           </thead>
           <tbody>
             {isLoading ? (
-              <tr><td colSpan={5} className="p-12 text-center"><Spinner size="md" label="" className="w-5 h-5 inline text-uecg-blue" /></td></tr>
+              <SkeletonTableRows rows={6} columns={5} />
             ) : sessions.length === 0 ? (
               <tr>
                 <td colSpan={5} className="p-0">

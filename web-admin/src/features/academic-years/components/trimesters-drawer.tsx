@@ -4,7 +4,7 @@ import { toast } from 'sonner'
 import { DrawerShell } from '@/shared/ui/drawer-shell'
 import { useTrimestersData } from '../hooks/use-trimesters-data'
 import type { AcademicYearData, Trimester } from '../types/academic-years.types'
-import { Spinner, Button, DateField } from '@/shared/ui'
+import { Spinner, Button, DateField, SkeletonList } from '@/shared/ui'
 import { useResetOnChange } from '@/shared/hooks/use-reset-on-change'
 
 
@@ -222,9 +222,7 @@ export default function TrimestersDrawer({ isOpen, onClose, academicYear }: Trim
           </p>
         </div>
         {isLoading ? (
-          <div className="flex justify-center p-10">
-            <Spinner size="xl" className="text-uecg-blue" />
-          </div>
+          <SkeletonList rows={3} label="Cargando trimestres" />
         ) : trimestersList.length === 0 ? (
           <div className="flex flex-col items-center justify-center p-12 text-center border border-dashed border-uecg-line bg-gray-50 mt-4">
             <div className="w-12 h-12 border-4 border-gray-200 rotate-45 mb-6 flex items-center justify-center"></div>

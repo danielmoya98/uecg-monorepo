@@ -19,7 +19,7 @@ import { useMutation, useQueryClient, useQuery } from "@tanstack/react-query";
 import { DrawerShell } from "@/shared/ui/drawer-shell";
 import { DataUpdatesService } from "../api/data-updates.service";
 import type { DataUpdateRequest, DiffFieldChange, DataUpdateDiff } from "../types/data-updates.types";
-import { Spinner, Button } from '@/shared/ui'
+import { Spinner, Button, SkeletonDetail } from '@/shared/ui'
 import { asApiError, type ApiError, apiErrorMessage } from '@/shared/api/api-error'
 
 const SECTION_ICONS: Record<string, React.ReactNode> = {
@@ -180,12 +180,7 @@ export const DiffUpdateDrawer = ({ isOpen, onClose, request, onSuccess, canManag
       <div className="flex flex-col flex-1 min-h-0">
         <div className="p-4 sm:p-6 overflow-y-auto flex-1 min-h-0 custom-scrollbar bg-gray-50">
           {isLoading ? (
-            <div className="flex flex-col items-center justify-center py-20 text-uecg-gray gap-4">
-              <Spinner size="md" label="" className="w-10 h-10 text-uecg-blue opacity-50" />
-              <span className="text-micro font-black uppercase tracking-widest animate-pulse">
-                Comparando con el expediente actual...
-              </span>
-            </div>
+            <SkeletonDetail sections={3} label="Comparando con el expediente actual" />
           ) : isError || !diff ? (
             <div className="flex flex-col items-center justify-center py-16 gap-4 text-center border border-red-200 bg-white p-6 shadow-sm">
               <ShieldAlert className="w-12 h-12 text-red-600 mb-2" />

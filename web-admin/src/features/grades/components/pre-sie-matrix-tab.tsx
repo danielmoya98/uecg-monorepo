@@ -5,7 +5,7 @@ import { toast } from 'sonner'
 import { GradesService } from '../api/grades.service'
 import { DrawerShell, DrawerBody } from '@/shared/ui/drawer-shell'
 import type { PreSieMatrixResponse } from '../types/grades.types'
-import { Spinner, Button } from '@/shared/ui'
+import { Button, SkeletonGrid } from '@/shared/ui'
 import { Tooltip } from '@/shared/ui/tooltip'
 import { Hint } from '@/shared/ui/tooltip'
 import { GRADE_TERMS } from '@/shared/constants/glossary'
@@ -53,12 +53,7 @@ export const PreSieMatrixTab = ({ classroomId, trimesterId }: PreSieMatrixTabPro
 
   if (isLoading) {
     return (
-      <div className="flex flex-col items-center justify-center p-20 bg-white border border-uecg-line">
-        <Spinner size="xl" className="text-uecg-dark mb-2" />
-        <span className="text-xs font-bold uppercase tracking-widest text-gray-500">
-          Preparando la revisión antes del SIE…
-        </span>
-      </div>
+      <SkeletonGrid rows={8} cols={10} label="Preparando la revisión antes del SIE" />
     )
   }
 

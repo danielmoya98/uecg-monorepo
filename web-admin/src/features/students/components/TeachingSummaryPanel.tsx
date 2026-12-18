@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { AlertTriangle, CalendarCheck, GraduationCap, ShieldAlert, Sparkles } from "lucide-react";
 import { api } from "@/shared/api/client";
-import { Spinner } from '@/shared/ui'
+import { SkeletonText } from '@/shared/ui'
 
 interface Summary {
   year: number | null;
@@ -47,8 +47,8 @@ export default function TeachingSummaryPanel({ enrollmentId }: { enrollmentId: s
 
   if (isLoading) {
     return (
-      <div className="bg-white p-5 border border-uecg-line flex items-center justify-center gap-2 text-micro font-black uppercase tracking-widest text-uecg-gray">
-        <Spinner size="md" label="" /> Armando ficha pedagógica...
+      <div className="border border-uecg-line bg-uecg-card p-5">
+        <SkeletonText lines={4} />
       </div>
     );
   }

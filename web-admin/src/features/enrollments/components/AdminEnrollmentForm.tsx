@@ -17,7 +17,7 @@ import StepIdentity from "@/features/students/components/public-form/steps/StepI
 import StepAddressSocio from "@/features/students/components/public-form/steps/StepAddressSocio";
 import StepGuardians from "@/features/students/components/public-form/steps/StepGuardians";
 import StepAcademic from "@/features/students/components/public-form/steps/StepAcademic";
-import { Spinner, Button } from '@/shared/ui'
+import { Button, SkeletonDetail } from '@/shared/ui'
 
 import { logger } from '@/shared/utils/logger'
 import type { ApiError } from '@/shared/api/api-error'
@@ -112,9 +112,7 @@ export default function AdminEnrollmentForm() {
 
   if (isLoadingYear || isLoadingPlanning) {
     return (
-      <div className="flex justify-center p-12 border border-uecg-line bg-white">
-        <Spinner size="xl" className="text-uecg-blue" />
-      </div>
+      <SkeletonDetail sections={2} label="Preparando la ficha de inscripción" />
     );
   }
 

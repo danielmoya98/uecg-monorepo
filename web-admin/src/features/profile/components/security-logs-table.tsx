@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { History, ShieldAlert, CheckCircle, RefreshCw } from "lucide-react";
 import { ProfileService } from "../api/profile.service";
-import { Spinner } from '@/shared/ui'
+import { SkeletonList } from '@/shared/ui'
 import { Tooltip } from '@/shared/ui/tooltip'
 
 export function SecurityLogsTable() {
@@ -45,10 +45,7 @@ export function SecurityLogsTable() {
       </div>
 
       {isLoading ? (
-        <div className="py-6 flex items-center justify-center text-xs text-uecg-gray gap-2">
-          <Spinner size="md" label="" className="text-uecg-blue" />
-          <span>Cargando registros...</span>
-        </div>
+        <SkeletonList rows={4} badge={false} label="Cargando registros de seguridad" />
       ) : logs.length === 0 ? (
         <p className="text-xs text-uecg-gray py-4 text-center">
           No hay actividad reciente registrada en esta cuenta.

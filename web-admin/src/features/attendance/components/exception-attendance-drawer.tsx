@@ -5,7 +5,7 @@ import { toast } from 'sonner';
 import { DrawerShell } from '@/shared/ui/drawer-shell';
 import { AttendanceService } from '../api/attendance.service';
 import type { BulkAttendancePayload } from '../types/attendance.types';
-import { Spinner, Button } from '@/shared/ui'
+import { Spinner, Button, SkeletonList } from '@/shared/ui'
 import type { ApiError } from '@/shared/api/api-error'
 import { useResetOnChange } from '@/shared/hooks/use-reset-on-change'
 import { apiErrorMessage } from '@/shared/api/api-error'
@@ -183,12 +183,7 @@ export const ExceptionAttendanceDrawer = ({
         {/* LISTADO DE ESTUDIANTES */}
         <div className="flex-1 overflow-y-auto p-5">
           {isLoading ? (
-            <div className="flex flex-col items-center justify-center h-64 gap-3">
-              <Spinner size="xl" className="text-uecg-blue" />
-              <p className="text-xs font-bold uppercase text-uecg-gray tracking-widest">
-                Cargando nómina del curso...
-              </p>
-            </div>
+            <SkeletonList rows={6} avatar label="Cargando nómina del curso" />
           ) : students.length === 0 ? (
             <div className="p-12 text-center border border-dashed border-gray-300">
               <AlertCircle className="w-10 h-10 text-gray-400 mx-auto mb-2" />

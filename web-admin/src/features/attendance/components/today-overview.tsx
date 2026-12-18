@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { AlertTriangle, CalendarOff, CheckCircle, Clock, DoorOpen, UserX, Users } from 'lucide-react'
 import { AttendanceService } from '../api/attendance.service'
-import { Spinner, Button } from '@/shared/ui'
+import { Button, SkeletonList } from '@/shared/ui'
 
 interface KpiProps {
   label: string
@@ -73,9 +73,7 @@ export const TodayOverview = ({ onOpenClassroom }: TodayOverviewProps) => {
 
   if (isLoading) {
     return (
-      <div className="p-16 flex justify-center">
-        <Spinner size="lg" className="text-uecg-gray" />
-      </div>
+      <SkeletonList rows={4} label="Cargando el resumen de hoy" />
     )
   }
 

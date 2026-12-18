@@ -3,7 +3,7 @@ import { CalendarOff, Plus, Repeat, Trash2 } from 'lucide-react'
 import { DrawerShell, DrawerBody } from '@/shared/ui/drawer-shell'
 import { useHolidaysData } from '../hooks/use-holidays-data'
 import type { AcademicYearData } from '../types/academic-years.types'
-import { confirm, Spinner, Button, DateField } from '@/shared/ui'
+import { confirm, Button, DateField, SkeletonList } from '@/shared/ui'
 
 interface HolidaysDrawerProps {
   isOpen: boolean
@@ -112,9 +112,7 @@ export default function HolidaysDrawer({ isOpen, onClose, academicYear }: Holida
             Registrados ({holidays.length})
           </h3>
           {isLoading ? (
-            <div className="flex justify-center p-8">
-              <Spinner size="lg" className="text-uecg-blue" />
-            </div>
+            <SkeletonList rows={4} label="Cargando feriados" />
           ) : holidays.length === 0 ? (
             <p className="py-10 text-center text-caption font-black uppercase tracking-widest text-uecg-gray">
               Sin feriados registrados

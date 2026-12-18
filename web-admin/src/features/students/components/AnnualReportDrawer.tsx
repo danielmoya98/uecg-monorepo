@@ -2,7 +2,7 @@ import { useQuery } from '@tanstack/react-query'
 import { Award } from 'lucide-react'
 import { DrawerShell, DrawerBody } from '@/shared/ui/drawer-shell'
 import { api } from '@/shared/api/client'
-import { Spinner, Badge, type BadgeTone } from '@/shared/ui'
+import { Badge, type BadgeTone, SkeletonDetail } from '@/shared/ui'
 import { apiErrorMessage } from '@/shared/api/api-error'
 
 interface AnnualSubject {
@@ -73,9 +73,7 @@ export default function AnnualReportDrawer({ isOpen, onClose, enrollment }: Prop
     >
       <DrawerBody>
         {q.isLoading ? (
-          <div className="py-16 flex justify-center text-uecg-gray" role="status" aria-label="Cargando boletín anual">
-            <Spinner size="lg" />
-          </div>
+          <SkeletonDetail sections={2} label="Cargando boletín anual" />
         ) : q.isError ? (
           <p className="text-sm text-red-700">
             {apiErrorMessage(q.error, 'No se pudo cargar el boletín anual.')}

@@ -5,7 +5,7 @@ import { toast } from 'sonner'
 import { AttendanceService } from '../api/attendance.service'
 import type { DailyBlock } from '../types/attendance.types'
 import { ReportIncidentDialog } from './report-incident-dialog'
-import { Spinner, Button, IconButton } from '@/shared/ui'
+import { Spinner, Button, IconButton, SkeletonList } from '@/shared/ui'
 import { useResetOnChange } from '@/shared/hooks/use-reset-on-change'
 import { apiErrorMessage } from '@/shared/api/api-error'
 import { matchesWords } from '@/shared/lib/search'
@@ -117,9 +117,7 @@ export function TeacherRollCall({ block }: { block: DailyBlock }) {
 
   if (isLoading) {
     return (
-      <div className="flex items-center justify-center gap-2 p-16 border border-uecg-line bg-white text-micro font-black uppercase tracking-widest text-uecg-gray">
-        <Spinner size="md" label="" className="text-uecg-blue" /> Cargando lista del curso...
-      </div>
+      <SkeletonList rows={8} avatar label="Cargando lista del curso" />
     )
   }
 

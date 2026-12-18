@@ -10,7 +10,7 @@ import type {
   ContinuousScoreStatus,
   RecordContinuousScoresPayload,
 } from '../types/grades.types'
-import { Spinner, Button } from '@/shared/ui'
+import { Spinner, Button, SkeletonGrid } from '@/shared/ui'
 import type { ApiError } from '@/shared/api/api-error'
 import { useResetOnChange } from '@/shared/hooks/use-reset-on-change'
 import { statusLabel } from '../utils/continuous-status'
@@ -200,10 +200,7 @@ export const RecordContinuousScoresModal = ({
 
           <div className="border border-uecg-line overflow-hidden">
             {isLoading ? (
-              <div className="flex items-center justify-center p-12 text-gray-400">
-                <Spinner size="lg" className="mr-2" />
-                <span className="text-xs uppercase font-bold tracking-wider">Cargando lista de estudiantes...</span>
-              </div>
+              <SkeletonGrid rows={6} cols={1} label="Cargando lista de estudiantes" className="border-0" />
             ) : scoresData.length === 0 ? (
               <div className="p-8 text-center text-xs text-gray-500 uppercase font-bold">
                 No hay estudiantes inscritos en esta materia.

@@ -22,7 +22,7 @@ import {
   UserCheck,
   Users,
 } from 'lucide-react'
-import { Badge, Button, Spinner, confirm, type BadgeTone } from '@/shared/ui'
+import { Badge, Button, Spinner, confirm, type BadgeTone, SkeletonList } from '@/shared/ui'
 import { cn } from '@/shared/utils/cn'
 import { apiErrorMessage, asApiError } from '@/shared/api/api-error'
 import { TrimestersService } from '@/features/academic-years/api/trimesters.service'
@@ -142,9 +142,7 @@ export function ClosureWizard({
 
   if (status.isLoading) {
     return (
-      <div className="flex justify-center py-24">
-        <Spinner />
-      </div>
+      <SkeletonList rows={5} avatar label="Cargando el asistente de cierre" />
     )
   }
   if (status.isError || !data || !current) {
