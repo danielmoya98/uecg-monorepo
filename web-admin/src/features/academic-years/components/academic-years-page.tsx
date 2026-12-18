@@ -14,6 +14,7 @@ import { useAcademicYearsData } from '../hooks/use-academic-years-data'
 import { useAcademicYearsDrawers } from '../hooks/use-academic-years-drawers'
 
 import { Button, confirm, ListEmptyState } from '@/shared/ui'
+import { useSaveAndClose } from '@/shared/hooks/use-save-feedback'
 
 export default function AcademicYearsPage() {
   const {
@@ -43,6 +44,7 @@ export default function AcademicYearsPage() {
     openTrimesters,
     closeTrimesters,
   } = useAcademicYearsDrawers()
+  const { saved: yearSaved, done: yearSavedDone } = useSaveAndClose(isDrawerOpen, closeForm)
 
   const [holidaysYear, setHolidaysYear] = useState<AcademicYearData | null>(null)
   const [seasonsYear, setSeasonsYear] = useState<AcademicYearData | null>(null)
@@ -137,6 +139,7 @@ export default function AcademicYearsPage() {
       <AcademicYearDrawer
         isOpen={isDrawerOpen}
         onClose={closeForm}
+        saved={yearSaved}
         mode={drawerMode}
         data={selectedYear}
         suggestedYear={
@@ -148,9 +151,8 @@ export default function AcademicYearsPage() {
           saveAcademicYear(
             { id: selectedYear?.id, payload },
             {
-              onSuccess: () => {
-                closeForm()
-              },
+              // «✓ Guardado» en el botón y el drawer se cierra solo.
+              onSuccess: () => yearSavedDone(),
             }
           )
         }

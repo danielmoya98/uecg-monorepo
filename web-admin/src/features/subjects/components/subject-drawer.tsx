@@ -16,6 +16,8 @@ interface SubjectDrawerProps {
   createMutation: SubjectsData['createMutation']
   updateMutation: SubjectsData['updateMutation']
   deleteMutation: SubjectsData['deleteMutation']
+  /** Recién guardado: el botón muestra «✓ Guardado» antes de cerrar. */
+  saved?: boolean
 }
 
 export default function SubjectDrawer({
@@ -27,6 +29,7 @@ export default function SubjectDrawer({
   createMutation,
   updateMutation,
   deleteMutation,
+  saved = false,
 }: SubjectDrawerProps) {
   const handleFormSubmit = (formData: SubjectPayload) => {
     if (mode === 'create') {
@@ -80,6 +83,7 @@ export default function SubjectDrawer({
             allowedLevels={allowedLevels}
             onSubmit={handleFormSubmit}
             isSubmitting={isSubmitting}
+            saved={saved}
           />
         )}
       </div>

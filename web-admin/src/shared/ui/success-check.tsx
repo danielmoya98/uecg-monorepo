@@ -1,12 +1,12 @@
 /** Icono de éxito para las notificaciones: círculo que aparece y check que se dibuja. */
-export function SuccessCheck() {
+export function SuccessCheck({ size = 20, className = '' }: { size?: number; className?: string }) {
   return (
     <svg
       viewBox="0 0 20 20"
-      width="20"
-      height="20"
+      width={size}
+      height={size}
       aria-hidden="true"
-      className="text-uecg-success animate-[uecg-check-pop_0.35s_var(--ease-uecg)_both]"
+      className={`shrink-0 text-uecg-success animate-[uecg-check-pop_0.35s_var(--ease-uecg)_both] ${className}`}
     >
       <circle cx="10" cy="10" r="9" fill="currentColor" />
       <path

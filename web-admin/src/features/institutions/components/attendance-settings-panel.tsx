@@ -8,17 +8,20 @@ import {
 } from '../schemas/institutions.schema';
 import type { AttendanceSettingsPayload } from '../types/institutions.types';
 import SwissSelect from './swiss-select';
-import { Spinner, Button } from '@/shared/ui'
+import { Button } from '@/shared/ui'
 
 interface AttendanceSettingsPanelProps {
   initialData: AttendanceSettingsPayload | null;
   isSubmitting: boolean;
+  /** Recién guardado: el botón muestra «✓ Guardado» (1,5 s). */
+  saved?: boolean;
   onSubmit: (data: AttendanceSettingsPayload) => void;
 }
 
 export default function AttendanceSettingsPanel({
   initialData,
   isSubmitting,
+  saved = false,
   onSubmit,
 }: AttendanceSettingsPanelProps) {
   const {
@@ -222,13 +225,12 @@ export default function AttendanceSettingsPanel({
         <div className="pt-6 border-t border-uecg-line flex justify-end">
           <Button variant="dark" size="lg"
             type="submit"
-            disabled={isSubmitting} className="w-full md:w-auto"
+            loading={isSubmitting}
+            loadingText="Guardando…"
+            saved={saved}
+            leftIcon={<Save className="w-4 h-4" />}
+            className="w-full md:w-auto"
           >
-            {isSubmitting ? (
-              <Spinner size="md" label="" />
-            ) : (
-              <Save className="w-4 h-4" />
-            )}
             Guardar Reglas de Asistencia
           </Button>
         </div>

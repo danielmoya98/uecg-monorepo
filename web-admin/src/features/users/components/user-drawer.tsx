@@ -21,6 +21,7 @@ import type { useUsersData } from '../hooks/use-users-data'
 import type { CredentialTemplateProps } from './credential-template'
 import { useResetOnChange } from '@/shared/hooks/use-reset-on-change'
 import { previewPdf } from '@/shared/lib/pdf-preview'
+import { useSaveAndClose } from '@/shared/hooks/use-save-feedback'
 
 type UsersData = ReturnType<typeof useUsersData>
 
@@ -64,6 +65,8 @@ export default function UserDrawer({
   const [handoverTo, setHandoverTo] = useState('')
   const [isHandingOver, setIsHandingOver] = useState(false)
   const handover = useStaffHandover(userData?.id, isOpen && mode === 'delete')
+  // Editar: «✓ Guardado» en el botón y el drawer se cierra solo.
+  const { saved, done: savedAndClose } = useSaveAndClose(isOpen, onClose)
   useResetOnChange([userData?.id, mode, isOpen], () => setHandoverTo(''))
 
   // 1. Formulario Reactivo con RHF + Zod
@@ -191,7 +194,7 @@ export default function UserDrawer({
         {
           onSuccess: () => {
             if (onSuccess) onSuccess()
-            onClose()
+            savedAndClose()
           },
         }
       )
@@ -347,6 +350,7 @@ export default function UserDrawer({
             onSubmit={handleSubmit(handleFormSubmit)}
             isSubmitting={isSubmitting}
             isGeneratingPDF={isGeneratingPDF}
+            saved={saved}
           />
         )}
       </div>

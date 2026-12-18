@@ -29,6 +29,7 @@ export default function SubjectsPage() {
     allowedLevels,
 
     isDrawerOpen,
+    subjectSaved,
     drawerMode,
     selectedSubject,
     handleAction,
@@ -146,6 +147,7 @@ export default function SubjectsPage() {
         createMutation={createMutation}
         updateMutation={updateMutation}
         deleteMutation={deleteMutation}
+        saved={subjectSaved}
       />
     </div>
   )

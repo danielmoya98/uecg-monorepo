@@ -21,6 +21,8 @@ interface UserFormProps {
   generatedPassword?: string
   onSubmit: (e: React.FormEvent) => void
   isSubmitting: boolean
+  /** Recién guardado (editar): el botón muestra «✓ Guardado» antes de cerrar. */
+  saved?: boolean
   isGeneratingPDF: boolean
 }
 
@@ -35,6 +37,7 @@ export default function UserForm({
   generatedPassword,
   onSubmit,
   isSubmitting,
+  saved = false,
   isGeneratingPDF,
 }: UserFormProps) {
   const isProcessing = isSubmitting || isGeneratingPDF
@@ -164,29 +167,15 @@ export default function UserForm({
       <DrawerActions>
         <Button variant="primary" size="lg"
           type="submit"
-          disabled={fullNameValue.length < 3 || isProcessing} className="w-full"
+          loading={isProcessing}
+          loadingText={mode === 'create' ? (isGeneratingPDF ? 'Generando credencial…' : 'Creando cuenta…') : 'Guardando…'}
+          saved={saved}
+          leftIcon={mode === 'create' ? <FileText className="w-3.5 h-3.5" /> : <Edit className="w-3.5 h-3.5" />}
+          disabled={fullNameValue.length < 3}
+          disabledReason="Escribe el nombre completo (al menos 3 letras)"
+          className="w-full"
         >
-          {mode === 'create' ? (
-            <>
-              {isProcessing ? (
-                'Procesando...'
-              ) : (
-                <>
-                  <FileText className="w-3.5 h-3.5" /> Crear y ver credencial
-                </>
-              )}
-            </>
-          ) : (
-            <>
-              {isSubmitting ? (
-                'Guardando...'
-              ) : (
-                <>
-                  <Edit className="w-3.5 h-3.5" /> Guardar Cambios
-                </>
-              )}
-            </>
-          )}
+          {mode === 'create' ? 'Crear y ver credencial' : 'Guardar Cambios'}
         </Button>
       </DrawerActions>
     </form>

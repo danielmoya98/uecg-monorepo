@@ -3,6 +3,7 @@ import { useQuery, useMutation, useQueryClient, keepPreviousData } from '@tansta
 import { toast } from 'sonner'
 import { patchRowOptimistically, toastWithUndo } from '@/shared/lib/optimistic'
 import { useDebounce } from '@/shared/hooks/use-debounce'
+import { useSaveAndClose } from '@/shared/hooks/use-save-feedback'
 import { SubjectsService } from '../api/subjects.service'
 import { InstitutionsService } from '@/features/institutions/api/institutions.service'
 import type { Subject, SubjectPayload } from '../types/subjects.types'
@@ -27,6 +28,13 @@ export const useSubjectsData = () => {
   const [isDrawerOpen, setIsDrawerOpen] = useState(false)
   const [drawerMode, setDrawerMode] = useState<DrawerMode>('create')
   const [selectedSubject, setSelectedSubject] = useState<Subject | null>(null)
+
+  const closeDrawer = () => {
+    setIsDrawerOpen(false)
+    setSelectedSubject(null)
+  }
+  // Tras guardar, el botón muestra «✓ Guardado» y el drawer se cierra solo.
+  const { saved: subjectSaved, done: closeSoon } = useSaveAndClose(isDrawerOpen, closeDrawer)
 
   // Reiniciar paginación al cambiar filtros
   useResetOnChange([debouncedSearch, selectedLevel, selectedStatus], () => setPage(1))
@@ -94,7 +102,7 @@ export const useSubjectsData = () => {
     onSuccess: () => {
       toast.success('MATERIA CREADA EXITOSAMENTE')
       queryClient.invalidateQueries({ queryKey: ['subjects'] })
-      closeDrawer()
+      closeSoon()
     },
     onError: (error: ApiError) => {
       const msg = apiErrorMessage(error, 'Error al crear la materia')
@@ -108,7 +116,7 @@ export const useSubjectsData = () => {
     onSuccess: () => {
       toast.success('MATERIA ACTUALIZADA EXITOSAMENTE')
       queryClient.invalidateQueries({ queryKey: ['subjects'] })
-      closeDrawer()
+      closeSoon()
     },
     onError: (error: ApiError) => {
       const msg = apiErrorMessage(error, 'Error al actualizar la materia')
@@ -159,10 +167,6 @@ export const useSubjectsData = () => {
     setIsDrawerOpen(true)
   }
 
-  const closeDrawer = () => {
-    setIsDrawerOpen(false)
-    setSelectedSubject(null)
-  }
 
   return {
     // Filtros y Paginación
@@ -180,6 +184,7 @@ export const useSubjectsData = () => {
 
     // Drawer y Selección
     isDrawerOpen,
+    subjectSaved,
     drawerMode,
     selectedSubject,
     handleAction,

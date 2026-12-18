@@ -24,6 +24,10 @@ export interface TooltipProps {
    * (un botón `disabled` no recibe el mouse ni el foco y el tooltip nunca aparecería).
    */
   wrap?: boolean
+  /** Con `wrap`: si el envoltorio entra en el orden de Tab (solo cuando el hijo está deshabilitado). */
+  wrapFocusable?: boolean
+  /** Con `wrap`: clases de tamaño del hijo (`w-full`, `flex-1`) para que el envoltorio no lo encoja. */
+  wrapClassName?: string
 }
 
 /**
@@ -31,15 +35,33 @@ export interface TooltipProps {
  * Una frase corta; si hace falta más, va en la ayuda «?» de la pantalla.
  * El hijo debe ser un elemento interactivo (botón, enlace) o usar `wrap` / `Hint`.
  */
-export function Tooltip({ content, shortcut, side = 'top', children, className, wrap = false }: TooltipProps) {
-  if (content === null || content === undefined || content === '') return <>{children}</>
+export function Tooltip({
+  content,
+  shortcut,
+  side = 'top',
+  children,
+  className,
+  wrap = false,
+  wrapFocusable = true,
+  wrapClassName,
+}: TooltipProps) {
+  const empty = content === null || content === undefined || content === ''
+  // Sin texto y sin envoltorio: nada que mostrar.
+  if (empty && !wrap) return <>{children}</>
   // Provider propio: funciona también fuera de <TooltipProvider> (tests, portales aislados).
+  // Con envoltorio, la estructura no cambia aunque el texto desaparezca: el hijo no se vuelve a montar.
   return (
     <RadixTooltip.Provider delayDuration={350} skipDelayDuration={150}>
-      <RadixTooltip.Root>
+      <RadixTooltip.Root open={empty ? false : undefined}>
         <RadixTooltip.Trigger asChild>
           {wrap ? (
-            <span tabIndex={0} className="inline-flex [&>*]:flex-1 outline-none focus-visible:ring-2 focus-visible:ring-uecg-blue">
+            <span
+              tabIndex={wrapFocusable ? 0 : undefined}
+              className={cn(
+                'inline-flex [&>*]:flex-1 outline-none focus-visible:ring-2 focus-visible:ring-uecg-blue',
+                wrapClassName,
+              )}
+            >
               {children}
             </span>
           ) : (

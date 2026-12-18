@@ -10,6 +10,7 @@ import { GradesService } from '../api/grades.service'
 import type { GradeInput, BulkGradesPayload } from '../types/grades.types'
 import type { GradingMode } from '@/features/academic-years/types/academic-years.types'
 import { apiErrorMessage } from '@/shared/api/api-error'
+import { useSaveFeedback } from '@/shared/hooks/use-save-feedback'
 
 
 export const useGradesWorkspace = () => {
@@ -90,6 +91,8 @@ export const useGradesWorkspace = () => {
   }
 
   // 6. Mutación de Guardado Masivo
+  // «Guardando…» → «✓ Guardado» (1,5 s) en el botón; la planilla queda abierta.
+  const saveFeedback = useSaveFeedback()
   const bulkSaveMutation = useMutation({
     mutationFn: (payload: BulkGradesPayload) => GradesService.updateBulkGrades(payload),
     onSuccess: (res) => {
@@ -132,11 +135,13 @@ export const useGradesWorkspace = () => {
       return
     }
 
-    bulkSaveMutation.mutate({
-      teacherAssignmentId: selectedAssignment,
-      trimesterId: selectedTrimester,
-      grades: payloadGrades,
-    })
+    void saveFeedback.track(
+      bulkSaveMutation.mutateAsync({
+        teacherAssignmentId: selectedAssignment,
+        trimesterId: selectedTrimester,
+        grades: payloadGrades,
+      }),
+    )
   }
 
   // 7. Preparación de Opciones para UI
@@ -205,6 +210,7 @@ export const useGradesWorkspace = () => {
     pendingRequests,
     handleBulkSave,
     isSaving: bulkSaveMutation.isPending,
+    isSaved: saveFeedback.saved,
   }
 }
 

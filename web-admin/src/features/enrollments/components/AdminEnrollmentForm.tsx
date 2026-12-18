@@ -228,11 +228,13 @@ export default function AdminEnrollmentForm() {
               </Button>
             ) : (
               <Button variant="primary" size="lg"
+                // Al guardar se muestra la pantalla de éxito: no hace falta «✓ Guardado» en el botón.
                 type="submit"
-                disabled={mutation.isPending}
+                loading={mutation.isPending}
+                loadingText="Guardando ficha…"
+                rightIcon={<Save className="w-4 h-4" />}
               >
-                {mutation.isPending ? "Procesando..." : "Guardar Ficha Manual"}{" "}
-                <Save className="w-4 h-4" />
+                Guardar Ficha Manual
               </Button>
             )}
           </div>

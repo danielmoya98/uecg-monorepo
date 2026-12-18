@@ -7,17 +7,20 @@ import {
   type CampaignSettingsFormValues,
 } from '../schemas/institutions.schema';
 import type { CampaignSettingsPayload } from '../types/institutions.types';
-import { Spinner, Button } from '@/shared/ui'
+import { Button } from '@/shared/ui'
 
 interface CampaignSettingsPanelProps {
   initialData: CampaignSettingsPayload | null;
   isSubmitting: boolean;
+  /** Recién guardado: el botón muestra «✓ Guardado» (1,5 s). */
+  saved?: boolean;
   onSubmit: (data: CampaignSettingsPayload) => void;
 }
 
 export default function CampaignSettingsPanel({
   initialData,
   isSubmitting,
+  saved = false,
   onSubmit,
 }: CampaignSettingsPanelProps) {
   const {
@@ -174,14 +177,13 @@ export default function CampaignSettingsPanel({
         <div className="pt-8 border-t border-uecg-line flex justify-end">
           <Button variant="dark" size="lg"
             type="submit"
-            disabled={isSubmitting} className="w-full md:w-auto"
+            loading={isSubmitting}
+            loadingText="Guardando…"
+            saved={saved}
+            leftIcon={<Save className="w-4 h-4" />}
+            className="w-full md:w-auto"
           >
-            {isSubmitting ? (
-              <Spinner size="md" label="" />
-            ) : (
-              <Save className="w-4 h-4" />
-            )}
-            {isSubmitting ? 'Aplicando Cambios...' : 'Guardar Políticas de Campaña'}
+            Guardar Políticas de Campaña
           </Button>
         </div>
       </form>

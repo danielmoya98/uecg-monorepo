@@ -5,6 +5,7 @@ import { useSocket } from '@/features/identity/providers/socket-provider';
 import { InstitutionsService } from '../api/institutions.service';
 import type { AttendanceSettingsPayload } from '../types/institutions.types';
 import { apiErrorMessage } from '@/shared/api/api-error'
+import { useSaveFeedback } from '@/shared/hooks/use-save-feedback';
 
 export const useAttendanceSettings = () => {
   const queryClient = useQueryClient();
@@ -26,6 +27,7 @@ export const useAttendanceSettings = () => {
     };
   }, [socket, queryClient]);
 
+  const saveFeedback = useSaveFeedback();
   const mutation = useMutation<AttendanceSettingsPayload, Error, AttendanceSettingsPayload>({
     mutationFn: InstitutionsService.updateAttendanceSettings,
     onSuccess: () => {
@@ -41,6 +43,8 @@ export const useAttendanceSettings = () => {
     settings,
     isLoading,
     isSubmitting: mutation.isPending,
-    saveSettings: mutation.mutate,
+    // «Guardando…» → «✓ Guardado» (1,5 s): la página de configuración no se cierra al guardar.
+    isSaved: saveFeedback.saved,
+    saveSettings: (data: AttendanceSettingsPayload) => void saveFeedback.track(mutation.mutateAsync(data)),
   };
 };
