@@ -48,6 +48,7 @@ describe('EnrollmentsService - Pruebas Unitarias', () => {
 
   const mockEncryptionService = {
     generateCiIndex: jest.fn((val) => `hash_${val}`),
+    ciSearchHashes: jest.fn(() => []),
     encrypt: jest.fn((val) => `encrypted_${val}`),
     decrypt: jest.fn((val) => (val ? val.replace('encrypted_', '') : val)),
   };
@@ -270,6 +271,40 @@ describe('EnrollmentsService - Pruebas Unitarias', () => {
           }),
         }),
       );
+    });
+
+    it('combina turno, género, folder pendiente y fechas con la búsqueda', async () => {
+      mockPrisma.enrollment.findMany.mockClear();
+      mockPrisma.enrollment.count.mockResolvedValue(0);
+      mockPrisma.enrollment.findMany.mockResolvedValue([]);
+
+      await service.findAll(
+        {
+          ...queryDto,
+          search: 'mamani',
+          level: 'PRIMARIA',
+          shift: 'TARDE',
+          gender: 'FEMENINO',
+          physicalFolder: 'false',
+          from: '2026-02-01T00:00:00-04:00',
+        },
+        {
+          userId: 'admin-id',
+          email: 'admin@school.com',
+          role: 'ADMIN',
+          permissions: [SystemPermissions.MANAGE_ALL],
+        },
+      );
+
+      const { where } = mockPrisma.enrollment.findMany.mock.calls[0][0];
+      const filter = where.AND.find((f: any) => f.student);
+      expect(filter).toMatchObject({
+        classroom: { level: 'PRIMARIA', shift: 'TARDE' },
+        date: { gte: new Date('2026-02-01T04:00:00Z') },
+        student: { gender: 'FEMENINO', OR: expect.any(Array) },
+      });
+      // Pendiente = sin documentos, sin la clave o en false.
+      expect(filter.OR).toHaveLength(3);
     });
 
     it('debe aplicar filtros de asignación de curso (advisorId o teacherId) si el usuario es un docente (READ_OWN_ENROLLMENT)', async () => {

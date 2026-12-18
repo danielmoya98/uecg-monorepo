@@ -1,19 +1,26 @@
-import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { AuditService } from "../api/audit.service";
-import { useDebounce } from "@/shared/hooks/use-debounce";
+import { useUrlFilters } from "@/shared/hooks/use-url-filters";
+import { dayEnd, dayStart } from "@/shared/lib/bolivia-day";
 import type { AuditFilters, AuditLog, AuditMeta } from "../types/audit.types";
-import { useResetOnChange } from '@/shared/hooks/use-reset-on-change'
+
+/** Filtros de Auditoría (viven en la URL). */
+const AUDIT_FILTERS = { category: "", userId: "", role: "", method: "", result: "", from: "", to: "" };
 
 export const useAuditData = () => {
-  const [page, setPage] = useState(1);
-  const [searchTerm, setSearchTerm] = useState("");
-  const debouncedSearch = useDebounce(searchTerm, 500);
-  const [filters, setFilters] = useState<AuditFilters>({});
+  const list = useUrlFilters(AUDIT_FILTERS);
+  const { page, q, values } = list;
+  // En la URL las fechas son días; la API recibe el inicio y el fin de cada día.
+  const filters: AuditFilters = {
+    ...values,
+    result: values.result as AuditFilters["result"],
+    from: values.from && dayStart(values.from),
+    to: values.to && dayEnd(values.to),
+  };
 
-  const { data: queryResponse, isLoading, isFetching } = useQuery({
-    queryKey: ["system-audit-logs", page, debouncedSearch, filters],
-    queryFn: () => AuditService.getLogs(page, 10, debouncedSearch, filters),
+  const { data: queryResponse, isLoading, isFetching, isPlaceholderData } = useQuery({
+    queryKey: ["system-audit-logs", page, q, filters],
+    queryFn: () => AuditService.getLogs(page, 10, q, filters),
     refetchInterval: 15000, // Refresca en vivo cada 15 seg
     placeholderData: (previousData) => previousData, // Mantiene los datos anteriores al cambiar de página/búsqueda
   });
@@ -28,9 +35,6 @@ export const useAuditData = () => {
     totalPages: 1,
   };
 
-  // Resetea a la primera página cuando cambie la búsqueda o un filtro
-  useResetOnChange([debouncedSearch, filters], () => setPage(1));
-
   const { data: filterOptions } = useQuery({
     queryKey: ["system-audit-filter-options"],
     queryFn: AuditService.getFilterOptions,
@@ -42,12 +46,9 @@ export const useAuditData = () => {
     meta,
     isLoading,
     isFetching,
-    page,
-    setPage,
-    searchTerm,
-    setSearchTerm,
+    isPlaceholderData,
+    list,
     filters,
-    setFilters,
     filterOptions,
   };
 };

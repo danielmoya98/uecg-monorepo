@@ -1,5 +1,6 @@
 import { createFileRoute, redirect } from '@tanstack/react-router'
 import { notifyAccessDenied } from '@/shared/lib/access-denied'
+import { listSearch } from '@/shared/lib/url-filters'
 
 export const Route = createFileRoute('/_authenticated/enrollments/')({
   // Mismos permisos que el menú (Inscripciones): sin ellos no se muestra una página que fallaría.
@@ -11,5 +12,6 @@ export const Route = createFileRoute('/_authenticated/enrollments/')({
       throw redirect({ to: '/dashboard' })
     }
   },
+  validateSearch: listSearch('type', 'from', 'to'),
   gcTime: 0,
 })

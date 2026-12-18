@@ -9,6 +9,7 @@ import { PrismaService } from '../prisma/prisma.service';
 import * as bcrypt from 'bcrypt';
 import * as crypto from 'crypto';
 import { PaginationDto } from '../common/dto/pagination.dto';
+import { UserStatus } from '../../prisma/generated/client';
 import { UpdateProfileDto } from './dto/update-profile.dto';
 import { ChangePasswordDto } from './dto/change-password.dto';
 import { UpdateUserDto } from './dto/update-user.dto';
@@ -348,10 +349,10 @@ export class UsersService {
   }
 
   async findAll(
-    query: PaginationDto & { role?: string },
+    query: PaginationDto & { role?: string; status?: UserStatus },
     requestingUser: AuthenticatedUser,
   ) {
-    const { page = 1, limit = 10, search, role } = query;
+    const { page = 1, limit = 10, search, role, status } = query;
     const skip = (page - 1) * limit;
 
     // 🔥 FILTRO ABAC: El Director no puede "ver" que existen Super Admins
@@ -365,6 +366,7 @@ export class UsersService {
           { email: { contains: w, mode: 'insensitive' } },
         ]) ?? {},
         role ? { role: { name: role } } : {},
+        status ? { status } : {},
       ],
     };
 

@@ -1,5 +1,6 @@
 import { createFileRoute, redirect } from "@tanstack/react-router";
 import { notifyAccessDenied } from '@/shared/lib/access-denied'
+import { listSearch } from '@/shared/lib/url-filters'
 
 export const Route = createFileRoute("/_authenticated/audit")({
   // 🛡️ Guardia de Seguridad ABAC síncrono del enrutador centralizado
@@ -11,5 +12,6 @@ export const Route = createFileRoute("/_authenticated/audit")({
       throw redirect({ to: "/dashboard" });
     }
   },
+  validateSearch: listSearch('category', 'userId', 'role', 'method', 'result', 'from', 'to'),
   gcTime: 0,
 });

@@ -47,6 +47,8 @@ describe('Módulo Users - Pruebas Unitarias y de Humo', () => {
           onSearchChange={() => {}}
           filterRole="Todos"
           onRoleChange={() => {}}
+          filterStatus=""
+          onStatusChange={() => {}}
           viewMode="table"
           onViewModeChange={() => {}}
         />
@@ -65,6 +67,8 @@ describe('Módulo Users - Pruebas Unitarias y de Humo', () => {
           onSearchChange={handleSearchChange}
           filterRole="Todos"
           onRoleChange={() => {}}
+          filterStatus=""
+          onStatusChange={() => {}}
           viewMode="table"
           onViewModeChange={() => {}}
         />
@@ -84,6 +88,8 @@ describe('Módulo Users - Pruebas Unitarias y de Humo', () => {
           onSearchChange={handleSearchChange}
           filterRole="Todos"
           onRoleChange={() => {}}
+          filterStatus=""
+          onStatusChange={() => {}}
           viewMode="table"
           onViewModeChange={() => {}}
         />

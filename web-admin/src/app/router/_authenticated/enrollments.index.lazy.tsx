@@ -1,4 +1,6 @@
-import { ListEmptyState } from '@/shared/ui'
+import { FilterChips, ListEmptyState } from '@/shared/ui'
+import { dayLabel } from '@/shared/lib/bolivia-day'
+import { ENROLLMENT_TYPES } from '@/features/enrollments/lib/enrollment-types'
 import { useState } from 'react'
 import { createLazyFileRoute, useRouteContext } from '@tanstack/react-router'
 import { useEnrollmentsData } from '@/features/enrollments/hooks/use-enrollments-data'
@@ -32,18 +34,14 @@ function EnrollmentsPage() {
 
   // 2. Inyección de Datos Académicos
   const {
-    page,
-    setPage,
-    searchTerm,
-    setSearchTerm,
-    filterType,
-    setFilterType,
+    list,
     enrollments,
     meta,
     isPending,
     isFetching,
     refetch,
   } = useEnrollmentsData(canReadEnrollments)
+  const { values: filters, page, setPage } = list
 
   // 3. Inyección de Acciones Administrativas
   const {
@@ -62,11 +60,8 @@ function EnrollmentsPage() {
   const emptyState = (
     <ListEmptyState
       entity="solicitudes de inscripción"
-      filtered={searchTerm.trim() !== '' || filterType !== 'TODOS'}
-      onClearFilters={() => {
-        setSearchTerm('')
-        setFilterType('TODOS')
-      }}
+      filtered={list.isFiltered}
+      onClearFilters={list.clear}
       createAction={canManageEnrollments ? { label: 'Nueva inscripción', to: '/enrollments/new' } : undefined}
     />
   )
@@ -81,12 +76,33 @@ function EnrollmentsPage() {
       />
 
       <EnrollmentsFilters
-        searchTerm={searchTerm}
-        onSearchChange={setSearchTerm}
-        filterType={filterType}
-        onFilterTypeChange={setFilterType}
+        searchTerm={list.text}
+        onSearchChange={list.setText}
+        filterType={filters.type}
+        onFilterTypeChange={(type) => list.set({ type })}
+        from={filters.from}
+        to={filters.to}
+        onDatesChange={list.set}
         viewMode={viewMode}
         onViewModeChange={setViewMode}
+      />
+
+      <FilterChips
+        total={meta.total}
+        entity={['solicitud', 'solicitudes']}
+        isFetching={isFetching}
+        onClearAll={list.clear}
+        chips={[
+          list.q && { key: 'q', label: 'Búsqueda', value: list.q, onRemove: list.clearText },
+          filters.type !== 'TODOS' && {
+            key: 'type',
+            label: 'Tipo',
+            value: ENROLLMENT_TYPES.find((t) => t.id === filters.type)?.label ?? filters.type,
+            onRemove: () => list.set({ type: '' }),
+          },
+          filters.from && { key: 'from', label: 'Desde', value: dayLabel(filters.from), onRemove: () => list.set({ from: '' }) },
+          filters.to && { key: 'to', label: 'Hasta', value: dayLabel(filters.to), onRemove: () => list.set({ to: '' }) },
+        ]}
       />
 
       {/* Renderizado condicional de vistas */}

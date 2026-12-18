@@ -7,6 +7,8 @@ interface DataUpdatesTableProps {
   isLoading: boolean
   onAudit: (request: DataUpdateRequest) => void
   canManage: boolean
+  /** Hay una búsqueda aplicada: la lista vacía no significa «sin pendientes». */
+  filtered?: boolean
 }
 
 export const DataUpdatesTable = ({
@@ -14,6 +16,7 @@ export const DataUpdatesTable = ({
   isLoading,
   onAudit,
   canManage,
+  filtered = false,
 }: DataUpdatesTableProps) => {
   const columnCount = canManage ? 4 : 3
 
@@ -64,8 +67,8 @@ export const DataUpdatesTable = ({
               <td colSpan={columnCount} className="p-0">
                 <SwissEmptyState
                   icon={Inbox}
-                  title="No hay solicitudes pendientes"
-                  description="No hay actualizaciones de datos pendientes por revisar."
+                  title={filtered ? 'Ninguna solicitud coincide con la búsqueda' : 'No hay solicitudes pendientes'}
+                  description={filtered ? 'Prueba con otro nombre o quita la búsqueda.' : 'No hay actualizaciones de datos pendientes por revisar.'}
                 />
               </td>
             </tr>

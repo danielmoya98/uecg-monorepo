@@ -1,7 +1,6 @@
-import { useState } from "react";
 import { useQuery, keepPreviousData } from "@tanstack/react-query";
 import { EnrollmentsService } from "../api/enrollments.service";
-import { useDebounce } from "@/shared/hooks/use-debounce";
+import { useUrlFilters } from "@/shared/hooks/use-url-filters";
 import type { EnrollmentRow } from "../types/enrollments.types";
 
 interface RawEnrollment {
@@ -24,11 +23,12 @@ interface RawEnrollment {
   };
 }
 
+/** Filtros de la bandeja de inscripciones (viven en la URL). */
+const ENROLLMENT_FILTERS = { type: "TODOS", from: "", to: "" };
+
 export const useEnrollmentsData = (canReadEnrollments: boolean) => {
-  const [page, setPage] = useState(1);
-  const [searchTerm, setSearchTerm] = useState("");
-  const debouncedSearch = useDebounce(searchTerm, 500);
-  const [filterType, setFilterType] = useState("TODOS");
+  const list = useUrlFilters(ENROLLMENT_FILTERS);
+  const { page, q, values } = list;
 
   const {
     data: result,
@@ -36,8 +36,8 @@ export const useEnrollmentsData = (canReadEnrollments: boolean) => {
     isFetching,
     refetch,
   } = useQuery({
-    queryKey: ["enrollments_pending", page, debouncedSearch, filterType],
-    queryFn: () => EnrollmentsService.getPending(page, debouncedSearch, filterType),
+    queryKey: ["enrollments_pending", page, q, values],
+    queryFn: () => EnrollmentsService.getPending(page, q, values.type, values.from, values.to),
     placeholderData: keepPreviousData,
     staleTime: 30 * 1000,
     enabled: canReadEnrollments,
@@ -61,23 +61,8 @@ export const useEnrollmentsData = (canReadEnrollments: boolean) => {
   // NestJS metadata is sometimes flat or in result.meta. We handle it safely
   const meta = result?.meta || { total: enrollments.length, totalPages: 1 };
 
-  const handleSearchTermChange = (val: string) => {
-    setSearchTerm(val);
-    setPage(1);
-  };
-
-  const handleFilterTypeChange = (val: string) => {
-    setFilterType(val);
-    setPage(1);
-  };
-
   return {
-    page,
-    setPage,
-    searchTerm,
-    setSearchTerm: handleSearchTermChange,
-    filterType,
-    setFilterType: handleFilterTypeChange,
+    list,
     enrollments,
     meta,
     isPending,

@@ -217,6 +217,19 @@ export class EnrollmentsService {
     });
   }
 
+  /** «Pendiente» incluye a quien todavía no tiene ningún documento registrado. */
+  private physicalFolderWhere(delivered: boolean): Prisma.EnrollmentWhereInput {
+    const path = ['physicalFolder'];
+    if (delivered) return { receivedDocuments: { path, equals: true } };
+    return {
+      OR: [
+        { receivedDocuments: { equals: Prisma.AnyNull } },
+        { receivedDocuments: { path, equals: Prisma.AnyNull } },
+        { receivedDocuments: { path, equals: false } },
+      ],
+    };
+  }
+
   // 🔥 BUSCADOR ABAC (SE LE PASA EL USUARIO EN VEZ DE LA POLÍTICA)
   async findAll(query: QueryEnrollmentDto, user: AuthenticatedUser) {
     const page = Number(query.page) || 1;
@@ -230,6 +243,11 @@ export class EnrollmentsService {
       status,
       enrollmentType,
       level,
+      shift,
+      gender,
+      physicalFolder,
+      from,
+      to,
     } = query;
 
     let statusFilter: any = undefined;
@@ -248,19 +266,31 @@ export class EnrollmentsService {
           ...(statusFilter && { status: statusFilter }),
           ...(enrollmentType && { enrollmentType }),
           ...(classroomId && { classroomId }),
-          ...(level && { classroom: { level } }),
-          ...(search && {
+          ...((level || shift) && {
+            classroom: { ...(level && { level }), ...(shift && { shift }) },
+          }),
+          ...((from || to) && {
+            date: {
+              ...(from && { gte: new Date(from) }),
+              ...(to && { lte: new Date(to) }),
+            },
+          }),
+          ...(physicalFolder && this.physicalFolderWhere(physicalFolder === 'true')),
+          ...((search || gender) && {
             student: {
-              OR: [
-                // «Mamani Arias», «Valentina Mamani»...: cada palabra en algún campo.
-                everyWordIn(search, (w) => [
-                  { names: { contains: w, mode: 'insensitive' as const } },
-                  { lastNamePaterno: { contains: w, mode: 'insensitive' as const } },
-                  { lastNameMaterno: { contains: w, mode: 'insensitive' as const } },
-                  { rudeCode: { contains: w, mode: 'insensitive' as const } },
-                ]) ?? {},
-                ...(searchHashes.length ? [{ ciHash: { in: searchHashes } }] : []),
-              ],
+              ...(gender && { gender }),
+              ...(search && {
+                OR: [
+                  // «Mamani Arias», «Valentina Mamani»...: cada palabra en algún campo.
+                  everyWordIn(search, (w) => [
+                    { names: { contains: w, mode: 'insensitive' as const } },
+                    { lastNamePaterno: { contains: w, mode: 'insensitive' as const } },
+                    { lastNameMaterno: { contains: w, mode: 'insensitive' as const } },
+                    { rudeCode: { contains: w, mode: 'insensitive' as const } },
+                  ]) ?? {},
+                  ...(searchHashes.length ? [{ ciHash: { in: searchHashes } }] : []),
+                ],
+              }),
             },
           }),
         },

@@ -1,20 +1,17 @@
 import { useWorkingYear } from '@/features/academic-years/hooks/use-working-year'
-import { useState, useMemo } from "react";
+import { useMemo } from "react";
 import { useQuery, keepPreviousData } from "@tanstack/react-query";
 import { EnrollmentsService } from "@/features/enrollments/api/enrollments.service";
 import { ClassroomsService } from "@/features/classrooms/api/classrooms.service";
-import { useDebounce } from "@/shared/hooks/use-debounce";
+import { useUrlFilters } from "@/shared/hooks/use-url-filters";
 import type { RawEnrollment, StudentRow } from "../types/student-row";
-import { useResetOnChange } from '@/shared/hooks/use-reset-on-change'
+
+/** Filtros de Población escolar (viven en la URL). */
+const STUDENT_FILTERS = { level: "", classroom: "", shift: "", status: "TODOS", gender: "", folder: "" };
 
 export const useStudentsData = () => {
-  const [page, setPage] = useState(1);
-  const [searchTerm, setSearchTerm] = useState("");
-  const debouncedSearch = useDebounce(searchTerm, 500);
-
-  const [statusFilter, setStatusFilter] = useState("TODOS");
-  const [levelFilter, setLevelFilter] = useState("");
-  const [classroomFilter, setClassroomFilter] = useState("");
+  const list = useUrlFilters(STUDENT_FILTERS);
+  const { page, q, values: filters } = list;
 
   // 1. Obtener la gestión académica activa
   const { data: currentYear } = useWorkingYear();
@@ -37,22 +34,14 @@ export const useStudentsData = () => {
     return Array.from(new Set(levels)).filter(Boolean);
   }, [classrooms]);
 
-  // Aulas filtradas según el nivel seleccionado
-  const availableClassrooms = useMemo(() => {
-    if (!levelFilter) return classrooms;
-    return classrooms.filter((c) => c.level === levelFilter);
-  }, [classrooms, levelFilter]);
-
-  // Reset del filtro de aula si cambia el nivel y el aula actual ya no pertenece a ese nivel
-  useResetOnChange([levelFilter, classroomFilter, classrooms.map((c) => c.id)], () => {
-    if (levelFilter && classroomFilter) {
-      const exists = classrooms.some((c) => c.id === classroomFilter && c.level === levelFilter);
-      if (!exists) setClassroomFilter("");
-    }
-  });
-
-  // Reset de página ante cambios de filtros
-  useResetOnChange([debouncedSearch, statusFilter, levelFilter, classroomFilter], () => setPage(1));
+  // Aulas del nivel y turno elegidos
+  const availableClassrooms = useMemo(
+    () =>
+      classrooms.filter(
+        (c) => (!filters.level || c.level === filters.level) && (!filters.shift || c.shift === filters.shift),
+      ),
+    [classrooms, filters.level, filters.shift],
+  );
 
   // 3. Obtener lista de estudiantes inscritos (Población Escolar)
   const {
@@ -64,21 +53,22 @@ export const useStudentsData = () => {
     queryKey: [
       "students_population",
       page,
-      debouncedSearch,
-      statusFilter,
-      levelFilter,
-      classroomFilter,
+      q,
+      filters,
       academicYearId,
     ],
     queryFn: () =>
       EnrollmentsService.getAll({
         page,
         limit: 10,
-        search: debouncedSearch,
+        search: q,
         academicYearId,
-        status: statusFilter,
-        level: levelFilter,
-        classroomId: classroomFilter,
+        status: filters.status,
+        level: filters.level,
+        classroomId: filters.classroom,
+        shift: filters.shift,
+        gender: filters.gender,
+        physicalFolder: filters.folder && String(filters.folder === "delivered"),
       }),
     placeholderData: keepPreviousData,
     enabled: !!academicYearId,
@@ -112,20 +102,11 @@ export const useStudentsData = () => {
   const meta = enrollmentsResult?.meta || { total: enrollments.length, totalPages: 1 };
 
   return {
-    searchTerm,
-    setSearchTerm,
-    debouncedSearch,
-    page,
-    setPage,
-    statusFilter,
-    setStatusFilter,
-    levelFilter,
-    setLevelFilter,
-    classroomFilter,
-    setClassroomFilter,
+    list,
     currentYear,
     allowedLevels,
     availableClassrooms,
+    classrooms,
     enrollments,
     meta,
     isPending,

@@ -1,9 +1,11 @@
-import { IsOptional, IsString, IsEnum } from 'class-validator';
+import { IsOptional, IsString, IsEnum, IsIn, IsDateString } from 'class-validator';
 import { Transform } from 'class-transformer';
 import { PaginationDto } from '../../common/dto/pagination.dto'; // Aquí ya viene "search"
 import {
   EnrollmentType,
   EducationLevel,
+  Gender,
+  Shift,
 } from '../../../prisma/generated/client';
 
 // Los filtros de la UI envían "TODOS"/"" para indicar "sin filtro".
@@ -35,4 +37,29 @@ export class QueryEnrollmentDto extends PaginationDto {
   @Transform(emptyFilterToUndefined)
   @IsEnum(EducationLevel)
   level?: EducationLevel;
+
+  @IsOptional()
+  @Transform(emptyFilterToUndefined)
+  @IsEnum(Shift)
+  shift?: Shift;
+
+  @IsOptional()
+  @Transform(emptyFilterToUndefined)
+  @IsEnum(Gender)
+  gender?: Gender;
+
+  /** Folder físico: `true` = entregado, `false` = pendiente. */
+  @IsOptional()
+  @Transform(emptyFilterToUndefined)
+  @IsIn(['true', 'false'])
+  physicalFolder?: 'true' | 'false';
+
+  /** Inscripciones desde / hasta (fecha y hora ISO). */
+  @IsOptional()
+  @IsDateString()
+  from?: string;
+
+  @IsOptional()
+  @IsDateString()
+  to?: string;
 }

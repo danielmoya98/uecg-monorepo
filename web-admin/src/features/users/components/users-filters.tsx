@@ -1,10 +1,13 @@
 import { SwissSearchInput, SwissSelect } from '@/shared/ui'
+import { ROLE_OPTIONS, USER_STATUS_OPTIONS } from '../lib/user-filter-options'
 
 interface UsersFiltersProps {
   searchTerm: string
   onSearchChange: (value: string) => void
   filterRole: string
   onRoleChange: (value: string) => void
+  filterStatus: string
+  onStatusChange: (value: string) => void
   viewMode: 'table' | 'grid'
   onViewModeChange: (mode: 'table' | 'grid') => void
 }
@@ -14,21 +17,11 @@ export default function UsersFilters({
   onSearchChange,
   filterRole,
   onRoleChange,
+  filterStatus,
+  onStatusChange,
   viewMode,
   onViewModeChange,
 }: UsersFiltersProps) {
-  const roleOptions = [
-    { id: 'Todos', label: 'Todos los Roles' },
-    { id: 'SUPER_ADMIN', label: 'Administradores' },
-    { id: 'DIRECTOR', label: 'Directores' },
-    { id: 'SECRETARIA', label: 'Secretaría' },
-    { id: 'REGENTE', label: 'Regencia' },
-    { id: 'DOCENTE', label: 'Docentes' },
-    { id: 'PORTERO', label: 'Porteros' },
-    { id: 'PADRE', label: 'Padres' },
-    { id: 'ESTUDIANTE', label: 'Estudiantes' },
-  ]
-
   const handleSearchChange = (val: string) => {
     // Aceptar exclusivamente letras, tildes y espacios (búsqueda estricta por nombres)
     const sanitized = val.replace(/[^a-zA-ZáéíóúÁÉÍÓÚüÜñÑ\s]/g, '')
@@ -52,9 +45,16 @@ export default function UsersFilters({
       <SwissSelect
         value={filterRole}
         onChange={onRoleChange}
-        options={roleOptions}
+        options={ROLE_OPTIONS}
         placeholder="Todos los Roles"
-        className="min-w-[240px]"
+        className="min-w-[220px]"
+      />
+      <SwissSelect
+        value={filterStatus}
+        onChange={onStatusChange}
+        options={USER_STATUS_OPTIONS}
+        placeholder="Activos e inactivos"
+        className="min-w-[220px]"
       />
     </div>
   )

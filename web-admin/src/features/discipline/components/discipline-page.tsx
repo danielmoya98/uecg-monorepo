@@ -1,6 +1,6 @@
 import { useWorkingYear } from '@/features/academic-years/hooks/use-working-year'
 import React, { useState, useMemo } from 'react';
-import { FileText, UserCheck, AlertTriangle, Clock, Plus, CheckCircle2, XCircle, MessageSquare, Filter, Send } from 'lucide-react';
+import { FileText, UserCheck, AlertTriangle, Clock, Plus, CheckCircle2, XCircle, MessageSquare, Send } from 'lucide-react';
 import { toast } from 'sonner';
 import { useQuery } from '@tanstack/react-query';
 import { useResetOnChange } from '@/shared/hooks/use-reset-on-change';
@@ -26,11 +26,39 @@ import { PageHeader, PageHeaderButton } from '@/shared/ui/page-header';
 import { SwissEmptyState } from '@/shared/ui/swiss-empty-state';
 import { StudentPicker, type PickedStudent } from './student-picker'
 import { classroomLabel } from '../lib/classroom-label';
-import { Spinner, Button, DateField, Tabs, SwissFormSelect, SwissTextarea } from '@/shared/ui'
+import { Spinner, Button, DateField, Tabs, FilterChips, SwissSelect, SwissFormSelect, SwissTextarea } from '@/shared/ui'
 import { logger } from '@/shared/utils/logger'
 import { asApiError, apiErrorMessage } from '@/shared/api/api-error'
 import { matchesWords } from '@/shared/lib/search'
 import { offerUndo } from '@/shared/lib/optimistic'
+import { useUrlFilters } from '@/shared/hooks/use-url-filters'
+
+const DISCIPLINE_FILTERS = { tab: 'kardex', fault: 'ALL', sanction: 'ALL', citation: 'ALL', classroom: 'ALL' };
+const STICKY_TAB = ['tab'] as const;
+
+const FAULT_OPTIONS = [
+  { id: 'ALL', label: 'Todas las faltas' },
+  { id: 'LEVE', label: 'Leves' },
+  { id: 'GRAVE', label: 'Graves' },
+  { id: 'MUY_GRAVE', label: 'Muy graves' },
+];
+const SANCTION_OPTIONS = [
+  { id: 'ALL', label: 'Todo cumplimiento' },
+  { id: 'ACTIVE', label: 'Vigentes' },
+  { id: 'FULFILLED', label: 'Cumplidas' },
+  { id: 'CANCELLED', label: 'Anuladas' },
+];
+const CITATION_OPTIONS = [
+  { id: 'ALL', label: 'Todos los estados' },
+  { id: 'PENDING', label: 'Pendientes de envío' },
+  { id: 'NOTIFIED', label: 'Notificadas' },
+  { id: 'CONFIRMED_BY_PARENT', label: 'Confirmadas por tutor' },
+  { id: 'ATTENDED', label: 'Atendidas (con acta)' },
+  { id: 'UNATTENDED', label: 'No asistió' },
+  { id: 'CANCELLED', label: 'Canceladas' },
+];
+const nameOf = (options: { id: string; label: string }[], id: string) => options.find((o) => o.id === id)?.label ?? id;
+const studentClassroom = (student?: DisciplinaryRecord['student']) => classroomLabel(student?.enrollments?.[0]?.classroom);
 
 const SANCTION_LABELS: Record<DisciplinarySanctionStatus, string> = {
   ACTIVE: 'vigente',
@@ -71,7 +99,10 @@ const pickedFromRecord = (r: DisciplinaryRecord): PickedStudent => {
 };
 
 export default function DisciplinePage() {
-  const [activeTab, setActiveTab] = useState<'kardex' | 'citations'>('kardex');
+  // Pestaña, búsqueda y filtros viven en la URL.
+  const list = useUrlFilters(DISCIPLINE_FILTERS, STICKY_TAB);
+  const { values: filters, q: search } = list;
+  const activeTab = filters.tab === 'citations' ? 'citations' : 'kardex';
 
   // Estados de datos
   const boardQuery = useQuery({
@@ -91,9 +122,11 @@ export default function DisciplinePage() {
   const academicYearId = currentYear?.id;
 
   // Filtros
-  const [search, setSearch] = useState('');
-  const [faultFilter, setFaultFilter] = useState<string>('ALL');
-  const [citationStatusFilter, setCitationStatusFilter] = useState<string>('ALL');
+  // Cursos que aparecen en lo registrado (el tablero ya viene filtrado por permisos).
+  const classroomOptions = useMemo(() => {
+    const labels = new Set([...records, ...citations].map((x) => studentClassroom(x.student)));
+    return [{ id: 'ALL', label: 'Todos los cursos' }, ...[...labels].sort().map((l) => ({ id: l, label: l }))];
+  }, [records, citations]);
 
   // Drawers y Modales
   const [isRecordDrawerOpen, setIsRecordDrawerOpen] = useState(false);
@@ -163,9 +196,14 @@ export default function DisciplinePage() {
   const filteredRecords = useMemo(() => {
     return records.filter((r) => {
       const hay = `${studentFullName(r.student)} ${r.student?.rudeCode || ''} ${r.title} ${r.description}`;
-      return matchesWords(hay, search) && (faultFilter === 'ALL' || r.faultType === faultFilter);
+      return (
+        matchesWords(hay, search) &&
+        (filters.fault === 'ALL' || r.faultType === filters.fault) &&
+        (filters.sanction === 'ALL' || r.sanctionStatus === filters.sanction) &&
+        (filters.classroom === 'ALL' || studentClassroom(r.student) === filters.classroom)
+      );
     });
-  }, [records, search, faultFilter]);
+  }, [records, search, filters]);
 
   // Filtrado de Citaciones
   const filteredCitations = useMemo(() => {
@@ -173,10 +211,11 @@ export default function DisciplinePage() {
       const hay = `${c.citationNumber} ${studentFullName(c.student)} ${c.guardian?.names || ''} ${c.guardian?.lastNamePaterno || ''} ${c.title}`;
       return (
         matchesWords(hay, search) &&
-        (citationStatusFilter === 'ALL' || c.status === citationStatusFilter)
+        (filters.citation === 'ALL' || c.status === filters.citation) &&
+        (filters.classroom === 'ALL' || studentClassroom(c.student) === filters.classroom)
       );
     });
-  }, [citations, search, citationStatusFilter]);
+  }, [citations, search, filters]);
 
   // Handlers
   const resetRecordForm = () => {
@@ -259,7 +298,7 @@ export default function DisciplinePage() {
       setCitationTitle('');
       setCitationDetail('');
       setCitationDate('');
-      setActiveTab('citations');
+      list.set({ tab: 'citations' });
       await loadData();
     } catch (caught) {
       const err = asApiError(caught);
@@ -338,7 +377,7 @@ export default function DisciplinePage() {
       <Tabs
         aria-label="Secciones de regencia"
         value={activeTab}
-        onValueChange={(v) => setActiveTab(v as typeof activeTab)}
+        onValueChange={(tab) => list.set({ tab })}
         items={[
           { value: 'kardex', label: 'Kárdex Disciplinario', icon: <FileText className="w-4 h-4" />, badge: records.length },
           { value: 'citations', label: 'Citaciones a Padres', icon: <UserCheck className="w-4 h-4" />, badge: citations.length },
@@ -346,51 +385,86 @@ export default function DisciplinePage() {
       />
 
       {/* BARRA DE BÚSQUEDA Y FILTROS */}
-      <div className="flex flex-col sm:flex-row items-center gap-3 bg-white p-3 border border-uecg-line">
+      <div className="flex flex-col gap-3 bg-white p-3 border border-uecg-line">
         <SwissSearchInput
-          value={search}
-          onChange={setSearch}
+          value={list.text}
+          onChange={list.setText}
           placeholder={
             activeTab === 'kardex'
               ? 'Buscar por estudiante, RUDE o descripción...'
               : 'Buscar por N° correlativo CIT, estudiante o apoderado...'
           }
-          className="flex-1 w-full"
         />
 
-        {activeTab === 'kardex' ? (
-          <div className="flex items-center gap-2 w-full sm:w-auto">
-            <Filter className="w-3.5 h-3.5 text-uecg-secondary" />
-            <SwissFormSelect
-              value={faultFilter}
-              onChange={(e) => setFaultFilter(e.target.value)}
-              className="uecg-field tabular-nums"
-            >
-              <option value="ALL">Todas las Faltas</option>
-              <option value="LEVE">Faltas Leves</option>
-              <option value="GRAVE">Faltas Graves</option>
-              <option value="MUY_GRAVE">Faltas Muy Graves</option>
-            </SwissFormSelect>
-          </div>
-        ) : (
-          <div className="flex items-center gap-2 w-full sm:w-auto">
-            <Filter className="w-3.5 h-3.5 text-uecg-secondary" />
-            <SwissFormSelect
-              value={citationStatusFilter}
-              onChange={(e) => setCitationStatusFilter(e.target.value)}
-              className="uecg-field tabular-nums"
-            >
-              <option value="ALL">Todos los Estados</option>
-              <option value="PENDING">Pendientes de envío</option>
-              <option value="NOTIFIED">Notificadas</option>
-              <option value="CONFIRMED_BY_PARENT">Confirmadas por tutor</option>
-              <option value="ATTENDED">Atendidas (con acta)</option>
-              <option value="UNATTENDED">No asistió</option>
-              <option value="CANCELLED">Canceladas</option>
-            </SwissFormSelect>
-          </div>
-        )}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+          <SwissSelect
+            value={filters.classroom}
+            onChange={(classroom) => list.set({ classroom })}
+            options={classroomOptions}
+            placeholder="Todos los cursos"
+          />
+          {activeTab === 'kardex' ? (
+            <>
+              <SwissSelect
+                value={filters.fault}
+                onChange={(fault) => list.set({ fault })}
+                options={FAULT_OPTIONS}
+                placeholder="Todas las faltas"
+              />
+              <SwissSelect
+                value={filters.sanction}
+                onChange={(sanction) => list.set({ sanction })}
+                options={SANCTION_OPTIONS}
+                placeholder="Todo cumplimiento"
+              />
+            </>
+          ) : (
+            <SwissSelect
+              value={filters.citation}
+              onChange={(citation) => list.set({ citation })}
+              options={CITATION_OPTIONS}
+              placeholder="Todos los estados"
+            />
+          )}
+        </div>
       </div>
+
+      <FilterChips
+        total={activeTab === 'kardex' ? filteredRecords.length : filteredCitations.length}
+        entity={activeTab === 'kardex' ? ['falta', 'faltas'] : ['citación', 'citaciones']}
+        isFetching={loading}
+        onClearAll={list.clear}
+        chips={[
+          list.q && { key: 'q', label: 'Búsqueda', value: list.q, onRemove: list.clearText },
+          filters.classroom !== 'ALL' && {
+            key: 'classroom',
+            label: 'Curso',
+            value: filters.classroom,
+            onRemove: () => list.set({ classroom: '' }),
+          },
+          activeTab === 'kardex' &&
+            filters.fault !== 'ALL' && {
+              key: 'fault',
+              label: 'Falta',
+              value: nameOf(FAULT_OPTIONS, filters.fault),
+              onRemove: () => list.set({ fault: '' }),
+            },
+          activeTab === 'kardex' &&
+            filters.sanction !== 'ALL' && {
+              key: 'sanction',
+              label: 'Cumplimiento',
+              value: nameOf(SANCTION_OPTIONS, filters.sanction),
+              onRemove: () => list.set({ sanction: '' }),
+            },
+          activeTab === 'citations' &&
+            filters.citation !== 'ALL' && {
+              key: 'citation',
+              label: 'Estado',
+              value: nameOf(CITATION_OPTIONS, filters.citation),
+              onRemove: () => list.set({ citation: '' }),
+            },
+        ]}
+      />
 
       {/* CONTENIDO DE TAB 1: KÁRDEX DISCIPLINARIO */}
       {activeTab === 'kardex' && (
@@ -402,8 +476,10 @@ export default function DisciplinePage() {
           ) : filteredRecords.length === 0 ? (
             <SwissEmptyState
               icon={FileText}
-              title="Sin faltas registradas"
-              description="No se encontraron registros de faltas disciplinarias."
+              title={list.isFiltered ? 'Ninguna falta coincide con los filtros' : 'Sin faltas registradas'}
+              description={
+                list.isFiltered ? 'Quita algún filtro para ver más.' : 'No se encontraron registros de faltas disciplinarias.'
+              }
             />
           ) : (
             <table className="w-full text-left border-collapse">
@@ -511,8 +587,8 @@ export default function DisciplinePage() {
           ) : filteredCitations.length === 0 ? (
             <SwissEmptyState
               icon={FileText}
-              title="Sin citaciones"
-              description="No se encontraron citaciones emitidas."
+              title={list.isFiltered ? 'Ninguna citación coincide con los filtros' : 'Sin citaciones'}
+              description={list.isFiltered ? 'Quita algún filtro para ver más.' : 'No se encontraron citaciones emitidas.'}
             />
           ) : (
             <table className="w-full text-left border-collapse">
