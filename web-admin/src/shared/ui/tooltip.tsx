@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import * as RadixTooltip from '@radix-ui/react-tooltip'
 import { cn } from '@/shared/utils/cn'
+import { SwissKbd } from './swiss-kbd'
 
 /** Se monta una vez en la raíz: retardo común y paso rápido entre tooltips vecinos. */
 export function TooltipProvider({ children }: { children: ReactNode }) {
@@ -18,39 +19,75 @@ export interface TooltipProps {
   side?: 'top' | 'right' | 'bottom' | 'left'
   children: ReactNode
   className?: string
+  /**
+   * Envuelve al hijo en un `<span>` enfocable. Hace falta cuando el hijo está deshabilitado
+   * (un botón `disabled` no recibe el mouse ni el foco y el tooltip nunca aparecería).
+   */
+  wrap?: boolean
 }
 
 /**
  * Tooltip accesible (teclado y lector de pantalla), en lugar de `title=`.
- * El hijo debe ser un elemento interactivo (botón, enlace).
+ * Una frase corta; si hace falta más, va en la ayuda «?» de la pantalla.
+ * El hijo debe ser un elemento interactivo (botón, enlace) o usar `wrap` / `Hint`.
  */
-export function Tooltip({ content, shortcut, side = 'top', children, className }: TooltipProps) {
+export function Tooltip({ content, shortcut, side = 'top', children, className, wrap = false }: TooltipProps) {
+  if (content === null || content === undefined || content === '') return <>{children}</>
   // Provider propio: funciona también fuera de <TooltipProvider> (tests, portales aislados).
   return (
     <RadixTooltip.Provider delayDuration={350} skipDelayDuration={150}>
-    <RadixTooltip.Root>
-      <RadixTooltip.Trigger asChild>{children}</RadixTooltip.Trigger>
-      <RadixTooltip.Portal>
-        <RadixTooltip.Content
-          side={side}
-          sideOffset={6}
-          collisionPadding={8}
-          className={cn(
-            'z-[10250] flex items-center gap-2 px-2.5 py-1.5 border border-uecg-line bg-uecg-elevated text-uecg-text shadow-uecg',
-            'text-caption font-bold tracking-wide select-none',
-            'data-[state=delayed-open]:animate-[uecg-tooltip-in_120ms_ease-out]',
-            className,
+      <RadixTooltip.Root>
+        <RadixTooltip.Trigger asChild>
+          {wrap ? (
+            <span tabIndex={0} className="inline-flex [&>*]:flex-1 outline-none focus-visible:ring-2 focus-visible:ring-uecg-blue">
+              {children}
+            </span>
+          ) : (
+            children
           )}
-        >
-          {content}
-          {shortcut && (
-            <kbd className="px-1.5 py-0.5 border border-uecg-line bg-uecg-surface text-micro font-mono text-uecg-gray">
-              {shortcut}
-            </kbd>
-          )}
-        </RadixTooltip.Content>
-      </RadixTooltip.Portal>
-    </RadixTooltip.Root>
+        </RadixTooltip.Trigger>
+        <RadixTooltip.Portal>
+          <RadixTooltip.Content
+            side={side}
+            sideOffset={6}
+            collisionPadding={8}
+            className={cn(
+              'z-[10250] flex max-w-xs items-center gap-2 px-2.5 py-1.5 border border-uecg-line bg-uecg-elevated text-uecg-text shadow-uecg',
+              'text-caption font-bold tracking-wide select-none',
+              'data-[state=delayed-open]:animate-[uecg-tooltip-in_120ms_ease-out]',
+              className,
+            )}
+          >
+            {content}
+            {shortcut && <SwissKbd always>{shortcut}</SwissKbd>}
+          </RadixTooltip.Content>
+        </RadixTooltip.Portal>
+      </RadixTooltip.Root>
     </RadixTooltip.Provider>
+  )
+}
+
+export interface HintProps {
+  /** Explicación corta (qué significa la sigla, el estado o el ícono). */
+  content: ReactNode
+  children: ReactNode
+  side?: TooltipProps['side']
+  className?: string
+}
+
+/**
+ * Explicación de un texto que no es botón: siglas (SER, SAB…), insignias de estado
+ * (REVISIÓN SIE), íconos sueltos. Se puede enfocar con Tab para leerla con teclado.
+ */
+export function Hint({ content, children, side, className }: HintProps) {
+  return (
+    <Tooltip content={content} side={side}>
+      <span
+        tabIndex={0}
+        className={cn('cursor-help outline-none focus-visible:ring-2 focus-visible:ring-uecg-blue', className)}
+      >
+        {children}
+      </span>
+    </Tooltip>
   )
 }

@@ -2,6 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { History, ShieldAlert, CheckCircle, RefreshCw } from "lucide-react";
 import { ProfileService } from "../api/profile.service";
 import { Spinner } from '@/shared/ui'
+import { Tooltip } from '@/shared/ui/tooltip'
 
 export function SecurityLogsTable() {
   const { data: logs = [], isLoading, isFetching, refetch } = useQuery({
@@ -31,15 +32,16 @@ export function SecurityLogsTable() {
         <h2 className="text-caption font-black uppercase tracking-widest text-uecg-blue flex items-center gap-2">
           <History className="w-3.5 h-3.5" /> Historial de Actividad y Accesos Recientes
         </h2>
-        <button
-          onClick={() => refetch()}
-          disabled={isFetching}
-          className="flex items-center gap-1.5 text-micro font-black uppercase tracking-wider text-uecg-blue hover:text-uecg-dark transition-colors cursor-pointer disabled:opacity-50"
-          title="Actualizar registros ahora"
-        >
-          <RefreshCw className={`w-3 h-3 ${isFetching ? "animate-spin" : ""}`} />
-          {isFetching ? "Actualizando..." : "Refrescar"}
-        </button>
+        <Tooltip content={"Actualizar registros ahora"}>
+          <button
+            onClick={() => refetch()}
+            disabled={isFetching}
+            className="flex items-center gap-1.5 text-micro font-black uppercase tracking-wider text-uecg-blue hover:text-uecg-dark transition-colors cursor-pointer disabled:opacity-50"
+          >
+            <RefreshCw className={`w-3 h-3 ${isFetching ? "animate-spin" : ""}`} />
+            {isFetching ? "Actualizando..." : "Refrescar"}
+          </button>
+        </Tooltip>
       </div>
 
       {isLoading ? (

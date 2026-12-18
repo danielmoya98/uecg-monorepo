@@ -4,6 +4,7 @@ import { SwissTableContainer, SwissEmptyState, Skeleton, ActionMenu } from '@/sh
 import type { Role } from '../api/rbac.service'
 import type { RoleDrawerMode } from './role-drawer'
 import { PROTECTED_ROLES } from '../constants/protected-roles'
+import { Tooltip } from '@/shared/ui/tooltip'
 
 
 interface RoleTableProps {
@@ -93,12 +94,14 @@ export const RoleTable = ({ roles, isPending = false, onAction, emptyState }: Ro
                           {role.name.replace(/_/g, ' ')}
                         </span>
                         {isProtected && (
-                          <span title="Perfil institucional protegido contra eliminación">
-                            <ShieldCheck
-                              className="w-4 h-4 text-uecg-blue dark:text-blue-400 shrink-0"
-                              aria-label="Rol del sistema protegido"
-                            />
-                          </span>
+                          <Tooltip content={"Perfil institucional protegido contra eliminación"}>
+                            <span tabIndex={0}>
+                              <ShieldCheck
+                                className="w-4 h-4 text-uecg-blue dark:text-blue-400 shrink-0"
+                                aria-label="Rol del sistema protegido"
+                              />
+                            </span>
+                          </Tooltip>
                         )}
                       </div>
                     </td>

@@ -9,6 +9,7 @@ import { apiErrorMessage, asApiError } from '@/shared/api/api-error'
 import { ClosureWizardService } from '../api/closure-wizard.service'
 import type { ContinuityStudent, PromotionOutcome, WizardStep } from '../types/closure-wizard.types'
 import { matchesWords } from '@/shared/lib/search'
+import { Tooltip } from '@/shared/ui/tooltip'
 
 const OUTCOME: Record<PromotionOutcome, { label: string; tone: BadgeTone }> = {
   PENDING: { label: 'Sin dictamen', tone: 'neutral' },
@@ -247,9 +248,15 @@ export function ProjectionStep({ step, readOnly = false }: { step: WizardStep; r
           <thead className="bg-uecg-surface text-micro uppercase tracking-wider text-uecg-secondary">
             <tr>
               <th className="text-left px-3 py-2">Curso {nextYear}</th>
-              <th className="px-2 py-2" title="Promovidos del grado anterior">Suben</th>
-              <th className="px-2 py-2" title="Retenidos que repiten">Repiten</th>
-              <th className="px-2 py-2" title="Inscripciones nuevas">Nuevos</th>
+              <Tooltip content={"Promovidos del grado anterior"}>
+                <th className="px-2 py-2" tabIndex={0}>Suben</th>
+              </Tooltip>
+              <Tooltip content={"Retenidos que repiten"}>
+                <th className="px-2 py-2" tabIndex={0}>Repiten</th>
+              </Tooltip>
+              <Tooltip content={"Inscripciones nuevas"}>
+                <th className="px-2 py-2" tabIndex={0}>Nuevos</th>
+              </Tooltip>
               <th className="px-2 py-2">Total</th>
               <th className="px-2 py-2">Paralelos</th>
             </tr>

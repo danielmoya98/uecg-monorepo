@@ -172,7 +172,6 @@ export function AuthVisualPanel({
                     ? 'w-10 bg-white shadow-sm'
                     : 'w-2.5 bg-white/25 hover:bg-white/50'
                 }`}
-                title={`Ir a imagen ${idx + 1}`}
                 aria-label={`Ir a imagen ${idx + 1}`}
               />
             ))}

@@ -10,6 +10,11 @@ export interface SwissKbdProps {
    * translúcida con texto del color del botón, igual en ambos temas.
    */
   tone?: 'default' | 'inverse'
+  /**
+   * Visible aunque «Mostrar teclas en los botones» esté apagado (tooltips y la ayuda «?»:
+   * ahí la tecla es la explicación, no un adorno). Se oculta si los atajos están apagados.
+   */
+  always?: boolean
 }
 
 const BASE =
@@ -24,10 +29,11 @@ const TONES = {
 /**
  * Insignia de atajo de teclado geométrica estilo Swiss Brutalism.
  */
-export function SwissKbd({ children, className = '', tone = 'default' }: SwissKbdProps) {
+export function SwissKbd({ children, className = '', tone = 'default', always = false }: SwissKbdProps) {
   // Preferencia «Mostrar teclas en los botones»: ocultarlas no apaga los atajos.
   const showKeys = useHotkeyPreferences((s) => s.showKeys)
-  if (!showKeys) return null
+  const enabled = useHotkeyPreferences((s) => s.enabled)
+  if (always ? !enabled : !showKeys) return null
   return <kbd className={`${BASE} ${TONES[tone]} ${className}`}>{children}</kbd>
 }
 

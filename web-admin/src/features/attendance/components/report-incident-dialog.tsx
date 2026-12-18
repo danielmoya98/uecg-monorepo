@@ -8,6 +8,7 @@ import { DisciplineService } from '@/features/discipline/api/discipline.service'
 import { Spinner, Button, IconButton } from '@/shared/ui'
 import type { ApiError } from '@/shared/api/api-error'
 import { apiErrorMessage } from '@/shared/api/api-error'
+import { Tooltip } from '@/shared/ui/tooltip'
 
 const FAULTS = [
   { id: 'LEVE', label: 'Leve', hint: 'Interrumpir la clase, no traer material…' },
@@ -81,18 +82,18 @@ export function ReportIncidentDialog({ student, onClose }: Props) {
         <div className="p-5 flex flex-col gap-4">
           <div className="grid grid-cols-3 gap-1.5">
             {FAULTS.map((f) => (
-              <button
-                key={f.id}
-                type="button"
-                onClick={() => setFaultType(f.id)}
-                aria-pressed={faultType === f.id}
-                title={f.hint}
-                className={`py-2.5 border text-micro font-black uppercase tracking-widest cursor-pointer ${
-                  faultType === f.id ? 'bg-uecg-blue text-white border-uecg-blue' : 'border-uecg-line text-uecg-dark'
-                }`}
-              >
-                {f.label}
-              </button>
+              <Tooltip key={f.id} content={f.hint}>
+                <button
+                  type="button"
+                  onClick={() => setFaultType(f.id)}
+                  aria-pressed={faultType === f.id}
+                  className={`py-2.5 border text-micro font-black uppercase tracking-widest cursor-pointer ${
+                    faultType === f.id ? 'bg-uecg-blue text-white border-uecg-blue' : 'border-uecg-line text-uecg-dark'
+                  }`}
+                >
+                  {f.label}
+                </button>
+              </Tooltip>
             ))}
           </div>
           <p className="text-caption text-uecg-gray -mt-2">{FAULTS.find((f) => f.id === faultType)?.hint}</p>

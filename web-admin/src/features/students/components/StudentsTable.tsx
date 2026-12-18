@@ -9,6 +9,8 @@ import { FULL_CAPABILITIES, type StudentCapabilities } from "../constants/capabi
 import { toast } from "sonner";
 import { exportRudeBatch, RUDE_BATCH_MAX } from "../lib/export-rude-batch";
 import { levelClasses } from "@/shared/lib/level-colors"
+import { Tooltip } from "@/shared/ui/tooltip"
+import { STUDENT_STATUS_HINTS } from "@/shared/constants/glossary";
 
 /** Qué acciones del menú puede usar el rol actual (el API igual las valida) */
 
@@ -134,23 +136,29 @@ const StudentsTableRow = ({
 
       {/* Estado Académico */}
       <td className="px-4 py-3 border-r border-uecg-line text-center">
-        <span
+        <Tooltip content={STUDENT_STATUS_HINTS[student.status]}>
+          <span tabIndex={0}
           className={`text-micro font-black uppercase tracking-widest px-2.5 py-1 shadow-sm border ${getStatusStyles(student.status)}`}
         >
           {student.status.replace("_", " ")}
         </span>
+        </Tooltip>
       </td>
 
       {/* Folder Físico */}
       <td className="px-4 py-3 border-r border-uecg-line text-center">
         {student.hasPhysicalFolder ? (
-          <div className="flex items-center justify-center text-green-600 dark:text-green-400" title="Fólder físico entregado">
-            <FolderCheck className="w-5 h-5" />
-          </div>
+          <Tooltip content={"Fólder físico entregado"}>
+            <div className="flex items-center justify-center text-green-600 dark:text-green-400" tabIndex={0}>
+              <FolderCheck className="w-5 h-5" />
+            </div>
+          </Tooltip>
         ) : (
-          <div className="flex items-center justify-center text-gray-300 dark:text-uecg-gray/70" title="Pendiente de entrega">
-            <FolderCheck className="w-5 h-5 opacity-40 border-dashed" />
-          </div>
+          <Tooltip content={"Pendiente de entrega"}>
+            <div className="flex items-center justify-center text-gray-300 dark:text-uecg-gray/70" tabIndex={0}>
+              <FolderCheck className="w-5 h-5 opacity-40 border-dashed" />
+            </div>
+          </Tooltip>
         )}
       </td>
 

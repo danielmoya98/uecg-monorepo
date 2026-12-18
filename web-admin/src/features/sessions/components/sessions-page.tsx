@@ -6,6 +6,7 @@ import { SwissEmptyState, SwissPagination, SwissSearchInput, SwissSelect, SwissT
 import { useSessions } from '../hooks/use-sessions'
 import type { AdminSession } from '../types/sessions.types'
 import { roleLabel } from '@/shared/constants/role-labels'
+import { Tooltip } from '@/shared/ui/tooltip'
 
 type Pending = { kind: 'one' | 'user'; session: AdminSession } | null
 
@@ -134,14 +135,15 @@ export default function SessionsPage() {
                         >
                           <LogOut className="w-3.5 h-3.5" /> Cerrar
                         </Button>
-                        <button
-                          type="button"
-                          onClick={() => setPending({ kind: 'user', session: s })}
-                          title="Cerrar todas las sesiones de este usuario"
-                          className="flex items-center gap-1.5 border border-red-100 bg-red-50 px-2.5 py-2 text-micro font-black uppercase tracking-widest text-red-700 hover:bg-red-600 hover:text-white cursor-pointer"
-                        >
-                          <ShieldAlert className="w-3.5 h-3.5" /> Todas
-                        </button>
+                        <Tooltip content={"Cerrar todas las sesiones de este usuario"}>
+                          <button
+                            type="button"
+                            onClick={() => setPending({ kind: 'user', session: s })}
+                            className="flex items-center gap-1.5 border border-red-100 bg-red-50 px-2.5 py-2 text-micro font-black uppercase tracking-widest text-red-700 hover:bg-red-600 hover:text-white cursor-pointer"
+                          >
+                            <ShieldAlert className="w-3.5 h-3.5" /> Todas
+                          </button>
+                        </Tooltip>
                       </div>
                     </td>
                   </tr>

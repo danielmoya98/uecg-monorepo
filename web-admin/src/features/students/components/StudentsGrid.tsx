@@ -7,6 +7,8 @@ import { Spinner, Skeleton, IconButton } from '@/shared/ui'
 import type { StudentRow } from '../types/student-row'
 import { levelClasses } from '@/shared/lib/level-colors'
 import { LevelBadge } from '@/shared/ui/level-badge'
+import { Tooltip } from "@/shared/ui/tooltip";
+import { STUDENT_STATUS_HINTS } from "@/shared/constants/glossary";
 
 
 interface StudentCardProps {
@@ -86,9 +88,11 @@ const StudentCard = ({
 
       {/* Stats y folder físico */}
       <div className="px-5 py-3 bg-gray-50/50 border-t border-b border-uecg-line flex items-center justify-between">
-        <span className={`text-micro font-black uppercase tracking-widest px-2 py-0.5 border ${getStatusStyles(student.status)}`}>
+        <Tooltip content={STUDENT_STATUS_HINTS[student.status]}>
+          <span tabIndex={0} className={`text-micro font-black uppercase tracking-widest px-2 py-0.5 border ${getStatusStyles(student.status)}`}>
           {student.status.replace("_", " ")}
         </span>
+        </Tooltip>
 
         <div className="flex items-center gap-1.5">
           <span className="text-micro font-bold uppercase tracking-widest text-uecg-gray">Folder:</span>

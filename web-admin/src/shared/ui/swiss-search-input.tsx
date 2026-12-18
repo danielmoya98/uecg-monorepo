@@ -3,6 +3,7 @@ import { Search, X, List, LayoutGrid } from 'lucide-react'
 import { SwissMorphIcon as MorphIcon } from './morph-icon'
 import { SwissKbd } from './swiss-kbd'
 import { useHotkey } from '../hooks/use-hotkey'
+import { Tooltip } from './tooltip'
 
 
 export interface SwissSearchInputProps {
@@ -135,32 +136,34 @@ export function SwissSearchInput({
       {/* Toggle opcional de modo de visualización */}
       {showViewToggle && onViewModeChange && viewMode && (
         <div className="flex border border-uecg-line dark:border-uecg-line-strong bg-white dark:bg-uecg-card shadow-sm shrink-0">
-          <button
-            type="button"
-            onClick={() => onViewModeChange('table')}
-            className={`px-4 py-3 flex items-center justify-center transition-colors cursor-pointer ${
-              viewMode === 'table'
-                ? 'bg-uecg-dark text-white shadow-inner dark:bg-uecg-surface'
-                : 'text-uecg-gray hover:text-uecg-dark hover:bg-gray-50 dark:hover:bg-uecg-surface dark:hover:text-uecg-text'
-            }`}
-            title="Vista de Lista"
-            aria-label="Vista de Lista"
-          >
-            <MorphIcon icon={List} size={16} strokeWidth={2} />
-          </button>
-          <button
-            type="button"
-            onClick={() => onViewModeChange('grid')}
-            className={`px-4 py-3 flex items-center justify-center transition-colors cursor-pointer border-l border-uecg-line dark:border-uecg-line-strong ${
-              viewMode === 'grid'
-                ? 'bg-uecg-dark text-white shadow-inner border-transparent dark:bg-uecg-surface'
-                : 'text-uecg-gray hover:text-uecg-dark hover:bg-gray-50 dark:hover:bg-uecg-surface dark:hover:text-uecg-text'
-            }`}
-            title="Vista de Cuadrícula"
-            aria-label="Vista de Cuadrícula"
-          >
-            <MorphIcon icon={LayoutGrid} size={16} strokeWidth={2} />
-          </button>
+          <Tooltip content={"Vista de Lista"}>
+            <button
+              type="button"
+              onClick={() => onViewModeChange('table')}
+              className={`px-4 py-3 flex items-center justify-center transition-colors cursor-pointer ${
+                viewMode === 'table'
+                  ? 'bg-uecg-dark text-white shadow-inner dark:bg-uecg-surface'
+                  : 'text-uecg-gray hover:text-uecg-dark hover:bg-gray-50 dark:hover:bg-uecg-surface dark:hover:text-uecg-text'
+              }`}
+              aria-label="Vista de Lista"
+            >
+              <MorphIcon icon={List} size={16} strokeWidth={2} />
+            </button>
+          </Tooltip>
+          <Tooltip content={"Vista de Cuadrícula"}>
+            <button
+              type="button"
+              onClick={() => onViewModeChange('grid')}
+              className={`px-4 py-3 flex items-center justify-center transition-colors cursor-pointer border-l border-uecg-line dark:border-uecg-line-strong ${
+                viewMode === 'grid'
+                  ? 'bg-uecg-dark text-white shadow-inner border-transparent dark:bg-uecg-surface'
+                  : 'text-uecg-gray hover:text-uecg-dark hover:bg-gray-50 dark:hover:bg-uecg-surface dark:hover:text-uecg-text'
+              }`}
+              aria-label="Vista de Cuadrícula"
+            >
+              <MorphIcon icon={LayoutGrid} size={16} strokeWidth={2} />
+            </button>
+          </Tooltip>
         </div>
       )}
     </div>
