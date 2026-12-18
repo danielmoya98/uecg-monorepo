@@ -110,6 +110,71 @@ flowchart LR
 
 ---
 
+### 🔑 Permisos
+
+#### ⏳ Pendiente (TODO prioritario): delegación temporal de permisos — observación de la defensa
+* **Origen:** observación del tribunal en la defensa del proyecto de grado (2026-12-17).
+* **Qué se pide:** que la dirección pueda dar a **una persona puntual** permiso para una tarea, **por un tiempo limitado**, y quitárselo después. Esa persona puede ser un docente o un padre o madre que ayuda en reuniones. Así no hace falta cambiarle el rol ni dar el permiso a todos los docentes. Al terminar, la persona vuelve a su rol normal.
+* **Dificultad:** 5/10 si solo se delega a docentes; 6/10 si incluye a padres en el panel web.
+* **Diseño completo:** [IDEAS_FUTURAS.md, sección 10](IDEAS_FUTURAS.md#10--delegación-temporal-de-permisos-observación-de-la-defensa).
+
+---
+
+### 🎨 Diseño
+
+#### ⏳ Pendiente (TODO prioritario): colores por nivel educativo — observación de la defensa
+* **Origen:** observación del tribunal en la defensa del proyecto de grado (2026-12-17).
+* **Qué se pide:** que el color ayude a leer la interfaz. Hoy, en la población escolar, el color distingue el género (rosa y azul), pero no el nivel. Debería haber un color para Primaria, otro para Secundaria (y otro para Inicial), aplicado igual en todas las pantallas donde convenga.
+* **Problemas encontrados:**
+  - El mismo nivel tiene colores distintos según la pantalla.
+  - Algunos niveles usan los colores de estado (advertencia y éxito).
+  - El azul se usa a la vez para la marca, para "masculino" y para "Primaria".
+* **Dificultad:** 3/10.
+* **Análisis y propuesta:** [IDEAS_FUTURAS.md, sección 11](IDEAS_FUTURAS.md#11--colores-por-nivel-educativo-observación-de-la-defensa).
+
+---
+
+### 📱 Acceso a la app móvil
+
+#### ⏳ Pendiente (TODO prioritario): recordar la última cuenta e iniciar sesión con huella — observación de la defensa
+* **Origen:** observación y recomendación del tribunal en la defensa del proyecto de grado (2026-12-17).
+* **Qué se pide:**
+  1. Que la app **recuerde la última cuenta**: la persona toca su tarjeta y solo escribe la contraseña.
+  2. Poder **activar la huella** (o Face ID) para entrar.
+* **Dificultad:**
+  - Recordar cuenta: 2/10.
+  - Huella como desbloqueo de la sesión guardada: 3/10.
+  - Huella para volver a entrar después de cerrar sesión: 5/10, y toca la API.
+  - Lo recomendado (recordar cuenta + huella como desbloqueo) suma **4/10**.
+* **Prerrequisito:** el pendiente de seguridad de los tokens en texto plano (`TODO(token-storage)`, más abajo).
+* **Diseño completo:** [IDEAS_FUTURAS.md, sección 12](IDEAS_FUTURAS.md#12--recordar-la-última-cuenta-e-iniciar-sesión-con-huella-observación-de-la-defensa).
+
+---
+
+### 📄 Reportes
+
+#### ⏳ Pendiente (TODO prioritario): visor de PDF antes de descargar y reportes sin leyendas de estado — observación de la defensa
+* **Origen:** corrección pedida por el tribunal en la defensa del proyecto de grado (2026-12-17).
+* **Qué se pide:**
+  1. Que los reportes **se abran primero en un visor de PDF dentro del sistema**, y que descargarlos sea opcional.
+  2. Que **no lleven ningún estado** del documento ("Documento oficial", "Documento informativo — sin valor oficial", etc.). Solo el reporte.
+* **Alcance:**
+  - Solo el panel web (la app móvil no genera PDF).
+  - 6 lugares que hoy descargan directo (el carnet ya tiene visor).
+  - Leyendas en el boletín, la sábana de notas y las credenciales.
+* **Dificultad:** 3/10.
+* **Detalle:** [IDEAS_FUTURAS.md, sección 13](IDEAS_FUTURAS.md#13--visor-de-pdf-y-reportes-sin-leyendas-de-estado-observación-de-la-defensa).
+
+---
+
+### 💡 Ideas futuras
+
+#### ⏳ Pendiente (TODO futuro): banco de ideas para después de la defensa
+* Momentos clave con la mascota **Kuntur**, cuaderno de comunicados digital con autorizaciones, modo auditor (antes/después), chat por curso, subida de archivos, RUDE desde una foto, búsqueda por voz y mejoras de la API, el panel y la landing, cada una con su dificultad (1-10).
+* Detalle y orden sugerido en [IDEAS_FUTURAS.md](IDEAS_FUTURAS.md). Bocetos en [ideas/kuntur/](ideas/kuntur/).
+
+---
+
 ### 🔐 Seguridad
 
 #### ⏳ Pendiente (TODO futuro): tokens de la app móvil también en texto plano
