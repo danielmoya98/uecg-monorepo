@@ -127,6 +127,14 @@ export default function StudentsPage() {
     refetchTable: refetch,
   });
 
+  // El folder físico se marca o desmarca al instante (con «Deshacer»); notificar a los
+  // padres sí pide confirmación porque avisa al tutor (DECISIONES_UX §2.2).
+  const handleActionRequest = (id: string, name: string, type: "MARK_PHYSICAL" | "NOTIFY") => {
+    if (type !== "MARK_PHYSICAL") return openActionDrawer(id, name, type);
+    const row = enrollments.find((e: StudentRow) => e.id === id);
+    markPhysicalMutation.mutate({ enrollmentId: id, studentName: name, received: !row?.hasPhysicalFolder });
+  };
+
   // 5. LÓGICA DE DESCARGA DE BOLETÍN INDIVIDUAL (Optimizada con Carga Diferida)
   const handleDownloadBulletin = async (enrollmentId: string, studentName: string) => {
     const toastId = toast.loading(`Obteniendo calificaciones de ${studentName}...`);
@@ -206,7 +214,7 @@ export default function StudentsPage() {
           isFetching={isFetching}
           onOpenKardex={openKardex}
           onOpenWithdraw={openWithdraw}
-          onActionRequest={openActionDrawer}
+          onActionRequest={handleActionRequest}
           onOpenCarnet={openCarnet}
           onOpenGuardians={canManageGuardianLinks ? setGuardiansTarget : undefined}
           onOpenAnnualReport={canReadAnnualReport ? setAnnualTarget : undefined}
@@ -220,7 +228,7 @@ export default function StudentsPage() {
           isFetching={isFetching}
           onOpenKardex={openKardex}
           onOpenWithdraw={openWithdraw}
-          onActionRequest={openActionDrawer}
+          onActionRequest={handleActionRequest}
           onOpenCarnet={openCarnet}
           onOpenGuardians={canManageGuardianLinks ? setGuardiansTarget : undefined}
           onOpenAnnualReport={canReadAnnualReport ? setAnnualTarget : undefined}
@@ -254,11 +262,9 @@ export default function StudentsPage() {
         onClose={closeActionDrawer}
         studentName={actionDrawerData?.name || ""}
         actionType={actionDrawerData?.type || null}
-        isPending={notifyMutation.isPending || markPhysicalMutation.isPending}
+        isPending={notifyMutation.isPending}
         onConfirm={() => {
-          if (actionDrawerData?.type === "MARK_PHYSICAL") {
-            markPhysicalMutation.mutate(actionDrawerData.id);
-          } else if (actionDrawerData?.id) {
+          if (actionDrawerData?.id) {
             notifyMutation.mutate(actionDrawerData.id);
           }
         }}

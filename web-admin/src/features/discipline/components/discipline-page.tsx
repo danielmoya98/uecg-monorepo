@@ -29,6 +29,13 @@ import { Spinner, Button, DateField, Tabs } from '@/shared/ui'
 import { logger } from '@/shared/utils/logger'
 import { asApiError, apiErrorMessage } from '@/shared/api/api-error'
 import { matchesWords } from '@/shared/lib/search'
+import { offerUndo } from '@/shared/lib/optimistic'
+
+const SANCTION_LABELS: Record<DisciplinarySanctionStatus, string> = {
+  ACTIVE: 'vigente',
+  FULFILLED: 'cumplida',
+  CANCELLED: 'anulada',
+};
 
 interface GuardianOption {
   id: string;
@@ -282,15 +289,24 @@ export default function DisciplinePage() {
     }
   };
 
+  // Reversible y no avisa a nadie → sin confirmación y con «Deshacer» (DECISIONES_UX §2.2).
   const handleUpdateSanctionStatus = async (
-    recordId: string,
+    record: DisciplinaryRecord,
     newStatus: DisciplinarySanctionStatus
   ) => {
+    const previous = record.sanctionStatus;
+    if (previous === newStatus) return;
     try {
-      await DisciplineService.updateSanctionStatus(recordId, newStatus);
+      await DisciplineService.updateSanctionStatus(record.id, newStatus);
       await loadData();
+      offerUndo({
+        message: `Sanción de ${studentFullName(record.student)}: ${SANCTION_LABELS[newStatus]}`,
+        description: record.title,
+        undo: () => DisciplineService.updateSanctionStatus(record.id, previous).then(() => loadData()),
+      });
     } catch (err) {
       logger.error('Error al actualizar estado de sanción:', err);
+      toast.error(apiErrorMessage(asApiError(err), 'No se pudo cambiar el estado de la sanción.'));
     }
   };
 
@@ -451,7 +467,7 @@ export default function DisciplinePage() {
                           value={r.sanctionStatus}
                           onChange={(e) =>
                             handleUpdateSanctionStatus(
-                              r.id,
+                              r,
                               e.target.value as DisciplinarySanctionStatus
                             )
                           }

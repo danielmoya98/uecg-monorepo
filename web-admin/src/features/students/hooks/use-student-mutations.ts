@@ -1,6 +1,7 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { StudentsService } from "../api/students.service";
+import { offerUndo } from "@/shared/lib/optimistic";
 
 import type { ApiError } from '@/shared/api/api-error'
 import { apiErrorMessage } from '@/shared/api/api-error'
@@ -40,14 +41,23 @@ export const useStudentMutations = ({ onSuccessAction, refetchTable }: UseStuden
     },
   });
 
-  // 2. Mutación para marcar la entrega de folder físico
+  // 2. Folder físico: reversible y sin efectos externos → sin confirmación, con «Deshacer»
+  //    (DECISIONES_UX §2.2). Antes «Desmarcar fólder» volvía a marcarlo.
+  const refreshPopulation = () => {
+    queryClient.invalidateQueries({ queryKey: ["students_population"] });
+    refetchTable?.();
+  };
   const markPhysicalMutation = useMutation({
-    mutationFn: (enrollmentId: string) => StudentsService.markPhysicalReceived(enrollmentId),
-    onSuccess: () => {
-      toast.success("¡Folder físico marcado como ENTREGADO!");
-      queryClient.invalidateQueries({ queryKey: ["students_population"] });
-      refetchTable?.();
-      onSuccessAction?.();
+    mutationFn: (v: { enrollmentId: string; studentName: string; received: boolean }) =>
+      StudentsService.setPhysicalFolder(v.enrollmentId, v.received),
+    onSuccess: (_data, v) => {
+      refreshPopulation();
+      offerUndo({
+        message: v.received
+          ? `Folder físico de ${v.studentName} marcado como entregado`
+          : `Folder físico de ${v.studentName} desmarcado`,
+        undo: () => StudentsService.setPhysicalFolder(v.enrollmentId, !v.received).then(refreshPopulation),
+      });
     },
     onError: (error: ApiError) => {
       const msg = apiErrorMessage(error, "Error al registrar la entrega física");

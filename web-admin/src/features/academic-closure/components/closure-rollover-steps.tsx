@@ -10,6 +10,7 @@ import { ClosureWizardService } from '../api/closure-wizard.service'
 import type { ContinuityStudent, PromotionOutcome, WizardStep } from '../types/closure-wizard.types'
 import { matchesWords } from '@/shared/lib/search'
 import { Tooltip } from '@/shared/ui/tooltip'
+import { offerUndo } from '@/shared/lib/optimistic'
 
 const OUTCOME: Record<PromotionOutcome, { label: string; tone: BadgeTone }> = {
   PENDING: { label: 'Sin dictamen', tone: 'neutral' },
@@ -49,9 +50,22 @@ export function ContinuityStep({ readOnly = false }: { readOnly?: boolean }) {
   const [search, setSearch] = useState('')
   const [onlyLeaving, setOnlyLeaving] = useState(false)
 
+  // Reversible y no avisa a nadie → sin confirmación extra y con «Deshacer» (DECISIONES_UX §2.2).
   const save = useMutation({
-    mutationFn: ClosureWizardService.setContinuity,
-    onSuccess: () => refresh(),
+    mutationFn: (v: { student: ContinuityStudent; continuity: ContinuityStudent['continuity']; reason?: string }) =>
+      ClosureWizardService.setContinuity([{ enrollmentId: v.student.enrollmentId, continuity: v.continuity, reason: v.reason }]),
+    onSuccess: (_d, v) => {
+      refresh()
+      const before = v.student
+      offerUndo({
+        message: v.continuity === 'LEAVES' ? `${before.name} no continúa` : `${before.name} continúa`,
+        description: v.reason,
+        undo: () =>
+          ClosureWizardService.setContinuity([
+            { enrollmentId: before.enrollmentId, continuity: before.continuity, reason: before.reason ?? undefined },
+          ]).then(() => refresh()),
+      })
+    },
     onError: (e) => toast.error(apiErrorMessage(asApiError(e), 'No se pudo guardar.')),
   })
   const confirmList = useMutation({
@@ -91,7 +105,7 @@ export function ContinuityStep({ readOnly = false }: { readOnly?: boolean }) {
       maxLength: 200,
       confirmLabel: 'Marcar que no continúa',
     })
-    if (reason) save.mutate([{ enrollmentId: s.enrollmentId, continuity: 'LEAVES', reason }])
+    if (reason) save.mutate({ student: s, continuity: 'LEAVES', reason })
   }
 
   return (
@@ -185,7 +199,7 @@ export function ContinuityStep({ readOnly = false }: { readOnly?: boolean }) {
                 variant="ghost"
                 size="sm"
                 disabled={save.isPending}
-                onClick={() => save.mutate([{ enrollmentId: s.enrollmentId, continuity: 'CONTINUES' }])}
+                onClick={() => save.mutate({ student: s, continuity: 'CONTINUES' })}
               >
                 <UserPlus className="w-3.5 h-3.5" /> Continúa
               </Button>
