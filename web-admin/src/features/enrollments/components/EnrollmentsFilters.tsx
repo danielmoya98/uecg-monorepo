@@ -31,7 +31,7 @@ export default function EnrollmentsFilters({
       <SwissSearchInput
         value={searchTerm}
         onChange={onSearchChange}
-        placeholder="BUSCAR ESTUDIANTE POR NOMBRE O CI... (CTRL+K)"
+        placeholder="BUSCAR ESTUDIANTE POR NOMBRE O CI..."
         viewMode={viewMode}
         onViewModeChange={onViewModeChange}
         showViewToggle={true}

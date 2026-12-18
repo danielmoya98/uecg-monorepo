@@ -32,7 +32,7 @@ export default function PhysicalSpacesFilters({
       <SwissSearchInput
         value={searchTerm}
         onChange={onSearchChange}
-        placeholder="BUSCAR ESPACIO POR NOMBRE... (CTRL+K)"
+        placeholder="BUSCAR ESPACIO POR NOMBRE..."
         viewMode={viewMode}
         onViewModeChange={onViewModeChange}
         showViewToggle={true}

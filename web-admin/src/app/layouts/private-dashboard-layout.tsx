@@ -6,6 +6,7 @@ import { Sidebar } from '@/shared/ui/layout/sidebar'
 import { TopNav } from '@/shared/ui/layout/topnav'
 import { useResponsiveTables } from '@/shared/hooks/use-responsive-tables'
 import { CommandPalette, type PaletteItem } from '@/features/command-palette'
+import { KeyboardShortcutsDialog } from '@/shared/ui/keyboard-shortcuts-dialog'
 import { useTheme } from '@/app/providers/theme-provider'
 import { findNavMatch } from '@/shared/constants/navigation'
 import { THEME_PALETTES } from '@/shared/constants/theme-palettes'
@@ -67,6 +68,7 @@ export function PrivateDashboardLayout({ children }: Props) {
       <Sidebar />
       <div className="flex flex-1 min-w-0 flex-col overflow-hidden">
         <TopNav search={<CommandPalette extraActions={appActions} />} />
+        <KeyboardShortcutsDialog />
         <WorkingYearBanner />
         <SeasonBanner />
         {/* Contenedor Principal con Transición Suave Suiza */}

@@ -41,7 +41,7 @@ export default function UsersFilters({
       <SwissSearchInput
         value={searchTerm}
         onChange={handleSearchChange}
-        placeholder="BUSCAR POR NOMBRE EN EL SERVIDOR... (CTRL+K)"
+        placeholder="BUSCAR POR NOMBRE EN EL SERVIDOR..."
         viewMode={viewMode}
         onViewModeChange={onViewModeChange}
         showViewToggle={true}

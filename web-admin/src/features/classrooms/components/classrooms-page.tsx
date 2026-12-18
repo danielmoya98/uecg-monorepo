@@ -93,7 +93,7 @@ export default function ClassroomsPage() {
           isPending={isPending}
         />
 
-        {/* Barra de Filtros con atajo CTRL+K */}
+        {/* Barra de Filtros con atajo F */}
         <ClassroomsFilters
           searchTerm={searchTerm}
           onSearchChange={setSearchTerm}

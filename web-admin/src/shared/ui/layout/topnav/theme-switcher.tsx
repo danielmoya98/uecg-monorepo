@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
-import { Check, Monitor, Moon, Sparkles, Sun, Volume2, VolumeX } from 'lucide-react'
+import { Check, Keyboard, Monitor, Moon, Sparkles, Sun, Volume2, VolumeX, type LucideIcon } from 'lucide-react'
 import { AnimatePresence, m } from 'framer-motion'
 import { useTheme, type ThemeMode } from '@/app/providers/theme-provider'
 import { THEME_PALETTES, paletteById, type ThemePalette } from '@/shared/constants/theme-palettes'
@@ -8,6 +8,7 @@ import { MorphIcon } from '@/shared/ui'
 import { cn } from '@/shared/utils/cn'
 import { playUiSound, useUiSounds } from '@/shared/lib/ui-sounds'
 import { shouldReduceMotion, useMotionPreference, type MotionPreference } from '@/shared/lib/motion-preference'
+import { useHotkeyPreferences, useShortcutsHelp } from '@/shared/lib/hotkey-preferences'
 
 const OPTIONS: { mode: ThemeMode; label: string; icon: typeof Sun }[] = [
   { mode: 'light', label: 'Claro', icon: Sun },
@@ -169,6 +170,8 @@ export default function ThemeSwitcher() {
             <MotionSelector />
 
             <SoundToggle />
+
+            <KeyboardPreferences onOpenHelp={() => setOpen(false)} />
           </m.div>
         )}
       </AnimatePresence>
@@ -222,27 +225,36 @@ function MotionSelector() {
   )
 }
 
-/** Activa o silencia los sonidos de los avisos; al activarlos se oye una muestra. */
-function SoundToggle() {
-  const enabled = useUiSounds((s) => s.enabled)
-  const setEnabled = useUiSounds((s) => s.setEnabled)
-  const Icon = enabled ? Volume2 : VolumeX
+/** Interruptor de una preferencia personal del menú (sonidos, teclas, atajos). */
+function PreferenceToggle({
+  checked,
+  onChange,
+  icon: Icon,
+  label,
+  hint,
+  bordered = true,
+}: {
+  checked: boolean
+  onChange: (next: boolean) => void
+  icon: LucideIcon
+  label: string
+  hint: string
+  bordered?: boolean
+}) {
+  const enabled = checked
   return (
     <button
       type="button"
       role="menuitemcheckbox"
       aria-checked={enabled}
-      onClick={() => {
-        setEnabled(!enabled)
-        if (!enabled) playUiSound('success', { force: true })
-      }}
-      className="flex items-center justify-between gap-3 border-t border-uecg-line pt-3 text-left cursor-pointer group"
+      onClick={() => onChange(!enabled)}
+      className={cn('flex items-center justify-between gap-3 text-left cursor-pointer group', bordered && 'border-t border-uecg-line pt-3')}
     >
       <span className="flex items-center gap-2 min-w-0">
         <Icon className={cn('w-4 h-4 shrink-0', enabled ? 'text-uecg-blue' : 'text-uecg-gray')} aria-hidden="true" />
         <span className="flex flex-col min-w-0">
-          <span className="text-micro font-black uppercase tracking-widest text-uecg-text">Sonidos de avisos</span>
-          <span className="text-micro text-uecg-gray">Un tono distinto para éxito, error y advertencia</span>
+          <span className="text-micro font-black uppercase tracking-widest text-uecg-text">{label}</span>
+          <span className="text-micro text-uecg-gray">{hint}</span>
         </span>
       </span>
       <span
@@ -260,6 +272,64 @@ function SoundToggle() {
         />
       </span>
     </button>
+  )
+}
+
+/** Activa o silencia los sonidos de los avisos; al activarlos se oye una muestra. */
+function SoundToggle() {
+  const enabled = useUiSounds((s) => s.enabled)
+  const setEnabled = useUiSounds((s) => s.setEnabled)
+  return (
+    <PreferenceToggle
+      checked={enabled}
+      onChange={(next) => {
+        setEnabled(next)
+        if (next) playUiSound('success', { force: true })
+      }}
+      icon={enabled ? Volume2 : VolumeX}
+      label="Sonidos de avisos"
+      hint="Un tono distinto para éxito, error y advertencia"
+    />
+  )
+}
+
+/**
+ * Teclado (DECISIONES_UX §3.2): dos interruptores separados. Ocultar las teclas no apaga
+ * los atajos; apagar los atajos deja Escape funcionando. Enlace a la ayuda «?».
+ */
+function KeyboardPreferences({ onOpenHelp }: { onOpenHelp: () => void }) {
+  const { showKeys, enabled, setShowKeys, setEnabled } = useHotkeyPreferences()
+  const openHelp = useShortcutsHelp((s) => s.setOpen)
+  return (
+    <div role="group" aria-label="Teclado" className="flex flex-col gap-3 border-t border-uecg-line pt-3">
+      <PreferenceToggle
+        bordered={false}
+        checked={enabled}
+        onChange={setEnabled}
+        icon={Keyboard}
+        label="Atajos de teclado"
+        hint="N nuevo, F buscar, Ctrl K buscador global…"
+      />
+      <PreferenceToggle
+        bordered={false}
+        checked={showKeys}
+        onChange={setShowKeys}
+        icon={Keyboard}
+        label="Mostrar teclas en los botones"
+        hint="Ocultarlas no apaga los atajos"
+      />
+      <button
+        type="button"
+        role="menuitem"
+        onClick={() => {
+          onOpenHelp()
+          openHelp(true)
+        }}
+        className="self-start text-micro font-black uppercase tracking-widest text-uecg-blue hover:underline cursor-pointer"
+      >
+        Ver todos los atajos (?)
+      </button>
+    </div>
   )
 }
 

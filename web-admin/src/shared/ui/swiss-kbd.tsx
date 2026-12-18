@@ -1,4 +1,5 @@
 import React from 'react'
+import { useHotkeyPreferences } from '../lib/hotkey-preferences'
 
 export interface SwissKbdProps {
   children: React.ReactNode
@@ -24,6 +25,9 @@ const TONES = {
  * Insignia de atajo de teclado geométrica estilo Swiss Brutalism.
  */
 export function SwissKbd({ children, className = '', tone = 'default' }: SwissKbdProps) {
+  // Preferencia «Mostrar teclas en los botones»: ocultarlas no apaga los atajos.
+  const showKeys = useHotkeyPreferences((s) => s.showKeys)
+  if (!showKeys) return null
   return <kbd className={`${BASE} ${TONES[tone]} ${className}`}>{children}</kbd>
 }
 

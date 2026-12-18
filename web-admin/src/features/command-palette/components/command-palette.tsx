@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react'
 import * as RadixDialog from '@radix-ui/react-dialog'
 import { useRouteContext, useRouter } from '@tanstack/react-router'
+import { hotkeysEnabled, useHotkeyPreferences } from '@/shared/lib/hotkey-preferences'
 import {
   ArrowRight,
   Award,
@@ -41,6 +42,7 @@ interface CommandPaletteProps {
  */
 export function CommandPalette({ extraActions = [] }: CommandPaletteProps) {
   const [open, setOpen] = useState(false)
+  const showKeys = useHotkeyPreferences((s) => s.showKeys)
   const [query, setQuery] = useState('')
   const [active, setActive] = useState(0)
   const [recentsVersion, setRecentsVersion] = useState(0)
@@ -61,7 +63,7 @@ export function CommandPalette({ extraActions = [] }: CommandPaletteProps) {
   // Atajo global
   useEffect(() => {
     const onKey = (e: globalThis.KeyboardEvent) => {
-      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k' && hotkeysEnabled()) {
         e.preventDefault()
         setOpen((o) => !o)
       }
@@ -267,9 +269,9 @@ export function CommandPalette({ extraActions = [] }: CommandPaletteProps) {
           <span className="hidden sm:block w-full pl-10 pr-16 py-2.5 truncate text-micro font-black tracking-widest uppercase text-uecg-gray group-hover:text-uecg-text transition-colors">
             Buscar en el sistema
           </span>
-          <kbd className="hidden sm:flex absolute right-2.5 items-center gap-1 font-sans text-micro font-black uppercase bg-uecg-card border border-uecg-line px-1.5 py-0.5 text-uecg-gray">
+          {showKeys && <kbd className="hidden sm:flex absolute right-2.5 items-center gap-1 font-sans text-micro font-black uppercase bg-uecg-card border border-uecg-line px-1.5 py-0.5 text-uecg-gray">
             {isMacPlatform() ? <Command className="w-2.5 h-2.5" /> : 'Ctrl'} K
-          </kbd>
+          </kbd>}
         </button>
       </RadixDialog.Trigger>
 

@@ -64,7 +64,7 @@ export const AuditToolbar = ({
             onSearchChange(val)
             onResetPage()
           }}
-          placeholder="BUSCAR EN ACCIONES, ACTOR O RUTA... (CTRL+K)"
+          placeholder="BUSCAR EN ACCIONES, ACTOR O RUTA..."
         />
       </div>
 

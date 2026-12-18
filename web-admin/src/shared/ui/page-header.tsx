@@ -146,7 +146,11 @@ export function PageHeaderButton({
   const kitVariant = variant === 'secondary' ? 'secondary' : variant === 'danger' ? 'danger' : variant === 'primary' ? 'primary' : 'dark'
   // La tecla que se muestra también funciona: al pulsarla se hace clic en el botón.
   const buttonRef = React.useRef<HTMLButtonElement>(null)
-  useHotkey(hotkey ?? '', () => buttonRef.current?.click(), {
+  useHotkey(hotkey ?? '', (e) => {
+    // Marca la tecla como atendida: así «?» abre la guía de la página y no la ayuda global.
+    e.preventDefault()
+    buttonRef.current?.click()
+  }, {
     enabled: !!hotkey && hotkey.length === 1 && !disabled && !isLoading,
   })
 

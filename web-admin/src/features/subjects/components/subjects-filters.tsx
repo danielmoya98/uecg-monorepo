@@ -49,7 +49,7 @@ export default function SubjectsFilters({
       <SwissSearchInput
         value={searchTerm}
         onChange={onSearchChange}
-        placeholder="BUSCAR MATERIA POR NOMBRE, SIGLA O ÁREA... (CTRL+K)"
+        placeholder="BUSCAR MATERIA POR NOMBRE, SIGLA O ÁREA..."
         viewMode={viewMode}
         onViewModeChange={onViewModeChange}
         showViewToggle={true}
