@@ -1,3 +1,4 @@
+import { AnimatedNumber } from '@/shared/ui'
 import { Link, useRouteContext } from '@tanstack/react-router'
 import {
   Users,
@@ -181,7 +182,7 @@ export default function AdministrativeMetricsWidget({
                   Cursos Habilitados
                 </span>
                 <span className="text-2xl font-black text-uecg-text mt-1 block">
-                  {stats?.classrooms ?? 0}
+                  <AnimatedNumber value={stats?.classrooms ?? 0} />
                 </span>
               </div>
 
@@ -190,7 +191,7 @@ export default function AdministrativeMetricsWidget({
                   Alumnos en Sistema
                 </span>
                 <span className="text-2xl font-black text-uecg-blue mt-1 block">
-                  {stats?.students ?? 0}
+                  <AnimatedNumber value={stats?.students ?? 0} />
                 </span>
               </div>
             </div>

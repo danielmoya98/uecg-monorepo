@@ -14,7 +14,7 @@ import {
   UserX,
   Users,
 } from 'lucide-react'
-import { Skeleton } from '@/shared/ui'
+import { Skeleton, AnimatedNumber, MetricValue } from '@/shared/ui'
 import { useRegencyStats } from '../hooks/use-dashboard-stats'
 import type { RegencyStats, RegencyStudent } from '../types/dashboard.types'
 
@@ -62,7 +62,7 @@ function Tile({
   alert = false,
 }: {
   label: string
-  value: string | number
+  value: React.ReactNode
   hint: string
   icon: React.ReactNode
   alert?: boolean
@@ -79,7 +79,7 @@ function Tile({
             alert ? 'text-rose-600' : 'text-uecg-blue'
           }`}
         >
-          {value}
+          <MetricValue value={value} />
         </span>
         <span className="text-micro font-bold text-uecg-gray uppercase tracking-widest mt-1 block">{hint}</span>
       </div>
@@ -202,7 +202,7 @@ export default function RegencyDashboard() {
         <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 border-l border-t border-uecg-line bg-uecg-card">
           <Tile
             label="Asistencia hoy"
-            value={a.rate === null ? '—' : `${a.rate}%`}
+            value={a.rate === null ? '—' : <AnimatedNumber value={a.rate} suffix="%" />}
             hint={a.total ? `${a.present + a.late} de ${a.total}` : 'Sin registros'}
             icon={<CheckCircle2 className="w-4 h-4 text-emerald-600" aria-hidden="true" />}
           />
@@ -263,7 +263,7 @@ export default function RegencyDashboard() {
                     <span className="block text-sm font-bold text-uecg-text">{p.label}</span>
                     <span className="block text-xs text-uecg-secondary">{p.hint}</span>
                   </span>
-                  <span className="text-2xl font-black tabular-nums text-uecg-blue">{p.count}</span>
+                  <span className="text-2xl font-black tabular-nums text-uecg-blue"><MetricValue value={p.count} /></span>
                   {p.ok && <ArrowRight className="w-4 h-4 text-uecg-gray" aria-hidden="true" />}
                 </>
               )

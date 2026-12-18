@@ -4,7 +4,7 @@ import { m } from 'framer-motion'
 import type { TeacherStats } from "../types/dashboard.types";
 import TeacherTodayAgenda from "./teacher-today-agenda";
 import TeacherPendingGrades from "./teacher-pending-grades";
-import { Skeleton } from '@/shared/ui'
+import { Skeleton, AnimatedNumber } from '@/shared/ui'
 
 interface TeacherMetricsWidgetProps {
   stats: TeacherStats | undefined;
@@ -113,7 +113,7 @@ export default function TeacherMetricsWidget({ stats, isLoading }: TeacherMetric
             ) : (
               <>
                 <span className="text-4xl font-black text-uecg-blue tracking-tighter block leading-none">
-                  {stats?.studentsCount ?? 0}
+                  <AnimatedNumber value={stats?.studentsCount ?? 0} />
                 </span>
                 <span className="text-micro font-bold text-uecg-gray uppercase tracking-widest mt-1 block">
                   Alumnos únicos

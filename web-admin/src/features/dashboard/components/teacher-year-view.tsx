@@ -1,5 +1,5 @@
 import { Palmtree, Users, TrendingUp, TrendingDown, ClipboardCheck, BookOpen } from 'lucide-react'
-import { Skeleton } from '@/shared/ui'
+import { Skeleton, AnimatedNumber, MetricValue } from '@/shared/ui'
 import type { TeacherLoadItem, TeacherYearSummary } from '../types/dashboard.types'
 
 interface Props {
@@ -16,7 +16,7 @@ function dayMonth(iso: string) {
   return new Date(iso).toLocaleDateString('es-BO', { day: 'numeric', month: 'long', timeZone: 'UTC' })
 }
 
-function Tile({ label, value, hint, icon }: { label: string; value: string | number; hint: string; icon: React.ReactNode }) {
+function Tile({ label, value, hint, icon }: { label: string; value: React.ReactNode; hint: string; icon: React.ReactNode }) {
   return (
     <div className="flex flex-col h-32 p-5 border-uecg-line border-b sm:border-r">
       <div className="flex justify-between items-start">
@@ -24,7 +24,7 @@ function Tile({ label, value, hint, icon }: { label: string; value: string | num
         {icon}
       </div>
       <div className="mt-auto">
-        <span className="text-4xl font-black text-uecg-blue tracking-tighter block leading-none">{value}</span>
+        <span className="text-4xl font-black text-uecg-blue tracking-tighter block leading-none tabular-nums"><MetricValue value={value} /></span>
         <span className="text-micro font-bold text-uecg-gray uppercase tracking-widest mt-1 block">{hint}</span>
       </div>
     </div>
@@ -96,7 +96,7 @@ export default function TeacherYearView({ summary, isLoading, vacation, upcoming
             />
             <Tile
               label="Asistencia"
-              value={summary.attendance.rate == null ? '—' : `${summary.attendance.rate}%`}
+              value={summary.attendance.rate == null ? '—' : <AnimatedNumber value={summary.attendance.rate} suffix="%" />}
               hint={`${summary.attendance.absent} faltas · ${summary.attendance.late} atrasos`}
               icon={<ClipboardCheck className="text-uecg-blue w-4 h-4" aria-hidden="true" />}
             />

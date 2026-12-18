@@ -1,3 +1,4 @@
+import { AnimatedNumber } from '@/shared/ui'
 import { Link } from '@tanstack/react-router'
 import {
   Users,
@@ -136,7 +137,7 @@ export default function DirectorMetricsWidget({
                   Estudiantes Matriculados
                 </span>
                 <span className="text-2xl font-black text-uecg-blue mt-1 block">
-                  {stats?.students ?? 0}
+                  <AnimatedNumber value={stats?.students ?? 0} />
                 </span>
               </div>
 
@@ -145,7 +146,7 @@ export default function DirectorMetricsWidget({
                   Docentes en Funciones
                 </span>
                 <span className="text-2xl font-black text-uecg-text mt-1 block">
-                  {stats?.assignedTeachers ?? stats?.teachers ?? 0}
+                  <AnimatedNumber value={stats?.assignedTeachers ?? stats?.teachers ?? 0} />
                 </span>
                 <span className="text-micro text-uecg-gray block mt-0.5 font-medium">
                   de {stats?.totalTeachers ?? stats?.teachers ?? 0} en el plantel
