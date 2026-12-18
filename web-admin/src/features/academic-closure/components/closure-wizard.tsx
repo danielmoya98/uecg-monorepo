@@ -22,7 +22,7 @@ import {
   UserCheck,
   Users,
 } from 'lucide-react'
-import { Badge, Button, Spinner, confirm, type BadgeTone, SkeletonList } from '@/shared/ui'
+import { Badge, Button, Spinner, confirm, type BadgeTone, SkeletonList, SwissFormSelect, DateField } from '@/shared/ui'
 import { cn } from '@/shared/utils/cn'
 import { apiErrorMessage, asApiError } from '@/shared/api/api-error'
 import { TrimestersService } from '@/features/academic-years/api/trimesters.service'
@@ -641,18 +641,18 @@ function NextYearStep({ data, onChanged }: { data: ClosureWizardStatus; onChange
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
         <label className="text-micro font-bold uppercase text-uecg-secondary">
           Inicio
-          <input type="date" value={start} onChange={(e) => setStart(e.target.value)} className="mt-1 w-full border border-uecg-line bg-uecg-field px-2 py-1.5 text-caption text-uecg-text" />
+          <DateField value={start} onChange={(e) => setStart(e.target.value)} className="mt-1 w-full border border-uecg-line bg-uecg-field px-2 py-1.5 text-caption text-uecg-text" />
         </label>
         <label className="text-micro font-bold uppercase text-uecg-secondary">
           Fin
-          <input type="date" value={end} onChange={(e) => setEnd(e.target.value)} className="mt-1 w-full border border-uecg-line bg-uecg-field px-2 py-1.5 text-caption text-uecg-text" />
+          <DateField value={end} onChange={(e) => setEnd(e.target.value)} className="mt-1 w-full border border-uecg-line bg-uecg-field px-2 py-1.5 text-caption text-uecg-text" />
         </label>
         <label className="text-micro font-bold uppercase text-uecg-secondary">
           Registro de notas
-          <select value={mode} onChange={(e) => setMode(e.target.value as typeof mode)} className="mt-1 w-full border border-uecg-line bg-uecg-field px-2 py-1.5 text-caption text-uecg-text">
+          <SwissFormSelect value={mode} onChange={(e) => setMode(e.target.value as typeof mode)} className="mt-1 w-full border border-uecg-line bg-uecg-field px-2 py-1.5 text-caption text-uecg-text">
             <option value="DIRECT_SHEET">Planilla trimestral</option>
             <option value="PEDAGOGICAL_NOTEBOOK">Cuaderno pedagógico</option>
-          </select>
+          </SwissFormSelect>
         </label>
       </div>
       <p className="text-micro text-uecg-secondary">El modo de registro de notas no se puede cambiar después de crear la gestión.</p>

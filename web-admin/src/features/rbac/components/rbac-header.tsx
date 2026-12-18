@@ -16,7 +16,7 @@ export const RbacLoader = () => {
     <div
       role="status"
       aria-live="polite"
-      className="flex h-64 flex-col items-center justify-center font-mono text-xs uppercase tracking-[0.2em] text-uecg-dark animate-in fade-in duration-300"
+      className="flex h-64 flex-col items-center justify-center tabular-nums text-xs uppercase tracking-[0.2em] text-uecg-dark animate-in fade-in duration-300"
     >
       <Spinner size="md" label="" className="w-9 h-9 mb-4 text-uecg-blue" />
       <span>Cargando permisos…</span>

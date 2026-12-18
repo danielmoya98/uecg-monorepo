@@ -2,7 +2,7 @@ import { useWorkingYear } from '@/features/academic-years/hooks/use-working-year
 import { useState, useEffect } from 'react'
 import { FileText, Calendar, AlertTriangle, CheckCircle, UserCheck } from 'lucide-react'
 
-import { SwissSearchInput, SwissEmptyState, Spinner, Skeleton, Button } from '@/shared/ui'
+import { SwissSearchInput, SwissEmptyState, Spinner, Skeleton, Button, SwissTextarea } from '@/shared/ui'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner'
 import { useDebounce } from '@/shared/hooks/use-debounce'
@@ -123,7 +123,7 @@ export const JustificationsPanel = () => {
             htmlFor="student-search"
             className="text-micro font-black uppercase tracking-widest text-uecg-gray mb-3 flex items-center gap-2 select-none"
           >
-            <span className="w-4 h-4 bg-uecg-dark text-white flex items-center justify-center font-mono text-micro">
+            <span className="w-4 h-4 bg-uecg-dark text-white flex items-center justify-center tabular-nums text-micro">
               1
             </span>
             Buscar Estudiante
@@ -362,7 +362,7 @@ export const JustificationsPanel = () => {
                 >
                   <FileText className="w-4 h-4 text-uecg-blue" /> Respaldo / Motivo (Obligatorio)
                 </label>
-                <textarea
+                <SwissTextarea
                   id="justification-textarea"
                   rows={5}
                   autoFocus

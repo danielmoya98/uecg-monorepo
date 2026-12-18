@@ -1,3 +1,4 @@
+import { SwissKbd } from './swiss-kbd'
 import React, { useEffect, useId } from 'react'
 import { confirmDrawerClose, dirtySources, UnsavedScopeContext } from '@/shared/lib/unsaved-changes'
 import { createPortal } from 'react-dom'
@@ -112,9 +113,9 @@ export function DrawerHeader({
       {/* Botón de Cierre X accesible con Hotkey ESC */}
       {showCloseButton && (
         <div className="flex items-center gap-2 relative z-10">
-          <kbd className="hidden sm:inline-flex items-center justify-center font-mono text-micro font-black uppercase tracking-wider px-1.5 py-0.5 border border-white/20 bg-white/10 text-white/80 select-none pointer-events-none">
+          <SwissKbd tone="inverse" className="text-white/80">
             ESC
-          </kbd>
+          </SwissKbd>
           <button
             type="button"
             onClick={onClose}
@@ -176,6 +177,8 @@ export function DrawerShell({
     const handleKeyDown = (event: KeyboardEvent) => {
       // Con un diálogo abierto encima, Escape solo cierra el diálogo.
       if (document.querySelector('[data-uecg-modal="open"]')) return
+      // Una lista o calendario abierto ya usó este Escape para cerrarse.
+      if (event.defaultPrevented) return
       if (event.key === 'Escape' && isOpen && !isSubmitting) {
         requestClose()
       }

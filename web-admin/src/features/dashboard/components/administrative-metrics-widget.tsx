@@ -101,7 +101,7 @@ export default function AdministrativeMetricsWidget({
                     Ventanilla de Matrícula y Admisiones
                   </h3>
                 </div>
-                <span className="text-micro font-mono font-bold uppercase text-emerald-700 bg-emerald-50 px-2 py-0.5 border border-emerald-200">
+                <span className="text-micro tabular-nums font-bold uppercase text-emerald-700 bg-emerald-50 px-2 py-0.5 border border-emerald-200">
                   Operaciones SIE / RUDE
                 </span>
               </div>
@@ -166,7 +166,7 @@ export default function AdministrativeMetricsWidget({
                   Padrón de Infraestructura y Cursos
                 </h3>
               </div>
-              <span className="text-micro font-mono font-bold uppercase text-uecg-text bg-gray-100 px-2 py-0.5 border border-uecg-line">
+              <span className="text-micro tabular-nums font-bold uppercase text-uecg-text bg-gray-100 px-2 py-0.5 border border-uecg-line">
                 Capacidad Escolar
               </span>
             </div>

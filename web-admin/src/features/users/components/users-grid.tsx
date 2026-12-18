@@ -120,7 +120,7 @@ export default function UsersGrid({ users, isPending, isFetching, onAction, empt
 
                   <div className="mt-auto w-full pt-2">
                     <p
-                      className={`text-micro font-bold font-mono tracking-tight truncate ${
+                      className={`text-micro font-bold tabular-nums tracking-tight truncate ${
                         isActive ? 'text-uecg-gray' : 'text-gray-400 dark:text-uecg-gray/70'
                       }`}
                       title={user.email}

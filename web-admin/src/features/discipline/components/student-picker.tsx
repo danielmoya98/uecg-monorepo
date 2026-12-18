@@ -100,7 +100,7 @@ export function StudentPicker({ academicYearId, value, onChange, accent = 'prima
           <Check className="w-4 h-4 text-emerald-700 shrink-0" />
           <div className="min-w-0">
             <div className="font-bold text-uecg-black text-xs truncate">{value.fullName}</div>
-            <div className="text-micro text-uecg-secondary font-mono">
+            <div className="text-micro text-uecg-secondary tabular-nums">
               {value.classroomLabel}
               {value.rudeCode ? ` • RUDE ${value.rudeCode}` : ''}
             </div>
@@ -181,7 +181,7 @@ export function StudentPicker({ academicYearId, value, onChange, accent = 'prima
                   <div className="text-xs font-bold text-uecg-black">
                     {studentFullName(en.student)}
                   </div>
-                  <div className="text-micro text-uecg-secondary font-mono">
+                  <div className="text-micro text-uecg-secondary tabular-nums">
                     {classroomLabel(en.classroom)}
                     {en.student?.rudeCode ? ` • RUDE ${en.student.rudeCode}` : ''}
                   </div>

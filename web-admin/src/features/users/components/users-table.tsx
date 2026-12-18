@@ -157,7 +157,7 @@ export default function UsersTable({ users, isPending, isFetching, onAction, emp
 
                     {/* 2. Correo */}
                     <td
-                      className={`px-5 py-3.5 border-r border-uecg-line text-caption font-mono tracking-wide ${
+                      className={`px-5 py-3.5 border-r border-uecg-line text-caption tabular-nums tracking-wide ${
                         isActive ? 'text-uecg-text' : 'text-gray-400 dark:text-uecg-gray'
                       }`}
                     >

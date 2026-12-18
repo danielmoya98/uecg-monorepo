@@ -401,7 +401,7 @@ export const PreSieMatrixTab = ({ classroomId, trimesterId }: PreSieMatrixTabPro
                   <td className={`${STICKY_NO} text-center border-r border-uecg-line text-gray-400 ${rowBg(idx)} z-10 text-caption`}>
                     <div className={W_NO}>{idx + 1}</div>
                   </td>
-                  <td className={`${STICKY_RUDE} border-r border-uecg-line text-gray-600 font-mono text-micro ${rowBg(idx)} z-10`}>
+                  <td className={`${STICKY_RUDE} border-r border-uecg-line text-gray-600 tabular-nums text-micro ${rowBg(idx)} z-10`}>
                     <div className={`${W_RUDE} truncate`} title={st.rudeCode || undefined}>
                       {st.rudeCode || '-'}
                     </div>

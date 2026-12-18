@@ -212,7 +212,7 @@ export const QRScanner = ({
         <div className="bg-white border border-uecg-line p-6 shadow-sm flex flex-col gap-4 relative">
           <div className="flex items-center justify-between">
             <span className="text-micro font-black uppercase tracking-widest text-uecg-gray flex items-center gap-2">
-              <span className="w-4 h-4 bg-uecg-dark text-white flex items-center justify-center font-mono text-micro">
+              <span className="w-4 h-4 bg-uecg-dark text-white flex items-center justify-center tabular-nums text-micro">
                 2
               </span>
               Estación Biométrica QR
@@ -300,7 +300,7 @@ export const QRScanner = ({
                     >
                       {lastScan.status}
                     </span>
-                    <span className="text-micro font-bold text-uecg-gray tracking-widest font-mono">
+                    <span className="text-micro font-bold text-uecg-gray tracking-widest tabular-nums">
                       {lastScan.time}
                     </span>
                   </div>

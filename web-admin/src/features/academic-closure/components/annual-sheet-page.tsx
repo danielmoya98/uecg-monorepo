@@ -11,7 +11,7 @@ import type { WizardStepId } from '../types/closure-wizard.types'
 import { SwissTableContainer } from '@/shared/ui/swiss-table-container'
 import { PageHeader } from '@/shared/ui/page-header'
 import { SwissEmptyState } from '@/shared/ui/swiss-empty-state'
-import { Badge, Button, type BadgeTone } from '@/shared/ui'
+import { Badge, Button, type BadgeTone, SwissFormSelect } from '@/shared/ui'
 import { cn } from '@/shared/utils/cn'
 import { matchesWords } from '@/shared/lib/search'
 
@@ -121,37 +121,37 @@ export default function AnnualSheetPage({
         description="Solo consulta. Notas de los tres trimestres, promedio anual y resultado de cada estudiante. Para calcular promedios o emitir el dictamen usa el asistente de cierre."
       >
         <div className="flex flex-wrap items-end gap-3 bg-uecg-card p-2 border border-uecg-line">
-          <label className="flex flex-col">
+          <label className="flex flex-col gap-1">
             <span className="text-micro font-bold uppercase text-uecg-secondary">Gestión</span>
-            <select
+            <SwissFormSelect
               value={yearId}
               onChange={(e) => {
                 setPickedYear(e.target.value)
                 setClassroomId('')
               }}
-              className="text-xs font-bold bg-transparent focus:outline-none cursor-pointer"
+              className="min-w-40 font-bold"
             >
               {(years.data ?? []).map((y) => (
                 <option key={y.id} value={y.id}>
                   {y.year} · {YEAR_STATUS[y.status] ?? y.status}
                 </option>
               ))}
-            </select>
+            </SwissFormSelect>
           </label>
           <span className="h-6 w-px bg-uecg-line" />
-          <label className="flex flex-col">
+          <label className="flex flex-col gap-1">
             <span className="text-micro font-bold uppercase text-uecg-secondary">Curso</span>
-            <select
+            <SwissFormSelect
               value={classroomId}
               onChange={(e) => setClassroomId(e.target.value)}
-              className="text-xs font-bold bg-transparent focus:outline-none cursor-pointer"
+              className="min-w-40 font-bold"
             >
               {(classrooms.data ?? []).map((c) => (
                 <option key={c.id} value={c.id}>
                   {classroomLabel(c)}
                 </option>
               ))}
-            </select>
+            </SwissFormSelect>
           </label>
         </div>
       </PageHeader>
@@ -219,7 +219,7 @@ export default function AnnualSheetPage({
                       <div className="font-bold text-uecg-text truncate normal-case" title={sub.name}>
                         {sub.name}
                       </div>
-                      <div className="text-micro font-mono">T1 · T2 · T3</div>
+                      <div className="text-micro tabular-nums">T1 · T2 · T3</div>
                     </th>
                   ))}
                   <th className="py-2.5 px-3 min-w-[220px]">Resultado</th>
@@ -255,13 +255,13 @@ function SheetRow({
     <tr className="hover:bg-uecg-surface/40 transition-colors">
       <td className="py-2.5 px-3 sticky left-0 bg-uecg-card z-10 border-r border-uecg-line">
         <div className="font-bold text-uecg-text">{st.fullName}</div>
-        <div className="text-micro text-uecg-secondary font-mono">RUDE {st.rudeCode || '—'}</div>
+        <div className="text-micro text-uecg-secondary tabular-nums">RUDE {st.rudeCode || '—'}</div>
       </td>
       {subjects.map((sub) => {
         const g = st.gradesBySubject.find((x) => x.subjectId === sub.id)
         const failed = g?.annualAverage != null && !g.isApproved
         return (
-          <td key={sub.id} className={cn('py-2 px-2 text-center border-r border-uecg-line font-mono', failed && 'bg-uecg-danger-soft')}>
+          <td key={sub.id} className={cn('py-2 px-2 text-center border-r border-uecg-line tabular-nums', failed && 'bg-uecg-danger-soft')}>
             <div className="text-micro text-uecg-secondary">
               {g?.t1 ?? '–'} · {g?.t2 ?? '–'} · {g?.t3 ?? '–'}
             </div>

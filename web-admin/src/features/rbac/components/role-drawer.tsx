@@ -12,7 +12,7 @@ import { RbacService } from '../api/rbac.service'
 import type { Role, Permission } from '../api/rbac.service'
 import { PERMISSIONS_DICT } from '../utils/permissions-dictionary'
 import { PROTECTED_ROLES } from '../constants/protected-roles'
-import { confirm, Button, TypeToConfirmInput, matchesConfirmText } from '@/shared/ui'
+import { confirm, Button, TypeToConfirmInput, matchesConfirmText, SwissFormSelect, SwissTextarea } from '@/shared/ui'
 import type { ApiError } from '@/shared/api/api-error'
 import { useResetOnChange } from '@/shared/hooks/use-reset-on-change'
 import { apiErrorMessage } from '@/shared/api/api-error'
@@ -298,7 +298,7 @@ export default function RoleDrawer({
             >
               Copiar permisos de una plantilla (opcional)
             </label>
-            <select
+            <SwissFormSelect
               id="role-template-select"
               {...register('templateName')}
               disabled={isSubmitting}
@@ -307,7 +307,7 @@ export default function RoleDrawer({
               <option value="">Sin plantilla (rol vacío)</option>
               <option value="SECRETARIA">Secretaría</option>
               <option value="REGENTE">Regencia</option>
-            </select>
+            </SwissFormSelect>
           </div>
           )}
 
@@ -318,7 +318,7 @@ export default function RoleDrawer({
             >
               Descripción Alcance
             </label>
-            <textarea
+            <SwissTextarea
               id="role-desc-input"
               rows={4}
               placeholder="Describe el alcance de las responsabilidades de este rol..."

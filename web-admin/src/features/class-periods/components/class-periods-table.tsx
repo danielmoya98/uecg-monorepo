@@ -113,13 +113,13 @@ export default function ClassPeriodsTable({
               exit={{ opacity: 0 }}
               className="border-b border-uecg-line hover:bg-blue-50/20 transition-colors"
             >
-              <td className="p-3 font-mono text-micro font-bold text-uecg-gray border-r border-uecg-line text-center">
+              <td className="p-3 tabular-nums text-micro font-bold text-uecg-gray border-r border-uecg-line text-center">
                 {period.order}
               </td>
               <td className="p-3 font-black uppercase tracking-tight text-uecg-dark text-xs border-r border-uecg-line">
                 {period.name || `Periodo ${period.order}`}
               </td>
-              <td className="p-3 font-mono text-caption font-bold text-uecg-text border-r border-uecg-line text-center">
+              <td className="p-3 tabular-nums text-caption font-bold text-uecg-text border-r border-uecg-line text-center">
                 {period.startTime} - {period.endTime}
               </td>
               <td className="p-3 border-r border-uecg-line text-center">

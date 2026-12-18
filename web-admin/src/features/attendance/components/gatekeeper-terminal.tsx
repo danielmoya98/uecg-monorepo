@@ -279,7 +279,7 @@ export const GatekeeperTerminal = () => {
             value={manualCode}
             onChange={(e) => setManualCode(e.target.value)}
             placeholder="Escanear con lector USB o pegar código QR / Token aquí..."
-            className="uecg-field w-full font-mono"
+            className="uecg-field w-full tabular-nums"
           />
         </div>
         <Button variant="dark"
@@ -386,7 +386,7 @@ export const GatekeeperTerminal = () => {
                     <span className="text-micro font-bold text-uecg-gray block uppercase">
                       Cédula de Identidad (CI)
                     </span>
-                    <span className="text-base font-black text-rose-700 font-mono">
+                    <span className="text-base font-black text-rose-700 tabular-nums">
                       {scanResult.pass.guestCi}
                     </span>
                   </div>
@@ -402,7 +402,7 @@ export const GatekeeperTerminal = () => {
                     <span className="text-micro font-bold text-uecg-gray block uppercase">
                       Teléfono
                     </span>
-                    <span className="font-mono text-uecg-dark">
+                    <span className="tabular-nums text-uecg-dark">
                       {scanResult.pass.guestPhone}
                     </span>
                   </div>
@@ -493,7 +493,7 @@ export const GatekeeperTerminal = () => {
                       >
                         NIVEL {scanResult.student?.currentLevel || 'REGULAR'}
                       </span>
-                      <span className="text-micro font-mono text-uecg-gray">
+                      <span className="text-micro tabular-nums text-uecg-gray">
                         RUDE: {scanResult.student?.rude}
                       </span>
                     </div>
@@ -577,7 +577,7 @@ export const GatekeeperTerminal = () => {
                               <h5 className="text-xs font-black text-uecg-dark">
                                 {guardian.fullName}
                               </h5>
-                              <p className="text-micro text-uecg-gray font-mono">
+                              <p className="text-micro text-uecg-gray tabular-nums">
                                 CI: {guardian.ci} {guardian.phone && `• Tel: ${guardian.phone}`}
                               </p>
                             </div>

@@ -5,7 +5,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { DrawerShell } from "@/shared/ui/drawer-shell";
 import { EnrollmentsService } from "@/features/enrollments/api/enrollments.service";
-import { Spinner, Button } from '@/shared/ui'
+import { Spinner, Button, SwissFormSelect } from '@/shared/ui'
 
 import type { ApiError } from '@/shared/api/api-error'
 import type { StudentRow } from '../types/student-row'
@@ -106,7 +106,7 @@ export default function WithdrawStudentDrawer({ isOpen, onClose, enrollment }: W
             {/* Motivo de Retiro */}
             <div className="flex flex-col gap-1.5 border-t border-uecg-line pt-3">
               <label className="label-swiss !mb-0 !text-micro">Motivo del Retiro / Baja</label>
-              <select
+              <SwissFormSelect
                 value={reason}
                 onChange={(e) => setReason(e.target.value)}
                 className="uecg-field w-full uppercase font-bold"
@@ -117,7 +117,7 @@ export default function WithdrawStudentDrawer({ isOpen, onClose, enrollment }: W
                     {r}
                   </option>
                 ))}
-              </select>
+              </SwissFormSelect>
             </div>
 
             {/* Chivato de Confirmación de Nombre */}

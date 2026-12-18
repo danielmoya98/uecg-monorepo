@@ -161,7 +161,7 @@ export const AcademicYearsTable = ({
                     <p className="font-black uppercase tracking-tight text-uecg-text text-sm leading-none">{y.name}</p>
                     <p className="text-micro text-uecg-gray font-bold mt-1.5 tracking-widest leading-none">AÑO: {y.year} · {GRADING_MODE_LABEL[y.gradingMode ?? 'DIRECT_SHEET'].toUpperCase()}</p>
                   </td>
-                  <td className="px-6 py-3 border-r border-uecg-line font-mono text-xs font-bold text-uecg-gray tracking-widest">
+                  <td className="px-6 py-3 border-r border-uecg-line tabular-nums text-xs font-bold text-uecg-gray tracking-widest">
                     {y.startDate.substring(0, 10)} <span className="text-uecg-blue mx-2 font-sans">→</span> {y.endDate.substring(0, 10)}
                   </td>
                   <td className="px-6 py-3 border-r border-uecg-line">

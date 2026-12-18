@@ -160,7 +160,7 @@ export function LoginForm() {
               type={showPassword ? 'text' : 'password'}
               label="Contraseña"
               placeholder="••••••••"
-              className="font-mono tracking-widest text-lg bg-gray-50 focus:bg-white transition-colors"
+              className="tabular-nums tracking-widest text-lg bg-gray-50 focus:bg-white transition-colors"
               error={errors.password?.message}
               disabled={loginMutation.isPending}
               autoComplete="current-password"

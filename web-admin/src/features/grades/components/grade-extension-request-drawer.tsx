@@ -5,7 +5,7 @@ import { toast } from 'sonner'
 import { DrawerShell, DrawerBody } from '@/shared/ui/drawer-shell'
 import { GradesService } from '../api/grades.service'
 import type { ExtensionRequestStatus } from '../types/grades.types'
-import { Spinner, Button } from '@/shared/ui'
+import { Spinner, Button, SwissFormSelect, SwissTextarea } from '@/shared/ui'
 import type { ApiError } from '@/shared/api/api-error'
 import { apiErrorMessage } from '@/shared/api/api-error'
 
@@ -97,7 +97,7 @@ export function GradeExtensionRequestDrawer({
           >
             <label className="flex flex-col gap-1.5 text-micro font-black uppercase tracking-widest text-uecg-gray">
               Trimestre
-              <select
+              <SwissFormSelect
                 value={trimesterId}
                 onChange={(e) => setPickedTrimester(e.target.value)}
                 className="uecg-field font-bold normal-case tracking-normal"
@@ -105,7 +105,7 @@ export function GradeExtensionRequestDrawer({
                 {trimestersOptions.map((o) => (
                   <option key={o.value} value={o.value}>{o.label}</option>
                 ))}
-              </select>
+              </SwissFormSelect>
             </label>
 
             <div className="flex flex-col gap-1.5">
@@ -136,7 +136,7 @@ export function GradeExtensionRequestDrawer({
 
             <label className="flex flex-col gap-1.5 text-micro font-black uppercase tracking-widest text-uecg-gray">
               Motivo (mínimo 10 caracteres)
-              <textarea
+              <SwissTextarea
                 value={reason}
                 onChange={(e) => setReason(e.target.value)}
                 rows={3}

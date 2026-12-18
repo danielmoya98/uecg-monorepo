@@ -40,8 +40,8 @@ export default function TeacherTodayAgenda({ classes }: { classes: TeacherTodayC
                 }`}
               >
                 <div className="w-24 shrink-0">
-                  <span className="block font-mono text-sm font-black text-uecg-dark">{c.startTime}</span>
-                  <span className="block font-mono text-micro text-uecg-gray">{c.endTime}</span>
+                  <span className="block tabular-nums text-sm font-black text-uecg-dark">{c.startTime}</span>
+                  <span className="block tabular-nums text-micro text-uecg-gray">{c.endTime}</span>
                 </div>
                 <div className="min-w-0 flex-1">
                   <p className="text-xs font-black uppercase tracking-tight text-uecg-dark truncate">{c.subject}</p>

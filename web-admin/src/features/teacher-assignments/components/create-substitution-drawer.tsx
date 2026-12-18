@@ -5,7 +5,7 @@ import { toast } from 'sonner';
 import { DrawerShell } from '@/shared/ui/drawer-shell';
 import { TeacherSubstitutionsService } from '../api/substitutions.service';
 import type { TeacherAssignment } from '../types/teacher-assignments.types';
-import { Spinner, Button, DateField, IconButton } from '@/shared/ui'
+import { Spinner, Button, DateField, IconButton, SwissFormSelect } from '@/shared/ui'
 import type { ApiError } from '@/shared/api/api-error'
 import { apiErrorMessage } from '@/shared/api/api-error'
 
@@ -140,7 +140,7 @@ export const CreateSubstitutionDrawer = ({
               <label htmlFor="substituteTeacherSelect" className="text-micro font-black uppercase tracking-widest text-uecg-gray">
                 Docente Suplente:
               </label>
-              <select
+              <SwissFormSelect
                 id="substituteTeacherSelect"
                 value={substituteTeacherId}
                 onChange={(e) => setSubstituteTeacherId(e.target.value)}
@@ -153,7 +153,7 @@ export const CreateSubstitutionDrawer = ({
                     {teacher.fullName}
                   </option>
                 ))}
-              </select>
+              </SwissFormSelect>
             </div>
 
             {/* Fechas de Inicio y Fin */}
@@ -167,7 +167,7 @@ export const CreateSubstitutionDrawer = ({
                   value={startDate}
                   onChange={(e) => setStartDate(e.target.value)}
                   disabled={createMutation.isPending}
-                  className="font-bold uppercase font-mono" wrapperClassName="w-full"
+                  className="font-bold uppercase tabular-nums" wrapperClassName="w-full"
                 />
               </div>
 
@@ -180,7 +180,7 @@ export const CreateSubstitutionDrawer = ({
                   value={endDate}
                   onChange={(e) => setEndDate(e.target.value)}
                   disabled={createMutation.isPending}
-                  className="font-bold uppercase font-mono" wrapperClassName="w-full"
+                  className="font-bold uppercase tabular-nums" wrapperClassName="w-full"
                 />
               </div>
             </div>
@@ -262,7 +262,7 @@ export const CreateSubstitutionDrawer = ({
                           </span>
                         </div>
 
-                        <p className="text-micro font-mono text-gray-500">
+                        <p className="text-micro tabular-nums text-gray-500">
                           Vigencia: {formatDay(sub.startDate)} al {formatDay(sub.endDate)}
                         </p>
 

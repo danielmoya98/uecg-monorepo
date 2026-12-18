@@ -75,7 +75,7 @@ export function PasswordStrengthMeter({ password }: PasswordStrengthMeterProps) 
         <span className="font-bold text-micro uppercase tracking-wider text-uecg-text/70">
           Seguridad: <span className="text-uecg-dark font-black">{label}</span>
         </span>
-        <span className="font-mono text-micro text-uecg-text/50">
+        <span className="tabular-nums text-micro text-uecg-text/50">
           {score}/4
         </span>
       </div>

@@ -5,7 +5,7 @@ import { ShieldAlert, X } from 'lucide-react'
 import { toast } from 'sonner'
 import { AcademicYearsService } from '@/features/academic-years/api/academic-years.service'
 import { DisciplineService } from '@/features/discipline/api/discipline.service'
-import { Spinner, Button, IconButton } from '@/shared/ui'
+import { Spinner, Button, IconButton, SwissTextarea } from '@/shared/ui'
 import type { ApiError } from '@/shared/api/api-error'
 import { apiErrorMessage } from '@/shared/api/api-error'
 import { Tooltip } from '@/shared/ui/tooltip'
@@ -106,7 +106,7 @@ export function ReportIncidentDialog({ student, onClose }: Props) {
           </label>
           <label className="flex flex-col gap-1 text-micro font-black uppercase tracking-widest text-uecg-gray">
             ¿Qué ocurrió? (mín. 10 caracteres)
-            <textarea value={description} onChange={(e) => setDescription(e.target.value)} rows={4}
+            <SwissTextarea value={description} onChange={(e) => setDescription(e.target.value)} rows={4}
               className="uecg-field normal-case tracking-normal resize-none" />
           </label>
           <label className="flex flex-col gap-1 text-micro font-black uppercase tracking-widest text-uecg-gray">

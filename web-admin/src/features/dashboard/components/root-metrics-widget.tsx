@@ -79,7 +79,7 @@ export default function RootMetricsWidget({ stats, isLoading }: RootMetricsWidge
             Estado del sistema
           </h2>
         </div>
-        <div className="flex items-center gap-2 text-micro font-mono text-uecg-gray uppercase tracking-widest">
+        <div className="flex items-center gap-2 text-micro tabular-nums text-uecg-gray uppercase tracking-widest">
           <Activity className="w-3.5 h-3.5 text-emerald-600 animate-pulse" />
           <span>Se actualiza solo · hora de Bolivia</span>
         </div>
@@ -232,7 +232,7 @@ export default function RootMetricsWidget({ stats, isLoading }: RootMetricsWidge
                 <span className={`text-3xl font-black uppercase block leading-none flex items-center gap-2 ${stats?.status === "ONLINE" ? "text-emerald-400" : "text-rose-400"}`}>
                   <Server className="w-5 h-5" strokeWidth={2.5} aria-hidden="true" /> {stats?.status || "DESCONOCIDO"}
                 </span>
-                <p className="text-micro font-mono uppercase tracking-widest mt-1 text-white/50">
+                <p className="text-micro tabular-nums uppercase tracking-widest mt-1 text-white/50">
                   Latencia DB: {stats?.latency || stats?.servicesHealth?.dbLatency || "--ms"}
                 </p>
               </>
@@ -288,7 +288,7 @@ export default function RootMetricsWidget({ stats, isLoading }: RootMetricsWidge
                       <div key={item.role} className="flex flex-col gap-1">
                         <div className="flex justify-between items-center text-xs">
                           <span className="font-bold text-uecg-text">{displayName}</span>
-                          <div className="flex items-center gap-2 font-mono text-caption">
+                          <div className="flex items-center gap-2 tabular-nums text-caption">
                             <span className="font-bold text-uecg-text">{item.count}</span>
                             <span className="text-uecg-gray text-micro">({percent}%)</span>
                           </div>
@@ -336,11 +336,11 @@ export default function RootMetricsWidget({ stats, isLoading }: RootMetricsWidge
                 </h3>
               </div>
               {stats?.servicesHealth?.redis === "OFFLINE" || stats?.servicesHealth?.database === "OFFLINE" ? (
-                <span className="text-micro font-mono font-bold uppercase text-amber-700 bg-amber-50 px-2 py-0.5 border border-amber-200">
+                <span className="text-micro tabular-nums font-bold uppercase text-amber-700 bg-amber-50 px-2 py-0.5 border border-amber-200">
                   Servicio degradado
                 </span>
               ) : (
-                <span className="text-micro font-mono font-bold uppercase text-emerald-700 bg-emerald-50 px-2 py-0.5 border border-emerald-200">
+                <span className="text-micro tabular-nums font-bold uppercase text-emerald-700 bg-emerald-50 px-2 py-0.5 border border-emerald-200">
                   Todos Operativos
                 </span>
               )}
@@ -356,7 +356,7 @@ export default function RootMetricsWidget({ stats, isLoading }: RootMetricsWidge
                   <span className="text-xs font-black text-emerald-700 flex items-center gap-1.5">
                     <CheckCircle2 className="w-3.5 h-3.5" /> ONLINE
                   </span>
-                  <span className="text-micro font-mono font-bold text-uecg-text">
+                  <span className="text-micro tabular-nums font-bold text-uecg-text">
                     {stats?.servicesHealth?.dbLatency || stats?.latency || "1 ms"}
                   </span>
                 </div>
@@ -373,7 +373,7 @@ export default function RootMetricsWidget({ stats, isLoading }: RootMetricsWidge
                   }`}>
                     <CheckCircle2 className="w-3.5 h-3.5" /> {stats?.servicesHealth?.redis || "ONLINE"}
                   </span>
-                  <span className="text-micro font-mono text-uecg-gray">Memoria</span>
+                  <span className="text-micro tabular-nums text-uecg-gray">Memoria</span>
                 </div>
               </div>
 
@@ -386,7 +386,7 @@ export default function RootMetricsWidget({ stats, isLoading }: RootMetricsWidge
                   <span className="text-xs font-black text-uecg-text flex items-center gap-1.5">
                     <Clock className="w-3.5 h-3.5 text-uecg-blue" /> {stats?.servicesHealth?.apiUptime || "Activo"}
                   </span>
-                  <span className="text-micro font-mono text-uecg-gray">
+                  <span className="text-micro tabular-nums text-uecg-gray">
                     {stats?.servicesHealth?.nodeVersion || "Node.js"}
                   </span>
                 </div>
@@ -401,14 +401,14 @@ export default function RootMetricsWidget({ stats, isLoading }: RootMetricsWidge
                   <span className="text-xs font-black uppercase text-uecg-text">
                     {stats?.servicesHealth?.environment || "production"}
                   </span>
-                  <span className="text-micro font-mono text-uecg-gray">Cloud</span>
+                  <span className="text-micro tabular-nums text-uecg-gray">Cloud</span>
                 </div>
               </div>
             </div>
           </div>
 
           {/* Timestamp de sincronización */}
-          <div className="mt-4 pt-3 border-t border-uecg-line text-micro font-mono text-uecg-gray flex justify-between items-center">
+          <div className="mt-4 pt-3 border-t border-uecg-line text-micro tabular-nums text-uecg-gray flex justify-between items-center">
             <span>Hora Oficial del Servidor:</span>
             <span className="font-bold text-uecg-text">
               {stats?.servicesHealth?.serverTime 
@@ -431,7 +431,7 @@ export default function RootMetricsWidget({ stats, isLoading }: RootMetricsWidge
                 <span className="text-micro font-black uppercase tracking-widest text-uecg-gray">
                   Unidad Educativa Configurada
                 </span>
-                <span className="text-micro font-mono font-bold bg-gray-100 text-uecg-text px-1.5 py-0.2 border border-uecg-line">
+                <span className="text-micro tabular-nums font-bold bg-gray-100 text-uecg-text px-1.5 py-0.2 border border-uecg-line">
                   RUE {stats.institutionSummary.rueCode}
                 </span>
               </div>
@@ -521,15 +521,15 @@ export default function RootMetricsWidget({ stats, isLoading }: RootMetricsWidge
                       <td className="py-2.5 px-3 text-micro text-uecg-gray">
                         {log.user?.role || log.actorRole ? roleLabel(log.user?.role || log.actorRole) : "--"}
                       </td>
-                      <td className="py-2.5 px-3 font-mono text-micro">
+                      <td className="py-2.5 px-3 tabular-nums text-micro">
                         <span className={log.statusCode < 400 ? "text-emerald-700 font-bold" : "text-rose-700 font-bold"}>
                           {log.statusCode}
                         </span>
                       </td>
-                      <td className="py-2.5 px-3 font-mono text-micro text-uecg-gray">
+                      <td className="py-2.5 px-3 tabular-nums text-micro text-uecg-gray">
                         {log.ipAddress || "Localhost"}
                       </td>
-                      <td className="py-2.5 px-3 text-right font-mono text-micro text-uecg-gray whitespace-nowrap">
+                      <td className="py-2.5 px-3 text-right tabular-nums text-micro text-uecg-gray whitespace-nowrap">
                         {new Date(log.createdAt).toLocaleTimeString('es-BO', { hour: '2-digit', minute: '2-digit', second: '2-digit' })}
                       </td>
                     </tr>

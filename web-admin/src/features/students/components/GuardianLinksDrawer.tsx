@@ -4,7 +4,7 @@ import { Plus, Search, Trash2, Users } from 'lucide-react'
 import { toast } from 'sonner'
 import { DrawerShell, DrawerBody } from '@/shared/ui/drawer-shell'
 import { GuardianLinksService, type GuardianLink } from '../api/guardian-links.service'
-import { Badge, Button, SkeletonList } from '@/shared/ui'
+import { Badge, Button, SkeletonList, SwissFormSelect } from '@/shared/ui'
 import type { StudentRow } from '../types/student-row'
 import { apiErrorMessage } from '@/shared/api/api-error'
 import { offerUndo } from '@/shared/lib/optimistic'
@@ -123,14 +123,14 @@ export default function GuardianLinksDrawer({ isOpen, onClose, enrollment }: Pro
                   </button>
                 </div>
                 <div className="flex flex-wrap items-center gap-3">
-                  <select
+                  <SwissFormSelect
                     value={l.relationship}
                     disabled={busy}
                     onChange={(e) => updateMutation.mutate({ guardianId: l.guardianId, body: { relationship: e.target.value } })}
                     className={selectClass}
                   >
                     {RELATIONSHIPS.map((r) => <option key={r} value={r}>{r}</option>)}
-                  </select>
+                  </SwissFormSelect>
                   <label className="flex items-center gap-2 text-micro font-black uppercase tracking-widest text-uecg-text cursor-pointer">
                     <input
                       type="checkbox"
@@ -159,9 +159,9 @@ export default function GuardianLinksDrawer({ isOpen, onClose, enrollment }: Pro
               placeholder="Nombre, apellido o teléfono"
               className="uecg-field flex-1 font-bold"
             />
-            <select value={newRelationship} onChange={(e) => setNewRelationship(e.target.value)} className={selectClass}>
+            <SwissFormSelect value={newRelationship} onChange={(e) => setNewRelationship(e.target.value)} className={selectClass}>
               {RELATIONSHIPS.map((r) => <option key={r} value={r}>{r}</option>)}
-            </select>
+            </SwissFormSelect>
             <Button type="submit" variant="primary" size="md" loading={searching} leftIcon={<Search className="w-4 h-4" />}>
               Buscar
             </Button>

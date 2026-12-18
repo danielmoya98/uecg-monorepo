@@ -64,18 +64,18 @@ export function SecurityLogsTable() {
             <tbody className="divide-y divide-uecg-line">
               {logs.map((log) => (
                 <tr key={log.id} className="hover:bg-gray-50/60 transition-colors">
-                  <td className="py-2.5 px-3 font-mono text-micro text-uecg-dark whitespace-nowrap">
+                  <td className="py-2.5 px-3 tabular-nums text-micro text-uecg-dark whitespace-nowrap">
                     {new Date(log.createdAt).toLocaleString("es-BO")}
                   </td>
                   <td className="py-2.5 px-3">
-                    <span className="font-mono font-bold text-micro text-uecg-dark">
+                    <span className="tabular-nums font-bold text-micro text-uecg-dark">
                       {log.method}
                     </span>{" "}
-                    <span className="font-mono text-micro text-uecg-gray">
+                    <span className="tabular-nums text-micro text-uecg-gray">
                       {log.route}
                     </span>
                   </td>
-                  <td className="py-2.5 px-3 font-mono text-micro text-uecg-gray whitespace-nowrap">
+                  <td className="py-2.5 px-3 tabular-nums text-micro text-uecg-gray whitespace-nowrap">
                     {log.ipAddress || "Local"}
                   </td>
                   <td className="py-2.5 px-3 text-right whitespace-nowrap">

@@ -109,7 +109,7 @@ export function AuthVisualPanel({
             />
           </div>
           <div>
-            <span className="text-micro font-mono tracking-[0.25em] uppercase text-blue-200 block font-semibold">
+            <span className="text-micro tabular-nums tracking-[0.25em] uppercase text-blue-200 block font-semibold">
               SUCRE &bull; BOLIVIA
             </span>
             <span className="text-xs font-black tracking-wider uppercase text-white/90">
@@ -149,7 +149,7 @@ export function AuthVisualPanel({
               transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
               className="border-l-2 border-blue-400 pl-4"
             >
-              <span className="block text-micro font-mono uppercase tracking-[0.2em] text-blue-300 font-bold mb-1.5">
+              <span className="block text-micro tabular-nums uppercase tracking-[0.2em] text-blue-300 font-bold mb-1.5">
                 {slides[currentSlide].tag}
               </span>
               <p className="max-w-xl text-sm sm:text-base text-white/85 leading-relaxed font-normal">
@@ -176,7 +176,7 @@ export function AuthVisualPanel({
               />
             ))}
           </div>
-          <span className="text-caption font-mono font-medium text-white/50 tracking-wider">
+          <span className="text-caption tabular-nums font-medium text-white/50 tracking-wider">
             0{currentSlide + 1} / 0{slides.length}
           </span>
         </div>

@@ -142,7 +142,7 @@ export default function DeleteClassPeriodDrawer({
                     <p className="text-xs font-black uppercase text-uecg-dark tracking-wide">
                       {period.name}
                     </p>
-                    <p className="text-micro font-bold text-uecg-gray flex items-center gap-1 mt-0.5 font-mono">
+                    <p className="text-micro font-bold text-uecg-gray flex items-center gap-1 mt-0.5 tabular-nums">
                       <Clock className="w-3 h-3 text-uecg-blue" />
                       {period.startTime} — {period.endTime} ({shiftLabel(period.shift)})
                     </p>

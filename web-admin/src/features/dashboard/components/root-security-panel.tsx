@@ -49,7 +49,7 @@ export default function RootSecurityPanel({ stats }: Props) {
             return (
               <Tooltip key={d.day} content={`${d.total} acciones · ${d.errors} con error`}>
               <div className="flex flex-1 flex-col items-center gap-1.5 outline-none focus-visible:ring-2 focus-visible:ring-uecg-blue" tabIndex={0}>
-                <span className="text-micro font-mono font-bold text-uecg-gray">{d.total}</span>
+                <span className="text-micro tabular-nums font-bold text-uecg-gray">{d.total}</span>
                 <div className="relative w-full flex-1 min-h-28">
                   <div className="absolute inset-x-0 bottom-0 overflow-hidden bg-uecg-blue/80 transition-all duration-500 hover:bg-uecg-blue" style={{ height: `${height}%` }}>
                     {errorShare > 0 && <div className="absolute bottom-0 w-full bg-rose-500" style={{ height: `${errorShare}%` }} />}

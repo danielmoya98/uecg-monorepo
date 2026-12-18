@@ -18,7 +18,7 @@ import {
   COUNTRY_CODES,
 } from "../schemas/profile.schema";
 import type { UserProfile, UpdateProfilePayload } from "../api/profile.service";
-import { Button } from '@/shared/ui'
+import { Button, SwissFormSelect } from '@/shared/ui'
 
 interface ProfileFormProps {
   profileData: UserProfile;
@@ -161,10 +161,10 @@ export default function ProfileForm({
               >
                 <Phone className="w-3 h-3" aria-hidden="true" /> Teléfono Celular
               </label>
-              <span className="text-micro font-mono text-uecg-gray">Solo números</span>
+              <span className="text-micro tabular-nums text-uecg-gray">Solo números</span>
             </div>
             <div className="flex gap-2">
-              <select
+              <SwissFormSelect
                 id="phoneCountry"
                 {...register("phoneCountry")}
                 className="uecg-field w-36 font-bold cursor-pointer"
@@ -176,7 +176,7 @@ export default function ProfileForm({
                     {c.flag} {c.code}
                   </option>
                 ))}
-              </select>
+              </SwissFormSelect>
               <input
                 id="phoneNumber"
                 type="tel"

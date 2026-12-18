@@ -98,7 +98,7 @@ export function SessionsPanel() {
                       </span>
                     )}
                   </div>
-                  <span className="text-micro text-uecg-gray font-mono">
+                  <span className="text-micro text-uecg-gray tabular-nums">
                     IP: {session.ipAddress || "Local"} • {new Date(session.lastActiveAt).toLocaleString("es-BO")}
                   </span>
                 </div>

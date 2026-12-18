@@ -76,11 +76,11 @@ export function DirectorPendingPanel({ stats, isLoading }: Props) {
           Pendientes de Dirección
         </h3>
         {isLoading ? null : total === 0 ? (
-          <span className="flex items-center gap-1 text-micro font-mono font-bold uppercase text-emerald-700 bg-emerald-50 px-2 py-0.5 border border-emerald-200">
+          <span className="flex items-center gap-1 text-micro tabular-nums font-bold uppercase text-emerald-700 bg-emerald-50 px-2 py-0.5 border border-emerald-200">
             <CheckCircle2 className="w-3 h-3" /> Todo al día
           </span>
         ) : (
-          <span className="text-micro font-mono font-bold uppercase text-amber-700 bg-amber-50 px-2 py-0.5 border border-amber-200">
+          <span className="text-micro tabular-nums font-bold uppercase text-amber-700 bg-amber-50 px-2 py-0.5 border border-amber-200">
             {total} por resolver
           </span>
         )}

@@ -3,7 +3,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
 import { toast } from 'sonner'
 import { AlertTriangle, ArrowRight, CheckCircle2, Search, Undo2, UserMinus, UserPlus, Users } from 'lucide-react'
-import { Badge, Button, Spinner, confirm, prompt, type BadgeTone } from '@/shared/ui'
+import { Badge, Button, Spinner, confirm, prompt, type BadgeTone, SwissFormSelect } from '@/shared/ui'
 import { cn } from '@/shared/utils/cn'
 import { apiErrorMessage, asApiError } from '@/shared/api/api-error'
 import { ClosureWizardService } from '../api/closure-wizard.service'
@@ -151,7 +151,7 @@ export function ContinuityStep({ readOnly = false }: { readOnly?: boolean }) {
       </p>
 
       <div className="flex flex-col sm:flex-row gap-2">
-        <select
+        <SwissFormSelect
           value={classroom}
           onChange={(e) => setClassroom(e.target.value)}
           className="border border-uecg-line bg-uecg-field px-2 py-1.5 text-caption text-uecg-text"
@@ -163,7 +163,7 @@ export function ContinuityStep({ readOnly = false }: { readOnly?: boolean }) {
               {label}
             </option>
           ))}
-        </select>
+        </SwissFormSelect>
         <label className="flex-1 flex items-center gap-2 border border-uecg-line bg-uecg-field px-2">
           <Search className="w-3.5 h-3.5 text-uecg-secondary" />
           <input

@@ -47,7 +47,7 @@ export function CarnetHistoryList({ history, onBack }: CarnetHistoryListProps) {
               <li key={h.id} className="py-3">
                 <div className="flex items-baseline justify-between gap-3">
                   <span className={`text-caption font-black uppercase tracking-wide ${meta.tone}`}>{meta.label}</span>
-                  <span className="text-micro font-mono text-uecg-gray">v{h.version}</span>
+                  <span className="text-micro tabular-nums text-uecg-gray">v{h.version}</span>
                 </div>
                 <p className="mt-0.5 text-caption text-uecg-gray">
                   {dateFmt.format(new Date(h.createdAt))}

@@ -32,7 +32,7 @@ export const BlockSelector = ({
     <div className="bg-white border border-uecg-line p-5 shadow-sm relative">
       <div className="flex items-center justify-between mb-4 flex-wrap gap-2">
         <label className="text-micro font-black uppercase tracking-widest text-uecg-gray flex items-center gap-2">
-          <span className="w-4 h-4 bg-uecg-blue text-white flex items-center justify-center font-mono text-micro">
+          <span className="w-4 h-4 bg-uecg-blue text-white flex items-center justify-center tabular-nums text-micro">
             1
           </span>
           Seleccione un Bloque de Clases

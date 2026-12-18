@@ -1,5 +1,6 @@
+import { pickOption } from '@/shared/tests/pick-option'
 import { describe, it, expect, vi } from 'vitest'
-import { render, screen, fireEvent } from '@testing-library/react'
+import { render, screen } from '@testing-library/react'
 import StaffHandover from '../staff-handover'
 import type { StaffResponsibilities, User } from '../../types/users.types'
 
@@ -24,7 +25,7 @@ describe('Traspaso al inactivar una cuenta', () => {
     const { rerender } = render(
       <StaffHandover duties={duties} isLoading={false} hasTeaching teachers={teachers} toUserId="" onChange={onChange} />,
     )
-    fireEvent.change(screen.getByLabelText('Pasar todo a'), { target: { value: 't2' } })
+    pickOption(screen.getByRole('combobox', { name: 'Pasar todo a' }), 'Ana Reemplazo')
     expect(onChange).toHaveBeenCalledWith('t2')
     rerender(<StaffHandover duties={duties} isLoading={false} hasTeaching teachers={teachers} toUserId="t2" onChange={onChange} />)
     expect(screen.queryByRole('alert')).toBeNull()
