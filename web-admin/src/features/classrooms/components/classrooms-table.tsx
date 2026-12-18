@@ -2,6 +2,7 @@ import type { ReactNode } from 'react'
 import { Edit3, Trash2, ShieldAlert, MapPin, UserCheck, Users } from 'lucide-react'
 import { SwissTableContainer, SwissEmptyState, Skeleton, IconButton } from '@/shared/ui'
 import { GRADE_DISPLAY_MAP, type Classroom } from '../types/classrooms.types'
+import { levelClasses } from '@/shared/lib/level-colors'
 
 interface ClassroomsTableProps {
   classrooms: Classroom[]
@@ -12,12 +13,6 @@ interface ClassroomsTableProps {
   canManage: boolean
   /** Estado vacío que arma la página (sin datos o sin resultados con filtros). */
   emptyState?: ReactNode
-}
-
-const LEVEL_COLORS: Record<string, string> = {
-  INICIAL: 'border-yellow-200 bg-yellow-50 text-yellow-700',
-  PRIMARIA: 'border-blue-200 bg-blue-50 text-blue-700',
-  SECUNDARIA: 'border-purple-200 bg-purple-50 text-purple-700',
 }
 
 const SHIFT_LABELS: Record<string, string> = {
@@ -117,7 +112,7 @@ export const ClassroomsTable = ({
                 {/* Nivel */}
                 <td className="px-6 py-4 border-r border-uecg-line">
                   <span className={`px-2 py-1 text-micro font-bold uppercase tracking-widest border ${
-                    LEVEL_COLORS[c.level] || 'border-uecg-line bg-gray-50 text-uecg-gray'
+                    levelClasses(c.level, 'soft')
                   }`}>
                     {c.level}
                   </span>

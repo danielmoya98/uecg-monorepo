@@ -51,7 +51,7 @@ export function PageHeader({
   const breadcrumbs = customBreadcrumbs ?? (kicker ? undefined : navBreadcrumbs)
   return (
     <header
-      className={`flex flex-col lg:flex-row lg:items-end justify-between gap-4 border-b border-uecg-line pb-6 mt-4 relative overflow-hidden ${className}`}
+      className={`flex flex-col xl:flex-row xl:items-end justify-between gap-4 border-b border-uecg-line pb-6 mt-4 relative overflow-hidden ${className}`}
     >
       {/* §9: el título se ajusta (min-w-0) y las acciones conservan su ancho (shrink-0). */}
       <div className="relative z-10 flex flex-col gap-1.5 min-w-0">
@@ -112,7 +112,7 @@ export function PageHeader({
 
       {children && (
         // Si no caben en una fila, bajan alineados a la derecha y con el mismo ancho (§9.2).
-        <div className="relative z-10 shrink-0 grid grid-cols-1 sm:grid-flow-col sm:auto-cols-fr sm:self-end lg:self-auto gap-3 [&>*]:w-full [&>*]:justify-center">
+        <div className="relative z-10 shrink-0 grid grid-cols-1 sm:grid-flow-col sm:auto-cols-fr sm:self-end xl:self-auto gap-3 [&>*]:w-full [&>*]:justify-center">
           {children}
         </div>
       )}

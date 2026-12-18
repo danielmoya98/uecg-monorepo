@@ -9,6 +9,7 @@ import {
 } from '../hooks/use-attendance-sheet-export'
 import { Spinner, Button, DateField, IconButton } from '@/shared/ui'
 import { shiftLabel } from '@/shared/lib/shift-label'
+import { levelClasses } from '@/shared/lib/level-colors'
 
 const todayStr = () => {
   const d = new Date()
@@ -174,7 +175,10 @@ export function AttendanceExportDialog({ open, onClose, defaultClassroomId }: Pr
                       }`}
                     >
                       <span className="font-black uppercase block">{c.label}</span>
-                      <span className="text-micro">{c.level} · {shiftLabel(c.shift)}</span>
+                      <span className="text-micro inline-flex items-center gap-1.5">
+                        <span aria-hidden="true" className={`w-2 h-2 shrink-0 ${levelClasses(c.level, 'dot')}`} />
+                        {c.level} · {shiftLabel(c.shift)}
+                      </span>
                     </button>
                   )
                 })}

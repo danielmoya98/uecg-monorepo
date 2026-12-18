@@ -1,6 +1,7 @@
 import { ArrowRight } from 'lucide-react'
 import type { Classroom } from '@/features/classrooms/types/classrooms.types'
 import { shiftLabel } from '@/shared/lib/shift-label'
+import { LevelBadge } from '@/shared/ui/level-badge'
 
 interface ClassroomCardProps {
   classroom: Classroom
@@ -33,9 +34,7 @@ export function ClassroomCard({ classroom, onClick, canManage }: ClassroomCardPr
         <h3 className="text-2xl font-black uppercase tracking-tighter text-uecg-dark mt-3 leading-none group-hover:text-uecg-blue group-hover:translate-x-1 transition-transform transition-colors">
           {classroom.grade} "{classroom.section}"
         </h3>
-        <p className="text-micro font-bold text-uecg-gray uppercase tracking-widest mt-1.5">
-          Nivel {classroom.level}
-        </p>
+        <LevelBadge level={classroom.level} className="mt-2" />
       </div>
 
       <div className="w-full p-4 border-t border-uecg-line bg-gray-50 flex items-center justify-between group-hover:!bg-uecg-blue group-hover:!border-uecg-blue transition-colors relative z-10">

@@ -1,11 +1,11 @@
 import { BookOpen, ChevronRight, MapPin } from 'lucide-react'
 import type { Classroom } from '@/features/classrooms/types/classrooms.types'
 import { shiftLabel } from '@/shared/lib/shift-label'
+import { levelClasses } from '@/shared/lib/level-colors'
 
 const ClassroomBadge = ({ section, level, isActive }: { section: string; level: string; isActive: boolean }) => {
-  let bgColor = isActive ? 'bg-white text-uecg-blue' : 'bg-uecg-blue text-white'
-  if (!isActive && level === 'INICIAL') bgColor = 'bg-green-600 text-white'
-  if (!isActive && level === 'SECUNDARIA') bgColor = 'bg-uecg-dark text-white'
+  // Color del nivel (IDEAS §11); el curso seleccionado se invierte sobre el fondo azul de selección.
+  const bgColor = isActive ? 'bg-white text-uecg-blue' : levelClasses(level, 'solid')
 
   return (
     <div

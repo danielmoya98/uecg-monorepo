@@ -43,6 +43,18 @@
     --uecg-info: #1d4ed8;
     --uecg-info-soft: #eef2ff;
 
+    /* Nivel educativo (IDEAS_FUTURAS §11): fuerte / fondo del chip / texto del chip.
+       Reservados: no se usan para estados ni para la marca. */
+    --uecg-level-inicial: #db2777;
+    --uecg-level-inicial-soft: #fdf2f8;
+    --uecg-level-inicial-ink: #9d174d;
+    --uecg-level-primaria: #0284c7;
+    --uecg-level-primaria-soft: #f0f9ff;
+    --uecg-level-primaria-ink: #075985;
+    --uecg-level-secundaria: #7c3aed;
+    --uecg-level-secundaria-soft: #f5f3ff;
+    --uecg-level-secundaria-ink: #5b21b6;
+
     /* Interacción */
     --uecg-focus: #000089;
     --uecg-shadow: 0 1px 2px rgb(17 24 39 / 0.06), 0 4px 12px rgb(17 24 39 / 0.04);
@@ -86,6 +98,16 @@
     --uecg-danger-soft: color-mix(in oklab, #ef4444 16%, #11141b);
     --uecg-info: #93c5fd;
     --uecg-info-soft: color-mix(in oklab, #3b82f6 16%, #11141b);
+
+    --uecg-level-inicial: #ec4899;
+    --uecg-level-inicial-soft: color-mix(in oklab, #ec4899 16%, #11141b);
+    --uecg-level-inicial-ink: #f9a8d4;
+    --uecg-level-primaria: #0ea5e9;
+    --uecg-level-primaria-soft: color-mix(in oklab, #0ea5e9 16%, #11141b);
+    --uecg-level-primaria-ink: #7dd3fc;
+    --uecg-level-secundaria: #8b5cf6;
+    --uecg-level-secundaria-soft: color-mix(in oklab, #8b5cf6 16%, #11141b);
+    --uecg-level-secundaria-ink: #c4b5fd;
 
     --uecg-focus: #9aa6ff;
     --uecg-shadow: 0 0 0 1px rgb(255 255 255 / 0.04), 0 8px 24px rgb(0 0 0 / 0.45);
@@ -131,6 +153,16 @@
     --color-uecg-danger-soft: var(--uecg-danger-soft);
     --color-uecg-info: var(--uecg-info);
     --color-uecg-info-soft: var(--uecg-info-soft);
+
+    --color-uecg-level-inicial: var(--uecg-level-inicial);
+    --color-uecg-level-inicial-soft: var(--uecg-level-inicial-soft);
+    --color-uecg-level-inicial-ink: var(--uecg-level-inicial-ink);
+    --color-uecg-level-primaria: var(--uecg-level-primaria);
+    --color-uecg-level-primaria-soft: var(--uecg-level-primaria-soft);
+    --color-uecg-level-primaria-ink: var(--uecg-level-primaria-ink);
+    --color-uecg-level-secundaria: var(--uecg-level-secundaria);
+    --color-uecg-level-secundaria-soft: var(--uecg-level-secundaria-soft);
+    --color-uecg-level-secundaria-ink: var(--uecg-level-secundaria-ink);
 
     --shadow-uecg: var(--uecg-shadow);
     --ease-uecg: var(--uecg-ease);

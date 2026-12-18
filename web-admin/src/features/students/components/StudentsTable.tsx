@@ -8,21 +8,24 @@ import type { StudentRow } from '../types/student-row'
 import { FULL_CAPABILITIES, type StudentCapabilities } from "../constants/capabilities";
 import { toast } from "sonner";
 import { exportRudeBatch, RUDE_BATCH_MAX } from "../lib/export-rude-batch";
+import { levelClasses } from "@/shared/lib/level-colors"
 
 /** Qué acciones del menú puede usar el rol actual (el API igual las valida) */
 
 
 interface StudentBadgeProps {
   name: string;
-  gender: string;
+  /** Curso («Secundaria - Segundo "A"»): el avatar toma el color del nivel (IDEAS §11). */
+  classroom: string;
 }
 
-const StudentBadge = ({ name, gender }: StudentBadgeProps) => {
+const genderShort = (g?: string) => (g === "FEMENINO" ? "F" : g === "MASCULINO" ? "M" : "")
+
+const StudentBadge = ({ name, classroom }: StudentBadgeProps) => {
   const initial = name.charAt(0).toUpperCase();
-  const bgColor = gender === "FEMENINO" ? "bg-pink-600" : "bg-uecg-blue";
 
   return (
-    <div className={`w-9 h-9 flex items-center justify-center ${bgColor} text-white font-black text-sm shadow-sm shrink-0 select-none`}>
+    <div aria-hidden="true" className={`w-9 h-9 flex items-center justify-center ${levelClasses(classroom, "solid")} font-black text-sm shadow-sm shrink-0 select-none`}>
       {initial}
     </div>
   );
@@ -103,7 +106,7 @@ const StudentsTableRow = ({
       {/* Identidad del Estudiante */}
       <td className="px-4 py-3 border-r border-uecg-line">
         <div className="flex items-center gap-3.5">
-          <StudentBadge name={student.studentName} gender={student.gender} />
+          <StudentBadge name={student.studentName} classroom={student.classroom} />
           <div className="flex flex-col">
             <p className="font-black uppercase tracking-tight text-xs text-uecg-text">
               {student.studentName}
@@ -111,6 +114,7 @@ const StudentsTableRow = ({
             <div className="flex items-center gap-2 mt-0.5">
               <span className="text-micro font-bold text-uecg-gray uppercase tracking-widest">
                 {capabilities.manage || student.ci ? `CI: ${student.ci || "S/CI"} • ` : ""}RUDE: {student.rudeCode || "S/R"}
+                {genderShort(student.gender) && <span title={student.gender}> • {genderShort(student.gender)}</span>}
               </span>
               {student.ci && (
                 <SwissCopyButton text={student.ci} size={10} className="py-0 px-1 text-micro" />
@@ -122,7 +126,10 @@ const StudentsTableRow = ({
 
       {/* Curso */}
       <td className="px-4 py-3 border-r border-uecg-line text-xs font-bold text-uecg-text">
-        {student.classroom}
+        <span className="inline-flex items-center gap-2">
+          <span aria-hidden="true" className={`w-2 h-2 shrink-0 ${levelClasses(student.classroom, "dot")}`} />
+          {student.classroom}
+        </span>
       </td>
 
       {/* Estado Académico */}
