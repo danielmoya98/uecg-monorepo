@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { BellRing, CalendarRange, History, Pencil, Plus, Snowflake, Trash2, Wand2 } from 'lucide-react'
 import { DrawerShell, DrawerBody } from '@/shared/ui/drawer-shell'
-import { Badge, Button, confirm, DateField, prompt, Spinner, Tabs } from '@/shared/ui'
+import { Badge, Button, confirm, DateField, prompt, SkeletonList, Spinner, Tabs } from '@/shared/ui'
 import { CalendarSeasonsService } from '../api/calendar-seasons.service'
 import { errorMessage, isReasonRequired, useCalendarSeasonsData } from '../hooks/use-calendar-seasons-data'
 import type {
@@ -535,7 +535,7 @@ export default function CalendarSeasonsDrawer({ isOpen, onClose, academicYear, c
       )}
 
       {data.isLoading ? (
-        <div className="flex justify-center p-8"><Spinner size="lg" className="text-uecg-blue" /></div>
+        <SkeletonList rows={3} label="Cargando temporadas" />
       ) : data.seasons.length === 0 ? (
         <p className="py-8 text-center text-caption font-black uppercase tracking-widest text-uecg-gray">Sin temporadas registradas</p>
       ) : (
@@ -621,7 +621,7 @@ export default function CalendarSeasonsDrawer({ isOpen, onClose, academicYear, c
   const historyPanel = (
     <div className="flex flex-col gap-2 pt-4">
       {data.isLoadingHistory ? (
-        <div className="flex justify-center p-8"><Spinner size="lg" className="text-uecg-blue" /></div>
+        <SkeletonList rows={3} badge={false} label="Cargando historial de cambios" />
       ) : history.length === 0 ? (
         <p className="py-8 text-center text-caption font-black uppercase tracking-widest text-uecg-gray">Sin cambios registrados</p>
       ) : (

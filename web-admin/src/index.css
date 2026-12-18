@@ -459,7 +459,15 @@ html[data-motion="reduce"] *::after {
         background-image: linear-gradient(100deg, transparent 20%, var(--sk-shine) 50%, transparent 80%);
         background-size: 200% 100%;
         background-repeat: no-repeat;
-        animation: uecg-shimmer 1.6s var(--ease-uecg) infinite;
+        /* Regla de esqueletos (DECISIONES_UX §12): invisible los primeros 300 ms.
+           Una carga rápida no parpadea; si tarda, aparece con la forma del contenido. */
+        animation:
+            uecg-shimmer 1.6s var(--ease-uecg) infinite,
+            uecg-skeleton-reveal 160ms ease-out 300ms both;
+    }
+    @keyframes uecg-skeleton-reveal {
+        from { opacity: 0; }
+        to { opacity: 1; }
     }
     .uecg-skeleton-inverse {
         --sk-base: rgb(255 255 255 / 0.12);

@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from 'react'
 import { Award, CalendarDays, ExternalLink, Globe, Megaphone, MessageCircle, Quote, RotateCcw, Save, Shapes } from 'lucide-react'
 import { PageHeader } from '@/shared/ui/page-header'
-import { Button, Spinner, SwissEmptyState, Tabs, confirm } from '@/shared/ui'
+import { Button, SwissEmptyState, Tabs, confirm, SkeletonDetail } from '@/shared/ui'
 import { useResetWebsiteSection, useSaveWebsiteSection, useWebsite } from '../hooks/use-website'
 import { FieldInput, ListEditor, inputClass, labelClass, type Catalogs, type FieldDef } from './list-editor'
 import { missingFields } from '../lib/missing-fields'
@@ -77,7 +77,7 @@ export default function WebsitePage() {
       </PageHeader>
 
       {isLoading ? (
-        <div className="flex justify-center p-12"><Spinner size="lg" className="text-uecg-blue" /></div>
+        <SkeletonDetail sections={3} label="Cargando el sitio web" />
       ) : isError || !data ? (
         <SwissEmptyState icon={Globe} title="No se pudo cargar el sitio web" description="Revisa la conexión con el servidor e inténtalo de nuevo." />
       ) : (

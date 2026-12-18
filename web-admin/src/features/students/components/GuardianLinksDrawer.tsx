@@ -4,7 +4,7 @@ import { Plus, Search, Trash2, Users } from 'lucide-react'
 import { toast } from 'sonner'
 import { DrawerShell, DrawerBody } from '@/shared/ui/drawer-shell'
 import { GuardianLinksService, type GuardianLink } from '../api/guardian-links.service'
-import { confirm, Spinner, Badge, Button } from '@/shared/ui'
+import { confirm, Badge, Button, SkeletonList } from '@/shared/ui'
 import type { StudentRow } from '../types/student-row'
 import { apiErrorMessage } from '@/shared/api/api-error'
 
@@ -82,7 +82,7 @@ export default function GuardianLinksDrawer({ isOpen, onClose, enrollment }: Pro
         <section className="flex flex-col gap-2">
           <h3 className="text-micro font-black uppercase tracking-widest text-uecg-gray">Vinculados</h3>
           {isLoading ? (
-            <div className="flex justify-center p-6"><Spinner size="md" label="" className="w-5 h-5 text-uecg-blue" /></div>
+            <SkeletonList rows={2} avatar label="Cargando tutores vinculados" />
           ) : links.length === 0 ? (
             <p className="border border-dashed border-uecg-line p-6 text-center text-micro font-black uppercase tracking-widest text-uecg-gray">Sin tutores vinculados</p>
           ) : (

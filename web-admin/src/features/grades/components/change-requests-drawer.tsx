@@ -3,7 +3,7 @@ import { CheckCircle2, XCircle, User, BookOpenText } from 'lucide-react'
 import { toast } from 'sonner'
 import { DrawerShell } from '@/shared/ui/drawer-shell'
 import { GradesService } from '../api/grades.service'
-import { prompt, Spinner, Button } from '@/shared/ui'
+import { prompt, Spinner, Button, SkeletonList } from '@/shared/ui'
 
 import type { ApiError } from '@/shared/api/api-error'
 import { apiErrorMessage } from '@/shared/api/api-error'
@@ -116,12 +116,7 @@ export default function ChangeRequestsDrawer({ isOpen, onClose }: ChangeRequests
       {/* Contenido con scrollable */}
       <div className="flex-1 overflow-y-auto p-4 sm:p-6 custom-scrollbar flex flex-col gap-6" tabIndex={0}>
         {isLoading ? (
-          <div className="flex-1 flex flex-col items-center justify-center gap-3 text-uecg-gray p-12 bg-white border border-uecg-line">
-            <Spinner size="xl" className="text-uecg-blue" />
-            <span className="text-xs font-bold uppercase tracking-widest">
-              Sincronizando con el servidor...
-            </span>
-          </div>
+          <SkeletonList rows={3} label="Cargando solicitudes de cambio" />
         ) : requests.length === 0 ? (
           <div className="flex-1 flex flex-col items-center justify-center gap-4 text-center p-12 bg-white border border-uecg-line shadow-sm">
             <CheckCircle2

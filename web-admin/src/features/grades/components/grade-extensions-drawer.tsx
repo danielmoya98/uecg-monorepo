@@ -6,7 +6,7 @@ import { DrawerShell, DrawerBody } from '@/shared/ui/drawer-shell'
 import { GradesService } from '../api/grades.service'
 import { UsersService } from '@/features/users/api/users.service'
 import type { CreateGradeExtensionPayload, GradeExtensionRequest, GradeSubmissionExtension } from '../types/grades.types'
-import { Spinner, confirm, Button, Tabs } from '@/shared/ui'
+import { Spinner, confirm, Button, Tabs, SkeletonList } from '@/shared/ui'
 import type { ApiError } from '@/shared/api/api-error'
 import type { User } from '@/features/users/types/users.types'
 import { apiErrorMessage } from '@/shared/api/api-error'
@@ -328,10 +328,7 @@ export const GradeExtensionsDrawer = ({
         ) : (
           <div className="flex flex-col gap-3">
             {isLoading ? (
-              <div className="flex items-center justify-center p-12 text-gray-400">
-                <Spinner size="lg" className="mr-2" />
-                <span className="text-xs uppercase font-bold tracking-wider">Cargando prórrogas...</span>
-              </div>
+              <SkeletonList rows={3} label="Cargando prórrogas" />
             ) : extensions.length === 0 ? (
               <div className="p-10 border border-dashed border-gray-200 text-center">
                 <Clock className="w-8 h-8 text-gray-300 mx-auto mb-2" />

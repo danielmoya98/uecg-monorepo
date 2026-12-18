@@ -4,7 +4,7 @@ import { DrawerShell } from "@/shared/ui/drawer-shell";
 import { SwissCopyButton } from "@/shared/ui/swiss-copy-button";
 import TeachingSummaryPanel from "./TeachingSummaryPanel";
 import { EnrollmentsService } from "@/features/enrollments/api/enrollments.service";
-import { Spinner, Button } from '@/shared/ui'
+import { Button, SkeletonDetail } from '@/shared/ui'
 import type { EnrollmentGuardian, EnrollmentStudentDetail, RudeRecordDetail } from "@/features/enrollments/types/enrollments.types";
 
 
@@ -43,12 +43,7 @@ export default function StudentKardexDrawer({ isOpen, onClose, enrollmentId }: S
         {/* Contenido */}
         <div className="flex-1 p-4 sm:p-6 overflow-y-auto bg-gray-50 dark:bg-uecg-card/50 flex flex-col gap-6 custom-scrollbar">
           {isLoading ? (
-            <div className="flex-1 flex flex-col items-center justify-center text-uecg-gray gap-4">
-              <Spinner size="md" label="" className="w-10 h-10 text-uecg-blue" />
-              <span className="text-micro font-black uppercase tracking-widest animate-pulse">
-                Extrayendo expediente del sistema...
-              </span>
-            </div>
+            <SkeletonDetail sections={3} label="Cargando expediente" />
           ) : (
             <>
               {/* FICHA PEDAGÓGICA (asistencia, notas, conducta, alertas) */}

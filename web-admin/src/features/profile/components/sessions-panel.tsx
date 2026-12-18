@@ -2,7 +2,7 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Laptop, Smartphone, Shield, LogOut, CheckCircle2 } from "lucide-react";
 import { toast } from "sonner";
 import { ProfileService, type UserSessionItem } from "../api/profile.service";
-import { Spinner, IconButton } from '@/shared/ui'
+import { Spinner, IconButton, SkeletonList } from '@/shared/ui'
 import { apiErrorMessage } from '@/shared/api/api-error'
 
 export function SessionsPanel() {
@@ -67,10 +67,7 @@ export function SessionsPanel() {
       </div>
 
       {isLoading ? (
-        <div className="py-6 flex items-center justify-center text-xs text-uecg-gray gap-2">
-          <Spinner size="md" label="" className="text-uecg-blue" />
-          <span>Cargando sesiones...</span>
-        </div>
+        <SkeletonList rows={3} avatar label="Cargando sesiones" />
       ) : sessions.length === 0 ? (
         <p className="text-xs text-uecg-gray py-4 text-center">
           No hay sesiones activas registradas.

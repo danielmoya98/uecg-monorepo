@@ -6,7 +6,7 @@ import { AcademicClosureService } from '../api/academic-closure.service'
 import { ClassroomsService } from '@/features/classrooms/api/classrooms.service'
 import { classroomLabel } from '@/features/discipline/lib/classroom-label'
 import { DrawerShell, DrawerHeader, DrawerActions } from '@/shared/ui/drawer-shell'
-import { Button, Spinner } from '@/shared/ui'
+import { Button, Spinner, SkeletonList } from '@/shared/ui'
 import { apiErrorMessage, asApiError } from '@/shared/api/api-error'
 
 interface Candidate {
@@ -99,9 +99,7 @@ export function DecemberExamsStep({ academicYearId, onChanged }: { academicYearI
       </label>
 
       {sheet.isLoading ? (
-        <div className="flex justify-center py-6">
-          <Spinner />
-        </div>
+        <SkeletonList rows={4} label="Cargando estudiantes para el examen de diciembre" />
       ) : isPrimaria ? (
         <p className="border border-uecg-line p-3 text-caption text-uecg-gray">
           En Primaria no hay examen de diciembre: el estudiante es promovido con refuerzo pedagógico en las materias con promedio menor a 51.
