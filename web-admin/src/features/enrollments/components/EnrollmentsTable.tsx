@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import { Check, X, Printer } from "lucide-react";
 import { SwissTableContainer, SwissEmptyState } from "@/shared/ui";
 import { Spinner, Skeleton, ActionMenu } from '@/shared/ui'
@@ -117,6 +118,8 @@ interface EnrollmentsTableProps {
     onApprove: (enrollment: EnrollmentRow) => void;
     onReject: (id: string, studentName?: string) => void;
     canManage: boolean;
+    /** Estado vacío que arma la página (sin datos o sin resultados con filtros). */
+    emptyState?: ReactNode;
 }
 
 export default function EnrollmentsTable({
@@ -128,6 +131,7 @@ export default function EnrollmentsTable({
     onApprove,
     onReject,
     canManage,
+    emptyState,
 }: EnrollmentsTableProps) {
     const columnCount = canManage ? 4 : 3;
 
@@ -179,10 +183,10 @@ export default function EnrollmentsTable({
                     ) : enrollments.length === 0 ? (
                         <tr>
                             <td colSpan={columnCount} className="p-0">
-                                <SwissEmptyState
+                                {emptyState ?? (<SwissEmptyState
                                     title="Sin Solicitudes"
                                     description="No se encontraron trámites de inscripción registrados."
-                                />
+                                />)}
                             </td>
                         </tr>
                     ) : (

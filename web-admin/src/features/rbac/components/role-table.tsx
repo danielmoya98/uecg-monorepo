@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import { ShieldCheck, Settings2 } from 'lucide-react'
 import { SwissTableContainer, SwissEmptyState, Skeleton, ActionMenu } from '@/shared/ui'
 import type { Role } from '../api/rbac.service'
@@ -9,9 +10,11 @@ interface RoleTableProps {
   roles: Role[]
   isPending?: boolean
   onAction: (mode: RoleDrawerMode, role: Role) => void
+  /** Estado vacío que arma la página (sin datos o sin resultados con filtros). */
+  emptyState?: ReactNode
 }
 
-export const RoleTable = ({ roles, isPending = false, onAction }: RoleTableProps) => {
+export const RoleTable = ({ roles, isPending = false, onAction, emptyState }: RoleTableProps) => {
 
   return (
     <>
@@ -61,10 +64,10 @@ export const RoleTable = ({ roles, isPending = false, onAction }: RoleTableProps
             ) : roles.length === 0 ? (
               <tr>
                 <td colSpan={5} className="p-0">
-                  <SwissEmptyState
+                  {emptyState ?? (<SwissEmptyState
                     title="Sin Roles Encontrados"
                     description="No se encontraron roles coincidentes en el sistema."
-                  />
+                  />)}
                 </td>
               </tr>
             ) : (

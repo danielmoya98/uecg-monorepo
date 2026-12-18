@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import { Edit3, Trash2, ShieldAlert, MapPin, UserCheck, Users } from 'lucide-react'
 import { SwissTableContainer, SwissEmptyState, Skeleton, IconButton } from '@/shared/ui'
 import { GRADE_DISPLAY_MAP, type Classroom } from '../types/classrooms.types'
@@ -9,6 +10,8 @@ interface ClassroomsTableProps {
   currentYearExists: boolean
   onAction: (action: 'edit' | 'delete', classroom: Classroom) => void
   canManage: boolean
+  /** Estado vacío que arma la página (sin datos o sin resultados con filtros). */
+  emptyState?: ReactNode
 }
 
 const LEVEL_COLORS: Record<string, string> = {
@@ -30,6 +33,7 @@ export const ClassroomsTable = ({
   currentYearExists,
   onAction,
   canManage,
+  emptyState,
 }: ClassroomsTableProps) => {
   if (!currentYearExists && !isPending) {
     return (
@@ -92,10 +96,10 @@ export const ClassroomsTable = ({
           ) : classrooms.length === 0 ? (
             <tr>
               <td colSpan={canManage ? 7 : 6} className="p-0">
-                <SwissEmptyState
+                {emptyState ?? (<SwissEmptyState
                   title="Sin Aulas Registradas"
                   description="No se encontraron aulas académicas para los filtros seleccionados en la gestión vigente."
-                />
+                />)}
               </td>
             </tr>
           ) : (

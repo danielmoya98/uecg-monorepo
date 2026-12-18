@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import { Edit2, Trash2 } from 'lucide-react'
 import { SwissTableContainer, SwissEmptyState, Skeleton, ActionMenu } from '@/shared/ui'
 import type { PhysicalSpace } from '../types/physical-spaces.types'
@@ -96,6 +97,8 @@ interface TableProps {
   onEdit: (space: PhysicalSpace) => void
   onDeletePrompt: (space: PhysicalSpace) => void
   canManage: boolean
+  /** Estado vacío que arma la página (sin datos o sin resultados con filtros). */
+  emptyState?: ReactNode
 }
 
 export default function PhysicalSpacesTable({
@@ -104,6 +107,7 @@ export default function PhysicalSpacesTable({
   onEdit,
   onDeletePrompt,
   canManage,
+  emptyState,
 }: TableProps) {
   const columnCount = canManage ? 4 : 3
 
@@ -140,10 +144,10 @@ export default function PhysicalSpacesTable({
           ) : spaces.length === 0 ? (
             <tr>
               <td colSpan={columnCount} className="p-0">
-                <SwissEmptyState
+                {emptyState ?? (<SwissEmptyState
                   title="No se encontraron registros"
                   description="Intente cambiar los filtros o el término de búsqueda."
-                />
+                />)}
               </td>
             </tr>
           ) : (

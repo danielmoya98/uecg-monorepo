@@ -1,3 +1,4 @@
+import { ListEmptyState } from '@/shared/ui'
 import { useWorkingYear } from '@/features/academic-years/hooks/use-working-year'
 import { useEffect, useState } from "react";
 import { useNavigate, useRouteContext, useSearch } from "@tanstack/react-router";
@@ -160,6 +161,22 @@ export default function StudentsPage() {
     }
   };
 
+  // Estado vacío: «sin resultados» si hay filtros, «sin datos» en el primer uso.
+  const emptyState = (
+    <ListEmptyState
+      entity="estudiantes"
+      filtered={searchTerm.trim() !== '' || statusFilter !== 'TODOS' || levelFilter !== '' || classroomFilter !== ''}
+      onClearFilters={() => {
+        setSearchTerm('')
+        setStatusFilter('TODOS')
+        setLevelFilter('')
+        setClassroomFilter('')
+      }}
+      noDataDescription="Inscribe al primero o importa la lista desde el Excel del SIE."
+      createAction={canCreateStudent ? { label: 'Importar desde Excel', to: '/students/import' } : undefined}
+    />
+  );
+
   return (
     <div className="flex flex-col gap-6 w-full relative animate-in fade-in duration-300 min-h-[calc(100vh-140px)]">
       <StudentsHeader
@@ -191,7 +208,7 @@ export default function StudentsPage() {
 
       {/* RENDERIZADO CONDICIONAL DE VISTAS */}
       {viewMode === "table" ? (
-        <StudentsTable
+        <StudentsTable emptyState={emptyState}
           enrollments={enrollments}
           isPending={isPending}
           isFetching={isFetching}
@@ -205,7 +222,7 @@ export default function StudentsPage() {
           capabilities={capabilities}
         />
       ) : (
-        <StudentsGrid
+        <StudentsGrid emptyState={emptyState}
           enrollments={enrollments}
           isPending={isPending}
           isFetching={isFetching}

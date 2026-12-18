@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import { ArrowRight, BookOpen, MapPin, Trash2, UserCheck, Users } from 'lucide-react'
 import { SwissEmptyState, Skeleton, Button, IconButton } from '@/shared/ui'
 import { GRADE_DISPLAY_MAP, type Classroom } from '../types/classrooms.types'
@@ -10,6 +11,8 @@ interface ClassroomsGridProps {
   currentYearExists?: boolean
   onAction: (action: 'edit' | 'delete', classroom: Classroom) => void
   canManage: boolean
+  /** Estado vacío que arma la página (sin datos o sin resultados con filtros). */
+  emptyState?: ReactNode
 }
 
 
@@ -31,6 +34,7 @@ export function ClassroomsGrid({
   isFetching,
   onAction,
   canManage,
+  emptyState,
 }: ClassroomsGridProps) {
 
   return (
@@ -48,11 +52,11 @@ export function ClassroomsGrid({
         </div>
       ) : classrooms.length === 0 ? (
         <div className="border border-uecg-line bg-white shadow-sm">
-          <SwissEmptyState
+          {emptyState ?? (<SwissEmptyState
             icon={BookOpen}
             title="Sin Aulas Registradas"
             description="No se encontraron aulas académicas registradas para los filtros seleccionados."
-          />
+          />)}
         </div>
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">

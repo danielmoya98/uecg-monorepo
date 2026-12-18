@@ -1,5 +1,5 @@
+import { ListEmptyState, SwissEmptyState } from '@/shared/ui'
 import { useRouteContext } from '@tanstack/react-router'
-import { ShieldAlert } from 'lucide-react'
 
 import { useUsersData } from '../hooks/use-users-data'
 import { UsersHeader } from './users-header'
@@ -53,19 +53,24 @@ export default function UsersPage() {
   // Alerta de Acceso Restringido síncrono
   if (!canManageUsers) {
     return (
-      <div className="flex flex-col items-center justify-center p-12 text-center border border-red-200 bg-red-50/50 shadow-sm w-full min-h-[400px]">
-        <div className="w-16 h-16 bg-red-50 border border-red-200 rounded-full flex items-center justify-center mb-5 animate-pulse">
-          <ShieldAlert className="w-8 h-8 text-red-600" />
-        </div>
-        <h3 className="text-xl font-black uppercase tracking-tighter text-red-800 mb-2">
-          Acceso Restringido
-        </h3>
-        <p className="text-xs text-red-700 font-bold uppercase tracking-widest max-w-md leading-relaxed">
-          Tu cuenta no cuenta con las facultades operativas suficientes para gestionar usuarios en el servidor.
-        </p>
+      <div className="border border-uecg-line bg-uecg-card w-full min-h-[400px] flex items-center justify-center">
+        <SwissEmptyState variant="no-permission" title="Tu rol no tiene acceso a la gestión de usuarios" />
       </div>
     )
   }
+
+  // Estado vacío: «sin resultados» si hay filtros, «sin datos» en el primer uso.
+  const emptyState = (
+    <ListEmptyState
+      entity="usuarios"
+      filtered={searchTerm.trim() !== '' || filterRole !== 'Todos'}
+      onClearFilters={() => {
+        setSearchTerm('')
+        setFilterRole('Todos')
+      }}
+      createAction={{ label: 'Registrar usuario', onClick: () => handleAction('create') }}
+    />
+  )
 
   return (
     <div className="flex flex-col gap-6 w-full relative animate-in fade-in duration-300 min-h-[calc(100vh-140px)] justify-between pb-8">
@@ -91,14 +96,14 @@ export default function UsersPage() {
         {/* CONTENIDOS DE VISTAS (Condicional Tabla/Grid) */}
         <div className="w-full mt-2">
           {viewMode === 'table' ? (
-            <UsersTable
+            <UsersTable emptyState={emptyState}
               users={displayUsers}
               isPending={isPending}
               isFetching={isFetching}
               onAction={handleAction}
             />
           ) : (
-            <UsersGrid
+            <UsersGrid emptyState={emptyState}
               users={displayUsers}
               isPending={isPending}
               isFetching={isFetching}

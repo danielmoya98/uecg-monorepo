@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import { ShieldCheck } from 'lucide-react'
 import { SwissEmptyState, Skeleton } from '@/shared/ui'
 import type { Role } from '../api/rbac.service'
@@ -8,9 +9,11 @@ interface RoleGridProps {
   roles: Role[]
   isPending?: boolean
   onAction: (mode: RoleDrawerMode, role: Role) => void
+  /** Estado vacío que arma la página (sin datos o sin resultados con filtros). */
+  emptyState?: ReactNode
 }
 
-export const RoleGrid = ({ roles, isPending = false, onAction }: RoleGridProps) => {
+export const RoleGrid = ({ roles, isPending = false, onAction, emptyState }: RoleGridProps) => {
   if (isPending) {
     return (
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 pb-16">
@@ -35,11 +38,11 @@ export const RoleGrid = ({ roles, isPending = false, onAction }: RoleGridProps) 
   if (roles.length === 0) {
     return (
       <div className="border border-uecg-line bg-white shadow-sm">
-        <SwissEmptyState
+        {emptyState ?? (<SwissEmptyState
           icon={ShieldCheck}
           title="Sin Roles Encontrados"
           description="No se encontraron roles coincidentes en el sistema."
-        />
+        />)}
       </div>
     )
   }

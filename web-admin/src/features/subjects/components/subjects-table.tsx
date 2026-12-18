@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import { useState, useRef, useEffect } from 'react'
 import { MoreVertical, Edit, Trash2 } from 'lucide-react'
 import { SwissTableContainer, SwissEmptyState, Skeleton, IconButton } from '@/shared/ui'
@@ -11,6 +12,8 @@ interface SubjectsTableProps {
   onAction: (mode: DrawerMode, subject: Subject) => void
   onToggleStatus?: (subject: Subject) => void
   canManage: boolean
+  /** Estado vacío que arma la página (sin datos o sin resultados con filtros). */
+  emptyState?: ReactNode
 }
 
 export default function SubjectsTable({
@@ -19,6 +22,7 @@ export default function SubjectsTable({
   isFetching,
   onAction,
   canManage,
+  emptyState,
 }: SubjectsTableProps) {
   return (
     <SwissTableContainer isFetching={isFetching} isPending={isPending}>
@@ -78,10 +82,10 @@ export default function SubjectsTable({
           ) : subjects.length === 0 ? (
             <tr>
               <td colSpan={canManage ? 6 : 5} className="p-0">
-                <SwissEmptyState
+                {emptyState ?? (<SwissEmptyState
                   title="Sin materias encontradas"
                   description="No se hallaron asignaturas para los filtros seleccionados."
-                />
+                />)}
               </td>
             </tr>
           ) : (

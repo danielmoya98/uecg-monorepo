@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import { m } from 'framer-motion'
 import { Calendar, CalendarCheck, CalendarDays, CalendarX, Plus, Edit, Settings2, CalendarOff, CalendarRange, Power, PowerOff, RefreshCcw, Trash2 } from 'lucide-react'
 
@@ -110,6 +111,8 @@ export interface AcademicYearsTableProps {
   onStatusChange: (id: string, status: 'ACTIVE' | 'CLOSED') => void
   isUpdatingStatus: boolean
   updatingId?: string
+  /** Estado vacío que arma la página (sin datos o sin resultados con filtros). */
+  emptyState?: ReactNode
 }
 
 export const AcademicYearsTable = ({
@@ -123,6 +126,7 @@ export const AcademicYearsTable = ({
   onStatusChange,
   isUpdatingStatus,
   updatingId,
+  emptyState,
 }: AcademicYearsTableProps) => {
 
   return (
@@ -145,10 +149,10 @@ export const AcademicYearsTable = ({
             ) : years.length === 0 ? (
               <tr>
                 <td colSpan={4} className="p-0">
-                  <SwissEmptyState
+                  {emptyState ?? (<SwissEmptyState
                     title="No se encontraron gestiones"
                     description="No hay años lectivos registrados para el criterio de búsqueda."
-                  />
+                  />)}
                 </td>
               </tr>
             ) : (

@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import { ArrowRight, Trash2 } from 'lucide-react'
 import { SwissEmptyState, Skeleton, Button, IconButton } from '@/shared/ui'
 import type { PhysicalSpace } from '../types/physical-spaces.types'
@@ -8,6 +9,8 @@ interface PhysicalSpacesGridProps {
   onEdit: (space: PhysicalSpace) => void
   onDeletePrompt: (space: PhysicalSpace) => void
   canManage: boolean
+  /** Estado vacío que arma la página (sin datos o sin resultados con filtros). */
+  emptyState?: ReactNode
 }
 
 const getBadgeStyles = (type: string) => {
@@ -32,6 +35,7 @@ export default function PhysicalSpacesGrid({
   onEdit,
   onDeletePrompt,
   canManage,
+  emptyState,
 }: PhysicalSpacesGridProps) {
   return (
     <div
@@ -48,10 +52,10 @@ export default function PhysicalSpacesGrid({
         </div>
       ) : spaces.length === 0 ? (
         <div className="border border-uecg-line bg-white shadow-sm">
-          <SwissEmptyState
+          {emptyState ?? (<SwissEmptyState
             title="Infraestructura Vacía"
             description="No se encontraron espacios físicos registrados para los filtros seleccionados."
-          />
+          />)}
         </div>
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">

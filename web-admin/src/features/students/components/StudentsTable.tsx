@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import { useState } from "react";
 import { Eye, Trash2, Printer, QrCode, Users, Bell, FolderCheck, CheckSquare, Square, Award } from "lucide-react";
 import { SwissTableContainer, SwissEmptyState, SwissBatchActionBar, SwissCopyButton } from "@/shared/ui";
@@ -196,6 +197,8 @@ interface StudentsTableProps {
   onOpenAnnualReport?: (student: StudentRow) => void;
   onDownloadBulletin: (id: string, name: string) => void;
   capabilities?: StudentCapabilities;
+  /** Estado vacío que arma la página (sin datos o sin resultados con filtros). */
+  emptyState?: ReactNode;
 }
 
 export default function StudentsTable({
@@ -210,6 +213,7 @@ export default function StudentsTable({
   onOpenAnnualReport,
   onDownloadBulletin,
   capabilities = FULL_CAPABILITIES,
+  emptyState,
 }: StudentsTableProps) {
   const batchSelection = useBatchSelection(enrollments);
   const [isExportingRude, setIsExportingRude] = useState(false);
@@ -303,10 +307,10 @@ export default function StudentsTable({
             ) : enrollments.length === 0 ? (
               <tr>
                 <td colSpan={6} className="p-0">
-                  <SwissEmptyState
+                  {emptyState ?? (<SwissEmptyState
                     title="Búsqueda sin resultados"
                     description="No se encontraron estudiantes para los filtros actuales."
-                  />
+                  />)}
                 </td>
               </tr>
             ) : (

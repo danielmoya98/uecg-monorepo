@@ -1,3 +1,4 @@
+import { ListEmptyState } from '@/shared/ui'
 import { useState } from 'react'
 import { createLazyFileRoute, useRouteContext } from '@tanstack/react-router'
 import { useEnrollmentsData } from '@/features/enrollments/hooks/use-enrollments-data'
@@ -57,6 +58,19 @@ function EnrollmentsPage() {
 
   // 4. Renderizado Orquestado con Cero Lógica Inline
 
+  // Estado vacío: «sin resultados» si hay filtros, «sin datos» en el primer uso.
+  const emptyState = (
+    <ListEmptyState
+      entity="solicitudes de inscripción"
+      filtered={searchTerm.trim() !== '' || filterType !== 'TODOS'}
+      onClearFilters={() => {
+        setSearchTerm('')
+        setFilterType('TODOS')
+      }}
+      createAction={canManageEnrollments ? { label: 'Nueva inscripción', to: '/enrollments/new' } : undefined}
+    />
+  )
+
   return (
     <div className="flex flex-col gap-6 w-full relative animate-in fade-in duration-300 min-h-[calc(100vh-140px)]">
       <EnrollmentsHeader
@@ -77,7 +91,7 @@ function EnrollmentsPage() {
 
       {/* Renderizado condicional de vistas */}
       {viewMode === 'table' ? (
-        <EnrollmentsTable
+        <EnrollmentsTable emptyState={emptyState}
           enrollments={enrollments}
           isPending={isPending}
           isFetching={isFetching}
@@ -88,7 +102,7 @@ function EnrollmentsPage() {
           canManage={canManageEnrollments}
         />
       ) : (
-        <EnrollmentsGrid
+        <EnrollmentsGrid emptyState={emptyState}
           enrollments={enrollments}
           isPending={isPending}
           isFetching={isFetching}

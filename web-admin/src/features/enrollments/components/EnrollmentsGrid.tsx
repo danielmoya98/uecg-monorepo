@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import { Check, Printer, X } from "lucide-react";
 import { SwissEmptyState } from "@/shared/ui";
 import { Spinner, Skeleton, Button, IconButton } from '@/shared/ui'
@@ -12,6 +13,8 @@ interface EnrollmentsGridProps {
   onApprove: (enrollment: EnrollmentRow) => void;
   onReject: (id: string, studentName?: string) => void;
   canManage: boolean;
+  /** Estado vacío que arma la página (sin datos o sin resultados con filtros). */
+  emptyState?: ReactNode;
 }
 
 const getBadgeStyles = (type: string) => {
@@ -35,6 +38,7 @@ export default function EnrollmentsGrid({
   onApprove,
   onReject,
   canManage,
+    emptyState,
 }: EnrollmentsGridProps) {
   return (
     <div
@@ -51,10 +55,10 @@ export default function EnrollmentsGrid({
         </div>
       ) : enrollments.length === 0 ? (
         <div className="border border-uecg-line bg-white shadow-sm">
-          <SwissEmptyState
+          {emptyState ?? (<SwissEmptyState
             title="Bandeja Vacía"
             description="No hay solicitudes pendientes de revisión."
-          />
+          />)}
         </div>
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
