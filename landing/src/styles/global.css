@@ -14,6 +14,10 @@
   --color-ok: #15803d;
   --color-warn: #b45309;
   --color-bad: #b91c1c;
+  /* Nivel educativo: mismos valores que el panel web y la app (IDEAS_FUTURAS §11). */
+  --color-level-inicial: #db2777;
+  --color-level-primaria: #0284c7;
+  --color-level-secundaria: #7c3aed;
   --font-sans: 'Jost', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
 }
