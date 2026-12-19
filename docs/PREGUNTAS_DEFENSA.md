@@ -192,7 +192,7 @@ El QR solo identifica; la autorización la decide el servidor: valida el víncul
 La app pide PIN/sesión; las sesiones se pueden revocar desde el panel (o cambiando la contraseña), y el access token caduca en 15 minutos.
 
 **53. ⚠️ ¿Los tokens del celular se guardan cifrados?**
-En `flutter_secure_storage` sí, pero hoy además queda una copia en `shared_preferences` para abrir la app rápido. Está identificado como pendiente (`TODO(token-storage)`): leerlos solo del almacenamiento cifrado y migrar la copia. El PIN ya se guarda solo cifrado.
+Sí. Los tokens, el perfil y el PIN están solo en `flutter_secure_storage` (Keystore/Keychain). Las versiones anteriores dejaban una copia en `shared_preferences`; desde el 2026-12-19 la app la mueve al almacenamiento cifrado y la borra al actualizarse.
 
 **54. ⚠️ ¿Qué pasa si falta `ENCRYPTION_KEY`?**
 Se deriva de `JWT_SECRET` y se registra un error en producción. Recomendación: definirla siempre y no rotarla sin migrar los datos cifrados (en la demo se usó la misma clave al copiar la base a Neon).

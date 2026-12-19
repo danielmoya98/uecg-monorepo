@@ -45,7 +45,7 @@ class WebOnlyScreen extends ConsumerWidget {
                 child: OutlinedButton(
                   onPressed: () async {
                     await ref.read(authProvider.notifier).logout();
-                    if (context.mounted) context.go('/welcome');
+                    if (context.mounted) context.go('/login');
                   },
                   child: const Text('CERRAR SESIÓN'),
                 ),

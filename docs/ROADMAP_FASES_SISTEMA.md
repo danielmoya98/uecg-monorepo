@@ -136,7 +136,8 @@ flowchart LR
 
 ### 📱 Acceso a la app móvil
 
-#### ⏳ Pendiente (TODO prioritario): recordar la última cuenta e iniciar sesión con huella — observación de la defensa
+#### ✅ Hecho (2026-12-19): recordar la última cuenta y desbloquear con huella — observación de la defensa
+* Queda como idea futura volver a entrar con huella después de cerrar sesión (nivel B, toca la API).
 * **Origen:** observación y recomendación del tribunal en la defensa del proyecto de grado (2026-12-17).
 * **Qué se pide:**
   1. Que la app **recuerde la última cuenta**: la persona toca su tarjeta y solo escribe la contraseña.
@@ -177,7 +178,8 @@ flowchart LR
 
 ### 🔐 Seguridad
 
-#### ⏳ Pendiente (TODO futuro): tokens de la app móvil también en texto plano
+#### ✅ Hecho (2026-12-19): tokens de la app móvil solo cifrados
+* **Solución:** la sesión y el perfil se guardan solo en Keystore/Keychain, con copia en memoria. Al actualizar la app, la copia sin cifrar se mueve y se borra. Falta medir el arranque en un celular de gama baja. Lo que sigue describe el problema original.
 * **Problema:** `mobile/lib/core/services/secure_storage_service.dart` guarda el access token, el refresh token y el perfil del usuario en `flutter_secure_storage` (Keystore/Keychain), pero además deja una copia en `shared_preferences` (sin cifrar) para leerlos al instante al abrir la app. `getToken()` y `getRefreshToken()` leen primero esa copia. El PIN rápido sí se guarda solo cifrado. Marcado con `TODO(token-storage)`.
 * **Impacto en el documento de grado:** la frase "las credenciales se almacenan cifradas (Keystore/Keychain)" del canal móvil no es del todo exacta mientras exista la copia.
 * **Qué falta:**

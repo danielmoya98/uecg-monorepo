@@ -459,7 +459,7 @@ Que el color ayude a leer la interfaz. Hoy, en la población escolar, el color d
 
 ## 12. 📱 Recordar la última cuenta e iniciar sesión con huella (observación de la defensa)
 
-> **Prioridad alta.** Observación y recomendación del tribunal en la defensa (2026-12-17). Solo documentada, sin implementar.
+> **Prioridad alta.** Observación y recomendación del tribunal en la defensa (2026-12-17). **Hecho el 2026-12-19** (tokens solo cifrados, recordar cuenta y huella nivel A). Falta solo el nivel B. Si se registra otra huella en el celular, la app desactiva la opción y pide el PIN (se detecta en Android).
 
 ### 12.1 Qué se pide
 1. **Recordar la última cuenta:** la app muestra la cuenta con la que se entró la última vez. La persona la toca y **solo escribe la contraseña**.

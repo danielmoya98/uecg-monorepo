@@ -2,12 +2,12 @@
 <resources>
     <!-- Android 12+ siempre muestra su splash de sistema: se pinta del azul
          institucional con el escudo para que empalme con la app. -->
-    <style name="LaunchTheme" parent="@android:style/Theme.Black.NoTitleBar">
+    <style name="LaunchTheme" parent="Theme.AppCompat.NoActionBar">
         <item name="android:windowBackground">@drawable/launch_background</item>
         <item name="android:windowSplashScreenBackground">@color/splash_background</item>
         <item name="android:windowSplashScreenAnimatedIcon">@drawable/android12_splash</item>
     </style>
-    <style name="NormalTheme" parent="@android:style/Theme.Black.NoTitleBar">
+    <style name="NormalTheme" parent="Theme.AppCompat.NoActionBar">
         <item name="android:windowBackground">?android:colorBackground</item>
         <!-- La app tiene su propio modo oscuro: evita que MIUI/Android la invierta a la fuerza. -->
         <item name="android:forceDarkAllowed">false</item>

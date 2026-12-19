@@ -1,6 +1,9 @@
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+/// Sesión, perfil, PIN y cuentas recordadas: solo en el almacenamiento cifrado del
+/// sistema (Keystore / Keychain), con una copia en memoria para leerlos al instante.
+/// En las preferencias (sin cifrar) solo queda si ya se vio la bienvenida.
 class SecureStorageService {
   static const _secureStorage = FlutterSecureStorage(
     aOptions: AndroidOptions(
@@ -19,6 +22,8 @@ class SecureStorageService {
   static const _quickPinKey = 'uecg_quick_pin_hash';
   static const _pinAttemptsKey = 'uecg_quick_pin_attempts';
   static const _cachedUserKey = 'uecg_cached_user_profile';
+  static const _biometricKey = 'uecg_biometric_unlock';
+  static const _accountsKey = 'uecg_remembered_accounts';
   static const _onboardingSeenKey = 'uecg_onboarding_seen';
 
   // ==========================================
@@ -28,104 +33,44 @@ class SecureStorageService {
   static Future<void> init() async {
     try {
       _prefs = await SharedPreferences.getInstance();
-      
-      // Precarga de valores en memoria para acceso síncrono instantáneo
-      final token = _prefs?.getString(_tokenKey);
-      if (token != null && token.isNotEmpty) _memCache[_tokenKey] = token;
 
-      final refreshToken = _prefs?.getString(_refreshTokenKey);
-      if (refreshToken != null && refreshToken.isNotEmpty) _memCache[_refreshTokenKey] = refreshToken;
-
-      // Versiones anteriores guardaban el PIN en texto plano en las preferencias:
-      // se mueve al almacenamiento cifrado y se borra de ahí.
-      final legacyPin = _prefs?.getString(_quickPinKey);
-      if (legacyPin != null) {
-        if (legacyPin.isNotEmpty) {
+      // Versiones anteriores dejaban una copia sin cifrar: se mueve y se borra.
+      for (final key in [_tokenKey, _refreshTokenKey, _cachedUserKey, _quickPinKey]) {
+        final legacy = _prefs?.getString(key);
+        if (legacy == null) continue;
+        if (legacy.isNotEmpty) {
+          if (key != _quickPinKey) _memCache[key] = legacy;
           try {
-            await _secureStorage.write(key: _quickPinKey, value: legacyPin);
+            await _secureStorage.write(key: key, value: legacy);
           } catch (_) {}
         }
-        await _prefs?.remove(_quickPinKey);
+        await _prefs?.remove(key);
       }
-
-      final user = _prefs?.getString(_cachedUserKey);
-      if (user != null && user.isNotEmpty) _memCache[_cachedUserKey] = user;
 
       final onboarding = _prefs?.getString(_onboardingSeenKey);
       if (onboarding != null) _memCache[_onboardingSeenKey] = onboarding;
     } catch (_) {}
+
+    // En paralelo: el arranque espera una sola lectura, no cuatro.
+    await Future.wait([_tokenKey, _refreshTokenKey, _cachedUserKey, _accountsKey].map(_read));
   }
 
   // ==========================================
   // TOKENS (ACCESS TOKEN & REFRESH TOKEN)
   // ==========================================
-  // TODO(token-storage): los tokens y el perfil también se copian sin cifrar en
-  // SharedPreferences para leerlos al instante; guardarlos solo en el almacenamiento
-  // cifrado. Ver docs/ROADMAP_FASES_SISTEMA.md, sección Seguridad.
 
-  static Future<void> saveToken(String token) async {
-    _memCache[_tokenKey] = token;
-    _prefs?.setString(_tokenKey, token);
-    try {
-      await _secureStorage.write(key: _tokenKey, value: token);
-    } catch (_) {}
-  }
+  static Future<void> saveToken(String token) => _write(_tokenKey, token);
 
-  static Future<String?> getToken() async {
-    if (_memCache.containsKey(_tokenKey) && _memCache[_tokenKey] != null && _memCache[_tokenKey]!.isNotEmpty) {
-      return _memCache[_tokenKey];
-    }
-    final fromPrefs = _prefs?.getString(_tokenKey);
-    if (fromPrefs != null && fromPrefs.isNotEmpty) {
-      _memCache[_tokenKey] = fromPrefs;
-      return fromPrefs;
-    }
-    try {
-      final val = await _secureStorage.read(key: _tokenKey);
-      if (val != null && val.isNotEmpty) {
-        _memCache[_tokenKey] = val;
-        _prefs?.setString(_tokenKey, val);
-        return val;
-      }
-    } catch (_) {}
-    return null;
-  }
+  static Future<String?> getToken() => _read(_tokenKey);
 
-  static Future<void> saveRefreshToken(String token) async {
-    _memCache[_refreshTokenKey] = token;
-    _prefs?.setString(_refreshTokenKey, token);
-    try {
-      await _secureStorage.write(key: _refreshTokenKey, value: token);
-    } catch (_) {}
-  }
+  static Future<void> saveRefreshToken(String token) => _write(_refreshTokenKey, token);
 
-  static Future<String?> getRefreshToken() async {
-    if (_memCache.containsKey(_refreshTokenKey) && _memCache[_refreshTokenKey] != null && _memCache[_refreshTokenKey]!.isNotEmpty) {
-      return _memCache[_refreshTokenKey];
-    }
-    final fromPrefs = _prefs?.getString(_refreshTokenKey);
-    if (fromPrefs != null && fromPrefs.isNotEmpty) {
-      _memCache[_refreshTokenKey] = fromPrefs;
-      return fromPrefs;
-    }
-    try {
-      final val = await _secureStorage.read(key: _refreshTokenKey);
-      if (val != null && val.isNotEmpty) {
-        _memCache[_refreshTokenKey] = val;
-        _prefs?.setString(_refreshTokenKey, val);
-        return val;
-      }
-    } catch (_) {}
-    return null;
-  }
+  static Future<String?> getRefreshToken() => _read(_refreshTokenKey);
 
   static Future<void> deleteToken() async {
     _memCache.remove(_tokenKey);
     _memCache.remove(_refreshTokenKey);
     _memCache.remove(_cachedUserKey);
-    _prefs?.remove(_tokenKey);
-    _prefs?.remove(_refreshTokenKey);
-    _prefs?.remove(_cachedUserKey);
     try {
       await _secureStorage.delete(key: _tokenKey);
       await _secureStorage.delete(key: _refreshTokenKey);
@@ -214,9 +159,22 @@ class SecureStorageService {
     } catch (_) {}
   }
 
-  static Future<void> removeQuickPin() async {
-    _prefs?.remove(_quickPinKey);
+  static Future<bool> isBiometricUnlockEnabled() async {
     try {
+      return await _secureStorage.read(key: _biometricKey) == 'true';
+    } catch (_) {
+      return false;
+    }
+  }
+
+  static Future<void> setBiometricUnlock(bool enabled) => enabled
+      ? _secureStorage.write(key: _biometricKey, value: 'true')
+      : _secureStorage.delete(key: _biometricKey);
+
+  /// También apaga la huella: sin PIN no habría con qué entrar si el sensor falla.
+  static Future<void> removeQuickPin() async {
+    try {
+      await _secureStorage.delete(key: _biometricKey);
       await _secureStorage.delete(key: _quickPinKey);
       await _secureStorage.delete(key: _pinAttemptsKey);
     } catch (_) {}
@@ -226,30 +184,37 @@ class SecureStorageService {
   // USER PROFILE CACHE (OFFLINE RESILIENCE)
   // ==========================================
 
-  static Future<void> saveCachedUser(String userJson) async {
-    _memCache[_cachedUserKey] = userJson;
-    _prefs?.setString(_cachedUserKey, userJson);
+  static Future<void> saveCachedUser(String userJson) => _write(_cachedUserKey, userJson);
+
+  static Future<String?> getCachedUser() => _read(_cachedUserKey);
+
+  // ==========================================
+  // CUENTAS RECORDADAS (sobreviven al cierre de sesión)
+  // ==========================================
+
+  /// Precargadas en [init]: el login las muestra sin parpadear.
+  static String? get rememberedAccounts => _memCache[_accountsKey];
+
+  static Future<void> saveRememberedAccounts(String json) => _write(_accountsKey, json);
+
+  // ==========================================
+  // LECTURA Y ESCRITURA CIFRADA
+  // ==========================================
+
+  /// Si el equipo no deja guardar, el valor vale solo mientras la app esté abierta.
+  static Future<void> _write(String key, String value) async {
+    _memCache[key] = value;
     try {
-      await _secureStorage.write(key: _cachedUserKey, value: userJson);
+      await _secureStorage.write(key: key, value: value);
     } catch (_) {}
   }
 
-  static Future<String?> getCachedUser() async {
-    if (_memCache.containsKey(_cachedUserKey) && _memCache[_cachedUserKey] != null && _memCache[_cachedUserKey]!.isNotEmpty) {
-      return _memCache[_cachedUserKey];
-    }
-    final fromPrefs = _prefs?.getString(_cachedUserKey);
-    if (fromPrefs != null && fromPrefs.isNotEmpty) {
-      _memCache[_cachedUserKey] = fromPrefs;
-      return fromPrefs;
-    }
+  static Future<String?> _read(String key) async {
+    final cached = _memCache[key];
+    if (cached != null && cached.isNotEmpty) return cached;
     try {
-      final val = await _secureStorage.read(key: _cachedUserKey);
-      if (val != null && val.isNotEmpty) {
-        _memCache[_cachedUserKey] = val;
-        _prefs?.setString(_cachedUserKey, val);
-        return val;
-      }
+      final value = await _secureStorage.read(key: key);
+      if (value != null && value.isNotEmpty) return _memCache[key] = value;
     } catch (_) {}
     return null;
   }

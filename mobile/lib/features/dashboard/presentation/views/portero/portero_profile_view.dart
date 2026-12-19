@@ -45,7 +45,7 @@ class PorteroProfileView extends ConsumerWidget {
     );
     if (confirmed != true) return;
     await ref.read(authProvider.notifier).logout();
-    if (context.mounted) context.go('/welcome');
+    if (context.mounted) context.go('/login');
   }
 
   @override
@@ -135,7 +135,7 @@ class PorteroProfileView extends ConsumerWidget {
                 const Divider(height: 24),
                 _ActionTile(
                   icon: Icons.pin_outlined,
-                  title: 'PIN DE ACCESO RÁPIDO',
+                  title: 'PIN Y HUELLA',
                   subtitle: 'Ingreso veloz al iniciar el turno',
                   onTap: () => _sheet(context, const PinSetupModal()),
                 ),

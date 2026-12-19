@@ -56,7 +56,7 @@ class ParentProfileView extends ConsumerWidget {
     );
     if (confirmed != true) return;
     await ref.read(authProvider.notifier).logout();
-    if (context.mounted) context.go('/welcome');
+    if (context.mounted) context.go('/login');
   }
 
   @override
@@ -196,7 +196,7 @@ class ParentProfileView extends ConsumerWidget {
                 const Divider(height: 24),
                 _ActionTile(
                   icon: Icons.pin_outlined,
-                  title: 'PIN DE ACCESO RÁPIDO',
+                  title: 'PIN Y HUELLA',
                   subtitle: 'Acceso veloz y modo sin internet',
                   onTap: () => _sheet(context, const PinSetupModal()),
                 ),

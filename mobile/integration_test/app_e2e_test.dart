@@ -20,7 +20,6 @@ import 'package:uecg_app/features/dashboard/presentation/screens/portero_dashboa
 import 'package:uecg_app/features/dashboard/presentation/screens/student_dashboard.dart';
 import 'package:uecg_app/features/dashboard/presentation/screens/teacher_dashboard.dart';
 import 'package:uecg_app/features/dashboard/presentation/screens/web_only_screen.dart';
-import 'package:uecg_app/features/onboarding/presentation/screens/welcome_screen.dart';
 import 'package:uecg_app/main.dart';
 
 import 'support/it_env.dart';
@@ -58,6 +57,7 @@ void expectNoErrorStates(String where) {
 
 Future<void> startApp(WidgetTester tester) async {
   await SecureStorageService.deleteToken();
+  await SecureStorageService.saveRememberedAccounts('[]');
   await SecureStorageService.setOnboardingSeen(true);
   // Tamaño de teléfono (390×844) para validar el diseño móvil.
   tester.view.physicalSize = const Size(1170, 2532);
@@ -86,7 +86,7 @@ Future<void> logoutFromProfile(WidgetTester tester) async {
   await tester.tap(button);
   await pumpFor(tester, const Duration(milliseconds: 800));
   await tester.tap(find.widgetWithText(TextButton, 'CERRAR SESIÓN'));
-  await waitFor(tester, find.byType(WelcomeScreen));
+  await waitFor(tester, find.byType(LoginScreen));
 }
 
 void main() {
