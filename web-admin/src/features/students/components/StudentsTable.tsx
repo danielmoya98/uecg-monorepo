@@ -7,6 +7,7 @@ import { Spinner, Skeleton, IconButton, RowActions } from '@/shared/ui'
 import type { StudentRow } from '../types/student-row'
 import { FULL_CAPABILITIES, type StudentCapabilities } from "../constants/capabilities";
 import { toast } from "sonner";
+import { exportPdf } from "@/shared/lib/downloads";
 import { exportRudeBatch, RUDE_BATCH_MAX } from "../lib/export-rude-batch";
 import { levelClasses } from "@/shared/lib/level-colors"
 import { Tooltip } from "@/shared/ui/tooltip"
@@ -241,19 +242,14 @@ export default function StudentsTable({
       toast.warning(`Se exportarán los primeros ${RUDE_BATCH_MAX} de ${ids.length} seleccionados (máximo por lote).`);
     }
     setIsExportingRude(true);
-    const toastId = "rude-batch";
-    toast.loading("Preparando formularios RUDE...", { id: toastId });
-    try {
-      const count = await exportRudeBatch(ids, (done, total) =>
-        toast.loading(`Obteniendo datos ${done} de ${total}...`, { id: toastId }),
-      );
-      toast.success(`RUDE de ${count} estudiante(s) descargado en un PDF.`, { id: toastId });
-      batchSelection.clearSelection();
-    } catch {
-      toast.error("No se pudo generar el PDF de los RUDE. Intenta de nuevo.", { id: toastId });
-    } finally {
-      setIsExportingRude(false);
-    }
+    const count = Math.min(ids.length, RUDE_BATCH_MAX);
+    const ok = await exportPdf({
+      title: `Fichas RUDE · ${count} estudiante${count === 1 ? "" : "s"}`,
+      errorMessage: "No se pudo generar el PDF de los RUDE. Intenta de nuevo.",
+      run: (report) => exportRudeBatch(ids, report),
+    });
+    if (ok) batchSelection.clearSelection();
+    setIsExportingRude(false);
   };
 
   return (

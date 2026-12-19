@@ -9,7 +9,7 @@ interface EnrollmentsGridProps {
   isPending: boolean;
   isFetching: boolean;
   generatingPdfId: string | null;
-  onPrint: (id: string) => void;
+  onPrint: (id: string, studentName?: string) => void;
   onApprove: (enrollment: EnrollmentRow) => void;
   onReject: (id: string, studentName?: string) => void;
   canManage: boolean;
@@ -110,7 +110,7 @@ export default function EnrollmentsGrid({
                 {/* Botones de acción */}
                 <div className="p-3 bg-white flex items-center justify-between gap-2">
                   <IconButton label="Ver ficha RUDE" size="sm"
-                    onClick={() => onPrint(req.id)}
+                    onClick={() => onPrint(req.id, req.studentName)}
                     disabled={generatingPdfId === req.id}
                   >
                     {generatingPdfId === req.id ? (

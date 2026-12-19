@@ -1,9 +1,8 @@
 import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
-import { toast } from 'sonner'
 import { api } from '@/shared/api/client'
-import { apiErrorMessage } from '@/shared/api/api-error'
-import { fileNameFromDisposition, previewPdf } from '@/shared/lib/pdf-preview'
+import { exportPdf } from '@/shared/lib/downloads'
+import { fileNameFromDisposition } from '@/shared/lib/pdf-preview'
 
 export type AttendanceRangeType = 'DAY' | 'WEEK' | 'MONTH' | 'RANGE'
 
@@ -36,31 +35,43 @@ export function useAttendanceExportOptions(enabled: boolean, academicYearId?: st
   })
 }
 
+const dayLabel = (iso?: string) => (iso ? iso.split('-').reverse().join('/') : '')
+
+/** «Semana del 15/12/2026»: distingue una planilla de otra en el centro de descargas. */
+function attendanceRangeLabel({ range, date, from, to, classroomIds }: AttendanceSheetParams): string {
+  const period = {
+    DAY: `Día ${dayLabel(date)}`,
+    WEEK: `Semana del ${dayLabel(date)}`,
+    MONTH: `Mes ${dayLabel(date).slice(3)}`,
+    RANGE: `Del ${dayLabel(from)} al ${dayLabel(to)}`,
+  }[range]
+  const count = classroomIds?.length ?? 0
+  return `${period} · ${count === 0 ? 'todos los cursos' : count === 1 ? '1 curso' : `${count} cursos`}`
+}
+
 /** Genera la planilla de asistencia en PDF y la abre en el visor (el API limita el alcance por rol). */
 export function useAttendanceSheetExport() {
   const [isExporting, setIsExporting] = useState(false)
 
   const exportSheet = async (params: AttendanceSheetParams): Promise<boolean> => {
-    const toastId = toast.loading('Generando PDF...', {
-      description: 'Armando la planilla de asistencia.',
-    })
     setIsExporting(true)
-    try {
-      const response = await api.post('/reports/attendance-sheet', params, {
-        responseType: 'blob',
-        timeout: 120000,
-      })
-      const blob = new Blob([response.data], { type: 'application/pdf' })
-      const fileName = fileNameFromDisposition(response.headers?.['content-disposition'], 'Planilla_asistencia.pdf')
-      previewPdf(blob, fileName, 'Planilla de asistencia')
-      toast.dismiss(toastId)
-      return true
-    } catch (error) {
-      toast.error(apiErrorMessage(error, 'No se pudo generar la planilla en PDF.'), { id: toastId })
-      return false
-    } finally {
-      setIsExporting(false)
-    }
+    const ok = await exportPdf({
+      title: 'Planilla de asistencia',
+      detail: attendanceRangeLabel(params),
+      errorMessage: 'No se pudo generar la planilla en PDF.',
+      run: async () => {
+        const response = await api.post('/reports/attendance-sheet', params, {
+          responseType: 'blob',
+          timeout: 120000,
+        })
+        return {
+          blob: response.data,
+          fileName: fileNameFromDisposition(response.headers?.['content-disposition'], 'Planilla_asistencia.pdf'),
+        }
+      },
+    })
+    setIsExporting(false)
+    return ok
   }
 
   return { isExporting, exportSheet }

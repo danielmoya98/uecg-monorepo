@@ -1,18 +1,17 @@
 import { EnrollmentsService } from "@/features/enrollments/api/enrollments.service";
 import type { EnrollmentDetails } from "@/features/enrollments/types/enrollments.types";
-import { previewPdf } from "@/shared/lib/pdf-preview"
 
 /** Tope por lote: cada RUDE son 3 hojas; más de esto vuelve lento el navegador. */
 export const RUDE_BATCH_MAX = 60;
 
 /**
- * Descarga en un solo PDF el formulario RUDE de las inscripciones elegidas.
+ * Arma en un solo PDF el formulario RUDE de las inscripciones elegidas.
  * Pide los datos de 4 en 4 y avisa el avance con `onProgress(hechos, total)`.
  */
 export async function exportRudeBatch(
   enrollmentIds: string[],
   onProgress?: (done: number, total: number) => void,
-): Promise<number> {
+): Promise<{ blob: Blob; fileName: string }> {
   const ids = enrollmentIds.slice(0, RUDE_BATCH_MAX);
   const details: EnrollmentDetails[] = new Array(ids.length);
   let done = 0;
@@ -33,6 +32,5 @@ export async function exportRudeBatch(
 
   const now = new Date(); // fecha local (Bolivia), no UTC
   const day = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
-  previewPdf(blob, `RUDE_${details.length}_estudiantes_${day}.pdf`, `Fichas RUDE · ${details.length} estudiantes`);
-  return details.length;
+  return { blob, fileName: `RUDE_${details.length}_estudiantes_${day}.pdf` };
 }

@@ -7,8 +7,8 @@ import { Menu } from "lucide-react";
 import type { ReactNode } from "react";
 import { useMobileNav } from "./mobile-nav.store";
 
-/** `search`: buscador global que inyecta la capa app (vive en features, que shared no puede importar). */
-export function TopNav({ search }: { search?: ReactNode }) {
+/** `search` y `downloads`: buscador y centro de descargas que inyecta la capa app (viven en features). */
+export function TopNav({ search, downloads }: { search?: ReactNode; downloads?: ReactNode }) {
   // 🟢 Consumo de seguridad síncrono inyectado desde el Layout
   const { user } = useRouteContext({ from: '/_authenticated' });
   const toggleNav = useMobileNav((s) => s.toggle);
@@ -33,6 +33,7 @@ export function TopNav({ search }: { search?: ReactNode }) {
         <div className="h-6 w-px bg-uecg-line hidden md:block" />
 
         <div className="flex items-center gap-2">
+          {downloads}
           <NotificationBell />
           {!isAdmin && <ThemeSwitcher />}
         </div>

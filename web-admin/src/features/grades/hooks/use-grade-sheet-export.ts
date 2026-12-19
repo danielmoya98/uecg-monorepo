@@ -1,8 +1,8 @@
 import { useState } from 'react'
 import { toast } from 'sonner'
 import { api } from '@/shared/api/client'
-import { apiErrorMessage } from '@/shared/api/api-error'
-import { fileNameFromDisposition, previewPdf } from '@/shared/lib/pdf-preview'
+import { exportPdf } from '@/shared/lib/downloads'
+import { fileNameFromDisposition } from '@/shared/lib/pdf-preview'
 
 export type GradeSheetType = 'TRIMESTER' | 'ANNUAL'
 
@@ -17,6 +17,8 @@ export function useGradeSheetExport() {
     type: GradeSheetType
     classroomId: string
     trimesterId?: string
+    /** Curso y trimestre, para reconocer el archivo en el centro de descargas. */
+    label?: string
   }) => {
     if (!params.classroomId) {
       toast.error('Selecciona un curso para exportar.')
@@ -27,28 +29,27 @@ export function useGradeSheetExport() {
       return
     }
 
-    const toastId = toast.loading('Generando PDF...', {
-      description: 'Armando la sábana de notas.',
-    })
     setIsExporting(true)
-    try {
-      const response = await api.post('/reports/grade-sheet', params, {
-        responseType: 'blob',
-        timeout: 120000,
-      })
-      const blob = new Blob([response.data], { type: 'application/pdf' })
-
-      const fileName = fileNameFromDisposition(
-        response.headers?.['content-disposition'],
-        `Sabana_${params.type === 'ANNUAL' ? 'anual' : 'trimestral'}.pdf`,
-      )
-      previewPdf(blob, fileName, params.type === 'ANNUAL' ? 'Sábana anual de notas' : 'Sábana trimestral de notas')
-      toast.dismiss(toastId)
-    } catch (error) {
-      toast.error(apiErrorMessage(error, 'No se pudo generar la sábana en PDF.'), { id: toastId })
-    } finally {
-      setIsExporting(false)
-    }
+    const { label, ...body } = params
+    await exportPdf({
+      title: params.type === 'ANNUAL' ? 'Sábana anual de notas' : 'Sábana trimestral de notas',
+      detail: label,
+      errorMessage: 'No se pudo generar la sábana en PDF.',
+      run: async () => {
+        const response = await api.post('/reports/grade-sheet', body, {
+          responseType: 'blob',
+          timeout: 120000,
+        })
+        return {
+          blob: response.data,
+          fileName: fileNameFromDisposition(
+            response.headers?.['content-disposition'],
+            `Sabana_${params.type === 'ANNUAL' ? 'anual' : 'trimestral'}.pdf`,
+          ),
+        }
+      },
+    })
+    setIsExporting(false)
   }
 
   return { isExporting, exportSheet }

@@ -1,4 +1,5 @@
 import { api } from '@/shared/api/client'
+import { apiErrorMessage } from '@/shared/api/api-error'
 import { toast } from 'sonner'
 import { logger } from '@/shared/utils/logger'
 
@@ -27,7 +28,7 @@ export async function downloadFileFromApi(endpoint: string, defaultFileName: str
     toast.success('Descarga completada', { id: loadingToast })
   } catch (error) {
     logger.error('Error descargando archivo:', error)
-    toast.error('Error de autorización o red al descargar el archivo', { id: loadingToast })
+    toast.error(apiErrorMessage(error, 'No se pudo descargar el archivo. Intenta de nuevo.'), { id: loadingToast })
   }
 }
 

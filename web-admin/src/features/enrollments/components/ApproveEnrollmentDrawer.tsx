@@ -1,5 +1,5 @@
 import { useState, useEffect, useMemo } from "react";
-import { CheckCircle, ShieldCheck, Key, FileCheck, FileText, Users } from "lucide-react";
+import { CheckCircle, ShieldCheck, Key, FileCheck, Users } from "lucide-react";
 import { toast } from "sonner";
 import type { EnrollmentDetails } from "../types/enrollments.types";
 import { useMutation, useQueryClient, useQuery } from "@tanstack/react-query";
@@ -8,9 +8,8 @@ import { EnrollmentsService } from "../api/enrollments.service";
 import { Spinner, Button, DrawerActions, FieldStatus } from '@/shared/ui'
 import { useStudentCheck } from '../hooks/use-student-check'
 import { DOCUMENT_REQUIREMENTS } from '../constants/document-requirements'
-import { logger } from '@/shared/utils/logger'
 import { apiErrorMessage } from '@/shared/api/api-error'
-import { previewPdf } from '@/shared/lib/pdf-preview'
+import { exportPdf } from '@/shared/lib/downloads'
 
 
 interface Props {
@@ -72,21 +71,19 @@ export default function ApproveEnrollmentDrawer({ isOpen, onClose, enrollment }:
   // PDF GEN (Intacto, corregida la ruta del template)
   const generatePDF = async (filename: string, pdfData: EnrollmentDetails) => {
     setIsGeneratingPdf(true);
-    toast("Generando la ficha RUDE...", { icon: <FileText className="w-4 h-4" /> });
-    try {
-      const { pdf } = await import("@react-pdf/renderer");
-      const { default: RudePdfTemplate } = await import("./RudePdfTemplate");
-      const blob = await pdf(<RudePdfTemplate data={pdfData} />).toBlob();
-      previewPdf(blob, filename, "Ficha RUDE");
-      toast.success("Inscripción aprobada.");
-      onClose();
-    } catch (error) {
-      logger.error(error);
-      toast.error("Error al compilar el PDF");
-      onClose();
-    } finally {
-      setIsGeneratingPdf(false);
-    }
+    const student = pdfData.student;
+    const name = [student?.names, student?.lastNamePaterno].filter(Boolean).join(" ");
+    await exportPdf({
+      title: name ? `Ficha RUDE · ${name}` : "Ficha RUDE",
+      errorMessage: "La inscripción se aprobó, pero no se pudo generar la ficha RUDE.",
+      run: async () => {
+        const { pdf } = await import("@react-pdf/renderer");
+        const { default: RudePdfTemplate } = await import("./RudePdfTemplate");
+        return { blob: await pdf(<RudePdfTemplate data={pdfData} />).toBlob(), fileName: filename };
+      },
+    });
+    setIsGeneratingPdf(false);
+    onClose();
   };
 
   // MUTACION (Intacto)
