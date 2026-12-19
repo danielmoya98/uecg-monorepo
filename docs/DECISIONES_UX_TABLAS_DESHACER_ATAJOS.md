@@ -7,7 +7,7 @@
 
 ## 1. Casillas de selección en tablas (acciones en lote)
 
-### 1.1 Situación actual
+### 1.1 Situación antes del cambio
 
 | Tabla | Casillas | Acción en lote hoy |
 |---|---|---|
@@ -24,6 +24,15 @@ La barra (`SwissBatchActionBar`) ya acepta `onDelete` / `onExport`, pero ninguna
 - Las acciones en lote respetan los mismos permisos que la acción individual.
 
 ### 1.3 Acciones en lote propuestas (por prioridad)
+
+> **Hecho el 2026-12-19** en las siete tablas de abajo (`shared/lib/batch.ts`, `use-batch-selection.ts`, `swiss-batch-action-bar.tsx`). Cómo quedó:
+> - Sin endpoints nuevos: se usa la acción individual, 4 a la vez, con sus mismos permisos y auditoría. Lo que falla queda seleccionado para reintentar.
+> - La selección se conserva al cambiar de página o filtro; la barra dice cuántos están fuera de la vista.
+> - Con «Deshacer»: folder y sanciones cumplidas. Con confirmación: credenciales, cerrar sesiones, carnets nuevos, aprobar RUDE y justificaciones.
+> - Usuarios: no se desactiva en lote a quien tiene cursos a cargo. Imprimir credenciales genera contraseñas nuevas.
+> - Actualizaciones RUDE: solo se aprueba lo que se abrió con «Auditar»; si el tutor lo reenvió después, se salta.
+> - Aviso a tutores: lista con un botón de WhatsApp por persona, además del push.
+> - Topes por PDF: 60 boletines, 90 carnets (9 por hoja, doble cara), 40 credenciales, 100 citaciones (2 por hoja).
 
 | Prioridad | Tabla | Acciones | Notas |
 |---|---|---|---|
@@ -533,7 +542,7 @@ Decisiones:
 
 1. Preferencias de atajos (mostrar teclas / activar atajos) + registro central + ayuda «?».
 2. Unificar Ctrl+K y migrar Población escolar / Inscripciones a `PageHeaderButton`.
-3. Acciones en lote de Población escolar (boletines, carnets) y de Usuarios (o retirar sus casillas).
+3. ~~Acciones en lote de Población escolar (boletines, carnets) y de Usuarios~~ **Hecho** (§1.3).
 4. Deshacer en salida autónoma, sanciones y continuidad (sin cambios de API).
 5. Deshacer en folder físico y cursos/espacios (requiere API).
 6. Rediseño del encabezado y pie del sidebar (tras elegir A o B y la variante chica del escudo).
@@ -581,7 +590,7 @@ Decisiones:
 | **Tablas inteligentes** | `SwissTableContainer` y `SwissPagination` existen; 10 tablas con encabezado fijo; **ninguna ordena por columna**; 15 sin el contenedor (§11.4) | Primero: Población escolar, Inscripciones, Usuarios, Auditoría, Justificaciones, Regencia | Encabezado fijo en todas; hover de fila con acciones al pasar el cursor; **ordenar por columna** (las paginadas lo piden a la API: **requiere API**); mostrar u ocultar columnas y densidad, recordados por usuario; primera columna fija en grillas anchas (notas, Pre-SIE) | 5 |
 | **Filtros avanzados** | `SwissSelect` en cada página; solo 1 página tiene "limpiar filtros" | Población escolar (nivel, curso, turno, estado, género, folder), Inscripciones (estado, fecha), Auditoría (usuario, módulo, fechas), Justificaciones (curso, estado, fecha), Regencia (tipo, estado, curso), Usuarios (rol, estado), Actualizaciones RUDE | **Chips de filtros activos** con ✕ y "Limpiar todo"; contador de resultados; **filtros en la URL** (search params de TanStack Router): se pueden compartir y Atrás funciona; más adelante, "Mis vistas" guardadas | 4 |
 | **Menú contextual (⋮)** | `ActionMenu` en 6 archivos; Población escolar tiene muchos botones sueltos por fila (kárdex, retirar, carnet, tutores, informe anual, boletín) | Población escolar, Usuarios, Cursos, Materias, Espacios, Gestiones, Roles, Inscripciones, Citaciones | 1 o 2 acciones frecuentes visibles, el resto en ⋮; destructivas al final, en rojo y separadas; solo las acciones que el rol puede usar. **Duplicar** en materias, cursos (crear un paralelo), períodos de clase, roles y gestión (clonar la anterior) | 3 |
-| **Acciones en lote** | Decidido en §1 | Tabla de §1.3 | Además: contador animado en la barra, confirmación (15.4) en las que notifican, deshacer en las reversibles | 4-5 |
+| **Acciones en lote** | **Hecho el 2026-12-19** (§1.3) | Tabla de §1.3 | Además: contador animado en la barra, confirmación (15.4) en las que notifican, deshacer en las reversibles | 4-5 |
 | **Historial de actividad** | Auditoría es una tabla global y no guarda qué cambió (`IDEAS_FUTURAS.md` §5.1) | Pestaña **"Historial"** en el drawer del estudiante (inscripción, cambios RUDE, notas, faltas, citaciones, salidas); también en usuario, inscripción y nota | Línea de tiempo con ícono por tipo, responsable, fecha y antes/después (requiere el modo auditor) | 5 (6 con antes/después) |
 
 ### 15.4 Formularios y confirmaciones

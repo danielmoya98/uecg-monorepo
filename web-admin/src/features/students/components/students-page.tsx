@@ -13,6 +13,8 @@ import { useStudentDrawers } from "../hooks/use-student-drawers";
 import { StudentsHeader } from "./StudentsHeader";
 import StudentsFilters from "./StudentsFilters";
 import StudentsTable from "./StudentsTable";
+import { StudentsBatchBar } from "./students-batch-bar";
+import { useBatchSelection } from "@/shared/hooks";
 import StudentsGrid from "./StudentsGrid";
 import StudentsPagination from "./StudentsPagination";
 
@@ -53,6 +55,10 @@ export default function StudentsPage() {
     refetch,
   } = useStudentsData();
   const { values: filters, page, setPage } = list;
+
+  // Acciones en lote: la selección vive aquí para no perderse al cambiar de página o de vista.
+  const selection = useBatchSelection<StudentRow>(enrollments);
+  const hasBatchActions = capabilities.manage || capabilities.identity || capabilities.bulletin;
 
   // Estados visuales locales
   const [viewMode, setViewMode] = useState<"table" | "grid">("table");
@@ -230,6 +236,7 @@ export default function StudentsPage() {
       {/* RENDERIZADO CONDICIONAL DE VISTAS */}
       {viewMode === "table" ? (
         <StudentsTable emptyState={emptyState}
+          selection={hasBatchActions ? selection : undefined}
           enrollments={enrollments}
           isPending={isPending}
           isFetching={isFetching}
@@ -264,6 +271,10 @@ export default function StudentsPage() {
         totalItems={meta.total}
         onPageChange={setPage}
       />
+
+      {hasBatchActions && viewMode === "table" && (
+        <StudentsBatchBar selection={selection} capabilities={capabilities} year={currentYear?.year} />
+      )}
 
       {/* PORTALES DE DIÁLOGOS Y CAJONES (DRAWERS) */}
       <StudentKardexDrawer

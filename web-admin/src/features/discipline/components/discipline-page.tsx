@@ -1,8 +1,14 @@
 import { useWorkingYear } from '@/features/academic-years/hooks/use-working-year'
 import React, { useState, useMemo } from 'react';
-import { FileText, UserCheck, AlertTriangle, Clock, Plus, CheckCircle2, XCircle, MessageSquare, Send } from 'lucide-react';
+import { FileText, UserCheck, AlertTriangle, Clock, Plus, CheckCircle2, XCircle, MessageSquare, Send, Printer, CalendarDays } from 'lucide-react';
 import { toast } from 'sonner';
 import { useQuery } from '@tanstack/react-query';
+import { useRouteContext } from '@tanstack/react-router';
+import { useBatchBusy, useBatchSelection } from '@/shared/hooks';
+import { capBatch, plural, runBatch } from '@/shared/lib/batch';
+import { exportPdf } from '@/shared/lib/downloads';
+import { CITATION_BATCH_MAX, exportCitations } from '../lib/export-citations';
+import { matchesWhen, WHEN_OPTIONS } from '../lib/citation-dates';
 import { useResetOnChange } from '@/shared/hooks/use-reset-on-change';
 import { DisciplineService } from '../api/discipline.service';
 import { EnrollmentsService } from '@/features/enrollments/api/enrollments.service';
@@ -26,14 +32,14 @@ import { PageHeader, PageHeaderButton } from '@/shared/ui/page-header';
 import { SwissEmptyState } from '@/shared/ui/swiss-empty-state';
 import { StudentPicker, type PickedStudent } from './student-picker'
 import { classroomLabel } from '../lib/classroom-label';
-import { Spinner, Button, DateField, Tabs, FilterChips, SwissSelect, SwissFormSelect, SwissTextarea } from '@/shared/ui'
+import { Spinner, Button, DateField, Tabs, FilterChips, SwissSelect, SwissFormSelect, SwissTextarea, SelectBox, SwissBatchActionBar } from '@/shared/ui'
 import { logger } from '@/shared/utils/logger'
 import { asApiError, apiErrorMessage } from '@/shared/api/api-error'
 import { matchesWords } from '@/shared/lib/search'
 import { offerUndo } from '@/shared/lib/optimistic'
 import { useUrlFilters } from '@/shared/hooks/use-url-filters'
 
-const DISCIPLINE_FILTERS = { tab: 'kardex', fault: 'ALL', sanction: 'ALL', citation: 'ALL', classroom: 'ALL' };
+const DISCIPLINE_FILTERS = { tab: 'kardex', fault: 'ALL', sanction: 'ALL', citation: 'ALL', classroom: 'ALL', when: 'ALL' };
 const STICKY_TAB = ['tab'] as const;
 
 const FAULT_OPTIONS = [
@@ -212,10 +218,51 @@ export default function DisciplinePage() {
       return (
         matchesWords(hay, search) &&
         (filters.citation === 'ALL' || c.status === filters.citation) &&
+        matchesWhen(c.scheduledDate, filters.when) &&
         (filters.classroom === 'ALL' || studentClassroom(c.student) === filters.classroom)
       );
     });
   }, [citations, search, filters]);
+
+  // Acciones en lote: sanciones cumplidas (con «Deshacer») e imprimir citaciones.
+  const { can } = useRouteContext({ from: '/_authenticated' });
+  const canManage = can('manage:all', 'Discipline');
+  const recordSelection = useBatchSelection(filteredRecords);
+  const citationSelection = useBatchSelection(filteredCitations);
+  const [batchBusy, during] = useBatchBusy();
+
+  const fulfillSelected = () =>
+    during(async () => {
+      const rows = recordSelection.selectedItems;
+      const pending = rows.filter((r) => r.sanctionStatus === 'ACTIVE');
+      const skipped = rows.length - pending.length;
+      if (!pending.length) return void toast.info('Ninguna de las elegidas tiene una sanción vigente.');
+      const { failed } = await runBatch({
+        items: pending,
+        nameOf: (r) => studentFullName(r.student),
+        progress: 'Marcando sanciones cumplidas',
+        success: (n) => plural(n, 'sanción cumplida', 'sanciones cumplidas'),
+        description: skipped ? `${skipped} no ${skipped === 1 ? 'estaba vigente y no cambió' : 'estaban vigentes y no cambiaron'}.` : undefined,
+        run: (r) => DisciplineService.updateSanctionStatus(r.id, 'FULFILLED'),
+        undo: (r) => DisciplineService.updateSanctionStatus(r.id, r.sanctionStatus),
+        refresh: () => boardQuery.refetch(),
+      });
+      const failedIds = failed.map((f) => f.item.id);
+      recordSelection.deselect(rows.map((r) => r.id).filter((id) => !failedIds.includes(id)));
+    });
+
+  const printSelected = () =>
+    during(async () => {
+      const valid = citationSelection.selectedItems.filter((c) => c.status !== 'CANCELLED');
+      if (!valid.length) return void toast.info('Las citaciones elegidas están canceladas.');
+      const items = capBatch(valid, CITATION_BATCH_MAX);
+      const ok = await exportPdf({
+        title: `Citaciones · ${items.length}`,
+        errorMessage: 'No se pudo generar el PDF de las citaciones.',
+        run: () => exportCitations(items),
+      });
+      if (ok) citationSelection.clearSelection();
+    });
 
   // Handlers
   const resetRecordForm = () => {
@@ -426,6 +473,15 @@ export default function DisciplinePage() {
               placeholder="Todos los estados"
             />
           )}
+          {activeTab === 'citations' && (
+            <SwissSelect
+              value={filters.when}
+              onChange={(when) => list.set({ when })}
+              options={WHEN_OPTIONS}
+              placeholder="Todas las fechas"
+              icon={CalendarDays}
+            />
+          )}
         </div>
       </div>
 
@@ -463,6 +519,13 @@ export default function DisciplinePage() {
               value: nameOf(CITATION_OPTIONS, filters.citation),
               onRemove: () => list.set({ citation: '' }),
             },
+          activeTab === 'citations' &&
+            filters.when !== 'ALL' && {
+              key: 'when',
+              label: 'Cita',
+              value: nameOf(WHEN_OPTIONS, filters.when),
+              onRemove: () => list.set({ when: '' }),
+            },
         ]}
       />
 
@@ -485,6 +548,16 @@ export default function DisciplinePage() {
             <table className="w-full text-left border-collapse">
               <thead>
                 <tr className="border-b border-uecg-line bg-uecg-surface/50 text-caption font-bold uppercase tracking-wider text-uecg-secondary">
+                  {canManage && (
+                    <th className="py-2.5 px-3 text-center w-10">
+                      <SelectBox
+                        label="Seleccionar todo lo que se ve"
+                        checked={recordSelection.isAllSelected}
+                        indeterminate={recordSelection.isIndeterminate}
+                        onToggle={recordSelection.toggleSelectAll}
+                      />
+                    </th>
+                  )}
                   <th className="py-2.5 px-3">Fecha</th>
                   <th className="py-2.5 px-3">Estudiante / Curso</th>
                   <th className="py-2.5 px-3">Tipificación</th>
@@ -500,6 +573,15 @@ export default function DisciplinePage() {
                   const hasCitation = (r.citations?.length ?? 0) > 0;
                   return (
                     <tr key={r.id} className="hover:bg-uecg-surface/25 transition-colors">
+                      {canManage && (
+                        <td className="py-3 px-3 text-center w-10">
+                          <SelectBox
+                            label={`Seleccionar la falta de ${studentFullName(r.student)}`}
+                            checked={recordSelection.isSelected(r.id)}
+                            onToggle={() => recordSelection.toggleSelect(r.id)}
+                          />
+                        </td>
+                      )}
                       <td className="py-3 px-3 text-uecg-secondary whitespace-nowrap">
                         {formatDate(r.incidentDate)}
                       </td>
@@ -594,6 +676,14 @@ export default function DisciplinePage() {
             <table className="w-full text-left border-collapse">
               <thead>
                 <tr className="border-b border-uecg-line bg-uecg-surface/50 text-caption font-bold uppercase tracking-wider text-uecg-secondary">
+                  <th className="py-2.5 px-3 text-center w-10">
+                    <SelectBox
+                      label="Seleccionar todo lo que se ve"
+                      checked={citationSelection.isAllSelected}
+                      indeterminate={citationSelection.isIndeterminate}
+                      onToggle={citationSelection.toggleSelectAll}
+                    />
+                  </th>
                   <th className="py-2.5 px-3">Correlativo</th>
                   <th className="py-2.5 px-3">Estudiante & Tutor</th>
                   <th className="py-2.5 px-3">Motivo</th>
@@ -625,6 +715,13 @@ export default function DisciplinePage() {
 
                   return (
                     <tr key={c.id} className="hover:bg-uecg-surface/25 transition-colors">
+                      <td className="py-3 px-3 text-center w-10">
+                        <SelectBox
+                          label={`Seleccionar la citación ${c.citationNumber}`}
+                          checked={citationSelection.isSelected(c.id)}
+                          onToggle={() => citationSelection.toggleSelect(c.id)}
+                        />
+                      </td>
                       <td className="py-3 px-3 font-bold text-uecg-primary whitespace-nowrap">
                         {c.citationNumber}
                       </td>
@@ -712,6 +809,30 @@ export default function DisciplinePage() {
             </table>
           )}
         </SwissTableContainer>
+      )}
+
+      {activeTab === 'kardex' ? (
+        <SwissBatchActionBar
+          key="kardex"
+          selectedCount={recordSelection.selectedCount}
+          hiddenCount={recordSelection.hiddenCount}
+          entity={['falta', 'faltas']}
+          onClear={recordSelection.clearSelection}
+          busy={batchBusy}
+          actions={[
+            canManage && { label: 'Marcar cumplidas', icon: CheckCircle2, variant: 'primary', onClick: () => void fulfillSelected() },
+          ]}
+        />
+      ) : (
+        <SwissBatchActionBar
+          key="citations"
+          selectedCount={citationSelection.selectedCount}
+          hiddenCount={citationSelection.hiddenCount}
+          entity={['citación', 'citaciones']}
+          onClear={citationSelection.clearSelection}
+          busy={batchBusy}
+          actions={[{ label: 'Imprimir citaciones', icon: Printer, variant: 'primary', onClick: () => void printSelected() }]}
+        />
       )}
 
       {/* DRAWER: REGISTRAR FALTA DISCIPLINARIA */}

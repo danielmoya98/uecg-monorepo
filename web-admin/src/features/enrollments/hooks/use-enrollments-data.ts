@@ -17,6 +17,7 @@ interface RawEnrollment {
   createdAt: string;
   status: string;
   academicYear?: { year: number; status: string };
+  receivedDocuments?: { physicalFolder?: boolean } | null;
   classroom?: {
     grade: string;
     section: string;
@@ -54,6 +55,7 @@ export const useEnrollmentsData = (canReadEnrollments: boolean) => {
       date: new Date(e.date || e.createdAt).toLocaleDateString(),
       status: e.status,
       rudeCode: e.student?.rudeCode,
+      hasPhysicalFolder: !!e.receivedDocuments?.physicalFolder,
       // La cola de revisión es de todas las gestiones: se indica a cuál pertenece cada inscripción.
       classroom: `${e.classroom ? `${e.classroom.grade} "${e.classroom.section}"` : "Sin asignar"}${e.academicYear ? ` · ${e.academicYear.year}` : ""}`,
     })) || [];

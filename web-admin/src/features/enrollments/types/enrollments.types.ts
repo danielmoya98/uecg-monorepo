@@ -20,6 +20,7 @@ export interface EnrollmentRow {
   rudeCode?: string;
   /** Curso legible («Primero "A"») o «Sin asignar». */
   classroom: string;
+  hasPhysicalFolder?: boolean;
 }
 
 export interface EnrollmentMeta {

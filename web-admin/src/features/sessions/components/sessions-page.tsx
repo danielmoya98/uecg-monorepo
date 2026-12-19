@@ -1,12 +1,20 @@
 import { useState } from 'react'
+import { useQueryClient } from '@tanstack/react-query'
+import { useBatchBusy, useBatchSelection } from '@/shared/hooks'
+import { plural, runBatch } from '@/shared/lib/batch'
+import { SessionsService } from '../api/sessions.service'
 import { LogOut, MonitorSmartphone, Globe, Smartphone, BellRing, ShieldAlert, Users } from 'lucide-react'
 import { PageHeader } from '@/shared/ui/page-header'
 import { DrawerShell, DrawerBody } from '@/shared/ui/drawer-shell'
-import { SwissEmptyState, SwissPagination, SwissSearchInput, SwissSelect, SwissTableContainer, Spinner, Button, SkeletonTableRows } from '@/shared/ui'
+import { SwissEmptyState, SwissPagination, SwissSearchInput, SwissSelect, SwissTableContainer, Spinner, Button, SkeletonTableRows, SelectBox, SwissBatchActionBar, confirm as askConfirm } from '@/shared/ui'
 import { useSessions } from '../hooks/use-sessions'
 import type { AdminSession } from '../types/sessions.types'
 import { roleLabel } from '@/shared/constants/role-labels'
 import { Tooltip } from '@/shared/ui/tooltip'
+
+/** La sesión propia no se cierra desde aquí (la API tampoco lo permite). */
+const isSelectable = (s: AdminSession) => !s.isCurrent
+const NO_SESSIONS: AdminSession[] = []
 
 type Pending = { kind: 'one' | 'user'; session: AdminSession } | null
 
@@ -33,7 +41,41 @@ export default function SessionsPage() {
     useSessions()
   const [pending, setPending] = useState<Pending>(null)
 
-  const sessions = data?.data ?? []
+  const sessions = data?.data ?? NO_SESSIONS
+  const queryClient = useQueryClient()
+  const selection = useBatchSelection(sessions, { isSelectable })
+  const [batchBusy, during] = useBatchBusy()
+
+  const closeSelected = async () => {
+    const rows = selection.selectedItems
+    const people = new Set(rows.map((s) => s.userId)).size
+    const ok = await askConfirm({
+      title: `¿Cerrar ${plural(rows.length, 'sesión', 'sesiones')} de ${plural(people, 'persona', 'personas')}?`,
+      consequences: [
+        'Tendrán que volver a ingresar en esos dispositivos, en menos de un minuto.',
+        'Lo que estén escribiendo sin guardar se puede perder.',
+        'Queda registrado en la auditoría.',
+      ],
+      confirmLabel: 'Cerrar sesiones',
+      tone: 'danger',
+    })
+    if (!ok) return
+    await during(async () => {
+      const { failed } = await runBatch({
+        items: rows,
+        nameOf: (s) => s.user.fullName,
+        progress: 'Cerrando sesiones',
+        success: (n) => plural(n, 'sesión cerrada', 'sesiones cerradas'),
+        run: (s) => SessionsService.revoke(s.id),
+        refresh: () => {
+          void queryClient.invalidateQueries({ queryKey: ['system-audit-logs'] })
+          return queryClient.invalidateQueries({ queryKey: ['admin-sessions'] })
+        },
+      })
+      const failedIds = failed.map((f) => f.item.id)
+      selection.deselect(rows.map((s) => s.id).filter((id) => !failedIds.includes(id)))
+    })
+  }
   const meta = data?.meta
   const busy = revokeMutation.isPending || revokeUserMutation.isPending
 
@@ -75,6 +117,14 @@ export default function SessionsPage() {
         <table className="w-full text-left border-collapse text-xs">
           <thead className="sticky top-0 z-10 bg-gray-50 border-b border-uecg-line">
             <tr className="text-micro font-black uppercase tracking-widest text-uecg-gray">
+              <th className="px-3 py-3.5 w-10 text-center">
+                <SelectBox
+                  label="Seleccionar todas las de esta página"
+                  checked={selection.isAllSelected}
+                  indeterminate={selection.isIndeterminate}
+                  onToggle={selection.toggleSelectAll}
+                />
+              </th>
               <th className="px-4 py-3.5">Usuario</th>
               <th className="px-4 py-3.5">Dispositivo</th>
               <th className="px-4 py-3.5">IP</th>
@@ -84,10 +134,10 @@ export default function SessionsPage() {
           </thead>
           <tbody>
             {isLoading ? (
-              <SkeletonTableRows rows={6} columns={5} />
+              <SkeletonTableRows rows={6} columns={6} />
             ) : sessions.length === 0 ? (
               <tr>
-                <td colSpan={5} className="p-0">
+                <td colSpan={6} className="p-0">
                   <SwissEmptyState icon={MonitorSmartphone} title="Sin sesiones" description="No hay sesiones que coincidan con los filtros." />
                 </td>
               </tr>
@@ -96,7 +146,16 @@ export default function SessionsPage() {
                 const mobile = s.deviceType.startsWith('MOBILE')
                 const DeviceIcon = mobile ? Smartphone : Globe
                 return (
-                  <tr key={s.id} className="border-b border-uecg-line hover:bg-blue-50/20 transition-colors">
+                  <tr key={s.id} className={`border-b border-uecg-line hover:bg-blue-50/20 transition-colors ${selection.isSelected(s.id) ? 'bg-blue-50/30 dark:bg-blue-950/20' : ''}`}>
+                    <td className="px-3 py-3 text-center">
+                      <SelectBox
+                        label={`Seleccionar la sesión de ${s.user.fullName} en ${s.deviceName || 'dispositivo desconocido'}`}
+                        checked={selection.isSelected(s.id)}
+                        onToggle={() => selection.toggleSelect(s.id)}
+                        disabled={s.isCurrent}
+                        disabledReason="es tu sesión actual"
+                      />
+                    </td>
                     <td className="px-4 py-3">
                       <div className="flex flex-col">
                         <span className="font-black text-xs uppercase tracking-tight text-uecg-text">{s.user.fullName}</span>
@@ -157,6 +216,15 @@ export default function SessionsPage() {
       {meta && (
         <SwissPagination page={page} totalPages={meta.totalPages} totalItems={meta.total} onPageChange={setPage} />
       )}
+
+      <SwissBatchActionBar
+        selectedCount={selection.selectedCount}
+        hiddenCount={selection.hiddenCount}
+        entity={['sesión', 'sesiones']}
+        onClear={selection.clearSelection}
+        busy={batchBusy}
+        actions={[{ label: 'Cerrar sesiones', icon: LogOut, variant: 'danger', onClick: () => void closeSelected() }]}
+      />
 
       <DrawerShell
         isOpen={!!pending}

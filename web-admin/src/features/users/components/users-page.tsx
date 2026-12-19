@@ -1,12 +1,15 @@
 import { FilterChips, ListEmptyState, SwissEmptyState } from '@/shared/ui'
 import { ROLE_OPTIONS, USER_STATUS_OPTIONS } from '../lib/user-filter-options'
+import { useCallback } from 'react'
 import { useRouteContext } from '@tanstack/react-router'
+import { useBatchSelection } from '@/shared/hooks'
 
 import { useUsersData } from '../hooks/use-users-data'
 import { UsersHeader } from './users-header'
 import UsersFilters from './users-filters'
 import UsersTable from './users-table'
-import UsersGrid from './users-grid'
+import UsersGrid, { type DisplayUser } from './users-grid'
+import { UsersBatchBar } from './users-batch-bar'
 import UsersPagination from './users-pagination'
 import UserDrawer from './user-drawer'
 
@@ -46,6 +49,8 @@ export default function UsersPage() {
     resetPasswordMutation,
   } = useUsersData()
   const { values: filters, page, setPage } = list
+  const isSelectable = useCallback((u: DisplayUser) => u.id !== user?.id, [user?.id])
+  const selection = useBatchSelection<DisplayUser>(displayUsers, { isSelectable })
 
   // Alerta de Acceso Restringido síncrono
   if (!canManageUsers) {
@@ -115,6 +120,8 @@ export default function UsersPage() {
         <div className="w-full mt-2">
           {viewMode === 'table' ? (
             <UsersTable emptyState={emptyState}
+              selection={selection}
+              currentUserId={user?.id}
               users={displayUsers}
               isPending={isPending}
               isFetching={isFetching}
@@ -138,6 +145,10 @@ export default function UsersPage() {
         totalItems={meta.total}
         onPageChange={setPage}
       />
+
+      {viewMode === 'table' && (
+        <UsersBatchBar selection={selection} canCloseSessions={can('manage:all', 'Session')} />
+      )}
 
       {/* DRAWER LATERAL CONTROLADO PORTAL */}
       <UserDrawer
