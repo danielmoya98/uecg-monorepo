@@ -38,6 +38,8 @@ interface Props {
   request: DataUpdateRequest | null;
   onSuccess: () => void;
   canManage: boolean; // 🔥 Propiedad ABAC inyectada
+  /** Se mostraron los cambios de una solicitud que se puede aprobar. */
+  onReviewed?: (diff: DataUpdateDiff) => void;
 }
 
 function DiffRow({ change }: { change: DiffFieldChange }) {
@@ -63,7 +65,7 @@ function DiffRow({ change }: { change: DiffFieldChange }) {
   );
 }
 
-export const DiffUpdateDrawer = ({ isOpen, onClose, request, onSuccess, canManage }: Props) => {
+export const DiffUpdateDrawer = ({ isOpen, onClose, request, onSuccess, canManage, onReviewed }: Props) => {
   const queryClient = useQueryClient();
   const drawerRef = useRef<HTMLDivElement>(null);
   const [isRejecting, setIsRejecting] = useState(false);
@@ -84,6 +86,10 @@ export const DiffUpdateDrawer = ({ isOpen, onClose, request, onSuccess, canManag
     staleTime: 0,
     gcTime: 0,
   });
+
+  useEffect(() => {
+    if (isOpen && diff?.canApprove) onReviewed?.(diff);
+  }, [isOpen, diff, onReviewed]);
 
   const approveMutation = useMutation({
     mutationFn: () => DataUpdatesService.approve(request!.id),

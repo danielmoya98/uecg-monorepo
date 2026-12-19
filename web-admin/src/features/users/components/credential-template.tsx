@@ -276,7 +276,8 @@ export interface CredentialTemplateProps {
   issuedAt?: string
 }
 
-export const CredentialTemplate = ({
+/** Credencial de una persona (una hoja). */
+const CredentialPage = ({
   mode,
   fullName,
   role,
@@ -295,145 +296,158 @@ export const CredentialTemplate = ({
   const isReset = mode === 'reset'
 
   return (
-    <Document>
-      <Page size="A4" style={styles.page}>
-        <View style={styles.container}>
-          {/* CUERPO SUPERIOR */}
-          <View>
-            {/* CABECERA INSTITUCIONAL */}
-            <View style={styles.header}>
-              <View style={styles.headerLeft}>
-                <View style={styles.logoBox}>
-                  <Text style={styles.logoText}>UECG</Text>
-                </View>
-                <View style={styles.titleBlock}>
-                  <Text style={styles.institutionTitle}>{institutionName}</Text>
-                  <Text style={styles.documentTitle}>
-                    {isReset
-                      ? 'Restauración de acceso al sistema'
-                      : 'Credencial de acceso al sistema'}
-                  </Text>
-                  <Text style={styles.documentSubtitle}>
-                    Acreditación Ministerial & Puesta en Marcha Digital • Sucre, Bolivia
-                  </Text>
-                </View>
+    <Page size="A4" style={styles.page}>
+      <View style={styles.container}>
+        {/* CUERPO SUPERIOR */}
+        <View>
+          {/* CABECERA INSTITUCIONAL */}
+          <View style={styles.header}>
+            <View style={styles.headerLeft}>
+              <View style={styles.logoBox}>
+                <Text style={styles.logoText}>UECG</Text>
               </View>
-
-              <View style={styles.headerRight}>
-                <Text style={styles.headerOfficeText}>Administración / SIE</Text>
-                <Text style={styles.headerRueText}>SIE: 80480061</Text>
-              </View>
-            </View>
-
-            {/* SECCIÓN 1: DATOS DEL TITULAR */}
-            <View style={styles.section}>
-              <View style={styles.sectionHeader}>
-                <Text style={styles.sectionTitle}>1. Titular de la Cuenta Institucional</Text>
-              </View>
-              <View style={styles.grid}>
-                <View style={styles.gridCol2}>
-                  <Text style={styles.label}>Nombre Completo</Text>
-                  <Text style={styles.value}>{fullName || 'Nombre de Usuario'}</Text>
-                </View>
-                <View style={styles.gridCol2}>
-                  <Text style={styles.label}>Rol / Perfil Asignado</Text>
-                  <Text style={styles.value}>{role}</Text>
-                </View>
-                <View style={styles.gridCol2}>
-                  <Text style={styles.label}>Cédula de Identidad</Text>
-                  <Text style={styles.value}>{ci || 'REGISTRADO EN EXPEDIENTE'}</Text>
-                </View>
-                <View style={styles.gridCol2}>
-                  <Text style={styles.label}>Estado de la Cuenta</Text>
-                  <Text style={styles.value}>HABILITADO (ACTIVO)</Text>
-                </View>
-              </View>
-            </View>
-
-            {/* SECCIÓN 2: CREDENCIALES DE ACCESO */}
-            <View style={styles.section}>
-              <View style={styles.sectionHeader}>
-                <Text style={styles.sectionTitle}>2. Credenciales Maestras de Autenticación</Text>
-              </View>
-              <View style={styles.credentialsCard}>
-                <View style={styles.credRow}>
-                  <View>
-                    <Text style={styles.label}>Correo Institucional (Usuario de Acceso)</Text>
-                    <Text style={styles.value}>{generatedEmail || 'usuario@uecg.edu.bo'}</Text>
-                  </View>
-                  <Text style={styles.credBadge}>Perfil {role}</Text>
-                </View>
-
-                <View style={{ marginTop: 4 }}>
-                  <Text style={styles.label}>
-                    {isReset
-                      ? 'Nueva Contraseña Temporal Generada'
-                      : 'Contraseña Temporal de Primer Ingreso'}
-                  </Text>
-                  <View style={styles.passwordRow}>
-                    <Text style={styles.passwordBox}>{generatedPassword || '********'}</Text>
-                  </View>
-                </View>
-              </View>
-
-              <View style={styles.noteBox}>
-                <Text style={styles.noteText}>
-                  • <strong>CAMBIO OBLIGATORIO:</strong> Por directriz de seguridad informática institucional, esta contraseña temporal deberá ser cambiada obligatoriamente en el primer inicio de sesión por una clave robusta definida por el usuario.
+              <View style={styles.titleBlock}>
+                <Text style={styles.institutionTitle}>{institutionName}</Text>
+                <Text style={styles.documentTitle}>
+                  {isReset
+                    ? 'Restauración de acceso al sistema'
+                    : 'Credencial de acceso al sistema'}
                 </Text>
-                <Text style={[styles.noteText, { marginTop: 2 }]}>
-                  • <strong>CONFIDENCIALIDAD:</strong> Esta credencial es personal e intransferible. El titular es responsable exclusivo de todas las acciones y registros académicos realizados bajo su usuario.
+                <Text style={styles.documentSubtitle}>
+                  Acreditación Ministerial & Puesta en Marcha Digital • Sucre, Bolivia
                 </Text>
               </View>
             </View>
 
-            {/* SECCIÓN 3: PARÁMETROS DE ACCESO Y SEGURIDAD */}
-            <View style={styles.section}>
-              <View style={styles.sectionHeader}>
-                <Text style={styles.sectionTitle}>3. Plataforma y Parámetros Operativos</Text>
+            <View style={styles.headerRight}>
+              <Text style={styles.headerOfficeText}>Administración / SIE</Text>
+              <Text style={styles.headerRueText}>SIE: 80480061</Text>
+            </View>
+          </View>
+
+          {/* SECCIÓN 1: DATOS DEL TITULAR */}
+          <View style={styles.section}>
+            <View style={styles.sectionHeader}>
+              <Text style={styles.sectionTitle}>1. Titular de la Cuenta Institucional</Text>
+            </View>
+            <View style={styles.grid}>
+              <View style={styles.gridCol2}>
+                <Text style={styles.label}>Nombre Completo</Text>
+                <Text style={styles.value}>{fullName || 'Nombre de Usuario'}</Text>
               </View>
-              <View style={styles.grid}>
-                <View style={styles.gridCol2}>
-                  <Text style={styles.label}>Portal Web Institucional</Text>
-                  <Text style={styles.value}>https://uecg.edu.bo/login</Text>
-                </View>
-                <View style={styles.gridCol2}>
-                  <Text style={styles.label}>Permisos</Text>
-                  <Text style={styles.value}>Según el rol asignado</Text>
-                </View>
-                <View style={styles.gridColFull}>
-                  <Text style={styles.label}>Correo de acceso</Text>
-                  <Text style={styles.value}>Correo personal registrado por el colegio</Text>
-                </View>
+              <View style={styles.gridCol2}>
+                <Text style={styles.label}>Rol / Perfil Asignado</Text>
+                <Text style={styles.value}>{role}</Text>
+              </View>
+              <View style={styles.gridCol2}>
+                <Text style={styles.label}>Cédula de Identidad</Text>
+                <Text style={styles.value}>{ci || 'REGISTRADO EN EXPEDIENTE'}</Text>
+              </View>
+              <View style={styles.gridCol2}>
+                <Text style={styles.label}>Estado de la Cuenta</Text>
+                <Text style={styles.value}>HABILITADO (ACTIVO)</Text>
               </View>
             </View>
           </View>
 
-          {/* CUERPO INFERIOR: FIRMAS Y PIE */}
-          <View>
-            <View style={styles.signaturesSection}>
-              <View style={styles.signatureBox}>
-                <View style={styles.signatureLine} />
-                <Text style={styles.signatureLabel}>{fullName}</Text>
-                <Text style={styles.signatureSub}>Firma de Recepción del Titular</Text>
+          {/* SECCIÓN 2: CREDENCIALES DE ACCESO */}
+          <View style={styles.section}>
+            <View style={styles.sectionHeader}>
+              <Text style={styles.sectionTitle}>2. Credenciales Maestras de Autenticación</Text>
+            </View>
+            <View style={styles.credentialsCard}>
+              <View style={styles.credRow}>
+                <View>
+                  <Text style={styles.label}>Correo Institucional (Usuario de Acceso)</Text>
+                  <Text style={styles.value}>{generatedEmail || 'usuario@uecg.edu.bo'}</Text>
+                </View>
+                <Text style={styles.credBadge}>Perfil {role}</Text>
               </View>
-              <View style={styles.signatureBox}>
-                <View style={styles.signatureLine} />
-                <Text style={styles.signatureLabel}>Administración / Dirección Central</Text>
-                <Text style={styles.signatureSub}>Unidad Educativa Colegio Che Guevara</Text>
+
+              <View style={{ marginTop: 4 }}>
+                <Text style={styles.label}>
+                  {isReset
+                    ? 'Nueva Contraseña Temporal Generada'
+                    : 'Contraseña Temporal de Primer Ingreso'}
+                </Text>
+                <View style={styles.passwordRow}>
+                  <Text style={styles.passwordBox}>{generatedPassword || '********'}</Text>
+                </View>
               </View>
             </View>
 
-            <View style={styles.footer}>
-              <Text style={styles.footerLeft}>
-                Generado por el sistema UECG: {issuedAt}
+            <View style={styles.noteBox}>
+              <Text style={styles.noteText}>
+                • <strong>CAMBIO OBLIGATORIO:</strong> Por directriz de seguridad informática institucional, esta contraseña temporal deberá ser cambiada obligatoriamente en el primer inicio de sesión por una clave robusta definida por el usuario.
               </Text>
-              <Text style={styles.footerRight}>
-                Ley N° 070 Avelino Siñani - Elizardo Pérez
+              <Text style={[styles.noteText, { marginTop: 2 }]}>
+                • <strong>CONFIDENCIALIDAD:</strong> Esta credencial es personal e intransferible. El titular es responsable exclusivo de todas las acciones y registros académicos realizados bajo su usuario.
               </Text>
+            </View>
+          </View>
+
+          {/* SECCIÓN 3: PARÁMETROS DE ACCESO Y SEGURIDAD */}
+          <View style={styles.section}>
+            <View style={styles.sectionHeader}>
+              <Text style={styles.sectionTitle}>3. Plataforma y Parámetros Operativos</Text>
+            </View>
+            <View style={styles.grid}>
+              <View style={styles.gridCol2}>
+                <Text style={styles.label}>Portal Web Institucional</Text>
+                <Text style={styles.value}>https://uecg.edu.bo/login</Text>
+              </View>
+              <View style={styles.gridCol2}>
+                <Text style={styles.label}>Permisos</Text>
+                <Text style={styles.value}>Según el rol asignado</Text>
+              </View>
+              <View style={styles.gridColFull}>
+                <Text style={styles.label}>Correo de acceso</Text>
+                <Text style={styles.value}>Correo personal registrado por el colegio</Text>
+              </View>
             </View>
           </View>
         </View>
-      </Page>
-    </Document>
+
+        {/* CUERPO INFERIOR: FIRMAS Y PIE */}
+        <View>
+          <View style={styles.signaturesSection}>
+            <View style={styles.signatureBox}>
+              <View style={styles.signatureLine} />
+              <Text style={styles.signatureLabel}>{fullName}</Text>
+              <Text style={styles.signatureSub}>Firma de Recepción del Titular</Text>
+            </View>
+            <View style={styles.signatureBox}>
+              <View style={styles.signatureLine} />
+              <Text style={styles.signatureLabel}>Administración / Dirección Central</Text>
+              <Text style={styles.signatureSub}>Unidad Educativa Colegio Che Guevara</Text>
+            </View>
+          </View>
+
+          <View style={styles.footer}>
+            <Text style={styles.footerLeft}>
+              Generado por el sistema UECG: {issuedAt}
+            </Text>
+            <Text style={styles.footerRight}>
+              Ley N° 070 Avelino Siñani - Elizardo Pérez
+            </Text>
+          </View>
+        </View>
+      </View>
+    </Page>
   )
 }
+
+export const CredentialTemplate = (props: CredentialTemplateProps) => (
+  <Document>
+    <CredentialPage {...props} />
+  </Document>
+)
+
+/** Credenciales de varias personas en un solo PDF, una por hoja. */
+export const CredentialBatchTemplate = ({ items }: { items: CredentialTemplateProps[] }) => (
+  <Document title={`Credenciales - ${items.length} cuentas`}>
+    {items.map((item) => (
+      <CredentialPage key={item.generatedEmail} {...item} />
+    ))}
+  </Document>
+)

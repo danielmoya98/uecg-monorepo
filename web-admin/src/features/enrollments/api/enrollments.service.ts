@@ -49,6 +49,12 @@ export const EnrollmentsService = {
     return response.data;
   },
 
+  /** Marca (`true`) o desmarca (`false`) la entrega del folder físico. */
+  setPhysicalFolder: async (id: string, received: boolean) => {
+    const response = await api.patch(`/enrollments/${id}`, { receivedDocuments: { physicalFolder: received } });
+    return response.data;
+  },
+
   approve: async (id: string, rudeCode?: string, receivedDocuments?: Record<string, boolean>): Promise<void> => {
     const payload: Record<string, unknown> = { status: "INSCRITO" };
     if (rudeCode) payload.rudeCode = rudeCode;

@@ -11,6 +11,8 @@ import { useEnrollmentActions } from '@/features/enrollments/hooks/use-enrollmen
 import { EnrollmentsHeader } from '@/features/enrollments/components/EnrollmentsHeader'
 import EnrollmentsFilters from '@/features/enrollments/components/EnrollmentsFilters'
 import EnrollmentsTable from '@/features/enrollments/components/EnrollmentsTable'
+import { EnrollmentsBatchBar } from '@/features/enrollments/components/enrollments-batch-bar'
+import { useBatchSelection } from '@/shared/hooks'
 import EnrollmentsGrid from '@/features/enrollments/components/EnrollmentsGrid'
 import EnrollmentsPagination from '@/features/enrollments/components/EnrollmentsPagination'
 import ApproveEnrollmentDrawer from '@/features/enrollments/components/ApproveEnrollmentDrawer'
@@ -42,6 +44,7 @@ function EnrollmentsPage() {
     refetch,
   } = useEnrollmentsData(canReadEnrollments)
   const { values: filters, page, setPage } = list
+  const selection = useBatchSelection(enrollments)
 
   // 3. Inyección de Acciones Administrativas
   const {
@@ -108,6 +111,7 @@ function EnrollmentsPage() {
       {/* Renderizado condicional de vistas */}
       {viewMode === 'table' ? (
         <EnrollmentsTable emptyState={emptyState}
+          selection={canManageEnrollments ? selection : undefined}
           enrollments={enrollments}
           isPending={isPending}
           isFetching={isFetching}
@@ -137,6 +141,8 @@ function EnrollmentsPage() {
         totalItems={meta.total}
         onPageChange={setPage}
       />
+
+      {canManageEnrollments && viewMode === 'table' && <EnrollmentsBatchBar selection={selection} />}
 
       {/* Cajón interactivo consolidado en Portal */}
       <ApproveEnrollmentDrawer

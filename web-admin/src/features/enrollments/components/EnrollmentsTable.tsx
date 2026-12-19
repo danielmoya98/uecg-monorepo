@@ -1,7 +1,8 @@
 import type { ReactNode } from 'react'
 import { Check, X, Printer } from "lucide-react";
 import { SwissTableContainer, SwissEmptyState } from "@/shared/ui";
-import { Spinner, Skeleton, RowActions } from '@/shared/ui'
+import { Spinner, Skeleton, RowActions, SelectBox, FolderTag } from '@/shared/ui'
+import type { BatchSelection } from '@/shared/hooks'
 import type { EnrollmentRow } from "../types/enrollments.types";
 
 // ==========================================
@@ -33,6 +34,7 @@ interface EnrollmentsTableRowProps {
     onApprove: (enrollment: EnrollmentRow) => void;
     onReject: (id: string, studentName?: string) => void;
     canManage: boolean;
+    selection?: BatchSelection<EnrollmentRow>;
 }
 
 const EnrollmentsTableRow = ({
@@ -43,12 +45,22 @@ const EnrollmentsTableRow = ({
     onApprove,
     onReject,
     canManage,
+    selection,
 }: EnrollmentsTableRowProps) => {
     return (
         <tr
             className="border-b border-uecg-line hover:bg-blue-50/20 dark:hover:bg-uecg-surface/40 transition-colors group animate-in fade-in slide-in-from-bottom-2 fill-mode-both"
             style={{ animationDelay: `${index * 25}ms` }}
         >
+            {selection && (
+                <td className="px-3 py-3 border-r border-uecg-line text-center w-10">
+                    <SelectBox
+                        label={`Seleccionar la solicitud de ${req.studentName}`}
+                        checked={selection.isSelected(req.id)}
+                        onToggle={() => selection.toggleSelect(req.id)}
+                    />
+                </td>
+            )}
             <td className="px-4 py-3 border-r border-uecg-line">
                 <div className="flex items-center gap-3.5">
                     <StudentBadge type={req.type} name={req.studentName} />
@@ -62,6 +74,7 @@ const EnrollmentsTableRow = ({
                                 {req.classroom}
                             </p>
                         )}
+                        {req.hasPhysicalFolder && <FolderTag />}
                     </div>
                 </div>
             </td>
@@ -121,6 +134,8 @@ interface EnrollmentsTableProps {
     onApprove: (enrollment: EnrollmentRow) => void;
     onReject: (id: string, studentName?: string) => void;
     canManage: boolean;
+    /** Sin acciones en lote para el rol, no se pasa y la tabla no muestra casillas. */
+    selection?: BatchSelection<EnrollmentRow>;
     /** Estado vacío que arma la página (sin datos o sin resultados con filtros). */
     emptyState?: ReactNode;
 }
@@ -134,15 +149,26 @@ export default function EnrollmentsTable({
     onApprove,
     onReject,
     canManage,
+    selection,
     emptyState,
 }: EnrollmentsTableProps) {
-    const columnCount = canManage ? 4 : 3;
+    const columnCount = (canManage ? 4 : 3) + (selection ? 1 : 0);
 
     return (
         <SwissTableContainer isFetching={isFetching} isPending={isPending}>
             <table className="w-full text-left border-collapse">
                 <thead className="sticky top-0 z-20 bg-gray-50 dark:bg-uecg-card border-b border-uecg-line shadow-sm">
                     <tr>
+                        {selection && (
+                            <th className="px-3 py-3.5 border-r border-uecg-line text-center w-10 bg-gray-50 dark:bg-uecg-card">
+                                <SelectBox
+                                    label="Seleccionar a todos los de esta página"
+                                    checked={selection.isAllSelected}
+                                    indeterminate={selection.isIndeterminate}
+                                    onToggle={selection.toggleSelectAll}
+                                />
+                            </th>
+                        )}
                         <th className="px-4 py-3.5 text-micro font-black uppercase tracking-widest text-uecg-gray border-r border-uecg-line bg-gray-50 dark:bg-uecg-card">
                             Estudiante Solicitante
                         </th>
@@ -163,6 +189,11 @@ export default function EnrollmentsTable({
                     {isPending ? (
                         Array.from({ length: 5 }).map((_, i) => (
                             <tr key={`skeleton-${i}`} className="border-b border-uecg-line">
+                                {selection && (
+                                    <td className="px-3 py-4 border-r border-uecg-line">
+                                        <Skeleton className="w-4 h-4 mx-auto" />
+                                    </td>
+                                )}
                                 <td className="px-4 py-4 border-r border-uecg-line flex items-center gap-4">
                                     <Skeleton className="w-9 h-9 shrink-0" />
                                     <div className="flex flex-col gap-2">
@@ -203,6 +234,7 @@ export default function EnrollmentsTable({
                                 onApprove={onApprove}
                                 onReject={onReject}
                                 canManage={canManage}
+                                selection={selection}
                             />
                         ))
                     )}

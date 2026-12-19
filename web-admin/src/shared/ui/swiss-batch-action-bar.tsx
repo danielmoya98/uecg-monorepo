@@ -1,136 +1,134 @@
-import React from 'react'
+import type { ComponentType } from 'react'
 import { m, AnimatePresence } from 'framer-motion'
-import { Trash2, X, CheckSquare, Download, AlertTriangle } from 'lucide-react'
+import { CheckSquare, ChevronUp, X } from 'lucide-react'
+import { cn } from '@/shared/utils/cn'
+import { ActionMenu } from './action-menu'
+import { AnimatedNumber } from './animated-number'
+import { Spinner } from './spinner'
 import { SwissKbd } from './swiss-kbd'
-import { useHotkey } from '../hooks/use-hotkey'
 import { Tooltip } from './tooltip'
+import { useHotkey } from '../hooks/use-hotkey'
 
 export interface SwissBatchAction {
   label: string
-  icon?: React.ComponentType<{ className?: string }>
+  icon?: ComponentType<{ className?: string }>
   variant?: 'danger' | 'primary' | 'secondary'
   onClick: () => void
-  isLoading?: boolean
 }
 
 export interface SwissBatchActionBarProps {
   selectedCount: number
-  itemLabel?: string
+  /** Singular y plural: ['estudiante', 'estudiantes']. */
+  entity: [one: string, many: string]
+  /** Elegidos que no están a la vista (otra página o fuera del filtro). */
+  hiddenCount?: number
   onClear: () => void
-  actions?: SwissBatchAction[]
-  onDelete?: () => void
-  onExport?: () => void
-  isDeleting?: boolean
+  actions: (SwissBatchAction | false | undefined)[]
+  /** Hay un lote en marcha: la barra se bloquea hasta que termine. */
+  busy?: boolean
 }
 
-/**
- * Barra flotante brutalista suiza para acciones masivas en tablas (Batch Actions).
- */
-export function SwissBatchActionBar({
-  selectedCount,
-  itemLabel = 'registros',
-  onClear,
-  actions = [],
-  onDelete,
-  onExport,
-  isDeleting = false,
-}: SwissBatchActionBarProps) {
-  const isVisible = selectedCount > 0
+/** Botones directos en escritorio; el resto va en «Más». En celular, todo en un menú. */
+const DIRECT = 3
+
+const VARIANTS = {
+  danger: 'bg-red-600 hover:bg-red-700 text-white border-transparent',
+  // Blanco literal: en tema oscuro `bg-white` se redirige al color de tarjeta.
+  primary: 'bg-[#ffffff] hover:bg-[#e5e7eb] text-[#171717] border-[#ffffff]',
+  secondary: 'bg-white/10 hover:bg-white/20 text-white border-white/10',
+} as const
+
+const BUTTON =
+  'inline-flex items-center gap-1.5 min-h-9 px-3 border text-micro font-black uppercase tracking-widest whitespace-nowrap transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white'
+
+/** Barra flotante con las acciones en lote de la tabla. Sin acciones para el rol, no aparece. */
+export function SwissBatchActionBar({ selectedCount, entity, hiddenCount = 0, onClear, actions, busy = false }: SwissBatchActionBarProps) {
+  const available = actions.filter((a): a is SwissBatchAction => !!a)
+  const isVisible = selectedCount > 0 && available.length > 0
   // ESC limpia la selección (si no hay un drawer abierto ni se está escribiendo).
-  useHotkey('Escape', onClear, { enabled: isVisible })
+  useHotkey('Escape', onClear, { enabled: isVisible && !busy })
+
+  const overflow = available.length > DIRECT
+  const direct = overflow ? available.slice(0, DIRECT - 1) : available
+  const rest = overflow ? available.slice(DIRECT - 1) : []
+
+  const menu = (items: SwissBatchAction[], label: string, className: string) => (
+    <ActionMenu
+      label={label}
+      disabled={busy}
+      items={items.map(({ label: text, icon: Icon, variant, onClick }) => ({
+        label: text,
+        icon: Icon && <Icon />,
+        tone: variant === 'danger' ? 'danger' : 'default',
+        separatorBefore: variant === 'danger',
+        onSelect: onClick,
+      }))}
+      trigger={
+        <button type="button" disabled={busy} className={cn(BUTTON, VARIANTS.secondary, className)}>
+          {label} <ChevronUp className="w-3.5 h-3.5" aria-hidden="true" />
+        </button>
+      }
+    />
+  )
 
   return (
-    <AnimatePresence>
-      {isVisible && (
-        <m.div
-          initial={{ y: 80, opacity: 0, scale: 0.95 }}
-          animate={{ y: 0, opacity: 1, scale: 1 }}
-          exit={{ y: 80, opacity: 0, scale: 0.95 }}
-          transition={{ type: 'spring', stiffness: 400, damping: 28 }}
-          className="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 flex items-center gap-3 bg-uecg-dark dark:bg-black text-white px-5 py-3 border border-white/20 dark:border-uecg-line-strong shadow-2xl select-none max-w-[90vw]"
-        >
-          <div className="flex items-center gap-2 border-r border-white/20 pr-4">
-            <CheckSquare className="w-4 h-4 text-uecg-blue dark:text-blue-400" />
-            <span className="text-xs font-black uppercase tracking-wider">
-              {selectedCount}{' '}
-              <span className="text-micro font-bold text-white/60 lowercase">
-                {itemLabel}
-              </span>
-            </span>
-          </div>
+    <>
+      {/* Deja sitio para que la barra no tape la paginación ni las últimas filas. */}
+      {isVisible && <div aria-hidden="true" className="h-16 shrink-0 order-last" />}
+      <AnimatePresence>
+        {isVisible && (
+          <div className="fixed inset-x-0 bottom-4 sm:bottom-6 z-50 flex justify-center px-3 pointer-events-none">
+            <m.div
+              role="region"
+              aria-label="Acciones en lote"
+              aria-busy={busy || undefined}
+              initial={{ y: 80, opacity: 0 }}
+              animate={{ y: 0, opacity: 1 }}
+              exit={{ y: 80, opacity: 0 }}
+              transition={{ type: 'spring', stiffness: 400, damping: 32 }}
+              className="pointer-events-auto flex items-center gap-2 sm:gap-3 max-w-full bg-uecg-dark dark:bg-black text-white px-3 sm:px-5 py-2.5 border border-white/20 dark:border-uecg-line-strong shadow-2xl select-none"
+            >
+              <div className="flex items-center gap-2 min-w-0 border-r border-white/20 pr-3 sm:pr-4" role="status">
+                {busy ? <Spinner size="sm" label="" /> : <CheckSquare className="w-4 h-4 text-blue-300 shrink-0" aria-hidden="true" />}
+                <span className="min-w-0 leading-tight">
+                  <span className="block text-xs font-black whitespace-nowrap">
+                    <AnimatedNumber value={selectedCount} duration={0.25} />{' '}
+                    <span className="text-micro font-bold text-white/70">{selectedCount === 1 ? entity[0] : entity[1]}</span>
+                  </span>
+                  {hiddenCount > 0 && (
+                    <span className="block text-micro font-bold text-white/60 truncate">{hiddenCount} fuera de esta vista</span>
+                  )}
+                </span>
+              </div>
 
-          <div className="flex items-center gap-2">
-            {onDelete && (
-              <m.button
-                type="button"
-                whileHover={{ y: -1 }}
-                whileTap={{ scale: 0.96 }}
-                onClick={onDelete}
-                disabled={isDeleting}
-                className="flex items-center gap-1.5 px-3 py-1.5 bg-red-600 hover:bg-red-700 text-white text-micro font-black uppercase tracking-widest transition-colors cursor-pointer disabled:opacity-50"
-              >
-                {isDeleting ? (
-                  <AlertTriangle className="w-3.5 h-3.5 animate-spin" />
-                ) : (
-                  <Trash2 className="w-3.5 h-3.5" />
-                )}
-                <span>{isDeleting ? 'Eliminando...' : 'Eliminar'}</span>
-              </m.button>
-            )}
+              <div className="hidden md:flex items-center gap-2">
+                {direct.map(({ label, icon: Icon, variant = 'secondary', onClick }) => (
+                  <button key={label} type="button" onClick={onClick} disabled={busy} className={cn(BUTTON, VARIANTS[variant])}>
+                    {Icon && <Icon className="w-3.5 h-3.5" />}
+                    {label}
+                  </button>
+                ))}
+                {rest.length > 0 && menu(rest, 'Más', '')}
+              </div>
+              <div className="md:hidden">{menu(available, 'Acciones', '')}</div>
 
-            {onExport && (
-              <m.button
-                type="button"
-                whileHover={{ y: -1 }}
-                whileTap={{ scale: 0.96 }}
-                onClick={onExport}
-                className="flex items-center gap-1.5 px-3 py-1.5 bg-white/10 hover:bg-white/20 text-white text-micro font-black uppercase tracking-widest transition-colors cursor-pointer border border-white/10"
-              >
-                <Download className="w-3.5 h-3.5" />
-                <span>Exportar</span>
-              </m.button>
-            )}
-
-            {actions.map((act, idx) => {
-              const Icon = act.icon
-              return (
-                <m.button
-                  key={`batch-act-${idx}`}
+              <Tooltip content="Quitar la selección (Esc)">
+                <button
                   type="button"
-                  whileHover={{ y: -1 }}
-                  whileTap={{ scale: 0.96 }}
-                  onClick={act.onClick}
-                  disabled={act.isLoading}
-                  className={`flex items-center gap-1.5 px-3 py-1.5 text-micro font-black uppercase tracking-widest transition-colors cursor-pointer ${
-                    act.variant === 'danger'
-                      ? 'bg-red-600 hover:bg-red-700 text-white'
-                      : act.variant === 'primary'
-                        ? 'bg-uecg-blue hover:bg-blue-600 text-white'
-                        : 'bg-white/10 hover:bg-white/20 text-white border border-white/10'
-                  }`}
+                  onClick={onClear}
+                  disabled={busy}
+                  aria-label="Quitar la selección"
+                  className="flex items-center gap-1 min-h-9 px-2 hover:bg-white/10 text-white/70 hover:text-white transition-colors cursor-pointer disabled:opacity-50"
                 >
-                  {Icon && <Icon className="w-3.5 h-3.5" />}
-                  <span>{act.label}</span>
-                </m.button>
-              )
-            })}
-
-            <Tooltip content={"Cancelar selección (ESC)"}>
-              <button
-                type="button"
-                onClick={onClear}
-                className="flex items-center gap-1 px-2.5 py-1.5 hover:bg-white/10 text-white/60 hover:text-white text-micro font-bold uppercase tracking-widest transition-colors cursor-pointer ml-1"
-              >
-                <X className="w-3.5 h-3.5" />
-                <SwissKbd tone="inverse" className="text-micro opacity-80">
-                  ESC
-                </SwissKbd>
-              </button>
-            </Tooltip>
+                  <X className="w-4 h-4" aria-hidden="true" />
+                  <SwissKbd tone="inverse" className="hidden md:inline-flex text-micro opacity-80">ESC</SwissKbd>
+                </button>
+              </Tooltip>
+            </m.div>
           </div>
-        </m.div>
-      )}
-    </AnimatePresence>
+        )}
+      </AnimatePresence>
+    </>
   )
 }
 export default SwissBatchActionBar

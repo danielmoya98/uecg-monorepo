@@ -1,14 +1,11 @@
 import type { ReactNode } from 'react'
 import { useState } from "react";
-import { Eye, Trash2, Printer, QrCode, Users, Bell, FolderCheck, CheckSquare, Square, Award } from "lucide-react";
-import { SwissTableContainer, SwissEmptyState, SwissBatchActionBar, SwissCopyButton } from "@/shared/ui";
-import { useBatchSelection } from "@/shared/hooks";
-import { Spinner, Skeleton, IconButton, RowActions } from '@/shared/ui'
+import { Eye, Trash2, Printer, QrCode, Users, Bell, FolderCheck, Award } from "lucide-react";
+import { SwissTableContainer, SwissEmptyState, SwissCopyButton, SelectBox } from "@/shared/ui";
+import type { BatchSelection } from "@/shared/hooks";
+import { Spinner, Skeleton, RowActions } from '@/shared/ui'
 import type { StudentRow } from '../types/student-row'
 import { FULL_CAPABILITIES, type StudentCapabilities } from "../constants/capabilities";
-import { toast } from "sonner";
-import { exportPdf } from "@/shared/lib/downloads";
-import { exportRudeBatch, RUDE_BATCH_MAX } from "../lib/export-rude-batch";
 import { levelClasses } from "@/shared/lib/level-colors"
 import { Tooltip } from "@/shared/ui/tooltip"
 import { STUDENT_STATUS_HINTS } from "@/shared/constants/glossary";
@@ -93,18 +90,12 @@ const StudentsTableRow = ({
       }`}
       style={{ animationDelay: `${index * 25}ms` }}
     >
-      {/* Checkbox de Selección */}
-      <td className="px-3 py-3 border-r border-uecg-line text-center w-10">
-        <IconButton label={`Seleccionar ${student.studentName}`} size="sm"
-          onClick={() => onToggleSelect?.(student.id)} className="mx-auto"
-        >
-          {isSelected ? (
-            <CheckSquare className="w-4 h-4 text-uecg-blue dark:text-blue-400" />
-          ) : (
-            <Square className="w-4 h-4 opacity-40 hover:opacity-100" />
-          )}
-        </IconButton>
-      </td>
+      {/* Selección para acciones en lote */}
+      {onToggleSelect && (
+        <td className="px-3 py-3 border-r border-uecg-line text-center w-10">
+          <SelectBox label={`Seleccionar a ${student.studentName}`} checked={isSelected} onToggle={() => onToggleSelect(student.id)} />
+        </td>
+      )}
 
       {/* Identidad del Estudiante */}
       <td className="px-4 py-3 border-r border-uecg-line">
@@ -213,6 +204,8 @@ interface StudentsTableProps {
   onOpenAnnualReport?: (student: StudentRow) => void;
   onDownloadBulletin: (id: string, name: string) => void;
   capabilities?: StudentCapabilities;
+  /** Sin acciones en lote para el rol, no se pasa y la tabla no muestra casillas. */
+  selection?: BatchSelection<StudentRow>;
   /** Estado vacío que arma la página (sin datos o sin resultados con filtros). */
   emptyState?: ReactNode;
 }
@@ -229,142 +222,102 @@ export default function StudentsTable({
   onOpenAnnualReport,
   onDownloadBulletin,
   capabilities = FULL_CAPABILITIES,
+  selection,
   emptyState,
 }: StudentsTableProps) {
-  const batchSelection = useBatchSelection(enrollments);
-  const [isExportingRude, setIsExportingRude] = useState(false);
-
-  // Un solo PDF con el formulario RUDE de cada estudiante seleccionado.
-  const handleExportRude = async () => {
-    const ids = batchSelection.selectedIds.map(String);
-    if (!ids.length || isExportingRude) return;
-    if (ids.length > RUDE_BATCH_MAX) {
-      toast.warning(`Se exportarán los primeros ${RUDE_BATCH_MAX} de ${ids.length} seleccionados (máximo por lote).`);
-    }
-    setIsExportingRude(true);
-    const count = Math.min(ids.length, RUDE_BATCH_MAX);
-    const ok = await exportPdf({
-      title: `Fichas RUDE · ${count} estudiante${count === 1 ? "" : "s"}`,
-      errorMessage: "No se pudo generar el PDF de los RUDE. Intenta de nuevo.",
-      run: (report) => exportRudeBatch(ids, report),
-    });
-    if (ok) batchSelection.clearSelection();
-    setIsExportingRude(false);
-  };
-
   return (
-    <>
-      <SwissTableContainer isFetching={isFetching} isPending={isPending}>
-        <table className="w-full text-left border-collapse">
-          {/* Cabecera Fija Sticky */}
-          <thead className="sticky top-0 z-20 bg-gray-50 dark:bg-uecg-card border-b border-uecg-line shadow-sm">
-            <tr>
+    <SwissTableContainer isFetching={isFetching} isPending={isPending}>
+      <table className="w-full text-left border-collapse">
+        {/* Cabecera Fija Sticky */}
+        <thead className="sticky top-0 z-20 bg-gray-50 dark:bg-uecg-card border-b border-uecg-line shadow-sm">
+          <tr>
+            {selection && (
               <th className="px-3 py-3.5 border-r border-uecg-line text-center w-10 bg-gray-50 dark:bg-uecg-card">
-                <IconButton label="Seleccionar todos los estudiantes" size="sm"
-                  onClick={batchSelection.toggleSelectAll} className="mx-auto"
-                >
-                  {batchSelection.isAllSelected ? (
-                    <CheckSquare className="w-4 h-4 text-uecg-blue dark:text-blue-400" />
-                  ) : (
-                    <Square className="w-4 h-4 opacity-40 hover:opacity-100" />
-                  )}
-                </IconButton>
+                <SelectBox
+                  label="Seleccionar a todos los de esta página"
+                  checked={selection.isAllSelected}
+                  indeterminate={selection.isIndeterminate}
+                  onToggle={selection.toggleSelectAll}
+                />
               </th>
-              <th className="px-4 py-3.5 text-micro font-black uppercase tracking-widest text-uecg-gray border-r border-uecg-line bg-gray-50 dark:bg-uecg-card">
-                Estudiante Registrado
-              </th>
-              <th className="px-4 py-3.5 text-micro font-black uppercase tracking-widest text-uecg-gray border-r border-uecg-line bg-gray-50 dark:bg-uecg-card">
-                Curso Actual
-              </th>
-              <th className="px-4 py-3.5 text-micro font-black uppercase tracking-widest text-uecg-gray border-r border-uecg-line text-center w-36 bg-gray-50 dark:bg-uecg-card">
-                Estado Académico
-              </th>
-              <th className="px-4 py-3.5 text-micro font-black uppercase tracking-widest text-uecg-gray border-r border-uecg-line text-center w-28 bg-gray-50 dark:bg-uecg-card">
-                Folder Físico
-              </th>
-              <th className="px-4 py-3.5 text-micro font-black uppercase tracking-widest text-uecg-gray text-center w-20 bg-gray-50 dark:bg-uecg-card">
-                Acción
-              </th>
-            </tr>
-          </thead>
-          <tbody>
-            {isPending ? (
-              Array.from({ length: 5 }).map((_, i) => (
-                <tr key={`skeleton-${i}`} className="border-b border-uecg-line">
+            )}
+            <th className="px-4 py-3.5 text-micro font-black uppercase tracking-widest text-uecg-gray border-r border-uecg-line bg-gray-50 dark:bg-uecg-card">
+              Estudiante Registrado
+            </th>
+            <th className="px-4 py-3.5 text-micro font-black uppercase tracking-widest text-uecg-gray border-r border-uecg-line bg-gray-50 dark:bg-uecg-card">
+              Curso Actual
+            </th>
+            <th className="px-4 py-3.5 text-micro font-black uppercase tracking-widest text-uecg-gray border-r border-uecg-line text-center w-36 bg-gray-50 dark:bg-uecg-card">
+              Estado Académico
+            </th>
+            <th className="px-4 py-3.5 text-micro font-black uppercase tracking-widest text-uecg-gray border-r border-uecg-line text-center w-28 bg-gray-50 dark:bg-uecg-card">
+              Folder Físico
+            </th>
+            <th className="px-4 py-3.5 text-micro font-black uppercase tracking-widest text-uecg-gray text-center w-20 bg-gray-50 dark:bg-uecg-card">
+              Acción
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          {isPending ? (
+            Array.from({ length: 5 }).map((_, i) => (
+              <tr key={`skeleton-${i}`} className="border-b border-uecg-line">
+                {selection && (
                   <td className="px-3 py-4 border-r border-uecg-line text-center">
                     <Skeleton className="w-4 h-4 mx-auto" />
                   </td>
-                  <td className="px-4 py-4 border-r border-uecg-line flex items-center gap-4">
-                    <Skeleton className="w-9 h-9 shrink-0" />
-                    <div className="flex flex-col gap-2">
-                      <Skeleton className="h-3 w-44" />
-                      <Skeleton className="h-2 w-28" />
-                    </div>
-                  </td>
-                  <td className="px-4 py-4 border-r border-uecg-line">
-                    <Skeleton className="h-4 w-32" />
-                  </td>
-                  <td className="px-4 py-4 border-r border-uecg-line">
-                    <Skeleton className="h-5 w-20 mx-auto" />
-                  </td>
-                  <td className="px-4 py-4 border-r border-uecg-line">
-                    <Skeleton className="h-5 w-5 mx-auto" />
-                  </td>
-                  <td className="px-4 py-4">
-                    <Skeleton className="h-4 w-4 mx-auto" />
-                  </td>
-                </tr>
-              ))
-            ) : enrollments.length === 0 ? (
-              <tr>
-                <td colSpan={6} className="p-0">
-                  {emptyState ?? (<SwissEmptyState
-                    title="Búsqueda sin resultados"
-                    description="No se encontraron estudiantes para los filtros actuales."
-                  />)}
+                )}
+                <td className="px-4 py-4 border-r border-uecg-line flex items-center gap-4">
+                  <Skeleton className="w-9 h-9 shrink-0" />
+                  <div className="flex flex-col gap-2">
+                    <Skeleton className="h-3 w-44" />
+                    <Skeleton className="h-2 w-28" />
+                  </div>
+                </td>
+                <td className="px-4 py-4 border-r border-uecg-line">
+                  <Skeleton className="h-4 w-32" />
+                </td>
+                <td className="px-4 py-4 border-r border-uecg-line">
+                  <Skeleton className="h-5 w-20 mx-auto" />
+                </td>
+                <td className="px-4 py-4 border-r border-uecg-line">
+                  <Skeleton className="h-5 w-5 mx-auto" />
+                </td>
+                <td className="px-4 py-4">
+                  <Skeleton className="h-4 w-4 mx-auto" />
                 </td>
               </tr>
-            ) : (
-              enrollments.map((student: StudentRow, index: number) => (
-                <StudentsTableRow
-                  key={student.id}
-                  student={student}
-                  index={index}
-                  isSelected={batchSelection.isSelected(student.id)}
-                  onToggleSelect={batchSelection.toggleSelect}
-                  onOpenKardex={onOpenKardex}
-                  onOpenWithdraw={onOpenWithdraw}
-                  onActionRequest={onActionRequest}
-                  onOpenCarnet={onOpenCarnet}
-                  onOpenGuardians={onOpenGuardians}
-                  onOpenAnnualReport={onOpenAnnualReport}
-                  onDownloadBulletin={onDownloadBulletin}
-                  capabilities={capabilities}
-                />
-              ))
-            )}
-          </tbody>
-        </table>
-      </SwissTableContainer>
-
-      {/* Barra Flotante de Acciones en Lote */}
-      <SwissBatchActionBar
-        selectedCount={batchSelection.selectedCount}
-        itemLabel="estudiantes"
-        onClear={batchSelection.clearSelection}
-        actions={
-          capabilities.manage
-            ? [
-                {
-                  label: isExportingRude ? "Generando..." : "Exportar RUDE",
-                  variant: "primary",
-                  onClick: () => void handleExportRude(),
-                  isLoading: isExportingRude,
-                },
-              ]
-            : []
-        }
-      />
-    </>
+            ))
+          ) : enrollments.length === 0 ? (
+            <tr>
+              <td colSpan={selection ? 6 : 5} className="p-0">
+                {emptyState ?? (<SwissEmptyState
+                  title="Búsqueda sin resultados"
+                  description="No se encontraron estudiantes para los filtros actuales."
+                />)}
+              </td>
+            </tr>
+          ) : (
+            enrollments.map((student: StudentRow, index: number) => (
+              <StudentsTableRow
+                key={student.id}
+                student={student}
+                index={index}
+                isSelected={selection?.isSelected(student.id)}
+                onToggleSelect={selection?.toggleSelect}
+                onOpenKardex={onOpenKardex}
+                onOpenWithdraw={onOpenWithdraw}
+                onActionRequest={onActionRequest}
+                onOpenCarnet={onOpenCarnet}
+                onOpenGuardians={onOpenGuardians}
+                onOpenAnnualReport={onOpenAnnualReport}
+                onDownloadBulletin={onDownloadBulletin}
+                capabilities={capabilities}
+              />
+            ))
+          )}
+        </tbody>
+      </table>
+    </SwissTableContainer>
   );
 }

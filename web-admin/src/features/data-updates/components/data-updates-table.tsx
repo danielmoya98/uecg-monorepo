@@ -1,5 +1,7 @@
-import { ShieldAlert, Inbox } from 'lucide-react'
-import { SwissTableContainer, SwissEmptyState, Skeleton, Button } from '@/shared/ui'
+import { ShieldAlert, Inbox, Eye } from 'lucide-react'
+import { SwissTableContainer, SwissEmptyState, Skeleton, Button, SelectBox, FolderTag } from '@/shared/ui'
+import type { BatchSelection } from '@/shared/hooks'
+import { requestName } from '../lib/reviewed-requests'
 import type { DataUpdateRequest } from '../types/data-updates.types'
 
 interface DataUpdatesTableProps {
@@ -9,6 +11,10 @@ interface DataUpdatesTableProps {
   canManage: boolean
   /** Hay una búsqueda aplicada: la lista vacía no significa «sin pendientes». */
   filtered?: boolean
+  /** Sin acciones en lote para el rol, no se pasa y la tabla no muestra casillas. */
+  selection?: BatchSelection<DataUpdateRequest>
+  /** Solicitudes cuyos cambios ya se abrieron. */
+  reviewed?: ReadonlyMap<string, string>
 }
 
 export const DataUpdatesTable = ({
@@ -17,14 +23,26 @@ export const DataUpdatesTable = ({
   onAudit,
   canManage,
   filtered = false,
+  selection,
+  reviewed,
 }: DataUpdatesTableProps) => {
-  const columnCount = canManage ? 4 : 3
+  const columnCount = (canManage ? 4 : 3) + (selection ? 1 : 0)
 
   return (
     <SwissTableContainer isPending={isLoading}>
       <table className="w-full text-left whitespace-nowrap border-collapse min-w-[600px]">
         <thead>
           <tr className="bg-gray-50 border-b border-uecg-line">
+            {selection && (
+              <th scope="col" className="px-3 py-3 border-r border-uecg-line text-center w-10">
+                <SelectBox
+                  label="Seleccionar todas las solicitudes"
+                  checked={selection.isAllSelected}
+                  indeterminate={selection.isIndeterminate}
+                  onToggle={selection.toggleSelectAll}
+                />
+              </th>
+            )}
             <th scope="col" className="px-4 py-3 text-micro font-black uppercase tracking-widest text-uecg-gray border-r border-uecg-line">
               Fecha Recepción
             </th>
@@ -45,6 +63,11 @@ export const DataUpdatesTable = ({
           {isLoading ? (
             Array.from({ length: 4 }).map((_, i) => (
               <tr key={`skeleton-update-${i}`} className="border-b border-uecg-line">
+                {selection && (
+                  <td className="px-3 py-4 border-r border-uecg-line">
+                    <Skeleton className="w-4 h-4 mx-auto" />
+                  </td>
+                )}
                 <td className="px-4 py-4 border-r border-uecg-line">
                   <Skeleton className="h-3 w-24" />
                 </td>
@@ -82,6 +105,15 @@ export const DataUpdatesTable = ({
                   className="border-b border-uecg-line hover:bg-blue-50/30 transition-colors group animate-in fade-in slide-in-from-bottom-2 fill-mode-both"
                   style={{ animationDelay: `${index * 50}ms` }}
                 >
+                  {selection && (
+                    <td className="px-3 py-4 border-r border-uecg-line text-center">
+                      <SelectBox
+                        label={`Seleccionar la solicitud de ${requestName(req)}`}
+                        checked={selection.isSelected(req.id)}
+                        onToggle={() => selection.toggleSelect(req.id)}
+                      />
+                    </td>
+                  )}
                   <td className="px-4 py-4 border-r border-uecg-line text-caption font-bold text-uecg-gray tracking-widest uppercase">
                     {new Date(req.createdAt).toLocaleString('es-BO', {
                       dateStyle: 'short',
@@ -107,6 +139,16 @@ export const DataUpdatesTable = ({
                           ? 'Sin diferencias'
                           : `${req.changesCount} ${req.changesCount === 1 ? 'cambio' : 'cambios'}`}
                       </span>
+                    )}
+                    {reviewed?.has(req.id) && (
+                      <span className="ml-2 inline-flex items-center gap-1 border border-green-200 bg-green-50 px-2 py-0.5 text-micro font-black uppercase tracking-widest text-green-700 dark:border-green-800 dark:bg-green-950/40 dark:text-green-400">
+                        <Eye className="w-3 h-3" aria-hidden="true" /> Revisada
+                      </span>
+                    )}
+                    {req.hasPhysicalFolder && (
+                      <div>
+                        <FolderTag />
+                      </div>
                     )}
                   </td>
                   <td className="px-4 py-4 border-r border-uecg-line">

@@ -1,3 +1,4 @@
+import { EnrollmentsService } from "@/features/enrollments/api/enrollments.service";
 import { newUuid } from '@/shared/utils/uuid'
 import { api } from "@/shared/api/client";
 import type { RudeFormValues } from "./student.schema";
@@ -168,10 +169,5 @@ export const StudentsService = {
     },
 
     /** Marca (`true`) o desmarca (`false`) la entrega del folder físico. */
-    setPhysicalFolder: async (enrollmentId: string, received: boolean) => {
-        const response = await api.patch(`/enrollments/${enrollmentId}`, {
-            receivedDocuments: { physicalFolder: received }
-        });
-        return response.data;
-    },
+    setPhysicalFolder: EnrollmentsService.setPhysicalFolder,
 };

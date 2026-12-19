@@ -27,6 +27,8 @@ export interface DataUpdateRequest {
   status?: "PENDING" | "APPROVED" | "REJECTED";
   /** Nº de campos que realmente difieren del expediente actual. */
   changesCount?: number;
+  /** El folder físico ya está en secretaría. */
+  hasPhysicalFolder?: boolean;
   enrollment?: Enrollment;
 }
 

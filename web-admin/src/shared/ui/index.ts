@@ -21,6 +21,8 @@ export * from './level-badge'
 export * from './swiss-copy-button'
 export * from './morph-icon'
 export * from './swiss-batch-action-bar'
+export * from './select-box'
+export * from './folder-tag'
 
 // Kit del sistema de diseño (fase 2)
 export * from './button'

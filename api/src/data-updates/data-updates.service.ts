@@ -513,6 +513,8 @@ export class DataUpdatesService {
         enrollmentId: r.enrollmentId,
         status: r.status,
         changesCount: this.diffAgainstCurrent(r.enrollment, r.proposedData).total,
+        hasPhysicalFolder:
+          (r.enrollment.receivedDocuments as Record<string, boolean> | null)?.physicalFolder === true,
         enrollment: {
           id: r.enrollment.id,
           classroom,
