@@ -11,6 +11,7 @@ import { useTheme } from '@/app/providers/theme-provider'
 import { findNavMatch } from '@/shared/constants/navigation'
 import { THEME_PALETTES } from '@/shared/constants/theme-palettes'
 import { useDocumentTitle } from '@/shared/hooks/use-document-title'
+import { DownloadCenter } from '@/features/exports'
 import { SeasonBanner, WorkingYearBanner } from '@/features/academic-years'
 
 /** Pantallas que no están en el menú lateral. */
@@ -67,7 +68,7 @@ export function PrivateDashboardLayout({ children }: Props) {
     <div className="flex h-dvh w-full bg-[var(--color-background)] overflow-hidden">
       <Sidebar />
       <div className="flex flex-1 min-w-0 flex-col overflow-hidden">
-        <TopNav search={<CommandPalette extraActions={appActions} />} />
+        <TopNav search={<CommandPalette extraActions={appActions} />} downloads={<DownloadCenter />} />
         <KeyboardShortcutsDialog />
         <WorkingYearBanner />
         <SeasonBanner />

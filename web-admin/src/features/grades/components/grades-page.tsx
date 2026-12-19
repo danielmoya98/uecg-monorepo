@@ -169,6 +169,10 @@ export default function GradesPage() {
             type,
             classroomId: workspace.selectedClassroom,
             trimesterId: workspace.selectedTrimester || undefined,
+            label: [
+              workspace.classroomsOptions.find((c) => c.value === workspace.selectedClassroom)?.label,
+              type === 'TRIMESTER' && workspace.trimestersOptions.find((t) => t.value === workspace.selectedTrimester)?.label,
+            ].filter(Boolean).join(' · '),
           })
         }
       />

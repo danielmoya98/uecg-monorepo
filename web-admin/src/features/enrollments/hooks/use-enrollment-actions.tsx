@@ -3,10 +3,9 @@ import { toast } from "sonner";
 import { EnrollmentsService } from "../api/enrollments.service";
 import { confirm } from '@/shared/ui'
 
-import { logger } from '@/shared/utils/logger'
 import { asApiError, apiErrorMessage } from '@/shared/api/api-error'
 import type { EnrollmentRow } from "../types/enrollments.types";
-import { previewPdf } from "@/shared/lib/pdf-preview"
+import { exportPdf } from "@/shared/lib/downloads"
 
 export const useEnrollmentActions = (canManageEnrollments: boolean, refetch: () => void) => {
   const [isApproveDrawerOpen, setIsApproveDrawerOpen] = useState(false);
@@ -42,37 +41,25 @@ export const useEnrollmentActions = (canManageEnrollments: boolean, refetch: () 
     }
   };
 
-  const handleGeneratePdf = async (id: string) => {
+  const handleGeneratePdf = async (id: string, studentName?: string) => {
     if (!canManageEnrollments) return toast.error("Solo Dirección/Secretaría puede generar documentos RUDE.");
 
     setGeneratingPdfId(id);
-    toast.loading("Obteniendo datos del sistema...", { id: "pdf-toast" });
+    const name = studentName ? ` · ${studentName}` : "";
+    await exportPdf({
+      title: `Ficha RUDE${name}`,
+      errorMessage: "Error al generar el documento RUDE",
+      run: async () => {
+        const fullData = await EnrollmentsService.getDetails(id);
 
-    try {
-      const fullData = await EnrollmentsService.getDetails(id);
-      toast.loading("Generando la ficha RUDE...", { id: "pdf-toast" });
-
-      // Importaciones dinámicas para no bloquear el bundle inicial
-      const { pdf } = await import("@react-pdf/renderer");
-      const { default: RudePdfTemplate } = await import("../components/RudePdfTemplate");
-
-      const blob = await pdf(<RudePdfTemplate data={fullData} />).toBlob();
-
-      const studentName = [fullData.student?.names, fullData.student?.lastNamePaterno].filter(Boolean).join(" ");
-      previewPdf(
-        blob,
-        `RUDE_2026_${fullData.student?.names.replace(/\s+/g, "_") || "Estudiante"}.pdf`,
-        `Ficha RUDE${studentName ? ` · ${studentName}` : ""}`,
-      );
-      toast.dismiss("pdf-toast");
-    } catch (caught) {
-      const error = asApiError(caught);
-      logger.error(error);
-      const msg = apiErrorMessage(error, "Error al generar el documento RUDE");
-      toast.error(typeof msg === "string" ? msg : msg[0], { id: "pdf-toast" });
-    } finally {
-      setGeneratingPdfId(null);
-    }
+        // Importaciones dinámicas para no bloquear el bundle inicial
+        const { pdf } = await import("@react-pdf/renderer");
+        const { default: RudePdfTemplate } = await import("../components/RudePdfTemplate");
+        const blob = await pdf(<RudePdfTemplate data={fullData} />).toBlob();
+        return { blob, fileName: `RUDE_2026_${fullData.student?.names.replace(/\s+/g, "_") || "Estudiante"}.pdf` };
+      },
+    });
+    setGeneratingPdfId(null);
   };
 
   return {

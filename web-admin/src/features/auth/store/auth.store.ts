@@ -1,5 +1,6 @@
 import { create } from 'zustand'
 
+import { resetDownloads } from '@/shared/lib/downloads'
 import type { AuthUser } from '../types/auth.types'
 
 interface AuthStore {
@@ -48,6 +49,11 @@ export const useAuthStore = create<AuthStore>((set) => ({
     localStorage.removeItem('uecg_setup_token')
   },
 }))
+
+// Los documentos generados llevan datos personales: no pasan de una persona a otra.
+useAuthStore.subscribe((state, prev) => {
+  if (prev.user && state.user?.id !== prev.user.id) resetDownloads()
+})
 
 if (typeof window !== 'undefined') {
   // Sync state from other tabs

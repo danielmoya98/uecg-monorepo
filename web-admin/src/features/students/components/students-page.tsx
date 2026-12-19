@@ -23,12 +23,11 @@ import StudentActionDrawer from "./StudentActionDrawer";
 import StudentCarnetDrawer from "./StudentCarnetDrawer";
 import GuardianLinksDrawer from "./GuardianLinksDrawer";
 import AnnualReportDrawer from "./AnnualReportDrawer";
-import { logger } from '@/shared/utils/logger'
 import type { StudentRow } from '../types/student-row'
 import { classroomLabel } from '@/features/discipline/lib/classroom-label'
 import { GENDER_OPTIONS, levelLabel, optionLabel, SHIFT_OPTIONS, STATUS_OPTIONS } from '../lib/student-filter-options'
 import { studentsPagePermissions } from '../lib/students-permissions'
-import { previewPdf } from '@/shared/lib/pdf-preview'
+import { exportPdf } from '@/shared/lib/downloads'
 
 export default function StudentsPage() {
   // 1. Permisos ABAC síncronos desde TanStack Router Context
@@ -128,28 +127,20 @@ export default function StudentsPage() {
 
   // 5. LÓGICA DE DESCARGA DE BOLETÍN INDIVIDUAL (Optimizada con Carga Diferida)
   const handleDownloadBulletin = async (enrollmentId: string, studentName: string) => {
-    const toastId = toast.loading(`Obteniendo calificaciones de ${studentName}...`);
+    await exportPdf({
+      title: `Boletín de notas · ${studentName}`,
+      errorMessage: "Ocurrió un error al compilar el PDF de calificaciones.",
+      run: async () => {
+        const { ReportsService } = await import("@/features/reports/api/reports.service");
+        const bulletinData = await ReportsService.getIndividualBulletinData(enrollmentId);
 
-    try {
-      // Llamamos al servicio de reportes
-      const { ReportsService } = await import("@/features/reports/api/reports.service");
-      const bulletinData = await ReportsService.getIndividualBulletinData(enrollmentId);
-      
-      toast.loading(`Compilando boletín de notas de ${studentName}...`, { id: toastId });
-
-      // Importamos de manera asíncrona la librería de PDF y la plantilla
-      const { pdf } = await import("@react-pdf/renderer");
-      const { BolivianLibreta } = await import("@/features/reports/components/BolivianLibreta");
-
-      const blob = await pdf(<BolivianLibreta data={bulletinData} />).toBlob();
-
-      const safeName = studentName.replace(/[^a-zA-Z0-9]/g, "_");
-      previewPdf(blob, `Boletin_Notas_${safeName}.pdf`, `Boletín de notas · ${studentName}`);
-      toast.dismiss(toastId);
-    } catch (error) {
-      logger.error("Error descargando libreta:", error);
-      toast.error("Ocurrió un error al compilar el PDF de calificaciones.", { id: toastId });
-    }
+        // La librería de PDF y la plantilla se cargan solo al usarlas.
+        const { pdf } = await import("@react-pdf/renderer");
+        const { BolivianLibreta } = await import("@/features/reports/components/BolivianLibreta");
+        const blob = await pdf(<BolivianLibreta data={bulletinData} />).toBlob();
+        return { blob, fileName: `Boletin_Notas_${studentName.replace(/[^a-zA-Z0-9]/g, "_")}.pdf` };
+      },
+    });
   };
 
   // Estado vacío: «sin resultados» si hay filtros, «sin datos» en el primer uso.
