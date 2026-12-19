@@ -17,7 +17,12 @@ import StepIdentity from "@/features/students/components/public-form/steps/StepI
 import StepAddressSocio from "@/features/students/components/public-form/steps/StepAddressSocio";
 import StepGuardians from "@/features/students/components/public-form/steps/StepGuardians";
 import StepAcademic from "@/features/students/components/public-form/steps/StepAcademic";
-import { Button, SkeletonDetail } from '@/shared/ui'
+import StepReview from "@/features/students/components/public-form/StepReview";
+import { Button, DraftPrompt, DraftStatus, SkeletonDetail, Stepper } from '@/shared/ui'
+import { useAuthStore } from '@/features/auth/store/auth.store'
+import { useFormDraft } from '@/shared/hooks/use-form-draft'
+import { useFormSteps } from '@/shared/hooks/use-form-steps'
+import { DOCUMENT_REQUIREMENTS } from '../constants/document-requirements'
 
 import { logger } from '@/shared/utils/logger'
 import type { ApiError } from '@/shared/api/api-error'
@@ -27,14 +32,14 @@ import { useUnsavedChanges } from "@/shared/hooks/use-unsaved-changes";
 
 const STEPS = [
   { id: 1, title: "Identidad" },
-  { id: 2, title: "Dirección y Socioeconomía" },
+  { id: 2, title: "Domicilio y familia" },
   { id: 3, title: "Tutores" },
   { id: 4, title: "Asignación" },
+  { id: 5, title: "Revisar" },
 ];
 
 export default function AdminEnrollmentForm() {
   const navigate = useNavigate();
-  const [currentStep, setCurrentStep] = useState(1);
   const [isSuccess, setIsSuccess] = useState(false);
 
   // Obtenemos la gestión activa silenciosamente (No se la pedimos a la secretaria)
@@ -69,8 +74,40 @@ export default function AdminEnrollmentForm() {
 
   // 🔥 SISTEMA DE RASTREO DE ERRORES (CHIVATO)
   const { errors, isDirty } = methods.formState;
-  // Ficha de varios pasos: el aviso solo ofrece seguir editando o salir (DECISIONES_UX §12).
-  useUnsavedChanges(isDirty && !isSuccess, { label: "la ficha de inscripción" });
+
+  const { setContainer, ...steps } = useFormSteps({
+    count: STEPS.length,
+    validate: async (step) => {
+      const valid = await methods.trigger(RUDE_STEP_FIELDS[step], { shouldFocus: true });
+      if (step === 1 && check.ciBlocked) {
+        methods.setFocus("ci");
+        return false;
+      }
+      if (step === 4 && check.rudeBlocked) {
+        methods.setFocus("rudeCode");
+        return false;
+      }
+      return valid;
+    },
+  });
+
+  // Borrador en este navegador, por persona: en Secretaría se comparten equipos.
+  const userId = useAuthStore((s) => s.user?.id);
+  const draft = useFormDraft<RudeFormValues>({
+    draftKey: userId ? `enrollment:${userId}` : null,
+    scope: "browser",
+    methods,
+    step: steps.step,
+    extra: targetYearId ?? undefined,
+    active: isDirty && !isSuccess,
+  });
+  useUnsavedChanges(isDirty && !isSuccess, {
+    label: "la ficha de inscripción",
+    savesDraft: true,
+    save: async () => draft.save(),
+    discard: draft.clear,
+  });
+
   useEffect(() => {
     if (Object.keys(errors).length > 0) {
       logger.debug("🛑 ERRORES DE VALIDACIÓN ZOD QUE BLOQUEAN EL SUBMIT:", errors);
@@ -79,23 +116,15 @@ export default function AdminEnrollmentForm() {
 
   const mutation = useMutation({
     mutationFn: (data: RudePayload) => StudentsService.registerPublicRude(yearId!, data),
-    onSuccess: () => setIsSuccess(true),
+    onSuccess: () => {
+      setIsSuccess(true);
+      draft.clear();
+    },
     onError: (error: ApiError) => {
       const msg = apiErrorMessage(error, "No se pudo registrar la inscripción");
       toast.error(typeof msg === "string" ? msg : msg[0]);
     },
   });
-
-  const nextStep = async () => {
-    const isStepValid = await methods.trigger(RUDE_STEP_FIELDS[currentStep], { shouldFocus: true });
-    if (currentStep === 1 && check.ciBlocked) {
-      methods.setFocus("ci");
-      return;
-    }
-    if (isStepValid) setCurrentStep((prev) => Math.min(prev + 1, STEPS.length));
-  };
-
-  const prevStep = () => setCurrentStep((prev) => Math.max(prev - 1, 1));
 
   if (isLoadingYear || isLoadingPlanning) {
     return (
@@ -128,7 +157,7 @@ export default function AdminEnrollmentForm() {
           <Button variant="secondary" size="lg"
             onClick={() => {
               methods.reset();
-              setCurrentStep(1);
+              steps.reset();
               setIsSuccess(false);
             }}
           >
@@ -144,19 +173,27 @@ export default function AdminEnrollmentForm() {
     );
   }
 
+  if (draft.pending) {
+    const { savedAt, step, values, extra } = draft.pending;
+    const name = [values.names, values.lastNamePaterno].filter(Boolean).join(" ").toUpperCase();
+    return (
+      <DraftPrompt
+        savedAt={savedAt}
+        what={name ? `la ficha de ${name}` : "una ficha"}
+        step={{ number: step, title: STEPS[step - 1]?.title ?? "" }}
+        onResume={() => {
+          // La gestión elegida, si todavía se puede inscribir en ella: el curso depende de ella.
+          if (extra && planningYears.some((y) => y.id === extra)) setTargetYearId(extra);
+          steps.show(draft.restore());
+        }}
+        onDiscard={draft.clear}
+      />
+    );
+  }
+
   return (
-    <div className="w-full bg-white border border-uecg-line shadow-sm flex flex-col">
-      {/* Progress Bar Suizo */}
-      <div className="flex bg-gray-100 border-b border-uecg-line">
-        {STEPS.map((step) => (
-          <div
-            key={step.id}
-            className={`flex-1 p-3 text-center text-micro font-black uppercase tracking-widest transition-colors ${currentStep === step.id ? "bg-uecg-blue text-white" : "text-uecg-gray"}`}
-          >
-            {step.id}. {step.title}
-          </div>
-        ))}
-      </div>
+    <div ref={setContainer} className="w-full scroll-mt-20 bg-white border border-uecg-line shadow-sm flex flex-col">
+      <Stepper steps={STEPS} current={steps.step} onStepClick={steps.goTo} canGoTo={steps.canGoTo} label="Pasos de la inscripción" />
 
       {yearOptions.length > 1 && (
         <div className="flex flex-wrap items-center gap-2 px-8 pt-6">
@@ -182,42 +219,51 @@ export default function AdminEnrollmentForm() {
           // 🔥 SE AÑADE EL MANEJADOR ONERROR AQUÍ
           onSubmit={methods.handleSubmit(
             (data) => {
-              if (check.ciBlocked) return setCurrentStep(1);
-              if (check.rudeBlocked) return methods.setFocus("rudeCode");
+              if (check.ciBlocked) return steps.show(1);
+              if (check.rudeBlocked) return steps.show(4);
               mutation.mutate(data as RudePayload);
             },
             (formErrors) => {
               logger.error("🛑 FORMULARIO RECHAZADO POR:", formErrors);
-              setCurrentStep((step) => stepWithError(formErrors) ?? step);
+              steps.show(stepWithError(formErrors) ?? steps.step);
               toast.error("Faltan datos obligatorios o hay datos con formato incorrecto. Revisa los campos marcados en rojo.");
             }
           )}
           className="p-8 flex-1 flex flex-col"
         >
           <div className="flex-1">
-            {currentStep === 1 && <StepIdentity ciStatus={check.ciStatus} />}
-            {currentStep === 2 && <StepAddressSocio />}
-            {currentStep === 3 && <StepGuardians />}
+            {steps.step === 1 && <StepIdentity ciStatus={check.ciStatus} />}
+            {steps.step === 2 && <StepAddressSocio />}
+            {steps.step === 3 && <StepGuardians />}
             {/* Se inyecta la gestión silenciosamente al paso académico */}
-            {currentStep === 4 && <StepAcademic academicYearId={yearId!} rudeStatus={check.rudeStatus} />}
+            {steps.step === 4 && <StepAcademic academicYearId={yearId!} rudeStatus={check.rudeStatus} />}
+            {steps.step === 5 && (
+              <StepReview
+                academicYearId={yearId!}
+                onEdit={steps.show}
+                documents={(type) => DOCUMENT_REQUIREMENTS[type] ?? DOCUMENT_REQUIREMENTS.NUEVO}
+              />
+            )}
           </div>
 
-          <div className="mt-10 pt-6 border-t border-uecg-line flex justify-between">
+          <div className="mt-10 pt-6 border-t border-uecg-line flex flex-wrap items-center justify-between gap-3">
             <Button variant="secondary" size="lg"
-              onClick={prevStep}
-              disabled={currentStep === 1}
+              onClick={steps.back}
+              disabled={steps.step === 1}
             >
               <ChevronLeft className="w-4 h-4" /> Atrás
             </Button>
 
-            {currentStep < STEPS.length ? (
-              <Button variant="dark" size="lg"
-                onClick={nextStep}
+            <DraftStatus savedAt={draft.savedAt} dirty={isDirty} />
+
+            {!steps.isLast ? (
+              <Button key="next" variant="dark" size="lg"
+                onClick={steps.next}
               >
                 Siguiente <ChevronRight className="w-4 h-4" />
               </Button>
             ) : (
-              <Button variant="primary" size="lg"
+              <Button key="submit" variant="primary" size="lg"
                 // Al guardar se muestra la pantalla de éxito: no hace falta «✓ Guardado» en el botón.
                 type="submit"
                 loading={mutation.isPending}

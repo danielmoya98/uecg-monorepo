@@ -34,6 +34,23 @@ import { PrismaService } from '../prisma/prisma.service';
 import { CurrentUser } from '../common/decorators/current-user.decorator';
 import type { AuthenticatedUser } from '../auth/interfaces/authenticated-user.interface';
 
+/** Excel en memoria (no se guarda), de hasta 5 MB. */
+const excelUpload = () =>
+  FileInterceptor('file', {
+    limits: { fileSize: 5 * 1024 * 1024, files: 1 },
+    fileFilter: (_req, file, cb) => {
+      const ok = /\.(xlsx|xls)$/i.test(file.originalname);
+      cb(
+        ok
+          ? null
+          : new BadRequestException(
+              'Solo se permiten archivos Excel (.xlsx, .xls)',
+            ),
+        ok,
+      );
+    },
+  });
+
 @ApiTags('Inscripciones y RUDE')
 @ApiCookieAuth('uecg_access_token')
 @Controller('students')
@@ -55,18 +72,33 @@ export class StudentsController {
     return this.studentsService.registerFullRude(createDto);
   }
 
+  @Post('import-excel/:academicYearId/preview')
+  @RequirePermissions(SystemPermissions.WRITE_ANY_ENROLLMENT)
+  @Throttle({ default: { limit: 20, ttl: 60000 } })
+  @UseInterceptors(excelUpload())
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({
+    summary: 'Revisa el Excel fila por fila sin guardar nada',
+  })
+  @ApiConsumes('multipart/form-data')
+  previewImport(
+    @UploadedFile() file: Express.Multer.File,
+    @Param('academicYearId') academicYearId: string,
+    @Body() dto: ImportStudentsDto,
+  ) {
+    return this.studentsService.previewImport(
+      file,
+      academicYearId,
+      dto.status,
+      dto.classroomId,
+      dto.mapping,
+    );
+  }
+
   @Post('import-excel/:academicYearId')
   @RequirePermissions(SystemPermissions.WRITE_ANY_ENROLLMENT) // 🔥 ABAC: Solo personal con permisos de matriculación
   @Throttle({ default: { limit: 5, ttl: 60000 } })
-  @UseInterceptors(
-    FileInterceptor('file', {
-      limits: { fileSize: 5 * 1024 * 1024, files: 1 },
-      fileFilter: (_req, file, cb) => {
-        const ok = /\.(xlsx|xls)$/i.test(file.originalname);
-        cb(ok ? null : new BadRequestException('Solo se permiten archivos Excel (.xlsx, .xls)'), ok);
-      },
-    }),
-  )
+  @UseInterceptors(excelUpload())
   @HttpCode(HttpStatus.OK)
   @ApiOperation({
     summary: 'Importa estudiantes masivamente a un curso específico',
@@ -92,6 +124,7 @@ export class StudentsController {
       academicYearId,
       dto.status,
       dto.classroomId,
+      dto.mapping,
     );
   }
 

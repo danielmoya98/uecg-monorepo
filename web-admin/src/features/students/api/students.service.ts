@@ -1,6 +1,23 @@
 import { newUuid } from '@/shared/utils/uuid'
 import { api } from "@/shared/api/client";
 import type { RudeFormValues } from "./student.schema";
+import type { ColumnMapping, ImportPreview } from "../constants/import-template";
+
+export interface ImportParams {
+    file: File;
+    status: string;
+    classroomId: string;
+    mapping?: ColumnMapping;
+}
+
+const importForm = ({ file, status, classroomId, mapping }: ImportParams) => {
+    const form = new FormData();
+    form.append("file", file);
+    form.append("status", status);
+    form.append("classroomId", classroomId);
+    if (mapping) form.append("mapping", JSON.stringify(mapping));
+    return form;
+};
 
 export const StudentsService = {
     registerPublicRude: async (academicYearId: string, data: RudeFormValues) => {
@@ -126,11 +143,16 @@ export const StudentsService = {
         return response.data;
     },
 
-    importExcel: async (academicYearId: string, file: File, statusChoice: string, classroomId: string) => {
-        const formData = new FormData();
-        formData.append("file", file);
-        formData.append("status", statusChoice);
-        formData.append("classroomId", classroomId); // Mandamos el curso
+    /** Revisa el Excel fila por fila sin guardar nada. Sin `mapping`, la API sugiere uno. */
+    previewImport: async (academicYearId: string, params: ImportParams): Promise<ImportPreview> => {
+        const { data } = await api.post(`/students/import-excel/${academicYearId}/preview`, importForm(params), {
+            headers: { "Content-Type": "multipart/form-data" },
+        });
+        return data;
+    },
+
+    importExcel: async (academicYearId: string, params: ImportParams) => {
+        const formData = importForm(params);
 
         const response = await api.post(`/students/import-excel/${academicYearId}`, formData, {
             headers: {

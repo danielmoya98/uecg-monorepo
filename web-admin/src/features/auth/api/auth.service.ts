@@ -2,6 +2,7 @@ import { api } from '@/shared/api/client'
 import { queryClient } from '@/app/providers/query-client'
 import { router } from '@/app/router/router'
 import { useAuthStore } from '../store/auth.store'
+import { clearAllDrafts } from '@/shared/lib/form-draft'
 
 import type { AuthUser, LoginResponse, SetupInitialDirectorPayload } from '../types/auth.types'
 
@@ -52,6 +53,7 @@ export const AuthService = {
       await api.post('/auth/logout')
     } finally {
       useAuthStore.getState().clearUser()
+      clearAllDrafts()
       
       // Limpiamos la cookie de control reactivo
       document.cookie = 'uecg_is_logged_in=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT'

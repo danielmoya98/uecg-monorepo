@@ -1,120 +1,135 @@
-import { useState } from "react";
-import { HelpCircle } from "lucide-react";
-import { PageHeader, PageHeaderButton } from "@/shared/ui";
+import { useState } from 'react'
+import { useQueryClient } from '@tanstack/react-query'
+import { ChevronLeft, ChevronRight, HelpCircle } from 'lucide-react'
+import { Button, PageHeader, PageHeaderButton, Stepper } from '@/shared/ui'
+import { useFormSteps } from '@/shared/hooks/use-form-steps'
+import { classroomLabel } from '@/features/discipline/lib/classroom-label'
+import { useImportConfig } from '../hooks/use-import-config'
+import { useStudentImport } from '../hooks/use-student-import'
+import { missingColumns } from '../constants/import-template'
+import ImportGuideDrawer from './ImportGuideDrawer'
+import { ColumnsStep, CourseStep, FileStep, ImportResultPanel, ReviewStep } from './import-steps'
 
-
-// Hooks
-import { useImportConfig } from "../hooks/use-import-config";
-import { useExcelEngine } from "../hooks/use-excel-engine";
-
-// Componentes
-import { ImportConfigPanel } from "./ImportConfigPanel";
-import { ImportDropzone } from "./ImportDropzone";
-
-// Modales
-import ImportGuideDrawer from "./ImportGuideDrawer";
-import PreviewExcelDrawer from "./PreviewExcelDrawer";
+const STEPS = [
+  { id: 1, title: 'Curso' },
+  { id: 2, title: 'Archivo' },
+  { id: 3, title: 'Columnas' },
+  { id: 4, title: 'Revisar' },
+]
 
 export default function ImportStudentsPage() {
-  const [isTutorialOpen, setIsTutorialOpen] = useState(false);
-
-  // 1. Inyección de Configuración Previa
-  const {
-    currentYear,
-    globalStatus,
-    setGlobalStatus,
-    selectedClassroomId,
-    setSelectedClassroomId,
-    courseSearch,
-    setCourseSearch,
-    selectedClassroomData,
-    filteredClassrooms,
-  } = useImportConfig();
-
-  // 2. Inyección del Motor de Carga Excel
-  const {
-    file,
-    isPreviewDrawerOpen,
-    setIsPreviewDrawerOpen,
-    isUploading,
-    uploadResult,
-    handleFileUpload,
-    executeImport,
-    downloadTemplate,
-    resetUpload,
-  } = useExcelEngine({
-    currentYearId: currentYear?.id,
-    selectedClassroomId,
-    globalStatus,
-  });
+  const [isGuideOpen, setIsGuideOpen] = useState(false)
+  // Los avisos de «falta elegir» aparecen al intentar avanzar, no antes.
+  const [tried, setTried] = useState<number | null>(null)
+  const queryClient = useQueryClient()
+  const config = useImportConfig()
+  const data = useStudentImport({
+    academicYearId: config.currentYear?.id,
+    classroomId: config.classroomId,
+    status: config.status,
+  })
+  const { setContainer, ...steps } = useFormSteps({
+    count: STEPS.length,
+    validate: async (step) => {
+      setTried(step)
+      if (step === 1) return !!config.classroomId
+      if (step === 2) return !!data.file && data.readColumns()
+      return missingColumns(data.mapping).length === 0 && data.checkRows()
+    },
+  })
+  const classroom = classroomLabel(config.classroom)
+  const ready = data.preview ? data.preview.total - data.preview.errorCount : 0
 
   return (
-    <div className="flex flex-col gap-6 w-full relative animate-in fade-in duration-300 min-h-[calc(100vh-140px)]">
-      {/* HEADER SUIZO CON BREADCRUMBS */}
+    <div className="flex flex-col gap-6 w-full">
       <PageHeader
         trail={[{ label: 'Importar desde Excel' }]}
-        title="Migración por Curso"
-        description="Carga masiva de nómina y asignación de RUDE mediante planillas estandarizadas."
+        title="Importar estudiantes"
+        description="Inscribe de una vez la lista completa de un curso."
       >
-        <PageHeaderButton
-          onClick={() => setIsTutorialOpen(true)}
-          icon={HelpCircle}
-          variant="secondary"
-          hotkey="?"
-        >
+        <PageHeaderButton onClick={() => setIsGuideOpen(true)} icon={HelpCircle} variant="secondary" hotkey="?">
           ¿Cómo funciona esto?
         </PageHeaderButton>
       </PageHeader>
 
-
-      {/* CONTENIDO PRINCIPAL */}
-      {uploadResult ? (
-        // Reporte de importación a pantalla completa
-        <ImportDropzone
-          file={file}
-          uploadResult={uploadResult}
-          onFileUpload={handleFileUpload}
-          onOpenPreview={() => setIsPreviewDrawerOpen(true)}
-          onReset={resetUpload}
+      {data.result ? (
+        <ImportResultPanel
+          result={data.result}
+          classroom={classroom}
+          onReset={() => {
+            data.reset()
+            steps.reset()
+            setTried(null)
+            void queryClient.invalidateQueries()
+          }}
         />
       ) : (
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
-          {/* Configuración */}
-          <ImportConfigPanel
-            globalStatus={globalStatus}
-            setGlobalStatus={setGlobalStatus}
-            selectedClassroomId={selectedClassroomId}
-            setSelectedClassroomId={setSelectedClassroomId}
-            courseSearch={courseSearch}
-            setCourseSearch={setCourseSearch}
-            selectedClassroomData={selectedClassroomData}
-            filteredClassrooms={filteredClassrooms}
-            onDownloadTemplate={downloadTemplate}
+        <div ref={setContainer} className="scroll-mt-20 border border-uecg-line bg-uecg-card shadow-sm">
+          <Stepper
+            steps={STEPS}
+            current={steps.step}
+            onStepClick={steps.goTo}
+            // Con otro archivo o curso hay que volver a pasar por la revisión.
+            canGoTo={(id) => id < steps.step || (steps.canGoTo(id) && !!data.preview)}
+            label="Pasos de la importación"
           />
+          <div className="p-5 sm:p-8">
+            {steps.step === 1 && (
+              <CourseStep
+                classrooms={config.classrooms}
+                classroomId={config.classroomId}
+                onClassroomChange={config.setClassroomId}
+                status={config.status}
+                onStatusChange={config.setStatus}
+                showError={tried === 1}
+              />
+            )}
+            {steps.step === 2 && <FileStep data={data} showError={tried === 2} />}
+            {steps.step === 3 && <ColumnsStep data={data} showError={tried === 3} />}
+            {steps.step === 4 && <ReviewStep data={data} classroom={classroom} />}
 
-          {/* Carga Dropzone */}
-          <ImportDropzone
-            file={file}
-            uploadResult={uploadResult}
-            onFileUpload={handleFileUpload}
-            onOpenPreview={() => setIsPreviewDrawerOpen(true)}
-            onReset={resetUpload}
-          />
+            <div className="mt-8 flex flex-wrap justify-between gap-3 border-t border-uecg-line pt-6">
+              <Button
+                variant="secondary"
+                size="lg"
+                onClick={steps.back}
+                disabled={steps.step === 1 || data.isChecking || data.isImporting}
+                leftIcon={<ChevronLeft className="h-4 w-4" />}
+              >
+                Atrás
+              </Button>
+              {steps.isLast ? (
+                <Button
+                  key="import"
+                  variant="primary"
+                  size="lg"
+                  onClick={data.runImport}
+                  disabled={!ready}
+                  disabledReason="Ninguna fila se puede importar: corrige el Excel"
+                  loading={data.isImporting}
+                  loadingText="Importando…"
+                >
+                  {`Importar ${ready} ${ready === 1 ? 'estudiante' : 'estudiantes'}`}
+                </Button>
+              ) : (
+                <Button
+                  key="next"
+                  variant="primary"
+                  size="lg"
+                  onClick={steps.next}
+                  loading={data.isChecking}
+                  loadingText="Revisando el archivo…"
+                  rightIcon={<ChevronRight className="h-4 w-4" />}
+                >
+                  Siguiente
+                </Button>
+              )}
+            </div>
+          </div>
         </div>
       )}
 
-      {/* DIÁLOGOS DE APOYO (PORTALES) */}
-      <ImportGuideDrawer isOpen={isTutorialOpen} onClose={() => setIsTutorialOpen(false)} />
-
-      <PreviewExcelDrawer
-        isOpen={isPreviewDrawerOpen}
-        onClose={() => setIsPreviewDrawerOpen(false)}
-        file={file}
-        classroomLabel={selectedClassroomData ? `${selectedClassroomData.grade} "${selectedClassroomData.section}" · ${selectedClassroomData.level}` : undefined}
-        isUploading={isUploading}
-        onConfirm={executeImport}
-        selectedClassroomId={selectedClassroomId}
-      />
+      <ImportGuideDrawer isOpen={isGuideOpen} onClose={() => setIsGuideOpen(false)} />
     </div>
-  );
+  )
 }

@@ -1,5 +1,12 @@
-import { IsNotEmpty, IsUUID, IsEnum } from 'class-validator';
-import { ApiProperty } from '@nestjs/swagger';
+import {
+  IsNotEmpty,
+  IsUUID,
+  IsEnum,
+  IsOptional,
+  IsString,
+  MaxLength,
+} from 'class-validator';
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { EnrollmentStatus } from '../../../prisma/generated/client';
 
 export class ImportStudentsDto {
@@ -21,4 +28,14 @@ export class ImportStudentsDto {
   @IsUUID('4', { message: 'El classroomId debe ser un UUID válido.' })
   @IsNotEmpty()
   classroomId: string;
+
+  @ApiPropertyOptional({
+    description:
+      'JSON { dato: encabezado } cuando la hoja no usa los nombres de la plantilla',
+    example: '{"Nombres":"Nombre","CI_Estudiante":"CI"}',
+  })
+  @IsOptional()
+  @IsString()
+  @MaxLength(5000)
+  mapping?: string;
 }
