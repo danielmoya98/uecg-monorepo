@@ -12,7 +12,7 @@ export default function ImportGuideDrawer({ isOpen, onClose }: ImportGuideDrawer
     {
       num: "1",
       title: "Descargar la Plantilla Estandarizada",
-      desc: "Descargue la plantilla Excel (.xlsx) desde el panel lateral izquierdo. No cambie los encabezados: el sistema lee cada columna por su nombre exacto.",
+      desc: "Está en el paso 1. Si ya tiene una lista con otros encabezados, también sirve: en el paso 3 se relaciona cada columna.",
     },
     {
       num: "2",
@@ -21,13 +21,13 @@ export default function ImportGuideDrawer({ isOpen, onClose }: ImportGuideDrawer
     },
     {
       num: "3",
-      title: "Seleccionar Curso y Cargar Archivo",
-      desc: "Busque el curso paralelo en el listado del panel izquierdo, asigne el estado de importación y suba el archivo procesado en el dropzone de la derecha.",
+      title: "Elegir el curso y subir el archivo",
+      desc: "Elija el curso y el estado de ingreso, suba el archivo y confirme qué columna corresponde a cada dato.",
     },
     {
       num: "4",
-      title: "Previsualizar y Confirmar Migración",
-      desc: "Inspeccione los registros detectados en la tabla interactiva de revisión y pulse 'Ejecutar Importación' para consolidar la base de datos.",
+      title: "Revisar y confirmar",
+      desc: "Se muestra cada fila con sus errores antes de guardar. Corrija el Excel y súbalo otra vez, o importe solo las filas sin errores.",
     },
   ];
 

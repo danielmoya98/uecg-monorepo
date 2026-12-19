@@ -16,7 +16,8 @@ import {
   type SetupWizardFormValues,
 } from '../../schemas/setup-wizard.schema';
 import type { SetupCredentialData } from './setup-credential-template';
-import { Spinner, Button, SwissFormSelect } from '@/shared/ui'
+import { Spinner, Button, Stepper, SwissFormSelect } from '@/shared/ui'
+import { useFormSteps } from '@/shared/hooks/use-form-steps'
 import { useDocumentTitle } from '@/shared/hooks/use-document-title'
 
 import { logger } from '@/shared/utils/logger'
@@ -30,30 +31,36 @@ const STEPS = [
     title: 'Directora Titular',
     subtitle: 'Cuenta de acceso oficial',
     icon: ShieldCheck,
-    tag: 'Paso 1 de 4',
   },
   {
     id: 2,
     title: 'Ficha RUE del Colegio',
     subtitle: 'Acreditación legal SIE',
     icon: Building2,
-    tag: 'Paso 2 de 4',
   },
   {
     id: 3,
     title: 'Operación & Asistencia',
     subtitle: 'Horarios y tolerancias',
     icon: Sliders,
-    tag: 'Paso 3 de 4',
   },
   {
     id: 4,
     title: 'Puesta en Marcha',
     subtitle: 'Confirmación y arranque',
     icon: Sparkles,
-    tag: 'Paso 4 de 4',
   },
 ];
+
+/** Qué se valida al pulsar «Siguiente» en cada paso. */
+const STEP_FIELDS: Record<number, (keyof SetupWizardFormValues)[]> = {
+  1: ['fullName', 'email', 'password', 'ciNumber', 'ciExpedition'],
+  2: [
+    'rueCode', 'institutionName', 'department', 'municipality', 'customMunicipality', 'district', 'customDistrict',
+    'address', 'shifts', 'levels',
+  ],
+  3: ['schedulingMode', 'lateToleranceMinutes', 'absentToleranceMinutes'],
+};
 
 /**
  * Genera automáticamente el correo institucional con el dominio oficial @uecg.edu.bo
@@ -116,7 +123,6 @@ function svgToPngDataUrl(svgUrl: string, width = 240, height = 240): Promise<str
 
 export default function SetupWizardPage() {
   useDocumentTitle('Configuración inicial');
-  const [currentStep, setCurrentStep] = useState(1);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [completedData, setCompletedData] = useState<SetupCredentialData | null>(null);
   // Sesión de la directora recién creada. Se guarda al pulsar "Ingresar al
@@ -227,31 +233,11 @@ export default function SetupWizardPage() {
     setValue('customDistrict', '');
   };
 
-  const handleNextStep = async () => {
-    let fieldsToValidate: (keyof SetupWizardFormValues)[] = [];
-    if (currentStep === 1) {
-      fieldsToValidate = ['fullName', 'email', 'password', 'ciNumber', 'ciExpedition'];
-    } else if (currentStep === 2) {
-      fieldsToValidate = ['rueCode', 'institutionName', 'department', 'municipality', 'district', 'address', 'shifts', 'levels'];
-      if (formValues.municipality === 'OTRO') {
-        fieldsToValidate.push('customMunicipality');
-      }
-      if (formValues.district === 'OTRO') {
-        fieldsToValidate.push('customDistrict');
-      }
-    } else if (currentStep === 3) {
-      fieldsToValidate = ['schedulingMode', 'lateToleranceMinutes', 'absentToleranceMinutes'];
-    }
-
-    const isValid = await trigger(fieldsToValidate);
-    if (isValid) {
-      setCurrentStep((prev) => Math.min(prev + 1, 4));
-    }
-  };
-
-  const handlePrevStep = () => {
-    setCurrentStep((prev) => Math.max(prev - 1, 1));
-  };
+  const { setContainer, ...steps } = useFormSteps({
+    count: STEPS.length,
+    validate: (step) => trigger(STEP_FIELDS[step], { shouldFocus: true }),
+  });
+  const currentStep = steps.step;
 
   // Alternar niveles (Inicial está bloqueado por norma para la UECG)
   const toggleLevel = (levelId: string) => {
@@ -534,44 +520,16 @@ export default function SetupWizardPage() {
       </header>
 
       {/* CENTER CONTAINER */}
-      <main className="relative z-10 max-w-5xl w-full mx-auto my-6 flex-1 flex flex-col justify-center">
-        {/* Step Progress Pills */}
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-6">
-          {STEPS.map((s) => {
-            const Icon = s.icon;
-            const isDone = currentStep > s.id;
-            const isCurrent = currentStep === s.id;
-            return (
-              <button
-                key={s.id}
-                type="button"
-                onClick={() => {
-                  if (s.id < currentStep) setCurrentStep(s.id);
-                }}
-                className={`p-3 border text-left transition-all flex flex-col justify-between gap-2 backdrop-blur-xs cursor-default ${
-                  isCurrent
-                    ? 'bg-white text-uecg-blue border-white shadow-xl ring-2 ring-blue-300'
-                    : isDone
-                      ? 'bg-white/20 text-blue-100 border-white/30 cursor-pointer hover:bg-white/30'
-                      : 'bg-black/20 text-white/50 border-white/10'
-                }`}
-              >
-                <div className="flex items-center justify-between">
-                  <span className={`text-micro tabular-nums font-black uppercase tracking-widest ${isCurrent ? 'text-uecg-blue' : 'text-blue-200'}`}>
-                    0{s.id}
-                  </span>
-                  <Icon className={`w-4 h-4 ${isCurrent ? 'text-uecg-blue' : isDone ? 'text-emerald-300' : 'text-white/40'}`} />
-                </div>
-                <div>
-                  <h3 className="text-xs font-black uppercase tracking-tight line-clamp-1">{s.title}</h3>
-                  <p className={`text-micro line-clamp-1 ${isCurrent ? 'text-gray-600' : 'text-blue-200/80'}`}>
-                    {s.subtitle}
-                  </p>
-                </div>
-              </button>
-            );
-          })}
-        </div>
+      <main ref={setContainer} className="relative z-10 max-w-5xl w-full mx-auto my-6 flex-1 flex flex-col justify-center">
+        <Stepper
+          tone="onDark"
+          className="mb-6"
+          steps={STEPS}
+          current={currentStep}
+          onStepClick={steps.goTo}
+          canGoTo={steps.canGoTo}
+          label="Pasos de la configuración inicial"
+        />
 
         {/* Form Card */}
         <form
@@ -580,10 +538,13 @@ export default function SetupWizardPage() {
             // campo) se valida el paso y se avanza.
             if (currentStep < 4) {
               e.preventDefault();
-              void handleNextStep();
+              steps.next();
               return;
             }
-            void handleSubmit(onSubmit)(e);
+            void handleSubmit(onSubmit, (invalid) => {
+              const step = [1, 2, 3].find((s) => STEP_FIELDS[s].some((f) => f in invalid));
+              if (step) steps.show(step);
+            })(e);
           }}
           className="bg-white text-uecg-text border border-white/30 shadow-2xl p-6 sm:p-8 md:p-10 flex flex-col justify-between"
         >
@@ -1146,7 +1107,7 @@ export default function SetupWizardPage() {
           <div className="flex items-center justify-between pt-6 border-t border-gray-200 mt-8">
             {currentStep > 1 ? (
               <Button variant="secondary"
-                onClick={handlePrevStep}
+                onClick={steps.back}
                 disabled={isSubmitting}
               >
                 <ArrowLeft className="w-3.5 h-3.5" /> Anterior
@@ -1159,7 +1120,7 @@ export default function SetupWizardPage() {
                 enviar, así el clic que llega al paso 4 no registra el colegio. */}
             {currentStep < 4 ? (
               <Button key="next" variant="primary"
-                onClick={handleNextStep}
+                onClick={steps.next}
               >
                 Siguiente <ArrowRight className="w-3.5 h-3.5" />
               </Button>

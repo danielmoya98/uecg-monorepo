@@ -14,19 +14,19 @@ import StepIdentity from "./steps/StepIdentity";
 import StepAddressSocio from "./steps/StepAddressSocio";
 import StepGuardians from "./steps/StepGuardians";
 import StepAcademic from "./steps/StepAcademic";
-import { Button } from '@/shared/ui'
+import { Button, Stepper } from '@/shared/ui'
+import { useFormSteps } from '@/shared/hooks/use-form-steps'
 import type { ApiError } from '@/shared/api/api-error'
 import { apiErrorMessage } from '@/shared/api/api-error'
 
 const STEPS = [
   { id: 1, title: "Identidad" },
-  { id: 2, title: "Dirección y Socioeconomía" },
+  { id: 2, title: "Domicilio y familia" },
   { id: 3, title: "Tutores" },
   { id: 4, title: "Asignación" },
 ];
 
 export default function PublicEnrollmentForm({ academicYearId }: { academicYearId: string }) {
-  const [currentStep, setCurrentStep] = useState(1);
   const [isSuccess, setIsSuccess] = useState(false);
 
   const methods = useForm<RudeFormValues>({
@@ -44,12 +44,10 @@ export default function PublicEnrollmentForm({ academicYearId }: { academicYearI
     },
   });
 
-  const nextStep = async () => {
-    const isStepValid = await methods.trigger(RUDE_STEP_FIELDS[currentStep], { shouldFocus: true });
-    if (isStepValid) setCurrentStep((prev) => Math.min(prev + 1, STEPS.length));
-  };
-
-  const prevStep = () => setCurrentStep((prev) => Math.max(prev - 1, 1));
+  const { setContainer, ...steps } = useFormSteps({
+    count: STEPS.length,
+    validate: (step) => methods.trigger(RUDE_STEP_FIELDS[step], { shouldFocus: true }),
+  });
 
   if (isSuccess) {
     return (
@@ -85,7 +83,7 @@ export default function PublicEnrollmentForm({ academicYearId }: { academicYearI
 
   return (
     <div className="min-h-screen bg-gray-50 py-10 px-4 flex justify-center w-full">
-      <div className="w-full max-w-4xl bg-white border border-uecg-line shadow-sm flex flex-col">
+      <div ref={setContainer} className="w-full max-w-4xl bg-white border border-uecg-line shadow-sm flex flex-col">
         <header className="bg-uecg-dark text-white p-8 border-b-4 border-uecg-blue text-center">
           <span className="text-micro font-bold text-white/70 uppercase tracking-widest">
             Ministerio de Educación • Formulario RUDE 2026
@@ -93,48 +91,39 @@ export default function PublicEnrollmentForm({ academicYearId }: { academicYearI
           <h1 className="text-4xl mt-2 font-black tracking-tighter uppercase">Pre-Inscripción Escolar</h1>
         </header>
 
-        <div className="flex bg-gray-100 border-b border-uecg-line">
-          {STEPS.map((step) => (
-            <div
-              key={step.id}
-              className={`flex-1 p-3 text-center text-micro font-black uppercase tracking-widest transition-colors ${currentStep === step.id ? "bg-uecg-blue text-white" : "text-uecg-gray"}`}
-            >
-              Paso {step.id}: {step.title}
-            </div>
-          ))}
-        </div>
+        <Stepper steps={STEPS} current={steps.step} onStepClick={steps.goTo} canGoTo={steps.canGoTo} label="Pasos de la inscripción" />
 
         <FormProvider {...methods}>
           <form
             onSubmit={methods.handleSubmit(
               (data) => mutation.mutate(data),
-              (errors) => setCurrentStep((step) => stepWithError(errors) ?? step),
+              (errors) => steps.show(stepWithError(errors) ?? steps.step),
             )}
             className="p-8 flex-1 flex flex-col"
           >
             <div className="flex-1">
-              {currentStep === 1 && <StepIdentity />}
-              {currentStep === 2 && <StepAddressSocio />}
-              {currentStep === 3 && <StepGuardians />}
-              {currentStep === 4 && <StepAcademic academicYearId={academicYearId} />}
+              {steps.step === 1 && <StepIdentity />}
+              {steps.step === 2 && <StepAddressSocio />}
+              {steps.step === 3 && <StepGuardians />}
+              {steps.step === 4 && <StepAcademic academicYearId={academicYearId} />}
             </div>
 
             <div className="mt-10 pt-6 border-t border-uecg-line flex justify-between">
               <Button variant="secondary" size="lg"
-                onClick={prevStep}
-                disabled={currentStep === 1}
+                onClick={steps.back}
+                disabled={steps.step === 1}
               >
                 <ChevronLeft className="w-4 h-4" /> Atrás
               </Button>
 
-              {currentStep < STEPS.length ? (
-                <Button variant="dark" size="lg"
-                  onClick={nextStep}
+              {!steps.isLast ? (
+                <Button key="next" variant="dark" size="lg"
+                  onClick={steps.next}
                 >
                   Siguiente <ChevronRight className="w-4 h-4" />
                 </Button>
               ) : (
-                <Button variant="primary" size="lg"
+                <Button key="submit" variant="primary" size="lg"
                   type="submit"
                   disabled={mutation.isPending}
                 >

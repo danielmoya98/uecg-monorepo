@@ -19,11 +19,16 @@ export interface UnsavedSource {
    * el propio formulario cierra el drawer al terminar.
    */
   save?: () => Promise<boolean>
+  /** `save` solo deja un borrador: el botón lo dice. */
+  savesDraft?: boolean
+  /** Al elegir salir sin guardar (p. ej. borrar el borrador). */
+  discard?: () => void
 }
 
 interface Ask {
   label: string
   canSave: boolean
+  savesDraft?: boolean
   /** Dentro de un drawer el botón dice «Guardar»; al salir de la página, «Guardar y salir». */
   leaving: 'drawer' | 'page'
   resolve: (c: UnsavedChoice) => void
@@ -58,7 +63,10 @@ export function dirtySources(scope?: string): [string, UnsavedSource][] {
 }
 
 export function discardSources(scope?: string) {
-  for (const [id] of dirtySources(scope)) unregisterUnsaved(id)
+  for (const [id, source] of dirtySources(scope)) {
+    source.discard?.()
+    unregisterUnsaved(id)
+  }
 }
 
 /** Muestra el diálogo «Tienes cambios sin guardar» y resuelve la elección. */
@@ -115,7 +123,7 @@ export async function shouldBlockLeaving(): Promise<boolean> {
   const sources = dirtySources().map(([, s]) => s)
   if (sources.length === 0) return false
   const canSave = sources.every((s) => s.save)
-  const choice = await askUnsaved({ label: joinLabels(sources), canSave, leaving: 'page' })
+  const choice = await askUnsaved({ label: joinLabels(sources), canSave, savesDraft: sources.every((s) => s.savesDraft), leaving: 'page' })
   if (choice === 'stay') return true
   if (choice === 'discard') {
     discardSources()

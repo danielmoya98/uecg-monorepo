@@ -8,7 +8,7 @@ export { useStudentsData } from "./hooks/use-students-data";
 export { useStudentMutations } from "./hooks/use-student-mutations";
 export { useStudentDrawers } from "./hooks/use-student-drawers";
 export { useImportConfig } from "./hooks/use-import-config";
-export { useExcelEngine } from "./hooks/use-excel-engine";
+export { useStudentImport } from "./hooks/use-student-import";
 
 // Components
 export { default as StudentsPage } from "./components/students-page";

@@ -23,6 +23,7 @@ const { toast } = vi.hoisted(() => ({ toast: { success: vi.fn(), error: vi.fn(),
 vi.mock('sonner', () => ({ toast }))
 
 import { PublicRudeFormPage } from '../components/public-rude-form-page'
+import { snapshotToForm } from '../lib/rude-update-form'
 
 const current = {
   student: { names: 'JUAN', lastNamePaterno: 'PEREZ' },
@@ -43,15 +44,18 @@ function setup() {
   )
 }
 
-/** «Siguiente» valida el paso antes de avanzar: se espera a que cambie la pestaña activa. */
+/** «Siguiente» valida el paso antes de avanzar: se espera a que cambie el paso actual. */
+const currentStep = () => document.querySelector('[aria-current="step"]')?.textContent
+
 const goToLastStep = async () => {
-  for (const tab of [/2\. Domicilio/, /3\. Tutores/, /4\. Enviar/]) {
+  for (const title of ['Domicilio', 'Tutores', 'Enviar']) {
     fireEvent.click(screen.getByRole('button', { name: /siguiente/i }))
-    await waitFor(() => expect(screen.getByRole('button', { name: tab })).toHaveClass('bg-uecg-blue'))
+    await waitFor(() => expect(currentStep()).toContain(title))
   }
 }
 
 beforeEach(() => {
+  sessionStorage.clear()
   verifyToken.mockReset().mockResolvedValue(current)
   submitUpdate.mockReset().mockResolvedValue({ changesCount: 1 })
   Object.values(toast).forEach((f) => f.mockReset())
@@ -90,6 +94,19 @@ describe('PublicRudeFormPage', () => {
     fireEvent.change(await screen.findByDisplayValue('JUAN'), { target: { value: 'JUAN 2' } })
     fireEvent.click(screen.getByRole('button', { name: /siguiente/i }))
     expect(await screen.findByText('Solo letras y espacios')).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: /1\. Estudiante/ })).toHaveClass('bg-uecg-blue')
+    expect(currentStep()).toContain('Estudiante')
+  })
+
+  it('al recargar ofrece continuar el borrador y envía solo ese cambio', async () => {
+    sessionStorage.setItem(
+      'uecg_draft:rude-update:tk-1',
+      JSON.stringify({ savedAt: Date.now(), step: 4, values: { ...snapshotToForm(current.formData), names: 'JUAN CARLOS' } }),
+    )
+    setup()
+    fireEvent.click(await screen.findByRole('button', { name: /continuar donde quedé/i }))
+    expect(currentStep()).toContain('Enviar')
+    fireEvent.click(screen.getByRole('button', { name: /enviar formulario a revisión/i }))
+    await waitFor(() => expect(submitUpdate).toHaveBeenCalledWith('tk-1', { names: 'JUAN CARLOS' }))
+    await waitFor(() => expect(sessionStorage.getItem('uecg_draft:rude-update:tk-1')).toBeNull())
   })
 })

@@ -6,6 +6,10 @@ interface Options {
   label: string
   /** Guardar desde el aviso; resuelve `true` si quedó guardado. Sin él, solo se ofrece descartar. */
   save?: () => Promise<boolean>
+  /** `save` solo deja un borrador para continuar después. */
+  savesDraft?: boolean
+  /** Al elegir salir sin guardar (p. ej. borrar el borrador). */
+  discard?: () => void
 }
 
 /**
@@ -14,18 +18,26 @@ interface Options {
  *
  *   useUnsavedChanges(formState.isDirty, { label: 'la materia', save })
  */
-export function useUnsavedChanges(dirty: boolean, { label, save }: Options) {
+export function useUnsavedChanges(dirty: boolean, { label, save, savesDraft, discard }: Options) {
   const id = useId()
   const scope = useContext(UnsavedScopeContext)
   const saveRef = useRef(save)
+  const discardRef = useRef(discard)
   useEffect(() => {
     saveRef.current = save
+    discardRef.current = discard
   })
   const hasSave = !!save
 
   useEffect(() => {
     if (!dirty) return
-    registerUnsaved(id, { scope, label, save: hasSave ? () => saveRef.current!() : undefined })
+    registerUnsaved(id, {
+      scope,
+      label,
+      save: hasSave ? () => saveRef.current!() : undefined,
+      savesDraft,
+      discard: () => discardRef.current?.(),
+    })
     return () => unregisterUnsaved(id)
-  }, [dirty, id, scope, label, hasSave])
+  }, [dirty, id, scope, label, hasSave, savesDraft])
 }

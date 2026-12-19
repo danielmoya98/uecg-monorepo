@@ -30,6 +30,33 @@ export const IMPORT_COLUMNS: ImportColumn[] = [
 export const IMPORT_EXTENSIONS = ['xlsx', 'xls'] as const
 export const IMPORT_MAX_BYTES = 5 * 1024 * 1024
 
+/** Dato de la plantilla → encabezado de la hoja. */
+export type ColumnMapping = Record<string, string>
+
+/** Obligatorios que todavía no tienen columna. */
+export const missingColumns = (mapping: ColumnMapping) => IMPORT_COLUMNS.filter((c) => c.required && !mapping[c.key])
+
+export interface ImportPreviewRow {
+  /** Número de fila en Excel. */
+  row: number
+  name: string
+  errors: string[]
+  warnings: string[]
+}
+
+/** Resultado de POST /students/import-excel/:gestión/preview. */
+export interface ImportPreview {
+  headers: string[]
+  /** Primer dato de cada columna. */
+  samples: Record<string, string>
+  mapping: ColumnMapping
+  freeSeats: number
+  total: number
+  errorCount: number
+  warningCount: number
+  rows: ImportPreviewRow[]
+}
+
 /** Resultado de POST /students/import-excel. */
 export interface ImportResult {
   successCount: number

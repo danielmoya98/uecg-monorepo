@@ -26,7 +26,11 @@ describe('StudentsService - Pruebas Unitarias', () => {
       create: jest.fn(),
       findUnique: jest.fn(),
     },
+    classroom: {
+      findUnique: jest.fn(),
+    },
     student: {
+      findMany: jest.fn(),
       findUnique: jest.fn(),
       create: jest.fn(),
       update: jest.fn(),
@@ -335,6 +339,44 @@ describe('StudentsService - Pruebas Unitarias', () => {
       expect(mockPrisma.student.create).toHaveBeenCalled();
       expect(mockPrisma.guardian.create).toHaveBeenCalled();
       expect(mockPrisma.enrollment.create).toHaveBeenCalled();
+    });
+
+    it('la revisión previa marca cada fila y no guarda nada', async () => {
+      const base = { CI: '1', Nombre: 'Ana', Fecha_Nacimiento: '2014-06-20', Sexo: 'F', CI_Tutor: '9', Tutor: 'Rosa' };
+      const rows = [
+        base, // ya inscrita
+        { ...base, CI: '2', Nombre: 'Luis', Sexo: 'M' }, // ficha de otro año: pasa con aviso
+        { ...base, CI: '2', Nombre: 'Luis', Sexo: 'M' }, // repetida
+        { ...base, CI: '3', Nombre: 'Juan', Sexo: '' }, // falta un dato
+        { ...base, CI: '4', Nombre: 'Eva' }, // sin cupo
+      ];
+      (xlsx.utils.sheet_to_json as any).mockReturnValueOnce(rows).mockReturnValueOnce([Object.keys(base)]);
+      mockPrisma.classroom.findUnique.mockResolvedValue({ capacity: 11, academicYearId: 'year-1' });
+      mockPrisma.enrollment.count.mockResolvedValue(10);
+      mockPrisma.student.findMany.mockResolvedValue([
+        { ciHash: 'hash_1', rudeCode: null, names: 'ANA', lastNamePaterno: null, enrollments: [{ id: 'e' }] },
+        { ciHash: 'hash_2', rudeCode: null, names: 'LUIS', lastNamePaterno: null, enrollments: [] },
+      ]);
+
+      const result = await service.previewImport(mockFile, 'year-1', 'REVISION_SIE', 'class-1');
+
+      expect(result.mapping).toMatchObject({ CI_Estudiante: 'CI', Nombres: 'Nombre', Nombres_Tutor: 'Tutor' });
+      expect(result).toMatchObject({ total: 5, errorCount: 4, warningCount: 1, freeSeats: 1 });
+      expect(result.rows.map((r) => r.errors.join('|'))).toEqual([
+        'Ya está inscrito en esta gestión',
+        '',
+        'El CI se repite: ya está en la fila 3',
+        'Falta: Genero',
+        'No queda cupo en el curso',
+      ]);
+      expect(mockPrisma.student.create).not.toHaveBeenCalled();
+      expect(mockPrisma.$transaction).not.toHaveBeenCalled();
+    });
+
+    it('importa con la relación de columnas elegida', async () => {
+      (xlsx.utils.sheet_to_json as any).mockReturnValueOnce([{ Alumno: 'ANA' }]);
+      const result = await service.importStudentsFromExcel(mockFile, 'year-1', 'INSCRITO', 'class-1', '{"Nombres":"Alumno"}');
+      expect(result.errors[0]).toContain('Fila 2: Faltan datos obligatorios');
     });
 
     it('rechaza un estado de lote no permitido', async () => {

@@ -5,7 +5,9 @@ import { FormProvider, useForm } from "react-hook-form";
 import { User, MapPin, Users, CheckCircle2, AlertTriangle, ArrowRight, ArrowLeft, ShieldCheck, ClipboardCheck } from "lucide-react";
 import { toast } from "sonner";
 import { PublicUpdatesService } from "../api/public-updates.service";
-import { Spinner, Button } from "@/shared/ui";
+import { Spinner, Button, DraftPrompt, Stepper } from "@/shared/ui";
+import { useFormDraft } from "@/shared/hooks/use-form-draft";
+import { useFormSteps } from "@/shared/hooks/use-form-steps";
 import { useDocumentTitle } from "@/shared/hooks/use-document-title";
 import { asApiError, type ApiError, apiErrorMessage } from "@/shared/api/api-error";
 import { useResetOnChange } from "@/shared/hooks/use-reset-on-change";
@@ -25,17 +27,16 @@ import { buildProposed, snapshotToForm } from "../lib/rude-update-form";
  */
 
 const STEPS = [
-  { id: 1, label: "1. Estudiante", icon: User },
-  { id: 2, label: "2. Domicilio y familia", icon: MapPin },
-  { id: 3, label: "3. Tutores", icon: Users },
-  { id: 4, label: "4. Enviar", icon: ClipboardCheck },
+  { id: 1, title: "Estudiante", icon: User },
+  { id: 2, title: "Domicilio y familia", icon: MapPin },
+  { id: 3, title: "Tutores", icon: Users },
+  { id: 4, title: "Enviar", icon: ClipboardCheck },
 ];
 
 export function PublicRudeFormPage() {
   useDocumentTitle("Actualización de datos RUDE");
   const { token } = useParams({ strict: false }) as { token: string };
 
-  const [step, setStep] = useState(1);
   const [done, setDone] = useState(false);
   // Copia de lo cargado, para enviar solo lo que la familia cambió.
   const [initial, setInitial] = useState<RudeFormValues | null>(null);
@@ -46,6 +47,28 @@ export function PublicRudeFormPage() {
   });
   // Leído en el render para que RHF lo mantenga actualizado.
   const { dirtyFields } = methods.formState;
+  const changed = Object.keys(dirtyFields) as (keyof RudeFormValues)[];
+
+  // Los datos ya están cargados: se puede ir a cualquier paso si lo escrito es válido.
+  const { setContainer, ...steps } = useFormSteps({
+    count: STEPS.length,
+    free: true,
+    validate: (current) => methods.trigger(RUDE_STEP_FIELDS[current], { shouldFocus: true }),
+  });
+  const { step } = steps;
+  // Solo en esta pestaña: puede ser el celular o la computadora de otra persona.
+  const draft = useFormDraft({
+    draftKey: `rude-update:${token}`,
+    scope: "tab",
+    methods,
+    step,
+    // Solo lo que cambió la familia: las listas desplegables traen una opción marcada que nadie eligió.
+    snapshot: () => {
+      const values = methods.getValues();
+      return { ...initial!, ...Object.fromEntries(changed.map((field) => [field, values[field]])) };
+    },
+    active: !!initial && changed.length > 0 && !done,
+  });
 
   const { data: verifyData, isLoading, isError, error } = useQuery({
     queryKey: ["public_rude_verify", token],
@@ -82,25 +105,20 @@ export function PublicRudeFormPage() {
         n ? `Se enviaron ${n} cambio${n === 1 ? "" : "s"} a revisión.` : "Formulario enviado a revisión exitosamente.",
       );
       setDone(true);
+      draft.clear();
     },
     onError: (err: ApiError) => {
       toast.error(apiErrorMessage(err, "Error al enviar la actualización."));
     },
   });
 
-  // Solo se detiene en lo que la familia escribió mal; puede volver atrás siempre.
-  const goTo = async (target: number) => {
-    if (target > step && !(await methods.trigger(RUDE_STEP_FIELDS[step], { shouldFocus: true }))) return;
-    setStep(target);
-  };
-
   const handleSubmit = async () => {
     if (!(await methods.trigger())) {
-      setStep((current) => stepWithError(methods.formState.errors) ?? current);
+      steps.show(stepWithError(methods.formState.errors) ?? step);
       toast.error("Hay datos con formato incorrecto: revisa los campos marcados en rojo.");
       return;
     }
-    const proposed = initial ? buildProposed(initial, methods.getValues(), new Set(Object.keys(dirtyFields))) : null;
+    const proposed = initial ? buildProposed(initial, methods.getValues(), new Set<string>(changed)) : null;
     if (!proposed) {
       toast.info("No modificaste ningún dato. Si todo está correcto, puedes cerrar esta ventana.");
       return;
@@ -156,7 +174,7 @@ export function PublicRudeFormPage() {
         </p>
       </header>
 
-      <div className="w-full max-w-4xl bg-white border border-uecg-line shadow-sm">
+      <div ref={setContainer} className="w-full max-w-4xl bg-white border border-uecg-line shadow-sm">
         {done ? (
           <div className="text-center py-14 px-6 space-y-4">
             <div className="w-16 h-16 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center mx-auto mb-2">
@@ -173,22 +191,17 @@ export function PublicRudeFormPage() {
               Puede cerrar esta ventana
             </span>
           </div>
+        ) : draft.pending ? (
+          <DraftPrompt
+            savedAt={draft.pending.savedAt}
+            what="la actualización"
+            step={{ number: draft.pending.step, title: STEPS[draft.pending.step - 1]?.title ?? "" }}
+            onResume={() => steps.show(draft.restore())}
+            onDiscard={draft.clear}
+          />
         ) : (
           <>
-            <nav className="grid grid-cols-4 border-b border-uecg-line text-micro font-bold tracking-widest uppercase">
-              {STEPS.map(({ id, label, icon: Icon }) => (
-                <button
-                  key={id}
-                  type="button"
-                  onClick={() => void goTo(id)}
-                  className={`p-3.5 flex items-center justify-center gap-2 border-r border-uecg-line last:border-r-0 transition-colors ${
-                    step === id ? "bg-uecg-blue text-white" : "text-slate-500 hover:bg-slate-50"
-                  }`}
-                >
-                  <Icon className="w-4 h-4 hidden sm:block" /> {label}
-                </button>
-              ))}
-            </nav>
+            <Stepper steps={STEPS} current={step} onStepClick={steps.goTo} canGoTo={steps.canGoTo} label="Pasos de la actualización" />
 
             <div className="p-6 sm:p-8">
               <FormProvider {...methods}>
@@ -213,7 +226,7 @@ export function PublicRudeFormPage() {
                 {step > 1 ? (
                   <button
                     type="button"
-                    onClick={() => setStep((s) => s - 1)}
+                    onClick={steps.back}
                     className="inline-flex items-center gap-2 px-4 py-2 text-xs font-black uppercase tracking-wider text-slate-700 bg-slate-100 hover:bg-slate-200 transition-colors"
                   >
                     <ArrowLeft className="w-3.5 h-3.5" /> Anterior
@@ -223,7 +236,7 @@ export function PublicRudeFormPage() {
                 )}
 
                 {step < 4 ? (
-                  <Button variant="primary" onClick={() => void goTo(step + 1)}>
+                  <Button variant="primary" onClick={steps.next}>
                     Siguiente <ArrowRight className="w-3.5 h-3.5" />
                   </Button>
                 ) : (

@@ -8,7 +8,6 @@ import {
 import { PrismaService } from '../prisma/prisma.service';
 import { CreateFullRudeDto } from './dto/create-student.dto';
 import { EnrollmentStatus } from '../../prisma/generated/client';
-import * as xlsx from 'xlsx';
 import {
   IMPORT_STATUSES,
   normalizeRudeCode,
@@ -19,7 +18,19 @@ import {
   resolveImportStatus,
   sameStudentName,
 } from './excel-row';
+import {
+  columnSamples,
+  mapRow,
+  parseMapping,
+  readHeaders,
+  readRows,
+  rowProblems,
+  suggestMapping,
+} from './excel-import';
 import { EncryptionService } from '../common/services/encryption.service'; // 🔥 IMPORTADO
+
+/** Filas que devuelve la revisión previa (los totales cuentan todas). */
+const PREVIEW_ROWS = 500;
 
 @Injectable()
 export class StudentsService {
@@ -269,12 +280,13 @@ export class StudentsService {
     });
   }
 
-  async importStudentsFromExcel(
+  /** Comprobaciones del lote comunes a la revisión previa y a la importación. */
+  private async assertImportable(
     file: Express.Multer.File,
     academicYearId: string,
     globalStatus: string,
     classroomId: string,
-  ) {
+  ): Promise<string> {
     if (!file)
       throw new BadRequestException('No se proporcionó ningún archivo');
     if (!classroomId)
@@ -302,26 +314,163 @@ export class StudentsService {
         `La gestión ${year.year} está cerrada: no se pueden importar inscripciones.`,
       );
     }
+    return requestedStatus;
+  }
 
-    // cellDates: las fechas llegan como fecha y no como número de serie.
-    const workbook = xlsx.read(file.buffer, {
-      type: 'buffer',
-      cellDates: true,
+  /**
+   * Revisión previa: los mismos controles que la importación, sin guardar nada. Un problema
+   * de una fila no impide importar las demás.
+   */
+  async previewImport(
+    file: Express.Multer.File,
+    academicYearId: string,
+    globalStatus: string,
+    classroomId: string,
+    rawMapping?: string,
+  ) {
+    const requestedStatus = await this.assertImportable(
+      file,
+      academicYearId,
+      globalStatus,
+      classroomId,
+    );
+    const { sheet, rows } = readRows(file.buffer);
+    const headers = readHeaders(sheet, rows);
+    const mapping = parseMapping(rawMapping) ?? suggestMapping(headers);
+
+    const classroom = await this.prisma.classroom.findUnique({
+      where: { id: classroomId },
+      select: { capacity: true, academicYearId: true },
     });
-    const sheetName = workbook.SheetNames[0];
-    const sheet = workbook.Sheets[sheetName];
-    const data = xlsx.utils.sheet_to_json(sheet);
+    if (!classroom || classroom.academicYearId !== academicYearId) {
+      throw new BadRequestException(
+        'El curso destino no pertenece a la gestión elegida.',
+      );
+    }
+    const occupied = await this.prisma.enrollment.count({
+      where: { classroomId, status: { in: SEAT_STATUSES } },
+    });
+    const freeSeats = Math.max(0, classroom.capacity - occupied);
 
-    if (data.length === 0)
-      throw new BadRequestException('El archivo Excel está vacío');
+    const parsed = rows.map(({ row, cells }) => {
+      const data = mapRow(cells, mapping);
+      const ci = String(data.CI_Estudiante ?? '').trim();
+      const errors = rowProblems(data);
+      let rudeCode: string | null = null;
+      try {
+        rudeCode = normalizeRudeCode(data.RUDE);
+      } catch {
+        // Ya figura entre los problemas de la fila.
+      }
+      return {
+        row,
+        data,
+        ciHash: ci ? this.encryptionService.generateCiIndex(ci) : null,
+        rudeCode,
+        errors,
+        warnings: [] as string[],
+      };
+    });
+
+    const hashes = parsed.flatMap((r) => (r.ciHash ? [r.ciHash] : []));
+    const rudeCodes = parsed.flatMap((r) => (r.rudeCode ? [r.rudeCode] : []));
+    const known = await this.prisma.student.findMany({
+      where: {
+        OR: [{ ciHash: { in: hashes } }, { rudeCode: { in: rudeCodes } }],
+      },
+      select: {
+        ciHash: true,
+        rudeCode: true,
+        names: true,
+        lastNamePaterno: true,
+        enrollments: { where: { academicYearId }, select: { id: true } },
+      },
+    });
+    const byCi = new Map(known.map((s) => [s.ciHash, s]));
+    const byRude = new Map(known.map((s) => [s.rudeCode, s]));
+    const fullName = (s: { names: string; lastNamePaterno: string | null }) =>
+      [s.names, s.lastNamePaterno].filter(Boolean).join(' ');
+
+    const firstRowByCi = new Map<string, number>();
+    const firstRowByRude = new Map<string, number>();
+    let seats = freeSeats;
+    for (const r of parsed) {
+      const student = r.ciHash ? byCi.get(r.ciHash) : undefined;
+      if (r.ciHash) {
+        const first = firstRowByCi.get(r.ciHash);
+        if (first) r.errors.push(`El CI se repite: ya está en la fila ${first}`);
+        else firstRowByCi.set(r.ciHash, r.row);
+      }
+      if (r.rudeCode) {
+        const first = firstRowByRude.get(r.rudeCode);
+        if (first)
+          r.errors.push(`El código RUDE se repite: ya está en la fila ${first}`);
+        else firstRowByRude.set(r.rudeCode, r.row);
+        const owner = byRude.get(r.rudeCode);
+        if (owner && owner !== student)
+          r.errors.push(`El código RUDE ya es de ${fullName(owner)}`);
+      }
+      if (student) {
+        const same = sameStudentName(student, {
+          names: String(r.data.Nombres ?? ''),
+          lastNamePaterno: r.data.Apellido_Paterno,
+        });
+        if (!same) r.errors.push(`El CI ya pertenece a ${fullName(student)}`);
+        else if (student.enrollments.length)
+          r.errors.push('Ya está inscrito en esta gestión');
+        else r.warnings.push('Ya tiene ficha: se usará la registrada');
+      }
+      if (requestedStatus === 'INSCRITO' && !r.rudeCode)
+        r.warnings.push('Sin código RUDE: entrará en Revisión SIE');
+      if (!r.errors.length && seats-- <= 0)
+        r.errors.push('No queda cupo en el curso');
+    }
+
+    const result = parsed.map((r) => ({
+      row: r.row,
+      name: [r.data.Apellido_Paterno, r.data.Apellido_Materno, r.data.Nombres]
+        .map((v) => String(v ?? '').trim().toUpperCase())
+        .filter(Boolean)
+        .join(' '),
+      errors: r.errors,
+      warnings: r.warnings,
+    }));
+    return {
+      headers,
+      samples: columnSamples(headers, rows),
+      mapping,
+      freeSeats,
+      total: result.length,
+      errorCount: result.filter((r) => r.errors.length).length,
+      warningCount: result.filter((r) => !r.errors.length && r.warnings.length)
+        .length,
+      rows: result.slice(0, PREVIEW_ROWS),
+    };
+  }
+
+  async importStudentsFromExcel(
+    file: Express.Multer.File,
+    academicYearId: string,
+    globalStatus: string,
+    classroomId: string,
+    rawMapping?: string,
+  ) {
+    const requestedStatus = await this.assertImportable(
+      file,
+      academicYearId,
+      globalStatus,
+      classroomId,
+    );
+    const mapping = parseMapping(rawMapping);
+    const { rows: data } = readRows(file.buffer);
 
     let successCount = 0;
     let errorCount = 0;
     const errors: string[] = [];
 
-    for (const [index, row] of data.entries()) {
+    for (const { row, cells } of data) {
       try {
-        const rowData = row as any;
+        const rowData = mapRow(cells, mapping) as any;
 
         const ciEstudiante = rowData.CI_Estudiante
           ? String(rowData.CI_Estudiante).trim()
@@ -510,7 +659,7 @@ export class StudentsService {
         successCount++;
       } catch (error: any) {
         errorCount++;
-        errors.push(`Fila ${index + 2}: ${error.message}`);
+        errors.push(`Fila ${row}: ${error.message}`);
       }
     }
 

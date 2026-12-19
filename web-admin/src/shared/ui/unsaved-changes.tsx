@@ -28,7 +28,7 @@ export function UnsavedChangesDialog() {
           </Button>
           {ask.canSave && (
             <Button variant="primary" onClick={() => answerUnsaved('save')} autoFocus>
-              {ask.leaving === 'drawer' ? 'Guardar' : 'Guardar y salir'}
+              {ask.leaving === 'drawer' ? 'Guardar' : ask.savesDraft ? 'Guardar borrador y salir' : 'Guardar y salir'}
             </Button>
           )}
         </>

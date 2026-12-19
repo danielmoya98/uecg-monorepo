@@ -127,6 +127,7 @@ const RULES: Rule[] = [
   ['PATCH', /\/attendance\/justifications\/[^/]+\/review$/, 'ASISTENCIA', 'JUSTIFICATION_REVIEW', 'Resolvió una solicitud de justificación'],
 
   // ── Secretaría ────────────────────────────────────────
+  ['POST', /\/students\/import-excel\/[^/]+\/preview/, 'SECRETARÍA', 'STUDENT_IMPORT_PREVIEW', 'Revisó un Excel antes de importarlo'],
   ['POST', /\/students\/import-excel\//, 'SECRETARÍA', 'STUDENT_IMPORT', 'Importó estudiantes desde Excel'],
   ['POST', /\/students\/register-rude$/, 'SECRETARÍA', 'RUDE_REGISTER', 'Registró un estudiante con RUDE completo'],
   ['PATCH', /\/students\/fcm-token$/, 'SECRETARÍA', 'FCM_TOKEN', 'Registró dispositivo', true],

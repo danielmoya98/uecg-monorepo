@@ -22,7 +22,7 @@ import {
   UserCheck,
   Users,
 } from 'lucide-react'
-import { Badge, Button, Spinner, confirm, type BadgeTone, SkeletonList, SwissFormSelect, DateField } from '@/shared/ui'
+import { Badge, Button, Spinner, confirm, type BadgeTone, SkeletonList, Stepper, SwissFormSelect, DateField } from '@/shared/ui'
 import { cn } from '@/shared/utils/cn'
 import { apiErrorMessage, asApiError } from '@/shared/api/api-error'
 import { TrimestersService } from '@/features/academic-years/api/trimesters.service'
@@ -189,44 +189,20 @@ export function ClosureWizard({
       {showSettings && <SettingsPanel data={data} onSaved={refresh} />}
 
       <div className="grid grid-cols-1 lg:grid-cols-[320px_1fr] gap-4 items-start">
-        {/* Lista de pasos */}
-        <ol className="border border-uecg-line bg-uecg-card divide-y divide-uecg-line">
-          {steps.map((s, i) => {
-            const st = STATUS[s.status]
-            const active = s.id === current.id
-            return (
-              <li key={s.id}>
-                <button
-                  type="button"
-                  onClick={() => setSelected(s.id)}
-                  className={cn(
-                    'w-full text-left px-3 py-2.5 flex items-start gap-3 transition-colors',
-                    active ? 'bg-uecg-surface-tint' : 'hover:bg-uecg-surface',
-                    (s.status === 'soon' || s.status === 'off') && 'opacity-60',
-                  )}
-                >
-                  <span
-                    className={cn(
-                      'mt-0.5 w-6 h-6 shrink-0 flex items-center justify-center text-micro font-black border',
-                      s.status === 'done'
-                        ? 'bg-emerald-600 border-emerald-600 text-white'
-                        : active
-                          ? 'border-uecg-blue text-uecg-blue'
-                          : 'border-uecg-line-strong text-uecg-gray',
-                    )}
-                  >
-                    {s.status === 'done' ? <CheckCircle2 className="w-3.5 h-3.5" /> : i + 1}
-                  </span>
-                  <span className="flex-1 min-w-0">
-                    <span className="block text-caption font-bold text-uecg-text leading-snug">{s.title}</span>
-                    <span className="block text-micro text-uecg-secondary">{s.who}</span>
-                  </span>
-                  <Badge tone={st.tone}>{st.label}</Badge>
-                </button>
-              </li>
-            )
-          })}
-        </ol>
+        <Stepper
+          orientation="vertical"
+          label="Pasos del cierre de gestión"
+          current={current.id}
+          onStepClick={setSelected}
+          steps={steps.map((s) => ({
+            id: s.id,
+            title: s.title,
+            subtitle: s.who,
+            done: s.status === 'done',
+            muted: s.status === 'soon' || s.status === 'off',
+            badge: <Badge tone={STATUS[s.status].tone}>{STATUS[s.status].label}</Badge>,
+          }))}
+        />
 
         {/* Detalle */}
         <StepDetail key={current.id} step={current} data={data} onChanged={refresh} onOpenSheet={onOpenSheet} />
