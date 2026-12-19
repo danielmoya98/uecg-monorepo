@@ -57,6 +57,8 @@ describe('AuthService', () => {
     generateTokens: jest.fn(),
     validateRefreshToken: jest.fn(),
     findMatchingSession: jest.fn(),
+    rotateTokens: jest.fn(),
+    findReplacement: jest.fn(),
     getUserSessions: jest.fn(),
     revokeSession: jest.fn(),
     revokeSessionByToken: jest.fn(),
@@ -266,7 +268,7 @@ describe('AuthService', () => {
         id: 'session-123',
         userId: 'user-1',
       });
-      mockAuthTokenService.generateTokens.mockResolvedValue({
+      mockAuthTokenService.rotateTokens.mockResolvedValue({
         accessToken: 'new-access',
         refreshToken: 'new-refresh',
       });
@@ -290,6 +292,7 @@ describe('AuthService', () => {
         role: { name: 'SUPER_ADMIN', permissions: [] },
       });
       mockAuthTokenService.findMatchingSession.mockResolvedValue(null);
+      mockAuthTokenService.findReplacement.mockResolvedValue(null);
 
       await expect(service.refreshTokens('invalid-refresh')).rejects.toThrow(
         ForbiddenException,
