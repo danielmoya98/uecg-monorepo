@@ -59,7 +59,13 @@ class ApiClient {
             if (refreshToken != null && refreshToken.isNotEmpty) {
               try {
                 // Instancia aislada para no ciclar el interceptor
-                final refreshDio = Dio(BaseOptions(baseUrl: baseUrl));
+                final refreshDio = Dio(
+                  BaseOptions(
+                    baseUrl: baseUrl,
+                    connectTimeout: const Duration(seconds: 15),
+                    receiveTimeout: const Duration(seconds: 15),
+                  ),
+                )..httpClientAdapter = dio.httpClientAdapter;
                 final response = await refreshDio.post(
                   '/auth/refresh',
                   data: {'refreshToken': refreshToken},
@@ -84,11 +90,18 @@ class ApiClient {
                   options.headers['x-refresh-token'] = newRefreshToken;
                 }
 
-                final retryResponse = await dio.fetch(options);
+                // También aislada: con `dio`, un fallo aquí esperaría a esta misma cola.
+                final retryResponse = await refreshDio.fetch(options);
                 return handler.resolve(retryResponse);
+              } on DioException catch (e) {
+                // Solo si la API rechazó la sesión: sin red, o si falla la petición
+                // reintentada, la cuenta sigue abierta y se vuelve a intentar.
+                final status = e.response?.statusCode;
+                final refreshRejected = e.requestOptions.path.contains('/auth/refresh') &&
+                    (status == 401 || status == 403);
+                if (refreshRejected) await SecureStorageService.deleteToken();
               } catch (_) {
-                // Si el refresh token también expiró en el servidor
-                await SecureStorageService.deleteToken();
+                // Respuesta inesperada: se entrega el error original sin cerrar la sesión.
               }
             }
           }

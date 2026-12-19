@@ -307,7 +307,33 @@ export class AuthService {
       refreshToken,
     );
 
-    if (!matchingSession) {
+    const userPermissions =
+      user.role?.permissions.map(
+        (rp) => `${rp.permission.action}:${rp.permission.subject}`,
+      ) || [];
+
+    // Rotar tokens en la sesión existente
+    const rotated = matchingSession
+      ? await this.authTokenService.rotateTokens(
+          matchingSession,
+          refreshToken,
+          {
+            id: user.id,
+            email: user.email,
+            roleName: user.role?.name || 'GUEST',
+            permissions: userPermissions,
+          },
+          sessionMetadata,
+        )
+      : null;
+
+    // Ya renovado hace un momento (recarga a mitad de camino u otra pestaña): mismo reemplazo
+    const renewed =
+      matchingSession && rotated
+        ? { sessionId: matchingSession.id, tokens: rotated }
+        : await this.authTokenService.findReplacement(user.id, refreshToken);
+
+    if (!renewed) {
       this.eventEmitter.emit('auth.refresh.failed', {
         userId: user.id,
         email: user.email,
@@ -317,23 +343,6 @@ export class AuthService {
       throw new ForbiddenException('Sesión expirada o inválida');
     }
 
-    const userPermissions =
-      user.role?.permissions.map(
-        (rp) => `${rp.permission.action}:${rp.permission.subject}`,
-      ) || [];
-
-    // Rotar tokens en la sesión existente
-    const tokens = await this.authTokenService.generateTokens(
-      user.id,
-      user.email,
-      user.role?.name || 'GUEST',
-      userPermissions,
-      {
-        ...sessionMetadata,
-        sessionId: matchingSession.id,
-      },
-    );
-
     // ======================================================
     // REFRESH SUCCESS
     // ======================================================
@@ -341,15 +350,12 @@ export class AuthService {
     this.eventEmitter.emit('auth.refresh.success', {
       userId: user.id,
       email: user.email,
-      sessionId: matchingSession.id,
+      sessionId: renewed.sessionId,
     });
 
     return {
       status: 'SUCCESS',
-      tokens: {
-        accessToken: tokens.accessToken,
-        refreshToken: tokens.refreshToken,
-      },
+      tokens: renewed.tokens,
     };
   }
 

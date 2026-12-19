@@ -1,4 +1,6 @@
-import { Injectable, UnauthorizedException } from '@nestjs/common';
+import { Inject, Injectable, Logger, UnauthorizedException } from '@nestjs/common';
+import { CACHE_MANAGER } from '@nestjs/cache-manager';
+import type { Cache } from 'cache-manager';
 import { JwtService } from '@nestjs/jwt';
 import * as bcrypt from 'bcrypt';
 import * as crypto from 'crypto';
@@ -13,11 +15,24 @@ export interface SessionMetadata {
   fcmToken?: string;
 }
 
+export interface TokenPair {
+  accessToken: string;
+  refreshToken: string;
+}
+
+/** Margen en que un token recién renovado aún entrega su reemplazo (recarga, otra pestaña). */
+const REPLAY_WINDOW_MS = 60_000;
+const REPLAY_ATTEMPTS = 5;
+const REPLAY_WAIT_MS = 100;
+
 @Injectable()
 export class AuthTokenService {
+  private readonly logger = new Logger(AuthTokenService.name);
+
   constructor(
     private jwtService: JwtService,
     private prisma: PrismaService,
+    @Inject(CACHE_MANAGER) private cache: Cache,
   ) {}
 
   // ======================================================
@@ -37,15 +52,13 @@ export class AuthTokenService {
   // JWT & MULTI-DEVICE SESSION GENERATION
   // ======================================================
 
-  async generateTokens(
+  private async signTokens(
     userId: string,
     email: string,
     roleName: string,
     permissions: string[],
-    sessionMetadata?: SessionMetadata,
-  ) {
-    const sessionId = sessionMetadata?.sessionId || crypto.randomUUID();
-
+    sessionId: string,
+  ): Promise<TokenPair> {
     const basePayload = {
       sub: userId,
       email,
@@ -72,6 +85,19 @@ export class AuthTokenService {
         { expiresIn: '7d' },
       ),
     ]);
+
+    return { accessToken, refreshToken };
+  }
+
+  async generateTokens(
+    userId: string,
+    email: string,
+    roleName: string,
+    permissions: string[],
+    sessionMetadata?: SessionMetadata,
+  ): Promise<TokenPair> {
+    const sessionId = sessionMetadata?.sessionId || crypto.randomUUID();
+    const { accessToken, refreshToken } = await this.signTokens(userId, email, roleName, permissions, sessionId);
 
     const hashedRefreshToken = await this.hashPassword(this.refreshDigest(refreshToken));
 
@@ -120,6 +146,93 @@ export class AuthTokenService {
       accessToken,
       refreshToken,
     };
+  }
+
+  // ======================================================
+  // ROTACIÓN DEL REFRESH TOKEN
+  // ======================================================
+
+  /**
+   * Cambia el refresh token de una sesión. Solo lo logra quien encuentra el hash que leyó:
+   * si otra pestaña renovó antes, devuelve null y hay que pedir `findReplacement`.
+   */
+  async rotateTokens(
+    session: { id: string; hashedRefreshToken: string },
+    presentedToken: string,
+    user: { id: string; email: string; roleName: string; permissions: string[] },
+    metadata?: SessionMetadata,
+  ): Promise<TokenPair | null> {
+    const pair = await this.signTokens(user.id, user.email, user.roleName, user.permissions, session.id);
+    const { count } = await this.prisma.userSession.updateMany({
+      where: { id: session.id, hashedRefreshToken: session.hashedRefreshToken },
+      data: {
+        hashedRefreshToken: await this.hashPassword(this.refreshDigest(pair.refreshToken)),
+        lastActiveAt: new Date(),
+        ipAddress: metadata?.ipAddress,
+        userAgent: metadata?.userAgent,
+        ...(metadata?.fcmToken ? { fcmToken: metadata.fcmToken } : {}),
+      },
+    });
+    if (count === 0) return null;
+
+    try {
+      await this.cache.set(this.replayKey(presentedToken), this.seal(pair, presentedToken), REPLAY_WINDOW_MS);
+    } catch (error) {
+      // La renovación ya es válida: sin caché solo se pierde el margen.
+      this.logger.warn(`No se guardó el margen de renovación: ${(error as Error).message}`);
+    }
+    return pair;
+  }
+
+  /**
+   * El reemplazo que ya se emitió para un token recién renovado. Entrega el MISMO par, no uno
+   * nuevo, y solo si la sesión sigue abierta y ese reemplazo es el vigente.
+   */
+  async findReplacement(userId: string, presentedToken: string): Promise<{ sessionId: string; tokens: TokenPair } | null> {
+    const sessionId = this.sessionIdOf(presentedToken);
+    if (!sessionId) return null;
+
+    for (let attempt = 0; attempt < REPLAY_ATTEMPTS; attempt++) {
+      // Quien ganó la renovación puede estar todavía guardando el reemplazo.
+      if (attempt > 0) await new Promise((resolve) => setTimeout(resolve, REPLAY_WAIT_MS));
+      const sealed = await this.cache.get<string>(this.replayKey(presentedToken)).catch(() => undefined);
+      if (!sealed) continue;
+
+      const tokens = this.unseal(sealed, presentedToken);
+      const session = await this.prisma.userSession.findFirst({ where: { id: sessionId, userId } });
+      if (!tokens || !session) return null;
+      return (await this.refreshTokenMatches(tokens.refreshToken, session.hashedRefreshToken))
+        ? { sessionId, tokens }
+        : null;
+    }
+    return null;
+  }
+
+  private replayKey(token: string): string {
+    return `auth:refresh-replay:${this.refreshDigest(token)}`;
+  }
+
+  /** El par se cifra con el token anterior: quien lea la caché no puede usarlo. */
+  private sealKey(token: string): Buffer {
+    return crypto.createHash('sha256').update(`refresh-replay:${token}`).digest();
+  }
+
+  private seal(pair: TokenPair, token: string): string {
+    const iv = crypto.randomBytes(12);
+    const cipher = crypto.createCipheriv('aes-256-gcm', this.sealKey(token), iv);
+    const data = Buffer.concat([cipher.update(JSON.stringify(pair), 'utf8'), cipher.final()]);
+    return Buffer.concat([iv, cipher.getAuthTag(), data]).toString('base64');
+  }
+
+  private unseal(sealed: string, token: string): TokenPair | null {
+    try {
+      const raw = Buffer.from(sealed, 'base64');
+      const decipher = crypto.createDecipheriv('aes-256-gcm', this.sealKey(token), raw.subarray(0, 12));
+      decipher.setAuthTag(raw.subarray(12, 28));
+      return JSON.parse(Buffer.concat([decipher.update(raw.subarray(28)), decipher.final()]).toString('utf8'));
+    } catch {
+      return null;
+    }
   }
 
   // ======================================================

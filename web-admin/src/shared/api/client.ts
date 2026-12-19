@@ -137,7 +137,10 @@ api.interceptors.response.use(
       } catch (refreshError) {
         processQueue(refreshError)
 
-        kickUserOut()
+        // Solo si la API rechazó la sesión: un corte de red o un error del servidor
+        // no cierran la cuenta, y la próxima petición vuelve a intentar.
+        const status = (refreshError as { response?: { status?: number } }).response?.status
+        if (status === 401 || status === 403) kickUserOut()
 
         return Promise.reject(refreshError)
       } finally {
