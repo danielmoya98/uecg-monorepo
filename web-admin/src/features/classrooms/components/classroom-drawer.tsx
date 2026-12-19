@@ -97,6 +97,7 @@ export const ClassroomDrawer = ({
     setValue,
     formState: { errors, isDirty },
   } = useForm<ClassroomFormValues>({
+    mode: 'onTouched',
     resolver: zodResolver(classroomFormSchema),
     defaultValues: {
       capacity: 35,

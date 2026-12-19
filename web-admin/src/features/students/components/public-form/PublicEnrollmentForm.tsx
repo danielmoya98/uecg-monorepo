@@ -5,7 +5,7 @@ import { ChevronRight, ChevronLeft, Send, CheckCircle } from "lucide-react";
 import { useMutation } from "@tanstack/react-query";
 import { toast } from "sonner";
 
-import { rudeSchema } from "@/features/students/api/student.schema";
+import { RUDE_DEFAULTS, RUDE_STEP_FIELDS, rudeSchema, stepWithError } from "@/features/students/api/student.schema";
 import type { RudeFormValues } from "@/features/students/api/student.schema";
 import { StudentsService } from "@/features/students/api/students.service";
 
@@ -19,26 +19,10 @@ import type { ApiError } from '@/shared/api/api-error'
 import { apiErrorMessage } from '@/shared/api/api-error'
 
 const STEPS = [
-  {
-    id: 1,
-    title: "Identidad",
-    fields: ["names", "lastNamePaterno", "birthDate", "gender", "birthCountry", "documentType"]
-  },
-  {
-    id: 2,
-    title: "Dirección y Socioeconomía",
-    fields: ["department", "province", "municipality", "street", "cellphone", "nativeLanguage", "transportType", "transportTime"],
-  },
-  {
-    id: 3,
-    title: "Tutores",
-    fields: ["livesWith", "guardians"]
-  },
-  {
-    id: 4,
-    title: "Asignación",
-    fields: ["classroomId", "enrollmentType", "rudeCode"]
-  },
+  { id: 1, title: "Identidad" },
+  { id: 2, title: "Dirección y Socioeconomía" },
+  { id: 3, title: "Tutores" },
+  { id: 4, title: "Asignación" },
 ];
 
 export default function PublicEnrollmentForm({ academicYearId }: { academicYearId: string }) {
@@ -47,13 +31,8 @@ export default function PublicEnrollmentForm({ academicYearId }: { academicYearI
 
   const methods = useForm<RudeFormValues>({
     resolver: zodResolver(rudeSchema),
-    defaultValues: {
-      enrollmentType: "NUEVO",
-      gender: "MASCULINO",
-      hasDisability: false,
-      guardians: [{ ci: "", names: "", lastNamePaterno: "", relationship: "PADRE", phone: "" }],
-    },
-    mode: "onChange",
+    defaultValues: RUDE_DEFAULTS,
+    mode: "onTouched",
   });
 
   const mutation = useMutation({
@@ -66,8 +45,7 @@ export default function PublicEnrollmentForm({ academicYearId }: { academicYearI
   });
 
   const nextStep = async () => {
-    const fieldsToValidate = STEPS.find((s) => s.id === currentStep)?.fields || [];
-    const isStepValid = await methods.trigger(fieldsToValidate as Parameters<typeof methods.trigger>[0]);
+    const isStepValid = await methods.trigger(RUDE_STEP_FIELDS[currentStep], { shouldFocus: true });
     if (isStepValid) setCurrentStep((prev) => Math.min(prev + 1, STEPS.length));
   };
 
@@ -128,7 +106,10 @@ export default function PublicEnrollmentForm({ academicYearId }: { academicYearI
 
         <FormProvider {...methods}>
           <form
-            onSubmit={methods.handleSubmit((data) => mutation.mutate(data))}
+            onSubmit={methods.handleSubmit(
+              (data) => mutation.mutate(data),
+              (errors) => setCurrentStep((step) => stepWithError(errors) ?? step),
+            )}
             className="p-8 flex-1 flex flex-col"
           >
             <div className="flex-1">

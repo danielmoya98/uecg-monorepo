@@ -222,6 +222,22 @@ export class UsersService {
    * Al cambiarla se cierran las demás sesiones (por si la clave anterior se filtró);
    * la sesión desde la que se hace el cambio sigue abierta.
    */
+  /** ¿El correo está libre? Si no, propone el siguiente: «c.mamani2@…». */
+  async checkEmail(email: string) {
+    const [local, domain] = email.toLowerCase().trim().split('@');
+    const rows = await this.prisma.user.findMany({
+      where: {
+        email: { startsWith: local, endsWith: `@${domain}`, mode: 'insensitive' },
+      },
+      select: { email: true },
+    });
+    const taken = new Set(rows.map((r) => r.email.toLowerCase()));
+    if (!taken.has(`${local}@${domain}`)) return { available: true, suggestion: null };
+    let n = 2;
+    while (taken.has(`${local}${n}@${domain}`)) n++;
+    return { available: false, suggestion: `${local}${n}@${domain}` };
+  }
+
   async changePassword(
     userId: string,
     data: ChangePasswordDto,

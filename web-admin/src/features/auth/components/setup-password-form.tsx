@@ -6,13 +6,13 @@ import { ArrowRight, Eye, EyeOff, ShieldCheck } from 'lucide-react'
 import { toast } from 'sonner'
 
 import { SwissInput } from '@/shared/ui/swiss-input'
-import { PasswordStrengthMeter } from './password-strength-meter'
 import {
   setupPasswordSchema,
   type SetupPasswordValues,
 } from '../schemas/auth.schema'
 import { useSetupPassword } from '../hooks/use-setup-password'
-import { Spinner, Button, IconButton } from '@/shared/ui'
+import { Spinner, Button, FieldStatus, IconButton, PasswordStrengthMeter } from '@/shared/ui'
+import { matchStatus } from '@/shared/lib/password-match'
 
 export function SetupPasswordForm() {
   const navigate = useNavigate()
@@ -26,8 +26,11 @@ export function SetupPasswordForm() {
     register,
     handleSubmit,
     control,
+    getValues,
+    trigger,
     formState: { errors },
   } = useForm<SetupPasswordValues>({
+    mode: 'onTouched',
     resolver: zodResolver(setupPasswordSchema),
     defaultValues: {
       tempPassword: '',
@@ -35,7 +38,7 @@ export function SetupPasswordForm() {
       confirmPassword: '',
     },
   })
-  const watchedNewPassword = useWatch({ control, name: 'newPassword' })
+  const [watchedNewPassword, confirmValue] = useWatch({ control, name: ['newPassword', 'confirmPassword'] })
 
   const newPasswordValue = watchedNewPassword
 
@@ -117,7 +120,10 @@ export function SetupPasswordForm() {
           autoComplete="new-password"
           rightElement={makePasswordToggle(showNewPassword, setShowNewPassword, 'nueva clave')}
           required
-          {...register('newPassword')}
+          {...register('newPassword', {
+            // Cambiar la clave después de confirmarla vuelve a comparar ambas.
+            onChange: () => getValues('confirmPassword') && trigger('confirmPassword'),
+          })}
         />
 
         <PasswordStrengthMeter password={newPasswordValue || ''} />
@@ -134,6 +140,7 @@ export function SetupPasswordForm() {
           required
           {...register('confirmPassword')}
         />
+        {!errors.confirmPassword && <FieldStatus status={matchStatus(watchedNewPassword, confirmValue)} />}
       </div>
 
       <Button variant="danger" size="lg"

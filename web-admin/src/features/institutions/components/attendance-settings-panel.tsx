@@ -34,6 +34,7 @@ export default function AttendanceSettingsPanel({
     setValue,
     formState: { errors, isDirty },
   } = useForm<AttendanceSettingsFormValues>({
+    mode: 'onTouched',
     resolver: zodResolver(attendanceSettingsSchema) as Resolver<AttendanceSettingsFormValues>,
     defaultValues: {
       enableQrAttendance: false,

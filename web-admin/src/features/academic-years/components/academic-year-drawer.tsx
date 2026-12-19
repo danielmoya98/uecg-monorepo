@@ -42,6 +42,7 @@ export default function AcademicYearDrawer({
     control,
     formState: { errors, isDirty },
   } = useForm<AcademicYearFormValues>({
+    mode: 'onTouched',
     resolver: zodResolver(academicYearFormSchema),
     defaultValues: { status: 'PLANNING', gradingMode: 'DIRECT_SHEET' },
   })

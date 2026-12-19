@@ -1,5 +1,5 @@
 import { Save, Loader2 } from "lucide-react";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { DrawerShell } from "@/shared/ui/drawer-shell";
 import {
@@ -8,7 +8,8 @@ import {
 } from "../schemas/profile.schema";
 import { useChangePassword } from "../hooks/use-change-password";
 
-import { Button, DrawerActions } from '@/shared/ui'
+import { Button, DrawerActions, FieldStatus, PasswordStrengthMeter } from '@/shared/ui'
+import { matchStatus } from '@/shared/lib/password-match'
 import { useUnsavedChanges } from '@/shared/hooks/use-unsaved-changes';
 import { formSaver } from '@/shared/lib/unsaved-changes';
 
@@ -26,8 +27,12 @@ export default function ChangePasswordDrawer({
     register,
     handleSubmit,
     reset,
+    control,
+    getValues,
+    trigger,
     formState: { errors, isDirty },
   } = useForm<PasswordFormValues>({
+    mode: "onTouched",
     resolver: zodResolver(passwordSchema),
     defaultValues: {
       currentPassword: "",
@@ -35,6 +40,8 @@ export default function ChangePasswordDrawer({
       confirmPassword: "",
     },
   });
+
+  const [newPassword, confirmPassword] = useWatch({ control, name: ["newPassword", "confirmPassword"] });
 
   const handleSuccess = () => {
     reset();
@@ -102,14 +109,7 @@ export default function ChangePasswordDrawer({
                       errors.currentPassword ? "currentPassword-error" : undefined
                     }
                   />
-                  {errors.currentPassword && (
-                    <p
-                      id="currentPassword-error"
-                      className="text-micro text-red-500 font-bold uppercase mt-1.5"
-                    >
-                      {errors.currentPassword.message}
-                    </p>
-                  )}
+                  <FieldStatus id="currentPassword-error" error={errors.currentPassword?.message} />
                 </div>
 
                 <div>
@@ -122,7 +122,10 @@ export default function ChangePasswordDrawer({
                   <input
                     id="newPassword"
                     type="password"
-                    {...register("newPassword")}
+                    {...register("newPassword", {
+                      // Cambiar la clave después de confirmarla vuelve a comparar ambas.
+                      onChange: () => getValues("confirmPassword") && trigger("confirmPassword"),
+                    })}
                     placeholder="••••••••"
                     className="uecg-field w-full font-black tracking-widest"
                     disabled={isSubmitting}
@@ -131,14 +134,10 @@ export default function ChangePasswordDrawer({
                       errors.newPassword ? "newPassword-error" : undefined
                     }
                   />
-                  {errors.newPassword && (
-                    <p
-                      id="newPassword-error"
-                      className="text-micro text-red-500 font-bold uppercase mt-1.5"
-                    >
-                      {errors.newPassword.message}
-                    </p>
-                  )}
+                  <FieldStatus id="newPassword-error" error={errors.newPassword?.message} hint="Mínimo 6 caracteres" />
+                  <div className="mt-2">
+                    <PasswordStrengthMeter password={newPassword ?? ""} />
+                  </div>
                 </div>
 
                 <div>
@@ -160,14 +159,11 @@ export default function ChangePasswordDrawer({
                       errors.confirmPassword ? "confirmPassword-error" : undefined
                     }
                   />
-                  {errors.confirmPassword && (
-                    <p
-                      id="confirmPassword-error"
-                      className="text-micro text-red-500 font-bold uppercase mt-1.5"
-                    >
-                      {errors.confirmPassword.message}
-                    </p>
-                  )}
+                  <FieldStatus
+                    id="confirmPassword-error"
+                    error={errors.confirmPassword?.message}
+                    status={matchStatus(newPassword, confirmPassword)}
+                  />
                 </div>
 
                 <DrawerActions>

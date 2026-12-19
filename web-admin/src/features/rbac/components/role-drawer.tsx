@@ -70,6 +70,7 @@ export default function RoleDrawer({
     reset,
     formState: { errors, isDirty },
   } = useForm<RoleFormValues>({
+    mode: 'onTouched',
     resolver: zodResolver(roleSchema),
     defaultValues: {
       name: '',

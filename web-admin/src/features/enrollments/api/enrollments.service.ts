@@ -12,8 +12,27 @@ export interface PendingEnrollment {
   createdAt: string;
 }
 
+/** Estudiante que ya tiene esa CI o ese código RUDE. */
+export interface RegisteredStudent {
+  studentName: string;
+  lastYear: number | null;
+  /** Curso en la gestión elegida, si ya está inscrito en ella. */
+  enrolledIn: { grade: string; section: string; level: string } | null;
+}
+
 export const EnrollmentsService = {
   // 🔥 Ahora pasamos los parámetros de búsqueda al servidor
+  /** ¿La CI o el código RUDE ya están registrados? (Secretaría, mientras llena la ficha) */
+  liveCheck: async (params: {
+    ci?: string;
+    rudeCode?: string;
+    academicYearId?: string;
+    enrollmentId?: string;
+  }): Promise<{ ci: RegisteredStudent | null; rudeCode: RegisteredStudent | null }> => {
+    const { data } = await api.post("/enrollments/live-check", params);
+    return data.data ?? data;
+  },
+
   getPending: async (page: number, search?: string, type?: string, from?: string, to?: string) => {
     const params: Record<string, string | number> = {
       status: "REVISION_SIE",

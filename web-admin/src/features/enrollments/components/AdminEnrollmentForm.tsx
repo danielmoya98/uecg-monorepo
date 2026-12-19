@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { useForm, FormProvider } from "react-hook-form";
+import { useForm, useWatch, FormProvider } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { ChevronRight, ChevronLeft, Save, CheckCircle, AlertTriangle } from "lucide-react";
 import { useMutation, useQuery } from "@tanstack/react-query";
@@ -7,7 +7,7 @@ import { toast } from "sonner";
 import { useNavigate } from "@tanstack/react-router";
 
 // 1. Reutilizamos el Esquema y el Servicio de Estudiantes
-import { rudeSchema } from "@/features/students/api/student.schema";
+import { RUDE_DEFAULTS, RUDE_STEP_FIELDS, rudeSchema, stepWithError } from "@/features/students/api/student.schema";
 import type { RudeFormValues, RudePayload } from "@/features/students/api/student.schema";
 import { StudentsService } from "@/features/students/api/students.service";
 import { AcademicYearsService } from "@/features/academic-years/api/academic-years.service";
@@ -22,33 +22,14 @@ import { Button, SkeletonDetail } from '@/shared/ui'
 import { logger } from '@/shared/utils/logger'
 import type { ApiError } from '@/shared/api/api-error'
 import { apiErrorMessage } from '@/shared/api/api-error'
+import { useStudentCheck } from "../hooks/use-student-check";
 import { useUnsavedChanges } from "@/shared/hooks/use-unsaved-changes";
 
 const STEPS = [
-  {
-    id: 1,
-    title: "Identidad",
-    // Agregamos todos los obligatorios del paso 1
-    fields: ["names", "lastNamePaterno", "birthDate", "gender", "birthCountry", "documentType"]
-  },
-  {
-    id: 2,
-    title: "Dirección y Socioeconomía",
-    // 🔥 AQUÍ ESTABA EL HUECO: Agregamos cellphone, transportType, transportTime, etc.
-    fields: ["department", "province", "municipality", "street", "cellphone", "nativeLanguage", "transportType", "transportTime"]
-  },
-  {
-    id: 3,
-    title: "Tutores",
-    // Agregamos livesWith que está al principio de este paso
-    fields: ["livesWith", "guardians"]
-  },
-  {
-    id: 4,
-    title: "Asignación",
-    // Agregamos rudeCode por si es traspaso
-    fields: ["classroomId", "enrollmentType", "rudeCode"]
-  },
+  { id: 1, title: "Identidad" },
+  { id: 2, title: "Dirección y Socioeconomía" },
+  { id: 3, title: "Tutores" },
+  { id: 4, title: "Asignación" },
 ];
 
 export default function AdminEnrollmentForm() {
@@ -77,14 +58,14 @@ export default function AdminEnrollmentForm() {
 
   const methods = useForm<RudeFormValues>({
     resolver: zodResolver(rudeSchema),
-    defaultValues: {
-      enrollmentType: "NUEVO",
-      gender: "MASCULINO",
-      hasDisability: false,
-      guardians: [{ ci: "", names: "", lastNamePaterno: "", relationship: "PADRE", phone: "" }],
-    },
-    mode: "onChange",
+    defaultValues: RUDE_DEFAULTS,
+    mode: "onTouched",
   });
+
+  // ¿La CI o el código RUDE ya son de alguien? Se avisa antes de llenar los cuatro pasos.
+  const [ci, rudeCode, enrollmentType] = useWatch({ control: methods.control, name: ["ci", "rudeCode", "enrollmentType"] });
+  const usesRudeCode = enrollmentType === "TRASPASO" || enrollmentType === "ANTIGUO";
+  const check = useStudentCheck({ ci, rudeCode: usesRudeCode ? rudeCode : "", academicYearId: yearId });
 
   // 🔥 SISTEMA DE RASTREO DE ERRORES (CHIVATO)
   const { errors, isDirty } = methods.formState;
@@ -106,8 +87,11 @@ export default function AdminEnrollmentForm() {
   });
 
   const nextStep = async () => {
-    const fieldsToValidate = STEPS.find((s) => s.id === currentStep)?.fields || [];
-    const isStepValid = await methods.trigger(fieldsToValidate as Parameters<typeof methods.trigger>[0]);
+    const isStepValid = await methods.trigger(RUDE_STEP_FIELDS[currentStep], { shouldFocus: true });
+    if (currentStep === 1 && check.ciBlocked) {
+      methods.setFocus("ci");
+      return;
+    }
     if (isStepValid) setCurrentStep((prev) => Math.min(prev + 1, STEPS.length));
   };
 
@@ -197,20 +181,25 @@ export default function AdminEnrollmentForm() {
         <form
           // 🔥 SE AÑADE EL MANEJADOR ONERROR AQUÍ
           onSubmit={methods.handleSubmit(
-            (data) => mutation.mutate(data as RudePayload),
+            (data) => {
+              if (check.ciBlocked) return setCurrentStep(1);
+              if (check.rudeBlocked) return methods.setFocus("rudeCode");
+              mutation.mutate(data as RudePayload);
+            },
             (formErrors) => {
               logger.error("🛑 FORMULARIO RECHAZADO POR:", formErrors);
+              setCurrentStep((step) => stepWithError(formErrors) ?? step);
               toast.error("Faltan datos obligatorios o hay datos con formato incorrecto. Revisa los campos marcados en rojo.");
             }
           )}
           className="p-8 flex-1 flex flex-col"
         >
           <div className="flex-1">
-            {currentStep === 1 && <StepIdentity />}
+            {currentStep === 1 && <StepIdentity ciStatus={check.ciStatus} />}
             {currentStep === 2 && <StepAddressSocio />}
             {currentStep === 3 && <StepGuardians />}
             {/* Se inyecta la gestión silenciosamente al paso académico */}
-            {currentStep === 4 && <StepAcademic academicYearId={yearId!} />}
+            {currentStep === 4 && <StepAcademic academicYearId={yearId!} rudeStatus={check.rudeStatus} />}
           </div>
 
           <div className="mt-10 pt-6 border-t border-uecg-line flex justify-between">

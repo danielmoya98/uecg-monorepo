@@ -35,6 +35,7 @@ export default function ClassPeriodForm({
     reset,
     formState: { errors, isDirty },
   } = useForm<ClassPeriodFormValues>({
+    mode: 'onTouched',
     resolver: zodResolver(classPeriodSchema),
     defaultValues: {
       name: initialData?.name ?? '',

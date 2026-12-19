@@ -1,3 +1,4 @@
+import { FieldStatus, type FieldStatusValue } from '@/shared/ui'
 import { useFormContext } from "react-hook-form";
 import { useQuery } from "@tanstack/react-query";
 import type { RudeFormValues } from "@/features/students/api/student.schema";
@@ -44,7 +45,13 @@ function CourseSelector({ academicYearId }: { academicYearId: string }) {
     );
 }
 
-export default function StepAcademic({ academicYearId }: { academicYearId: string }) {
+interface StepAcademicProps {
+    academicYearId: string;
+    /** Verificación en vivo del código RUDE (solo en la ficha de Secretaría). */
+    rudeStatus?: FieldStatusValue | null;
+}
+
+export default function StepAcademic({ academicYearId, rudeStatus }: StepAcademicProps) {
     const {
         register,
         watch,
@@ -93,14 +100,10 @@ export default function StepAcademic({ academicYearId }: { academicYearId: strin
                             <input
                                 {...register("rudeCode")}
                                 className="uecg-field w-full uppercase font-bold"
-          aria-invalid={!!errors.rudeCode}
+          aria-invalid={!!errors.rudeCode || rudeStatus?.tone === "error"}
                                 placeholder="EJ: 8073014520210001"
                             />
-                            {errors.rudeCode && (
-                                <p className="text-micro font-bold text-red-500 uppercase tracking-widest mt-1">
-                                    {errors.rudeCode.message}
-                                </p>
-                            )}
+                            <FieldStatus error={errors.rudeCode?.message} status={rudeStatus} />
                         </div>
                     )}
                 </div>

@@ -39,6 +39,12 @@ export const UsersService = {
     return Array.isArray(response.data) ? response.data : []
   },
 
+  /** ¿El correo está libre? Si no, `suggestion` es el siguiente disponible. */
+  checkEmail: async (email: string): Promise<{ available: boolean; suggestion: string | null }> => {
+    const { data } = await api.post('/users/live-check', { email })
+    return data.data ?? data
+  },
+
   create: async (data: CreateUserPayload): Promise<User> => {
     const response = await api.post('/users', data, {
       headers: {

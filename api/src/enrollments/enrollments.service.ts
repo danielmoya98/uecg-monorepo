@@ -9,6 +9,7 @@ import { DELETABLE_STATUSES, SEAT_STATUSES, WITHDRAWN_STATUSES } from './enrollm
 import { PrismaService } from '../prisma/prisma.service';
 import { UpdateEnrollmentDto } from './dto/update-enrollment.dto';
 import { QueryEnrollmentDto } from './dto/query-enrollment.dto';
+import { EnrollmentLiveCheckDto } from './dto/live-check.dto';
 import { Prisma } from '../../prisma/generated/client';
 import { EncryptionService } from '../common/services/encryption.service';
 import { SystemPermissions } from '../auth/constants/permissions.constant';
@@ -44,6 +45,63 @@ export class EnrollmentsService {
           { subjectAssignments: { some: { teacherId: user.userId } } },
         ],
       },
+    };
+  }
+
+  /**
+   * A quién pertenecen la CI y el código RUDE escritos en una ficha. El código solo se
+   * informa si es de otro estudiante (no del dueño de esa CI ni de la inscripción editada).
+   */
+  async liveCheck(dto: EnrollmentLiveCheckDto) {
+    const select = {
+      id: true,
+      names: true,
+      lastNamePaterno: true,
+      lastNameMaterno: true,
+      enrollments: {
+        orderBy: { academicYear: { year: 'desc' } },
+        select: {
+          academicYearId: true,
+          academicYear: { select: { year: true } },
+          classroom: { select: { grade: true, section: true, level: true } },
+        },
+      },
+    } satisfies Prisma.StudentSelect;
+    const ci = dto.ci?.trim();
+    const rudeCode = dto.rudeCode?.trim();
+
+    const [byCi, byRude, edited] = await Promise.all([
+      ci
+        ? this.prisma.student.findFirst({
+            where: { ciHash: { in: this.encryptionService.ciSearchHashes(ci) } },
+            select,
+          })
+        : null,
+      rudeCode
+        ? this.prisma.student.findFirst({
+            where: { rudeCode: { equals: rudeCode, mode: 'insensitive' } },
+            select,
+          })
+        : null,
+      dto.enrollmentId
+        ? this.prisma.enrollment.findUnique({ where: { id: dto.enrollmentId }, select: { studentId: true } })
+        : null,
+    ]);
+
+    const owner = (student: typeof byCi) => {
+      if (!student) return null;
+      const inYear = student.enrollments.find((e) => e.academicYearId === dto.academicYearId);
+      return {
+        studentName: [student.lastNamePaterno, student.lastNameMaterno, student.names].filter(Boolean).join(' '),
+        lastYear: student.enrollments[0]?.academicYear.year ?? null,
+        /** Curso en la gestión elegida, si ya está inscrito en ella. */
+        enrolledIn: inYear?.classroom ?? null,
+      };
+    };
+    const sameStudent = !!byRude && (byRude.id === byCi?.id || byRude.id === edited?.studentId);
+    return {
+      ci: byCi && byCi.id === edited?.studentId ? null : owner(byCi),
+      rudeCode: sameStudent ? null : owner(byRude),
     };
   }
 

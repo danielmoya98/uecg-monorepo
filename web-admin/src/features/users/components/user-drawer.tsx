@@ -22,6 +22,7 @@ import type { CredentialTemplateProps } from './credential-template'
 import { useResetOnChange } from '@/shared/hooks/use-reset-on-change'
 import { previewPdf } from '@/shared/lib/pdf-preview'
 import { useSaveAndClose } from '@/shared/hooks/use-save-feedback'
+import { useLiveCheck } from '@/shared/hooks/use-live-check'
 import { useUnsavedChanges } from '@/shared/hooks/use-unsaved-changes'
 import { formSaver } from '@/shared/lib/unsaved-changes'
 
@@ -79,6 +80,7 @@ export default function UserDrawer({
     control,
     formState: { errors, isDirty },
   } = useForm<UserFormValues>({
+    mode: 'onTouched',
     resolver: zodResolver(userSchema),
     defaultValues: {
       fullName: '',
@@ -125,10 +127,19 @@ export default function UserDrawer({
 
   const fullNameValue = watchedFullName || ''
 
+  // Dos personas pueden generar el mismo correo: se usa el siguiente libre.
+  const emailCheck = useLiveCheck(
+    'user-email',
+    isOpen && mode === 'create' && generatedEmail ? generatedEmail : null,
+    UsersService.checkEmail,
+  )
+  const finalEmail = emailCheck.result?.suggestion ?? generatedEmail
+
   // 3. Autogenerar Correo y Clave Temporal
   useResetOnChange([mode, fullNameValue], () => {
     if (mode === 'create' && fullNameValue.length > 2) {
-      const parts = fullNameValue.toLowerCase().trim().split(' ')
+      // Sin tildes ni ñ: «Peña» → «pena» (antes se perdía la letra: «pea»).
+      const parts = fullNameValue.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim().split(/\s+/)
       const emailBase =
         parts.length > 1 ? `${parts[0].charAt(0)}.${parts[parts.length - 1]}` : parts[0]
       setGeneratedEmail(`${emailBase}@uecg.edu.bo`.replace(/[^a-z0-9.@]/g, ''))
@@ -167,7 +178,7 @@ export default function UserDrawer({
       createMutation.mutate(
         {
           fullName: values.fullName,
-          email: generatedEmail,
+          email: finalEmail,
           passwordRaw: generatedPassword,
           role: values.role,
         },
@@ -179,7 +190,7 @@ export default function UserDrawer({
               mode,
               fullName: values.fullName,
               role: values.role,
-              generatedEmail,
+              generatedEmail: finalEmail,
               generatedPassword,
             })
             if (onSuccess) onSuccess()
@@ -350,7 +361,16 @@ export default function UserDrawer({
             register={register}
             errors={errors}
             fullNameValue={fullNameValue}
-            generatedEmail={generatedEmail}
+            generatedEmail={finalEmail}
+            emailStatus={
+              emailCheck.checking
+                ? { tone: 'checking', message: 'Comprobando si el correo está libre…' }
+                : emailCheck.result?.available
+                  ? { tone: 'ok', message: 'Correo disponible' }
+                  : emailCheck.result?.suggestion
+                    ? { tone: 'warning', message: `${generatedEmail} ya existe: se usará este` }
+                    : null
+            }
             generatedPassword={generatedPassword}
             onSubmit={handleSubmit(handleFormSubmit)}
             isSubmitting={isSubmitting}

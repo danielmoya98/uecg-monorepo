@@ -50,9 +50,12 @@ export class AuditInterceptor implements NestInterceptor {
     // IGNORE INTERNAL ROUTES
     // ======================================================
 
-    const ignoredRoutes = ['/health', '/metrics'];
+    // `/live-check`: consultas mientras se escribe en un formulario; no cambian nada.
+    const ignoredRoutes = ['/health', '/metrics', '/live-check'];
+    // Solo la ruta: con los parámetros, «?x=/health» evitaba el registro.
+    const path = String(originalUrl).split('?')[0];
 
-    if (ignoredRoutes.some((route) => originalUrl.includes(route))) {
+    if (ignoredRoutes.some((route) => path.endsWith(route))) {
       return next.handle();
     }
 

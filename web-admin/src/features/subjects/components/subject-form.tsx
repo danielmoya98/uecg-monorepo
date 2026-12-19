@@ -46,6 +46,7 @@ export default function SubjectForm({
     setValue,
     formState: { errors, isDirty },
   } = useForm<SubjectFormValues>({
+    mode: 'onTouched',
     resolver: zodResolver(subjectSchema),
   })
 
