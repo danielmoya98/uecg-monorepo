@@ -10,6 +10,8 @@ import { useDocumentTitle } from "@/shared/hooks/use-document-title";
 import { asApiError, type ApiError, apiErrorMessage } from "@/shared/api/api-error";
 import { useResetOnChange } from "@/shared/hooks/use-reset-on-change";
 import type { RudeFormValues } from "@/features/students/api/student.schema";
+import { RUDE_STEP_FIELDS, stepWithError } from "@/features/students/api/student.schema";
+import { changedFieldsResolver, type ChangedFieldsContext } from "../lib/changed-fields-resolver";
 import StepIdentity from "@/features/students/components/public-form/steps/StepIdentity";
 import StepAddressSocio from "@/features/students/components/public-form/steps/StepAddressSocio";
 import StepGuardians from "@/features/students/components/public-form/steps/StepGuardians";
@@ -37,7 +39,11 @@ export function PublicRudeFormPage() {
   const [done, setDone] = useState(false);
   // Copia de lo cargado, para enviar solo lo que la familia cambió.
   const [initial, setInitial] = useState<RudeFormValues | null>(null);
-  const methods = useForm<RudeFormValues>({ mode: "onChange" });
+  const methods = useForm<RudeFormValues, ChangedFieldsContext>({
+    mode: "onTouched",
+    resolver: changedFieldsResolver,
+    context: { initial },
+  });
   // Leído en el render para que RHF lo mantenga actualizado.
   const { dirtyFields } = methods.formState;
 
@@ -82,7 +88,18 @@ export function PublicRudeFormPage() {
     },
   });
 
-  const handleSubmit = () => {
+  // Solo se detiene en lo que la familia escribió mal; puede volver atrás siempre.
+  const goTo = async (target: number) => {
+    if (target > step && !(await methods.trigger(RUDE_STEP_FIELDS[step], { shouldFocus: true }))) return;
+    setStep(target);
+  };
+
+  const handleSubmit = async () => {
+    if (!(await methods.trigger())) {
+      setStep((current) => stepWithError(methods.formState.errors) ?? current);
+      toast.error("Hay datos con formato incorrecto: revisa los campos marcados en rojo.");
+      return;
+    }
     const proposed = initial ? buildProposed(initial, methods.getValues(), new Set(Object.keys(dirtyFields))) : null;
     if (!proposed) {
       toast.info("No modificaste ningún dato. Si todo está correcto, puedes cerrar esta ventana.");
@@ -163,7 +180,7 @@ export function PublicRudeFormPage() {
                 <button
                   key={id}
                   type="button"
-                  onClick={() => setStep(id)}
+                  onClick={() => void goTo(id)}
                   className={`p-3.5 flex items-center justify-center gap-2 border-r border-uecg-line last:border-r-0 transition-colors ${
                     step === id ? "bg-uecg-blue text-white" : "text-slate-500 hover:bg-slate-50"
                   }`}
@@ -206,7 +223,7 @@ export function PublicRudeFormPage() {
                 )}
 
                 {step < 4 ? (
-                  <Button variant="primary" onClick={() => setStep((s) => s + 1)}>
+                  <Button variant="primary" onClick={() => void goTo(step + 1)}>
                     Siguiente <ArrowRight className="w-3.5 h-3.5" />
                   </Button>
                 ) : (

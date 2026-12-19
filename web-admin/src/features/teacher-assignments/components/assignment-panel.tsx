@@ -166,6 +166,7 @@ export const AssignmentPanel = ({
     control,
     formState: { errors },
   } = useForm<AssignFormValues>({
+    mode: 'onTouched',
     resolver: zodResolver(assignSchema),
     defaultValues: {
       subjectId: '',

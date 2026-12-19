@@ -1,6 +1,6 @@
 import { useFormContext } from "react-hook-form";
 import type { RudeFormValues } from "@/features/students/api/student.schema";
-import { DateField } from '@/shared/ui'
+import { DateField, FieldStatus, type FieldStatusValue } from '@/shared/ui'
 import {
     DISABILITY_TYPES,
     FOREIGN_DOCUMENTS,
@@ -10,7 +10,12 @@ import {
     degreesFor,
 } from "@/features/students/lib/rude-catalog";
 
-export default function StepIdentity() {
+interface StepIdentityProps {
+    /** Verificación en vivo de la CI (solo en la ficha de Secretaría). */
+    ciStatus?: FieldStatusValue | null;
+}
+
+export default function StepIdentity({ ciStatus }: StepIdentityProps = {}) {
     const {
         register,
         watch,
@@ -59,7 +64,9 @@ export default function StepIdentity() {
                         {...register("lastNameMaterno")}
                         className="uecg-field w-full uppercase font-bold"
                         placeholder="EJ: GOMEZ"
+                        aria-invalid={!!errors.lastNameMaterno}
                     />
+                    <FieldStatus error={errors.lastNameMaterno?.message} />
                 </div>
                 <div className="flex flex-col gap-1.5 md:col-span-4">
                     <label className="label-swiss !mb-0 !text-micro">
@@ -232,7 +239,11 @@ export default function StepIdentity() {
                         {...register("ci")}
                         className="uecg-field w-full uppercase font-bold"
                         placeholder="EJ: 1234567"
+                        aria-label="Número de documento"
+                        aria-invalid={!!errors.ci || ciStatus?.tone === "error"}
+                        aria-describedby="student-ci-status"
                     />
+                    <FieldStatus id="student-ci-status" error={errors.ci?.message} status={ciStatus} />
                 </div>
 
                 {documentType === "CI" && (

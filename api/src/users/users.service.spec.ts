@@ -563,4 +563,20 @@ describe('UsersService - Pruebas Unitarias y de Jerarquía ABAC', () => {
       expect(mockInstitutionConfig.invalidate).toHaveBeenCalled();
     });
   });
+
+  it('propone el siguiente correo libre cuando ya existe', async () => {
+    const prisma = {
+      user: {
+        findMany: jest
+          .fn()
+          .mockResolvedValue([{ email: 'c.mamani@uecg.edu.bo' }, { email: 'C.Mamani2@uecg.edu.bo' }]),
+      },
+    };
+    const check = (email: string) => UsersService.prototype.checkEmail.call({ prisma }, email);
+    await expect(check('c.mamani@uecg.edu.bo')).resolves.toEqual({
+      available: false,
+      suggestion: 'c.mamani3@uecg.edu.bo',
+    });
+    await expect(check('c.mam@uecg.edu.bo')).resolves.toEqual({ available: true, suggestion: null });
+  });
 });

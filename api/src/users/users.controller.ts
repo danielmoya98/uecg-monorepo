@@ -21,6 +21,7 @@ import { ChangePasswordDto } from './dto/change-password.dto';
 import { FindAllUsersDto } from './dto/find-all-users.dto';
 import { SetSetupGuideDto } from './dto/setup-guide.dto';
 import { HandoverDto } from './dto/handover.dto';
+import { EmailCheckDto } from './dto/email-check.dto';
 import {
   ApiTags,
   ApiOperation,
@@ -128,6 +129,14 @@ export class UsersController {
   // =======================================================
   // ENDPOINTS ADMINISTRATIVOS (Jerarquía ABAC activada)
   // =======================================================
+
+  @Post('live-check')
+  @RequirePermissions(SystemPermissions.MANAGE_ALL_USER)
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({ summary: 'Indica si un correo está libre y, si no, propone el siguiente (no modifica nada)' })
+  checkEmail(@Body() dto: EmailCheckDto) {
+    return this.usersService.checkEmail(dto.email);
+  }
 
   @Post()
   @RequirePermissions(SystemPermissions.MANAGE_ALL_USER) // 🔥 ABAC

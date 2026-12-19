@@ -5,7 +5,8 @@ import type { EnrollmentDetails } from "../types/enrollments.types";
 import { useMutation, useQueryClient, useQuery } from "@tanstack/react-query";
 import { DrawerShell } from "@/shared/ui/drawer-shell";
 import { EnrollmentsService } from "../api/enrollments.service";
-import { Spinner, Button, DrawerActions } from '@/shared/ui'
+import { Spinner, Button, DrawerActions, FieldStatus } from '@/shared/ui'
+import { useStudentCheck } from '../hooks/use-student-check'
 import { logger } from '@/shared/utils/logger'
 import { apiErrorMessage } from '@/shared/api/api-error'
 import { previewPdf } from '@/shared/lib/pdf-preview'
@@ -54,7 +55,11 @@ export default function ApproveEnrollmentDrawer({ isOpen, onClose, enrollment }:
 
   const hasExistingCode = Boolean(enrollment?.rudeCode);
   const isCodeRequired = !hasExistingCode && enrollment?.type !== "ANTIGUO";
-  const isButtonDisabled = isCodeRequired && rudeCode.trim().length < 5;
+  const { rudeStatus, rudeBlocked } = useStudentCheck({
+    rudeCode: isOpen && !hasExistingCode ? rudeCode : "",
+    enrollmentId: enrollment?.id,
+  });
+  const isButtonDisabled = (isCodeRequired && rudeCode.trim().length < 5) || rudeBlocked;
 
   const currentRequirements = useMemo(() => {
     return enrollment
@@ -257,6 +262,8 @@ export default function ApproveEnrollmentDrawer({ isOpen, onClose, enrollment }:
                     </label>
                     <input
                       id="rudeCode"
+                      aria-invalid={!!error || rudeBlocked}
+                      aria-describedby="rudeCode-status"
                       type="text"
                       value={rudeCode}
                       onChange={(e) => {
@@ -272,11 +279,7 @@ export default function ApproveEnrollmentDrawer({ isOpen, onClose, enrollment }:
                       className={`w-full border p-3.5 text-uecg-text focus:outline-none uppercase text-xs font-black tracking-widest transition-colors shadow-sm ${error ? "border-red-500 bg-red-50" : hasExistingCode ? "bg-gray-100 border-uecg-line text-uecg-gray cursor-not-allowed" : "border-uecg-line bg-white focus:border-uecg-blue"}`}
                       placeholder="EJ: 8073014520261234"
                     />
-                    {error && (
-                      <p className="text-micro font-bold text-red-600 uppercase tracking-widest mt-1">
-                        {error}
-                      </p>
-                    )}
+                    <FieldStatus id="rudeCode-status" error={error ?? undefined} status={rudeStatus} />
                   </div>
 
                 </div>
@@ -289,7 +292,13 @@ export default function ApproveEnrollmentDrawer({ isOpen, onClose, enrollment }:
                     loadingText={approveMutation.isPending ? "Inscribiendo…" : "Generando la ficha RUDE…"}
                     leftIcon={<CheckCircle className="w-4 h-4" />}
                     disabled={isButtonDisabled || isLoadingDetails}
-                    disabledReason={isLoadingDetails ? "Cargando los datos de la solicitud" : "Escribe el código RUDE (al menos 5 caracteres)"}
+                    disabledReason={
+                      isLoadingDetails
+                        ? "Cargando los datos de la solicitud"
+                        : rudeBlocked
+                          ? "Ese código RUDE ya es de otro estudiante"
+                          : "Escribe el código RUDE (al menos 5 caracteres)"
+                    }
                     className="w-full"
                   >
                     Confirmar e Inscribir

@@ -54,6 +54,7 @@ export default function ProfileForm({
     reset,
     formState: { errors, isDirty },
   } = useForm<ProfileFormValues>({
+    mode: "onTouched",
     resolver: zodResolver(profileSchema),
     defaultValues: {
       phoneCountry: initialPhone.phoneCountry,

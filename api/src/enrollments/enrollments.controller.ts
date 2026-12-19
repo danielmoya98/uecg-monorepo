@@ -8,12 +8,15 @@ import {
   Param,
   Delete,
   Query,
+  HttpCode,
+  HttpStatus,
   UseGuards,
 } from '@nestjs/common';
 import { EnrollmentsService } from './enrollments.service';
 import { CreateEnrollmentDto } from './dto/create-enrollment.dto';
 import { UpdateEnrollmentDto } from './dto/update-enrollment.dto';
 import { QueryEnrollmentDto } from './dto/query-enrollment.dto';
+import { EnrollmentLiveCheckDto } from './dto/live-check.dto';
 import { ApiTags, ApiOperation, ApiCookieAuth } from '@nestjs/swagger';
 
 import { AuthGuard } from '@nestjs/passport';
@@ -35,6 +38,15 @@ export class EnrollmentsController {
   @ApiOperation({ summary: 'Crea una nueva inscripción manualmente' })
   create(@Body() createEnrollmentDto: CreateEnrollmentDto) {
     return this.enrollmentsService.create(createEnrollmentDto);
+  }
+
+  /** POST para que la CI no quede en la dirección ni en los registros del servidor. */
+  @Post('live-check')
+  @HttpCode(HttpStatus.OK)
+  @RequirePermissions(SystemPermissions.WRITE_ANY_ENROLLMENT)
+  @ApiOperation({ summary: 'Indica si una CI o un código RUDE ya están registrados (no modifica nada)' })
+  liveCheck(@Body() dto: EnrollmentLiveCheckDto) {
+    return this.enrollmentsService.liveCheck(dto);
   }
 
   @Get()

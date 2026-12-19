@@ -13,7 +13,7 @@ interface Requirement {
 export function PasswordStrengthMeter({ password }: PasswordStrengthMeterProps) {
   const { score, label, colorClass, requirements } = useMemo(() => {
     const reqs: Requirement[] = [
-      { label: 'Mínimo 8 caracteres', valid: password.length >= 8 },
+      { label: '8 caracteres o más', valid: password.length >= 8 },
       { label: 'Al menos una mayúscula (A-Z)', valid: /[A-Z]/.test(password) },
       { label: 'Al menos un número (0-9)', valid: /[0-9]/.test(password) },
       { label: 'Carácter especial (!@#$%^&*)', valid: /[^A-Za-z0-9]/.test(password) },
@@ -70,7 +70,7 @@ export function PasswordStrengthMeter({ password }: PasswordStrengthMeterProps) 
   }
 
   return (
-    <div className="flex flex-col gap-2 p-3 bg-gray-50 border border-uecg-line text-xs">
+    <div role="group" aria-label={`Seguridad de la contraseña: ${label}`} className="flex flex-col gap-2 p-3 bg-gray-50 border border-uecg-line text-xs">
       <div className="flex items-center justify-between">
         <span className="font-bold text-micro uppercase tracking-wider text-uecg-text/70">
           Seguridad: <span className="text-uecg-dark font-black">{label}</span>

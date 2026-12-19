@@ -34,6 +34,7 @@ export default function CampaignSettingsPanel({
     setValue,
     formState: { errors, isDirty },
   } = useForm<CampaignSettingsFormValues>({
+    mode: 'onTouched',
     resolver: zodResolver(campaignSettingsSchema) as Resolver<CampaignSettingsFormValues>,
     defaultValues: {
       enableDigitalRudeUpdates: false,

@@ -68,6 +68,7 @@ export default function InstitutionForm({
     setValue,
     formState: { errors, isDirty },
   } = useForm<InstitutionFormValues>({
+    mode: 'onTouched',
     resolver: zodResolver(institutionSchema) as Resolver<InstitutionFormValues>,
     defaultValues: {
       shifts: ['MANANA'],

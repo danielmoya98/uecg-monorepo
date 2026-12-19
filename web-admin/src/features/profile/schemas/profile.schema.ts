@@ -44,6 +44,10 @@ export const passwordSchema = z
   .refine((data) => data.newPassword === data.confirmPassword, {
     message: "Las contraseñas nuevas no coinciden",
     path: ["confirmPassword"],
+  })
+  .refine((data) => !data.newPassword || data.newPassword !== data.currentPassword, {
+    message: "Debe ser distinta de la actual",
+    path: ["newPassword"],
   });
 
 export type PasswordFormValues = z.infer<typeof passwordSchema>;

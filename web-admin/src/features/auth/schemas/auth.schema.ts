@@ -20,11 +20,11 @@ export type LoginFormValues = z.infer<
 
 export const setupPasswordSchema = z
   .object({
-    tempPassword: z.string().min(1),
+    tempPassword: z.string().min(1, 'Escribe la clave temporal'),
 
-    newPassword: z.string().min(6),
+    newPassword: z.string().min(6, 'Mínimo 6 caracteres'),
 
-    confirmPassword: z.string().min(1),
+    confirmPassword: z.string().min(1, 'Repite la nueva clave'),
   })
   .refine(
     (data) =>

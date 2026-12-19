@@ -6,7 +6,7 @@ import { CheckCircle2, FileText, Edit } from 'lucide-react'
 import type { UseFormRegister, FieldErrors } from 'react-hook-form'
 import type { UserFormValues } from '../schemas/user.schema'
 
-import { Button, SwissFormSelect } from '@/shared/ui'
+import { Button, FieldStatus, SwissFormSelect, type FieldStatusValue } from '@/shared/ui'
 import { roleLabel } from '@/shared/constants/role-labels'
 
 interface UserFormProps {
@@ -18,6 +18,8 @@ interface UserFormProps {
   errors: FieldErrors<UserFormValues>
   fullNameValue: string
   generatedEmail: string
+  /** Verificación en vivo del correo generado. */
+  emailStatus?: FieldStatusValue | null
   generatedPassword?: string
   onSubmit: (e: React.FormEvent) => void
   isSubmitting: boolean
@@ -34,6 +36,7 @@ export default function UserForm({
   errors,
   fullNameValue,
   generatedEmail,
+  emailStatus,
   generatedPassword,
   onSubmit,
   isSubmitting,
@@ -86,14 +89,7 @@ export default function UserForm({
           aria-invalid={!!errors.fullName}
           aria-describedby={errors.fullName ? 'fullname-error' : undefined}
         />
-        {errors.fullName && (
-          <span
-            id="fullname-error"
-            className="text-micro text-red-600 font-bold uppercase tracking-wider mt-1.5 block"
-          >
-            {errors.fullName.message}
-          </span>
-        )}
+        <FieldStatus id="fullname-error" error={errors.fullName?.message} />
       </div>
 
       <div>
@@ -152,6 +148,7 @@ export default function UserForm({
           <div className="space-y-3">
             <div>
               <p className="font-bold text-uecg-text text-sm truncate">{generatedEmail}</p>
+              <FieldStatus status={emailStatus} />
             </div>
             {generatedPassword && (
               <div>
@@ -171,8 +168,8 @@ export default function UserForm({
           loadingText={mode === 'create' ? (isGeneratingPDF ? 'Generando credencial…' : 'Creando cuenta…') : 'Guardando…'}
           saved={saved}
           leftIcon={mode === 'create' ? <FileText className="w-3.5 h-3.5" /> : <Edit className="w-3.5 h-3.5" />}
-          disabled={fullNameValue.length < 3}
-          disabledReason="Escribe el nombre completo (al menos 3 letras)"
+          disabled={fullNameValue.length < 3 || emailStatus?.tone === 'checking'}
+          disabledReason={fullNameValue.length < 3 ? 'Escribe el nombre completo (al menos 3 letras)' : 'Comprobando el correo…'}
           className="w-full"
         >
           {mode === 'create' ? 'Crear y ver credencial' : 'Guardar Cambios'}

@@ -26,6 +26,7 @@ describe('EnrollmentsService - Pruebas Unitarias', () => {
       update: jest.fn(),
     },
     student: {
+      findFirst: jest.fn(),
       upsert: jest.fn(),
       create: jest.fn(),
       update: jest.fn(),
@@ -221,6 +222,50 @@ describe('EnrollmentsService - Pruebas Unitarias', () => {
 
       expect(mockPrisma.student.create).toHaveBeenCalled();
       expect(mockPrisma.student.upsert).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('liveCheck (CI y RUDE mientras se llena la ficha)', () => {
+    const ana = {
+      id: 'st-ana',
+      names: 'Ana',
+      lastNamePaterno: 'Mamani',
+      lastNameMaterno: null,
+      enrollments: [
+        {
+          academicYearId: 'y-2026',
+          academicYear: { year: 2026 },
+          classroom: { grade: 'PRIMERO', section: 'A', level: 'PRIMARIA' },
+        },
+      ],
+    };
+
+    it('avisa a quién pertenece la CI y si ya está inscrita en la gestión', async () => {
+      mockPrisma.student.findFirst.mockResolvedValueOnce(ana);
+      const res = await service.liveCheck({ ci: '1234567', academicYearId: 'y-2026' });
+      expect(res.ci).toEqual({
+        studentName: 'Mamani Ana',
+        lastYear: 2026,
+        enrolledIn: { grade: 'PRIMERO', section: 'A', level: 'PRIMARIA' },
+      });
+      expect(res.rudeCode).toBeNull();
+    });
+
+    it('en otra gestión la CI existe, pero sin inscripción', async () => {
+      mockPrisma.student.findFirst.mockResolvedValueOnce(ana);
+      const res = await service.liveCheck({ ci: '1234567', academicYearId: 'y-2027' });
+      expect(res.ci).toMatchObject({ lastYear: 2026, enrolledIn: null });
+    });
+
+    it('el código RUDE del mismo estudiante no cuenta como repetido', async () => {
+      mockPrisma.student.findFirst.mockResolvedValueOnce(ana).mockResolvedValueOnce(ana);
+      expect((await service.liveCheck({ ci: '1234567', rudeCode: '8073' })).rudeCode).toBeNull();
+
+      mockPrisma.student.findFirst.mockResolvedValueOnce(ana);
+      mockPrisma.enrollment.findUnique.mockResolvedValueOnce({ studentId: 'st-otro' });
+      expect((await service.liveCheck({ rudeCode: '8073', enrollmentId: 'e-1' })).rudeCode).toMatchObject({
+        studentName: 'Mamani Ana',
+      });
     });
   });
 

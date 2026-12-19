@@ -1,6 +1,23 @@
 import * as z from "zod";
+import {
+  CI_MESSAGE,
+  CI_PATTERN,
+  PERSON_NAME_MESSAGE,
+  PERSON_NAME_PATTERN,
+  PHONE_MESSAGE,
+  PHONE_PATTERN,
+} from "@/shared/lib/field-formats";
 
-const requiredString = z.string().min(1, "Obligatorio");
+const requiredString = z.string("Obligatorio").trim().min(1, "Obligatorio");
+
+/** Formato que solo se exige si hay algo escrito (el vacío lo resuelve «Obligatorio»). */
+const format = (pattern: RegExp, message: string) =>
+  [(v: string) => !v.trim() || pattern.test(v.trim()), message] as const;
+const personName = format(PERSON_NAME_PATTERN, PERSON_NAME_MESSAGE);
+const ciFormat = format(CI_PATTERN, CI_MESSAGE);
+const phoneFormat = format(PHONE_PATTERN, PHONE_MESSAGE);
+
+const todayIso = () => new Date().toLocaleDateString("en-CA");
 
 // ✅ FIX: nunca devuelve undefined
 const optionalString = z.string().optional().default("");
@@ -16,16 +33,16 @@ export const rudeSchema = z
     classroomId: requiredString,
 
     // --- ESTUDIANTE ---
-    names: requiredString,
-    lastNamePaterno: requiredString,
-    lastNameMaterno: optionalString,
+    names: requiredString.refine(...personName),
+    lastNamePaterno: requiredString.refine(...personName),
+    lastNameMaterno: optionalString.refine(...personName),
 
     // --- NACIMIENTO ---
     birthCountry: z.string().default("BOLIVIA"),
     birthDepartment: optionalString,
     birthProvince: optionalString,
     birthLocality: optionalString,
-    birthDate: requiredString,
+    birthDate: requiredString.refine((v) => v.slice(0, 10) <= todayIso(), "No puede ser una fecha futura"),
 
     // --- CERTIFICADO ---
     certOficialia: optionalString,
@@ -35,7 +52,7 @@ export const rudeSchema = z
 
     // --- IDENTIFICACIÓN ---
     documentType: z.string().default("CI"),
-    ci: optionalString,
+    ci: optionalString.refine(...ciFormat),
     complement: optionalString,
     expedition: optionalString,
     gender: z.enum(["MASCULINO", "FEMENINO"]),
@@ -73,8 +90,8 @@ export const rudeSchema = z
     zone: optionalString,
     street: requiredString,
     houseNumber: optionalString,
-    phone: optionalString,
-    cellphone: requiredString,
+    phone: optionalString.refine(...phoneFormat),
+    cellphone: requiredString.refine(...phoneFormat),
 
     // --- SOCIOECONÓMICO ---
     nativeLanguage: requiredString,
@@ -122,17 +139,17 @@ export const rudeSchema = z
       .array(
         z.object({
           relationship: z.enum(["PADRE", "MADRE", "TUTOR", "TUTOR_EXTRAORDINARIO"]),
-          ci: requiredString,
+          ci: requiredString.refine(...ciFormat),
           complement: optionalString,
           expedition: optionalString,
-          lastNamePaterno: requiredString,
-          lastNameMaterno: optionalString,
-          names: requiredString,
+          lastNamePaterno: requiredString.refine(...personName),
+          lastNameMaterno: optionalString.refine(...personName),
+          names: requiredString.refine(...personName),
           language: optionalString,
           occupation: optionalString,
           educationLevel: optionalString,
           birthDate: optionalString,
-          phone: requiredString,
+          phone: requiredString.refine(...phoneFormat),
           jobTitle: optionalString,
           institution: optionalString,
           kinship: optionalString,
@@ -208,3 +225,77 @@ export type RudeFormValues = z.input<typeof rudeSchema>;
 
 // 2. Tipo estricto para tu Servicio/API (El Output limpio sin undefined)
 export type RudePayload = z.infer<typeof rudeSchema>;
+
+/**
+ * Valores iniciales de una ficha nueva. Todo campo empieza con un valor: con uno sin definir,
+ * zod corta antes de las reglas que cruzan campos (departamento de nacimiento, discapacidad…)
+ * y esos obligatorios recién aparecían al enviar la ficha completa.
+ */
+export const RUDE_DEFAULTS: RudeFormValues = {
+  enrollmentType: "NUEVO",
+  gender: "MASCULINO",
+  rudeCode: "",
+  classroomId: "",
+  names: "",
+  lastNamePaterno: "",
+  lastNameMaterno: "",
+  birthCountry: "BOLIVIA",
+  birthDepartment: "",
+  birthDate: "",
+  documentType: "CI",
+  ci: "",
+  hasDisability: false,
+  disabilityRegistry: "",
+  disabilityCode: "",
+  disabilityType: "",
+  disabilityOrigin: "",
+  hasAutism: false,
+  autismType: "",
+  learningDisabilityStatus: "NO",
+  learningDisabilityTypes: [],
+  learningSupportLocation: [],
+  hasExtraordinaryTalent: false,
+  talentType: "",
+  talentSpecifics: [],
+  talentIQ: "",
+  talentModality: [],
+  department: "",
+  province: "",
+  municipality: "",
+  street: "",
+  cellphone: "",
+  nativeLanguage: "",
+  healthCareLocations: [],
+  healthCenterVisits: "",
+  internetAccess: [],
+  internetFrequency: "",
+  didWork: "NO",
+  workedMonths: [],
+  workType: "",
+  workShift: [],
+  transportType: "",
+  transportTime: "",
+  abandonedLastYear: false,
+  abandonReasons: [],
+  livesWith: "",
+  guardians: [{ ci: "", names: "", lastNamePaterno: "", relationship: "PADRE", phone: "" }],
+};
+
+/** Qué se valida al pulsar «Siguiente» en cada paso (incluye lo que depende de otra respuesta). */
+export const RUDE_STEP_FIELDS: Record<number, (keyof RudeFormValues)[]> = {
+  1: [
+    "names", "lastNamePaterno", "lastNameMaterno", "birthDate", "gender", "birthCountry", "birthDepartment",
+    "documentType", "ci", "disabilityCode", "disabilityType", "autismType", "learningDisabilityTypes",
+    "talentType", "talentIQ",
+  ],
+  2: [
+    "department", "province", "municipality", "street", "phone", "cellphone", "nativeLanguage",
+    "transportType", "transportTime", "workType", "abandonReasons",
+  ],
+  3: ["livesWith", "guardians"],
+  4: ["classroomId", "enrollmentType", "rudeCode"],
+};
+
+/** Paso donde está el primer campo con error (para llevar ahí a quien intenta enviar). */
+export const stepWithError = (errors: object): number | null =>
+  [1, 2, 3, 4].find((step) => RUDE_STEP_FIELDS[step].some((f) => f in errors)) ?? null;

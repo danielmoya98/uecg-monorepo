@@ -43,8 +43,12 @@ function setup() {
   )
 }
 
-const goToLastStep = () => {
-  for (let i = 0; i < 3; i++) fireEvent.click(screen.getByRole('button', { name: /siguiente/i }))
+/** «Siguiente» valida el paso antes de avanzar: se espera a que cambie la pestaña activa. */
+const goToLastStep = async () => {
+  for (const tab of [/2\. Domicilio/, /3\. Tutores/, /4\. Enviar/]) {
+    fireEvent.click(screen.getByRole('button', { name: /siguiente/i }))
+    await waitFor(() => expect(screen.getByRole('button', { name: tab })).toHaveClass('bg-uecg-blue'))
+  }
 }
 
 beforeEach(() => {
@@ -63,21 +67,29 @@ describe('PublicRudeFormPage', () => {
   it('sin cambios no envía nada y lo explica', async () => {
     setup()
     await screen.findByDisplayValue('JUAN')
-    goToLastStep()
+    await goToLastStep()
     fireEvent.click(screen.getByRole('button', { name: /enviar formulario a revisión/i }))
+    await waitFor(() => expect(toast.info).toHaveBeenCalledWith(expect.stringMatching(/no modificaste/i)))
     expect(submitUpdate).not.toHaveBeenCalled()
-    expect(toast.info).toHaveBeenCalledWith(expect.stringMatching(/no modificaste/i))
   })
 
   it('con un cambio envía solo ese campo (sin tutores si no cambiaron)', async () => {
     setup()
     fireEvent.change(await screen.findByDisplayValue('JUAN'), { target: { value: 'JUAN CARLOS' } })
-    goToLastStep()
+    await goToLastStep()
     fireEvent.click(screen.getByRole('button', { name: /enviar formulario a revisión/i }))
     await waitFor(() => expect(submitUpdate).toHaveBeenCalledTimes(1))
     const [token, data] = submitUpdate.mock.calls[0]
     expect(token).toBe('tk-1')
     expect(data).toEqual({ names: 'JUAN CARLOS' })
     await waitFor(() => expect(toast.success).toHaveBeenCalledWith('Se enviaron 1 cambio a revisión.'))
+  })
+
+  it('un dato mal escrito no deja avanzar y se marca en el campo', async () => {
+    setup()
+    fireEvent.change(await screen.findByDisplayValue('JUAN'), { target: { value: 'JUAN 2' } })
+    fireEvent.click(screen.getByRole('button', { name: /siguiente/i }))
+    expect(await screen.findByText('Solo letras y espacios')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /1\. Estudiante/ })).toHaveClass('bg-uecg-blue')
   })
 })

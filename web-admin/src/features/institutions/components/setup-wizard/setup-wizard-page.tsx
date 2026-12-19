@@ -160,6 +160,7 @@ export default function SetupWizardPage() {
     trigger,
     formState: { errors },
   } = useForm<SetupWizardFormValues>({
+    mode: 'onTouched',
     resolver: zodResolver(setupWizardSchema) as Resolver<SetupWizardFormValues>,
     defaultValues: {
       fullName: '',

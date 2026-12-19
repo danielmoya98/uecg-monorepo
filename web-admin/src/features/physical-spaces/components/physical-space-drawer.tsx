@@ -112,6 +112,7 @@ export default function PhysicalSpaceDrawer({ isOpen, onClose, mode, data }: Phy
     setValue,
     formState: { errors, isDirty },
   } = useForm<PhysicalSpaceFormValues>({
+    mode: 'onTouched',
     resolver: zodResolver(physicalSpaceSchema),
     defaultValues: {
       name: '',

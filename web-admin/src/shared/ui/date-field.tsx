@@ -28,7 +28,7 @@ export interface DateFieldProps extends Omit<InputHTMLAttributes<HTMLInputElemen
  * y reemplaza el calendario del navegador por uno en español, con el tema y navegable por teclado.
  */
 export const DateField = forwardRef<HTMLInputElement, DateFieldProps>(function DateField(
-  { className, wrapperClassName, disabled, readOnly, min, max, ...props },
+  { className, wrapperClassName, disabled, readOnly, min, max, onBlur, ...props },
   ref,
 ) {
   const inputRef = useRef<HTMLInputElement | null>(null)
@@ -70,6 +70,10 @@ export const DateField = forwardRef<HTMLInputElement, DateFieldProps>(function D
         max={max}
         className={cn('uecg-field uecg-date pr-10', className)}
         {...props}
+        onBlur={(e) => {
+          // Ir a su propio calendario no es salir del campo: aún no se valida.
+          if (!e.currentTarget.parentElement?.contains(e.relatedTarget)) onBlur?.(e)
+        }}
       />
       <Popover.Root
         open={open}
