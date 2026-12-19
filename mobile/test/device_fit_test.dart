@@ -94,6 +94,7 @@ void main() {
     SharedPreferences.setMockInitialValues({});
     FlutterSecureStorage.setMockInitialValues({});
     await SecureStorageService.init();
+    await SecureStorageService.saveRememberedAccounts('[]');
     ApiClient.dio.httpClientAdapter = FakeAdapter((_) => (status: 200, body: {'success': true, 'data': []}));
   });
 

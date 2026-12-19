@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/routes/app_router.dart';
+import '../../../../core/services/biometric_service.dart';
 import '../../../../core/services/secure_storage_service.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../providers/auth_provider.dart';
@@ -79,7 +80,11 @@ class _PinLockGateState extends ConsumerState<PinLockGate> with WidgetsBindingOb
         // pero no recibe toques mientras está bloqueada.
         ExcludeSemantics(
           excluding: _locked,
-          child: AbsorbPointer(absorbing: _locked, child: widget.child),
+          // Sin foco: al terminar el splash, el panel le quitaría el teclado al PIN.
+          child: ExcludeFocus(
+            excluding: _locked,
+            child: AbsorbPointer(absorbing: _locked, child: widget.child),
+          ),
         ),
         // Va por encima del Navigator: necesita su propio Overlay para el campo de texto.
         if (_locked)
@@ -107,6 +112,53 @@ class _PinLockScreenState extends ConsumerState<_PinLockScreen> {
   final _focus = FocusNode();
   String? _error;
   bool _checking = false;
+  bool _biometric = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _startBiometric();
+  }
+
+  /// Con la huella activada la pide primero; el PIN queda como respaldo.
+  Future<void> _startBiometric() async {
+    final enabled = await SecureStorageService.isBiometricUnlockEnabled();
+    final service = ref.read(biometricServiceProvider);
+    if (enabled && await service.enrollmentChanged()) {
+      // Alguien registró otra huella en el celular: no se le abre la app sin el PIN.
+      await SecureStorageService.setBiometricUnlock(false);
+      if (mounted) {
+        setState(() => _error = 'Cambiaron las huellas de este celular. Usa tu PIN y vuelve a activarla en tu perfil.');
+      }
+    } else if (enabled && await service.isAvailable()) {
+      if (!mounted) return;
+      setState(() => _biometric = true);
+      return _askBiometric();
+    }
+    if (mounted) _focusPin();
+  }
+
+  Future<void> _askBiometric() async {
+    if (_checking) return;
+    setState(() => _checking = true);
+    final ok = await ref.read(biometricServiceProvider).authenticate('Confirma que eres tú para abrir la app');
+    if (!mounted) return;
+    if (ok) return _finish();
+    setState(() => _checking = false);
+    _focusPin();
+  }
+
+  /// Tras dibujar: mientras se comprueba, el campo está deshabilitado y no admite foco.
+  void _focusPin() => WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _focus.requestFocus();
+      });
+
+  Future<void> _finish() async {
+    await SecureStorageService.setPinFailedAttempts(0);
+    // Refresca el perfil si hay red; sin red usa el que está guardado.
+    ref.read(authProvider.notifier).refreshProfile();
+    widget.onUnlocked();
+  }
 
   @override
   void dispose() {
@@ -120,13 +172,7 @@ class _PinLockScreenState extends ConsumerState<_PinLockScreen> {
     setState(() => _checking = true);
     final ok = await SecureStorageService.verifyQuickPin(pin);
     if (!mounted) return;
-    if (ok) {
-      await SecureStorageService.setPinFailedAttempts(0);
-      // Refresca el perfil si hay red; sin red usa el que está guardado.
-      ref.read(authProvider.notifier).refreshProfile();
-      widget.onUnlocked();
-      return;
-    }
+    if (ok) return _finish();
     final attempts = await SecureStorageService.pinFailedAttempts() + 1;
     if (attempts >= pinMaxAttempts) {
       await _signOut();
@@ -140,7 +186,7 @@ class _PinLockScreenState extends ConsumerState<_PinLockScreen> {
       final left = pinMaxAttempts - attempts;
       _error = 'PIN incorrecto. Te queda${left == 1 ? '' : 'n'} $left intento${left == 1 ? '' : 's'}.';
     });
-    _focus.requestFocus();
+    _focusPin();
   }
 
   /// Cierra la sesión (y con ella el PIN) para ingresar con la contraseña.
@@ -178,7 +224,7 @@ class _PinLockScreenState extends ConsumerState<_PinLockScreen> {
                   ),
                   const SizedBox(height: 6),
                   Text(
-                    'Escribe tu PIN de 4 dígitos para continuar.',
+                    _biometric ? 'Usa tu huella o escribe tu PIN de 4 dígitos.' : 'Escribe tu PIN de 4 dígitos para continuar.',
                     textAlign: TextAlign.center,
                     style: textTheme.bodyMedium?.copyWith(color: AppTheme.slateGray),
                   ),
@@ -195,7 +241,6 @@ class _PinLockScreenState extends ConsumerState<_PinLockScreen> {
                             key: const Key('pin-lock-field'),
                             controller: _ctrl,
                             focusNode: _focus,
-                            autofocus: true,
                             keyboardType: TextInputType.number,
                             maxLength: 4,
                             obscureText: true,
@@ -228,12 +273,19 @@ class _PinLockScreenState extends ConsumerState<_PinLockScreen> {
                   ),
                   const SizedBox(height: 20),
                   SizedBox(
-                    height: 36,
+                    height: 52,
                     child: _error == null
                         ? null
                         : Text(_error!, textAlign: TextAlign.center, style: TextStyle(color: AppTheme.danger, fontSize: 13)),
                   ),
                   const SizedBox(height: 12),
+                  if (_biometric)
+                    OutlinedButton.icon(
+                      key: const Key('pin-lock-biometric'),
+                      onPressed: _checking ? null : _askBiometric,
+                      icon: const Icon(Icons.fingerprint_rounded),
+                      label: const Text('USAR MI HUELLA'),
+                    ),
                   TextButton(
                     onPressed: _checking ? null : _signOut,
                     child: const Text('USAR MI CONTRASEÑA'),

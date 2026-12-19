@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import '../../../../core/services/secure_storage_service.dart';
 import '../../data/auth_repository.dart';
+import '../../data/remembered_accounts.dart';
 
 part 'auth_provider.g.dart';
 
@@ -112,6 +113,7 @@ class Auth extends _$Auth {
 
   /// Token de configuración pendiente cuando el login exige cambiar la contraseña.
   String? _pendingSetupToken;
+  String? _pendingIdentifier;
 
   String? takePendingSetupToken() {
     final t = _pendingSetupToken;
@@ -123,6 +125,8 @@ class Auth extends _$Auth {
   Future<bool> setupPassword(String setupToken, String newPassword) async {
     try {
       final user = await _repository.setupPassword(setupToken, newPassword);
+      if (_pendingIdentifier case final identifier?) await RememberedAccounts.remember(identifier, user);
+      _pendingIdentifier = null;
       await SecureStorageService.setOnboardingSeen(true);
       state = state.copyWith(
         status: AuthStatus.authenticated,
@@ -144,6 +148,7 @@ class Auth extends _$Auth {
     _pendingSetupToken = null;
     try {
       final user = await _repository.login(identifier, password);
+      await RememberedAccounts.remember(identifier, user);
       await SecureStorageService.setOnboardingSeen(true);
       state = state.copyWith(
         status: AuthStatus.authenticated,
@@ -156,6 +161,7 @@ class Auth extends _$Auth {
       return true;
     } on PasswordSetupRequired catch (e) {
       _pendingSetupToken = e.setupToken;
+      _pendingIdentifier = identifier;
       return false;
     } catch (e) {
       final errorMsg = e.toString().replaceAll('Exception: ', '');
@@ -235,6 +241,7 @@ class Auth extends _$Auth {
   Future<bool> registerGuardian(String ci, String password) async {
     try {
       final user = await _repository.registerGuardian(ci, password);
+      await RememberedAccounts.remember(ci, user);
       await SecureStorageService.setOnboardingSeen(true);
       state = state.copyWith(
         status: AuthStatus.authenticated,
@@ -253,6 +260,7 @@ class Auth extends _$Auth {
   Future<bool> registerStudent(String ci, String birthDate, String password) async {
     try {
       final user = await _repository.registerStudent(ci, birthDate, password);
+      await RememberedAccounts.remember(ci, user);
       await SecureStorageService.setOnboardingSeen(true);
       state = state.copyWith(
         status: AuthStatus.authenticated,

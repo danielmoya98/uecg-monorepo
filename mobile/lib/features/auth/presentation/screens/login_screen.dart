@@ -6,7 +6,9 @@ import '../../../../core/routes/role_routes.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/person_avatar.dart';
 import '../../../../core/widgets/poster.dart';
+import '../../data/remembered_accounts.dart';
 import '../providers/auth_provider.dart';
+import '../widgets/remembered_accounts_picker.dart';
 
 class LoginScreen extends ConsumerStatefulWidget {
   const LoginScreen({super.key});
@@ -21,6 +23,32 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   bool _isLoading = false;
   bool _obscure = true;
 
+  late List<RememberedAccount> _accounts = RememberedAccounts.list();
+
+  /// Con una sola cuenta ya viene elegida; con varias, se toca una.
+  late RememberedAccount? _selected = _accounts.length == 1 ? _accounts.single : null;
+  bool _pickedByHand = false;
+  late bool _otherAccount = _accounts.isEmpty;
+
+  bool get _showPassword => _otherAccount || _selected != null;
+
+  void _useOtherAccount(bool other) => setState(() {
+        _otherAccount = other;
+        _passwordCtrl.clear();
+      });
+
+  Future<void> _forget(RememberedAccount account) async {
+    await RememberedAccounts.forget(account.identifier);
+    if (!mounted) return;
+    setState(() {
+      _accounts = RememberedAccounts.list();
+      _selected = _accounts.length == 1 ? _accounts.single : null;
+      _pickedByHand = false;
+      _otherAccount = _accounts.isEmpty;
+      _passwordCtrl.clear();
+    });
+  }
+
   @override
   void dispose() {
     _identifierCtrl.dispose();
@@ -29,7 +57,8 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   }
 
   Future<void> _handleLogin() async {
-    if (_identifierCtrl.text.trim().isEmpty || _passwordCtrl.text.isEmpty) {
+    final identifier = _otherAccount ? _identifierCtrl.text.trim() : _selected?.identifier ?? '';
+    if (identifier.isEmpty || _passwordCtrl.text.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
         content: Text('Por favor, complete todos los campos', style: TextStyle(color: AppTheme.onBlue)),
         backgroundColor: AppTheme.night,
@@ -37,7 +66,8 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       return;
     }
     setState(() => _isLoading = true);
-    final success = await ref.read(authProvider.notifier).login(_identifierCtrl.text.trim(), _passwordCtrl.text);
+    final success = await ref.read(authProvider.notifier).login(identifier, _passwordCtrl.text);
+    if (!mounted) return;
     setState(() => _isLoading = false);
 
     if (success && mounted) {
@@ -71,57 +101,84 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text('Ingresa con tu cuenta del colegio',
+            Text(_otherAccount ? 'Ingresa con tu cuenta del colegio' : 'Continuar como',
                 style: textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800)),
             const SizedBox(height: 4),
             Text(
-              'Docentes y personal: tu correo institucional. Familias y estudiantes: tu C.I.',
+              _otherAccount
+                  ? 'Docentes y personal: tu correo institucional. Familias y estudiantes: tu C.I.'
+                  : 'Toca tu cuenta y escribe solo tu contraseña.',
               style: textTheme.bodyMedium?.copyWith(color: AppTheme.slateGray),
             ),
             const SizedBox(height: 24),
-            PosterField(
-              fieldKey: const Key('login-identifier'),
-              label: 'CORREO INSTITUCIONAL O C.I.',
-              controller: _identifierCtrl,
-              icon: Icons.person_outline_rounded,
-              keyboardType: TextInputType.emailAddress,
-              textInputAction: TextInputAction.next,
-              autofillHints: const [AutofillHints.username],
-            ).animate().fade(delay: 100.ms).slideY(begin: 0.1),
-            const SizedBox(height: 16),
-            PosterField(
-              fieldKey: const Key('login-password'),
-              label: 'CONTRASEÑA',
-              controller: _passwordCtrl,
-              icon: Icons.lock_outline_rounded,
-              obscure: _obscure,
-              textInputAction: TextInputAction.done,
-              onSubmitted: (_) => _isLoading ? null : _handleLogin(),
-              autofillHints: const [AutofillHints.password],
-              suffix: IconButton(
-                tooltip: _obscure ? 'Mostrar contraseña' : 'Ocultar contraseña',
-                icon: Icon(_obscure ? Icons.visibility_outlined : Icons.visibility_off_outlined,
-                    color: AppTheme.slateGray),
-                onPressed: () => setState(() => _obscure = !_obscure),
+            if (!_otherAccount)
+              RememberedAccountsPicker(
+                accounts: _accounts,
+                selected: _selected,
+                enabled: !_isLoading,
+                onSelect: (a) => setState(() {
+                  if (a.identifier != _selected?.identifier) _passwordCtrl.clear();
+                  _selected = a;
+                  _pickedByHand = true;
+                }),
+                onForget: _forget,
+              )
+            else
+              PosterField(
+                fieldKey: const Key('login-identifier'),
+                label: 'CORREO INSTITUCIONAL O C.I.',
+                controller: _identifierCtrl,
+                icon: Icons.person_outline_rounded,
+                keyboardType: TextInputType.emailAddress,
+                textInputAction: TextInputAction.next,
+                autofillHints: const [AutofillHints.username],
+              ).animate().fade(delay: 100.ms).slideY(begin: 0.1),
+            if (_showPassword) ...[
+              const SizedBox(height: 16),
+              PosterField(
+                // Otra cuenta, otro campo: así vuelve a tomar el foco.
+                key: ValueKey(_otherAccount ? 'other' : _selected?.identifier),
+                autofocus: !_otherAccount && _pickedByHand,
+                fieldKey: const Key('login-password'),
+                label: 'CONTRASEÑA',
+                controller: _passwordCtrl,
+                icon: Icons.lock_outline_rounded,
+                obscure: _obscure,
+                textInputAction: TextInputAction.done,
+                onSubmitted: (_) => _isLoading ? null : _handleLogin(),
+                autofillHints: const [AutofillHints.password],
+                suffix: IconButton(
+                  tooltip: _obscure ? 'Mostrar contraseña' : 'Ocultar contraseña',
+                  icon: Icon(_obscure ? Icons.visibility_outlined : Icons.visibility_off_outlined,
+                      color: AppTheme.slateGray),
+                  onPressed: () => setState(() => _obscure = !_obscure),
+                ),
+              ).animate().fade(delay: 160.ms).slideY(begin: 0.1),
+              Align(
+                alignment: Alignment.centerRight,
+                child: TextButton(
+                  onPressed: () => context.push('/forgot-password'),
+                  child: Text('¿Olvidaste tu contraseña?',
+                      style: textTheme.bodyMedium?.copyWith(color: AppTheme.swissBlue, fontWeight: FontWeight.w700)),
+                ),
               ),
-            ).animate().fade(delay: 160.ms).slideY(begin: 0.1),
-            Align(
-              alignment: Alignment.centerRight,
-              child: TextButton(
-                onPressed: () => context.push('/forgot-password'),
-                child: Text('¿Olvidaste tu contraseña?',
+              const SizedBox(height: 8),
+              PosterPill(
+                key: const Key('login-submit'),
+                label: 'Ingresar',
+                icon: Icons.login_rounded,
+                style: PosterPillStyle.dark,
+                loading: _isLoading,
+                onPressed: _handleLogin,
+              ).animate().fade(delay: 220.ms).slideY(begin: 0.2),
+            ],
+            if (_accounts.isNotEmpty)
+              TextButton(
+                key: const Key('login-switch'),
+                onPressed: _isLoading ? null : () => _useOtherAccount(!_otherAccount),
+                child: Text(_otherAccount ? 'Ver mis cuentas guardadas' : 'Usar otra cuenta',
                     style: textTheme.bodyMedium?.copyWith(color: AppTheme.swissBlue, fontWeight: FontWeight.w700)),
               ),
-            ),
-            const SizedBox(height: 8),
-            PosterPill(
-              key: const Key('login-submit'),
-              label: 'Ingresar',
-              icon: Icons.login_rounded,
-              style: PosterPillStyle.dark,
-              loading: _isLoading,
-              onPressed: _handleLogin,
-            ).animate().fade(delay: 220.ms).slideY(begin: 0.2),
             const SizedBox(height: 12),
             // Estudiantes: entran escaneando el QR de su carnet.
             OutlinedButton.icon(

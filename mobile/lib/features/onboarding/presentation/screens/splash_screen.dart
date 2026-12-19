@@ -11,6 +11,7 @@ import '../../../../core/motion/app_motion.dart';
 import '../../../../core/routes/role_routes.dart';
 import '../../../../core/services/secure_storage_service.dart';
 import '../../../../core/theme/app_theme.dart';
+import '../../../auth/data/remembered_accounts.dart';
 import '../../../auth/presentation/providers/auth_provider.dart';
 import '../widgets/logo_geometry.dart';
 import '../widgets/logo_stroke_painter.dart';
@@ -145,7 +146,9 @@ class _SplashScreenState extends ConsumerState<SplashScreen> with TickerProvider
 
     final hasSeenOnboarding = await SecureStorageService.hasSeenOnboarding();
     if (!mounted) return;
-    context.go(hasSeenOnboarding ? '/welcome' : '/onboarding');
+    // Con cuentas recordadas va directo a «Continuar como…».
+    final known = RememberedAccounts.list().isNotEmpty;
+    context.go(known ? '/login' : hasSeenOnboarding ? '/welcome' : '/onboarding');
   }
 
   @override

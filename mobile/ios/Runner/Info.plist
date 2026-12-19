@@ -45,6 +45,8 @@
 	<true/>
 	<key>UIApplicationSupportsIndirectInputEvents</key>
 	<true/>
+	<key>NSFaceIDUsageDescription</key>
+	<string>Face ID abre la app sin escribir tu PIN.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>Tu ubicación se usa para mostrarte el camino hacia el colegio.</string>
 </dict>

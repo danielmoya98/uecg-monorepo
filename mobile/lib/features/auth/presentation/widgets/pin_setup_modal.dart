@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../../core/services/biometric_service.dart';
+import '../../../../core/services/secure_storage_service.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../providers/auth_provider.dart';
 
@@ -15,6 +17,10 @@ class _PinSetupModalState extends ConsumerState<PinSetupModal> {
   final _confirmPinCtrl = TextEditingController();
   bool _hasExistingPin = false;
   bool _isLoading = true;
+
+  /// El celular tiene sensor y al menos una huella (o rostro) registrada.
+  bool _canUseBiometric = false;
+  bool _biometric = false;
   String? _errorMsg;
 
   @override
@@ -25,11 +31,33 @@ class _PinSetupModalState extends ConsumerState<PinSetupModal> {
 
   Future<void> _checkExistingPin() async {
     final hasPin = await ref.read(authProvider.notifier).hasQuickPin();
+    final service = ref.read(biometricServiceProvider);
+    final canUse = await service.isAvailable();
+    final enabled = canUse && await SecureStorageService.isBiometricUnlockEnabled() && !await service.enrollmentChanged();
     if (mounted) {
       setState(() {
         _hasExistingPin = hasPin;
+        _canUseBiometric = canUse;
+        _biometric = enabled;
         _isLoading = false;
       });
+    }
+  }
+
+  /// Con PIN ya guardado se aplica al instante; si no, al guardar el PIN.
+  Future<void> _toggleBiometric(bool on) async {
+    setState(() => _errorMsg = null);
+    final service = ref.read(biometricServiceProvider);
+    if (on && !await service.authenticate('Confirma tu huella para activarla', cancelLabel: 'Cancelar')) {
+      if (mounted) setState(() => _errorMsg = 'No se pudo confirmar tu huella. No se activó.');
+      return;
+    }
+    try {
+      if (on) await service.bindEnrollment();
+      if (_hasExistingPin) await SecureStorageService.setBiometricUnlock(on);
+      if (mounted) setState(() => _biometric = on);
+    } catch (_) {
+      if (mounted) setState(() => _errorMsg = 'Este equipo no permitió activar la huella.');
     }
   }
 
@@ -49,6 +77,7 @@ class _PinSetupModalState extends ConsumerState<PinSetupModal> {
 
     try {
       await ref.read(authProvider.notifier).setQuickPin(pin);
+      if (_biometric) await SecureStorageService.setBiometricUnlock(true);
     } catch (_) {
       setState(() => _errorMsg = 'Este equipo no permitió guardar el PIN de forma segura.');
       return;
@@ -102,7 +131,8 @@ class _PinSetupModalState extends ConsumerState<PinSetupModal> {
       ),
       child: _isLoading
           ? const Center(child: CircularProgressIndicator())
-          : Column(
+          : SingleChildScrollView(
+              child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -209,6 +239,25 @@ class _PinSetupModalState extends ConsumerState<PinSetupModal> {
                     ),
                   ),
                 ),
+                if (_canUseBiometric) ...[
+                  const SizedBox(height: 12),
+                  Material(
+                    color: Colors.transparent,
+                    child: SwitchListTile(
+                      key: const Key('pin-biometric-switch'),
+                      contentPadding: EdgeInsets.zero,
+                      secondary: Icon(Icons.fingerprint_rounded, color: AppTheme.swissBlue),
+                      title: const Text('Abrir también con mi huella',
+                          style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700)),
+                      subtitle: Text(
+                        'Funciona con cualquier huella registrada en este celular. Si lo compartes, usa solo el PIN.',
+                        style: TextStyle(fontSize: 12, color: AppTheme.slateGray),
+                      ),
+                      value: _biometric,
+                      onChanged: _toggleBiometric,
+                    ),
+                  ),
+                ],
                 const SizedBox(height: 20),
                 SizedBox(
                   width: double.infinity,
@@ -232,7 +281,7 @@ class _PinSetupModalState extends ConsumerState<PinSetupModal> {
                   ),
                 ),
               ],
-            ),
+            )),
     );
   }
 }

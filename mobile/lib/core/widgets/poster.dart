@@ -271,10 +271,12 @@ class PosterField extends StatelessWidget {
     this.fieldKey,
     this.autofillHints,
     this.readOnly = false,
+    this.autofocus = false,
     this.onTap,
   });
 
   final bool readOnly;
+  final bool autofocus;
   final VoidCallback? onTap;
   final String label;
   final TextEditingController controller;
@@ -309,6 +311,7 @@ class PosterField extends StatelessWidget {
           onSubmitted: onSubmitted,
           autofillHints: autofillHints,
           readOnly: readOnly,
+          autofocus: autofocus,
           onTap: onTap,
           style: textTheme.bodyLarge?.copyWith(color: AppTheme.inkBlack),
           decoration: InputDecoration(
