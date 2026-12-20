@@ -159,6 +159,23 @@ describe("EarlyAlertsService", () => {
     expect(alert.followUps).toHaveLength(1);
   });
 
+  it("la nota del asesor se ve, pero no da la alerta por atendida", async () => {
+    followUps.push({
+      id: "n1",
+      note: "Conversé con el estudiante",
+      covered: {},
+      createdAt: new Date(),
+      createdBy: { fullName: "Asesor" },
+    });
+    const [alert] = (await service.list(DIRECTOR)).alerts;
+    expect(alert.attended).toBe(false);
+    expect(alert.followUps).toHaveLength(1);
+    const [partial] = (
+      await service.list(user(P.READ_ALL_STUDENT, P.READ_ALL_ATTENDANCE))
+    ).alerts;
+    expect(partial.followUps).toEqual([]);
+  });
+
   it("guarda el seguimiento con los motivos vistos", async () => {
     await service.addFollowUp("e1", "Se llamó a la madre", DIRECTOR);
     expect(prisma.alertFollowUp.create.mock.calls[0][0].data).toEqual({

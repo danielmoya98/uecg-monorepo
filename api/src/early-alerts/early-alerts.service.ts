@@ -5,7 +5,7 @@ import {
 } from "@nestjs/common";
 import { Prisma } from "../../prisma/generated/client";
 import { PrismaService } from "../prisma/prisma.service";
-import { classifyDay } from "../attendance/day-status";
+import { classifyDay, type DayStatus } from "../attendance/day-status";
 import { SystemPermissions as P } from "../auth/constants/permissions.constant";
 import type { AuthenticatedUser } from "../auth/interfaces/authenticated-user.interface";
 import { todayInBolivia } from "../calendar-seasons/calendar-seasons.service";
@@ -27,12 +27,34 @@ const SETTINGS_ID = "default";
 /** Si el problema sigue después de este tiempo, la alerta vuelve a la lista. */
 const FOLLOW_UP_DAYS = 60;
 
+type DayRecords = { status: string; order: number }[];
+
+export interface AlertSources {
+  grades: boolean;
+  attendance: boolean;
+  conduct: boolean;
+}
+
+/** Lo que hace falta de una nota para calcular alertas y promedios. */
+export const GRADE_SELECT = {
+  enrollmentId: true,
+  scoreSer: true,
+  scoreSaber: true,
+  scoreHacer: true,
+  scoreAuto: true,
+  totalScore: true,
+  finalScore: true,
+  status: true,
+  trimester: { select: { order: true } },
+  teacherAssignment: { select: { subject: { select: { name: true } } } },
+} satisfies Prisma.GradeSelect;
+
 @Injectable()
 export class EarlyAlertsService {
   constructor(private readonly prisma: PrismaService) {}
 
   /** Cada quien ve solo los motivos de los datos que su rol ya puede consultar. */
-  private sources(user: AuthenticatedUser) {
+  private sources(user: AuthenticatedUser): AlertSources {
     const has = (...permissions: P[]) =>
       [P.MANAGE_ALL, ...permissions].some((p) => user.permissions.includes(p));
     return {
@@ -67,12 +89,19 @@ export class EarlyAlertsService {
     return rules;
   }
 
-  async list(user: AuthenticatedUser, onlyEnrollmentId?: string) {
-    const sources = this.sources(user);
+  list(user: AuthenticatedUser, onlyEnrollmentId?: string) {
+    return this.evaluate(
+      onlyEnrollmentId ? { id: onlyEnrollmentId } : {},
+      this.sources(user),
+    );
+  }
+
+  /** Alertas de las inscripciones vigentes que cumplan `scope`, con los datos de `sources`. */
+  async evaluate(scope: Prisma.EnrollmentWhereInput, sources: AlertSources) {
     const rules = await this.getRules();
     const where: Prisma.EnrollmentWhereInput = {
       ...CURRENT_ENROLLMENT,
-      ...(onlyEnrollmentId && { id: onlyEnrollmentId }),
+      ...scope,
     };
     const facts = new Map<string, StudentFacts>();
     const factsOf = (id: string) => {
@@ -87,24 +116,10 @@ export class EarlyAlertsService {
             // Inicial se evalúa sin notas numéricas.
             where: {
               enrollment: {
-                ...where,
-                classroom: { level: { not: "INICIAL" } },
+                AND: [where, { classroom: { level: { not: "INICIAL" } } }],
               },
             },
-            select: {
-              enrollmentId: true,
-              scoreSer: true,
-              scoreSaber: true,
-              scoreHacer: true,
-              scoreAuto: true,
-              totalScore: true,
-              finalScore: true,
-              status: true,
-              trimester: { select: { order: true } },
-              teacherAssignment: {
-                select: { subject: { select: { name: true } } },
-              },
-            },
+            select: GRADE_SELECT,
           })
         : [],
       sources.attendance && rules.absences
@@ -193,11 +208,13 @@ export class EarlyAlertsService {
       const { reasons, faults: studentFaults } = found.get(e.id)!;
       const { names, lastNamePaterno, lastNameMaterno } = e.student;
       // Una nota puede mencionar la conducta o las notas: se muestra solo a quien ve todo lo que cubre.
-      const followUps = e.alertFollowUps.filter((f) =>
-        Object.keys(f.covered as Covered).every(
+      // La del asesor no cubre nada y puede hablar de todo.
+      const followUps = e.alertFollowUps.filter((f) => {
+        const types = Object.keys(f.covered as Covered) as ReasonType[];
+        return (types.length ? types : Object.keys(visible)).every(
           (type) => visible[type as ReasonType],
-        ),
-      );
+        );
+      });
       return {
         enrollmentId: e.id,
         studentId: e.studentId,
@@ -260,12 +277,7 @@ export class EarlyAlertsService {
     return { id };
   }
 
-  /**
-   * Días de falta completa sin justificar, por inscripción (regla única `classifyDay`).
-   *
-   * Si nadie tomó asistencia en un curso, el cierre automático marca falta a todos: ese día no
-   * dice nada del estudiante y no se cuenta.
-   */
+  /** Días de falta completa sin justificar, por inscripción. */
   private async absentDays(
     where: Prisma.EnrollmentWhereInput,
     min: number,
@@ -286,8 +298,32 @@ export class EarlyAlertsService {
     const ids = [...days].filter(([, n]) => n >= min).map(([id]) => id);
     if (!ids.length) return new Map();
 
+    const byStudent = await this.attendanceDays({ id: { in: ids } }, date.gt);
+    return new Map(
+      [...byStudent].map(([id, all]) => [
+        id,
+        all.filter((d) => d.status === "ABSENT").map((d) => d.day),
+      ]),
+    );
+  }
+
+  /**
+   * Estado de cada día con registro después de `after`, por inscripción y en orden (regla única
+   * `classifyDay`).
+   *
+   * Si nadie tomó asistencia en un curso, el cierre automático marca falta a todos: esa falta no
+   * dice nada del estudiante y no se cuenta.
+   */
+  async attendanceDays(
+    enrollment: Prisma.EnrollmentWhereInput,
+    after: Date,
+  ): Promise<Map<string, { day: string; status: DayStatus }[]>> {
+    const date = {
+      gt: after,
+      lte: new Date(`${todayInBolivia()}T00:00:00.000Z`),
+    };
     const records = await this.prisma.attendanceRecord.findMany({
-      where: { date, enrollmentId: { in: ids } },
+      where: { date, enrollment },
       select: {
         enrollmentId: true,
         date: true,
@@ -310,26 +346,29 @@ export class EarlyAlertsService {
 
     const byStudent = new Map<
       string,
-      Map<string, { status: string; order: number }[]>
+      { classroomId: string; days: Map<string, DayRecords> }
     >();
     for (const r of records) {
       const day = r.date.toISOString().slice(0, 10);
-      if (!takenDays.has(`${r.enrollment.classroomId}|${day}`)) continue;
-      const byDay =
-        byStudent.get(r.enrollmentId) ??
-        new Map<string, { status: string; order: number }[]>();
-      byDay.set(day, [
-        ...(byDay.get(day) ?? []),
+      const own = byStudent.get(r.enrollmentId) ?? {
+        classroomId: r.enrollment.classroomId,
+        days: new Map<string, DayRecords>(),
+      };
+      own.days.set(day, [
+        ...(own.days.get(day) ?? []),
         { status: r.status, order: r.classPeriod.order },
       ]);
-      byStudent.set(r.enrollmentId, byDay);
+      byStudent.set(r.enrollmentId, own);
     }
     return new Map(
-      [...byStudent].map(([id, byDay]) => [
+      [...byStudent].map(([id, { classroomId, days }]) => [
         id,
-        [...byDay]
-          .filter(([, d]) => classifyDay(d) === "ABSENT")
-          .map(([day]) => day),
+        [...days]
+          .map(([day, d]) => ({ day, status: classifyDay(d)! }))
+          .filter(
+            (d) =>
+              d.status !== "ABSENT" || takenDays.has(`${classroomId}|${d.day}`),
+          ),
       ]),
     );
   }

@@ -27,6 +27,7 @@ import { Route as AuthenticatedProfileRouteImport } from './app/router/_authenti
 import { Route as AuthenticatedPhysicalSpacesRouteImport } from './app/router/_authenticated/physical-spaces'
 import { Route as AuthenticatedNotificationsRouteImport } from './app/router/_authenticated/notifications'
 import { Route as AuthenticatedNoticesRouteImport } from './app/router/_authenticated/notices'
+import { Route as AuthenticatedMyClassroomRouteImport } from './app/router/_authenticated/my-classroom'
 import { Route as AuthenticatedIdentityRouteImport } from './app/router/_authenticated/identity'
 import { Route as AuthenticatedGradesRouteImport } from './app/router/_authenticated/grades'
 import { Route as AuthenticatedEnrollmentsRouteImport } from './app/router/_authenticated/enrollments'
@@ -166,6 +167,16 @@ const AuthenticatedNoticesRoute = AuthenticatedNoticesRouteImport.update({
 } as any).lazy(() =>
   import('./app/router/_authenticated/notices.lazy').then((d) => d.Route),
 )
+const AuthenticatedMyClassroomRoute =
+  AuthenticatedMyClassroomRouteImport.update({
+    id: '/my-classroom',
+    path: '/my-classroom',
+    getParentRoute: () => AuthenticatedRoute,
+  } as any).lazy(() =>
+    import('./app/router/_authenticated/my-classroom.lazy').then(
+      (d) => d.Route,
+    ),
+  )
 const AuthenticatedIdentityRoute = AuthenticatedIdentityRouteImport.update({
   id: '/identity',
   path: '/identity',
@@ -318,6 +329,7 @@ export interface FileRoutesByFullPath {
   '/enrollments': typeof AuthenticatedEnrollmentsRouteWithChildren
   '/grades': typeof AuthenticatedGradesRoute
   '/identity': typeof AuthenticatedIdentityRoute
+  '/my-classroom': typeof AuthenticatedMyClassroomRoute
   '/notices': typeof AuthenticatedNoticesRoute
   '/notifications': typeof AuthenticatedNotificationsRoute
   '/physical-spaces': typeof AuthenticatedPhysicalSpacesRoute
@@ -352,6 +364,7 @@ export interface FileRoutesByTo {
   '/early-alerts': typeof AuthenticatedEarlyAlertsRoute
   '/grades': typeof AuthenticatedGradesRoute
   '/identity': typeof AuthenticatedIdentityRoute
+  '/my-classroom': typeof AuthenticatedMyClassroomRoute
   '/notices': typeof AuthenticatedNoticesRoute
   '/notifications': typeof AuthenticatedNotificationsRoute
   '/physical-spaces': typeof AuthenticatedPhysicalSpacesRoute
@@ -388,6 +401,7 @@ export interface FileRoutesById {
   '/_authenticated/enrollments': typeof AuthenticatedEnrollmentsRouteWithChildren
   '/_authenticated/grades': typeof AuthenticatedGradesRoute
   '/_authenticated/identity': typeof AuthenticatedIdentityRoute
+  '/_authenticated/my-classroom': typeof AuthenticatedMyClassroomRoute
   '/_authenticated/notices': typeof AuthenticatedNoticesRoute
   '/_authenticated/notifications': typeof AuthenticatedNotificationsRoute
   '/_authenticated/physical-spaces': typeof AuthenticatedPhysicalSpacesRoute
@@ -425,6 +439,7 @@ export interface FileRouteTypes {
     | '/enrollments'
     | '/grades'
     | '/identity'
+    | '/my-classroom'
     | '/notices'
     | '/notifications'
     | '/physical-spaces'
@@ -459,6 +474,7 @@ export interface FileRouteTypes {
     | '/early-alerts'
     | '/grades'
     | '/identity'
+    | '/my-classroom'
     | '/notices'
     | '/notifications'
     | '/physical-spaces'
@@ -494,6 +510,7 @@ export interface FileRouteTypes {
     | '/_authenticated/enrollments'
     | '/_authenticated/grades'
     | '/_authenticated/identity'
+    | '/_authenticated/my-classroom'
     | '/_authenticated/notices'
     | '/_authenticated/notifications'
     | '/_authenticated/physical-spaces'
@@ -648,6 +665,13 @@ declare module '@tanstack/react-router' {
       path: '/notices'
       fullPath: '/notices'
       preLoaderRoute: typeof AuthenticatedNoticesRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/my-classroom': {
+      id: '/_authenticated/my-classroom'
+      path: '/my-classroom'
+      fullPath: '/my-classroom'
+      preLoaderRoute: typeof AuthenticatedMyClassroomRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
     '/_authenticated/identity': {
@@ -809,6 +833,7 @@ interface AuthenticatedRouteChildren {
   AuthenticatedEnrollmentsRoute: typeof AuthenticatedEnrollmentsRouteWithChildren
   AuthenticatedGradesRoute: typeof AuthenticatedGradesRoute
   AuthenticatedIdentityRoute: typeof AuthenticatedIdentityRoute
+  AuthenticatedMyClassroomRoute: typeof AuthenticatedMyClassroomRoute
   AuthenticatedNoticesRoute: typeof AuthenticatedNoticesRoute
   AuthenticatedNotificationsRoute: typeof AuthenticatedNotificationsRoute
   AuthenticatedPhysicalSpacesRoute: typeof AuthenticatedPhysicalSpacesRoute
@@ -837,6 +862,7 @@ const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
   AuthenticatedEnrollmentsRoute: AuthenticatedEnrollmentsRouteWithChildren,
   AuthenticatedGradesRoute: AuthenticatedGradesRoute,
   AuthenticatedIdentityRoute: AuthenticatedIdentityRoute,
+  AuthenticatedMyClassroomRoute: AuthenticatedMyClassroomRoute,
   AuthenticatedNoticesRoute: AuthenticatedNoticesRoute,
   AuthenticatedNotificationsRoute: AuthenticatedNotificationsRoute,
   AuthenticatedPhysicalSpacesRoute: AuthenticatedPhysicalSpacesRoute,

@@ -7,5 +7,6 @@ import { EarlyAlertsService } from "./early-alerts.service";
   imports: [PrismaModule],
   controllers: [EarlyAlertsController],
   providers: [EarlyAlertsService],
+  exports: [EarlyAlertsService],
 })
 export class EarlyAlertsModule {}
