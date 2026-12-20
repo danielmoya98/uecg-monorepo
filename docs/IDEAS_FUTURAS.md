@@ -23,7 +23,7 @@
 | 8 | Búsqueda y comandos por voz en el panel web | web | 3 (6 con comandos) |
 | 9 | ✅ Alertas tempranas de estudiantes en riesgo (hecho el 2026-12-20) | api + web | 6 |
 | 10 | ✅ Eventos de dominio en la API (ya se usan) | api | 4 |
-| 11 | App móvil del director (resumen y aprobaciones) | mobile + api | 6 |
+| 11 | ✅ App móvil del director (resumen y aprobaciones; hecho el 2026-12-20) | mobile + api | 6 |
 | 12 | ✅ Asesor de curso (docente con vista del curso completo; hecho el 2026-12-20) | api + web + mobile | 5 |
 | 13 | Doble factor para Super Admin y Director | api + web | 5 |
 | 14 | ✅ 🔑 **Delegación temporal de permisos** (observación de la defensa; hecha el 2026-12-19) | api + web + mobile | 5 (6 con padres) |
@@ -299,7 +299,7 @@ dashboards de `web-admin/src/features/dashboard` y las vistas de `mobile/lib/fea
 
 | Idea | Dificultad | Nota |
 |---|---|---|
-| **App móvil del director**: resumen del día y aprobación de pendientes (cambios de nota, prórrogas, justificaciones) | 6 | El mayor vacío actual: hoy todo exige una computadora |
+| ✅ **App móvil del director**: resumen del día y aprobación de pendientes (cambios de nota, prórrogas, justificaciones) | 6 | Hecho el 2026-12-20: también muestra las alertas tempranas y permite anotar el seguimiento. Inscripciones, datos de familias y citaciones se resuelven en el panel web |
 | Resumen diario por push: asistencia del día, docentes sin registrar asistencia, citaciones | 4 | A una hora fija; se puede desactivar |
 | Cumplimiento docente: quién no tomó asistencia hoy, quién está atrasado con las notas del trimestre | 4 | Mismos datos que `teacher-pending-grades`, vistos para todos los docentes |
 | Suplencias: docente ausente → sugerir suplentes con hora libre en ese bloque | 6 | Ampliando lo que ya existe en "mis suplencias" del docente |
@@ -607,7 +607,7 @@ Que el color ayude a leer la interfaz. Hoy, en la población escolar, el color d
 1. ✅ **Eventos de dominio (4).** Es infraestructura que habilita lo demás.
 2. ✅ **Modo auditor (6).** Da confianza y es la base de la trazabilidad del cuaderno.
 3. **Cuaderno de comunicados con autorizaciones (6).** Mayor impacto diario para el colegio.
-4. **App móvil del director (6)** y ✅ **asesor de curso (5)**. Cubren los vacíos más grandes por rol.
+4. ✅ **App móvil del director (6)** y ✅ **asesor de curso (5)**. Cubren los vacíos más grandes por rol.
 5. **Momentos clave + Kuntur (6 + 5).** Identidad y experiencia.
 6. ✅ **Alertas tempranas (6).**
 7. ⚠️ **Subida de archivos (5)**, luego **RUDE asistido (7)**.

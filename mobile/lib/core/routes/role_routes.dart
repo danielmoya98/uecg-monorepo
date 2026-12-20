@@ -13,6 +13,8 @@ String dashboardPathForRole(Object? rawRole) {
       return '/dashboard/parent';
     case 'PORTERO':
       return '/dashboard/portero';
+    case 'DIRECTOR':
+      return '/dashboard/director';
     case 'ESTUDIANTE':
       return '/dashboard/student';
     default:

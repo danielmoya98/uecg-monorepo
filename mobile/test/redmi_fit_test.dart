@@ -10,6 +10,7 @@ import 'package:uecg_app/core/theme/app_theme.dart';
 import 'package:uecg_app/core/theme/theme_mode_provider.dart';
 import 'package:uecg_app/core/widgets/swiss_bottom_nav_bar.dart';
 import 'package:uecg_app/features/auth/presentation/providers/auth_provider.dart';
+import 'package:uecg_app/features/dashboard/presentation/screens/director_dashboard.dart';
 import 'package:uecg_app/features/dashboard/presentation/screens/parent_dashboard.dart';
 import 'package:uecg_app/features/dashboard/presentation/screens/portero_dashboard.dart';
 import 'package:uecg_app/features/dashboard/presentation/screens/student_dashboard.dart';
@@ -44,6 +45,10 @@ final _users = <String, (Map<String, dynamic>, Widget)>{
   'portero': (
     {'fullName': 'Pedro Pablo Condori Apaza', 'role': 'PORTERO', 'email': 'pedro.condori@uecg.edu.bo'},
     const PorteroDashboard(),
+  ),
+  'director': (
+    {'fullName': 'Ana María Villarroel Gutiérrez', 'role': 'DIRECTOR', 'email': 'ana.villarroel@uecg.edu.bo'},
+    const DirectorDashboard(),
   ),
 };
 
