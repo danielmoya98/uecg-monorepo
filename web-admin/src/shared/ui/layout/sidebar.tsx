@@ -5,6 +5,7 @@ import { m, AnimatePresence } from 'framer-motion'
 import { MASTER_SIDEBAR_CATEGORIES, type NavItem } from "@/shared/constants/navigation";
 import { useMobileNav } from "./mobile-nav.store";
 import { useResetOnChange } from '@/shared/hooks/use-reset-on-change'
+import { useAdvisedClassrooms } from "@/shared/hooks/use-advised-classrooms";
 import { roleLabel } from "@/shared/constants/role-labels";
 import { SchoolCrest } from "@/shared/ui/school-crest";
 import { SidebarFooter } from "./sidebar-footer";
@@ -43,10 +44,12 @@ export function Sidebar() {
   const { user, can, canAny } = useRouteContext({ from: '/_authenticated' });
 
   const isAdmin = user?.role === "SUPER_ADMIN";
+  const isAdvisor = !!useAdvisedClassrooms(user?.permissions).data?.length;
 
   // Función de filtrado ABAC por ítem
   const isItemAllowed = (link: NavItem): boolean => {
     if (!user || !Array.isArray(user.permissions)) return false;
+    if (link.advisorOnly && !isAdvisor) return false;
 
     // 1. Escudo anti-duplicados (hideIfHas)
     if (link.hideIfHas && link.hideIfHas.length > 0) {

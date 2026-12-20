@@ -5,11 +5,15 @@ import 'package:uecg_app/core/network/api_error.dart';
 import 'package:uecg_app/core/theme/app_theme.dart';
 import 'package:uecg_app/core/widgets/level_badge.dart';
 import 'package:uecg_app/core/widgets/app_state_views.dart';
+import 'package:uecg_app/core/widgets/person_avatar.dart';
 import 'package:uecg_app/core/widgets/reveal.dart';
 import 'package:uecg_app/core/widgets/skeleton.dart';
+import 'package:uecg_app/features/dashboard/data/models/advised_course_model.dart';
 import 'package:uecg_app/features/dashboard/data/models/teacher_course_model.dart';
+import 'package:uecg_app/features/dashboard/presentation/providers/course_advisor_provider.dart';
 import 'package:uecg_app/features/dashboard/presentation/providers/teacher_courses_provider.dart';
 import 'package:uecg_app/features/dashboard/presentation/providers/teacher_grades_provider.dart';
+import 'package:uecg_app/features/dashboard/presentation/screens/advised_course_screen.dart';
 import 'package:uecg_app/features/dashboard/presentation/widgets/attendance_widgets.dart';
 
 /// Materias y cursos asignados al docente. Cada tarjeta abre su planilla de notas.
@@ -20,11 +24,15 @@ class TeacherCoursesView extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final textTheme = Theme.of(context).textTheme;
     final coursesState = ref.watch(teacherCoursesProvider);
+    final advised = ref.watch(advisedCoursesProvider).value ?? const <AdvisedCourse>[];
     final pending = ref.watch(pendingGradesProvider);
     final pendingIds = pending.items.map((e) => e.assignmentId).toSet();
 
     return RefreshIndicator(
-      onRefresh: () => ref.read(teacherCoursesProvider.notifier).refresh(),
+      onRefresh: () {
+        ref.invalidate(advisedCoursesProvider);
+        return ref.read(teacherCoursesProvider.notifier).refresh();
+      },
       color: AppTheme.swissBlue,
       child: coursesState.when(
         loading: () => ListView(
@@ -44,8 +52,9 @@ class TeacherCoursesView extends ConsumerWidget {
           if (courses.isEmpty) {
             return ListView(
               padding: const EdgeInsets.all(24),
-              children: const [
-                AppEmptyState(
+              children: [
+                for (final c in advised) _AdvisedTile(course: c),
+                const AppEmptyState(
                   icon: Icons.inbox_outlined,
                   title: 'SIN CURSOS',
                   message: 'No tienes cursos o materias asignadas para esta gestión.',
@@ -58,6 +67,7 @@ class TeacherCoursesView extends ConsumerWidget {
             physics: const AlwaysScrollableScrollPhysics(),
             padding: const EdgeInsets.fromLTRB(24, 16, 24, 32),
             children: [
+              for (final c in advised) _AdvisedTile(course: c),
               Text('CURSOS ASIGNADOS · ${courses.length}', style: textTheme.labelSmall),
               const SizedBox(height: 14),
               for (var i = 0; i < courses.length; i++)
@@ -68,6 +78,55 @@ class TeacherCoursesView extends ConsumerWidget {
             ],
           );
         },
+      ),
+    );
+  }
+}
+
+/// Curso que asesora: abre la vista completa (todas las materias, asistencia y conducta).
+class _AdvisedTile extends StatelessWidget {
+  const _AdvisedTile({required this.course});
+
+  final AdvisedCourse course;
+
+  @override
+  Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 20),
+      child: Material(
+        color: AppTheme.surfaceTint,
+        borderRadius: BorderRadius.circular(AppTheme.radiusMd),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(AppTheme.radiusMd),
+          onTap: () => Navigator.of(context).push(
+            MaterialPageRoute(builder: (_) => AdvisedCourseScreen(course: course)),
+          ),
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Row(
+              children: [
+                const IconBadge(icon: Icons.groups_rounded, accent: AppAccent.violet, size: 44),
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text('ASESORAS ESTE CURSO', style: textTheme.labelSmall?.copyWith(fontSize: 10)),
+                      const SizedBox(height: 2),
+                      Text(course.displayName, style: textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800)),
+                      Text(
+                        'Notas, asistencia y conducta de ${course.students} estudiantes',
+                        style: textTheme.bodyLarge?.copyWith(fontSize: 12.5),
+                      ),
+                    ],
+                  ),
+                ),
+                Icon(Icons.chevron_right_rounded, color: AppTheme.slateGray),
+              ],
+            ),
+          ),
+        ),
       ),
     );
   }

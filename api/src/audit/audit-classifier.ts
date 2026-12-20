@@ -128,6 +128,11 @@ const RULES: Rule[] = [
   ['POST', /\/(attendance|guardians\/students\/[^/]+)\/justifications$/, 'ASISTENCIA', 'JUSTIFICATION_REQUEST', 'Envió una solicitud de justificación'],
   ['PATCH', /\/attendance\/justifications\/[^/]+\/review$/, 'ASISTENCIA', 'JUSTIFICATION_REVIEW', 'Resolvió una solicitud de justificación'],
 
+  // ── Seguimiento de estudiantes ────────────────────────
+  ['PUT', /\/early-alerts\/rules$/, 'SECRETARÍA', 'ALERT_RULES', 'Cambió las reglas de las alertas tempranas'],
+  ['POST', /\/early-alerts\/[^/]+\/follow-ups$/, 'SECRETARÍA', 'ALERT_FOLLOW_UP', 'Anotó el seguimiento de una alerta'],
+  ['POST', /\/my-classroom\/students\/[^/]+\/notes$/, 'SECRETARÍA', 'ADVISOR_NOTE', 'Dejó una nota como asesor de curso'],
+
   // ── Secretaría ────────────────────────────────────────
   ['POST', /\/students\/import-excel\/[^/]+\/preview/, 'SECRETARÍA', 'STUDENT_IMPORT_PREVIEW', 'Revisó un Excel antes de importarlo'],
   ['POST', /\/students\/import-excel\//, 'SECRETARÍA', 'STUDENT_IMPORT', 'Importó estudiantes desde Excel'],

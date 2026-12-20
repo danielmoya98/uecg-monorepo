@@ -72,7 +72,10 @@ const scoreOf = (g: GradeRow): number | null => {
     : null;
 };
 
-function gradeReasons(rows: GradeRow[], rules: AlertRules): AlertReason[] {
+/** Notas válidas de cada materia, por trimestre. */
+export function scoresBySubject(
+  rows: GradeRow[],
+): Map<string, Map<number, number>> {
   const bySubject = new Map<string, Map<number, number>>();
   for (const row of rows) {
     const score = scoreOf(row);
@@ -81,15 +84,23 @@ function gradeReasons(rows: GradeRow[], rules: AlertRules): AlertReason[] {
     scores.set(row.trimester, score);
     bySubject.set(row.subject, scores);
   }
-  const reasons: AlertReason[] = [];
+  return bySubject;
+}
 
-  const failing = [...bySubject]
+/** Materias cuya última nota no alcanza a 51, de la más baja a la más alta. */
+export const failingSubjects = (bySubject: Map<string, Map<number, number>>) =>
+  [...bySubject]
     .map(([subject, scores]) => ({
       subject,
       score: scores.get(Math.max(...scores.keys()))!,
     }))
     .filter((s) => s.score < PASSING_SCORE)
     .sort((a, b) => a.score - b.score || a.subject.localeCompare(b.subject));
+
+function gradeReasons(rows: GradeRow[], rules: AlertRules): AlertReason[] {
+  const bySubject = scoresBySubject(rows);
+  const reasons: AlertReason[] = [];
+  const failing = failingSubjects(bySubject);
   if (rules.failingSubjects && failing.length >= rules.failingSubjects) {
     reasons.push({
       type: "FAILING",

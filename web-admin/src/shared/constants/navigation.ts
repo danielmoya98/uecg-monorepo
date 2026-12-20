@@ -30,6 +30,8 @@ export type NavItem = {
   desc?: string;
   permissions: string[];
   hideIfHas?: string[]; // El escudo anti-duplicados para ABAC
+  /** Solo si el docente asesora algún curso (`useAdvisedClassrooms`). */
+  advisorOnly?: boolean;
 };
 
 export type NavCategory = {
@@ -83,6 +85,14 @@ export const MASTER_SIDEBAR_CATEGORIES: NavCategory[] = [
         desc: "Registro de notas Ley 070",
         permissions: ["update:own:Grade"],
         hideIfHas: ["read:all:Grade", "manage:all:Grade"],
+      },
+      {
+        name: "Mi Curso",
+        href: "/my-classroom",
+        icon: UsersRound,
+        desc: "El curso que asesoras: notas, asistencia y conducta",
+        permissions: ["read:own:Enrollment"],
+        advisorOnly: true,
       },
     ],
   },

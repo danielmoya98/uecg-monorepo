@@ -24,7 +24,7 @@
 | 9 | ✅ Alertas tempranas de estudiantes en riesgo (hecho el 2026-12-20) | api + web | 6 |
 | 10 | ✅ Eventos de dominio en la API (ya se usan) | api | 4 |
 | 11 | App móvil del director (resumen y aprobaciones) | mobile + api | 6 |
-| 12 | Asesor de curso (docente con vista del curso completo) | api + web + mobile | 5 |
+| 12 | ✅ Asesor de curso (docente con vista del curso completo; hecho el 2026-12-20) | api + web + mobile | 5 |
 | 13 | Doble factor para Super Admin y Director | api + web | 5 |
 | 14 | ✅ 🔑 **Delegación temporal de permisos** (observación de la defensa; hecha el 2026-12-19) | api + web + mobile | 5 (6 con padres) |
 | 15 | ✅ 🎨 **Colores por nivel educativo** (observación de la defensa; hecho) | web + mobile + landing | 3 |
@@ -313,13 +313,13 @@ dashboards de `web-admin/src/features/dashboard` y las vistas de `mobile/lib/fea
 
 | Idea | Dificultad | Nota |
 |---|---|---|
-| **Asesor de curso**: un docente ve su curso completo (todas las materias, faltas y conducta) | 5 | Figura habitual en los colegios bolivianos. Hoy cada docente ve solo sus materias |
+| ✅ **Asesor de curso**: un docente ve su curso completo (todas las materias, faltas y conducta) | 5 | Hecho el 2026-12-20: «Mi Curso» en el panel y en la app, solo para quien Dirección asignó como asesor. Es de consulta; puede dejar notas de seguimiento |
 | Plan de desarrollo curricular (PDC) por semana, en texto | 6 | Requisito del Ministerio; con plantillas y copia entre paralelos |
 | Copiar actividades evaluativas a otro paralelo de la misma materia | 3 | Ahorra tiempo de carga |
 | Banco de actividades reutilizables de un año para otro | 4 | |
 | Observaciones de seguimiento por estudiante (registro anecdótico) | 4 | Privadas para el docente, el asesor y la dirección |
 | "¿Cuánto le falta para aprobar?" por estudiante y trimestre | 3 | Calculado con la regla de 51 |
-| Estudiantes en riesgo de sus cursos | 3 | Vista de las alertas tempranas (sección 3), que ya existen para Dirección |
+| Estudiantes en riesgo de sus cursos | 3 | El asesor ya ve las alertas de su curso en «Mi Curso»; falta para los demás docentes |
 | Horario de atención a padres con reservas | 5 | |
 | Comunicados y autorizaciones a su curso | — | Ver 6.1 |
 
@@ -607,7 +607,7 @@ Que el color ayude a leer la interfaz. Hoy, en la población escolar, el color d
 1. ✅ **Eventos de dominio (4).** Es infraestructura que habilita lo demás.
 2. ✅ **Modo auditor (6).** Da confianza y es la base de la trazabilidad del cuaderno.
 3. **Cuaderno de comunicados con autorizaciones (6).** Mayor impacto diario para el colegio.
-4. **App móvil del director (6)** y **asesor de curso (5)**. Cubren los vacíos más grandes por rol.
+4. **App móvil del director (6)** y ✅ **asesor de curso (5)**. Cubren los vacíos más grandes por rol.
 5. **Momentos clave + Kuntur (6 + 5).** Identidad y experiencia.
 6. ✅ **Alertas tempranas (6).**
 7. ⚠️ **Subida de archivos (5)**, luego **RUDE asistido (7)**.

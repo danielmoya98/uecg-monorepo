@@ -100,7 +100,7 @@ function AlertDetail({ alert, onClose }: { alert: StudentAlert; onClose: () => v
           placeholder="Ej.: Se conversó con la madre; traerá el certificado el lunes."
         />
         <p className="mt-1 text-caption leading-relaxed text-uecg-gray">
-          No se envía nada a la familia. La alerta vuelve si algo empeora, aparece otro motivo o sigue igual después de 60 días.
+          No se envía nada a la familia; el asesor del curso también puede leerlo. La alerta vuelve si algo empeora, aparece otro motivo o sigue igual después de 60 días.
         </p>
       </div>
       <DrawerActions className="flex justify-end gap-3">

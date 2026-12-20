@@ -18,6 +18,7 @@ import {
   UsersRound,
   X,
 } from 'lucide-react'
+import { useAdvisedClassrooms } from '@/shared/hooks/use-advised-classrooms'
 import { MASTER_SIDEBAR_LINKS } from '@/shared/constants/navigation'
 import { Skeleton, Spinner, Button } from '@/shared/ui'
 import { cn } from '@/shared/utils/cn'
@@ -72,13 +73,14 @@ export function CommandPalette({ extraActions = [] }: CommandPaletteProps) {
     return () => window.removeEventListener('keydown', onKey)
   }, [])
 
+  const isAdvisor = !!useAdvisedClassrooms(permissions).data?.length
   const modules: PaletteItem[] = useMemo(() => {
     const seen = new Set<string>()
     return MASTER_SIDEBAR_LINKS.filter((l) => {
       if (seen.has(l.href)) return false
       const allowed = isRoot || l.permissions.some((p) => permissions.includes(p))
       const hidden = !isRoot && l.hideIfHas?.some((p) => permissions.includes(p))
-      if (!allowed || hidden) return false
+      if (!allowed || hidden || (l.advisorOnly && !isAdvisor)) return false
       seen.add(l.href)
       return true
     }).map((l) => {
@@ -94,7 +96,7 @@ export function CommandPalette({ extraActions = [] }: CommandPaletteProps) {
         recent: { id: l.href, kind: 'module' as const },
       }
     })
-  }, [permissions, isRoot])
+  }, [permissions, isRoot, isAdvisor])
 
   const quickActions: PaletteItem[] = useMemo(() => {
     const list: (PaletteItem | false)[] = [
