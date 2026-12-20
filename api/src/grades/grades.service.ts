@@ -694,9 +694,24 @@ export class GradesService {
       include: {
         grade: {
           include: {
-            enrollment: { include: { student: true } },
-            teacherAssignment: { include: { subject: true, teacher: true, classroom: true } },
-            trimester: true,
+            // Solo lo que muestra la bandeja: nada de la cuenta del docente ni de la ficha del estudiante.
+            enrollment: {
+              select: {
+                id: true,
+                student: {
+                  select: { id: true, names: true, lastNamePaterno: true, lastNameMaterno: true },
+                },
+              },
+            },
+            teacherAssignment: {
+              select: {
+                id: true,
+                subject: { select: { id: true, name: true } },
+                teacher: { select: { id: true, fullName: true } },
+                classroom: { select: { id: true, grade: true, section: true, level: true } },
+              },
+            },
+            trimester: { select: { id: true, name: true } },
           },
         },
       },
@@ -711,6 +726,14 @@ export class GradesService {
     return requests.map((r) => ({
       ...r,
       requestedBy: { id: r.requestedById, fullName: nameOf.get(r.requestedById) ?? null },
+      /** Nota final si se aprueba, con las mismas reglas que se aplican al aprobar. */
+      projectedFinal: this.calculateGradeScores(
+        r.proposedSer ?? r.grade.scoreSer,
+        r.proposedSaber ?? r.grade.scoreSaber,
+        r.proposedHacer ?? r.grade.scoreHacer,
+        r.proposedAuto ?? r.grade.scoreAuto,
+        r.proposedRecovery ?? r.grade.recoveryScore,
+      ).finalScore,
     }));
   }
 

@@ -15,6 +15,7 @@ import '../../features/auth/presentation/screens/student_qr_login_screen.dart';
 import '../../features/dashboard/presentation/screens/student_dashboard.dart';
 import '../../features/dashboard/presentation/screens/parent_dashboard.dart';
 import '../../features/dashboard/presentation/screens/teacher_dashboard.dart';
+import '../../features/dashboard/presentation/screens/director_dashboard.dart';
 import '../../features/dashboard/presentation/screens/portero_dashboard.dart';
 import '../../features/dashboard/presentation/screens/web_only_screen.dart';
 import '../../features/dashboard/presentation/screens/qr_attendance_screen.dart';
@@ -55,6 +56,7 @@ class AppRouter {
       GoRoute(path: '/dashboard/parent', pageBuilder: (context, state) => appPage(state, const ParentDashboard())),
       GoRoute(path: '/dashboard/teacher', pageBuilder: (context, state) => appPage(state, const TeacherDashboard())),
       GoRoute(path: '/dashboard/portero', pageBuilder: (context, state) => appPage(state, const PorteroDashboard())),
+      GoRoute(path: '/dashboard/director', pageBuilder: (context, state) => appPage(state, const DirectorDashboard())),
       GoRoute(path: '/dashboard/web-only', pageBuilder: (context, state) => appPage(state, const WebOnlyScreen())),
       GoRoute(
         path: '/attendance/qr',

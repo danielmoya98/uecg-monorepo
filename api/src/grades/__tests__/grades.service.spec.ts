@@ -46,6 +46,7 @@ describe('GradesService', () => {
       create: jest.fn(),
     },
     user: {
+      findMany: jest.fn().mockResolvedValue([{ id: 't1', fullName: 'Docente Uno' }]),
       findUnique: jest.fn().mockResolvedValue({ fullName: 'Docente Uno' }),
     },
     teacherSubstitution: {
@@ -246,6 +247,29 @@ describe('GradesService', () => {
   });
 
   describe('Flujo de Solicitud de Descongelamiento (Change Requests)', () => {
+    it('la bandeja trae la nota final proyectada y nada de la cuenta del docente', async () => {
+      const grade = { scoreSer: 5, scoreSaber: 20, scoreHacer: 15, scoreAuto: 2, recoveryScore: null };
+      const none = {
+        proposedSer: null,
+        proposedSaber: null,
+        proposedHacer: null,
+        proposedAuto: null,
+        proposedRecovery: null,
+      };
+      mockPrisma.gradeChangeRequest.findMany.mockResolvedValueOnce([
+        { id: 'r1', requestedById: 't1', ...none, proposedSaber: 40, grade },
+        { id: 'r2', requestedById: 't1', ...none, proposedRecovery: 80, grade },
+      ]);
+
+      const rows = await service.getPendingRequests();
+
+      // 5+40+15+2; la recuperación nunca pasa de 51.
+      expect(rows.map((r) => r.projectedFinal)).toEqual([62, 51]);
+      expect(rows[0].requestedBy.fullName).toBe('Docente Uno');
+      const { include } = mockPrisma.gradeChangeRequest.findMany.mock.calls.at(-1)[0];
+      expect(include.grade.include.teacherAssignment.select.teacher.select).toEqual({ id: true, fullName: true });
+    });
+
     it('debe permitir al docente solicitar cambio de nota en un registro previo', async () => {
       const teacherUser = {
         userId: 'doc-1',

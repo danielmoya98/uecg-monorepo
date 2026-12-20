@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:uecg_app/core/network/api_error.dart';
 import 'package:uecg_app/core/theme/app_theme.dart';
@@ -8,6 +7,7 @@ import 'package:uecg_app/core/widgets/skeleton.dart';
 import 'package:uecg_app/core/widgets/swiss_card.dart';
 import '../../data/models/advised_course_model.dart';
 import '../providers/course_advisor_provider.dart';
+import '../widgets/follow_up_note_form.dart';
 import 'advised_course_screen.dart';
 
 const _recentDays = 10;
@@ -53,7 +53,7 @@ class AdvisedStudentScreen extends ConsumerWidget {
                     onRetry: () => ref.invalidate(provider),
                   ),
                 ],
-                data: (d) => _sections(textTheme, d),
+                data: (d) => _sections(textTheme, ref, d),
               ),
             ],
           ),
@@ -62,7 +62,7 @@ class AdvisedStudentScreen extends ConsumerWidget {
     );
   }
 
-  List<Widget> _sections(TextTheme textTheme, AdvisedStudentDetail d) {
+  List<Widget> _sections(TextTheme textTheme, WidgetRef ref, AdvisedStudentDetail d) {
     final small = textTheme.bodyLarge?.copyWith(fontSize: 12.5, color: AppTheme.slateGray);
     final strong = textTheme.bodyLarge?.copyWith(fontSize: 14, fontWeight: FontWeight.w700, color: AppTheme.inkBlack);
     final alert = d.alert;
@@ -185,7 +185,14 @@ class AdvisedStudentScreen extends ConsumerWidget {
               const SizedBox(height: 12),
             ],
             const SizedBox(height: 8),
-            _NoteForm(enrollmentId: enrollmentId),
+            FollowUpNoteForm(
+              label: 'Agregar una nota',
+              hint: 'La familia no la ve. Dirección la lee si el estudiante tiene una alerta, y no se puede borrar.',
+              onSave: (note) async {
+                await ref.read(courseAdvisorRepositoryProvider).addNote(enrollmentId, note);
+                ref.invalidate(advisedStudentProvider(enrollmentId));
+              },
+            ),
           ],
         ),
       ),
@@ -198,81 +205,4 @@ class AdvisedStudentScreen extends ConsumerWidget {
           for (final s in scores) SizedBox(width: 38, child: Center(child: s)),
         ],
       );
-}
-
-class _NoteForm extends ConsumerStatefulWidget {
-  const _NoteForm({required this.enrollmentId});
-
-  final String enrollmentId;
-
-  @override
-  ConsumerState<_NoteForm> createState() => _NoteFormState();
-}
-
-class _NoteFormState extends ConsumerState<_NoteForm> {
-  final _note = TextEditingController();
-  bool _sending = false;
-  String? _error;
-
-  @override
-  void dispose() {
-    _note.dispose();
-    super.dispose();
-  }
-
-  Future<void> _save() async {
-    if (_note.text.trim().length < 5) {
-      setState(() => _error = 'Escribe al menos 5 letras.');
-      return;
-    }
-    setState(() {
-      _sending = true;
-      _error = null;
-    });
-    final messenger = ScaffoldMessenger.of(context);
-    try {
-      await ref.read(courseAdvisorRepositoryProvider).addNote(widget.enrollmentId, _note.text);
-      if (!mounted) return;
-      HapticFeedback.mediumImpact();
-      _note.clear();
-      FocusScope.of(context).unfocus();
-      ref.invalidate(advisedStudentProvider(widget.enrollmentId));
-      messenger.showSnackBar(const SnackBar(content: Text('Nota guardada.')));
-    } catch (e) {
-      if (mounted) setState(() => _error = apiErrorMessage(e, 'No se pudo guardar la nota.'));
-    } finally {
-      if (mounted) setState(() => _sending = false);
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final textTheme = Theme.of(context).textTheme;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        TextField(
-          controller: _note,
-          minLines: 2,
-          maxLines: 5,
-          maxLength: 500,
-          decoration: InputDecoration(labelText: 'Agregar una nota', errorText: _error),
-        ),
-        Text(
-          'La familia no la ve. Dirección la lee si el estudiante tiene una alerta, y no se puede borrar.',
-          style: textTheme.bodyLarge?.copyWith(fontSize: 12, color: AppTheme.slateGray),
-        ),
-        const SizedBox(height: 12),
-        SizedBox(
-          width: double.infinity,
-          child: ElevatedButton(
-            onPressed: _sending ? null : _save,
-            child: _sending
-                ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
-                : const Text('GUARDAR NOTA'),
-          ),
-        ),
-      ],
-    );
-  }
 }

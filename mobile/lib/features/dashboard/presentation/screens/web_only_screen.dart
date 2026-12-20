@@ -4,7 +4,7 @@ import 'package:go_router/go_router.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../auth/presentation/providers/auth_provider.dart';
 
-/// Pantalla para roles administrativos (Director, Super Admin, etc.) cuya
+/// Pantalla para roles administrativos (Super Admin, Secretaría, Regencia, etc.) cuya
 /// gestión se hace desde el panel web.
 class WebOnlyScreen extends ConsumerWidget {
   const WebOnlyScreen({super.key});

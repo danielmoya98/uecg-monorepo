@@ -41,11 +41,12 @@ void main() {
       expect(dashboardPathForRole('PADRE'), '/dashboard/parent');
       expect(dashboardPathForRole('tutor'), '/dashboard/parent');
       expect(dashboardPathForRole('PORTERO'), '/dashboard/portero');
+      expect(dashboardPathForRole('DIRECTOR'), '/dashboard/director');
       expect(dashboardPathForRole('ESTUDIANTE'), '/dashboard/student');
     });
 
     test('gestión y roles desconocidos van a la pantalla web, nunca al panel estudiante', () {
-      for (final r in ['DIRECTOR', 'SUPER_ADMIN', 'SECRETARIA', 'REGENTE', 'ROL_PERSONALIZADO', null, '']) {
+      for (final r in ['SUPER_ADMIN', 'SECRETARIA', 'REGENTE', 'ROL_PERSONALIZADO', null, '']) {
         expect(dashboardPathForRole(r), '/dashboard/web-only', reason: '$r');
       }
     });
