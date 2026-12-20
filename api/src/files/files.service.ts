@@ -9,17 +9,17 @@ import { randomUUID } from "crypto";
 import type { StoredFile } from "../../prisma/generated/client";
 import { EncryptionService } from "../common/services/encryption.service";
 import { PrismaService } from "../prisma/prisma.service";
-import { cleanDocument } from "./document";
+import { type CleanDocument, cleanDocument } from "./document";
 import { FileStorage } from "./storage/file-storage";
 
 /** De qué módulo es el archivo. */
-export type FileKind = "JUSTIFICATION";
+export type FileKind = "JUSTIFICATION" | "WEBSITE";
 
 const DAY = 86_400_000;
 
 /**
- * Archivos privados (certificados y documentos). Se guardan cifrados y nunca tienen enlace público:
- * quien los entrega es la API, después de que el módulo dueño revise el permiso.
+ * Archivos de los módulos, cifrados. Nunca se llega a ellos por un enlace del almacén: los entrega
+ * la API, después de que el módulo dueño revise el permiso.
  */
 @Injectable()
 export class FilesService {
@@ -36,7 +36,15 @@ export class FilesService {
     input: Buffer,
     userId: string,
   ): Promise<StoredFile> {
-    const { data, contentType } = await cleanDocument(input);
+    return this.store(kind, await cleanDocument(input), userId);
+  }
+
+  /** Guarda un archivo que ya pasó por `document.ts`. */
+  async store(
+    kind: FileKind,
+    { data, contentType }: CleanDocument,
+    userId: string,
+  ): Promise<StoredFile> {
     const storageKey = `${kind.toLowerCase()}/${new Date().getFullYear()}/${randomUUID()}`;
     await this.storage.put(storageKey, this.encryption.encryptBytes(data));
     try {
@@ -85,20 +93,28 @@ export class FilesService {
   /**
    * Borra lo que quedó suelto (se guardó, pero no llegó a adjuntarse) y lo que superó el plazo de
    * conservación. Sin `FILES_RETENTION_DAYS` nada vence: el plazo lo decide el colegio.
+   * Las fotos de la landing no vencen: se quitan desde el panel.
    */
   @Cron(CronExpression.EVERY_DAY_AT_4AM)
   async cleanUp() {
     const days = Number(process.env.FILES_RETENTION_DAYS);
+    const unattached = { lt: new Date(Date.now() - DAY) };
     const files = await this.prisma.storedFile.findMany({
       where: {
         OR: [
           {
             kind: "JUSTIFICATION",
             justification: null,
-            createdAt: { lt: new Date(Date.now() - DAY) },
+            createdAt: unattached,
           },
+          { kind: "WEBSITE", websitePhoto: null, createdAt: unattached },
           ...(days > 0
-            ? [{ createdAt: { lt: new Date(Date.now() - days * DAY) } }]
+            ? [
+                {
+                  kind: "JUSTIFICATION",
+                  createdAt: { lt: new Date(Date.now() - days * DAY) },
+                },
+              ]
             : []),
         ],
       },

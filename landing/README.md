@@ -25,6 +25,14 @@ Portal público e informativo de la **Unidad Educativa Colegio Che Guevara (UECG
 
 ---
 
+## 🖼️ Fotos
+
+- Se cambian en el panel: **Sitio Web → Fotos**. La landing las descarga de la API al compilar.
+- `src/assets/photos/` trae fotos de muestra para lo que el colegio aún no reemplazó.
+- **Nunca** fotos ni videos donde se reconozca el rostro de estudiantes o familiares (ley de protección a menores).
+
+---
+
 ## 🚀 Comandos
 
 ```bash

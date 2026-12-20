@@ -31,3 +31,27 @@ export const useResetWebsiteSection = (key: WebsiteSectionKey) => {
     onError: (e) => toast.error(apiErrorMessage(e, 'No se pudo restablecer la sección')),
   })
 }
+
+export const useUploadWebsitePhoto = () => {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: WebsiteService.uploadPhoto,
+    onSuccess: () => {
+      toast.success('Foto subida', { description: 'Ya puedes elegirla en cualquier sección.' })
+      return queryClient.invalidateQueries({ queryKey: WEBSITE_QUERY_KEY })
+    },
+    onError: (e) => toast.error(apiErrorMessage(e, 'No se pudo subir la foto')),
+  })
+}
+
+export const useDeleteWebsitePhoto = () => {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: WebsiteService.deletePhoto,
+    onSuccess: () => {
+      toast.success('Foto eliminada')
+      return queryClient.invalidateQueries({ queryKey: WEBSITE_QUERY_KEY })
+    },
+    onError: (e) => toast.error(apiErrorMessage(e, 'No se pudo eliminar la foto')),
+  })
+}

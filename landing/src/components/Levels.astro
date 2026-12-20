@@ -1,7 +1,11 @@
 ---
 import { Image } from 'astro:assets';
 import { howWeWork, levels, school } from '../data/site';
+import { getContent } from '../data/content';
 import { photo } from '../lib/photos';
+
+const { photos: spots } = await getContent();
+const cards = await Promise.all(levels.map(async (l) => ({ ...l, photo: await photo(spots[l.id]) })));
 
 // Color de cada nivel, igual que en el panel y la app (IDEAS_FUTURAS §11).
 const levelColor: Record<string, string> = {
@@ -22,10 +26,10 @@ const levelColor: Record<string, string> = {
     </div>
 
     <div class="mt-14 grid gap-6 lg:grid-cols-2 lg:gap-8">
-      {levels.map((l) => (
-        <article class="group relative isolate flex min-h-[30rem] flex-col justify-end overflow-hidden rounded-[2rem] p-7 text-white lg:min-h-[38rem] lg:p-10 on-blue" data-tilt>
+      {cards.map((l) => (
+        <article class="group relative isolate flex min-h-[30rem] flex-col justify-end overflow-hidden rounded-[2rem] bg-ink p-7 text-white lg:min-h-[38rem] lg:p-10 on-blue" data-tilt>
           <div class="absolute inset-0 -z-10 overflow-hidden">
-            <Image src={photo(l.photo)} alt="" widths={[640, 960, 1280]} sizes="(min-width: 1024px) 50vw, 100vw" class="h-[120%] w-full object-cover" data-parallax="-10" loading="lazy" />
+            {l.photo && <Image {...l.photo.image} alt="" widths={[640, 960, 1280]} sizes="(min-width: 1024px) 50vw, 100vw" class="h-[120%] w-full object-cover" data-parallax="-10" loading="lazy" />}
           </div>
           <div class="absolute inset-0 -z-10 bg-linear-to-t from-ink via-ink/55 to-ink/0"></div>
           <div class={`absolute inset-x-0 bottom-0 h-1.5 ${levelColor[l.id] ?? 'bg-white/40'}`} aria-hidden="true"></div>

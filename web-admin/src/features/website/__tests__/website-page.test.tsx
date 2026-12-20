@@ -3,6 +3,8 @@ import { render, screen, fireEvent, within } from '@testing-library/react'
 import type { WebsiteAdmin } from '../types/website.types'
 
 const mutate = vi.fn()
+const upload = vi.fn()
+const remove = vi.fn()
 const ADMIN: WebsiteAdmin = {
   sections: {
     contact: { whatsapp: '59170000000', days: 'Lunes a viernes', hours: '8:00 a 12:00' },
@@ -11,6 +13,7 @@ const ADMIN: WebsiteAdmin = {
     achievements: { items: [{ year: '2025', text: 'Olimpiada' }] },
     testimonials: { items: [] },
     calendar: { year: 2026, dates: [] },
+    photos: { aerea: 'p1' },
   },
   meta: {
     contact: { customized: false, updatedAt: null, updatedBy: null },
@@ -19,15 +22,20 @@ const ADMIN: WebsiteAdmin = {
     achievements: { customized: false, updatedAt: null, updatedBy: null },
     testimonials: { customized: false, updatedAt: null, updatedBy: null },
     calendar: { customized: false, updatedAt: null, updatedBy: null },
+    photos: { customized: false, updatedAt: null, updatedBy: null },
   },
   photos: [{ id: 'reunion', label: 'Reunión con familias' }, { id: 'deportes', label: 'Deportes 1' }],
+  uploadedPhotos: [{ id: 'p1', label: 'Fachada', width: 1600, height: 900 }, { id: 'p2', label: 'Patio', width: 1600, height: 900 }],
+  spots: [{ id: 'aerea', label: 'Foto ancha del colegio' }],
   avatars: [{ id: 'woman', label: 'Mamá' }],
-  limits: { notices: 12, activities: 12, achievements: 12, testimonials: 6, calendarDates: 20 },
+  limits: { notices: 12, activities: 12, achievements: 12, testimonials: 6, calendarDates: 20, activityPhotos: 8, uploadedPhotos: 60 },
 }
 
 vi.mock('../hooks/use-website', () => ({
   useWebsite: () => ({ data: ADMIN, isLoading: false, isError: false }),
   useSaveWebsiteSection: () => ({ mutate, isPending: false }),
+  useUploadWebsitePhoto: () => ({ mutate: upload, isPending: false }),
+  useDeleteWebsitePhoto: () => ({ mutate: remove, isPending: false }),
   useResetWebsiteSection: () => ({ mutate: vi.fn(), isPending: false }),
 }))
 vi.mock('@/shared/ui/page-header', () => ({
@@ -35,6 +43,7 @@ vi.mock('@/shared/ui/page-header', () => ({
 }))
 
 import WebsitePage from '../components/website-page'
+import { ConfirmDialogHost } from '@/shared/ui'
 
 beforeEach(() => mutate.mockReset())
 
@@ -74,5 +83,44 @@ describe('WebsitePage', () => {
     fireEvent.click(screen.getByRole('button', { name: /Publicar cambios/ }))
     expect(mutate).not.toHaveBeenCalled()
     expect(within(screen.getByRole('alert')).getByText(/solo con dígitos/)).toBeTruthy()
+  })
+})
+
+describe('Fotos del sitio web', () => {
+  const open = () => {
+    render(<><WebsitePage /><ConfirmDialogHost /></>)
+    fireEvent.mouseDown(screen.getByRole('tab', { name: /Fotos/ }))
+    fireEvent.click(screen.getByRole('tab', { name: /Fotos/ }))
+  }
+  const submit = () => screen.getByRole('button', { name: 'Subir foto' }) as HTMLButtonElement
+
+  it('no sube una foto sin confirmar que no muestra rostros', () => {
+    open()
+    const file = new File(['x'], 'fachada.jpg', { type: 'image/jpeg' })
+    fireEvent.change(screen.getByLabelText('Elegir foto'), { target: { files: [file] } })
+    fireEvent.change(screen.getByLabelText('Qué se ve en la foto'), { target: { value: ' Fachada nueva ' } })
+    expect(submit().disabled).toBe(true)
+    fireEvent.click(screen.getByRole('checkbox'))
+    fireEvent.click(submit())
+    expect(upload.mock.calls[0][0]).toEqual({ file, label: 'Fachada nueva' })
+  })
+
+  it('rechaza una foto de más de 5 MB antes de enviarla', () => {
+    open()
+    const file = new File(['x'], 'grande.jpg', { type: 'image/jpeg' })
+    Object.defineProperty(file, 'size', { value: 6 * 1024 * 1024 })
+    fireEvent.change(screen.getByLabelText('Elegir foto'), { target: { files: [file] } })
+    expect(screen.getByRole('alert').textContent).toContain('más de 5 MB')
+    expect(submit().disabled).toBe(true)
+  })
+
+  it('al eliminar avisa dónde se usa', async () => {
+    open()
+    expect(screen.getByText('En uso: Foto ancha del colegio')).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: 'Eliminar foto Fachada' }))
+    const dialog = await screen.findByRole('alertdialog').catch(() => screen.getByRole('dialog'))
+    expect(dialog.textContent).toContain('Se quita de: Foto ancha del colegio.')
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Eliminar foto' }))
+    await vi.waitFor(() => expect(remove).toHaveBeenCalledWith('p1'))
   })
 })

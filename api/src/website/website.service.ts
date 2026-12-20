@@ -1,17 +1,41 @@
-import { Injectable } from '@nestjs/common';
+import { BadRequestException, Injectable } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { Prisma } from '../../prisma/generated/client';
 import {
   WEBSITE_AVATARS,
   WEBSITE_DEFAULTS,
   WEBSITE_LIMITS,
+  WEBSITE_PHOTO_IDS,
   WEBSITE_PHOTOS,
   WEBSITE_SECTIONS,
+  WEBSITE_SPOTS,
   WebsiteSectionKey,
 } from './website.constants';
 import { LandingRebuildService } from './landing-rebuild.service';
 
 type Dated = { date: string };
+type WithPhotos = { photo?: string | null; photos?: string[] };
+
+/** Fotos que usa una sección. */
+function photosIn(key: WebsiteSectionKey, data: any): string[] {
+  if (key === 'photos') return Object.values(data as Record<string, string>);
+  if (key !== 'notices' && key !== 'activities') return [];
+  return data.items.flatMap((x: WithPhotos) => [x.photo, ...(x.photos ?? [])]).filter(Boolean);
+}
+
+/** Una foto eliminada desaparece de la landing en el acto, sin volver a editar cada sección. */
+function withoutMissing(key: WebsiteSectionKey, data: any, known: Set<string>): unknown {
+  if (key === 'photos')
+    return Object.fromEntries(WEBSITE_SPOTS.map((s) => [s.id, known.has(data[s.id]) ? data[s.id] : s.photo]));
+  if (key !== 'notices' && key !== 'activities') return data;
+  return {
+    items: data.items.map((x: WithPhotos) => ({
+      ...x,
+      photo: x.photo && known.has(x.photo) ? x.photo : null,
+      ...(x.photos ? { photos: x.photos.filter((id) => known.has(id)) } : {}),
+    })),
+  };
+}
 
 /** Ordena para que la landing no dependa del orden en que se cargó el formulario. */
 function normalize(key: WebsiteSectionKey, data: any): unknown {
@@ -34,17 +58,33 @@ export class WebsiteService {
   ) {}
 
   /** Contenido publicado: lo guardado y, lo que no, el contenido provisional. */
-  async content(): Promise<Record<WebsiteSectionKey, unknown>> {
-    const rows = await this.prisma.websiteSection.findMany();
+  async content() {
+    const [rows, uploaded] = await Promise.all([this.prisma.websiteSection.findMany(), this.uploaded()]);
+    return {
+      ...this.sections(rows, uploaded),
+      // Medidas y descripción de las fotos subidas: la landing las necesita para maquetar.
+      uploadedPhotos: Object.fromEntries(uploaded.map(({ id, ...photo }) => [id, photo])),
+    };
+  }
+
+  private uploaded() {
+    return this.prisma.websitePhoto.findMany({
+      select: { id: true, label: true, width: true, height: true },
+      orderBy: { createdAt: 'desc' },
+    });
+  }
+
+  private sections(rows: { key: string; data: unknown }[], uploaded: { id: string }[]) {
     const saved = new Map(rows.map((r) => [r.key, r.data]));
+    const known = new Set([...WEBSITE_PHOTO_IDS, ...uploaded.map((p) => p.id)]);
     return Object.fromEntries(
-      WEBSITE_SECTIONS.map((k) => [k, saved.get(k) ?? WEBSITE_DEFAULTS[k]]),
+      WEBSITE_SECTIONS.map((k) => [k, saved.has(k) ? withoutMissing(k, saved.get(k), known) : WEBSITE_DEFAULTS[k]]),
     ) as Record<WebsiteSectionKey, unknown>;
   }
 
   /** Lo que necesita el panel: contenido, quién editó cada sección y los catálogos. */
   async admin() {
-    const rows = await this.prisma.websiteSection.findMany();
+    const [rows, uploaded] = await Promise.all([this.prisma.websiteSection.findMany(), this.uploaded()]);
     const userIds = [...new Set(rows.map((r) => r.updatedById).filter((x): x is string => !!x))];
     const users = userIds.length
       ? await this.prisma.user.findMany({ where: { id: { in: userIds } }, select: { id: true, fullName: true } })
@@ -53,7 +93,7 @@ export class WebsiteService {
     const byKey = new Map(rows.map((r) => [r.key, r]));
 
     return {
-      sections: Object.fromEntries(WEBSITE_SECTIONS.map((k) => [k, byKey.get(k)?.data ?? WEBSITE_DEFAULTS[k]])),
+      sections: this.sections(rows, uploaded),
       meta: Object.fromEntries(
         WEBSITE_SECTIONS.map((k) => {
           const r = byKey.get(k);
@@ -66,12 +106,21 @@ export class WebsiteService {
         }),
       ),
       photos: WEBSITE_PHOTOS,
+      uploadedPhotos: uploaded,
+      spots: WEBSITE_SPOTS.map(({ id, label }) => ({ id, label })),
       avatars: WEBSITE_AVATARS,
       limits: WEBSITE_LIMITS,
     };
   }
 
   async save(key: WebsiteSectionKey, data: object, userId: string) {
+    const used = photosIn(key, data).filter((id) => !WEBSITE_PHOTO_IDS.includes(id));
+    if (used.length) {
+      const found = await this.prisma.websitePhoto.count({ where: { id: { in: used } } });
+      if (found < new Set(used).size) {
+        throw new BadRequestException('Una de las fotos ya no existe. Elige otra del catálogo.');
+      }
+    }
     const value = normalize(key, data) as Prisma.InputJsonValue;
     const row = await this.prisma.websiteSection.upsert({
       where: { key },

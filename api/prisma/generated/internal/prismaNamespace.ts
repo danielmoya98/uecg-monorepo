@@ -442,6 +442,7 @@ export const ModelName = {
   AlertSettings: 'AlertSettings',
   AlertFollowUp: 'AlertFollowUp',
   StoredFile: 'StoredFile',
+  WebsitePhoto: 'WebsitePhoto',
   KeyMomentSeen: 'KeyMomentSeen',
   GradeExtensionRequest: 'GradeExtensionRequest',
   CalendarSeason: 'CalendarSeason',
@@ -463,7 +464,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "role" | "permission" | "permissionGrant" | "rolePermission" | "user" | "userSession" | "institution" | "academicYear" | "subject" | "classroom" | "teacherAssignment" | "classPeriod" | "scheduleSlot" | "student" | "carnetIssue" | "enrollment" | "guardian" | "studentGuardian" | "rudeRecord" | "physicalSpace" | "dataUpdateRequest" | "attendanceRecord" | "attendanceJustification" | "teacherSubstitution" | "holiday" | "trimester" | "grade" | "gradeChangeRequest" | "gradeAudit" | "continuousAssessmentItem" | "continuousAssessmentScore" | "gradeSubmissionExtension" | "auditLog" | "auditChange" | "temporaryPickupPass" | "studentDeparture" | "hallwayCheckLog" | "disciplinaryRecord" | "parentCitation" | "annualSubjectSummary" | "notification" | "noticeBroadcast" | "alertSettings" | "alertFollowUp" | "storedFile" | "keyMomentSeen" | "gradeExtensionRequest" | "calendarSeason" | "calendarSeasonPeriod" | "calendarSeasonChange" | "websiteSection"
+    modelProps: "role" | "permission" | "permissionGrant" | "rolePermission" | "user" | "userSession" | "institution" | "academicYear" | "subject" | "classroom" | "teacherAssignment" | "classPeriod" | "scheduleSlot" | "student" | "carnetIssue" | "enrollment" | "guardian" | "studentGuardian" | "rudeRecord" | "physicalSpace" | "dataUpdateRequest" | "attendanceRecord" | "attendanceJustification" | "teacherSubstitution" | "holiday" | "trimester" | "grade" | "gradeChangeRequest" | "gradeAudit" | "continuousAssessmentItem" | "continuousAssessmentScore" | "gradeSubmissionExtension" | "auditLog" | "auditChange" | "temporaryPickupPass" | "studentDeparture" | "hallwayCheckLog" | "disciplinaryRecord" | "parentCitation" | "annualSubjectSummary" | "notification" | "noticeBroadcast" | "alertSettings" | "alertFollowUp" | "storedFile" | "websitePhoto" | "keyMomentSeen" | "gradeExtensionRequest" | "calendarSeason" | "calendarSeasonPeriod" | "calendarSeasonChange" | "websiteSection"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -3797,6 +3798,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    WebsitePhoto: {
+      payload: Prisma.$WebsitePhotoPayload<ExtArgs>
+      fields: Prisma.WebsitePhotoFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.WebsitePhotoFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WebsitePhotoPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.WebsitePhotoFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WebsitePhotoPayload>
+        }
+        findFirst: {
+          args: Prisma.WebsitePhotoFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WebsitePhotoPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.WebsitePhotoFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WebsitePhotoPayload>
+        }
+        findMany: {
+          args: Prisma.WebsitePhotoFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WebsitePhotoPayload>[]
+        }
+        create: {
+          args: Prisma.WebsitePhotoCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WebsitePhotoPayload>
+        }
+        createMany: {
+          args: Prisma.WebsitePhotoCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.WebsitePhotoCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WebsitePhotoPayload>[]
+        }
+        delete: {
+          args: Prisma.WebsitePhotoDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WebsitePhotoPayload>
+        }
+        update: {
+          args: Prisma.WebsitePhotoUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WebsitePhotoPayload>
+        }
+        deleteMany: {
+          args: Prisma.WebsitePhotoDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.WebsitePhotoUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.WebsitePhotoUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WebsitePhotoPayload>[]
+        }
+        upsert: {
+          args: Prisma.WebsitePhotoUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WebsitePhotoPayload>
+        }
+        aggregate: {
+          args: Prisma.WebsitePhotoAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateWebsitePhoto>
+        }
+        groupBy: {
+          args: Prisma.WebsitePhotoGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.WebsitePhotoGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.WebsitePhotoCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.WebsitePhotoCountAggregateOutputType> | number
+        }
+      }
+    }
     KeyMomentSeen: {
       payload: Prisma.$KeyMomentSeenPayload<ExtArgs>
       fields: Prisma.KeyMomentSeenFieldRefs
@@ -5108,6 +5183,18 @@ export const StoredFileScalarFieldEnum = {
 export type StoredFileScalarFieldEnum = (typeof StoredFileScalarFieldEnum)[keyof typeof StoredFileScalarFieldEnum]
 
 
+export const WebsitePhotoScalarFieldEnum = {
+  id: 'id',
+  label: 'label',
+  width: 'width',
+  height: 'height',
+  fileId: 'fileId',
+  createdAt: 'createdAt'
+} as const
+
+export type WebsitePhotoScalarFieldEnum = (typeof WebsitePhotoScalarFieldEnum)[keyof typeof WebsitePhotoScalarFieldEnum]
+
+
 export const KeyMomentSeenScalarFieldEnum = {
   userId: 'userId',
   key: 'key',
@@ -6077,6 +6164,7 @@ export type GlobalOmitConfig = {
   alertSettings?: Prisma.AlertSettingsOmit
   alertFollowUp?: Prisma.AlertFollowUpOmit
   storedFile?: Prisma.StoredFileOmit
+  websitePhoto?: Prisma.WebsitePhotoOmit
   keyMomentSeen?: Prisma.KeyMomentSeenOmit
   gradeExtensionRequest?: Prisma.GradeExtensionRequestOmit
   calendarSeason?: Prisma.CalendarSeasonOmit

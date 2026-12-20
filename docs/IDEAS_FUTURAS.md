@@ -124,6 +124,7 @@ Ver [bocetos de conceptos](ideas/kuntur/conceptos.svg).
 
 | Idea | Dificultad | Nota |
 |---|---|---|
+| ✅ Fotos propias desde el panel, sin rostros | 4 | Ver 6.3 |
 | Animaciones al hacer scroll (View Transitions + CSS) | 3 | Sin JS pesado |
 | Contadores ("+800 estudiantes", años de historia) | 2 | Números fijos o calculados al compilar |
 | Línea de tiempo histórica del colegio | 3 | |
@@ -225,15 +226,22 @@ Aplicado el 2026-12-20.
 **Cómo funciona:**
 * La app envía el archivo a la API, y la API decide dónde guardarlo con `FILES_DRIVER`: `local` (una carpeta de la PC, sin internet ni otros programas) o `neon` (Neon Object Storage, en línea). El resto del código es el mismo.
 * **Tipos:** JPG, PNG, WebP y PDF, hasta 5 MB. La API mira el contenido, no el nombre. Las fotos se reducen a 1600 px y pierden la ubicación GPS; los PDF se guardan como llegan.
-* **Cifrado:** la API cifra cada archivo con `ENCRYPTION_KEY` antes de guardarlo, en los dos entornos. La base solo guarda la clave interna, el tipo, el tamaño y quién lo subió.
-* **Lectura:** no hay enlaces públicos. La API revisa el permiso (tutor del estudiante, o personal que gestiona asistencia) y registra cada apertura en Auditoría.
-* **Conservación:** `FILES_RETENTION_DAYS` borra lo que supere ese plazo. Vacío = no se borra nada; el plazo lo define el colegio.
+* **Cifrado:** la API cifra cada archivo con `ENCRYPTION_KEY` antes de guardarlo, en los dos entornos. La base solo guarda la clave interna, el tipo, el tamaño y quién lo subió. Las fotos de la landing también se guardan cifradas, pero la API las entrega a cualquiera porque son públicas.
+* **Lectura:** los documentos no tienen enlace público. La API revisa el permiso (tutor del estudiante, o personal que gestiona asistencia) y registra cada apertura en Auditoría.
+* **Conservación:** `FILES_RETENTION_DAYS` borra los documentos que superen ese plazo (no las fotos de la landing). Vacío = no se borra nada; el plazo lo define el colegio.
 * **Código:** `api/src/files` (base) y `api/src/attendance/justification-documents.service.ts` (primer uso).
+
+**Fotos de la landing (2026-12-20):**
+* Se suben en el panel, en «Sitio Web → Fotos»: JPG, PNG o WebP, hasta 5 MB y 60 fotos. Antes de subir hay que confirmar que no se reconoce el rostro de estudiantes ni familiares.
+* Se eligen en los comunicados, en las actividades (con más fotos para el visor) y en nueve lugares fijos: foto ancha, Dirección, docentes, portería, niveles, recreo y aula.
+* Al eliminar una foto se quita de donde se use: vuelve la de muestra o queda sin foto.
+* La landing las descarga al compilar y las sirve ella misma: las visitas no gastan la transferencia de Neon.
+* Se quitaron 10 fotos de muestra y 2 videos (el de la clase, en dos tamaños, y el de la salida) donde se reconocía a niños, y se recortaron otras 7. El retrato de Dirección y el de portería muestran a adultos y son provisionales.
+* **Código:** `api/src/website/website-photos.service.ts`, `web-admin/src/features/website/components/photo-library.tsx` y `landing/src/lib/photos.ts`.
 
 **Pendiente:**
 1. Probar contra un bucket real de Neon. El adaptador solo se probó con un servidor S3 simulado.
-2. Fotos de la landing, reemplazando las que muestran rostros.
-3. Adjuntos en cambio de nota y citaciones; después, evidencias de Regencia, documentos de inscripción, cartas de retiro, custodia y avisos en PDF.
+2. Adjuntos en cambio de nota y citaciones; después, evidencias de Regencia, documentos de inscripción, cartas de retiro, custodia y avisos en PDF.
 
 **Neon Object Storage, plan gratis:** 5 GB por proyecto y 5 GB al mes de transferencia **compartidos con la base de datos**; al pasarse, Neon suspende la base. Por eso se comprimen las fotos. La documentación no aclara si cifra los archivos al guardarlos: por eso los cifra la API.
 
@@ -623,5 +631,5 @@ Que el color ayude a leer la interfaz. Hoy, en la población escolar, el color d
 4. ✅ **App móvil del director (6)** y ✅ **asesor de curso (5)**. Cubren los vacíos más grandes por rol.
 5. ✅ **Momentos clave + Kuntur (6 + 5; hecho el 2026-12-20).** Identidad y experiencia.
 6. ✅ **Alertas tempranas (6).**
-7. ✅ **Subida de archivos (6)**: base y justificaciones hechas (6.3); luego **RUDE asistido (7)**.
+7. ✅ **Subida de archivos (6)**: base, justificaciones y fotos de la landing hechas (6.3); luego **RUDE asistido (7)**.
 8. ⚠️ **Canal de anuncios por curso (5)**, y el **chat bidireccional (8)** solo si hace falta.

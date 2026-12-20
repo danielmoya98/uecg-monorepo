@@ -323,7 +323,7 @@ Hoy el procedimiento manual de la portería sigue siendo el respaldo (lista impr
 No. El SIE es el sistema oficial; el nuestro gestiona el día a día y prepara los datos (Pre-SIE) para cargarlos sin errores. Los boletines del sistema son informativos.
 
 **87. ¿Qué archivos se pueden subir y cómo se protegen?**
-Solo documentos: hoy, el certificado de una justificación (foto o PDF, hasta 5 MB). Están prohibidas las fotos del rostro de estudiantes y familiares. La API comprueba el contenido, quita la ubicación GPS de las fotos y cifra el archivo (AES-256-GCM) antes de guardarlo. No hay enlaces públicos: se abre con permiso y cada apertura queda en Auditoría. En local se guarda en una carpeta de la PC; en línea, en Neon Object Storage, con el mismo código.
+El certificado de una justificación (foto o PDF) y las fotos del colegio para la landing, hasta 5 MB cada archivo. Están prohibidas las fotos del rostro de estudiantes y familiares. La API comprueba el contenido, quita la ubicación GPS de las fotos y cifra el archivo (AES-256-GCM) antes de guardarlo. Los certificados no tienen enlace público: se abren con permiso y cada apertura queda en Auditoría. En local se guarda en una carpeta de la PC; en línea, en Neon Object Storage, con el mismo código. Las fotos de la landing sí son públicas, y Dirección confirma antes de subirlas que no se reconoce a nadie.
 
 **88. ¿Qué tan seguro es poner datos de niños en la nube gratuita?**
 La demo usa datos ficticios. En producción se recomienda el servidor del colegio o un proveedor con acuerdo de datos; igual, los datos sensibles van cifrados en la base y las conexiones son HTTPS/SSL.

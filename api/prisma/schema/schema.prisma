@@ -1631,9 +1631,10 @@ model AlertFollowUp {
 
 /// Archivo privado. Los bytes van cifrados en una carpeta local o en Neon (`FILES_DRIVER`);
 /// aquí solo están sus datos. Nunca fotos del rostro de estudiantes ni familiares.
+/// Excepción a «privado»: las de WEBSITE se muestran en la landing.
 model StoredFile {
   id           String   @id @default(uuid())
-  kind         String   @db.VarChar(30) // JUSTIFICATION
+  kind         String   @db.VarChar(30) // JUSTIFICATION | WEBSITE
   storageKey   String   @unique @map("storage_key")
   contentType  String   @map("content_type") @db.VarChar(60)
   size         Int
@@ -1642,9 +1643,23 @@ model StoredFile {
   createdAt    DateTime @default(now()) @map("created_at")
 
   justification AttendanceJustification?
+  websitePhoto  WebsitePhoto?
 
   @@index([kind, createdAt])
   @@map("stored_files")
+}
+
+/// Foto subida para la landing. Se usa por su id, igual que las de muestra.
+model WebsitePhoto {
+  id        String     @id @default(uuid())
+  label     String     @db.VarChar(60)
+  width     Int
+  height    Int
+  fileId    String     @unique @map("file_id")
+  file      StoredFile @relation(fields: [fileId], references: [id], onDelete: Cascade)
+  createdAt DateTime   @default(now()) @map("created_at")
+
+  @@map("website_photos")
 }
 
 /// Momentos clave (celebraciones de la app) que ya vio cada persona. No vuelven a salir.
