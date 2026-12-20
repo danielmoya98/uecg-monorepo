@@ -116,7 +116,7 @@ export default function SessionsPage() {
         />
       </div>
 
-      <SwissTableContainer sort={sort} sortColumns={SORT_COLUMNS} isFetching={isFetching} isPending={isLoading}>
+      <SwissTableContainer viewId="sessions" sort={sort} sortColumns={SORT_COLUMNS} isFetching={isFetching} isPending={isLoading}>
         <table className="w-full text-left border-collapse text-xs">
           <thead className="sticky top-0 z-10 bg-gray-50 border-b border-uecg-line">
             <tr className="text-micro font-black uppercase tracking-widest text-uecg-gray">

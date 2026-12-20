@@ -42,7 +42,7 @@ export const AssignmentsTable = ({
   const total = periods && assignments.reduce((sum, a) => sum + (periods.get(a.id) ?? 0), 0)
 
   return (
-    <SwissTableContainer sort={sort} sortColumns={SORT_COLUMNS} compact isFetching={isFetching} isPending={isPending}>
+    <SwissTableContainer viewId="assignments" sort={sort} sortColumns={SORT_COLUMNS} compact isFetching={isFetching} isPending={isPending}>
       <table className="w-full text-left border-collapse">
         <thead>
           <tr className="bg-uecg-surface border-b border-uecg-line">

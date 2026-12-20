@@ -238,7 +238,7 @@ export default function StudentsTable({
   sort,
 }: StudentsTableProps) {
   return (
-    <SwissTableContainer sort={sort} sortColumns={SORT_COLUMNS} isFetching={isFetching} isPending={isPending}>
+    <SwissTableContainer viewId="students" sort={sort} sortColumns={SORT_COLUMNS} isFetching={isFetching} isPending={isPending}>
       <table className="w-full text-left border-collapse">
         {/* Cabecera Fija Sticky */}
         <thead className="sticky top-0 z-20 bg-gray-50 dark:bg-uecg-card border-b border-uecg-line shadow-sm">

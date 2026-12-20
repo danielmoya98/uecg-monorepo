@@ -1,6 +1,7 @@
 import React from 'react'
 import type { TableSort } from '@/shared/lib/table-sort'
 import { SortMenu } from './sort-th'
+import { SwissTableView } from './swiss-table-view'
 
 export interface SwissTableContainerProps extends React.HTMLAttributes<HTMLDivElement> {
   children: React.ReactNode
@@ -14,6 +15,10 @@ export interface SwissTableContainerProps extends React.HTMLAttributes<HTMLDivEl
   /** Con los dos, en celular aparece «Ordenar por» (los encabezados `SortTh` no se ven allí). */
   sort?: TableSort
   sortColumns?: Record<string, string>
+  /** Identifica la tabla: agrega el botón «Vista» (columnas visibles y espaciado). */
+  viewId?: string
+  /** Encabezados que no se pueden ocultar, además del primero y las acciones. */
+  fixedColumns?: string[]
   className?: string
 }
 
@@ -30,6 +35,8 @@ export function SwissTableContainer({
   flush = false,
   sort,
   sortColumns,
+  viewId,
+  fixedColumns,
   className = '',
   ...rest
 }: SwissTableContainerProps) {
@@ -44,6 +51,7 @@ export function SwissTableContainer({
         isFetching && !isPending ? 'opacity-50 pointer-events-none' : 'opacity-100'
       } ${className}`}
     >
+      {viewId && <SwissTableView viewId={viewId} fixedColumns={fixedColumns} />}
       {sort && sortColumns && <SortMenu sort={sort} columns={sortColumns} />}
       {children}
     </div>

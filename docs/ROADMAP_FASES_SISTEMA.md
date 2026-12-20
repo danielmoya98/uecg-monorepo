@@ -123,7 +123,7 @@ flowchart LR
 
 ### 🎨 Diseño
 
-#### ⏳ Pendiente (TODO prioritario): colores por nivel educativo — observación de la defensa
+#### ✅ Hecho: colores por nivel educativo — observación de la defensa
 * **Origen:** observación del tribunal en la defensa del proyecto de grado (2026-12-17).
 * **Qué se pide:** que el color ayude a leer la interfaz. Hoy, en la población escolar, el color distingue el género (rosa y azul), pero no el nivel. Debería haber un color para Primaria, otro para Secundaria (y otro para Inicial), aplicado igual en todas las pantallas donde convenga.
 * **Problemas encontrados:**
@@ -155,7 +155,7 @@ flowchart LR
 
 ### 📄 Reportes
 
-#### ⏳ Pendiente (TODO prioritario): visor de PDF antes de descargar y reportes sin leyendas de estado — observación de la defensa
+#### ✅ Hecho: visor de PDF antes de descargar y reportes sin leyendas de estado — observación de la defensa
 * **Origen:** corrección pedida por el tribunal en la defensa del proyecto de grado (2026-12-17).
 * **Qué se pide:**
   1. Que los reportes **se abran primero en un visor de PDF dentro del sistema**, y que descargarlos sea opcional.

@@ -125,7 +125,7 @@ export default function PhysicalSpacesTable({
   const rows = sortRows(spaces, sort.value, SORT_KEYS)
 
   return (
-    <SwissTableContainer sort={sort} sortColumns={SORT_COLUMNS} isPending={isPending}>
+    <SwissTableContainer viewId="physical-spaces" sort={sort} sortColumns={SORT_COLUMNS} isPending={isPending}>
       <table className="w-full text-left border-collapse">
         <thead>
           <tr className="bg-gray-50 border-b border-uecg-line">

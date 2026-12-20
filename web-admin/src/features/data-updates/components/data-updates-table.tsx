@@ -60,7 +60,7 @@ export const DataUpdatesTable = ({
   const columnCount = 4 + (selection ? 1 : 0) + (hasActions ? 1 : 0)
 
   return (
-    <SwissTableContainer sort={sort} sortColumns={SORT_COLUMNS} isPending={isLoading}>
+    <SwissTableContainer viewId="data-updates" sort={sort} sortColumns={SORT_COLUMNS} isPending={isLoading}>
       <table className="w-full text-left border-collapse min-w-[760px]">
         <thead>
           <tr className="bg-uecg-surface border-b border-uecg-line">

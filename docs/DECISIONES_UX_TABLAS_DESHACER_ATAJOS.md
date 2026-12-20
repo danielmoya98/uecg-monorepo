@@ -1,6 +1,6 @@
 # Decisiones UX del panel web: selección en tablas, deshacer, atajos, sidebar, Regencia, tipografía, exportación de asistencia, Actualizaciones RUDE, encabezados, Carga horaria, migración al sistema de diseño y patrones de interacción
 
-> Estado: **propuesta aprobada para documentar** (16-dic-2026). Aún no implementada salvo donde se indica «Hoy».
+> Estado: **propuesta aprobada** (16-dic-2026). Lo ya implementado se marca como **Hecho** en cada sección y en el §14.
 > Alcance: `web-admin`. No afecta la API salvo donde se marca «requiere API».
 
 ---
@@ -138,7 +138,9 @@ Reglas:
 
 ---
 
-## 4. Encabezado y pie del sidebar (propuesta, pendiente de elegir)
+## 4. Encabezado y pie del sidebar
+
+> **Hecho el 2026-12-20: propuesta A.** Componentes `shared/ui/school-crest.tsx` (el mismo `logo.svg`, pintado con el color del texto) y `shared/ui/layout/sidebar-footer.tsx`. Se usa el escudo completo también en chico; la variante simplificada no se hizo. Lo que sigue describe el problema original.
 
 ### 4.1 Situación actual (`shared/ui/layout/sidebar.tsx`)
 
@@ -242,6 +244,8 @@ Tipos de uso:
 - **Recomendación:** dejar el **RUDE** en Helvetica (imita un formulario oficial) y evaluar Jost para carnet, boletín y credenciales.
 
 ## 7. Selector de período del PDF de asistencia
+
+> **Hecho el 2026-12-20** según §7.2. Los controles compartidos son `WeekNav` y `MonthGrid` (`shared/ui/period-pickers.tsx`) y las fechas, `shared/lib/periods.ts`. La línea de resumen dice «días de lunes a viernes» y no «días hábiles», porque no descuenta los feriados.
 
 Componente: `web-admin/src/features/attendance/components/attendance-export-dialog.tsx`. Lógica del período: `api/src/reports/attendance-sheet.service.ts`.
 
@@ -555,10 +559,10 @@ Decisiones:
 3. ~~Acciones en lote de Población escolar (boletines, carnets) y de Usuarios~~ **Hecho** (§1.3).
 4. Deshacer en salida autónoma, sanciones y continuidad (sin cambios de API).
 5. Deshacer en folder físico y cursos/espacios (requiere API).
-6. Rediseño del encabezado y pie del sidebar (tras elegir A o B y la variante chica del escudo).
+6. ~~Rediseño del encabezado y pie del sidebar.~~ **Hecho** (§4, propuesta A).
 7. ~~Regencia: controles estándar, «Citar al tutor» solo en faltas vigentes (web + API), deshacer en el cambio de estado y cancelación de citaciones al anular.~~ **Hecho** (paso 22).
 8. Tipografía: quitar `font-mono` del panel (`tabular-nums` donde haga falta), teclas en Jost y bloqueo contra regresiones; PDF por separado.
-9. PDF de asistencia: navegador de semanas, cuadrícula de meses de la gestión, topes de fecha y línea de resumen del período.
+9. ~~PDF de asistencia: navegador de semanas, cuadrícula de meses de la gestión, topes de fecha y línea de resumen del período.~~ **Hecho** (§7).
 10. ~~Actualizaciones RUDE: campaña como botón «Pedir actualización» con drawer, pestañas con contador, buscador y filtros estándar, textos de Secretaría y tabla estándar.~~ **Hecho** (paso 22).
 11. `PageHeader`: acciones sin encogerse, alineadas a la derecha al bajar, y Población escolar con `PageHeaderButton`.
 12. ~~Carga horaria: lista de cursos con buscador, agrupada por nivel y con avance, panel sin decoración, `SwissSelect` y períodos por semana en la tabla.~~ **Hecho** (paso 22).
@@ -583,7 +587,7 @@ Decisiones:
 | **Esqueletos de carga** | `Skeleton` en 44 archivos, pero `Spinner`/`Loader2` en 92, mezclados sin regla | Primera carga de todas las tablas (filas grises con sus columnas), tarjetas de los dashboards, drawers de detalle (kárdex, informe anual, tutores), grillas de notas y horarios | Esqueleto en la carga inicial; spinner solo en botones y recargas parciales. Mostrarlo solo si tarda más de unos 300 ms | 3 |
 | **Estados de botón** | `Button` ya tiene `loading` + `loadingText`; `SuccessCheck` solo lo usa la planilla de notas; 141 botones hechos a mano (§11.4) | Guardar en todos los drawers (estudiante, usuario, materia, curso, gestión), guardar planilla de notas, publicar notas, enviar aviso, aprobar inscripción, guardar configuración | "Guardar" → "Guardando…" → "✓ Guardado" (1,5 s) → normal. Si falla, vuelve y muestra el mensaje. Deshabilitado con tooltip que explica por qué ("El trimestre está cerrado") | 3 |
 | **Contadores animados** | `AnimatedNumber` existe, pero solo en 2 lugares (`global-metrics-widget`, `departures-history`) | Cifras de los 5 dashboards, contador de la barra de lote, totales de búsqueda, dictamen del cierre de gestión, monitor de asistencia y portería en vivo | No se animan números dentro de tablas ni notas. Se respeta "reducir movimiento" del sistema | 1 |
-| **Progreso de exportación** | **Hecho el 2026-12-19** (`shared/lib/downloads.ts` y `features/exports/components/download-center.tsx`). No necesitó API: los ZIP se recuperan de los avisos guardados. Los PDF viven en memoria y se borran al recargar o cerrar sesión. Ningún ZIP se descarga solo. Las credenciales con contraseña no entran en la lista. Pendiente: boletines en lote y Pre-SIE, que aún no tienen exportación | **Centro de descargas** en la barra superior, junto a la campana | Lista por exportación: en cola → generando con % → lista → error. Acciones **Ver** (visor PDF de `IDEAS_FUTURAS.md` §13), **Descargar** y **Reintentar**. Aviso y sonido al terminar. Cubre boletines y RUDE en lote, carnets, horarios, sábanas, Pre-SIE y planillas de asistencia | 4 |
+| **Progreso de exportación** | **Hecho el 2026-12-19** (`shared/lib/downloads.ts` y `features/exports/components/download-center.tsx`). No necesitó API: los ZIP se recuperan de los avisos guardados. Los PDF viven en memoria y se borran al recargar o cerrar sesión. Ningún ZIP se descarga solo. Las credenciales con contraseña no entran en la lista. La matriz Pre-SIE se exporta a Excel desde su pestaña (2026-12-20): sale al instante y no pasa por la lista | **Centro de descargas** en la barra superior, junto a la campana | Lista por exportación: en cola → generando con % → lista → error. Acciones **Ver** (visor PDF de `IDEAS_FUTURAS.md` §13), **Descargar** y **Reintentar**. Aviso y sonido al terminar. Cubre boletines y RUDE en lote, carnets, horarios, sábanas, Pre-SIE y planillas de asistencia | 4 |
 
 ### 15.2 Información sin saturar
 
@@ -597,7 +601,7 @@ Decisiones:
 
 | Patrón | Hoy | Dónde | Funciones | Dif. |
 |---|---|---|---|---|
-| **Tablas inteligentes** | `SwissTableContainer` y `SwissPagination` existen; 10 tablas con encabezado fijo; **hecho (2026-12-19): ordenan por columna** 13 tablas (`SortTh`; en celular, «Ordenar por»); 15 sin el contenedor (§11.4) | Primero: Población escolar, Inscripciones, Usuarios, Auditoría, Justificaciones, Regencia | Encabezado fijo en todas; hover de fila con acciones al pasar el cursor; ~~ordenar por columna~~ (hecho: las paginadas lo piden a la API con `?sort=columna` o `?sort=-columna`; las completas se ordenan en el panel); mostrar u ocultar columnas y densidad, recordados por usuario; primera columna fija en grillas anchas (notas, Pre-SIE) | 5 |
+| **Tablas inteligentes** | `SwissTableContainer` y `SwissPagination` existen; 10 tablas con encabezado fijo; **hecho (2026-12-19): ordenan por columna** 13 tablas (`SortTh`; en celular, «Ordenar por»); 15 sin el contenedor (§11.4) | Primero: Población escolar, Inscripciones, Usuarios, Auditoría, Justificaciones, Regencia | Encabezado fijo en todas; hover de fila con acciones al pasar el cursor; ~~ordenar por columna~~ (hecho: las paginadas lo piden a la API con `?sort=columna` o `?sort=-columna`; las completas se ordenan en el panel); ~~mostrar u ocultar columnas y densidad, recordados por usuario~~ (hecho el 2026-12-20: botón «Vista» en 13 tablas; se recuerda por persona en cada navegador); primera columna fija en grillas anchas (notas, Pre-SIE) | 5 |
 | **Filtros avanzados** | `SwissSelect` en cada página; solo 1 página tiene "limpiar filtros" | Población escolar (nivel, curso, turno, estado, género, folder), Inscripciones (estado, fecha), Auditoría (usuario, módulo, fechas), Justificaciones (curso, estado, fecha), Regencia (tipo, estado, curso), Usuarios (rol, estado), Actualizaciones RUDE | **Chips de filtros activos** con ✕ y "Limpiar todo"; contador de resultados; **filtros en la URL** (search params de TanStack Router): se pueden compartir y Atrás funciona; más adelante, "Mis vistas" guardadas | 4 |
 | **Menú contextual (⋮)** | `ActionMenu` en 6 archivos; Población escolar tiene muchos botones sueltos por fila (kárdex, retirar, carnet, tutores, informe anual, boletín) | Población escolar, Usuarios, Cursos, Materias, Espacios, Gestiones, Roles, Inscripciones, Citaciones | 1 o 2 acciones frecuentes visibles, el resto en ⋮; destructivas al final, en rojo y separadas; solo las acciones que el rol puede usar. **Duplicar** en materias, cursos (crear un paralelo), períodos de clase, roles y gestión (clonar la anterior) | 3 |
 | **Acciones en lote** | **Hecho el 2026-12-19** (§1.3) | Tabla de §1.3 | Además: contador animado en la barra, confirmación (15.4) en las que notifican, deshacer en las reversibles | 4-5 |

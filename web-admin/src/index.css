@@ -634,6 +634,17 @@ html[data-motion="reduce"] *::after {
     }
 }
 
+/* Espaciado compacto que se elige en «Vista» (swiss-table-view.tsx) */
+@media (min-width: 768px) {
+    [data-dense="true"] ~ table thead th {
+        padding-block: 0.375rem;
+    }
+
+    [data-dense="true"] ~ table > tbody > tr > td:not([colspan]) {
+        padding-block: 0.25rem;
+    }
+}
+
 /* Barras de pestañas: una sola línea con desplazamiento horizontal sin barra visible */
 .swiss-tabs {
     display: flex;
