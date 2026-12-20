@@ -328,6 +328,7 @@ export type EnrollmentWhereInput = {
   sourceEnrollment?: Prisma.XOR<Prisma.EnrollmentNullableScalarRelationFilter, Prisma.EnrollmentWhereInput> | null
   nextEnrollment?: Prisma.XOR<Prisma.EnrollmentNullableScalarRelationFilter, Prisma.EnrollmentWhereInput> | null
   annualSubjectSummaries?: Prisma.AnnualSubjectSummaryListRelationFilter
+  alertFollowUps?: Prisma.AlertFollowUpListRelationFilter
 }
 
 export type EnrollmentOrderByWithRelationInput = {
@@ -361,6 +362,7 @@ export type EnrollmentOrderByWithRelationInput = {
   sourceEnrollment?: Prisma.EnrollmentOrderByWithRelationInput
   nextEnrollment?: Prisma.EnrollmentOrderByWithRelationInput
   annualSubjectSummaries?: Prisma.AnnualSubjectSummaryOrderByRelationAggregateInput
+  alertFollowUps?: Prisma.AlertFollowUpOrderByRelationAggregateInput
 }
 
 export type EnrollmentWhereUniqueInput = Prisma.AtLeast<{
@@ -398,6 +400,7 @@ export type EnrollmentWhereUniqueInput = Prisma.AtLeast<{
   sourceEnrollment?: Prisma.XOR<Prisma.EnrollmentNullableScalarRelationFilter, Prisma.EnrollmentWhereInput> | null
   nextEnrollment?: Prisma.XOR<Prisma.EnrollmentNullableScalarRelationFilter, Prisma.EnrollmentWhereInput> | null
   annualSubjectSummaries?: Prisma.AnnualSubjectSummaryListRelationFilter
+  alertFollowUps?: Prisma.AlertFollowUpListRelationFilter
 }, "id" | "sourceEnrollmentId" | "studentId_academicYearId">
 
 export type EnrollmentOrderByWithAggregationInput = {
@@ -477,6 +480,7 @@ export type EnrollmentCreateInput = {
   sourceEnrollment?: Prisma.EnrollmentCreateNestedOneWithoutNextEnrollmentInput
   nextEnrollment?: Prisma.EnrollmentCreateNestedOneWithoutSourceEnrollmentInput
   annualSubjectSummaries?: Prisma.AnnualSubjectSummaryCreateNestedManyWithoutEnrollmentInput
+  alertFollowUps?: Prisma.AlertFollowUpCreateNestedManyWithoutEnrollmentInput
 }
 
 export type EnrollmentUncheckedCreateInput = {
@@ -506,6 +510,7 @@ export type EnrollmentUncheckedCreateInput = {
   continuousAssessmentScores?: Prisma.ContinuousAssessmentScoreUncheckedCreateNestedManyWithoutEnrollmentInput
   nextEnrollment?: Prisma.EnrollmentUncheckedCreateNestedOneWithoutSourceEnrollmentInput
   annualSubjectSummaries?: Prisma.AnnualSubjectSummaryUncheckedCreateNestedManyWithoutEnrollmentInput
+  alertFollowUps?: Prisma.AlertFollowUpUncheckedCreateNestedManyWithoutEnrollmentInput
 }
 
 export type EnrollmentUpdateInput = {
@@ -535,6 +540,7 @@ export type EnrollmentUpdateInput = {
   sourceEnrollment?: Prisma.EnrollmentUpdateOneWithoutNextEnrollmentNestedInput
   nextEnrollment?: Prisma.EnrollmentUpdateOneWithoutSourceEnrollmentNestedInput
   annualSubjectSummaries?: Prisma.AnnualSubjectSummaryUpdateManyWithoutEnrollmentNestedInput
+  alertFollowUps?: Prisma.AlertFollowUpUpdateManyWithoutEnrollmentNestedInput
 }
 
 export type EnrollmentUncheckedUpdateInput = {
@@ -564,6 +570,7 @@ export type EnrollmentUncheckedUpdateInput = {
   continuousAssessmentScores?: Prisma.ContinuousAssessmentScoreUncheckedUpdateManyWithoutEnrollmentNestedInput
   nextEnrollment?: Prisma.EnrollmentUncheckedUpdateOneWithoutSourceEnrollmentNestedInput
   annualSubjectSummaries?: Prisma.AnnualSubjectSummaryUncheckedUpdateManyWithoutEnrollmentNestedInput
+  alertFollowUps?: Prisma.AlertFollowUpUncheckedUpdateManyWithoutEnrollmentNestedInput
 }
 
 export type EnrollmentCreateManyInput = {
@@ -1007,6 +1014,20 @@ export type EnrollmentUpdateOneRequiredWithoutAnnualSubjectSummariesNestedInput 
   update?: Prisma.XOR<Prisma.XOR<Prisma.EnrollmentUpdateToOneWithWhereWithoutAnnualSubjectSummariesInput, Prisma.EnrollmentUpdateWithoutAnnualSubjectSummariesInput>, Prisma.EnrollmentUncheckedUpdateWithoutAnnualSubjectSummariesInput>
 }
 
+export type EnrollmentCreateNestedOneWithoutAlertFollowUpsInput = {
+  create?: Prisma.XOR<Prisma.EnrollmentCreateWithoutAlertFollowUpsInput, Prisma.EnrollmentUncheckedCreateWithoutAlertFollowUpsInput>
+  connectOrCreate?: Prisma.EnrollmentCreateOrConnectWithoutAlertFollowUpsInput
+  connect?: Prisma.EnrollmentWhereUniqueInput
+}
+
+export type EnrollmentUpdateOneRequiredWithoutAlertFollowUpsNestedInput = {
+  create?: Prisma.XOR<Prisma.EnrollmentCreateWithoutAlertFollowUpsInput, Prisma.EnrollmentUncheckedCreateWithoutAlertFollowUpsInput>
+  connectOrCreate?: Prisma.EnrollmentCreateOrConnectWithoutAlertFollowUpsInput
+  upsert?: Prisma.EnrollmentUpsertWithoutAlertFollowUpsInput
+  connect?: Prisma.EnrollmentWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.EnrollmentUpdateToOneWithWhereWithoutAlertFollowUpsInput, Prisma.EnrollmentUpdateWithoutAlertFollowUpsInput>, Prisma.EnrollmentUncheckedUpdateWithoutAlertFollowUpsInput>
+}
+
 export type EnrollmentCreateWithoutAcademicYearInput = {
   id?: string
   enrollmentType: $Enums.EnrollmentType
@@ -1033,6 +1054,7 @@ export type EnrollmentCreateWithoutAcademicYearInput = {
   sourceEnrollment?: Prisma.EnrollmentCreateNestedOneWithoutNextEnrollmentInput
   nextEnrollment?: Prisma.EnrollmentCreateNestedOneWithoutSourceEnrollmentInput
   annualSubjectSummaries?: Prisma.AnnualSubjectSummaryCreateNestedManyWithoutEnrollmentInput
+  alertFollowUps?: Prisma.AlertFollowUpCreateNestedManyWithoutEnrollmentInput
 }
 
 export type EnrollmentUncheckedCreateWithoutAcademicYearInput = {
@@ -1061,6 +1083,7 @@ export type EnrollmentUncheckedCreateWithoutAcademicYearInput = {
   continuousAssessmentScores?: Prisma.ContinuousAssessmentScoreUncheckedCreateNestedManyWithoutEnrollmentInput
   nextEnrollment?: Prisma.EnrollmentUncheckedCreateNestedOneWithoutSourceEnrollmentInput
   annualSubjectSummaries?: Prisma.AnnualSubjectSummaryUncheckedCreateNestedManyWithoutEnrollmentInput
+  alertFollowUps?: Prisma.AlertFollowUpUncheckedCreateNestedManyWithoutEnrollmentInput
 }
 
 export type EnrollmentCreateOrConnectWithoutAcademicYearInput = {
@@ -1139,6 +1162,7 @@ export type EnrollmentCreateWithoutClassroomInput = {
   sourceEnrollment?: Prisma.EnrollmentCreateNestedOneWithoutNextEnrollmentInput
   nextEnrollment?: Prisma.EnrollmentCreateNestedOneWithoutSourceEnrollmentInput
   annualSubjectSummaries?: Prisma.AnnualSubjectSummaryCreateNestedManyWithoutEnrollmentInput
+  alertFollowUps?: Prisma.AlertFollowUpCreateNestedManyWithoutEnrollmentInput
 }
 
 export type EnrollmentUncheckedCreateWithoutClassroomInput = {
@@ -1167,6 +1191,7 @@ export type EnrollmentUncheckedCreateWithoutClassroomInput = {
   continuousAssessmentScores?: Prisma.ContinuousAssessmentScoreUncheckedCreateNestedManyWithoutEnrollmentInput
   nextEnrollment?: Prisma.EnrollmentUncheckedCreateNestedOneWithoutSourceEnrollmentInput
   annualSubjectSummaries?: Prisma.AnnualSubjectSummaryUncheckedCreateNestedManyWithoutEnrollmentInput
+  alertFollowUps?: Prisma.AlertFollowUpUncheckedCreateNestedManyWithoutEnrollmentInput
 }
 
 export type EnrollmentCreateOrConnectWithoutClassroomInput = {
@@ -1221,6 +1246,7 @@ export type EnrollmentCreateWithoutStudentInput = {
   sourceEnrollment?: Prisma.EnrollmentCreateNestedOneWithoutNextEnrollmentInput
   nextEnrollment?: Prisma.EnrollmentCreateNestedOneWithoutSourceEnrollmentInput
   annualSubjectSummaries?: Prisma.AnnualSubjectSummaryCreateNestedManyWithoutEnrollmentInput
+  alertFollowUps?: Prisma.AlertFollowUpCreateNestedManyWithoutEnrollmentInput
 }
 
 export type EnrollmentUncheckedCreateWithoutStudentInput = {
@@ -1249,6 +1275,7 @@ export type EnrollmentUncheckedCreateWithoutStudentInput = {
   continuousAssessmentScores?: Prisma.ContinuousAssessmentScoreUncheckedCreateNestedManyWithoutEnrollmentInput
   nextEnrollment?: Prisma.EnrollmentUncheckedCreateNestedOneWithoutSourceEnrollmentInput
   annualSubjectSummaries?: Prisma.AnnualSubjectSummaryUncheckedCreateNestedManyWithoutEnrollmentInput
+  alertFollowUps?: Prisma.AlertFollowUpUncheckedCreateNestedManyWithoutEnrollmentInput
 }
 
 export type EnrollmentCreateOrConnectWithoutStudentInput = {
@@ -1303,6 +1330,7 @@ export type EnrollmentCreateWithoutNextEnrollmentInput = {
   continuousAssessmentScores?: Prisma.ContinuousAssessmentScoreCreateNestedManyWithoutEnrollmentInput
   sourceEnrollment?: Prisma.EnrollmentCreateNestedOneWithoutNextEnrollmentInput
   annualSubjectSummaries?: Prisma.AnnualSubjectSummaryCreateNestedManyWithoutEnrollmentInput
+  alertFollowUps?: Prisma.AlertFollowUpCreateNestedManyWithoutEnrollmentInput
 }
 
 export type EnrollmentUncheckedCreateWithoutNextEnrollmentInput = {
@@ -1331,6 +1359,7 @@ export type EnrollmentUncheckedCreateWithoutNextEnrollmentInput = {
   grades?: Prisma.GradeUncheckedCreateNestedManyWithoutEnrollmentInput
   continuousAssessmentScores?: Prisma.ContinuousAssessmentScoreUncheckedCreateNestedManyWithoutEnrollmentInput
   annualSubjectSummaries?: Prisma.AnnualSubjectSummaryUncheckedCreateNestedManyWithoutEnrollmentInput
+  alertFollowUps?: Prisma.AlertFollowUpUncheckedCreateNestedManyWithoutEnrollmentInput
 }
 
 export type EnrollmentCreateOrConnectWithoutNextEnrollmentInput = {
@@ -1364,6 +1393,7 @@ export type EnrollmentCreateWithoutSourceEnrollmentInput = {
   continuousAssessmentScores?: Prisma.ContinuousAssessmentScoreCreateNestedManyWithoutEnrollmentInput
   nextEnrollment?: Prisma.EnrollmentCreateNestedOneWithoutSourceEnrollmentInput
   annualSubjectSummaries?: Prisma.AnnualSubjectSummaryCreateNestedManyWithoutEnrollmentInput
+  alertFollowUps?: Prisma.AlertFollowUpCreateNestedManyWithoutEnrollmentInput
 }
 
 export type EnrollmentUncheckedCreateWithoutSourceEnrollmentInput = {
@@ -1392,6 +1422,7 @@ export type EnrollmentUncheckedCreateWithoutSourceEnrollmentInput = {
   continuousAssessmentScores?: Prisma.ContinuousAssessmentScoreUncheckedCreateNestedManyWithoutEnrollmentInput
   nextEnrollment?: Prisma.EnrollmentUncheckedCreateNestedOneWithoutSourceEnrollmentInput
   annualSubjectSummaries?: Prisma.AnnualSubjectSummaryUncheckedCreateNestedManyWithoutEnrollmentInput
+  alertFollowUps?: Prisma.AlertFollowUpUncheckedCreateNestedManyWithoutEnrollmentInput
 }
 
 export type EnrollmentCreateOrConnectWithoutSourceEnrollmentInput = {
@@ -1436,6 +1467,7 @@ export type EnrollmentUpdateWithoutNextEnrollmentInput = {
   continuousAssessmentScores?: Prisma.ContinuousAssessmentScoreUpdateManyWithoutEnrollmentNestedInput
   sourceEnrollment?: Prisma.EnrollmentUpdateOneWithoutNextEnrollmentNestedInput
   annualSubjectSummaries?: Prisma.AnnualSubjectSummaryUpdateManyWithoutEnrollmentNestedInput
+  alertFollowUps?: Prisma.AlertFollowUpUpdateManyWithoutEnrollmentNestedInput
 }
 
 export type EnrollmentUncheckedUpdateWithoutNextEnrollmentInput = {
@@ -1464,6 +1496,7 @@ export type EnrollmentUncheckedUpdateWithoutNextEnrollmentInput = {
   grades?: Prisma.GradeUncheckedUpdateManyWithoutEnrollmentNestedInput
   continuousAssessmentScores?: Prisma.ContinuousAssessmentScoreUncheckedUpdateManyWithoutEnrollmentNestedInput
   annualSubjectSummaries?: Prisma.AnnualSubjectSummaryUncheckedUpdateManyWithoutEnrollmentNestedInput
+  alertFollowUps?: Prisma.AlertFollowUpUncheckedUpdateManyWithoutEnrollmentNestedInput
 }
 
 export type EnrollmentUpsertWithoutSourceEnrollmentInput = {
@@ -1503,6 +1536,7 @@ export type EnrollmentUpdateWithoutSourceEnrollmentInput = {
   continuousAssessmentScores?: Prisma.ContinuousAssessmentScoreUpdateManyWithoutEnrollmentNestedInput
   nextEnrollment?: Prisma.EnrollmentUpdateOneWithoutSourceEnrollmentNestedInput
   annualSubjectSummaries?: Prisma.AnnualSubjectSummaryUpdateManyWithoutEnrollmentNestedInput
+  alertFollowUps?: Prisma.AlertFollowUpUpdateManyWithoutEnrollmentNestedInput
 }
 
 export type EnrollmentUncheckedUpdateWithoutSourceEnrollmentInput = {
@@ -1531,6 +1565,7 @@ export type EnrollmentUncheckedUpdateWithoutSourceEnrollmentInput = {
   continuousAssessmentScores?: Prisma.ContinuousAssessmentScoreUncheckedUpdateManyWithoutEnrollmentNestedInput
   nextEnrollment?: Prisma.EnrollmentUncheckedUpdateOneWithoutSourceEnrollmentNestedInput
   annualSubjectSummaries?: Prisma.AnnualSubjectSummaryUncheckedUpdateManyWithoutEnrollmentNestedInput
+  alertFollowUps?: Prisma.AlertFollowUpUncheckedUpdateManyWithoutEnrollmentNestedInput
 }
 
 export type EnrollmentCreateWithoutRudeRecordInput = {
@@ -1559,6 +1594,7 @@ export type EnrollmentCreateWithoutRudeRecordInput = {
   sourceEnrollment?: Prisma.EnrollmentCreateNestedOneWithoutNextEnrollmentInput
   nextEnrollment?: Prisma.EnrollmentCreateNestedOneWithoutSourceEnrollmentInput
   annualSubjectSummaries?: Prisma.AnnualSubjectSummaryCreateNestedManyWithoutEnrollmentInput
+  alertFollowUps?: Prisma.AlertFollowUpCreateNestedManyWithoutEnrollmentInput
 }
 
 export type EnrollmentUncheckedCreateWithoutRudeRecordInput = {
@@ -1587,6 +1623,7 @@ export type EnrollmentUncheckedCreateWithoutRudeRecordInput = {
   continuousAssessmentScores?: Prisma.ContinuousAssessmentScoreUncheckedCreateNestedManyWithoutEnrollmentInput
   nextEnrollment?: Prisma.EnrollmentUncheckedCreateNestedOneWithoutSourceEnrollmentInput
   annualSubjectSummaries?: Prisma.AnnualSubjectSummaryUncheckedCreateNestedManyWithoutEnrollmentInput
+  alertFollowUps?: Prisma.AlertFollowUpUncheckedCreateNestedManyWithoutEnrollmentInput
 }
 
 export type EnrollmentCreateOrConnectWithoutRudeRecordInput = {
@@ -1631,6 +1668,7 @@ export type EnrollmentUpdateWithoutRudeRecordInput = {
   sourceEnrollment?: Prisma.EnrollmentUpdateOneWithoutNextEnrollmentNestedInput
   nextEnrollment?: Prisma.EnrollmentUpdateOneWithoutSourceEnrollmentNestedInput
   annualSubjectSummaries?: Prisma.AnnualSubjectSummaryUpdateManyWithoutEnrollmentNestedInput
+  alertFollowUps?: Prisma.AlertFollowUpUpdateManyWithoutEnrollmentNestedInput
 }
 
 export type EnrollmentUncheckedUpdateWithoutRudeRecordInput = {
@@ -1659,6 +1697,7 @@ export type EnrollmentUncheckedUpdateWithoutRudeRecordInput = {
   continuousAssessmentScores?: Prisma.ContinuousAssessmentScoreUncheckedUpdateManyWithoutEnrollmentNestedInput
   nextEnrollment?: Prisma.EnrollmentUncheckedUpdateOneWithoutSourceEnrollmentNestedInput
   annualSubjectSummaries?: Prisma.AnnualSubjectSummaryUncheckedUpdateManyWithoutEnrollmentNestedInput
+  alertFollowUps?: Prisma.AlertFollowUpUncheckedUpdateManyWithoutEnrollmentNestedInput
 }
 
 export type EnrollmentCreateWithoutUpdateRequestsInput = {
@@ -1687,6 +1726,7 @@ export type EnrollmentCreateWithoutUpdateRequestsInput = {
   sourceEnrollment?: Prisma.EnrollmentCreateNestedOneWithoutNextEnrollmentInput
   nextEnrollment?: Prisma.EnrollmentCreateNestedOneWithoutSourceEnrollmentInput
   annualSubjectSummaries?: Prisma.AnnualSubjectSummaryCreateNestedManyWithoutEnrollmentInput
+  alertFollowUps?: Prisma.AlertFollowUpCreateNestedManyWithoutEnrollmentInput
 }
 
 export type EnrollmentUncheckedCreateWithoutUpdateRequestsInput = {
@@ -1715,6 +1755,7 @@ export type EnrollmentUncheckedCreateWithoutUpdateRequestsInput = {
   continuousAssessmentScores?: Prisma.ContinuousAssessmentScoreUncheckedCreateNestedManyWithoutEnrollmentInput
   nextEnrollment?: Prisma.EnrollmentUncheckedCreateNestedOneWithoutSourceEnrollmentInput
   annualSubjectSummaries?: Prisma.AnnualSubjectSummaryUncheckedCreateNestedManyWithoutEnrollmentInput
+  alertFollowUps?: Prisma.AlertFollowUpUncheckedCreateNestedManyWithoutEnrollmentInput
 }
 
 export type EnrollmentCreateOrConnectWithoutUpdateRequestsInput = {
@@ -1759,6 +1800,7 @@ export type EnrollmentUpdateWithoutUpdateRequestsInput = {
   sourceEnrollment?: Prisma.EnrollmentUpdateOneWithoutNextEnrollmentNestedInput
   nextEnrollment?: Prisma.EnrollmentUpdateOneWithoutSourceEnrollmentNestedInput
   annualSubjectSummaries?: Prisma.AnnualSubjectSummaryUpdateManyWithoutEnrollmentNestedInput
+  alertFollowUps?: Prisma.AlertFollowUpUpdateManyWithoutEnrollmentNestedInput
 }
 
 export type EnrollmentUncheckedUpdateWithoutUpdateRequestsInput = {
@@ -1787,6 +1829,7 @@ export type EnrollmentUncheckedUpdateWithoutUpdateRequestsInput = {
   continuousAssessmentScores?: Prisma.ContinuousAssessmentScoreUncheckedUpdateManyWithoutEnrollmentNestedInput
   nextEnrollment?: Prisma.EnrollmentUncheckedUpdateOneWithoutSourceEnrollmentNestedInput
   annualSubjectSummaries?: Prisma.AnnualSubjectSummaryUncheckedUpdateManyWithoutEnrollmentNestedInput
+  alertFollowUps?: Prisma.AlertFollowUpUncheckedUpdateManyWithoutEnrollmentNestedInput
 }
 
 export type EnrollmentCreateWithoutAttendanceRecordsInput = {
@@ -1815,6 +1858,7 @@ export type EnrollmentCreateWithoutAttendanceRecordsInput = {
   sourceEnrollment?: Prisma.EnrollmentCreateNestedOneWithoutNextEnrollmentInput
   nextEnrollment?: Prisma.EnrollmentCreateNestedOneWithoutSourceEnrollmentInput
   annualSubjectSummaries?: Prisma.AnnualSubjectSummaryCreateNestedManyWithoutEnrollmentInput
+  alertFollowUps?: Prisma.AlertFollowUpCreateNestedManyWithoutEnrollmentInput
 }
 
 export type EnrollmentUncheckedCreateWithoutAttendanceRecordsInput = {
@@ -1843,6 +1887,7 @@ export type EnrollmentUncheckedCreateWithoutAttendanceRecordsInput = {
   continuousAssessmentScores?: Prisma.ContinuousAssessmentScoreUncheckedCreateNestedManyWithoutEnrollmentInput
   nextEnrollment?: Prisma.EnrollmentUncheckedCreateNestedOneWithoutSourceEnrollmentInput
   annualSubjectSummaries?: Prisma.AnnualSubjectSummaryUncheckedCreateNestedManyWithoutEnrollmentInput
+  alertFollowUps?: Prisma.AlertFollowUpUncheckedCreateNestedManyWithoutEnrollmentInput
 }
 
 export type EnrollmentCreateOrConnectWithoutAttendanceRecordsInput = {
@@ -1887,6 +1932,7 @@ export type EnrollmentUpdateWithoutAttendanceRecordsInput = {
   sourceEnrollment?: Prisma.EnrollmentUpdateOneWithoutNextEnrollmentNestedInput
   nextEnrollment?: Prisma.EnrollmentUpdateOneWithoutSourceEnrollmentNestedInput
   annualSubjectSummaries?: Prisma.AnnualSubjectSummaryUpdateManyWithoutEnrollmentNestedInput
+  alertFollowUps?: Prisma.AlertFollowUpUpdateManyWithoutEnrollmentNestedInput
 }
 
 export type EnrollmentUncheckedUpdateWithoutAttendanceRecordsInput = {
@@ -1915,6 +1961,7 @@ export type EnrollmentUncheckedUpdateWithoutAttendanceRecordsInput = {
   continuousAssessmentScores?: Prisma.ContinuousAssessmentScoreUncheckedUpdateManyWithoutEnrollmentNestedInput
   nextEnrollment?: Prisma.EnrollmentUncheckedUpdateOneWithoutSourceEnrollmentNestedInput
   annualSubjectSummaries?: Prisma.AnnualSubjectSummaryUncheckedUpdateManyWithoutEnrollmentNestedInput
+  alertFollowUps?: Prisma.AlertFollowUpUncheckedUpdateManyWithoutEnrollmentNestedInput
 }
 
 export type EnrollmentCreateWithoutAttendanceJustificationsInput = {
@@ -1943,6 +1990,7 @@ export type EnrollmentCreateWithoutAttendanceJustificationsInput = {
   sourceEnrollment?: Prisma.EnrollmentCreateNestedOneWithoutNextEnrollmentInput
   nextEnrollment?: Prisma.EnrollmentCreateNestedOneWithoutSourceEnrollmentInput
   annualSubjectSummaries?: Prisma.AnnualSubjectSummaryCreateNestedManyWithoutEnrollmentInput
+  alertFollowUps?: Prisma.AlertFollowUpCreateNestedManyWithoutEnrollmentInput
 }
 
 export type EnrollmentUncheckedCreateWithoutAttendanceJustificationsInput = {
@@ -1971,6 +2019,7 @@ export type EnrollmentUncheckedCreateWithoutAttendanceJustificationsInput = {
   continuousAssessmentScores?: Prisma.ContinuousAssessmentScoreUncheckedCreateNestedManyWithoutEnrollmentInput
   nextEnrollment?: Prisma.EnrollmentUncheckedCreateNestedOneWithoutSourceEnrollmentInput
   annualSubjectSummaries?: Prisma.AnnualSubjectSummaryUncheckedCreateNestedManyWithoutEnrollmentInput
+  alertFollowUps?: Prisma.AlertFollowUpUncheckedCreateNestedManyWithoutEnrollmentInput
 }
 
 export type EnrollmentCreateOrConnectWithoutAttendanceJustificationsInput = {
@@ -2015,6 +2064,7 @@ export type EnrollmentUpdateWithoutAttendanceJustificationsInput = {
   sourceEnrollment?: Prisma.EnrollmentUpdateOneWithoutNextEnrollmentNestedInput
   nextEnrollment?: Prisma.EnrollmentUpdateOneWithoutSourceEnrollmentNestedInput
   annualSubjectSummaries?: Prisma.AnnualSubjectSummaryUpdateManyWithoutEnrollmentNestedInput
+  alertFollowUps?: Prisma.AlertFollowUpUpdateManyWithoutEnrollmentNestedInput
 }
 
 export type EnrollmentUncheckedUpdateWithoutAttendanceJustificationsInput = {
@@ -2043,6 +2093,7 @@ export type EnrollmentUncheckedUpdateWithoutAttendanceJustificationsInput = {
   continuousAssessmentScores?: Prisma.ContinuousAssessmentScoreUncheckedUpdateManyWithoutEnrollmentNestedInput
   nextEnrollment?: Prisma.EnrollmentUncheckedUpdateOneWithoutSourceEnrollmentNestedInput
   annualSubjectSummaries?: Prisma.AnnualSubjectSummaryUncheckedUpdateManyWithoutEnrollmentNestedInput
+  alertFollowUps?: Prisma.AlertFollowUpUncheckedUpdateManyWithoutEnrollmentNestedInput
 }
 
 export type EnrollmentCreateWithoutGradesInput = {
@@ -2071,6 +2122,7 @@ export type EnrollmentCreateWithoutGradesInput = {
   sourceEnrollment?: Prisma.EnrollmentCreateNestedOneWithoutNextEnrollmentInput
   nextEnrollment?: Prisma.EnrollmentCreateNestedOneWithoutSourceEnrollmentInput
   annualSubjectSummaries?: Prisma.AnnualSubjectSummaryCreateNestedManyWithoutEnrollmentInput
+  alertFollowUps?: Prisma.AlertFollowUpCreateNestedManyWithoutEnrollmentInput
 }
 
 export type EnrollmentUncheckedCreateWithoutGradesInput = {
@@ -2099,6 +2151,7 @@ export type EnrollmentUncheckedCreateWithoutGradesInput = {
   continuousAssessmentScores?: Prisma.ContinuousAssessmentScoreUncheckedCreateNestedManyWithoutEnrollmentInput
   nextEnrollment?: Prisma.EnrollmentUncheckedCreateNestedOneWithoutSourceEnrollmentInput
   annualSubjectSummaries?: Prisma.AnnualSubjectSummaryUncheckedCreateNestedManyWithoutEnrollmentInput
+  alertFollowUps?: Prisma.AlertFollowUpUncheckedCreateNestedManyWithoutEnrollmentInput
 }
 
 export type EnrollmentCreateOrConnectWithoutGradesInput = {
@@ -2143,6 +2196,7 @@ export type EnrollmentUpdateWithoutGradesInput = {
   sourceEnrollment?: Prisma.EnrollmentUpdateOneWithoutNextEnrollmentNestedInput
   nextEnrollment?: Prisma.EnrollmentUpdateOneWithoutSourceEnrollmentNestedInput
   annualSubjectSummaries?: Prisma.AnnualSubjectSummaryUpdateManyWithoutEnrollmentNestedInput
+  alertFollowUps?: Prisma.AlertFollowUpUpdateManyWithoutEnrollmentNestedInput
 }
 
 export type EnrollmentUncheckedUpdateWithoutGradesInput = {
@@ -2171,6 +2225,7 @@ export type EnrollmentUncheckedUpdateWithoutGradesInput = {
   continuousAssessmentScores?: Prisma.ContinuousAssessmentScoreUncheckedUpdateManyWithoutEnrollmentNestedInput
   nextEnrollment?: Prisma.EnrollmentUncheckedUpdateOneWithoutSourceEnrollmentNestedInput
   annualSubjectSummaries?: Prisma.AnnualSubjectSummaryUncheckedUpdateManyWithoutEnrollmentNestedInput
+  alertFollowUps?: Prisma.AlertFollowUpUncheckedUpdateManyWithoutEnrollmentNestedInput
 }
 
 export type EnrollmentCreateWithoutContinuousAssessmentScoresInput = {
@@ -2199,6 +2254,7 @@ export type EnrollmentCreateWithoutContinuousAssessmentScoresInput = {
   sourceEnrollment?: Prisma.EnrollmentCreateNestedOneWithoutNextEnrollmentInput
   nextEnrollment?: Prisma.EnrollmentCreateNestedOneWithoutSourceEnrollmentInput
   annualSubjectSummaries?: Prisma.AnnualSubjectSummaryCreateNestedManyWithoutEnrollmentInput
+  alertFollowUps?: Prisma.AlertFollowUpCreateNestedManyWithoutEnrollmentInput
 }
 
 export type EnrollmentUncheckedCreateWithoutContinuousAssessmentScoresInput = {
@@ -2227,6 +2283,7 @@ export type EnrollmentUncheckedCreateWithoutContinuousAssessmentScoresInput = {
   grades?: Prisma.GradeUncheckedCreateNestedManyWithoutEnrollmentInput
   nextEnrollment?: Prisma.EnrollmentUncheckedCreateNestedOneWithoutSourceEnrollmentInput
   annualSubjectSummaries?: Prisma.AnnualSubjectSummaryUncheckedCreateNestedManyWithoutEnrollmentInput
+  alertFollowUps?: Prisma.AlertFollowUpUncheckedCreateNestedManyWithoutEnrollmentInput
 }
 
 export type EnrollmentCreateOrConnectWithoutContinuousAssessmentScoresInput = {
@@ -2271,6 +2328,7 @@ export type EnrollmentUpdateWithoutContinuousAssessmentScoresInput = {
   sourceEnrollment?: Prisma.EnrollmentUpdateOneWithoutNextEnrollmentNestedInput
   nextEnrollment?: Prisma.EnrollmentUpdateOneWithoutSourceEnrollmentNestedInput
   annualSubjectSummaries?: Prisma.AnnualSubjectSummaryUpdateManyWithoutEnrollmentNestedInput
+  alertFollowUps?: Prisma.AlertFollowUpUpdateManyWithoutEnrollmentNestedInput
 }
 
 export type EnrollmentUncheckedUpdateWithoutContinuousAssessmentScoresInput = {
@@ -2299,6 +2357,7 @@ export type EnrollmentUncheckedUpdateWithoutContinuousAssessmentScoresInput = {
   grades?: Prisma.GradeUncheckedUpdateManyWithoutEnrollmentNestedInput
   nextEnrollment?: Prisma.EnrollmentUncheckedUpdateOneWithoutSourceEnrollmentNestedInput
   annualSubjectSummaries?: Prisma.AnnualSubjectSummaryUncheckedUpdateManyWithoutEnrollmentNestedInput
+  alertFollowUps?: Prisma.AlertFollowUpUncheckedUpdateManyWithoutEnrollmentNestedInput
 }
 
 export type EnrollmentCreateWithoutAnnualSubjectSummariesInput = {
@@ -2327,6 +2386,7 @@ export type EnrollmentCreateWithoutAnnualSubjectSummariesInput = {
   continuousAssessmentScores?: Prisma.ContinuousAssessmentScoreCreateNestedManyWithoutEnrollmentInput
   sourceEnrollment?: Prisma.EnrollmentCreateNestedOneWithoutNextEnrollmentInput
   nextEnrollment?: Prisma.EnrollmentCreateNestedOneWithoutSourceEnrollmentInput
+  alertFollowUps?: Prisma.AlertFollowUpCreateNestedManyWithoutEnrollmentInput
 }
 
 export type EnrollmentUncheckedCreateWithoutAnnualSubjectSummariesInput = {
@@ -2355,6 +2415,7 @@ export type EnrollmentUncheckedCreateWithoutAnnualSubjectSummariesInput = {
   grades?: Prisma.GradeUncheckedCreateNestedManyWithoutEnrollmentInput
   continuousAssessmentScores?: Prisma.ContinuousAssessmentScoreUncheckedCreateNestedManyWithoutEnrollmentInput
   nextEnrollment?: Prisma.EnrollmentUncheckedCreateNestedOneWithoutSourceEnrollmentInput
+  alertFollowUps?: Prisma.AlertFollowUpUncheckedCreateNestedManyWithoutEnrollmentInput
 }
 
 export type EnrollmentCreateOrConnectWithoutAnnualSubjectSummariesInput = {
@@ -2399,6 +2460,7 @@ export type EnrollmentUpdateWithoutAnnualSubjectSummariesInput = {
   continuousAssessmentScores?: Prisma.ContinuousAssessmentScoreUpdateManyWithoutEnrollmentNestedInput
   sourceEnrollment?: Prisma.EnrollmentUpdateOneWithoutNextEnrollmentNestedInput
   nextEnrollment?: Prisma.EnrollmentUpdateOneWithoutSourceEnrollmentNestedInput
+  alertFollowUps?: Prisma.AlertFollowUpUpdateManyWithoutEnrollmentNestedInput
 }
 
 export type EnrollmentUncheckedUpdateWithoutAnnualSubjectSummariesInput = {
@@ -2427,6 +2489,139 @@ export type EnrollmentUncheckedUpdateWithoutAnnualSubjectSummariesInput = {
   grades?: Prisma.GradeUncheckedUpdateManyWithoutEnrollmentNestedInput
   continuousAssessmentScores?: Prisma.ContinuousAssessmentScoreUncheckedUpdateManyWithoutEnrollmentNestedInput
   nextEnrollment?: Prisma.EnrollmentUncheckedUpdateOneWithoutSourceEnrollmentNestedInput
+  alertFollowUps?: Prisma.AlertFollowUpUncheckedUpdateManyWithoutEnrollmentNestedInput
+}
+
+export type EnrollmentCreateWithoutAlertFollowUpsInput = {
+  id?: string
+  enrollmentType: $Enums.EnrollmentType
+  status?: $Enums.EnrollmentStatus
+  statusReason?: string | null
+  statusChangedAt?: Date | string | null
+  date?: Date | string
+  receivedDocuments?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  rudeUpdateCount?: number
+  promotionStatus?: $Enums.PromotionStatus
+  promotedClassroomId?: string | null
+  promotionDate?: Date | string | null
+  promotionNotes?: string | null
+  continuity?: $Enums.ContinuityStatus
+  continuityReason?: string | null
+  student: Prisma.StudentCreateNestedOneWithoutEnrollmentsInput
+  classroom: Prisma.ClassroomCreateNestedOneWithoutEnrollmentsInput
+  academicYear: Prisma.AcademicYearCreateNestedOneWithoutEnrollmentsInput
+  rudeRecord?: Prisma.RudeRecordCreateNestedOneWithoutEnrollmentInput
+  updateRequests?: Prisma.DataUpdateRequestCreateNestedManyWithoutEnrollmentInput
+  attendanceRecords?: Prisma.AttendanceRecordCreateNestedManyWithoutEnrollmentInput
+  attendanceJustifications?: Prisma.AttendanceJustificationCreateNestedManyWithoutEnrollmentInput
+  grades?: Prisma.GradeCreateNestedManyWithoutEnrollmentInput
+  continuousAssessmentScores?: Prisma.ContinuousAssessmentScoreCreateNestedManyWithoutEnrollmentInput
+  sourceEnrollment?: Prisma.EnrollmentCreateNestedOneWithoutNextEnrollmentInput
+  nextEnrollment?: Prisma.EnrollmentCreateNestedOneWithoutSourceEnrollmentInput
+  annualSubjectSummaries?: Prisma.AnnualSubjectSummaryCreateNestedManyWithoutEnrollmentInput
+}
+
+export type EnrollmentUncheckedCreateWithoutAlertFollowUpsInput = {
+  id?: string
+  studentId: string
+  classroomId: string
+  academicYearId: string
+  enrollmentType: $Enums.EnrollmentType
+  status?: $Enums.EnrollmentStatus
+  statusReason?: string | null
+  statusChangedAt?: Date | string | null
+  date?: Date | string
+  receivedDocuments?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  rudeUpdateCount?: number
+  promotionStatus?: $Enums.PromotionStatus
+  promotedClassroomId?: string | null
+  promotionDate?: Date | string | null
+  promotionNotes?: string | null
+  continuity?: $Enums.ContinuityStatus
+  continuityReason?: string | null
+  sourceEnrollmentId?: string | null
+  rudeRecord?: Prisma.RudeRecordUncheckedCreateNestedOneWithoutEnrollmentInput
+  updateRequests?: Prisma.DataUpdateRequestUncheckedCreateNestedManyWithoutEnrollmentInput
+  attendanceRecords?: Prisma.AttendanceRecordUncheckedCreateNestedManyWithoutEnrollmentInput
+  attendanceJustifications?: Prisma.AttendanceJustificationUncheckedCreateNestedManyWithoutEnrollmentInput
+  grades?: Prisma.GradeUncheckedCreateNestedManyWithoutEnrollmentInput
+  continuousAssessmentScores?: Prisma.ContinuousAssessmentScoreUncheckedCreateNestedManyWithoutEnrollmentInput
+  nextEnrollment?: Prisma.EnrollmentUncheckedCreateNestedOneWithoutSourceEnrollmentInput
+  annualSubjectSummaries?: Prisma.AnnualSubjectSummaryUncheckedCreateNestedManyWithoutEnrollmentInput
+}
+
+export type EnrollmentCreateOrConnectWithoutAlertFollowUpsInput = {
+  where: Prisma.EnrollmentWhereUniqueInput
+  create: Prisma.XOR<Prisma.EnrollmentCreateWithoutAlertFollowUpsInput, Prisma.EnrollmentUncheckedCreateWithoutAlertFollowUpsInput>
+}
+
+export type EnrollmentUpsertWithoutAlertFollowUpsInput = {
+  update: Prisma.XOR<Prisma.EnrollmentUpdateWithoutAlertFollowUpsInput, Prisma.EnrollmentUncheckedUpdateWithoutAlertFollowUpsInput>
+  create: Prisma.XOR<Prisma.EnrollmentCreateWithoutAlertFollowUpsInput, Prisma.EnrollmentUncheckedCreateWithoutAlertFollowUpsInput>
+  where?: Prisma.EnrollmentWhereInput
+}
+
+export type EnrollmentUpdateToOneWithWhereWithoutAlertFollowUpsInput = {
+  where?: Prisma.EnrollmentWhereInput
+  data: Prisma.XOR<Prisma.EnrollmentUpdateWithoutAlertFollowUpsInput, Prisma.EnrollmentUncheckedUpdateWithoutAlertFollowUpsInput>
+}
+
+export type EnrollmentUpdateWithoutAlertFollowUpsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  enrollmentType?: Prisma.EnumEnrollmentTypeFieldUpdateOperationsInput | $Enums.EnrollmentType
+  status?: Prisma.EnumEnrollmentStatusFieldUpdateOperationsInput | $Enums.EnrollmentStatus
+  statusReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  statusChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  date?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  receivedDocuments?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  rudeUpdateCount?: Prisma.IntFieldUpdateOperationsInput | number
+  promotionStatus?: Prisma.EnumPromotionStatusFieldUpdateOperationsInput | $Enums.PromotionStatus
+  promotedClassroomId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  promotionDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  promotionNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  continuity?: Prisma.EnumContinuityStatusFieldUpdateOperationsInput | $Enums.ContinuityStatus
+  continuityReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  student?: Prisma.StudentUpdateOneRequiredWithoutEnrollmentsNestedInput
+  classroom?: Prisma.ClassroomUpdateOneRequiredWithoutEnrollmentsNestedInput
+  academicYear?: Prisma.AcademicYearUpdateOneRequiredWithoutEnrollmentsNestedInput
+  rudeRecord?: Prisma.RudeRecordUpdateOneWithoutEnrollmentNestedInput
+  updateRequests?: Prisma.DataUpdateRequestUpdateManyWithoutEnrollmentNestedInput
+  attendanceRecords?: Prisma.AttendanceRecordUpdateManyWithoutEnrollmentNestedInput
+  attendanceJustifications?: Prisma.AttendanceJustificationUpdateManyWithoutEnrollmentNestedInput
+  grades?: Prisma.GradeUpdateManyWithoutEnrollmentNestedInput
+  continuousAssessmentScores?: Prisma.ContinuousAssessmentScoreUpdateManyWithoutEnrollmentNestedInput
+  sourceEnrollment?: Prisma.EnrollmentUpdateOneWithoutNextEnrollmentNestedInput
+  nextEnrollment?: Prisma.EnrollmentUpdateOneWithoutSourceEnrollmentNestedInput
+  annualSubjectSummaries?: Prisma.AnnualSubjectSummaryUpdateManyWithoutEnrollmentNestedInput
+}
+
+export type EnrollmentUncheckedUpdateWithoutAlertFollowUpsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  studentId?: Prisma.StringFieldUpdateOperationsInput | string
+  classroomId?: Prisma.StringFieldUpdateOperationsInput | string
+  academicYearId?: Prisma.StringFieldUpdateOperationsInput | string
+  enrollmentType?: Prisma.EnumEnrollmentTypeFieldUpdateOperationsInput | $Enums.EnrollmentType
+  status?: Prisma.EnumEnrollmentStatusFieldUpdateOperationsInput | $Enums.EnrollmentStatus
+  statusReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  statusChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  date?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  receivedDocuments?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  rudeUpdateCount?: Prisma.IntFieldUpdateOperationsInput | number
+  promotionStatus?: Prisma.EnumPromotionStatusFieldUpdateOperationsInput | $Enums.PromotionStatus
+  promotedClassroomId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  promotionDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  promotionNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  continuity?: Prisma.EnumContinuityStatusFieldUpdateOperationsInput | $Enums.ContinuityStatus
+  continuityReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sourceEnrollmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  rudeRecord?: Prisma.RudeRecordUncheckedUpdateOneWithoutEnrollmentNestedInput
+  updateRequests?: Prisma.DataUpdateRequestUncheckedUpdateManyWithoutEnrollmentNestedInput
+  attendanceRecords?: Prisma.AttendanceRecordUncheckedUpdateManyWithoutEnrollmentNestedInput
+  attendanceJustifications?: Prisma.AttendanceJustificationUncheckedUpdateManyWithoutEnrollmentNestedInput
+  grades?: Prisma.GradeUncheckedUpdateManyWithoutEnrollmentNestedInput
+  continuousAssessmentScores?: Prisma.ContinuousAssessmentScoreUncheckedUpdateManyWithoutEnrollmentNestedInput
+  nextEnrollment?: Prisma.EnrollmentUncheckedUpdateOneWithoutSourceEnrollmentNestedInput
+  annualSubjectSummaries?: Prisma.AnnualSubjectSummaryUncheckedUpdateManyWithoutEnrollmentNestedInput
 }
 
 export type EnrollmentCreateManyAcademicYearInput = {
@@ -2475,6 +2670,7 @@ export type EnrollmentUpdateWithoutAcademicYearInput = {
   sourceEnrollment?: Prisma.EnrollmentUpdateOneWithoutNextEnrollmentNestedInput
   nextEnrollment?: Prisma.EnrollmentUpdateOneWithoutSourceEnrollmentNestedInput
   annualSubjectSummaries?: Prisma.AnnualSubjectSummaryUpdateManyWithoutEnrollmentNestedInput
+  alertFollowUps?: Prisma.AlertFollowUpUpdateManyWithoutEnrollmentNestedInput
 }
 
 export type EnrollmentUncheckedUpdateWithoutAcademicYearInput = {
@@ -2503,6 +2699,7 @@ export type EnrollmentUncheckedUpdateWithoutAcademicYearInput = {
   continuousAssessmentScores?: Prisma.ContinuousAssessmentScoreUncheckedUpdateManyWithoutEnrollmentNestedInput
   nextEnrollment?: Prisma.EnrollmentUncheckedUpdateOneWithoutSourceEnrollmentNestedInput
   annualSubjectSummaries?: Prisma.AnnualSubjectSummaryUncheckedUpdateManyWithoutEnrollmentNestedInput
+  alertFollowUps?: Prisma.AlertFollowUpUncheckedUpdateManyWithoutEnrollmentNestedInput
 }
 
 export type EnrollmentUncheckedUpdateManyWithoutAcademicYearInput = {
@@ -2571,6 +2768,7 @@ export type EnrollmentUpdateWithoutClassroomInput = {
   sourceEnrollment?: Prisma.EnrollmentUpdateOneWithoutNextEnrollmentNestedInput
   nextEnrollment?: Prisma.EnrollmentUpdateOneWithoutSourceEnrollmentNestedInput
   annualSubjectSummaries?: Prisma.AnnualSubjectSummaryUpdateManyWithoutEnrollmentNestedInput
+  alertFollowUps?: Prisma.AlertFollowUpUpdateManyWithoutEnrollmentNestedInput
 }
 
 export type EnrollmentUncheckedUpdateWithoutClassroomInput = {
@@ -2599,6 +2797,7 @@ export type EnrollmentUncheckedUpdateWithoutClassroomInput = {
   continuousAssessmentScores?: Prisma.ContinuousAssessmentScoreUncheckedUpdateManyWithoutEnrollmentNestedInput
   nextEnrollment?: Prisma.EnrollmentUncheckedUpdateOneWithoutSourceEnrollmentNestedInput
   annualSubjectSummaries?: Prisma.AnnualSubjectSummaryUncheckedUpdateManyWithoutEnrollmentNestedInput
+  alertFollowUps?: Prisma.AlertFollowUpUncheckedUpdateManyWithoutEnrollmentNestedInput
 }
 
 export type EnrollmentUncheckedUpdateManyWithoutClassroomInput = {
@@ -2667,6 +2866,7 @@ export type EnrollmentUpdateWithoutStudentInput = {
   sourceEnrollment?: Prisma.EnrollmentUpdateOneWithoutNextEnrollmentNestedInput
   nextEnrollment?: Prisma.EnrollmentUpdateOneWithoutSourceEnrollmentNestedInput
   annualSubjectSummaries?: Prisma.AnnualSubjectSummaryUpdateManyWithoutEnrollmentNestedInput
+  alertFollowUps?: Prisma.AlertFollowUpUpdateManyWithoutEnrollmentNestedInput
 }
 
 export type EnrollmentUncheckedUpdateWithoutStudentInput = {
@@ -2695,6 +2895,7 @@ export type EnrollmentUncheckedUpdateWithoutStudentInput = {
   continuousAssessmentScores?: Prisma.ContinuousAssessmentScoreUncheckedUpdateManyWithoutEnrollmentNestedInput
   nextEnrollment?: Prisma.EnrollmentUncheckedUpdateOneWithoutSourceEnrollmentNestedInput
   annualSubjectSummaries?: Prisma.AnnualSubjectSummaryUncheckedUpdateManyWithoutEnrollmentNestedInput
+  alertFollowUps?: Prisma.AlertFollowUpUncheckedUpdateManyWithoutEnrollmentNestedInput
 }
 
 export type EnrollmentUncheckedUpdateManyWithoutStudentInput = {
@@ -2729,6 +2930,7 @@ export type EnrollmentCountOutputType = {
   grades: number
   continuousAssessmentScores: number
   annualSubjectSummaries: number
+  alertFollowUps: number
 }
 
 export type EnrollmentCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -2738,6 +2940,7 @@ export type EnrollmentCountOutputTypeSelect<ExtArgs extends runtime.Types.Extens
   grades?: boolean | EnrollmentCountOutputTypeCountGradesArgs
   continuousAssessmentScores?: boolean | EnrollmentCountOutputTypeCountContinuousAssessmentScoresArgs
   annualSubjectSummaries?: boolean | EnrollmentCountOutputTypeCountAnnualSubjectSummariesArgs
+  alertFollowUps?: boolean | EnrollmentCountOutputTypeCountAlertFollowUpsArgs
 }
 
 /**
@@ -2792,6 +2995,13 @@ export type EnrollmentCountOutputTypeCountAnnualSubjectSummariesArgs<ExtArgs ext
   where?: Prisma.AnnualSubjectSummaryWhereInput
 }
 
+/**
+ * EnrollmentCountOutputType without action
+ */
+export type EnrollmentCountOutputTypeCountAlertFollowUpsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.AlertFollowUpWhereInput
+}
+
 
 export type EnrollmentSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -2824,6 +3034,7 @@ export type EnrollmentSelect<ExtArgs extends runtime.Types.Extensions.InternalAr
   sourceEnrollment?: boolean | Prisma.Enrollment$sourceEnrollmentArgs<ExtArgs>
   nextEnrollment?: boolean | Prisma.Enrollment$nextEnrollmentArgs<ExtArgs>
   annualSubjectSummaries?: boolean | Prisma.Enrollment$annualSubjectSummariesArgs<ExtArgs>
+  alertFollowUps?: boolean | Prisma.Enrollment$alertFollowUpsArgs<ExtArgs>
   _count?: boolean | Prisma.EnrollmentCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["enrollment"]>
 
@@ -2912,6 +3123,7 @@ export type EnrollmentInclude<ExtArgs extends runtime.Types.Extensions.InternalA
   sourceEnrollment?: boolean | Prisma.Enrollment$sourceEnrollmentArgs<ExtArgs>
   nextEnrollment?: boolean | Prisma.Enrollment$nextEnrollmentArgs<ExtArgs>
   annualSubjectSummaries?: boolean | Prisma.Enrollment$annualSubjectSummariesArgs<ExtArgs>
+  alertFollowUps?: boolean | Prisma.Enrollment$alertFollowUpsArgs<ExtArgs>
   _count?: boolean | Prisma.EnrollmentCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type EnrollmentIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -2942,6 +3154,7 @@ export type $EnrollmentPayload<ExtArgs extends runtime.Types.Extensions.Internal
     sourceEnrollment: Prisma.$EnrollmentPayload<ExtArgs> | null
     nextEnrollment: Prisma.$EnrollmentPayload<ExtArgs> | null
     annualSubjectSummaries: Prisma.$AnnualSubjectSummaryPayload<ExtArgs>[]
+    alertFollowUps: Prisma.$AlertFollowUpPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -3374,6 +3587,7 @@ export interface Prisma__EnrollmentClient<T, Null = never, ExtArgs extends runti
   sourceEnrollment<T extends Prisma.Enrollment$sourceEnrollmentArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Enrollment$sourceEnrollmentArgs<ExtArgs>>): Prisma.Prisma__EnrollmentClient<runtime.Types.Result.GetResult<Prisma.$EnrollmentPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   nextEnrollment<T extends Prisma.Enrollment$nextEnrollmentArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Enrollment$nextEnrollmentArgs<ExtArgs>>): Prisma.Prisma__EnrollmentClient<runtime.Types.Result.GetResult<Prisma.$EnrollmentPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   annualSubjectSummaries<T extends Prisma.Enrollment$annualSubjectSummariesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Enrollment$annualSubjectSummariesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AnnualSubjectSummaryPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  alertFollowUps<T extends Prisma.Enrollment$alertFollowUpsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Enrollment$alertFollowUpsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AlertFollowUpPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -4020,6 +4234,30 @@ export type Enrollment$annualSubjectSummariesArgs<ExtArgs extends runtime.Types.
   take?: number
   skip?: number
   distinct?: Prisma.AnnualSubjectSummaryScalarFieldEnum | Prisma.AnnualSubjectSummaryScalarFieldEnum[]
+}
+
+/**
+ * Enrollment.alertFollowUps
+ */
+export type Enrollment$alertFollowUpsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the AlertFollowUp
+   */
+  select?: Prisma.AlertFollowUpSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the AlertFollowUp
+   */
+  omit?: Prisma.AlertFollowUpOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.AlertFollowUpInclude<ExtArgs> | null
+  where?: Prisma.AlertFollowUpWhereInput
+  orderBy?: Prisma.AlertFollowUpOrderByWithRelationInput | Prisma.AlertFollowUpOrderByWithRelationInput[]
+  cursor?: Prisma.AlertFollowUpWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.AlertFollowUpScalarFieldEnum | Prisma.AlertFollowUpScalarFieldEnum[]
 }
 
 /**

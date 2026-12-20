@@ -21,7 +21,7 @@
 | 6 | ⚠️ Subida de archivos (justificaciones con foto) en Neon Object Storage | api + mobile | 5 |
 | 7 | ⚠️ RUDE desde una foto (lectura asistida) | mobile + api | 7 (9 si fuera 100 % automático) |
 | 8 | Búsqueda y comandos por voz en el panel web | web | 3 (6 con comandos) |
-| 9 | Alertas tempranas de estudiantes en riesgo | api + web | 6 |
+| 9 | ✅ Alertas tempranas de estudiantes en riesgo (hecho el 2026-12-20) | api + web | 6 |
 | 10 | ✅ Eventos de dominio en la API (ya se usan) | api | 4 |
 | 11 | App móvil del director (resumen y aprobaciones) | mobile + api | 6 |
 | 12 | Asesor de curso (docente con vista del curso completo) | api + web + mobile | 5 |
@@ -96,7 +96,7 @@ Ver [bocetos de conceptos](ideas/kuntur/conceptos.svg).
 
 | Idea | Dificultad | Nota |
 |---|---|---|
-| Alertas tempranas: estudiantes en riesgo (notas que bajan + faltas) | 6 | Mayor valor académico. Reglas simples primero, sin IA |
+| ✅ Alertas tempranas: estudiantes en riesgo (notas, faltas y conducta) | 6 | Hecho el 2026-12-20, en «Alertas Tempranas». Dirección ajusta las reglas; la familia no recibe avisos. No cuenta los días en que nadie tomó asistencia |
 | Panel comparativo por curso y materia (promedios, dispersión) | 5 | |
 | Generador de mensajes de WhatsApp (plantilla → copiar → abrir `wa.me`) | 3 | Respeta el canal manual actual |
 | Asistente de inicio de gestión (clonar cursos, materias y asignaciones) | 6 | Ahorra horas en febrero |
@@ -319,7 +319,7 @@ dashboards de `web-admin/src/features/dashboard` y las vistas de `mobile/lib/fea
 | Banco de actividades reutilizables de un año para otro | 4 | |
 | Observaciones de seguimiento por estudiante (registro anecdótico) | 4 | Privadas para el docente, el asesor y la dirección |
 | "¿Cuánto le falta para aprobar?" por estudiante y trimestre | 3 | Calculado con la regla de 51 |
-| Estudiantes en riesgo de sus cursos | 3 | Vista de las alertas tempranas (sección 3) |
+| Estudiantes en riesgo de sus cursos | 3 | Vista de las alertas tempranas (sección 3), que ya existen para Dirección |
 | Horario de atención a padres con reservas | 5 | |
 | Comunicados y autorizaciones a su curso | — | Ver 6.1 |
 
@@ -609,6 +609,6 @@ Que el color ayude a leer la interfaz. Hoy, en la población escolar, el color d
 3. **Cuaderno de comunicados con autorizaciones (6).** Mayor impacto diario para el colegio.
 4. **App móvil del director (6)** y **asesor de curso (5)**. Cubren los vacíos más grandes por rol.
 5. **Momentos clave + Kuntur (6 + 5).** Identidad y experiencia.
-6. **Alertas tempranas (6).**
+6. ✅ **Alertas tempranas (6).**
 7. ⚠️ **Subida de archivos (5)**, luego **RUDE asistido (7)**.
 8. ⚠️ **Canal de anuncios por curso (5)**, y el **chat bidireccional (8)** solo si hace falta.

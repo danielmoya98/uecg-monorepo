@@ -19,6 +19,7 @@ import {
   Megaphone,
   MonitorSmartphone,
   Globe,
+  BellRing,
 } from "lucide-react";
 import type { AppPath } from "./app-paths";
 
@@ -132,6 +133,13 @@ export const MASTER_SIDEBAR_CATEGORIES: NavCategory[] = [
         icon: BookOpen,
         desc: "Reportes globales de calificaciones",
         permissions: ["read:all:Grade"],
+      },
+      {
+        name: "Alertas Tempranas",
+        href: "/early-alerts",
+        icon: BellRing,
+        desc: "Estudiantes en riesgo por notas, faltas o conducta",
+        permissions: ["read:all:Student"],
       },
       {
         name: "Regencia & Disciplina",

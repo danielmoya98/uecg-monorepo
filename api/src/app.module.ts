@@ -34,6 +34,7 @@ import { AnnualClosureModule } from './annual-closure/annual-closure.module';
 import { SystemNotificationsModule } from './system-notifications/system-notifications.module';
 import { CalendarSeasonsModule } from './calendar-seasons/calendar-seasons.module';
 import { WebsiteModule } from './website/website.module';
+import { EarlyAlertsModule } from './early-alerts/early-alerts.module';
 
 @Module({
   imports: [
@@ -69,6 +70,7 @@ import { WebsiteModule } from './website/website.module';
     AnnualClosureModule,
     CalendarSeasonsModule,
     WebsiteModule,
+    EarlyAlertsModule,
   ],
   controllers: [AppController],
   providers: [AppService],
