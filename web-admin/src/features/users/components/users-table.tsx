@@ -48,7 +48,7 @@ export default function UsersTable({ users, isPending, isFetching, onAction, onD
   }
 
   return (
-    <SwissTableContainer sort={sort} sortColumns={SORT_COLUMNS} isFetching={isFetching} isPending={isPending}>
+    <SwissTableContainer viewId="users" sort={sort} sortColumns={SORT_COLUMNS} isFetching={isFetching} isPending={isPending}>
       <table className="w-full text-left border-collapse min-w-[800px]">
         <thead className="sticky top-0 z-20 bg-gray-50 dark:bg-uecg-card border-b border-uecg-line shadow-sm">
           <tr className="bg-gray-50 dark:bg-uecg-card border-b border-uecg-line">

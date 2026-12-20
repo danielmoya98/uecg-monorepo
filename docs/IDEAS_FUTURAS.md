@@ -1,6 +1,6 @@
 # 💡 Ideas futuras — UECG Monorepo
 
-> **Estado:** banco de ideas (TODO futuro). Nada de esto está implementado ni comprometido.
+> **Estado:** banco de ideas (TODO futuro). Lo marcado con ✅ ya está hecho; el resto no está comprometido.
 > Recopilado el 2026-12-16, después de la defensa. Cada idea lleva una **dificultad del 1 al 10**
 > (1 = una tarde, 10 = un proyecto entero) pensada para el equipo actual.
 >
@@ -17,19 +17,19 @@
 | 2 | Mascota Kuntur (arte + animación Rive) | diseño | 5 (8 con arte profesional) |
 | 3 | Cuaderno de comunicados digital con autorizaciones firmadas | api + mobile + web | 6 |
 | 4 | ⚠️ Chat propio por curso | api + mobile + web | 8 |
-| 5 | Modo auditor: antes/después de cada dato | api + web | 6 |
+| 5 | ✅ Modo auditor: antes/después de cada dato (hecho el 2026-12-20; falta «revertir») | api + web | 6 |
 | 6 | ⚠️ Subida de archivos (justificaciones con foto) en Neon Object Storage | api + mobile | 5 |
 | 7 | ⚠️ RUDE desde una foto (lectura asistida) | mobile + api | 7 (9 si fuera 100 % automático) |
 | 8 | Búsqueda y comandos por voz en el panel web | web | 3 (6 con comandos) |
 | 9 | Alertas tempranas de estudiantes en riesgo | api + web | 6 |
-| 10 | Eventos de dominio en la API | api | 4 |
+| 10 | ✅ Eventos de dominio en la API (ya se usan) | api | 4 |
 | 11 | App móvil del director (resumen y aprobaciones) | mobile + api | 6 |
 | 12 | Asesor de curso (docente con vista del curso completo) | api + web + mobile | 5 |
 | 13 | Doble factor para Super Admin y Director | api + web | 5 |
 | 14 | ✅ 🔑 **Delegación temporal de permisos** (observación de la defensa; hecha el 2026-12-19) | api + web + mobile | 5 (6 con padres) |
-| 15 | 🎨 **Colores por nivel educativo** (observación de la defensa, prioridad alta) | web + mobile + landing | 3 |
-| 16 | 📱 **Recordar la última cuenta + huella** (observación de la defensa, prioridad alta) | mobile (+ api en el nivel B) | 4 (6 con el nivel B) |
-| 17 | 📄 **Visor de PDF antes de descargar + reportes sin leyendas de estado** (observación de la defensa, prioridad alta) | web (+ api) | 3 |
+| 15 | ✅ 🎨 **Colores por nivel educativo** (observación de la defensa; hecho) | web + mobile + landing | 3 |
+| 16 | ✅ 📱 **Recordar la última cuenta + huella** (observación de la defensa; hecho el 2026-12-19, falta el nivel B) | mobile (+ api en el nivel B) | 4 (6 con el nivel B) |
+| 17 | ✅ 📄 **Visor de PDF antes de descargar + reportes sin leyendas de estado** (observación de la defensa; hecho) | web (+ api) | 3 |
 
 El detalle de cada área está más abajo. El **orden sugerido** está al final.
 
@@ -84,9 +84,9 @@ Ver [bocetos de conceptos](ideas/kuntur/conceptos.svg).
 | Boletín visual (evolución de notas por trimestre) | 4 | Informativo; el oficial sigue siendo el del SIE |
 | Lectura sin conexión (horario, calendario y notas en caché) | 5 | Complementa el offline-first de la Fase 5 |
 | Widget de pantalla de inicio ("Próxima clase: Física, aula 3") | 6 | APIs distintas en Android e iOS |
-| Justificación de faltas desde la app (texto) | 4 | Con foto: ver 6.1 |
+| ✅ Justificación de faltas desde la app (texto) | 4 | Con foto: ver 6.1 |
 | Recordatorio push el día antes de cada evento del calendario | 3 | Con `api/src/queues` |
-| Modo oscuro y tamaño de letra accesible | 3 | Pensado para tutores mayores |
+| Modo oscuro y tamaño de letra accesible | 3 | ✅ Modo oscuro hecho. Pensado para tutores mayores |
 | Racha de asistencia ("15 días seguidos") | 3 | Alimenta los Momentos clave |
 | Resumen semanal para tutores ("Ana: 0 faltas, 2 notas nuevas") | 4 | Un push por semana, desactivable |
 
@@ -103,7 +103,7 @@ Ver [bocetos de conceptos](ideas/kuntur/conceptos.svg).
 | Vista "mi día" del docente (horario + pendientes) | 4 | |
 | Más acciones en la paleta de comandos y acciones masivas | 3 | `web-admin/src/features/command-palette` |
 | Búsqueda y comandos por voz | 3 / 6 | Ver 8 |
-| Modo auditor | 6 | Ver 5.1 |
+| ✅ Modo auditor | 6 | Ver 5.1 |
 
 ---
 
@@ -143,7 +143,7 @@ Ver [bocetos de conceptos](ideas/kuntur/conceptos.svg).
 
 | Mejora | Dificultad | Por qué |
 |---|---|---|
-| Eventos de dominio (`@nestjs/event-emitter`): `StudentPromoted` → milestone + push + auditoría | 4 | Desacopla módulos; es la base de los Momentos clave |
+| ✅ Eventos de dominio (`@nestjs/event-emitter`): `StudentPromoted` → milestone + push + auditoría | 4 | Desacopla módulos; es la base de los Momentos clave |
 | Repositorios por módulo en vez de Prisma directo en los services | 6 | Tests sin base de datos. Ir módulo por módulo, empezando por `grades` y `annual-closure` |
 | Contrato tipado compartido (OpenAPI → tipos TS para web y modelos Dart para mobile) | 5 | Automatiza la verificación cruzada web/mobile |
 | Errores con códigos de dominio (`GRADE_PERIOD_CLOSED`, …) | 3 | Mensajes iguales en web y mobile |
@@ -429,7 +429,7 @@ La dirección da a **una persona puntual** permiso para una tarea, **por un tiem
 
 ## 11. 🎨 Colores por nivel educativo (observación de la defensa)
 
-> **Prioridad alta.** Observación del tribunal en la defensa (2026-12-17). Solo documentada, sin implementar.
+> **Hecho.** Observación del tribunal en la defensa (2026-12-17). Lo que sigue describe el problema original.
 
 ### 11.1 Qué se pide
 Que el color ayude a leer la interfaz. Hoy, en la población escolar, el color distingue el género, pero no el nivel. Debería haber un color para Primaria, otro para Secundaria (y otro para Inicial), aplicado **igual en todas las pantallas** donde sirva.
@@ -542,7 +542,7 @@ Que el color ayude a leer la interfaz. Hoy, en la población escolar, el color d
 
 ## 13. 📄 Visor de PDF y reportes sin leyendas de estado (observación de la defensa)
 
-> **Prioridad alta.** Corrección pedida por el tribunal en la defensa (2026-12-17). Solo documentada, sin implementar.
+> **Hecho.** Corrección pedida por el tribunal en la defensa (2026-12-17). Lo que sigue describe el problema original.
 
 ### 13.1 Qué se pide
 1. **Ver antes de descargar:** al pedir un reporte, primero se abre un **visor de PDF dentro del sistema**. Descargarlo es opcional.
@@ -603,9 +603,9 @@ Que el color ayude a leer la interfaz. Hoy, en la población escolar, el color d
 
 ## 🧭 Orden sugerido
 
-0. **Observaciones de la defensa:** ✅ delegación temporal de permisos (hecha, sección 10), colores por nivel (3, sección 11), recordar cuenta + huella (4, sección 12, después de `TODO(token-storage)`) y visor de PDF sin leyendas de estado (3, sección 13). Van primero.
-1. **Eventos de dominio (4).** Es infraestructura que habilita lo demás.
-2. **Modo auditor (6).** Da confianza y es la base de la trazabilidad del cuaderno.
+0. **Observaciones de la defensa:** ✅ delegación temporal de permisos (hecha, sección 10), ✅ colores por nivel (sección 11), ✅ recordar cuenta + huella (sección 12, falta el nivel B) y ✅ visor de PDF sin leyendas de estado (sección 13).
+1. ✅ **Eventos de dominio (4).** Es infraestructura que habilita lo demás.
+2. ✅ **Modo auditor (6).** Da confianza y es la base de la trazabilidad del cuaderno.
 3. **Cuaderno de comunicados con autorizaciones (6).** Mayor impacto diario para el colegio.
 4. **App móvil del director (6)** y **asesor de curso (5)**. Cubren los vacíos más grandes por rol.
 5. **Momentos clave + Kuntur (6 + 5).** Identidad y experiencia.

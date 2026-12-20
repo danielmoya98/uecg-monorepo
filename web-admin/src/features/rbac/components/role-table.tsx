@@ -32,7 +32,7 @@ export const RoleTable = ({ roles, isPending = false, onAction, emptyState }: Ro
 
   return (
     <>
-      <SwissTableContainer sort={sort} sortColumns={SORT_COLUMNS} isPending={isPending}>
+      <SwissTableContainer viewId="roles" sort={sort} sortColumns={SORT_COLUMNS} isPending={isPending}>
         <table className="w-full text-left border-collapse min-w-[700px]">
           <thead>
             <tr className="bg-gray-50 dark:bg-uecg-card border-b border-uecg-line">

@@ -52,7 +52,7 @@ export const ClassroomsTable = ({
   }
 
   return (
-    <SwissTableContainer sort={sort} sortColumns={SORT_COLUMNS} isFetching={isFetching} isPending={isPending}>
+    <SwissTableContainer viewId="classrooms" sort={sort} sortColumns={SORT_COLUMNS} isFetching={isFetching} isPending={isPending}>
       <table className="w-full text-left border-collapse whitespace-nowrap">
         <thead className="sticky top-0 z-20 bg-gray-50 dark:bg-uecg-card border-b border-uecg-line shadow-sm">
           <tr className="bg-gray-50 dark:bg-uecg-card border-b border-uecg-line text-uecg-gray font-black text-micro uppercase tracking-widest select-none">

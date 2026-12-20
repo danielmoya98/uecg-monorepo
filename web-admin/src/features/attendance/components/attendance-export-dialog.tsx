@@ -7,21 +7,22 @@ import {
   useAttendanceSheetExport,
   type AttendanceRangeType,
 } from '../hooks/use-attendance-sheet-export'
-import { Spinner, Button, DateField, IconButton } from '@/shared/ui'
+import { Spinner, Button, DateField, IconButton, MonthGrid, WeekNav } from '@/shared/ui'
+import {
+  addDays, clampDay, describePeriod, mondayOf, monthEnd, schoolDays, spanDays, todayIso,
+} from '@/shared/lib/periods'
 import { shiftLabel } from '@/shared/lib/shift-label'
 import { levelClasses } from '@/shared/lib/level-colors'
 
-const todayStr = () => {
-  const d = new Date()
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
-}
-
-const RANGES: Array<{ id: AttendanceRangeType; label: string; hint: string }> = [
-  { id: 'DAY', label: 'Un día', hint: 'La asistencia de la fecha elegida.' },
-  { id: 'WEEK', label: 'Semana', hint: 'Lunes a viernes de la semana que contiene la fecha.' },
-  { id: 'MONTH', label: 'Mes', hint: 'Todos los días hábiles del mes de la fecha.' },
-  { id: 'RANGE', label: 'Rango', hint: 'Entre dos fechas (hasta 42 días).' },
+const RANGES: Array<{ id: AttendanceRangeType; label: string }> = [
+  { id: 'DAY', label: 'Un día' },
+  { id: 'WEEK', label: 'Semana' },
+  { id: 'MONTH', label: 'Mes' },
+  { id: 'RANGE', label: 'Rango' },
 ]
+
+/** Tope de la API para un rango libre (attendance-sheet.service.ts). */
+const MAX_RANGE_DAYS = 42
 
 interface Props {
   open: boolean
@@ -40,9 +41,10 @@ export function AttendanceExportDialog({ open, onClose, defaultClassroomId }: Pr
   const { isExporting, exportSheet } = useAttendanceSheetExport()
 
   const [range, setRange] = useState<AttendanceRangeType>('MONTH')
-  const [date, setDate] = useState(todayStr())
-  const [from, setFrom] = useState(todayStr())
-  const [to, setTo] = useState(todayStr())
+  // Sin elegir nada, el día de hoy (o el último de la gestión, si ya terminó).
+  const [day, setDay] = useState(todayIso)
+  const [rangeFrom, setFrom] = useState(todayIso)
+  const [rangeTo, setTo] = useState(todayIso)
   const [selected, setSelected] = useState<string[] | null>(null)
 
   const classrooms = useMemo(() => options?.classrooms ?? [], [options])
@@ -57,13 +59,43 @@ export function AttendanceExportDialog({ open, onClose, defaultClassroomId }: Pr
   const toggle = (id: string) =>
     setSelected(effective.includes(id) ? effective.filter((x) => x !== id) : [...effective, id])
 
-  const invalidRange = range === 'RANGE' && (!from || !to || to < from)
-  const canSubmit = effective.length > 0 && !invalidRange && !isExporting
+  const today = todayIso()
+  const yearStart = workingYear?.startDate?.slice(0, 10)
+  const yearEnd = workingYear?.endDate?.slice(0, 10)
+  // Topes: desde el inicio de la gestión hasta hoy, o hasta su cierre si ya se cerró.
+  const max = workingYear?.status === 'CLOSED' && yearEnd && yearEnd < today ? yearEnd : today
+  const min = yearStart
+  const notStarted = !!min && min > max
+
+  const anchor = clampDay(day || max, min, max)
+  const monday = mondayOf(anchor)
+  const month = anchor.slice(0, 7)
+  const from = rangeFrom && clampDay(rangeFrom, min, max)
+  const to = rangeTo && clampDay(rangeTo, min, max)
+  const [start, end] = {
+    DAY: [anchor, anchor],
+    WEEK: [monday, addDays(monday, 4)],
+    MONTH: [`${month}-01`, monthEnd(month)],
+    RANGE: [from, to],
+  }[range]
+
+  const problem = notStarted
+    ? 'Esta gestión todavía no empezó: no hay asistencia para exportar.'
+    : !start || !end
+      ? 'Elige las dos fechas.'
+      : end < start
+        ? 'La fecha final no puede ser anterior a la inicial.'
+        : spanDays(start, end) > MAX_RANGE_DAYS
+          ? `El rango máximo es de ${MAX_RANGE_DAYS} días. Para más tiempo, exporta por mes.`
+          : schoolDays(start, end) === 0
+            ? 'Ese período solo tiene fin de semana.'
+            : null
+  const canSubmit = effective.length > 0 && !problem && !isExporting
 
   const submit = async () => {
     const ok = await exportSheet({
       range,
-      ...(range === 'RANGE' ? { from, to } : { date }),
+      ...(range === 'RANGE' ? { from, to } : { date: start }),
       classroomIds: effective.length === classrooms.length ? [] : effective,
       academicYearId: workingYear?.id,
     })
@@ -76,7 +108,7 @@ export function AttendanceExportDialog({ open, onClose, defaultClassroomId }: Pr
         <div className="flex items-center justify-between px-5 py-4 border-b border-uecg-line bg-uecg-dark text-white">
           <div>
             <span className="text-micro font-black uppercase tracking-widest text-gray-300 block">
-              Planilla oficial
+              Planilla de asistencia
             </span>
             <h2 className="text-lg font-black uppercase tracking-tight">Exportar asistencia en PDF</h2>
           </div>
@@ -106,30 +138,46 @@ export function AttendanceExportDialog({ open, onClose, defaultClassroomId }: Pr
                 </button>
               ))}
             </div>
-            <p className="text-caption text-uecg-gray">{RANGES.find((r) => r.id === range)?.hint}</p>
 
-            {range === 'RANGE' ? (
+            {!notStarted && range === 'WEEK' && <WeekNav value={monday} onChange={setDay} min={min} max={max} />}
+            {!notStarted && range === 'MONTH' && (
+              <MonthGrid
+                value={month}
+                onChange={(m) => setDay(`${m}-01`)}
+                from={min ?? `${max.slice(0, 4)}-01-01`}
+                to={yearEnd && yearEnd > max ? yearEnd : max}
+                max={max}
+              />
+            )}
+            {!notStarted && range === 'DAY' && (
+              <label className="flex flex-col gap-1 text-micro font-black uppercase tracking-widest text-uecg-gray">
+                Fecha
+                <DateField value={anchor} min={min} max={max} onChange={(e) => setDay(e.target.value)}
+                  className="font-normal normal-case tracking-normal" />
+              </label>
+            )}
+            {!notStarted && range === 'RANGE' && (
               <div className="grid grid-cols-2 gap-3">
                 <label className="flex flex-col gap-1 text-micro font-black uppercase tracking-widest text-uecg-gray">
                   Desde
-                  <DateField value={from} onChange={(e) => setFrom(e.target.value)}
+                  <DateField value={from} min={min} max={max} onChange={(e) => setFrom(e.target.value)}
                     className="font-normal normal-case tracking-normal" />
                 </label>
                 <label className="flex flex-col gap-1 text-micro font-black uppercase tracking-widest text-uecg-gray">
                   Hasta
-                  <DateField value={to} min={from} onChange={(e) => setTo(e.target.value)}
+                  <DateField value={to} min={from || min} max={max} onChange={(e) => setTo(e.target.value)}
                     className="font-normal normal-case tracking-normal" />
                 </label>
               </div>
-            ) : (
-              <label className="flex flex-col gap-1 text-micro font-black uppercase tracking-widest text-uecg-gray">
-                {range === 'DAY' ? 'Fecha' : range === 'WEEK' ? 'Cualquier día de la semana' : 'Cualquier día del mes'}
-                <DateField value={date} onChange={(e) => setDate(e.target.value)}
-                  className="font-normal normal-case tracking-normal" />
-              </label>
             )}
-            {invalidRange && (
-              <p className="text-caption font-bold text-red-600">La fecha final no puede ser anterior a la inicial.</p>
+
+            {problem ? (
+              <p role="alert" className="text-caption font-bold text-uecg-danger">{problem}</p>
+            ) : (
+              <p aria-live="polite" className="text-caption text-uecg-gray">
+                Se exportará: <strong className="text-uecg-text">{describePeriod(start, end)}</strong>
+                {start !== end && ` · ${schoolDays(start, end)} días de lunes a viernes`}
+              </p>
             )}
           </div>
 

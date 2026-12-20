@@ -60,7 +60,7 @@ const formatAuditDate = (dateString: string) => {
 export const AuditTable = ({ logs, isLoading, emptyState, sort }: AuditTableProps) => {
   const [openId, setOpenId] = useState<string | null>(null)
   return (
-    <SwissTableContainer sort={sort} sortColumns={SORT_COLUMNS} isPending={isLoading}>
+    <SwissTableContainer viewId="audit" fixedColumns={['Acción Realizada']} sort={sort} sortColumns={SORT_COLUMNS} isPending={isLoading}>
       <table className="w-full text-left border-collapse" aria-busy={isLoading}>
         <caption className="sr-only">
           Registro de lo que se hizo en el sistema

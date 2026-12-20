@@ -162,7 +162,7 @@ export default function EnrollmentsTable({
     const columnCount = (canManage ? 4 : 3) + (selection ? 1 : 0);
 
     return (
-        <SwissTableContainer sort={sort} sortColumns={SORT_COLUMNS} isFetching={isFetching} isPending={isPending}>
+        <SwissTableContainer viewId="enrollments" sort={sort} sortColumns={SORT_COLUMNS} isFetching={isFetching} isPending={isPending}>
             <table className="w-full text-left border-collapse">
                 <thead className="sticky top-0 z-20 bg-gray-50 dark:bg-uecg-card border-b border-uecg-line shadow-sm">
                     <tr>

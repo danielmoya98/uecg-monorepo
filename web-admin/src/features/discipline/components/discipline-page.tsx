@@ -589,7 +589,7 @@ export default function DisciplinePage() {
 
       {/* CONTENIDO DE TAB 1: KÁRDEX DISCIPLINARIO */}
       {activeTab === 'kardex' && (
-        <SwissTableContainer sort={list.sort} sortColumns={RECORD_SORT} isFetching={loading}>
+        <SwissTableContainer viewId="discipline-records" fixedColumns={['Estudiante / Curso']} sort={list.sort} sortColumns={RECORD_SORT} isFetching={loading}>
           {loading ? (
             <div className="flex items-center justify-center gap-2 p-16 text-micro font-black uppercase tracking-widest text-uecg-gray">
               <Spinner size="md" label="" className="text-uecg-blue" /> Cargando kárdex disciplinario...
@@ -724,7 +724,7 @@ export default function DisciplinePage() {
 
       {/* CONTENIDO DE TAB 2: CITACIONES A PADRES */}
       {activeTab === 'citations' && (
-        <SwissTableContainer sort={list.sort} sortColumns={CITATION_SORT} isFetching={loading}>
+        <SwissTableContainer viewId="discipline-citations" fixedColumns={['Estudiante / Tutor']} sort={list.sort} sortColumns={CITATION_SORT} isFetching={loading}>
           {loading ? (
             <div className="flex items-center justify-center gap-2 p-16 text-micro font-black uppercase tracking-widest text-uecg-gray">
               <Spinner size="md" label="" className="text-uecg-blue" /> Cargando citaciones a padres...

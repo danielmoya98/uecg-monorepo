@@ -2,7 +2,9 @@ import { Fragment, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { Download, AlertTriangle, CheckCircle2, XCircle, FileSpreadsheet, Eye } from 'lucide-react'
 import { toast } from 'sonner'
+import { downloadBlob } from '@/shared/utils/download'
 import { GradesService } from '../api/grades.service'
+import { preSieWorkbook } from '../lib/pre-sie-xlsx'
 import { DrawerShell, DrawerBody } from '@/shared/ui/drawer-shell'
 import type { PreSieMatrixResponse } from '../types/grades.types'
 import { Button, SkeletonGrid } from '@/shared/ui'
@@ -69,73 +71,13 @@ export const PreSieMatrixTab = ({ classroomId, trimesterId }: PreSieMatrixTabPro
     return iss.severity === filterSeverity
   })
 
-  // Export to CSV
-  const handleExportCSV = () => {
+  const handleExport = () => {
     try {
-      // Header row
-      const headers = ['NRO', 'RUDE', 'ESTUDIANTE', 'ESTADO_MATRICULA']
-      subjects.forEach((s) => {
-        headers.push(
-          `${s.name}_SER`,
-          `${s.name}_SABER`,
-          `${s.name}_HACER`,
-          `${s.name}_AUTO`,
-          `${s.name}_TOTAL`,
-          `${s.name}_REC`,
-          `${s.name}_FINAL`,
-        )
-      })
-      headers.push('ESTADO_CONSISTENCIA')
-
-      const rows: string[][] = []
-
-      students.forEach((st, idx) => {
-        const row = [
-          (idx + 1).toString(),
-          st.rudeCode || '',
-          `"${st.fullName}"`,
-          st.studentStatus,
-        ]
-
-        subjects.forEach((sub) => {
-          const sc = st.subjects[sub.assignmentId]
-          if (sc) {
-            row.push(
-              sc.scoreSer !== null ? sc.scoreSer.toString() : '',
-              sc.scoreSaber !== null ? sc.scoreSaber.toString() : '',
-              sc.scoreHacer !== null ? sc.scoreHacer.toString() : '',
-              sc.scoreAuto !== null ? sc.scoreAuto.toString() : '',
-              sc.totalScore !== null ? sc.totalScore.toString() : '',
-              sc.recoveryScore !== null ? sc.recoveryScore.toString() : '',
-              sc.finalScore !== null ? sc.finalScore.toString() : '',
-            )
-          } else {
-            row.push('', '', '', '', '', '', '')
-          }
-        })
-
-        row.push(st.overallStatus)
-        rows.push(row)
-      })
-
-      const csvContent =
-        'data:text/csv;charset=utf-8,\uFEFF' +
-        [headers.join(';'), ...rows.map((r) => r.join(';'))].join('\n')
-
-      const encodedUri = encodeURI(csvContent)
-      const link = document.createElement('a')
-      link.setAttribute('href', encodedUri)
-      link.setAttribute(
-        'download',
-        `Pre_SIE_${matrix.classroomName}_${matrix.trimesterName}.csv`.replace(/\s+/g, '_'),
-      )
-      document.body.appendChild(link)
-      link.click()
-      document.body.removeChild(link)
-
-      toast.success('Matriz Pre-SIE exportada a CSV exitosamente')
+      const { blob, fileName } = preSieWorkbook(matrix)
+      downloadBlob(blob, fileName)
+      toast.success('Pre-SIE exportado a Excel')
     } catch {
-      toast.error('Error al exportar archivo CSV')
+      toast.error('No se pudo generar el Excel')
     }
   }
 
@@ -320,10 +262,10 @@ export const PreSieMatrixTab = ({ classroomId, trimesterId }: PreSieMatrixTabPro
             )}
 
             <Button variant="dark"
-              onClick={handleExportCSV}
+              onClick={handleExport}
             >
               <Download className="w-4 h-4" />
-              Exportar Pre-SIE (CSV)
+              Exportar a Excel
             </Button>
           </div>
         </div>
