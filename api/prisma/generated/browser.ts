@@ -228,6 +228,16 @@ export type Notification = Prisma.NotificationModel
  */
 export type NoticeBroadcast = Prisma.NoticeBroadcastModel
 /**
+ * Model AlertSettings
+ * Reglas de las alertas tempranas (una sola fila). Sin fila rigen las de `alert-rules.ts`.
+ */
+export type AlertSettings = Prisma.AlertSettingsModel
+/**
+ * Model AlertFollowUp
+ * Lo que se hizo ante una alerta. No se edita ni se borra.
+ */
+export type AlertFollowUp = Prisma.AlertFollowUpModel
+/**
  * Model GradeExtensionRequest
  * 
  */

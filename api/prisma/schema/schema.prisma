@@ -225,6 +225,7 @@ model User {
   givenGrants         PermissionGrant[] @relation("GrantGiver")
   revokedGrants       PermissionGrant[] @relation("GrantRevoker")
   noticeBroadcasts    NoticeBroadcast[]
+  alertFollowUps      AlertFollowUp[]   @relation("AlertFollowUpAuthor")
   calendarSeasonsCreated CalendarSeason[]       @relation("CalendarSeasonCreatedBy")
   calendarSeasonsUpdated CalendarSeason[]       @relation("CalendarSeasonUpdatedBy")
   calendarSeasonChanges  CalendarSeasonChange[]
@@ -700,6 +701,7 @@ model Enrollment {
   nextEnrollment     Enrollment? @relation("EnrollmentRollover")
 
   annualSubjectSummaries AnnualSubjectSummary[]
+  alertFollowUps         AlertFollowUp[]
 
   @@unique([studentId, academicYearId])
 }
@@ -1591,6 +1593,35 @@ model NoticeBroadcast {
 
   @@index([createdAt(sort: Desc)])
   @@map("notice_broadcasts")
+}
+
+// ==========================================
+// ALERTAS TEMPRANAS
+// ==========================================
+
+/// Reglas de las alertas tempranas (una sola fila). Sin fila rigen las de `alert-rules.ts`.
+model AlertSettings {
+  id        String   @id @default("default")
+  rules     Json
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@map("alert_settings")
+}
+
+/// Lo que se hizo ante una alerta. No se edita ni se borra.
+model AlertFollowUp {
+  id           String     @id @default(uuid())
+  enrollmentId String     @map("enrollment_id")
+  enrollment   Enrollment @relation(fields: [enrollmentId], references: [id], onDelete: Cascade)
+  note         String     @db.VarChar(500)
+  /// Motivos que se vieron al atender: { FAILING: 2 }. Si alguno empeora, la alerta vuelve.
+  covered      Json
+  createdById  String     @map("created_by_id")
+  createdBy    User       @relation("AlertFollowUpAuthor", fields: [createdById], references: [id])
+  createdAt    DateTime   @default(now()) @map("created_at")
+
+  @@index([enrollmentId, createdAt])
+  @@map("alert_follow_ups")
 }
 
 // Solicitudes de prórroga que el docente envía a Dirección
