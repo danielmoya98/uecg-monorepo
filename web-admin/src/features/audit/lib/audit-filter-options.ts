@@ -12,4 +12,9 @@ export const RESULTS = [
   { id: 'ERROR', label: 'Con error' },
 ]
 
-export type AuditFilterKey = 'category' | 'userId' | 'role' | 'method' | 'result' | 'from' | 'to'
+export const CHANGES = [
+  { id: 'ALL', label: 'Con o sin cambios' },
+  { id: 'yes', label: 'Solo con cambios de datos' },
+]
+
+export type AuditFilterKey = 'changes' | 'category' | 'userId' | 'role' | 'method' | 'result' | 'from' | 'to'

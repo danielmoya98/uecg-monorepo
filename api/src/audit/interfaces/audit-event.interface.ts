@@ -1,3 +1,5 @@
+import type { ChangeDraft } from '../../prisma/audit-capture';
+
 export interface AuditEvent {
   userId: string | null;
 
@@ -24,6 +26,9 @@ export interface AuditEvent {
   actorRole?: string | null;
 
   actorLabel?: string | null;
+
+  /** Datos que cambió la acción (modo auditor). */
+  changes?: ChangeDraft[];
 
   timestamp: Date;
 }

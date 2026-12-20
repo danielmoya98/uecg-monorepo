@@ -5,7 +5,7 @@ import { dayEnd, dayStart } from "@/shared/lib/bolivia-day";
 import type { AuditFilters, AuditLog, AuditMeta } from "../types/audit.types";
 
 /** Filtros de Auditoría (viven en la URL). */
-const AUDIT_FILTERS = { category: "", userId: "", role: "", method: "", result: "", from: "", to: "" };
+const AUDIT_FILTERS = { category: "", userId: "", role: "", method: "", result: "", changes: "", from: "", to: "" };
 
 export const useAuditData = () => {
   const list = useUrlFilters(AUDIT_FILTERS);

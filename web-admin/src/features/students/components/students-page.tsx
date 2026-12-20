@@ -25,6 +25,7 @@ import StudentActionDrawer from "./StudentActionDrawer";
 import StudentCarnetDrawer from "./StudentCarnetDrawer";
 import GuardianLinksDrawer from "./GuardianLinksDrawer";
 import AnnualReportDrawer from "./AnnualReportDrawer";
+import { HistoryDrawer, type HistoryTarget } from "@/features/audit";
 import type { StudentRow } from '../types/student-row'
 import { classroomLabel } from '@/features/discipline/lib/classroom-label'
 import { GENDER_OPTIONS, levelLabel, optionLabel, SHIFT_OPTIONS, STATUS_OPTIONS } from '../lib/student-filter-options'
@@ -63,6 +64,11 @@ export default function StudentsPage() {
   // Estados visuales locales
   const [viewMode, setViewMode] = useState<"table" | "grid">("table");
   const [guardiansTarget, setGuardiansTarget] = useState<StudentRow | null>(null);
+  const [historyTarget, setHistoryTarget] = useState<HistoryTarget | null>(null);
+  const openHistory = (row: StudentRow) => {
+    const id = row.studentId ?? row.student?.id;
+    if (id) setHistoryTarget({ type: "student", id, name: row.studentName });
+  };
   const [annualTarget, setAnnualTarget] = useState<StudentRow | null>(null);
   const canManageGuardianLinks = can("manage:all", "GuardianLink") || can("manage:all", "all");
   const canReadAnnualReport =
@@ -246,6 +252,7 @@ export default function StudentsPage() {
           onOpenCarnet={openCarnet}
           onOpenGuardians={canManageGuardianLinks ? setGuardiansTarget : undefined}
           onOpenAnnualReport={canReadAnnualReport ? setAnnualTarget : undefined}
+          onOpenHistory={can("read:all", "Audit") ? openHistory : undefined}
           onDownloadBulletin={handleDownloadBulletin}
           capabilities={capabilities}
         />
@@ -260,6 +267,7 @@ export default function StudentsPage() {
           onOpenCarnet={openCarnet}
           onOpenGuardians={canManageGuardianLinks ? setGuardiansTarget : undefined}
           onOpenAnnualReport={canReadAnnualReport ? setAnnualTarget : undefined}
+          onOpenHistory={can("read:all", "Audit") ? openHistory : undefined}
           onDownloadBulletin={handleDownloadBulletin}
           capabilities={capabilities}
         />
@@ -319,6 +327,7 @@ export default function StudentsPage() {
         onClose={() => setGuardiansTarget(null)}
         enrollment={guardiansTarget}
       />
+      <HistoryDrawer target={historyTarget} onClose={() => setHistoryTarget(null)} />
 
     </div>
   );

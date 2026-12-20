@@ -16,6 +16,11 @@ export class QueryAuditDto extends PaginationDto {
   @IsIn(['SUCCESS', 'ERROR'])
   result?: 'SUCCESS' | 'ERROR';
 
+  /** «yes»: solo las acciones que cambiaron datos (modo auditor). */
+  @IsOptional()
+  @IsIn(['yes'])
+  changes?: 'yes';
+
   @IsOptional()
   @IsString()
   @MaxLength(50)

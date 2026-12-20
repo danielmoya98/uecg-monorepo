@@ -27,7 +27,7 @@ export type StepStatus = 'done' | 'todo' | 'blocked' | 'warning' | 'off' | 'soon
 /** Estudiantes que aparecen en la planilla del docente. */
 const GRADED_STATUSES: EnrollmentStatus[] = [EnrollmentStatus.INSCRITO, EnrollmentStatus.OBSERVADO];
 
-const TRIMESTER_LABEL: Record<string, string> = {
+export const TRIMESTER_LABEL: Record<string, string> = {
   PRIMER_TRIMESTRE: '1.er trimestre',
   SEGUNDO_TRIMESTRE: '2.º trimestre',
   TERCER_TRIMESTRE: '3.er trimestre',

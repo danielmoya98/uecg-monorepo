@@ -12,6 +12,6 @@ export const Route = createFileRoute("/_authenticated/audit")({
       throw redirect({ to: "/dashboard" });
     }
   },
-  validateSearch: listSearch('category', 'userId', 'role', 'method', 'result', 'from', 'to'),
+  validateSearch: listSearch('category', 'userId', 'role', 'method', 'result', 'changes', 'from', 'to'),
   gcTime: 0,
 });

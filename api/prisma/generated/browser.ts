@@ -183,6 +183,11 @@ export type GradeSubmissionExtension = Prisma.GradeSubmissionExtensionModel
  */
 export type AuditLog = Prisma.AuditLogModel
 /**
+ * Model AuditChange
+ * Modo auditor: qué dato cambió dentro de una acción, con su antes y su después.
+ */
+export type AuditChange = Prisma.AuditChangeModel
+/**
  * Model TemporaryPickupPass
  * 
  */

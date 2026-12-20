@@ -84,6 +84,7 @@ export const ModelName = {
   ContinuousAssessmentScore: 'ContinuousAssessmentScore',
   GradeSubmissionExtension: 'GradeSubmissionExtension',
   AuditLog: 'AuditLog',
+  AuditChange: 'AuditChange',
   TemporaryPickupPass: 'TemporaryPickupPass',
   StudentDeparture: 'StudentDeparture',
   HallwayCheckLog: 'HallwayCheckLog',
@@ -739,6 +740,21 @@ export const AuditLogScalarFieldEnum = {
 } as const
 
 export type AuditLogScalarFieldEnum = (typeof AuditLogScalarFieldEnum)[keyof typeof AuditLogScalarFieldEnum]
+
+
+export const AuditChangeScalarFieldEnum = {
+  id: 'id',
+  auditLogId: 'auditLogId',
+  entity: 'entity',
+  entityId: 'entityId',
+  studentId: 'studentId',
+  operation: 'operation',
+  label: 'label',
+  diff: 'diff',
+  createdAt: 'createdAt'
+} as const
+
+export type AuditChangeScalarFieldEnum = (typeof AuditChangeScalarFieldEnum)[keyof typeof AuditChangeScalarFieldEnum]
 
 
 export const TemporaryPickupPassScalarFieldEnum = {

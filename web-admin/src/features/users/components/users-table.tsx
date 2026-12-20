@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import type { TableSort } from '@/shared/lib/table-sort'
-import { Edit, Key, KeyRound, PowerOff, UserCheck } from 'lucide-react'
+import { Edit, History, Key, KeyRound, PowerOff, UserCheck } from 'lucide-react'
 import { SwissTableContainer, SwissEmptyState, Skeleton, SelectBox, RowActions, SortTh } from '@/shared/ui'
 import type { BatchSelection } from '@/shared/hooks'
 import type { DisplayUser } from './users-grid'
@@ -18,6 +18,8 @@ interface UsersTableProps {
   onAction: (action: DrawerMode, user: DisplayUser) => void
   /** Abre «Delegar tarea» para esa persona. */
   onDelegate?: (user: DisplayUser) => void
+  /** Abre el historial de cambios de la cuenta (solo quien lee Auditoría). */
+  onHistory?: (user: DisplayUser) => void
   /** Selección para las acciones en lote. */
   selection: BatchSelection<DisplayUser>
   /** Cuenta propia: no se puede elegir para un lote. */
@@ -28,7 +30,7 @@ interface UsersTableProps {
   sort?: TableSort
 }
 
-export default function UsersTable({ users, isPending, isFetching, onAction, onDelegate, selection, currentUserId, emptyState, sort }: UsersTableProps) {
+export default function UsersTable({ users, isPending, isFetching, onAction, onDelegate, onHistory, selection, currentUserId, emptyState, sort }: UsersTableProps) {
   const getInitials = (name: string) => {
     const parts = name.trim().split(' ')
     if (parts.length >= 2) return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase()
@@ -215,6 +217,7 @@ export default function UsersTable({ users, isPending, isFetching, onAction, onD
                       primary={[{ label: 'Editar perfil', icon: <Edit />, onSelect: () => onAction('edit', user) }]}
                       more={[
                         { label: 'Nueva contraseña', icon: <Key />, onSelect: () => onAction('reset', user) },
+                        ...(onHistory ? [{ label: 'Historial de cambios', icon: <History />, onSelect: () => onHistory(user) }] : []),
                         ...(onDelegate && isActive && user.id !== currentUserId && canReceiveTasks(user.role)
                           ? [{ label: 'Delegar tarea', icon: <KeyRound />, onSelect: () => onDelegate(user) }]
                           : []),

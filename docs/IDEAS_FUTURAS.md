@@ -124,6 +124,13 @@ Ver [bocetos de conceptos](ideas/kuntur/conceptos.svg).
 ## 5. ⚙️ API: calidad y mantenibilidad
 
 ### 5.1 Modo auditor: antes y después de cada dato (dificultad 6)
+> **Hecho el 2026-12-20**, salvo «revertir a esta versión».
+> - **Captura:** `api/src/prisma/audit-capture.ts` envuelve el cliente de Prisma y anota `create`/`update`/`delete` de estudiantes, tutores, vínculos, inscripciones, ficha RUDE, notas, asistencia, faltas y citaciones de Regencia, y cuentas. Se envuelve el cliente en vez de usar `$extends` para leer el valor anterior dentro de la misma transacción; si esta se revierte, no se anota nada.
+> - **Datos:** tabla `audit_changes` (uno por registro cambiado), unida a `audit_logs`.
+> - **Protegidos (consta el cambio, no el valor):** carnet, contraseña, correo de recuperación, teléfono y dirección de la cuenta, datos de salud y discapacidad, y el motivo de las justificaciones.
+> - **Conservación:** 730 días (`AUDIT_CHANGES_RETENTION_DAYS`); las acciones sin cambios, 180 (`AUDIT_RETENTION_DAYS`).
+> - **Límite:** lo que cambie una tarea automática (cron) no se anota; hoy ninguna modifica estos datos, solo crean faltas.
+
 * **Hoy:** `AuditLog` guarda método, ruta, código de estado, IP y user agent, pero **no qué datos cambiaron**.
 * **Propuesta:**
   - Extensión de Prisma (`$extends`) que, en `update`/`delete` de modelos sensibles (notas, inscripciones, asistencia, estudiantes, tutores, disciplina), lea el registro antes del cambio y guarde un diff: `{ campo, antes, después }`.

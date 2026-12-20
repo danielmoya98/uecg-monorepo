@@ -12,6 +12,8 @@ import { QueryAuditDto } from './dto/query-audit.dto';
 
 import { AUDIT_CATEGORIES } from './audit-classifier';
 
+import { AuditHistoryService } from './audit-history.service';
+
 import type { AuditEvent } from './interfaces/audit-event.interface';
 import { everyWordIn } from '../common/helpers/search-words';
 import { nullsLast, sortOrder, type SortColumns } from '../common/helpers/sort';
@@ -28,7 +30,10 @@ const AUDIT_SORT: SortColumns<Prisma.AuditLogOrderByWithRelationInput> = {
 export class AuditService {
   private readonly logger = new Logger(AuditService.name);
 
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly history: AuditHistoryService,
+  ) {}
 
   // ======================================================
   // ASYNC AUDIT LISTENER
@@ -39,6 +44,14 @@ export class AuditService {
   })
   async handleAuditLog(event: AuditEvent) {
     try {
+      // Sin el detalle de los cambios, la acción se registra igual.
+      const changes = event.changes?.length
+        ? await this.history.describe(event.changes).catch((error) => {
+            this.logger.error('❌ No se pudo describir qué datos cambiaron', error);
+            return [];
+          })
+        : [];
+
       await this.prisma.auditLog.create({
         data: {
           userId: event.userId,
@@ -62,6 +75,8 @@ export class AuditService {
           actorRole: event.actorRole,
 
           actorLabel: event.actorLabel,
+
+          ...(changes.length && { changes: { createMany: { data: changes } } }),
         },
       });
     } catch (error) {
@@ -127,7 +142,7 @@ export class AuditService {
   // ======================================================
 
   async getLogs(query: QueryAuditDto) {
-    const { page = 1, limit = 10, search, category, method, result, role, userId, from, to } = query;
+    const { page = 1, limit = 10, search, category, method, result, changes, role, userId, from, to } = query;
 
     const skip = (page - 1) * limit;
 
@@ -136,6 +151,7 @@ export class AuditService {
     if (category) and.push({ category });
     if (method) and.push({ method });
     if (userId) and.push({ userId });
+    if (changes) and.push({ changes: { some: {} } });
     if (role) and.push({ actorRole: role });
     if (result === 'SUCCESS') and.push({ statusCode: { lt: 400 } });
     if (result === 'ERROR') and.push({ statusCode: { gte: 400 } });
@@ -183,13 +199,14 @@ export class AuditService {
               role: { select: { name: true } },
             },
           },
+          _count: { select: { changes: true } },
         },
       }),
       this.prisma.auditLog.count({ where: whereCondition }),
     ]);
 
     return {
-      data,
+      data: data.map(({ _count, ...log }) => ({ ...log, changeCount: _count.changes })),
       meta: { total, page, limit, totalPages: Math.ceil(total / limit) },
     };
   }
@@ -243,16 +260,22 @@ export class AuditService {
 
     const retentionDays = Number(process.env.AUDIT_RETENTION_DAYS || 180);
 
-    const retentionDate = new Date();
+    // Lo que cambió datos se guarda más: cubre la gestión entera y la siguiente.
+    const changesDays = Math.max(retentionDays, Number(process.env.AUDIT_CHANGES_RETENTION_DAYS || 730));
 
-    retentionDate.setDate(retentionDate.getDate() - retentionDays);
+    const daysAgo = (days: number) => {
+      const date = new Date();
+      date.setDate(date.getDate() - days);
+      return date;
+    };
 
     try {
       const { count } = await this.prisma.auditLog.deleteMany({
         where: {
-          createdAt: {
-            lt: retentionDate,
-          },
+          OR: [
+            { createdAt: { lt: daysAgo(retentionDays) }, changes: { none: {} } },
+            { createdAt: { lt: daysAgo(changesDays) } },
+          ],
         },
       });
 

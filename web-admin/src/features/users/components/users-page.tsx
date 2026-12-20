@@ -14,6 +14,7 @@ import { UsersBatchBar } from './users-batch-bar'
 import UsersPagination from './users-pagination'
 import UserDrawer from './user-drawer'
 import { DelegationsPanel } from '@/features/delegations/components/delegations-panel'
+import { HistoryDrawer, type HistoryTarget } from '@/features/audit'
 import { DelegateTaskDialog, type DelegateTo } from '@/features/delegations/components/delegate-task-dialog'
 
 export default function UsersPage() {
@@ -55,6 +56,7 @@ export default function UsersPage() {
   const onDelegations = filters.tab === 'delegations'
   // Diálogo «Delegar tarea»: con la persona ya elegida desde su fila, o vacío.
   const [delegate, setDelegate] = useState<{ open: boolean; to: DelegateTo | null }>({ open: false, to: null })
+  const [history, setHistory] = useState<HistoryTarget | null>(null)
   const isSelectable = useCallback((u: DisplayUser) => u.id !== user?.id, [user?.id])
   const selection = useBatchSelection<DisplayUser>(displayUsers, { isSelectable })
 
@@ -145,6 +147,7 @@ export default function UsersPage() {
               isFetching={isFetching}
               onAction={handleAction}
               onDelegate={(u) => setDelegate({ open: true, to: u })}
+              onHistory={can('read:all', 'Audit') ? (u) => setHistory({ type: 'user', id: u.id, name: u.name }) : undefined}
             />
           ) : (
             <UsersGrid emptyState={emptyState}
@@ -179,6 +182,8 @@ export default function UsersPage() {
       {!onDelegations && viewMode === 'table' && (
         <UsersBatchBar selection={selection} canCloseSessions={can('manage:all', 'Session')} />
       )}
+
+      <HistoryDrawer target={history} onClose={() => setHistory(null)} />
 
       {/* DRAWER LATERAL CONTROLADO PORTAL */}
       <UserDrawer

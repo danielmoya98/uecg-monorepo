@@ -99,6 +99,7 @@ export const AuditPage = () => {
               value: RESULTS.find((r) => r.id === values.result)?.label ?? values.result,
               onRemove: () => list.set({ result: '' }),
             },
+            values.changes && { key: 'changes', label: 'Cambios', value: 'Solo con cambios de datos', onRemove: () => list.set({ changes: '' }) },
             values.from && { key: 'from', label: 'Desde', value: dayLabel(values.from), onRemove: () => list.set({ from: '' }) },
             values.to && { key: 'to', label: 'Hasta', value: dayLabel(values.to), onRemove: () => list.set({ to: '' }) },
           ]}

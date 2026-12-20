@@ -601,7 +601,7 @@ Decisiones:
 | **Filtros avanzados** | `SwissSelect` en cada página; solo 1 página tiene "limpiar filtros" | Población escolar (nivel, curso, turno, estado, género, folder), Inscripciones (estado, fecha), Auditoría (usuario, módulo, fechas), Justificaciones (curso, estado, fecha), Regencia (tipo, estado, curso), Usuarios (rol, estado), Actualizaciones RUDE | **Chips de filtros activos** con ✕ y "Limpiar todo"; contador de resultados; **filtros en la URL** (search params de TanStack Router): se pueden compartir y Atrás funciona; más adelante, "Mis vistas" guardadas | 4 |
 | **Menú contextual (⋮)** | `ActionMenu` en 6 archivos; Población escolar tiene muchos botones sueltos por fila (kárdex, retirar, carnet, tutores, informe anual, boletín) | Población escolar, Usuarios, Cursos, Materias, Espacios, Gestiones, Roles, Inscripciones, Citaciones | 1 o 2 acciones frecuentes visibles, el resto en ⋮; destructivas al final, en rojo y separadas; solo las acciones que el rol puede usar. **Duplicar** en materias, cursos (crear un paralelo), períodos de clase, roles y gestión (clonar la anterior) | 3 |
 | **Acciones en lote** | **Hecho el 2026-12-19** (§1.3) | Tabla de §1.3 | Además: contador animado en la barra, confirmación (15.4) en las que notifican, deshacer en las reversibles | 4-5 |
-| **Historial de actividad** | Auditoría es una tabla global y no guarda qué cambió (`IDEAS_FUTURAS.md` §5.1) | Pestaña **"Historial"** en el drawer del estudiante (inscripción, cambios RUDE, notas, faltas, citaciones, salidas); también en usuario, inscripción y nota | Línea de tiempo con ícono por tipo, responsable, fecha y antes/después (requiere el modo auditor) | 5 (6 con antes/después) |
+| **Historial de actividad** | **Hecho el 2026-12-20:** «Historial de cambios» en el menú ⋮ de Población escolar y de Usuarios, y «Ver qué cambió» en cada fila de Auditoría. Las notas y la inscripción se ven dentro del historial del estudiante. Solo para quien lee Auditoría | Pestaña **"Historial"** en el drawer del estudiante (inscripción, cambios RUDE, notas, faltas, citaciones, salidas); también en usuario, inscripción y nota | Línea de tiempo con ícono por tipo, responsable, fecha y antes/después (requiere el modo auditor) | 5 (6 con antes/después) |
 
 ### 15.4 Formularios y confirmaciones
 
@@ -626,7 +626,7 @@ Decisiones:
 | **1. Ganancias rápidas** | Confirmaciones, estados vacíos, tooltips, estados de botón, contadores, regla de esqueletos | Muy visibles, dificultad 1 a 3, sin API |
 | **2. Evitar pérdida de datos** | Cambios sin guardar, validación en línea, deshacer | Protegen el trabajo de docentes y Secretaría |
 | **3. Tablas** | Filtros con chips en la URL, ordenar columnas (API), menús ⋮, lote (§1) | Lo que más usa Secretaría |
-| **4. Centros** | Descargas (junto con el visor PDF), ~~notificaciones~~ (hecho), historial | Requieren API y el modo auditor |
+| **4. Centros** | Descargas (junto con el visor PDF), ~~notificaciones~~ (hecho), ~~historial~~ (hecho) | Requieren API y el modo auditor |
 | Durante todo el proceso | Breadcrumbs, `Stepper`, atajos | Se completan al tocar cada pantalla |
 
 Total aproximado: **50 a 55 puntos de dificultad**, repartidos en tandas que se pueden entregar por separado.
