@@ -56,8 +56,10 @@ npm install
 ### 3. Generación del cliente de Prisma y migraciones
 ```bash
 npx prisma generate
-npx prisma migrate dev
+npx prisma migrate deploy   # crea todas las tablas en una base vacía, o agrega las que falten
+npm run seed                # solo en una base nueva: roles, permisos y datos iniciales
 ```
+> Todo cambio del esquema necesita su migración (`npx prisma migrate dev --name <nombre>`). No uses `prisma db push`: cambia tu base sin dejar migración y las instalaciones nuevas fallan.
 
 ### 4. Iniciar servidor en modo desarrollo
 ```bash
