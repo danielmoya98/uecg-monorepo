@@ -1,5 +1,6 @@
 import { Clock, CheckCircle2, Eye, FileSearch, FolderCheck, FolderMinus, FolderX, Inbox } from 'lucide-react'
-import { Badge, FolderTag, LevelBadge, RowActions, SelectBox, Skeleton, SwissEmptyState, SwissTableContainer } from '@/shared/ui'
+import type { TableSort } from '@/shared/lib/table-sort'
+import { Badge, FolderTag, LevelBadge, RowActions, SelectBox, Skeleton, SwissEmptyState, SwissTableContainer, SortTh } from '@/shared/ui'
 import { classroomLabel } from '@/features/discipline/lib/classroom-label'
 import type { BatchSelection } from '@/shared/hooks'
 import type { RequestTab } from '../lib/request-tabs'
@@ -18,6 +19,8 @@ interface DataUpdatesTableProps {
   onToggleFolder?: (request: DataUpdateRequest) => void
   /** Hay filtros aplicados: la lista vacía no significa «sin solicitudes». */
   filtered?: boolean
+  /** Orden elegido (la página ya entrega las filas ordenadas). */
+  sort?: TableSort
   onClearFilters?: () => void
   /** Sin acciones en lote para el rol, no se pasa y la tabla no muestra casillas. */
   selection?: BatchSelection<DataUpdateRequest>
@@ -30,6 +33,9 @@ const EMPTY: Record<RequestTab, { icon: typeof Inbox; title: string; description
   approved: { icon: CheckCircle2, title: 'Todavía no se aprobó ninguna ficha', description: 'Las que apruebes en esta gestión quedarán en esta lista.' },
   folder: { icon: FolderCheck, title: 'No falta ningún folder', description: 'Todas las fichas enviadas tienen su folder físico en secretaría.' },
 }
+
+/** Columnas por las que se puede ordenar. */
+const SORT_COLUMNS = { student: 'Estudiante', course: 'Curso', date: 'Fecha' }
 
 const TH = 'px-4 py-3 text-micro font-black uppercase tracking-widest text-uecg-gray'
 
@@ -45,6 +51,7 @@ export const DataUpdatesTable = ({
   onReview,
   onToggleFolder,
   filtered = false,
+  sort,
   onClearFilters,
   selection,
   reviewed,
@@ -53,7 +60,7 @@ export const DataUpdatesTable = ({
   const columnCount = 4 + (selection ? 1 : 0) + (hasActions ? 1 : 0)
 
   return (
-    <SwissTableContainer isPending={isLoading}>
+    <SwissTableContainer sort={sort} sortColumns={SORT_COLUMNS} isPending={isLoading}>
       <table className="w-full text-left border-collapse min-w-[760px]">
         <thead>
           <tr className="bg-uecg-surface border-b border-uecg-line">
@@ -67,9 +74,9 @@ export const DataUpdatesTable = ({
                 />
               </th>
             )}
-            <th scope="col" className={TH}>Estudiante</th>
-            <th scope="col" className={TH}>Curso</th>
-            <th scope="col" className={TH}>{tab === 'approved' ? 'Aprobada' : 'Recibida'}</th>
+            <SortTh sort={sort} column="student" className={TH}>Estudiante</SortTh>
+            <SortTh sort={sort} column="course" className={TH}>Curso</SortTh>
+            <SortTh sort={sort} column="date" className={TH}>{tab === 'approved' ? 'Aprobada' : 'Recibida'}</SortTh>
             <th scope="col" className={TH}>Estado</th>
             {hasActions && <th scope="col" className={`${TH} text-center w-28`}>Acciones</th>}
           </tr>

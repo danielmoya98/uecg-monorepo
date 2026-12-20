@@ -1,6 +1,11 @@
+import { sortRows } from '@/shared/lib/table-sort'
+import { useTableSort } from '@/shared/hooks/use-table-sort'
 import { Trash2, UserCheck, BookOpen, CalendarClock } from 'lucide-react'
-import { SwissTableContainer, SwissEmptyState, Skeleton, RowActions } from '@/shared/ui'
+import { SwissTableContainer, SwissEmptyState, Skeleton, RowActions, SortTh } from '@/shared/ui'
 import type { TeacherAssignment } from '../types/teacher-assignments.types'
+
+/** Columnas por las que se puede ordenar. */
+const SORT_COLUMNS = { subject: 'Materia', teacher: 'Docente', periods: 'Períodos' }
 
 interface AssignmentsTableProps {
   assignments: TeacherAssignment[]
@@ -27,17 +32,23 @@ export const AssignmentsTable = ({
   periods,
 }: AssignmentsTableProps) => {
   const columns = canManage ? 4 : 3
+  const sort = useTableSort()
+  const rows = sortRows(assignments, sort.value, {
+    subject: (a) => a.subject.name,
+    teacher: (a) => a.teacher?.fullName,
+    periods: (a) => periods?.get(a.id) ?? 0,
+  })
   const showSkeleton = isPending || (isFetching && assignments.length === 0)
   const total = periods && assignments.reduce((sum, a) => sum + (periods.get(a.id) ?? 0), 0)
 
   return (
-    <SwissTableContainer compact isFetching={isFetching} isPending={isPending}>
+    <SwissTableContainer sort={sort} sortColumns={SORT_COLUMNS} compact isFetching={isFetching} isPending={isPending}>
       <table className="w-full text-left border-collapse">
         <thead>
           <tr className="bg-uecg-surface border-b border-uecg-line">
-            <th scope="col" className={TH}>Materia</th>
-            <th scope="col" className={TH}>Docente</th>
-            <th scope="col" className={`${TH} text-right`}>Períodos por semana</th>
+            <SortTh sort={sort} column="subject" className={TH}>Materia</SortTh>
+            <SortTh sort={sort} column="teacher" className={TH}>Docente</SortTh>
+            <SortTh sort={sort} column="periods" className={`${TH} text-right`}>Períodos por semana</SortTh>
             {canManage && <th scope="col" className={`${TH} text-center w-28`}>Acciones</th>}
           </tr>
         </thead>
@@ -63,7 +74,7 @@ export const AssignmentsTable = ({
               </td>
             </tr>
           ) : (
-            assignments.map((a) => {
+            rows.map((a) => {
               const count = periods?.get(a.id) ?? 0
               return (
                 <tr key={a.id} className="hover:bg-uecg-surface/60 transition-colors">

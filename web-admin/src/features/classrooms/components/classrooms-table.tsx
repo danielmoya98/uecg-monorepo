@@ -1,8 +1,12 @@
 import type { ReactNode } from 'react'
+import type { TableSort } from '@/shared/lib/table-sort'
 import { Copy, Edit3, Trash2, ShieldAlert, MapPin, UserCheck, Users } from 'lucide-react'
-import { SwissTableContainer, SwissEmptyState, Skeleton, RowActions } from '@/shared/ui'
+import { SwissTableContainer, SwissEmptyState, Skeleton, RowActions, SortTh } from '@/shared/ui'
 import { GRADE_DISPLAY_MAP, type Classroom } from '../types/classrooms.types'
 import { levelClasses } from '@/shared/lib/level-colors'
+
+/** Columnas por las que se puede ordenar. */
+const SORT_COLUMNS = { course: 'Curso', shift: 'Turno', capacity: 'Capacidad', room: 'Aula', advisor: 'Tutor' }
 
 interface ClassroomsTableProps {
   classrooms: Classroom[]
@@ -13,6 +17,8 @@ interface ClassroomsTableProps {
   canManage: boolean
   /** Estado vacío que arma la página (sin datos o sin resultados con filtros). */
   emptyState?: ReactNode
+  /** Orden elegido: la lista llega ordenada de la API. */
+  sort?: TableSort
 }
 
 const SHIFT_LABELS: Record<string, string> = {
@@ -29,6 +35,7 @@ export const ClassroomsTable = ({
   onAction,
   canManage,
   emptyState,
+  sort,
 }: ClassroomsTableProps) => {
   if (!currentYearExists && !isPending) {
     return (
@@ -45,16 +52,16 @@ export const ClassroomsTable = ({
   }
 
   return (
-    <SwissTableContainer isFetching={isFetching} isPending={isPending}>
+    <SwissTableContainer sort={sort} sortColumns={SORT_COLUMNS} isFetching={isFetching} isPending={isPending}>
       <table className="w-full text-left border-collapse whitespace-nowrap">
         <thead className="sticky top-0 z-20 bg-gray-50 dark:bg-uecg-card border-b border-uecg-line shadow-sm">
           <tr className="bg-gray-50 dark:bg-uecg-card border-b border-uecg-line text-uecg-gray font-black text-micro uppercase tracking-widest select-none">
-            <th className="px-6 py-3.5 border-r border-uecg-line bg-gray-50 dark:bg-uecg-card">Código / Aula</th>
+            <SortTh sort={sort} column="course" className="px-6 py-3.5 border-r border-uecg-line bg-gray-50 dark:bg-uecg-card">Código / Aula</SortTh>
             <th className="px-6 py-3.5 border-r border-uecg-line bg-gray-50 dark:bg-uecg-card">Nivel Educativo</th>
-            <th className="px-6 py-3.5 border-r border-uecg-line bg-gray-50 dark:bg-uecg-card">Turno</th>
-            <th className="px-6 py-3.5 border-r border-uecg-line text-center bg-gray-50 dark:bg-uecg-card">Capacidad</th>
-            <th className="px-6 py-3.5 border-r border-uecg-line bg-gray-50 dark:bg-uecg-card">Aula Física (Base)</th>
-            <th className="px-6 py-3.5 border-r border-uecg-line bg-gray-50 dark:bg-uecg-card">Asesor / Tutor</th>
+            <SortTh sort={sort} column="shift" className="px-6 py-3.5 border-r border-uecg-line bg-gray-50 dark:bg-uecg-card">Turno</SortTh>
+            <SortTh sort={sort} column="capacity" className="px-6 py-3.5 border-r border-uecg-line text-center bg-gray-50 dark:bg-uecg-card">Capacidad</SortTh>
+            <SortTh sort={sort} column="room" className="px-6 py-3.5 border-r border-uecg-line bg-gray-50 dark:bg-uecg-card">Aula Física (Base)</SortTh>
+            <SortTh sort={sort} column="advisor" className="px-6 py-3.5 border-r border-uecg-line bg-gray-50 dark:bg-uecg-card">Asesor / Tutor</SortTh>
             {canManage && <th className="px-6 py-3.5 text-center bg-gray-50 dark:bg-uecg-card">Acciones</th>}
           </tr>
         </thead>

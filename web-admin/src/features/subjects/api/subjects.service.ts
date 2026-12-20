@@ -9,7 +9,8 @@ export const SubjectsService = {
     search?: string,
     level?: string,
     isActive?: boolean,
-    all?: boolean
+    all?: boolean,
+    sort?: string
   ): Promise<SubjectsResponse> => {
     const params = new URLSearchParams({
       page: page.toString(),
@@ -19,6 +20,7 @@ export const SubjectsService = {
     if (level) params.append('level', level)
     if (typeof isActive === 'boolean') params.append('isActive', isActive.toString())
     if (all) params.append('all', 'true')
+    if (sort) params.append('sort', sort)
 
     const response = await api.get(`/subjects?${params.toString()}`)
     return response.data

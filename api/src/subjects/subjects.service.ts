@@ -8,6 +8,17 @@ import { PrismaService } from '../prisma/prisma.service';
 import { CreateSubjectDto } from './dto/create-subject.dto';
 import { UpdateSubjectDto } from './dto/update-subject.dto';
 import { QuerySubjectsDto } from './dto/query-subjects.dto';
+import { Prisma } from '../../prisma/generated/client';
+import { nullsLast, sortOrder, type SortColumns } from '../common/helpers/sort';
+
+/** Columnas ordenables de Materias. */
+const SUBJECT_SORT: SortColumns<Prisma.SubjectOrderByWithRelationInput> = {
+  name: (dir) => [{ name: dir }, { level: 'asc' }],
+  code: (dir) => [{ code: nullsLast(dir) }, { level: 'asc' }],
+  level: (dir) => [{ level: dir }, { name: 'asc' }],
+  area: (dir) => [{ area: nullsLast(dir) }, { name: 'asc' }],
+  status: (dir) => [{ isActive: dir }, { name: 'asc' }],
+};
 
 @Injectable()
 export class SubjectsService {
@@ -102,7 +113,7 @@ export class SubjectsService {
         where: whereCondition,
         skip,
         take: limit,
-        orderBy: [{ level: 'asc' }, { area: 'asc' }, { name: 'asc' }],
+        orderBy: sortOrder(query.sort, SUBJECT_SORT, [{ level: 'asc' }, { area: 'asc' }, { name: 'asc' }]),
       }),
     ]);
 

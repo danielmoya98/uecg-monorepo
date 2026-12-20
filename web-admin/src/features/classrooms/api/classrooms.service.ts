@@ -22,7 +22,8 @@ export const ClassroomsService = {
     search?: string,
     academicYearId?: string,
     level?: string,
-    shift?: string
+    shift?: string,
+    sort?: string
   ): Promise<ClassroomsResponse> => {
     const params = new URLSearchParams({
       page: page.toString(),
@@ -32,6 +33,7 @@ export const ClassroomsService = {
     if (academicYearId) params.append('academicYearId', academicYearId)
     if (level) params.append('level', level)
     if (shift) params.append('shift', shift)
+    if (sort) params.append('sort', sort)
 
     const response = await api.get(`/classrooms?${params.toString()}`)
     return response.data

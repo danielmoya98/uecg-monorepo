@@ -19,6 +19,7 @@ export const useUsersData = () => {
   // 1. Estados de Filtros y Paginación
   const list = useUrlFilters(USER_FILTERS)
   const { page, q, values: filters } = list
+  const sort = list.sort.value
   const [viewMode, setViewMode] = useState<'table' | 'grid'>('table')
 
   // 2. Estados del Cajón (Drawer)
@@ -33,14 +34,15 @@ export const useUsersData = () => {
     isFetching,
     refetch,
   } = useQuery({
-    queryKey: ['users', page, q, filters],
+    queryKey: ['users', page, q, filters, sort],
     queryFn: () =>
       UsersService.getAll(
         page,
         10,
         q,
         filters.role !== 'Todos' ? filters.role : undefined,
-        filters.status
+        filters.status,
+        sort
       ),
     staleTime: 60 * 1000,
     placeholderData: keepPreviousData,

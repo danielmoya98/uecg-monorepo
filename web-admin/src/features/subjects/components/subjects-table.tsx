@@ -1,8 +1,12 @@
 import type { ReactNode } from 'react'
+import type { TableSort } from '@/shared/lib/table-sort'
 import { Copy, Edit, Trash2 } from 'lucide-react'
-import { SwissTableContainer, SwissEmptyState, Skeleton, RowActions } from '@/shared/ui'
+import { SwissTableContainer, SwissEmptyState, Skeleton, RowActions, SortTh } from '@/shared/ui'
 import type { Subject } from '../types/subjects.types'
 import type { DrawerMode } from '../hooks/use-subjects-data'
+
+/** Columnas por las que se puede ordenar. */
+const SORT_COLUMNS = { name: 'Nombre', code: 'Sigla', level: 'Nivel', area: 'Área', status: 'Estado' }
 
 interface SubjectsTableProps {
   subjects: Subject[]
@@ -13,6 +17,8 @@ interface SubjectsTableProps {
   canManage: boolean
   /** Estado vacío que arma la página (sin datos o sin resultados con filtros). */
   emptyState?: ReactNode
+  /** Orden elegido: la lista llega ordenada de la API. */
+  sort?: TableSort
 }
 
 export default function SubjectsTable({
@@ -22,27 +28,28 @@ export default function SubjectsTable({
   onAction,
   canManage,
   emptyState,
+  sort,
 }: SubjectsTableProps) {
   return (
-    <SwissTableContainer isFetching={isFetching} isPending={isPending}>
+    <SwissTableContainer sort={sort} sortColumns={SORT_COLUMNS} isFetching={isFetching} isPending={isPending}>
       <table className="w-full text-left border-collapse min-w-[700px]">
         <thead className="sticky top-0 z-20 bg-gray-50 dark:bg-uecg-card border-b border-uecg-line shadow-sm">
           <tr className="bg-gray-50 dark:bg-uecg-card border-b border-uecg-line">
-            <th className="px-5 py-3.5 text-micro font-black uppercase tracking-widest text-uecg-gray border-r border-uecg-line bg-gray-50 dark:bg-uecg-card">
+            <SortTh sort={sort} column="name" className="px-5 py-3.5 text-micro font-black uppercase tracking-widest text-uecg-gray border-r border-uecg-line bg-gray-50 dark:bg-uecg-card">
               Nombre de la Asignatura
-            </th>
-            <th className="px-5 py-3.5 text-micro font-black uppercase tracking-widest text-uecg-gray border-r border-uecg-line w-28 text-center bg-gray-50 dark:bg-uecg-card">
+            </SortTh>
+            <SortTh sort={sort} column="code" className="px-5 py-3.5 text-micro font-black uppercase tracking-widest text-uecg-gray border-r border-uecg-line w-28 text-center bg-gray-50 dark:bg-uecg-card">
               Sigla
-            </th>
-            <th className="px-5 py-3.5 text-micro font-black uppercase tracking-widest text-uecg-gray border-r border-uecg-line w-36 text-center bg-gray-50 dark:bg-uecg-card">
+            </SortTh>
+            <SortTh sort={sort} column="level" className="px-5 py-3.5 text-micro font-black uppercase tracking-widest text-uecg-gray border-r border-uecg-line w-36 text-center bg-gray-50 dark:bg-uecg-card">
               Nivel
-            </th>
-            <th className="px-5 py-3.5 text-micro font-black uppercase tracking-widest text-uecg-gray border-r border-uecg-line bg-gray-50 dark:bg-uecg-card">
+            </SortTh>
+            <SortTh sort={sort} column="area" className="px-5 py-3.5 text-micro font-black uppercase tracking-widest text-uecg-gray border-r border-uecg-line bg-gray-50 dark:bg-uecg-card">
               Área de Conocimiento
-            </th>
-            <th className="px-5 py-3.5 text-micro font-black uppercase tracking-widest text-uecg-gray border-r border-uecg-line w-28 text-center bg-gray-50 dark:bg-uecg-card">
+            </SortTh>
+            <SortTh sort={sort} column="status" className="px-5 py-3.5 text-micro font-black uppercase tracking-widest text-uecg-gray border-r border-uecg-line w-28 text-center bg-gray-50 dark:bg-uecg-card">
               Estado
-            </th>
+            </SortTh>
             {canManage && (
               <th className="px-5 py-3.5 text-micro font-black uppercase tracking-widest text-uecg-gray text-center w-24 bg-gray-50 dark:bg-uecg-card">
                 Operación

@@ -43,7 +43,7 @@ export class PaginationDto {
   search?: string;
 
   @ApiPropertyOptional({
-    description: 'Campo de ordenamiento',
+    description: 'Columna para ordenar; con «-» delante, descendente (ej. name, -date)',
   })
   @IsOptional()
   @IsString()

@@ -3,6 +3,14 @@ import { PrismaService } from '../../prisma/prisma.service';
 import { Prisma } from '../../../prisma/generated/client';
 import { QueryAdminSessionsDto } from '../dto/query-admin-sessions.dto';
 import { everyWordIn } from '../../common/helpers/search-words';
+import { nullsLast, sortOrder, type SortColumns } from '../../common/helpers/sort';
+
+/** Columnas ordenables de Sesiones. */
+const SESSION_SORT: SortColumns<Prisma.UserSessionOrderByWithRelationInput> = {
+  user: (dir) => [{ user: { fullName: dir } }, { lastActiveAt: 'desc' }],
+  device: (dir) => [{ deviceName: nullsLast(dir) }, { lastActiveAt: 'desc' }],
+  activity: (dir) => [{ lastActiveAt: dir }],
+};
 
 @Injectable()
 export class AdminSessionsService {
@@ -39,7 +47,7 @@ export class AdminSessionsService {
         where,
         skip,
         take: limit,
-        orderBy: { lastActiveAt: 'desc' },
+        orderBy: sortOrder(query.sort, SESSION_SORT, [{ lastActiveAt: 'desc' }]),
         select: {
           id: true,
           userId: true,

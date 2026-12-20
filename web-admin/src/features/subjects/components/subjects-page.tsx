@@ -17,6 +17,7 @@ export default function SubjectsPage() {
   // 2. Consumimos el Hook Co-localizado Autónomo
   const {
     page,
+    sort,
     setPage,
     searchTerm,
     setSearchTerm,
@@ -104,7 +105,7 @@ export default function SubjectsPage() {
         {/* CONTENIDOS DE LAS VISTAS (Condicional Tabla/Grid) */}
         <div className="w-full mt-2">
           {viewMode === 'table' ? (
-            <SubjectsTable emptyState={emptyState}
+            <SubjectsTable sort={sort} emptyState={emptyState}
               subjects={subjects}
               isPending={isPending}
               isFetching={isFetching}

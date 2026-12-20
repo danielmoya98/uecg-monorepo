@@ -8,6 +8,7 @@ import { SubjectsService } from '../api/subjects.service'
 import { InstitutionsService } from '@/features/institutions/api/institutions.service'
 import type { Subject, SubjectPayload } from '../types/subjects.types'
 import type { ApiError } from '@/shared/api/api-error'
+import { useTableSort } from '@/shared/hooks/use-table-sort'
 import { useResetOnChange } from '@/shared/hooks/use-reset-on-change'
 import { apiErrorMessage } from '@/shared/api/api-error'
 
@@ -23,6 +24,7 @@ export const useSubjectsData = () => {
   const debouncedSearch = useDebounce(searchTerm, 500)
   const [selectedLevel, setSelectedLevel] = useState('')
   const [selectedStatus, setSelectedStatus] = useState<string>('all')
+  const sort = useTableSort()
   const [viewMode, setViewMode] = useState<'table' | 'grid'>('table')
 
   // 2. Estados del Cajón (Drawer)
@@ -38,7 +40,7 @@ export const useSubjectsData = () => {
   const { saved: subjectSaved, done: closeSoon } = useSaveAndClose(isDrawerOpen, closeDrawer)
 
   // Reiniciar paginación al cambiar filtros
-  useResetOnChange([debouncedSearch, selectedLevel, selectedStatus], () => setPage(1))
+  useResetOnChange([debouncedSearch, selectedLevel, selectedStatus, sort.value], () => setPage(1))
 
   // 3. Obtención de Datos de la Institución (para niveles permitidos)
   const { data: institution } = useQuery({
@@ -62,14 +64,16 @@ export const useSubjectsData = () => {
     isFetching,
     refetch,
   } = useQuery({
-    queryKey: ['subjects', page, debouncedSearch, selectedLevel, selectedStatus],
+    queryKey: ['subjects', page, debouncedSearch, selectedLevel, selectedStatus, sort.value],
     queryFn: () =>
       SubjectsService.getAll(
         page,
         10,
         debouncedSearch,
         selectedLevel || undefined,
-        isActiveFilter
+        isActiveFilter,
+        undefined,
+        sort.value
       ),
     staleTime: 60 * 1000,
     placeholderData: keepPreviousData,
@@ -173,6 +177,7 @@ export const useSubjectsData = () => {
     // Filtros y Paginación
     page,
     setPage,
+    sort,
     searchTerm,
     setSearchTerm,
     selectedLevel,

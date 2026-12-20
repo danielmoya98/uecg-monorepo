@@ -116,6 +116,7 @@ export const DataUpdatesPage = () => {
       <DataUpdatesTable
         tab={tab}
         requests={filteredRequests}
+        sort={list.sort}
         isLoading={isLoading}
         isError={isError}
         onRetry={() => void refetch()}

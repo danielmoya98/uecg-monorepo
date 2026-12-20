@@ -119,7 +119,7 @@ export default function UsersPage() {
         {/* CONTENIDOS DE VISTAS (Condicional Tabla/Grid) */}
         <div className="w-full mt-2">
           {viewMode === 'table' ? (
-            <UsersTable emptyState={emptyState}
+            <UsersTable sort={list.sort} emptyState={emptyState}
               selection={selection}
               currentUserId={user?.id}
               users={displayUsers}

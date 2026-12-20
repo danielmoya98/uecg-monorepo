@@ -27,6 +27,8 @@ import type {
 } from '../types/discipline.types';
 import { DrawerShell, DrawerHeader } from '@/shared/ui/drawer-shell';
 import { SwissSearchInput } from '@/shared/ui/swiss-search-input';
+import { SortTh } from '@/shared/ui/sort-th';
+import { sortRows } from '@/shared/lib/table-sort';
 import { SwissTableContainer } from '@/shared/ui/swiss-table-container';
 import { PageHeader, PageHeaderButton } from '@/shared/ui/page-header';
 import { SwissEmptyState } from '@/shared/ui/swiss-empty-state';
@@ -106,9 +108,28 @@ const pickedFromRecord = (r: DisciplinaryRecord): PickedStudent => {
   };
 };
 
+// Orden de las dos tablas (la lista llega completa: se ordena aquí).
+const FAULT_LEVEL: Record<DisciplinaryRecord['faultType'], number> = { LEVE: 1, GRAVE: 2, MUY_GRAVE: 3 };
+const RECORD_SORT = { date: 'Fecha', student: 'Estudiante', fault: 'Tipificación', status: 'Cumplimiento', by: 'Registrado por' };
+const RECORD_KEYS = {
+  date: (r: DisciplinaryRecord) => r.incidentDate,
+  student: (r: DisciplinaryRecord) => studentFullName(r.student),
+  fault: (r: DisciplinaryRecord) => FAULT_LEVEL[r.faultType],
+  status: (r: DisciplinaryRecord) => SANCTION_OPTIONS.findIndex((o) => o.id === r.sanctionStatus),
+  by: (r: DisciplinaryRecord) => r.reportedBy?.fullName,
+};
+const CITATION_SORT = { number: 'Correlativo', student: 'Estudiante', date: 'Cita programada', status: 'Respuesta' };
+const CITATION_KEYS = {
+  number: (c: ParentCitation) => c.citationNumber,
+  student: (c: ParentCitation) => studentFullName(c.student),
+  date: (c: ParentCitation) => c.scheduledDate,
+  status: (c: ParentCitation) => CITATION_OPTIONS.findIndex((o) => o.id === c.status),
+};
+
 export default function DisciplinePage() {
   // Pestaña, búsqueda y filtros viven en la URL.
   const list = useUrlFilters(DISCIPLINE_FILTERS, STICKY_TAB);
+  const sort = list.sort.value;
   const { values: filters, q: search } = list;
   const activeTab = filters.tab === 'citations' ? 'citations' : 'kardex';
 
@@ -202,7 +223,7 @@ export default function DisciplinePage() {
 
   // Filtrado de Kárdex
   const filteredRecords = useMemo(() => {
-    return records.filter((r) => {
+    const rows = records.filter((r) => {
       const hay = `${studentFullName(r.student)} ${r.student?.rudeCode || ''} ${r.title} ${r.description}`;
       return (
         matchesWords(hay, search) &&
@@ -211,11 +232,12 @@ export default function DisciplinePage() {
         (filters.classroom === 'ALL' || studentClassroom(r.student) === filters.classroom)
       );
     });
-  }, [records, search, filters]);
+    return sortRows(rows, sort, RECORD_KEYS);
+  }, [records, search, filters, sort]);
 
   // Filtrado de Citaciones
   const filteredCitations = useMemo(() => {
-    return citations.filter((c) => {
+    const rows = citations.filter((c) => {
       const hay = `${c.citationNumber} ${studentFullName(c.student)} ${c.guardian?.names || ''} ${c.guardian?.lastNamePaterno || ''} ${c.title}`;
       return (
         matchesWords(hay, search) &&
@@ -224,7 +246,8 @@ export default function DisciplinePage() {
         (filters.classroom === 'ALL' || studentClassroom(c.student) === filters.classroom)
       );
     });
-  }, [citations, search, filters]);
+    return sortRows(rows, sort, CITATION_KEYS);
+  }, [citations, search, filters, sort]);
 
   // Acciones en lote: sanciones cumplidas (con «Deshacer») e imprimir citaciones.
   const { can } = useRouteContext({ from: '/_authenticated' });
@@ -566,7 +589,7 @@ export default function DisciplinePage() {
 
       {/* CONTENIDO DE TAB 1: KÁRDEX DISCIPLINARIO */}
       {activeTab === 'kardex' && (
-        <SwissTableContainer isFetching={loading}>
+        <SwissTableContainer sort={list.sort} sortColumns={RECORD_SORT} isFetching={loading}>
           {loading ? (
             <div className="flex items-center justify-center gap-2 p-16 text-micro font-black uppercase tracking-widest text-uecg-gray">
               <Spinner size="md" label="" className="text-uecg-blue" /> Cargando kárdex disciplinario...
@@ -593,13 +616,13 @@ export default function DisciplinePage() {
                       />
                     </th>
                   )}
-                  <th className="py-2.5 px-3">Fecha</th>
-                  <th className="py-2.5 px-3">Estudiante / Curso</th>
-                  <th className="py-2.5 px-3">Tipificación</th>
+                  <SortTh sort={list.sort} column="date" className="py-2.5 px-3">Fecha</SortTh>
+                  <SortTh sort={list.sort} column="student" className="py-2.5 px-3">Estudiante / Curso</SortTh>
+                  <SortTh sort={list.sort} column="fault" className="py-2.5 px-3">Tipificación</SortTh>
                   <th className="py-2.5 px-3">Hecho / Descripción</th>
                   <th className="py-2.5 px-3">Acción Reparatoria</th>
-                  <th className="py-2.5 px-3">Cumplimiento</th>
-                  <th className="py-2.5 px-3">Registrado Por</th>
+                  <SortTh sort={list.sort} column="status" className="py-2.5 px-3">Cumplimiento</SortTh>
+                  <SortTh sort={list.sort} column="by" className="py-2.5 px-3">Registrado Por</SortTh>
                 </tr>
               </thead>
               <tbody className="divide-y divide-uecg-line text-xs tabular-nums">
@@ -701,7 +724,7 @@ export default function DisciplinePage() {
 
       {/* CONTENIDO DE TAB 2: CITACIONES A PADRES */}
       {activeTab === 'citations' && (
-        <SwissTableContainer isFetching={loading}>
+        <SwissTableContainer sort={list.sort} sortColumns={CITATION_SORT} isFetching={loading}>
           {loading ? (
             <div className="flex items-center justify-center gap-2 p-16 text-micro font-black uppercase tracking-widest text-uecg-gray">
               <Spinner size="md" label="" className="text-uecg-blue" /> Cargando citaciones a padres...
@@ -724,11 +747,11 @@ export default function DisciplinePage() {
                       onToggle={citationSelection.toggleSelectAll}
                     />
                   </th>
-                  <th className="py-2.5 px-3">Correlativo</th>
-                  <th className="py-2.5 px-3">Estudiante / Tutor</th>
+                  <SortTh sort={list.sort} column="number" className="py-2.5 px-3">Correlativo</SortTh>
+                  <SortTh sort={list.sort} column="student" className="py-2.5 px-3">Estudiante / Tutor</SortTh>
                   <th className="py-2.5 px-3">Motivo</th>
-                  <th className="py-2.5 px-3">Cita Programada</th>
-                  <th className="py-2.5 px-3">Respuesta del tutor</th>
+                  <SortTh sort={list.sort} column="date" className="py-2.5 px-3">Cita Programada</SortTh>
+                  <SortTh sort={list.sort} column="status" className="py-2.5 px-3">Respuesta del tutor</SortTh>
                   <th className="py-2.5 px-3">Acta</th>
                 </tr>
               </thead>

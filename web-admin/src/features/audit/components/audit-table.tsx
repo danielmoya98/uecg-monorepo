@@ -1,15 +1,21 @@
 import type { ReactNode } from 'react'
+import type { TableSort } from '@/shared/lib/table-sort'
 import { ServerCrash } from 'lucide-react'
-import { SwissTableContainer, SwissEmptyState, Skeleton } from '@/shared/ui'
+import { SwissTableContainer, SwissEmptyState, Skeleton, SortTh } from '@/shared/ui'
 import type { AuditLog } from '../types/audit.types'
 import { parseAuditAction } from '../lib/parse-audit-action'
 import { roleLabel } from '@/shared/constants/role-labels'
+
+/** Columnas por las que se puede ordenar. */
+const SORT_COLUMNS = { date: 'Fecha', actor: 'Actor', method: 'Método', status: 'Estado' }
 
 interface AuditTableProps {
   logs: AuditLog[]
   isLoading: boolean
   /** Estado vacío que arma la página (sin datos o sin resultados con filtros). */
   emptyState?: ReactNode
+  /** Orden elegido: la lista llega ordenada de la API. */
+  sort?: TableSort
 }
 
 
@@ -49,30 +55,30 @@ const formatAuditDate = (dateString: string) => {
   return `${day}/${month}/${year} ${hours}:${minutes}:${seconds}`
 }
 
-export const AuditTable = ({ logs, isLoading, emptyState }: AuditTableProps) => {
+export const AuditTable = ({ logs, isLoading, emptyState, sort }: AuditTableProps) => {
   return (
-    <SwissTableContainer isPending={isLoading}>
+    <SwissTableContainer sort={sort} sortColumns={SORT_COLUMNS} isPending={isLoading}>
       <table className="w-full text-left border-collapse" aria-busy={isLoading}>
         <caption className="sr-only">
           Registro de lo que se hizo en el sistema
         </caption>
         <thead className="sticky top-0 z-20 bg-gray-50 dark:bg-uecg-card border-b border-uecg-line shadow-sm">
           <tr className="bg-gray-50 dark:bg-uecg-card border-b border-uecg-line">
-            <th scope="col" className="px-4 py-3.5 text-micro font-black uppercase tracking-widest text-uecg-gray border-r border-uecg-line bg-gray-50 dark:bg-uecg-card">
+            <SortTh sort={sort} column="date" className="px-4 py-3.5 text-micro font-black uppercase tracking-widest text-uecg-gray border-r border-uecg-line bg-gray-50 dark:bg-uecg-card">
               Timestamp
-            </th>
-            <th scope="col" className="px-4 py-3.5 text-micro font-black uppercase tracking-widest text-uecg-gray border-r border-uecg-line bg-gray-50 dark:bg-uecg-card">
+            </SortTh>
+            <SortTh sort={sort} column="actor" className="px-4 py-3.5 text-micro font-black uppercase tracking-widest text-uecg-gray border-r border-uecg-line bg-gray-50 dark:bg-uecg-card">
               Actor
-            </th>
+            </SortTh>
             <th scope="col" className="px-4 py-3.5 text-micro font-black uppercase tracking-widest text-uecg-gray border-r border-uecg-line bg-gray-50 dark:bg-uecg-card">
               Acción Realizada
             </th>
-            <th scope="col" className="px-4 py-3.5 text-micro font-black uppercase tracking-widest text-uecg-gray border-r border-uecg-line text-center bg-gray-50 dark:bg-uecg-card">
+            <SortTh sort={sort} column="method" className="px-4 py-3.5 text-micro font-black uppercase tracking-widest text-uecg-gray border-r border-uecg-line text-center bg-gray-50 dark:bg-uecg-card">
               Método
-            </th>
-            <th scope="col" className="px-4 py-3.5 text-micro font-black uppercase tracking-widest text-uecg-gray border-r border-uecg-line text-center bg-gray-50 dark:bg-uecg-card">
+            </SortTh>
+            <SortTh sort={sort} column="status" className="px-4 py-3.5 text-micro font-black uppercase tracking-widest text-uecg-gray border-r border-uecg-line text-center bg-gray-50 dark:bg-uecg-card">
               Status
-            </th>
+            </SortTh>
             <th scope="col" className="px-4 py-3.5 text-micro font-black uppercase tracking-widest text-uecg-gray text-right bg-gray-50 dark:bg-uecg-card">
               Dirección IP
             </th>

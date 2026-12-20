@@ -1,9 +1,10 @@
 import type { ReactNode } from 'react'
+import type { TableSort } from '@/shared/lib/table-sort'
 import { useState } from "react";
 import { Eye, Trash2, Printer, QrCode, Users, Bell, FolderCheck, Award } from "lucide-react";
 import { SwissTableContainer, SwissEmptyState, SwissCopyButton, SelectBox } from "@/shared/ui";
 import type { BatchSelection } from "@/shared/hooks";
-import { Spinner, Skeleton, RowActions } from '@/shared/ui'
+import { Spinner, Skeleton, RowActions, SortTh } from '@/shared/ui'
 import type { StudentRow } from '../types/student-row'
 import { FULL_CAPABILITIES, type StudentCapabilities } from "../constants/capabilities";
 import { levelClasses } from "@/shared/lib/level-colors"
@@ -192,6 +193,9 @@ const StudentsTableRow = ({
   );
 };
 
+/** Columnas por las que se puede ordenar. */
+const SORT_COLUMNS = { student: 'Estudiante', course: 'Curso', status: 'Estado' }
+
 interface StudentsTableProps {
   enrollments: StudentRow[];
   isPending: boolean;
@@ -208,6 +212,8 @@ interface StudentsTableProps {
   selection?: BatchSelection<StudentRow>;
   /** Estado vacío que arma la página (sin datos o sin resultados con filtros). */
   emptyState?: ReactNode;
+  /** Orden elegido: la lista llega ordenada de la API. */
+  sort?: TableSort
 }
 
 export default function StudentsTable({
@@ -224,9 +230,10 @@ export default function StudentsTable({
   capabilities = FULL_CAPABILITIES,
   selection,
   emptyState,
+  sort,
 }: StudentsTableProps) {
   return (
-    <SwissTableContainer isFetching={isFetching} isPending={isPending}>
+    <SwissTableContainer sort={sort} sortColumns={SORT_COLUMNS} isFetching={isFetching} isPending={isPending}>
       <table className="w-full text-left border-collapse">
         {/* Cabecera Fija Sticky */}
         <thead className="sticky top-0 z-20 bg-gray-50 dark:bg-uecg-card border-b border-uecg-line shadow-sm">
@@ -241,15 +248,15 @@ export default function StudentsTable({
                 />
               </th>
             )}
-            <th className="px-4 py-3.5 text-micro font-black uppercase tracking-widest text-uecg-gray border-r border-uecg-line bg-gray-50 dark:bg-uecg-card">
+            <SortTh sort={sort} column="student" className="px-4 py-3.5 text-micro font-black uppercase tracking-widest text-uecg-gray border-r border-uecg-line bg-gray-50 dark:bg-uecg-card">
               Estudiante Registrado
-            </th>
-            <th className="px-4 py-3.5 text-micro font-black uppercase tracking-widest text-uecg-gray border-r border-uecg-line bg-gray-50 dark:bg-uecg-card">
+            </SortTh>
+            <SortTh sort={sort} column="course" className="px-4 py-3.5 text-micro font-black uppercase tracking-widest text-uecg-gray border-r border-uecg-line bg-gray-50 dark:bg-uecg-card">
               Curso Actual
-            </th>
-            <th className="px-4 py-3.5 text-micro font-black uppercase tracking-widest text-uecg-gray border-r border-uecg-line text-center w-36 bg-gray-50 dark:bg-uecg-card">
+            </SortTh>
+            <SortTh sort={sort} column="status" className="px-4 py-3.5 text-micro font-black uppercase tracking-widest text-uecg-gray border-r border-uecg-line text-center w-36 bg-gray-50 dark:bg-uecg-card">
               Estado Académico
-            </th>
+            </SortTh>
             <th className="px-4 py-3.5 text-micro font-black uppercase tracking-widest text-uecg-gray border-r border-uecg-line text-center w-28 bg-gray-50 dark:bg-uecg-card">
               Folder Físico
             </th>
