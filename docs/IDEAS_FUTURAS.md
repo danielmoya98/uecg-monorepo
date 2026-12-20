@@ -13,8 +13,8 @@
 
 | # | Idea | Área | Dificultad |
 |---|---|---|---|
-| 1 | Momentos clave con Kuntur (celebración a pantalla completa) | mobile + api | 6 |
-| 2 | Mascota Kuntur (arte + animación Rive) | diseño | 5 (8 con arte profesional) |
+| 1 | ✅ Momentos clave con Kuntur (celebración a pantalla completa; hecho el 2026-12-20) | mobile + api | 6 |
+| 2 | Mascota Kuntur (✅ dibujada y animada en la app para celebrar; faltan las demás poses) | diseño | 5 (8 con arte profesional) |
 | 3 | Cuaderno de comunicados digital con autorizaciones firmadas | api + mobile + web | 6 |
 | 4 | ⚠️ Chat propio por curso | api + mobile + web | 8 |
 | 5 | ✅ Modo auditor: antes/después de cada dato (hecho el 2026-12-20; falta «revertir») | api + web | 6 |
@@ -37,7 +37,20 @@ El detalle de cada área está más abajo. El **orden sugerido** está al final.
 
 ## 1. 🦅 Momentos clave y la mascota Kuntur
 
-### 1.1 Momentos clave (dificultad 6)
+### 1.1 ✅ Momentos clave (dificultad 6; hecho el 2026-12-20)
+
+**Cómo quedó** (donde difiere del plan de abajo, vale esto):
+
+- Los momentos **se calculan, no se guardan**: si se corrige un dictamen, la celebración equivocada no llega
+  a salir. La tabla `key_moments_seen` solo anota cuáles vio cada persona.
+- `GET /key-moments` (los pendientes de quien inició sesión) y `POST /key-moments/seen`.
+- Solo cuentan los últimos 30 días, y la subida de promedio se celebra desde 3 puntos y con promedio aprobado.
+- El docente se celebra si publicó **todas** sus notas del trimestre cerrado sin pedir prórroga.
+- Quien no promovió no ve ninguna pantalla: recibe la notificación normal del dictamen.
+- Kuntur está dibujado por código en Flutter (`mobile/lib/features/key_moments`), sin Rive ni paquetes nuevos.
+
+**Plan original:**
+
 Celebración a **pantalla completa** en la app móvil, **solo en hitos importantes**: se muestra una
 sola vez y nunca interrumpe una acción a medias.
 
@@ -608,7 +621,7 @@ Que el color ayude a leer la interfaz. Hoy, en la población escolar, el color d
 2. ✅ **Modo auditor (6).** Da confianza y es la base de la trazabilidad del cuaderno.
 3. **Cuaderno de comunicados con autorizaciones (6).** Mayor impacto diario para el colegio.
 4. ✅ **App móvil del director (6)** y ✅ **asesor de curso (5)**. Cubren los vacíos más grandes por rol.
-5. **Momentos clave + Kuntur (6 + 5).** Identidad y experiencia.
+5. ✅ **Momentos clave + Kuntur (6 + 5; hecho el 2026-12-20).** Identidad y experiencia.
 6. ✅ **Alertas tempranas (6).**
 7. ⚠️ **Subida de archivos (5)**, luego **RUDE asistido (7)**.
 8. ⚠️ **Canal de anuncios por curso (5)**, y el **chat bidireccional (8)** solo si hace falta.

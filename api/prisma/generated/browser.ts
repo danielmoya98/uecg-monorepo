@@ -238,6 +238,11 @@ export type AlertSettings = Prisma.AlertSettingsModel
  */
 export type AlertFollowUp = Prisma.AlertFollowUpModel
 /**
+ * Model KeyMomentSeen
+ * Momentos clave (celebraciones de la app) que ya vio cada persona. No vuelven a salir.
+ */
+export type KeyMomentSeen = Prisma.KeyMomentSeenModel
+/**
  * Model GradeExtensionRequest
  * 
  */

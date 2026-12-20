@@ -174,6 +174,7 @@ const RULES: Rule[] = [
   ['POST', /\/notifications\/broadcast\/preview$/, 'COMUNICACIÓN', 'NOTICE_PREVIEW', 'Calculó la audiencia de un aviso', true],
   ['POST', /\/notifications\/broadcast$/, 'COMUNICACIÓN', 'NOTICE_SEND', 'Envió un aviso masivo'],
   ['PATCH', /\/notifications\/(read-all|status|[^/]+\/read)$/, 'COMUNICACIÓN', 'NOTIF_READ', 'Marcó notificaciones como leídas', true],
+  ['POST', /\/key-moments\/seen$/, 'COMUNICACIÓN', 'KEY_MOMENT_SEEN', 'Vio un momento clave', true],
   ['POST', /\/notifications\/test$/, 'COMUNICACIÓN', 'NOTIF_TEST', 'Envió una notificación de prueba'],
 ];
 

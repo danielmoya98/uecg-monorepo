@@ -689,7 +689,7 @@ export class AnnualClosureService {
   /**
    * 7. BOLETÍN ANUAL DEL ESTUDIANTE AUTENTICADO
    */
-  async getMyAnnualReport(userId: string) {
+  async getMyAnnualReport(userId: string, academicYearId?: string) {
     const student = await this.prisma.student.findFirst({
       where: { user: { id: userId } },
     });
@@ -698,6 +698,6 @@ export class AnnualClosureService {
         'No se encontró un registro de estudiante vinculado a tu usuario.',
       );
     }
-    return this.getStudentAnnualReport(student.id);
+    return this.getStudentAnnualReport(student.id, academicYearId);
   }
 }

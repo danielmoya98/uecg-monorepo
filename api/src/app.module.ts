@@ -36,6 +36,7 @@ import { CalendarSeasonsModule } from './calendar-seasons/calendar-seasons.modul
 import { WebsiteModule } from './website/website.module';
 import { EarlyAlertsModule } from './early-alerts/early-alerts.module';
 import { CourseAdvisorModule } from './course-advisor/course-advisor.module';
+import { KeyMomentsModule } from './key-moments/key-moments.module';
 
 @Module({
   imports: [
@@ -73,6 +74,7 @@ import { CourseAdvisorModule } from './course-advisor/course-advisor.module';
     WebsiteModule,
     EarlyAlertsModule,
     CourseAdvisorModule,
+    KeyMomentsModule,
   ],
   controllers: [AppController],
   providers: [AppService],

@@ -3,6 +3,7 @@ import '../../features/school_route/presentation/screens/school_route_screen.dar
 import '../../features/school_route/presentation/widgets/go_to_school_card.dart';
 import 'package:go_router/go_router.dart';
 import 'app_transitions.dart';
+import '../../features/key_moments/presentation/key_moments_gate.dart';
 import '../../features/onboarding/presentation/screens/splash_screen.dart';
 import '../../features/onboarding/presentation/screens/onboarding_screen.dart';
 import '../../features/onboarding/presentation/screens/welcome_screen.dart';
@@ -52,11 +53,11 @@ class AppRouter {
         ),
       ),
 
-      GoRoute(path: '/dashboard/student', pageBuilder: (context, state) => appPage(state, const StudentDashboard())),
-      GoRoute(path: '/dashboard/parent', pageBuilder: (context, state) => appPage(state, const ParentDashboard())),
-      GoRoute(path: '/dashboard/teacher', pageBuilder: (context, state) => appPage(state, const TeacherDashboard())),
+      GoRoute(path: '/dashboard/student', pageBuilder: (context, state) => appPage(state, const KeyMomentsGate(child: StudentDashboard()))),
+      GoRoute(path: '/dashboard/parent', pageBuilder: (context, state) => appPage(state, const KeyMomentsGate(child: ParentDashboard()))),
+      GoRoute(path: '/dashboard/teacher', pageBuilder: (context, state) => appPage(state, const KeyMomentsGate(child: TeacherDashboard()))),
       GoRoute(path: '/dashboard/portero', pageBuilder: (context, state) => appPage(state, const PorteroDashboard())),
-      GoRoute(path: '/dashboard/director', pageBuilder: (context, state) => appPage(state, const DirectorDashboard())),
+      GoRoute(path: '/dashboard/director', pageBuilder: (context, state) => appPage(state, const KeyMomentsGate(child: DirectorDashboard()))),
       GoRoute(path: '/dashboard/web-only', pageBuilder: (context, state) => appPage(state, const WebOnlyScreen())),
       GoRoute(
         path: '/attendance/qr',

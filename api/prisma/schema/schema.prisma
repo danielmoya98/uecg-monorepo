@@ -232,6 +232,7 @@ model User {
 
   gradeExtensionRequests GradeExtensionRequest[] @relation("TeacherExtensionRequests")
   resolvedExtensionRequests GradeExtensionRequest[] @relation("ResolvedExtensionRequests")
+  keyMomentsSeen KeyMomentSeen[]
   @@index([status, roleId])
   @@index([institutionId, status])
   @@index([createdAt(sort: Desc)])
@@ -1622,6 +1623,17 @@ model AlertFollowUp {
 
   @@index([enrollmentId, createdAt])
   @@map("alert_follow_ups")
+}
+
+/// Momentos clave (celebraciones de la app) que ya vio cada persona. No vuelven a salir.
+model KeyMomentSeen {
+  userId String   @map("user_id")
+  user   User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  key    String   @db.VarChar(80)
+  seenAt DateTime @default(now()) @map("seen_at")
+
+  @@id([userId, key])
+  @@map("key_moments_seen")
 }
 
 // Solicitudes de prórroga que el docente envía a Dirección

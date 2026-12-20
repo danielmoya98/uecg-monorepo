@@ -35,16 +35,16 @@ class GradesRepository {
     }
   }
 
-  /// Boletín anual (cierre de gestión) del estudiante autenticado.
-  Future<AnnualReportModel> getMyAnnualReport() => _annual('/annual-closure/my-report');
+  /// Boletín anual (cierre de gestión) del estudiante autenticado. Sin [yearId], el de la gestión vigente.
+  Future<AnnualReportModel> getMyAnnualReport({String? yearId}) => _annual('/annual-closure/my-report', yearId);
 
   /// Boletín anual de un hijo (tutor). La API valida el vínculo.
-  Future<AnnualReportModel> getChildAnnualReport(String studentId) =>
-      _annual('/annual-closure/student-report/$studentId');
+  Future<AnnualReportModel> getChildAnnualReport(String studentId, {String? yearId}) =>
+      _annual('/annual-closure/student-report/$studentId', yearId);
 
-  Future<AnnualReportModel> _annual(String path) async {
+  Future<AnnualReportModel> _annual(String path, String? yearId) async {
     try {
-      final response = await _dio.get(path);
+      final response = await _dio.get(path, queryParameters: {if (yearId != null) 'academicYearId': yearId});
       final data = unwrapApiData(response.data);
       return AnnualReportModel.fromJson(Map<String, dynamic>.from(data as Map));
     } on DioException catch (e) {

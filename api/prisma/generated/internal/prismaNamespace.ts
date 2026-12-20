@@ -441,6 +441,7 @@ export const ModelName = {
   NoticeBroadcast: 'NoticeBroadcast',
   AlertSettings: 'AlertSettings',
   AlertFollowUp: 'AlertFollowUp',
+  KeyMomentSeen: 'KeyMomentSeen',
   GradeExtensionRequest: 'GradeExtensionRequest',
   CalendarSeason: 'CalendarSeason',
   CalendarSeasonPeriod: 'CalendarSeasonPeriod',
@@ -461,7 +462,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "role" | "permission" | "permissionGrant" | "rolePermission" | "user" | "userSession" | "institution" | "academicYear" | "subject" | "classroom" | "teacherAssignment" | "classPeriod" | "scheduleSlot" | "student" | "carnetIssue" | "enrollment" | "guardian" | "studentGuardian" | "rudeRecord" | "physicalSpace" | "dataUpdateRequest" | "attendanceRecord" | "attendanceJustification" | "teacherSubstitution" | "holiday" | "trimester" | "grade" | "gradeChangeRequest" | "gradeAudit" | "continuousAssessmentItem" | "continuousAssessmentScore" | "gradeSubmissionExtension" | "auditLog" | "auditChange" | "temporaryPickupPass" | "studentDeparture" | "hallwayCheckLog" | "disciplinaryRecord" | "parentCitation" | "annualSubjectSummary" | "notification" | "noticeBroadcast" | "alertSettings" | "alertFollowUp" | "gradeExtensionRequest" | "calendarSeason" | "calendarSeasonPeriod" | "calendarSeasonChange" | "websiteSection"
+    modelProps: "role" | "permission" | "permissionGrant" | "rolePermission" | "user" | "userSession" | "institution" | "academicYear" | "subject" | "classroom" | "teacherAssignment" | "classPeriod" | "scheduleSlot" | "student" | "carnetIssue" | "enrollment" | "guardian" | "studentGuardian" | "rudeRecord" | "physicalSpace" | "dataUpdateRequest" | "attendanceRecord" | "attendanceJustification" | "teacherSubstitution" | "holiday" | "trimester" | "grade" | "gradeChangeRequest" | "gradeAudit" | "continuousAssessmentItem" | "continuousAssessmentScore" | "gradeSubmissionExtension" | "auditLog" | "auditChange" | "temporaryPickupPass" | "studentDeparture" | "hallwayCheckLog" | "disciplinaryRecord" | "parentCitation" | "annualSubjectSummary" | "notification" | "noticeBroadcast" | "alertSettings" | "alertFollowUp" | "keyMomentSeen" | "gradeExtensionRequest" | "calendarSeason" | "calendarSeasonPeriod" | "calendarSeasonChange" | "websiteSection"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -3721,6 +3722,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    KeyMomentSeen: {
+      payload: Prisma.$KeyMomentSeenPayload<ExtArgs>
+      fields: Prisma.KeyMomentSeenFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.KeyMomentSeenFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$KeyMomentSeenPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.KeyMomentSeenFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$KeyMomentSeenPayload>
+        }
+        findFirst: {
+          args: Prisma.KeyMomentSeenFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$KeyMomentSeenPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.KeyMomentSeenFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$KeyMomentSeenPayload>
+        }
+        findMany: {
+          args: Prisma.KeyMomentSeenFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$KeyMomentSeenPayload>[]
+        }
+        create: {
+          args: Prisma.KeyMomentSeenCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$KeyMomentSeenPayload>
+        }
+        createMany: {
+          args: Prisma.KeyMomentSeenCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.KeyMomentSeenCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$KeyMomentSeenPayload>[]
+        }
+        delete: {
+          args: Prisma.KeyMomentSeenDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$KeyMomentSeenPayload>
+        }
+        update: {
+          args: Prisma.KeyMomentSeenUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$KeyMomentSeenPayload>
+        }
+        deleteMany: {
+          args: Prisma.KeyMomentSeenDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.KeyMomentSeenUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.KeyMomentSeenUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$KeyMomentSeenPayload>[]
+        }
+        upsert: {
+          args: Prisma.KeyMomentSeenUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$KeyMomentSeenPayload>
+        }
+        aggregate: {
+          args: Prisma.KeyMomentSeenAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateKeyMomentSeen>
+        }
+        groupBy: {
+          args: Prisma.KeyMomentSeenGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.KeyMomentSeenGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.KeyMomentSeenCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.KeyMomentSeenCountAggregateOutputType> | number
+        }
+      }
+    }
     GradeExtensionRequest: {
       payload: Prisma.$GradeExtensionRequestPayload<ExtArgs>
       fields: Prisma.GradeExtensionRequestFieldRefs
@@ -4944,6 +5019,15 @@ export const AlertFollowUpScalarFieldEnum = {
 export type AlertFollowUpScalarFieldEnum = (typeof AlertFollowUpScalarFieldEnum)[keyof typeof AlertFollowUpScalarFieldEnum]
 
 
+export const KeyMomentSeenScalarFieldEnum = {
+  userId: 'userId',
+  key: 'key',
+  seenAt: 'seenAt'
+} as const
+
+export type KeyMomentSeenScalarFieldEnum = (typeof KeyMomentSeenScalarFieldEnum)[keyof typeof KeyMomentSeenScalarFieldEnum]
+
+
 export const GradeExtensionRequestScalarFieldEnum = {
   id: 'id',
   teacherId: 'teacherId',
@@ -5903,6 +5987,7 @@ export type GlobalOmitConfig = {
   noticeBroadcast?: Prisma.NoticeBroadcastOmit
   alertSettings?: Prisma.AlertSettingsOmit
   alertFollowUp?: Prisma.AlertFollowUpOmit
+  keyMomentSeen?: Prisma.KeyMomentSeenOmit
   gradeExtensionRequest?: Prisma.GradeExtensionRequestOmit
   calendarSeason?: Prisma.CalendarSeasonOmit
   calendarSeasonPeriod?: Prisma.CalendarSeasonPeriodOmit
