@@ -23,6 +23,7 @@ export * from './swiss-copy-button'
 export * from './morph-icon'
 export * from './swiss-batch-action-bar'
 export * from './select-box'
+export * from './sort-th'
 export * from './folder-tag'
 
 // Kit del sistema de diseño (fase 2)

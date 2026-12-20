@@ -20,6 +20,7 @@ function List() {
       <button onClick={() => list.set({ level: 'PRIMARIA' })}>primaria</button>
       <button onClick={() => list.set({ status: 'TODOS' })}>todos</button>
       <button onClick={() => list.setPage(3)}>pagina3</button>
+      <button onClick={() => list.sort.set('-name')}>ordenar</button>
       <FilterChips
         total={1}
         entity={['estudiante', 'estudiantes']}
@@ -70,6 +71,14 @@ describe('useUrlFilters', () => {
     expect(router.state.location.search).toEqual({ level: 'PRIMARIA' })
     act(() => router.history.back())
     await waitFor(() => expect(read()).toMatchObject({ level: '', page: 2 }))
+  })
+
+  it('el orden va en la dirección, vuelve a la página 1 y «Limpiar todo» no lo quita', async () => {
+    const router = await open('/lista?page=2&level=PRIMARIA')
+    fireEvent.click(screen.getByText('ordenar'))
+    await waitFor(() => expect(router.state.location.search).toEqual({ level: 'PRIMARIA', sort: '-name' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Limpiar todo' }))
+    await waitFor(() => expect(router.state.location.search).toEqual({ sort: '-name' }))
   })
 
   it('el valor por defecto no aparece en la dirección', async () => {

@@ -26,7 +26,7 @@ describe('useSessions', () => {
     expect(result.current.page).toBe(3)
     act(() => result.current.setSearch('ana'))
     expect(result.current.page).toBe(1)
-    await waitFor(() => expect(list).toHaveBeenLastCalledWith(1, 'ana', {}))
+    await waitFor(() => expect(list).toHaveBeenLastCalledWith(1, 'ana', {}, ''))
   })
 
   it('al cambiar un filtro también vuelve a la página 1', () => {

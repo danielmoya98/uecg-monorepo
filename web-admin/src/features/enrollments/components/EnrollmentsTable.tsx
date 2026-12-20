@@ -1,7 +1,8 @@
 import type { ReactNode } from 'react'
+import type { TableSort } from '@/shared/lib/table-sort'
 import { Check, X, Printer } from "lucide-react";
 import { SwissTableContainer, SwissEmptyState } from "@/shared/ui";
-import { Spinner, Skeleton, RowActions, SelectBox, FolderTag } from '@/shared/ui'
+import { Spinner, Skeleton, RowActions, SelectBox, FolderTag, SortTh } from '@/shared/ui'
 import type { BatchSelection } from '@/shared/hooks'
 import type { EnrollmentRow } from "../types/enrollments.types";
 
@@ -125,6 +126,9 @@ const EnrollmentsTableRow = ({
 // ==========================================
 // COMPONENTE PRINCIPAL
 // ==========================================
+/** Columnas por las que se puede ordenar. */
+const SORT_COLUMNS = { student: 'Estudiante', type: 'Tipo', date: 'Fecha' }
+
 interface EnrollmentsTableProps {
     enrollments: EnrollmentRow[];
     isPending: boolean;
@@ -138,6 +142,8 @@ interface EnrollmentsTableProps {
     selection?: BatchSelection<EnrollmentRow>;
     /** Estado vacío que arma la página (sin datos o sin resultados con filtros). */
     emptyState?: ReactNode;
+    /** Orden elegido: la lista llega ordenada de la API. */
+    sort?: TableSort
 }
 
 export default function EnrollmentsTable({
@@ -151,11 +157,12 @@ export default function EnrollmentsTable({
     canManage,
     selection,
     emptyState,
+    sort,
 }: EnrollmentsTableProps) {
     const columnCount = (canManage ? 4 : 3) + (selection ? 1 : 0);
 
     return (
-        <SwissTableContainer isFetching={isFetching} isPending={isPending}>
+        <SwissTableContainer sort={sort} sortColumns={SORT_COLUMNS} isFetching={isFetching} isPending={isPending}>
             <table className="w-full text-left border-collapse">
                 <thead className="sticky top-0 z-20 bg-gray-50 dark:bg-uecg-card border-b border-uecg-line shadow-sm">
                     <tr>
@@ -169,15 +176,15 @@ export default function EnrollmentsTable({
                                 />
                             </th>
                         )}
-                        <th className="px-4 py-3.5 text-micro font-black uppercase tracking-widest text-uecg-gray border-r border-uecg-line bg-gray-50 dark:bg-uecg-card">
+                        <SortTh sort={sort} column="student" className="px-4 py-3.5 text-micro font-black uppercase tracking-widest text-uecg-gray border-r border-uecg-line bg-gray-50 dark:bg-uecg-card">
                             Estudiante Solicitante
-                        </th>
-                        <th className="px-4 py-3.5 text-micro font-black uppercase tracking-widest text-uecg-gray border-r border-uecg-line bg-gray-50 dark:bg-uecg-card">
+                        </SortTh>
+                        <SortTh sort={sort} column="type" className="px-4 py-3.5 text-micro font-black uppercase tracking-widest text-uecg-gray border-r border-uecg-line bg-gray-50 dark:bg-uecg-card">
                             Tipo Inscripción
-                        </th>
-                        <th className="px-4 py-3.5 text-micro font-black uppercase tracking-widest text-uecg-gray border-r border-uecg-line text-center bg-gray-50 dark:bg-uecg-card">
+                        </SortTh>
+                        <SortTh sort={sort} column="date" className="px-4 py-3.5 text-micro font-black uppercase tracking-widest text-uecg-gray border-r border-uecg-line text-center bg-gray-50 dark:bg-uecg-card">
                             Fecha Solicitud
-                        </th>
+                        </SortTh>
                         {canManage && (
                             <th className="px-4 py-3.5 text-micro font-black uppercase tracking-widest text-uecg-gray text-center w-20 bg-gray-50 dark:bg-uecg-card">
                                 Acción

@@ -33,7 +33,7 @@ export const EnrollmentsService = {
     return data.data ?? data;
   },
 
-  getPending: async (page: number, search?: string, type?: string, from?: string, to?: string) => {
+  getPending: async (page: number, search?: string, type?: string, from?: string, to?: string, sort?: string) => {
     const params: Record<string, string | number> = {
       status: "REVISION_SIE",
       limit: 10,
@@ -44,6 +44,7 @@ export const EnrollmentsService = {
     if (type && type.toUpperCase() !== "TODOS") params.enrollmentType = type;
     if (from) params.from = dayStart(from);
     if (to) params.to = dayEnd(to);
+    if (sort) params.sort = sort;
 
     const response = await api.get("/enrollments", { params });
     return response.data;
@@ -112,6 +113,8 @@ export const EnrollmentsService = {
     gender?: string;
     /** `true` = folder físico entregado, `false` = pendiente. */
     physicalFolder?: string;
+    /** Columna para ordenar («student», «-course»). */
+    sort?: string;
   }) => {
     const queryParams: Record<string, string | number> = {
       page: params.page,
@@ -127,6 +130,7 @@ export const EnrollmentsService = {
     if (params.shift) queryParams.shift = params.shift;
     if (params.gender) queryParams.gender = params.gender;
     if (params.physicalFolder) queryParams.physicalFolder = params.physicalFolder;
+    if (params.sort) queryParams.sort = params.sort;
 
     // 🔥 CAMBIO CLAVE PARA EL ESTADO:
     if (params.status && params.status !== "TODOS") {

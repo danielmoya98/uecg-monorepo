@@ -4,6 +4,7 @@ import { toast } from 'sonner'
 import { useDebounce } from '@/shared/hooks/use-debounce'
 import { SessionsService } from '../api/sessions.service'
 import type { SessionFilters } from '../types/sessions.types'
+import { useTableSort } from '@/shared/hooks/use-table-sort'
 import { useResetOnChange } from '@/shared/hooks/use-reset-on-change'
 import { apiErrorMessage } from '@/shared/api/api-error'
 
@@ -17,14 +18,15 @@ export const useSessions = () => {
   const queryClient = useQueryClient()
   const [page, setPage] = useState(1)
   const [search, setSearch] = useState('')
+  const sort = useTableSort()
   const [filters, setFilters] = useState<SessionFilters>({})
   const debounced = useDebounce(search, 400)
 
-  useResetOnChange([debounced, filters], () => setPage(1))
+  useResetOnChange([debounced, filters, sort.value], () => setPage(1))
 
   const query = useQuery({
-    queryKey: ['admin-sessions', page, debounced, filters],
-    queryFn: () => SessionsService.list(page, debounced, filters),
+    queryKey: ['admin-sessions', page, debounced, filters, sort.value],
+    queryFn: () => SessionsService.list(page, debounced, filters, sort.value),
     refetchInterval: 20000,
     placeholderData: (previous) => previous,
   })
@@ -47,5 +49,5 @@ export const useSessions = () => {
     onError: (e) => toast.error(errorMessage(e, 'No se pudieron cerrar las sesiones')),
   })
 
-  return { ...query, page, setPage, search, setSearch, filters, setFilters, revokeMutation, revokeUserMutation }
+  return { ...query, sort, page, setPage, search, setSearch, filters, setFilters, revokeMutation, revokeUserMutation }
 }

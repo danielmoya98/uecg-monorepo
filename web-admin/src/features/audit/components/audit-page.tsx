@@ -105,7 +105,7 @@ export const AuditPage = () => {
         />
 
         {/* Tabla presentacional pura con skeletons suizos y a11y */}
-        <AuditTable emptyState={emptyState} logs={logs} isLoading={isLoading} />
+        <AuditTable sort={list.sort} emptyState={emptyState} logs={logs} isLoading={isLoading} />
       </div>
 
       {/* Navegación y paginación semántica WCAG 2.1 */}

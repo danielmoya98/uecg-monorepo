@@ -14,9 +14,19 @@ import { UsersService } from '../users/users.service';
 import { CreateClassroomDto } from './dto/create-classroom.dto';
 import { UpdateClassroomDto } from './dto/update-classroom.dto';
 import { PaginationDto } from '../common/dto/pagination.dto';
-import { AcademicStatus, SchoolGrade } from '../../prisma/generated/client';
+import { Prisma, AcademicStatus, SchoolGrade } from '../../prisma/generated/client';
 import { CreateBulkClassroomsDto } from './dto/create-bulk-classrooms.dto';
 import { SystemPermissions } from '../auth/constants/permissions.constant';
+import { nullsLast, sortOrder, type SortColumns } from '../common/helpers/sort';
+
+/** Columnas ordenables de Cursos y paralelos. */
+const CLASSROOM_SORT: SortColumns<Prisma.ClassroomOrderByWithRelationInput> = {
+  course: (dir) => [{ level: dir }, { grade: dir }, { section: dir }],
+  shift: (dir) => [{ shift: dir }, { level: 'asc' }, { grade: 'asc' }, { section: 'asc' }],
+  capacity: (dir) => [{ capacity: dir }, { level: 'asc' }, { grade: 'asc' }, { section: 'asc' }],
+  room: (dir) => [{ baseRoom: { name: dir } }, { level: 'asc' }, { grade: 'asc' }, { section: 'asc' }],
+  advisor: (dir) => [{ advisor: { fullName: dir } }, { level: 'asc' }, { grade: 'asc' }, { section: 'asc' }],
+};
 
 @Injectable()
 export class ClassroomsService {
@@ -247,19 +257,7 @@ export class ClassroomsService {
 
         take: limit,
 
-        orderBy: [
-          {
-            level: 'asc',
-          },
-
-          {
-            grade: 'asc',
-          },
-
-          {
-            section: 'asc',
-          },
-        ],
+        orderBy: sortOrder(query.sort, CLASSROOM_SORT, [{ level: 'asc' }, { grade: 'asc' }, { section: 'asc' }]),
 
         include: {
           advisor: {

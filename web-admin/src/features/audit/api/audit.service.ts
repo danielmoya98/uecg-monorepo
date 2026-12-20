@@ -10,10 +10,12 @@ export const AuditService = {
     limit: number = 10,
     search?: string,
     filters: AuditFilters = {},
+    sort?: string,
   ): Promise<AuditResponse> => {
     // Solo se envían los filtros con valor (la API rechaza parámetros vacíos inválidos)
     const params: Record<string, string | number> = { page, limit };
     if (search) params.search = search;
+    if (sort) params.sort = sort;
     for (const [key, value] of Object.entries(filters)) {
       if (value) params[key] = value;
     }

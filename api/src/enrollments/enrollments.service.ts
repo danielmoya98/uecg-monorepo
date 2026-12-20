@@ -15,6 +15,27 @@ import { EncryptionService } from '../common/services/encryption.service';
 import { SystemPermissions } from '../auth/constants/permissions.constant';
 import { AuthenticatedUser } from '../auth/interfaces/authenticated-user.interface';
 import { everyWordIn } from '../common/helpers/search-words';
+import { nullsLast, sortOrder, type SortColumns } from '../common/helpers/sort';
+
+/** Columnas ordenables de Población escolar e Inscripciones (`?sort=student`, `?sort=-course`). */
+const ENROLLMENT_SORT: SortColumns<Prisma.EnrollmentOrderByWithRelationInput> = {
+  student: (dir) => [
+    { student: { lastNamePaterno: nullsLast(dir) } },
+    { student: { lastNameMaterno: nullsLast(dir) } },
+    { student: { names: dir } },
+  ],
+  course: (dir) => [
+    { classroom: { level: dir } },
+    { classroom: { grade: dir } },
+    { classroom: { section: dir } },
+    { student: { lastNamePaterno: nullsLast('asc') } },
+    { student: { lastNameMaterno: nullsLast('asc') } },
+    { student: { names: 'asc' } },
+  ],
+  status: (dir) => [{ status: dir }, { date: 'desc' }],
+  type: (dir) => [{ enrollmentType: dir }, { date: 'desc' }],
+  date: (dir) => [{ date: dir }],
+};
 
 @Injectable()
 export class EnrollmentsService {
@@ -361,7 +382,7 @@ export class EnrollmentsService {
         where: whereCondition,
         skip,
         take: limit,
-        orderBy: { date: 'desc' },
+        orderBy: sortOrder(query.sort, ENROLLMENT_SORT, [{ date: 'desc' }]),
         include: {
           student: {
             select: {

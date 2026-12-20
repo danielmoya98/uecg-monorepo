@@ -14,7 +14,8 @@ export const UsersService = {
     limit: number,
     search: string,
     role?: string,
-    status?: string
+    status?: string,
+    sort?: string
   ): Promise<UsersResponse> => {
     const params = new URLSearchParams({
       page: page.toString(),
@@ -26,6 +27,7 @@ export const UsersService = {
       params.append('role', role)
     }
     if (status) params.append('status', status)
+    if (sort) params.append('sort', sort)
 
     const response = await api.get(`/users?${params.toString()}`)
     if (response.data && response.data.meta !== undefined) {

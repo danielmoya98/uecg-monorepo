@@ -25,12 +25,12 @@ export function nextSearch(
   return next
 }
 
-/** `validateSearch` de una lista: deja pasar solo su búsqueda, su página y sus filtros. */
+/** `validateSearch` de una lista: deja pasar solo su búsqueda, su orden, su página y sus filtros. */
 export const listSearch =
   <K extends string = never>(...keys: K[]) =>
-  (raw: Record<string, unknown>): Partial<Record<K | 'q', string>> & { page?: number } => {
+  (raw: Record<string, unknown>): Partial<Record<K | 'q' | 'sort', string>> & { page?: number } => {
     const out: Record<string, unknown> = {}
-    for (const key of ['q', ...keys]) if (searchText(raw[key])) out[key] = searchText(raw[key])
+    for (const key of ['q', 'sort', ...keys]) if (searchText(raw[key])) out[key] = searchText(raw[key])
     if (searchPage(raw.page) > 1) out.page = searchPage(raw.page)
-    return out as Partial<Record<K | 'q', string>> & { page?: number }
+    return out as Partial<Record<K | 'q' | 'sort', string>> & { page?: number }
   }

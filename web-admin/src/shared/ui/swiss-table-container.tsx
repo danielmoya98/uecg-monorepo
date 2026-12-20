@@ -1,4 +1,6 @@
 import React from 'react'
+import type { TableSort } from '@/shared/lib/table-sort'
+import { SortMenu } from './sort-th'
 
 export interface SwissTableContainerProps extends React.HTMLAttributes<HTMLDivElement> {
   children: React.ReactNode
@@ -9,6 +11,9 @@ export interface SwissTableContainerProps extends React.HTMLAttributes<HTMLDivEl
   compact?: boolean
   /** Dentro de una tarjeta que ya tiene borde: sin marco, fondo ni espacio inferior. */
   flush?: boolean
+  /** Con los dos, en celular aparece «Ordenar por» (los encabezados `SortTh` no se ven allí). */
+  sort?: TableSort
+  sortColumns?: Record<string, string>
   className?: string
 }
 
@@ -23,6 +28,8 @@ export function SwissTableContainer({
   maxHeight,
   compact = false,
   flush = false,
+  sort,
+  sortColumns,
   className = '',
   ...rest
 }: SwissTableContainerProps) {
@@ -37,6 +44,7 @@ export function SwissTableContainer({
         isFetching && !isPending ? 'opacity-50 pointer-events-none' : 'opacity-100'
       } ${className}`}
     >
+      {sort && sortColumns && <SortMenu sort={sort} columns={sortColumns} />}
       {children}
     </div>
   )

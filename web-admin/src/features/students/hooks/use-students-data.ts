@@ -12,6 +12,7 @@ const STUDENT_FILTERS = { level: "", classroom: "", shift: "", status: "TODOS", 
 export const useStudentsData = () => {
   const list = useUrlFilters(STUDENT_FILTERS);
   const { page, q, values: filters } = list;
+  const sort = list.sort.value;
 
   // 1. Obtener la gestión académica activa
   const { data: currentYear } = useWorkingYear();
@@ -56,6 +57,7 @@ export const useStudentsData = () => {
       q,
       filters,
       academicYearId,
+      sort,
     ],
     queryFn: () =>
       EnrollmentsService.getAll({
@@ -63,6 +65,7 @@ export const useStudentsData = () => {
         limit: 10,
         search: q,
         academicYearId,
+        sort,
         status: filters.status,
         level: filters.level,
         classroomId: filters.classroom,

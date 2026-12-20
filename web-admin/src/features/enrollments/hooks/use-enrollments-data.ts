@@ -30,6 +30,7 @@ const ENROLLMENT_FILTERS = { type: "TODOS", from: "", to: "" };
 export const useEnrollmentsData = (canReadEnrollments: boolean) => {
   const list = useUrlFilters(ENROLLMENT_FILTERS);
   const { page, q, values } = list;
+  const sort = list.sort.value;
 
   const {
     data: result,
@@ -37,8 +38,8 @@ export const useEnrollmentsData = (canReadEnrollments: boolean) => {
     isFetching,
     refetch,
   } = useQuery({
-    queryKey: ["enrollments_pending", page, q, values],
-    queryFn: () => EnrollmentsService.getPending(page, q, values.type, values.from, values.to),
+    queryKey: ["enrollments_pending", page, q, values, sort],
+    queryFn: () => EnrollmentsService.getPending(page, q, values.type, values.from, values.to, sort),
     placeholderData: keepPreviousData,
     staleTime: 30 * 1000,
     enabled: canReadEnrollments,

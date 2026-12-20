@@ -11,6 +11,7 @@ import type {
   BulkClassroomPayload,
 } from '../types/classrooms.types'
 import type { ApiError } from '@/shared/api/api-error'
+import { useTableSort } from '@/shared/hooks/use-table-sort'
 import { useResetOnChange } from '@/shared/hooks/use-reset-on-change'
 import { apiErrorMessage } from '@/shared/api/api-error'
 
@@ -26,6 +27,7 @@ export const useClassroomsData = () => {
   const debouncedSearch = useDebounce(searchTerm, 500)
   const [selectedLevel, setSelectedLevel] = useState('')
   const [selectedShift, setSelectedShift] = useState('')
+  const sort = useTableSort()
   const [viewMode, setViewMode] = useState<'table' | 'grid'>('table')
 
   // 2. Estados de Cajones (Drawers) y Selección
@@ -48,7 +50,7 @@ export const useClassroomsData = () => {
   })
 
   // Reiniciar paginación al cambiar filtros
-  useResetOnChange([debouncedSearch, selectedLevel, selectedShift, activeYearId], () => setPage(1))
+  useResetOnChange([debouncedSearch, selectedLevel, selectedShift, activeYearId, sort.value], () => setPage(1))
 
   // C. Obtener lista paginada de aulas
   const {
@@ -57,7 +59,7 @@ export const useClassroomsData = () => {
     isFetching,
     refetch,
   } = useQuery({
-    queryKey: ['classrooms', page, debouncedSearch, activeYearId, selectedLevel, selectedShift],
+    queryKey: ['classrooms', page, debouncedSearch, activeYearId, selectedLevel, selectedShift, sort.value],
     queryFn: () =>
       ClassroomsService.getAll(
         page,
@@ -65,7 +67,8 @@ export const useClassroomsData = () => {
         debouncedSearch,
         activeYearId,
         selectedLevel || undefined,
-        selectedShift || undefined
+        selectedShift || undefined,
+        sort.value
       ),
     staleTime: 30 * 1000,
     placeholderData: keepPreviousData,
@@ -172,6 +175,7 @@ export const useClassroomsData = () => {
     // Paginación y Filtros
     page,
     setPage,
+    sort,
     searchTerm,
     setSearchTerm,
     selectedLevel,

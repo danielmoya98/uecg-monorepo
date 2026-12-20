@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useNavigate, useSearch } from '@tanstack/react-router'
+import type { TableSort } from '@/shared/lib/table-sort'
 import { nextSearch, searchPage, searchText } from '@/shared/lib/url-filters'
 
 const TYPING_DELAY = 400
@@ -13,6 +14,7 @@ const TYPING_DELAY = 400
  * - `sticky`: claves que «Limpiar todo» no toca (p. ej. la pestaña).
  * - `text` es lo que se escribe; `q`, la búsqueda ya aplicada (espera a que se deje de
  *   escribir y no agrega un paso a «Atrás» por cada letra).
+ * - `sort`: orden de la tabla (`SortTh`); «Limpiar todo» no lo toca.
  */
 export function useUrlFilters<K extends string>(defaults: Record<K, string>, sticky: readonly NoInfer<K>[] = []) {
   const search = useSearch({ strict: false }) as Record<string, unknown>
@@ -73,9 +75,15 @@ export function useUrlFilters<K extends string>(defaults: Record<K, string>, sti
       return next
     })
 
+  const sortValue = searchText(search.sort) ?? ''
+  const sort = useMemo<TableSort>(
+    () => ({ value: sortValue, set: (value) => go((prev) => nextSearch(prev, { sort: value }, defaults)) }),
+    [sortValue, go, defaults],
+  )
+
   const isFiltered =
     text.trim() !== '' ||
     (Object.keys(defaults) as K[]).some((key) => !sticky.includes(key) && values[key] !== defaults[key])
 
-  return { text, setText, clearText, q, values, set, clear, isFiltered, page: searchPage(search.page), setPage }
+  return { text, setText, clearText, q, values, set, clear, isFiltered, page: searchPage(search.page), setPage, sort }
 }

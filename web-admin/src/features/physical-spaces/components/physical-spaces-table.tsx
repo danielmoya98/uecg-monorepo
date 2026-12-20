@@ -1,6 +1,8 @@
+import { sortRows } from '@/shared/lib/table-sort'
+import { useTableSort } from '@/shared/hooks/use-table-sort'
 import type { ReactNode } from 'react'
 import { Edit2, Trash2 } from 'lucide-react'
-import { SwissTableContainer, SwissEmptyState, Skeleton, RowActions } from '@/shared/ui'
+import { SwissTableContainer, SwissEmptyState, Skeleton, RowActions, SortTh } from '@/shared/ui'
 import type { PhysicalSpace } from '../types/physical-spaces.types'
 
 const SpaceBadge = ({ type }: { type: string }) => {
@@ -91,6 +93,15 @@ const PhysicalSpacesTableRow = ({ space, index, onEdit, onDeletePrompt, canManag
   )
 }
 
+/** Columnas por las que se puede ordenar. */
+const SORT_COLUMNS = { name: 'Nombre', type: 'Tipo', status: 'Estado' }
+
+const SORT_KEYS = {
+  name: (s: PhysicalSpace) => s.name,
+  type: (s: PhysicalSpace) => s.type,
+  status: (s: PhysicalSpace) => (s.isActive ? 0 : 1),
+}
+
 interface TableProps {
   spaces: PhysicalSpace[]
   isPending: boolean
@@ -110,21 +121,23 @@ export default function PhysicalSpacesTable({
   emptyState,
 }: TableProps) {
   const columnCount = canManage ? 4 : 3
+  const sort = useTableSort()
+  const rows = sortRows(spaces, sort.value, SORT_KEYS)
 
   return (
-    <SwissTableContainer isPending={isPending}>
+    <SwissTableContainer sort={sort} sortColumns={SORT_COLUMNS} isPending={isPending}>
       <table className="w-full text-left border-collapse">
         <thead>
           <tr className="bg-gray-50 border-b border-uecg-line">
-            <th className="px-4 py-3.5 text-micro font-black uppercase tracking-widest text-uecg-gray border-r border-uecg-line">
+            <SortTh sort={sort} column="name" className="px-4 py-3.5 text-micro font-black uppercase tracking-widest text-uecg-gray border-r border-uecg-line">
               Nombre / Identificador
-            </th>
-            <th className="px-4 py-3.5 text-micro font-black uppercase tracking-widest text-uecg-gray border-r border-uecg-line">
+            </SortTh>
+            <SortTh sort={sort} column="type" className="px-4 py-3.5 text-micro font-black uppercase tracking-widest text-uecg-gray border-r border-uecg-line">
               Tipo de Espacio
-            </th>
-            <th className="px-4 py-3.5 text-micro font-black uppercase tracking-widest text-uecg-gray border-r border-uecg-line text-center">
+            </SortTh>
+            <SortTh sort={sort} column="status" className="px-4 py-3.5 text-micro font-black uppercase tracking-widest text-uecg-gray border-r border-uecg-line text-center">
               Estado
-            </th>
+            </SortTh>
             {canManage && (
               <th className="px-4 py-3.5 text-micro font-black uppercase tracking-widest text-uecg-gray text-center">
                 Acciones
@@ -151,7 +164,7 @@ export default function PhysicalSpacesTable({
               </td>
             </tr>
           ) : (
-            spaces.map((space, index) => (
+            rows.map((space, index) => (
               <PhysicalSpacesTableRow
                 key={space.id}
                 space={space}

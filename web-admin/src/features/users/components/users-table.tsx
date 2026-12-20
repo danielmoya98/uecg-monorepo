@@ -1,10 +1,14 @@
 import type { ReactNode } from 'react'
+import type { TableSort } from '@/shared/lib/table-sort'
 import { Edit, Key, PowerOff, UserCheck } from 'lucide-react'
-import { SwissTableContainer, SwissEmptyState, Skeleton, SelectBox, RowActions } from '@/shared/ui'
+import { SwissTableContainer, SwissEmptyState, Skeleton, SelectBox, RowActions, SortTh } from '@/shared/ui'
 import type { BatchSelection } from '@/shared/hooks'
 import type { DisplayUser } from './users-grid'
 import type { DrawerMode } from '../hooks/use-users-data'
 import { roleLabel } from '@/shared/constants/role-labels'
+
+/** Columnas por las que se puede ordenar. */
+const SORT_COLUMNS = { name: 'Nombre', email: 'Correo', role: 'Rol', status: 'Estado' }
 
 interface UsersTableProps {
   users: DisplayUser[]
@@ -17,9 +21,11 @@ interface UsersTableProps {
   currentUserId?: string
   /** Estado vacío que arma la página (sin datos o sin resultados con filtros). */
   emptyState?: ReactNode
+  /** Orden elegido: la lista llega ordenada de la API. */
+  sort?: TableSort
 }
 
-export default function UsersTable({ users, isPending, isFetching, onAction, selection, currentUserId, emptyState }: UsersTableProps) {
+export default function UsersTable({ users, isPending, isFetching, onAction, selection, currentUserId, emptyState, sort }: UsersTableProps) {
   const getInitials = (name: string) => {
     const parts = name.trim().split(' ')
     if (parts.length >= 2) return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase()
@@ -37,7 +43,7 @@ export default function UsersTable({ users, isPending, isFetching, onAction, sel
   }
 
   return (
-    <SwissTableContainer isFetching={isFetching} isPending={isPending}>
+    <SwissTableContainer sort={sort} sortColumns={SORT_COLUMNS} isFetching={isFetching} isPending={isPending}>
       <table className="w-full text-left border-collapse min-w-[800px]">
         <thead className="sticky top-0 z-20 bg-gray-50 dark:bg-uecg-card border-b border-uecg-line shadow-sm">
           <tr className="bg-gray-50 dark:bg-uecg-card border-b border-uecg-line">
@@ -49,18 +55,18 @@ export default function UsersTable({ users, isPending, isFetching, onAction, sel
                 onToggle={selection.toggleSelectAll}
               />
             </th>
-            <th className="px-5 py-3.5 text-micro font-black uppercase tracking-widest text-uecg-gray border-r border-uecg-line bg-gray-50 dark:bg-uecg-card">
+            <SortTh sort={sort} column="name" className="px-5 py-3.5 text-micro font-black uppercase tracking-widest text-uecg-gray border-r border-uecg-line bg-gray-50 dark:bg-uecg-card">
               Nombre / Usuario
-            </th>
-            <th className="px-5 py-3.5 text-micro font-black uppercase tracking-widest text-uecg-gray border-r border-uecg-line bg-gray-50 dark:bg-uecg-card">
+            </SortTh>
+            <SortTh sort={sort} column="email" className="px-5 py-3.5 text-micro font-black uppercase tracking-widest text-uecg-gray border-r border-uecg-line bg-gray-50 dark:bg-uecg-card">
               Correo Institucional
-            </th>
-            <th className="px-5 py-3.5 text-micro font-black uppercase tracking-widest text-uecg-gray border-r border-uecg-line w-40 text-center bg-gray-50 dark:bg-uecg-card">
+            </SortTh>
+            <SortTh sort={sort} column="role" className="px-5 py-3.5 text-micro font-black uppercase tracking-widest text-uecg-gray border-r border-uecg-line w-40 text-center bg-gray-50 dark:bg-uecg-card">
               Rol
-            </th>
-            <th className="px-5 py-3.5 text-micro font-black uppercase tracking-widest text-uecg-gray border-r border-uecg-line w-36 text-center bg-gray-50 dark:bg-uecg-card">
+            </SortTh>
+            <SortTh sort={sort} column="status" className="px-5 py-3.5 text-micro font-black uppercase tracking-widest text-uecg-gray border-r border-uecg-line w-36 text-center bg-gray-50 dark:bg-uecg-card">
               Estado
-            </th>
+            </SortTh>
             <th className="px-5 py-3.5 text-micro font-black uppercase tracking-widest text-uecg-gray text-center w-24 bg-gray-50 dark:bg-uecg-card">
               Operación
             </th>

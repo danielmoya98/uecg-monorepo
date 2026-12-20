@@ -10,6 +10,7 @@ const AUDIT_FILTERS = { category: "", userId: "", role: "", method: "", result: 
 export const useAuditData = () => {
   const list = useUrlFilters(AUDIT_FILTERS);
   const { page, q, values } = list;
+  const sort = list.sort.value;
   // En la URL las fechas son días; la API recibe el inicio y el fin de cada día.
   const filters: AuditFilters = {
     ...values,
@@ -19,8 +20,8 @@ export const useAuditData = () => {
   };
 
   const { data: queryResponse, isLoading, isFetching, isPlaceholderData } = useQuery({
-    queryKey: ["system-audit-logs", page, q, filters],
-    queryFn: () => AuditService.getLogs(page, 10, q, filters),
+    queryKey: ["system-audit-logs", page, q, filters, sort],
+    queryFn: () => AuditService.getLogs(page, 10, q, filters, sort),
     refetchInterval: 15000, // Refresca en vivo cada 15 seg
     placeholderData: (previousData) => previousData, // Mantiene los datos anteriores al cambiar de página/búsqueda
   });

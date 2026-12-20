@@ -235,7 +235,7 @@ export default function StudentsPage() {
 
       {/* RENDERIZADO CONDICIONAL DE VISTAS */}
       {viewMode === "table" ? (
-        <StudentsTable emptyState={emptyState}
+        <StudentsTable sort={list.sort} emptyState={emptyState}
           selection={hasBatchActions ? selection : undefined}
           enrollments={enrollments}
           isPending={isPending}

@@ -1,11 +1,22 @@
+import { sortRows } from '@/shared/lib/table-sort'
+import { useTableSort } from '@/shared/hooks/use-table-sort'
 import type { ReactNode } from 'react'
 import { Copy, ShieldCheck, Settings2, Trash2 } from 'lucide-react'
-import { SwissTableContainer, SwissEmptyState, Skeleton, RowActions } from '@/shared/ui'
+import { SwissTableContainer, SwissEmptyState, Skeleton, RowActions, SortTh } from '@/shared/ui'
 import type { Role } from '../api/rbac.service'
 import type { RoleDrawerMode } from './role-drawer'
 import { PROTECTED_ROLES } from '../constants/protected-roles'
 import { Tooltip } from '@/shared/ui/tooltip'
 
+
+/** Columnas por las que se puede ordenar. */
+const SORT_COLUMNS = { name: 'Perfil', users: 'Usuarios', permissions: 'Permisos' }
+
+const SORT_KEYS = {
+  name: (r: Role) => r.name,
+  users: (r: Role) => r._count?.users ?? 0,
+  permissions: (r: Role) => r.permissions?.length ?? 0,
+}
 
 interface RoleTableProps {
   roles: Role[]
@@ -16,25 +27,27 @@ interface RoleTableProps {
 }
 
 export const RoleTable = ({ roles, isPending = false, onAction, emptyState }: RoleTableProps) => {
+  const sort = useTableSort()
+  const rows = sortRows(roles, sort.value, SORT_KEYS)
 
   return (
     <>
-      <SwissTableContainer isPending={isPending}>
+      <SwissTableContainer sort={sort} sortColumns={SORT_COLUMNS} isPending={isPending}>
         <table className="w-full text-left border-collapse min-w-[700px]">
           <thead>
             <tr className="bg-gray-50 dark:bg-uecg-card border-b border-uecg-line">
-              <th className="px-5 py-4 text-micro font-black uppercase tracking-widest text-uecg-gray border-r border-uecg-line">
+              <SortTh sort={sort} column="name" className="px-5 py-4 text-micro font-black uppercase tracking-widest text-uecg-gray border-r border-uecg-line">
                 Identidad / Perfil
-              </th>
+              </SortTh>
               <th className="px-5 py-4 text-micro font-black uppercase tracking-widest text-uecg-gray border-r border-uecg-line">
                 Descripción Alcance
               </th>
-              <th className="px-5 py-4 text-micro font-black uppercase tracking-widest text-uecg-gray border-r border-uecg-line text-center w-28">
+              <SortTh sort={sort} column="users" className="px-5 py-4 text-micro font-black uppercase tracking-widest text-uecg-gray border-r border-uecg-line text-center w-28">
                 Usuarios
-              </th>
-              <th className="px-5 py-4 text-micro font-black uppercase tracking-widest text-uecg-gray border-r border-uecg-line text-center w-28">
+              </SortTh>
+              <SortTh sort={sort} column="permissions" className="px-5 py-4 text-micro font-black uppercase tracking-widest text-uecg-gray border-r border-uecg-line text-center w-28">
                 Permisos
-              </th>
+              </SortTh>
               <th className="px-5 py-4 text-micro font-black uppercase tracking-widest text-uecg-gray text-center w-24">
                 Operación
               </th>
@@ -72,7 +85,7 @@ export const RoleTable = ({ roles, isPending = false, onAction, emptyState }: Ro
                 </td>
               </tr>
             ) : (
-              roles.map((role, index) => {
+              rows.map((role, index) => {
                 const isProtected = PROTECTED_ROLES.includes(role.name)
 
                 return (

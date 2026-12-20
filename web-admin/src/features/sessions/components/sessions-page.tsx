@@ -6,7 +6,7 @@ import { SessionsService } from '../api/sessions.service'
 import { LogOut, MonitorSmartphone, Globe, Smartphone, BellRing, ShieldAlert, Users } from 'lucide-react'
 import { PageHeader } from '@/shared/ui/page-header'
 import { DrawerShell, DrawerBody } from '@/shared/ui/drawer-shell'
-import { SwissEmptyState, SwissPagination, SwissSearchInput, SwissSelect, SwissTableContainer, Spinner, Button, SkeletonTableRows, SelectBox, SwissBatchActionBar, confirm as askConfirm } from '@/shared/ui'
+import { SwissEmptyState, SwissPagination, SwissSearchInput, SwissSelect, SwissTableContainer, Spinner, Button, SkeletonTableRows, SelectBox, SortTh, SwissBatchActionBar, confirm as askConfirm } from '@/shared/ui'
 import { useSessions } from '../hooks/use-sessions'
 import type { AdminSession } from '../types/sessions.types'
 import { roleLabel } from '@/shared/constants/role-labels'
@@ -36,8 +36,11 @@ const relativeTime = (iso: string) => {
 
 const isRecent = (iso: string) => Date.now() - new Date(iso).getTime() < 15 * 60 * 1000
 
+/** Columnas por las que se puede ordenar. */
+const SORT_COLUMNS = { user: 'Usuario', device: 'Dispositivo', activity: 'Última actividad' }
+
 export default function SessionsPage() {
-  const { data, isLoading, isFetching, page, setPage, search, setSearch, filters, setFilters, revokeMutation, revokeUserMutation } =
+  const { data, isLoading, isFetching, sort, page, setPage, search, setSearch, filters, setFilters, revokeMutation, revokeUserMutation } =
     useSessions()
   const [pending, setPending] = useState<Pending>(null)
 
@@ -113,7 +116,7 @@ export default function SessionsPage() {
         />
       </div>
 
-      <SwissTableContainer isFetching={isFetching} isPending={isLoading}>
+      <SwissTableContainer sort={sort} sortColumns={SORT_COLUMNS} isFetching={isFetching} isPending={isLoading}>
         <table className="w-full text-left border-collapse text-xs">
           <thead className="sticky top-0 z-10 bg-gray-50 border-b border-uecg-line">
             <tr className="text-micro font-black uppercase tracking-widest text-uecg-gray">
@@ -125,10 +128,10 @@ export default function SessionsPage() {
                   onToggle={selection.toggleSelectAll}
                 />
               </th>
-              <th className="px-4 py-3.5">Usuario</th>
-              <th className="px-4 py-3.5">Dispositivo</th>
+              <SortTh sort={sort} column="user" className="px-4 py-3.5">Usuario</SortTh>
+              <SortTh sort={sort} column="device" className="px-4 py-3.5">Dispositivo</SortTh>
               <th className="px-4 py-3.5">IP</th>
-              <th className="px-4 py-3.5">Última actividad</th>
+              <SortTh sort={sort} column="activity" className="px-4 py-3.5">Última actividad</SortTh>
               <th className="px-4 py-3.5 text-right">Acciones</th>
             </tr>
           </thead>

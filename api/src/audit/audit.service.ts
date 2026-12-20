@@ -14,6 +14,15 @@ import { AUDIT_CATEGORIES } from './audit-classifier';
 
 import type { AuditEvent } from './interfaces/audit-event.interface';
 import { everyWordIn } from '../common/helpers/search-words';
+import { nullsLast, sortOrder, type SortColumns } from '../common/helpers/sort';
+
+/** Columnas ordenables de Auditoría; los empates, del más reciente al más antiguo. */
+const AUDIT_SORT: SortColumns<Prisma.AuditLogOrderByWithRelationInput> = {
+  date: (dir) => [{ createdAt: dir }],
+  actor: (dir) => [{ user: { fullName: dir } }, { actorLabel: nullsLast(dir) }, { createdAt: 'desc' }],
+  method: (dir) => [{ method: dir }, { createdAt: 'desc' }],
+  status: (dir) => [{ statusCode: dir }, { createdAt: 'desc' }],
+};
 
 @Injectable()
 export class AuditService {
@@ -165,7 +174,7 @@ export class AuditService {
         where: whereCondition,
         skip,
         take: limit,
-        orderBy: { createdAt: 'desc' },
+        orderBy: sortOrder(query.sort, AUDIT_SORT, [{ createdAt: 'desc' }]),
         include: {
           user: {
             select: {

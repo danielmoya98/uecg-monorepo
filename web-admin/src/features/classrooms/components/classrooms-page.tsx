@@ -25,6 +25,7 @@ export default function ClassroomsPage() {
   const {
     // Paginación y Filtros
     page,
+    sort,
     setPage,
     searchTerm,
     setSearchTerm,
@@ -110,7 +111,7 @@ export default function ClassroomsPage() {
         {/* Renderizado de Vistas (Lista / Tarjetas) */}
         <div className="w-full mt-2">
           {viewMode === 'table' ? (
-            <ClassroomsTable emptyState={emptyState}
+            <ClassroomsTable sort={sort} emptyState={emptyState}
               classrooms={classrooms}
               isPending={isPending}
               isFetching={isFetching}

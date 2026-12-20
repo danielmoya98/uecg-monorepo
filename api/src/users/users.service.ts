@@ -9,7 +9,7 @@ import { PrismaService } from '../prisma/prisma.service';
 import * as bcrypt from 'bcrypt';
 import * as crypto from 'crypto';
 import { PaginationDto } from '../common/dto/pagination.dto';
-import { UserStatus } from '../../prisma/generated/client';
+import { Prisma, UserStatus } from '../../prisma/generated/client';
 import { UpdateProfileDto } from './dto/update-profile.dto';
 import { ChangePasswordDto } from './dto/change-password.dto';
 import { UpdateUserDto } from './dto/update-user.dto';
@@ -28,6 +28,15 @@ import {
   type SetupGuideState,
 } from './dto/setup-guide.dto';
 import { everyWordIn } from '../common/helpers/search-words';
+import { sortOrder, type SortColumns } from '../common/helpers/sort';
+
+/** Columnas ordenables de Usuarios. */
+const USER_SORT: SortColumns<Prisma.UserOrderByWithRelationInput> = {
+  name: (dir) => [{ fullName: dir }],
+  email: (dir) => [{ email: dir }],
+  role: (dir) => [{ role: { name: dir } }, { fullName: 'asc' }],
+  status: (dir) => [{ status: dir }, { fullName: 'asc' }],
+};
 
 const SETUP_GUIDE_MAX_KEYS = 20;
 
@@ -392,7 +401,7 @@ export class UsersService {
         where: whereCondition,
         skip,
         take: limit,
-        orderBy: { createdAt: 'desc' },
+        orderBy: sortOrder(query.sort, USER_SORT, [{ createdAt: 'desc' }]),
         select: {
           id: true,
           fullName: true,

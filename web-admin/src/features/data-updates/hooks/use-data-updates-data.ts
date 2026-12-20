@@ -1,14 +1,26 @@
 import { useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useUrlFilters } from "@/shared/hooks/use-url-filters";
+import { sortRows } from "@/shared/lib/table-sort";
 import { matchesWords } from "@/shared/lib/search";
-import { classroomLabel } from "@/features/discipline/lib/classroom-label";
+import { classroomCode, classroomLabel } from "@/features/discipline/lib/classroom-label";
 import { DataUpdatesService } from "../api/data-updates.service";
 import { missingFolder, REQUEST_TABS, type RequestTab } from "../lib/request-tabs";
 import type { DataUpdateRequest } from "../types/data-updates.types";
 
 const FILTERS = { tab: "review", classroom: "" };
 const STICKY = ["tab"] as const;
+const SORT_KEYS = {
+  student: (r: DataUpdateRequest) => {
+    const s = r.enrollment?.student;
+    return `${s?.lastNamePaterno ?? ""} ${s?.lastNameMaterno ?? ""} ${s?.names ?? ""}`.trim();
+  },
+  course: (r: DataUpdateRequest) => {
+    const c = r.enrollment?.classroom;
+    return c && `${c.level} ${classroomCode(c)}`;
+  },
+  date: (r: DataUpdateRequest) => r.reviewedAt ?? r.createdAt,
+};
 const NONE: DataUpdateRequest[] = [];
 
 export const useDataUpdatesData = (canReadRude: boolean) => {
@@ -53,9 +65,10 @@ export const useDataUpdatesData = (canReadRude: boolean) => {
 
   const requests = byTab[tab];
   const classroom = list.values.classroom;
+  const sort = list.sort.value;
   const filteredRequests = useMemo(
     () =>
-      requests.filter((req) => {
+      sortRows(requests.filter((req) => {
         const s = req.enrollment?.student;
         return (
           (!classroom || req.enrollment?.classroom?.id === classroom) &&
@@ -65,8 +78,8 @@ export const useDataUpdatesData = (canReadRude: boolean) => {
               list.q,
             ))
         );
-      }),
-    [requests, classroom, list.q],
+      }), sort, SORT_KEYS),
+    [requests, classroom, list.q, sort],
   );
 
   return {
