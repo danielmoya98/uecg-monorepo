@@ -9,6 +9,7 @@ import {
   type LucideIcon,
   ScanFace,
   ClipboardCheck,
+  ListChecks,
   PenTool,
   ShieldAlert,
   ActivitySquare,
@@ -150,6 +151,13 @@ export const MASTER_SIDEBAR_CATEGORIES: NavCategory[] = [
         icon: BellRing,
         desc: "Estudiantes en riesgo por notas, faltas o conducta",
         permissions: ["read:all:Student"],
+      },
+      {
+        name: "Cumplimiento Docente",
+        href: "/teacher-compliance",
+        icon: ListChecks,
+        desc: "Clases sin asistencia y notas atrasadas por docente",
+        permissions: ["manage:all:TeacherAssignment"],
       },
       {
         name: "Regencia & Disciplina",
