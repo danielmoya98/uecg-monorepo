@@ -24,13 +24,7 @@ class AnnualReportEntry extends StatelessWidget {
       child: InkWell(
         key: const Key('annual-report-entry'),
         borderRadius: BorderRadius.circular(AppTheme.radiusMd),
-        onTap: () => showModalBottomSheet<void>(
-          context: context,
-          isScrollControlled: true,
-          useSafeArea: true,
-          backgroundColor: Colors.transparent,
-          builder: (_) => AnnualReportSheet(childId: childId),
-        ),
+        onTap: () => AnnualReportSheet.show(context, childId: childId),
         child: Padding(
           padding: const EdgeInsets.all(16),
           child: Row(
@@ -58,13 +52,25 @@ class AnnualReportEntry extends StatelessWidget {
 }
 
 class AnnualReportSheet extends ConsumerWidget {
-  const AnnualReportSheet({super.key, this.childId});
+  const AnnualReportSheet({super.key, this.childId, this.yearId});
 
   final String? childId;
 
+  /// `null` = la gestión vigente.
+  final String? yearId;
+
+  static Future<void> show(BuildContext context, {String? childId, String? yearId}) => showModalBottomSheet<void>(
+        context: context,
+        isScrollControlled: true,
+        useSafeArea: true,
+        backgroundColor: Colors.transparent,
+        builder: (_) => AnnualReportSheet(childId: childId, yearId: yearId),
+      );
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final async = ref.watch(annualReportProvider(childId));
+    final provider = annualReportProvider((childId: childId, yearId: yearId));
+    final async = ref.watch(provider);
     return Material(
       color: AppTheme.pureWhite,
       shape: const RoundedRectangleBorder(
@@ -82,7 +88,7 @@ class AnnualReportSheet extends ConsumerWidget {
             padding: const EdgeInsets.all(24),
             child: AppErrorState(
               message: apiErrorMessage(e, 'No se pudo cargar el boletín anual'),
-              onRetry: () => ref.invalidate(annualReportProvider(childId)),
+              onRetry: () => ref.invalidate(provider),
             ),
           ),
           data: (r) => _ReportBody(report: r),

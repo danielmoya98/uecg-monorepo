@@ -83,8 +83,13 @@ final parentGradesProvider = StateNotifierProvider.family<ParentGradesNotifier,
   return ParentGradesNotifier(repo, studentId);
 });
 
-/// Boletín anual: `null` = estudiante autenticado; un id = hijo del tutor.
-final annualReportProvider = FutureProvider.autoDispose.family<AnnualReportModel, String?>((ref, childId) {
+/// Boletín anual. `childId` es el hijo del tutor (`null` = estudiante autenticado) y `yearId`,
+/// la gestión (`null` = la vigente).
+final annualReportProvider = FutureProvider.autoDispose
+    .family<AnnualReportModel, ({String? childId, String? yearId})>((ref, key) {
   final repo = ref.watch(gradesRepositoryProvider);
-  return childId == null ? repo.getMyAnnualReport() : repo.getChildAnnualReport(childId);
+  final (:childId, :yearId) = key;
+  return childId == null
+      ? repo.getMyAnnualReport(yearId: yearId)
+      : repo.getChildAnnualReport(childId, yearId: yearId);
 });

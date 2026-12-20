@@ -229,8 +229,16 @@ export class AnnualClosureController {
     summary:
       'Estudiante autenticado consulta su propio boletín de cierre anual y dictamen de promoción',
   })
-  getMyAnnualReport(@CurrentUser() user: AuthenticatedUser) {
-    return this.annualClosureService.getMyAnnualReport(user.userId);
+  @ApiQuery({
+    name: 'academicYearId',
+    required: false,
+    description: 'ID de la gestión escolar',
+  })
+  getMyAnnualReport(
+    @CurrentUser() user: AuthenticatedUser,
+    @Query('academicYearId') academicYearId?: string,
+  ) {
+    return this.annualClosureService.getMyAnnualReport(user.userId, academicYearId);
   }
 
   @Get('student-report/:studentId')

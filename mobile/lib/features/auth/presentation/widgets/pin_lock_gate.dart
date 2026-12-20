@@ -22,6 +22,16 @@ Future<bool> shouldLockWithPin() async {
   return SecureStorageService.hasQuickPin();
 }
 
+/// Si la pantalla del PIN está tapando la app: nada debe mostrarse ni animarse debajo.
+class AppLocked extends Notifier<bool> {
+  @override
+  bool build() => false;
+
+  void set(bool locked) => state = locked;
+}
+
+final appLockedProvider = NotifierProvider<AppLocked, bool>(AppLocked.new);
+
 /// Bloqueo con el PIN de acceso rápido. Envuelve toda la app: al abrirla con
 /// sesión guardada, o al volver tras [pinRelockAfter] en segundo plano, tapa la
 /// pantalla hasta ingresar el PIN. Desbloquea sin internet porque solo valida
@@ -54,7 +64,7 @@ class _PinLockGateState extends ConsumerState<PinLockGate> with WidgetsBindingOb
 
   Future<void> _checkLock() async {
     final lock = await shouldLockWithPin();
-    if (mounted && lock != _locked) setState(() => _locked = lock);
+    if (mounted && lock != _locked) _setLocked(lock);
   }
 
   @override
@@ -70,7 +80,12 @@ class _PinLockGateState extends ConsumerState<PinLockGate> with WidgetsBindingOb
     }
   }
 
-  void _unlocked() => setState(() => _locked = false);
+  void _setLocked(bool locked) {
+    setState(() => _locked = locked);
+    ref.read(appLockedProvider.notifier).set(locked);
+  }
+
+  void _unlocked() => _setLocked(false);
 
   @override
   Widget build(BuildContext context) {

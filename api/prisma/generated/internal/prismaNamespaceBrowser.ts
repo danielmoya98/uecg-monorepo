@@ -95,6 +95,7 @@ export const ModelName = {
   NoticeBroadcast: 'NoticeBroadcast',
   AlertSettings: 'AlertSettings',
   AlertFollowUp: 'AlertFollowUp',
+  KeyMomentSeen: 'KeyMomentSeen',
   GradeExtensionRequest: 'GradeExtensionRequest',
   CalendarSeason: 'CalendarSeason',
   CalendarSeasonPeriod: 'CalendarSeasonPeriod',
@@ -930,6 +931,15 @@ export const AlertFollowUpScalarFieldEnum = {
 } as const
 
 export type AlertFollowUpScalarFieldEnum = (typeof AlertFollowUpScalarFieldEnum)[keyof typeof AlertFollowUpScalarFieldEnum]
+
+
+export const KeyMomentSeenScalarFieldEnum = {
+  userId: 'userId',
+  key: 'key',
+  seenAt: 'seenAt'
+} as const
+
+export type KeyMomentSeenScalarFieldEnum = (typeof KeyMomentSeenScalarFieldEnum)[keyof typeof KeyMomentSeenScalarFieldEnum]
 
 
 export const GradeExtensionRequestScalarFieldEnum = {
