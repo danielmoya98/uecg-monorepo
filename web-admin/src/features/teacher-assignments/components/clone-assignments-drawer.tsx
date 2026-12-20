@@ -1,100 +1,12 @@
 import { useState, useEffect, useRef } from 'react'
-import { Copy, BookOpen, CheckSquare, UserCircle, ChevronDown } from 'lucide-react'
+import { Copy, BookOpen, CheckSquare, UserCircle } from 'lucide-react'
 import { DrawerShell } from '@/shared/ui/drawer-shell'
 import type { Classroom } from '@/features/classrooms/types/classrooms.types'
 import type { TeacherAssignment } from '../types/teacher-assignments.types'
-import { Spinner, Button } from '@/shared/ui'
+import { Spinner, Button, SwissFormSelect } from '@/shared/ui'
 import type { User } from '@/features/users/types/users.types'
 import { useResetOnChange } from '@/shared/hooks/use-reset-on-change'
 import { shiftLabel } from '@/shared/lib/shift-label'
-
-
-// ==========================================
-// COMPONENTE VISUAL: Combobox Suizo Accesible (para Listas)
-// ==========================================
-interface ListSelectOption {
-  value: string
-  label: string
-}
-
-interface ListSelectProps {
-  value: string
-  onChange: (v: string) => void
-  options: ListSelectOption[]
-  disabled?: boolean
-  labelId?: string
-}
-
-const ListSelect = ({ value, onChange, options, disabled, labelId }: ListSelectProps) => {
-  const [isOpen, setIsOpen] = useState(false)
-  const ref = useRef<HTMLDivElement>(null)
-
-  useEffect(() => {
-    function handleClickOutside(event: MouseEvent) {
-      if (ref.current && !ref.current.contains(event.target as Node)) {
-        setIsOpen(false)
-      }
-    }
-    document.addEventListener('mousedown', handleClickOutside)
-    return () => document.removeEventListener('mousedown', handleClickOutside)
-  }, [])
-
-  const selectedLabel = options.find((o) => o.value === value)?.label || '...'
-
-  const handleKeyDown = (e: React.KeyboardEvent) => {
-    if (disabled) return
-    if (e.key === 'Escape') {
-      setIsOpen(false)
-    } else if (e.key === 'ArrowDown' || e.key === 'Enter') {
-      setIsOpen(true)
-      e.preventDefault()
-    }
-  }
-
-  return (
-    <div className="relative w-full" ref={ref}>
-      <Button variant="secondary"
-        disabled={disabled}
-        onClick={() => setIsOpen(!isOpen)}
-        onKeyDown={handleKeyDown}
-        aria-haspopup="listbox"
-        aria-expanded={isOpen}
-        aria-labelledby={labelId} className="w-full justify-between"
-      >
-        <span className="truncate">{selectedLabel}</span>
-        <ChevronDown
-          className={`w-3 h-3 shrink-0 transition-transform ${
-            isOpen ? 'rotate-180 text-uecg-blue' : 'text-uecg-gray'
-          }`}
-        />
-      </Button>
-      {isOpen && !disabled && (
-        <div
-          role="listbox"
-          className="absolute top-full left-0 mt-0.5 w-full bg-white border border-uecg-line shadow-xl z-[70] max-h-40 overflow-y-auto custom-scrollbar animate-in fade-in"
-        >
-          {options.map((opt) => (
-            <button
-              key={opt.value}
-              type="button"
-              role="option"
-              aria-selected={value === opt.value}
-              onClick={() => {
-                onChange(opt.value)
-                setIsOpen(false)
-              }}
-              className={`block w-full text-left px-2 py-2 text-micro font-bold uppercase tracking-widest transition-colors cursor-pointer ${
-                value === opt.value ? 'bg-uecg-blue text-white' : 'text-uecg-gray hover:bg-gray-50'
-              }`}
-            >
-              {opt.label}
-            </button>
-          ))}
-        </div>
-      )}
-    </div>
-  )
-}
 
 // ==========================================
 // DRAWER PRINCIPAL DE CLONACIÓN
@@ -222,8 +134,8 @@ export const CloneAssignmentsDrawer = ({
     <DrawerShell
       isOpen={isOpen}
       onClose={onClose}
-      title="Malla Curricular"
-      kicker="Clonación Inteligente"
+      title="Copiar a otros cursos"
+      kicker="Carga horaria"
       icon={<Copy className="w-5 h-5 text-white" />}
       headerVariant="dark"
       isSubmitting={isSubmitting}
@@ -238,7 +150,7 @@ export const CloneAssignmentsDrawer = ({
                   id="section-subjects"
                   className="text-micro font-black uppercase tracking-widest text-uecg-gray border-b border-uecg-line pb-2 mb-3 flex items-center gap-2"
                 >
-                  <CheckSquare className="w-3.5 h-3.5 text-uecg-blue" /> 1. Configure las Materias a Clonar
+                  <CheckSquare className="w-3.5 h-3.5 text-uecg-blue" /> 1. Materias que se copian
                 </h3>
                 <div className="flex flex-col gap-2">
                   {currentAssignments.map((a) => {
@@ -274,18 +186,18 @@ export const CloneAssignmentsDrawer = ({
 
                         {isSelected && (
                           <div className="mt-3 pt-3 border-t border-uecg-line flex flex-col gap-1.5 animate-in fade-in duration-200">
-                            <span
-                              id={`label-teacher-${a.id}`}
+                            <label
+                              htmlFor={`clone-teacher-${a.id}`}
                               className="text-micro font-bold text-uecg-gray uppercase tracking-widest flex items-center gap-1"
                             >
                               <UserCircle className="w-3 h-3" /> ¿Quién dictará la materia?
-                            </span>
-                            <ListSelect
+                            </label>
+                            <SwissFormSelect
+                              id={`clone-teacher-${a.id}`}
                               value={teacherOverrides[a.id] || ''}
-                              onChange={(val) => handleTeacherChange(a.id, val)}
+                              onChange={(e) => handleTeacherChange(a.id, e.target.value)}
                               options={teachers.map((t) => ({ value: t.id, label: t.fullName }))}
                               disabled={isSubmitting}
-                              labelId={`label-teacher-${a.id}`}
                             />
                           </div>
                         )}
@@ -301,12 +213,12 @@ export const CloneAssignmentsDrawer = ({
                   id="section-targets"
                   className="text-micro font-black uppercase tracking-widest text-uecg-gray border-b border-uecg-line pb-2 mb-3 flex items-center gap-2"
                 >
-                  <BookOpen className="w-3.5 h-3.5 text-uecg-blue" /> 2. Cursos Destino ({targetClassrooms.length})
+                  <BookOpen className="w-3.5 h-3.5 text-uecg-blue" /> 2. Cursos de destino ({targetClassrooms.length})
                 </h3>
                 <div className="flex flex-col gap-2 max-h-48 overflow-y-auto custom-scrollbar border border-uecg-line p-2 bg-gray-50">
                   {targetClassrooms.length === 0 ? (
                     <p className="text-micro uppercase font-bold text-uecg-gray p-4 text-center">
-                      No hay otros paralelos para clonar en este nivel.
+                      No hay otros cursos en este nivel.
                     </p>
                   ) : (
                     targetClassrooms.map((c) => {
@@ -367,7 +279,7 @@ export const CloneAssignmentsDrawer = ({
                 ) : (
                   <Copy className="w-3.5 h-3.5" />
                 )}
-                Clonar Malla
+                Copiar
               </Button>
             </div>
           </div>

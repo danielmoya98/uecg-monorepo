@@ -5,7 +5,6 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { DrawerShell, DrawerActions } from '@/shared/ui/drawer-shell'
 import { classroomFormSchema, type ClassroomFormValues } from '../schemas/classroom.schema'
-import { CustomSelect } from './custom-select'
 import { ClassroomsService } from '../api/classrooms.service'
 import { UsersService } from '@/features/users/api/users.service'
 import { InstitutionsService } from '@/features/institutions/api/institutions.service'
@@ -16,7 +15,7 @@ import {
   type Classroom,
   type ClassroomPayload,
 } from '../types/classrooms.types'
-import { Spinner, Button } from '@/shared/ui'
+import { Spinner, Button, SwissFormSelect } from '@/shared/ui'
 import type { User } from '@/features/users/types/users.types'
 import { useSaveAndClose } from '@/shared/hooks/use-save-feedback'
 import { useUnsavedChanges } from '@/shared/hooks/use-unsaved-changes'
@@ -325,13 +324,14 @@ export const ClassroomDrawer = ({
                       <span className="text-micro font-black text-uecg-gray uppercase tracking-widest">
                         Nivel Educativo
                       </span>
-                      <CustomSelect
+                      <SwissFormSelect
+                        aria-label="Nivel educativo"
                         value={currentLevel || ''}
-                        onChange={(v) => setValue('level', v as ClassroomFormValues['level'], { shouldValidate: true })}
+                        onChange={(e) => setValue('level', e.target.value as ClassroomFormValues['level'], { shouldValidate: true })}
                         options={allowedLevels.map((l) => ({ value: l, label: LEVEL_LABELS[l] || l }))}
                         placeholder="Seleccione..."
                         disabled={isSubmitting || allowedLevels.length === 0}
-                        hasError={!!errors.level}
+                        aria-invalid={!!errors.level}
                       />
                       {errors.level && (
                         <span className="text-micro font-bold text-red-500 uppercase tracking-widest mt-1">
@@ -343,13 +343,14 @@ export const ClassroomDrawer = ({
                       <span className="text-micro font-black text-uecg-gray uppercase tracking-widest">
                         Turno RUE
                       </span>
-                      <CustomSelect
+                      <SwissFormSelect
+                        aria-label="Turno"
                         value={currentShift || ''}
-                        onChange={(v) => setValue('shift', v as ClassroomFormValues['shift'], { shouldValidate: true })}
+                        onChange={(e) => setValue('shift', e.target.value as ClassroomFormValues['shift'], { shouldValidate: true })}
                         options={allowedShifts.map((s) => ({ value: s, label: SHIFT_LABELS[s] || s }))}
                         placeholder="Seleccione..."
                         disabled={isSubmitting || allowedShifts.length === 0}
-                        hasError={!!errors.shift}
+                        aria-invalid={!!errors.shift}
                       />
                       {errors.shift && (
                         <span className="text-micro font-bold text-red-500 uppercase tracking-widest mt-1">
@@ -364,9 +365,10 @@ export const ClassroomDrawer = ({
                       <span className="text-micro font-black text-uecg-gray uppercase tracking-widest">
                         Grado Oficial
                       </span>
-                      <CustomSelect
+                      <SwissFormSelect
+                        aria-label="Grado"
                         value={currentGrade || ''}
-                        onChange={(v) => setValue('grade', v, { shouldValidate: true })}
+                        onChange={(e) => setValue('grade', e.target.value, { shouldValidate: true })}
                         options={availableGrades.map((g) => ({
                           value: g.value,
                           // El nivel elegido arriba (antes decía «Secundaria» siempre, también en Primaria).
@@ -374,7 +376,7 @@ export const ClassroomDrawer = ({
                         }))}
                         placeholder="Seleccione..."
                         disabled={isSubmitting}
-                        hasError={!!errors.grade}
+                        aria-invalid={!!errors.grade}
                       />
                       {errors.grade && (
                         <span className="text-micro font-bold text-red-500 uppercase tracking-widest mt-1">
@@ -386,13 +388,14 @@ export const ClassroomDrawer = ({
                       <span className="text-micro font-black text-uecg-gray uppercase tracking-widest">
                         Paralelo
                       </span>
-                      <CustomSelect
+                      <SwissFormSelect
+                        aria-label="Paralelo"
                         value={currentSection || ''}
-                        onChange={(v) => setValue('section', v, { shouldValidate: true })}
+                        onChange={(e) => setValue('section', e.target.value, { shouldValidate: true })}
                         options={SECTIONS.map((s) => ({ value: s, label: `"${s}"` }))}
                         placeholder="Paralelo"
                         disabled={isSubmitting}
-                        hasError={!!errors.section}
+                        aria-invalid={!!errors.section}
                       />
                       {errors.section && (
                         <span className="text-micro font-bold text-red-500 uppercase tracking-widest mt-1">
@@ -427,9 +430,10 @@ export const ClassroomDrawer = ({
                     <span className="text-micro font-black text-uecg-gray uppercase tracking-widest flex items-center gap-1">
                       <UserCheck className="w-3.5 h-3.5 text-uecg-gray" /> Docente Tutor (Asesor)
                     </span>
-                    <CustomSelect
+                    <SwissFormSelect
+                      aria-label="Docente tutor"
                       value={currentAdvisor || ''}
-                      onChange={(v) => setValue('advisorId', v === '' ? null : v, { shouldValidate: true })}
+                      onChange={(e) => setValue('advisorId', e.target.value === '' ? null : e.target.value, { shouldValidate: true })}
                       options={[
                         { value: '', label: '-- Sin Tutor --' },
                         ...teachers.map((t: User) => ({ value: t.id, label: t.fullName })),
@@ -444,16 +448,17 @@ export const ClassroomDrawer = ({
                       <span className="text-micro font-black text-uecg-gray uppercase tracking-widest flex items-center gap-1">
                         <MapPin className="w-3.5 h-3.5 text-uecg-gray" /> Aula Física Asignada (Base)
                       </span>
-                      <CustomSelect
+                      <SwissFormSelect
+                        aria-label="Aula base"
                         value={currentBaseRoom || ''}
-                        onChange={(v) => setValue('baseRoomId', v === '' ? null : v, { shouldValidate: true })}
+                        onChange={(e) => setValue('baseRoomId', e.target.value === '' ? null : e.target.value, { shouldValidate: true })}
                         options={[
                           { value: '', label: '-- Seleccione Aula Física --' },
                           ...activeSpaces.map((s) => ({ value: s.id, label: s.name })),
                         ]}
                         placeholder="Seleccione Aula Base"
                         disabled={isSubmitting || activeSpaces.length === 0}
-                        hasError={isFixedBaseMode && !currentBaseRoom}
+                        aria-invalid={isFixedBaseMode && !currentBaseRoom}
                       />
                       {isFixedBaseMode && !currentBaseRoom && (
                         <span className="text-micro font-bold text-red-500 uppercase tracking-widest mt-1">

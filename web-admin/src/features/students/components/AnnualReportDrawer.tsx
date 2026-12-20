@@ -2,7 +2,7 @@ import { useQuery } from '@tanstack/react-query'
 import { Award } from 'lucide-react'
 import { DrawerShell, DrawerBody } from '@/shared/ui/drawer-shell'
 import { api } from '@/shared/api/client'
-import { Badge, type BadgeTone, SkeletonDetail } from '@/shared/ui'
+import { Badge, type BadgeTone, SkeletonDetail, SwissTableContainer } from '@/shared/ui'
 import { apiErrorMessage } from '@/shared/api/api-error'
 
 interface AnnualSubject {
@@ -101,7 +101,7 @@ export default function AnnualReportDrawer({ isOpen, onClose, enrollment }: Prop
                   <Metric label="2da instancia" value={r.subjects.filter((s) => s.needsDecemberExam).length} />
                 </div>
                 {r.promotionNotes && <p className="text-xs text-uecg-dark bg-gray-50 border border-uecg-line p-3">{r.promotionNotes}</p>}
-                <div className="swiss-cards overflow-x-auto border border-uecg-line">
+                <SwissTableContainer compact>
                   <table className="w-full text-left text-xs">
                     <thead className="bg-gray-50 border-b border-uecg-line text-micro font-black uppercase tracking-wider text-uecg-gray">
                       <tr>
@@ -128,7 +128,7 @@ export default function AnnualReportDrawer({ isOpen, onClose, enrollment }: Prop
                       ))}
                     </tbody>
                   </table>
-                </div>
+                </SwissTableContainer>
               </>
             )}
           </div>

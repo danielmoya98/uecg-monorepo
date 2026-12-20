@@ -170,6 +170,8 @@ Reglas comunes:
 
 ## 5. Regencia y Disciplina: controles estándar y reglas de citación
 
+> **Hecho el 2026-12-19** (paso 22). Controles estándar, «Citar al tutor» solo en faltas vigentes (web y API: `assertRecordCanBeCited`) y, al anular una falta con citas abiertas, se pregunta si también se cancelan.
+
 ### 5.1 Buscador y filtros fuera del estándar
 
 `features/discipline/components/discipline-page.tsx` arma sus controles a mano, a diferencia de Población escolar, Inscripciones, Cursos, Espacios, Materias, Roles, Sesiones y Auditoría:
@@ -279,6 +281,8 @@ El navegador de semanas y la cuadrícula de meses se crean como componentes comp
 
 ## 8. Rediseño de Actualizaciones RUDE (`/data-updates`)
 
+> **Hecho el 2026-12-19** (paso 22). Pestañas En revisión · Aprobadas · Falta folder físico y la campaña en el botón «Pedir actualización» (`request-update-drawer.tsx`). API nueva de solo lectura: `GET /data-updates/approved`. Los componentes de campaña, indicadores y barra propia se eliminaron.
+
 Componentes: `web-admin/src/features/data-updates/components/` (`data-updates-page`, `broadcast-command-center`, `data-updates-kpis`, `data-updates-toolbar`, `data-updates-table`).
 
 ### 8.1 Diagnóstico (comparada con Población escolar)
@@ -325,6 +329,8 @@ Pantallas afectadas o en riesgo: Población escolar, Cursos y paralelos (tambié
 
 ## 10. Rediseño de Carga horaria (`/teacher-assignments`)
 
+> **Hecho el 2026-12-19** (paso 22). Lista por nivel con avance, curso y nivel en la URL, formulario simple y períodos por semana contados del horario (`lib/workload.ts`). El avance solo aparece para roles que ven todos los cursos.
+
 Componentes: `web-admin/src/features/teacher-assignments/components/` (`classroom-selector`, `assignment-panel`, `assignments-table`).
 
 ### 10.1 Diagnóstico (comparada con el resto del panel)
@@ -362,6 +368,8 @@ Componentes: `web-admin/src/features/teacher-assignments/components/` (`classroo
 Se mantienen sin cambios: reglas de asignación, clonación de malla, suplencias y la API (el total de períodos se calcula con datos que ya existen).
 
 ## 11. Migración al sistema de diseño (inventario del 16-dic-2026)
+
+> **Hecho el 2026-12-19** (pasos anteriores y 22). Las tablas de §11.4 usan `SwissTableContainer` (opciones nuevas: `compact` para tablas cortas y `flush` dentro de una tarjeta); se eliminaron las cinco copias de `CustomSelect`. Las grillas de notas y horarios mantienen su estructura.
 
 Caso que lo originó: **Sábana por curso** (`academic-closure/components/annual-sheet-page.tsx`) usa `<select>` nativos para «Gestión» y «Curso»; la lista desplegable la dibuja el navegador (fondo blanco, selección azul de Windows) y no se parece al resto del panel.
 
@@ -422,6 +430,8 @@ Caso que lo originó: **Sábana por curso** (`academic-closure/components/annual
 5. Activar la regla de lint.
 
 ## 12. Configuración → pestaña «Bóveda RUDE & Asistencia»
+
+> **Hecho el 2026-12-19** (paso 22). `shared/ui/swiss-switch.tsx` guarda al tocar y ofrece «Deshacer»; cada interruptor envía solo su campo, así que no borra lo escrito en el resto del formulario. El reloj biométrico está oculto y su valor guardado no se toca. La pestaña se llama «Fichas RUDE y asistencia».
 
 Componentes: `web-admin/src/features/institutions/components/campaign-settings-panel.tsx` y `attendance-settings-panel.tsx` (montados en `settings-page.tsx`).
 
@@ -546,14 +556,14 @@ Decisiones:
 4. Deshacer en salida autónoma, sanciones y continuidad (sin cambios de API).
 5. Deshacer en folder físico y cursos/espacios (requiere API).
 6. Rediseño del encabezado y pie del sidebar (tras elegir A o B y la variante chica del escudo).
-7. Regencia: controles estándar, «Citar al tutor» solo en faltas vigentes (web + API), deshacer en el cambio de estado y cancelación de citaciones al anular.
+7. ~~Regencia: controles estándar, «Citar al tutor» solo en faltas vigentes (web + API), deshacer en el cambio de estado y cancelación de citaciones al anular.~~ **Hecho** (paso 22).
 8. Tipografía: quitar `font-mono` del panel (`tabular-nums` donde haga falta), teclas en Jost y bloqueo contra regresiones; PDF por separado.
 9. PDF de asistencia: navegador de semanas, cuadrícula de meses de la gestión, topes de fecha y línea de resumen del período.
-10. Actualizaciones RUDE: campaña como botón «Pedir actualización» con drawer, pestañas con contador, buscador y filtros estándar, textos de Secretaría y tabla estándar.
+10. ~~Actualizaciones RUDE: campaña como botón «Pedir actualización» con drawer, pestañas con contador, buscador y filtros estándar, textos de Secretaría y tabla estándar.~~ **Hecho** (paso 22).
 11. `PageHeader`: acciones sin encogerse, alineadas a la derecha al bajar, y Población escolar con `PageHeaderButton`.
-12. Carga horaria: lista de cursos con buscador, agrupada por nivel y con avance, panel sin decoración, `SwissSelect` y períodos por semana en la tabla.
-13. Migración al sistema de diseño (sección 11.6): `SwissFormSelect`, `SwissTextarea`, pantallas de la demo, drawers, resto y regla de lint.
-14. Configuración → Bóveda RUDE & Asistencia: `SwissSwitch` que guarda al tocar, `SwissInput`/`SwissFormSelect`, casillas de canales, ocultar el reloj biométrico y textos claros.
+12. ~~Carga horaria: lista de cursos con buscador, agrupada por nivel y con avance, panel sin decoración, `SwissSelect` y períodos por semana en la tabla.~~ **Hecho** (paso 22).
+13. ~~Migración al sistema de diseño (sección 11.6): `SwissFormSelect`, `SwissTextarea`, pantallas de la demo, drawers, resto y regla de lint.~~ **Hecho** (paso 22).
+14. ~~Configuración → Bóveda RUDE & Asistencia: `SwissSwitch` que guarda al tocar, `SwissInput`/`SwissFormSelect`, casillas de canales, ocultar el reloj biométrico y textos claros.~~ **Hecho** (paso 22).
 15. Dashboards con un solo encabezado y espaciado único; widget de seguridad con etiquetas; glosario de textos (13.3) y quitar afirmaciones falsas; login sin scroll y con «Iniciar sesión».
 16. Patrones de interacción (sección 15), en el orden de las tandas de la sección 15.6.
 

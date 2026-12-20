@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { AlertTriangle, CalendarOff, CheckCircle, Clock, DoorOpen, UserX, Users } from 'lucide-react'
 import { AttendanceService } from '../api/attendance.service'
-import { Button, SkeletonList } from '@/shared/ui'
+import { Button, SkeletonList, SwissTableContainer } from '@/shared/ui'
 
 interface KpiProps {
   label: string
@@ -191,7 +191,7 @@ export const TodayOverview = ({ onOpenClassroom }: TodayOverviewProps) => {
         {classrooms.length === 0 ? (
           <Empty>No hay cursos con clases hoy.</Empty>
         ) : (
-          <div className="overflow-x-auto">
+          <SwissTableContainer flush>
             <table className="w-full text-left">
               <thead>
                 <tr className="text-micro font-black uppercase tracking-widest text-uecg-gray border-b border-uecg-line">
@@ -225,7 +225,7 @@ export const TodayOverview = ({ onOpenClassroom }: TodayOverviewProps) => {
                 ))}
               </tbody>
             </table>
-          </div>
+          </SwissTableContainer>
         )}
       </Panel>
     </div>

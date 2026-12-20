@@ -1,40 +1,64 @@
-import { ShieldAlert, Inbox, Eye } from 'lucide-react'
-import { SwissTableContainer, SwissEmptyState, Skeleton, Button, SelectBox, FolderTag } from '@/shared/ui'
+import { Clock, CheckCircle2, Eye, FileSearch, FolderCheck, FolderMinus, FolderX, Inbox } from 'lucide-react'
+import { Badge, FolderTag, LevelBadge, RowActions, SelectBox, Skeleton, SwissEmptyState, SwissTableContainer } from '@/shared/ui'
+import { classroomLabel } from '@/features/discipline/lib/classroom-label'
 import type { BatchSelection } from '@/shared/hooks'
+import type { RequestTab } from '../lib/request-tabs'
 import { requestName } from '../lib/reviewed-requests'
 import type { DataUpdateRequest } from '../types/data-updates.types'
 
 interface DataUpdatesTableProps {
+  tab: RequestTab
   requests: DataUpdateRequest[]
   isLoading: boolean
-  onAudit: (request: DataUpdateRequest) => void
-  canManage: boolean
-  /** Hay una búsqueda aplicada: la lista vacía no significa «sin pendientes». */
+  isError?: boolean
+  onRetry?: () => void
+  /** Abre los cambios propuestos. Sin permiso para aprobar, no se pasa. */
+  onReview?: (request: DataUpdateRequest) => void
+  /** Marca o desmarca el folder físico de una fila. Sin permiso, no se pasa. */
+  onToggleFolder?: (request: DataUpdateRequest) => void
+  /** Hay filtros aplicados: la lista vacía no significa «sin solicitudes». */
   filtered?: boolean
+  onClearFilters?: () => void
   /** Sin acciones en lote para el rol, no se pasa y la tabla no muestra casillas. */
   selection?: BatchSelection<DataUpdateRequest>
   /** Solicitudes cuyos cambios ya se abrieron. */
   reviewed?: ReadonlyMap<string, string>
 }
 
+const EMPTY: Record<RequestTab, { icon: typeof Inbox; title: string; description: string }> = {
+  review: { icon: Inbox, title: 'No hay fichas por revisar', description: 'Cuando un tutor envíe cambios, aparecerán aquí.' },
+  approved: { icon: CheckCircle2, title: 'Todavía no se aprobó ninguna ficha', description: 'Las que apruebes en esta gestión quedarán en esta lista.' },
+  folder: { icon: FolderCheck, title: 'No falta ningún folder', description: 'Todas las fichas enviadas tienen su folder físico en secretaría.' },
+}
+
+const TH = 'px-4 py-3 text-micro font-black uppercase tracking-widest text-uecg-gray'
+
+const formatWhen = (iso?: string | null) =>
+  iso ? new Date(iso).toLocaleString('es-BO', { dateStyle: 'short', timeStyle: 'short' }) : '—'
+
 export const DataUpdatesTable = ({
+  tab,
   requests,
   isLoading,
-  onAudit,
-  canManage,
+  isError = false,
+  onRetry,
+  onReview,
+  onToggleFolder,
   filtered = false,
+  onClearFilters,
   selection,
   reviewed,
 }: DataUpdatesTableProps) => {
-  const columnCount = (canManage ? 4 : 3) + (selection ? 1 : 0)
+  const hasActions = !!onReview || !!onToggleFolder
+  const columnCount = 4 + (selection ? 1 : 0) + (hasActions ? 1 : 0)
 
   return (
     <SwissTableContainer isPending={isLoading}>
-      <table className="w-full text-left whitespace-nowrap border-collapse min-w-[600px]">
+      <table className="w-full text-left border-collapse min-w-[760px]">
         <thead>
-          <tr className="bg-gray-50 border-b border-uecg-line">
+          <tr className="bg-uecg-surface border-b border-uecg-line">
             {selection && (
-              <th scope="col" className="px-3 py-3 border-r border-uecg-line text-center w-10">
+              <th scope="col" className="px-3 py-3 text-center w-10">
                 <SelectBox
                   label="Seleccionar todas las solicitudes"
                   checked={selection.isAllSelected}
@@ -43,126 +67,114 @@ export const DataUpdatesTable = ({
                 />
               </th>
             )}
-            <th scope="col" className="px-4 py-3 text-micro font-black uppercase tracking-widest text-uecg-gray border-r border-uecg-line">
-              Fecha Recepción
-            </th>
-            <th scope="col" className="px-4 py-3 text-micro font-black uppercase tracking-widest text-uecg-gray border-r border-uecg-line">
-              Estudiante Solicitante
-            </th>
-            <th scope="col" className="px-4 py-3 text-micro font-black uppercase tracking-widest text-uecg-gray border-r border-uecg-line">
-              Ubicación Académica
-            </th>
-            {canManage && (
-              <th scope="col" className="px-4 py-3 text-micro font-black uppercase tracking-widest text-uecg-gray text-center w-32">
-                Acción
-              </th>
-            )}
+            <th scope="col" className={TH}>Estudiante</th>
+            <th scope="col" className={TH}>Curso</th>
+            <th scope="col" className={TH}>{tab === 'approved' ? 'Aprobada' : 'Recibida'}</th>
+            <th scope="col" className={TH}>Estado</th>
+            {hasActions && <th scope="col" className={`${TH} text-center w-28`}>Acciones</th>}
           </tr>
         </thead>
-        <tbody>
+        <tbody className="divide-y divide-uecg-line">
           {isLoading ? (
             Array.from({ length: 4 }).map((_, i) => (
-              <tr key={`skeleton-update-${i}`} className="border-b border-uecg-line">
-                {selection && (
-                  <td className="px-3 py-4 border-r border-uecg-line">
-                    <Skeleton className="w-4 h-4 mx-auto" />
+              <tr key={`skeleton-update-${i}`}>
+                {Array.from({ length: columnCount }).map((__, j) => (
+                  <td key={j} className="px-4 py-4">
+                    <Skeleton className="h-4 w-full max-w-40" />
                   </td>
-                )}
-                <td className="px-4 py-4 border-r border-uecg-line">
-                  <Skeleton className="h-3 w-24" />
-                </td>
-                <td className="px-4 py-4 border-r border-uecg-line">
-                  <Skeleton className="h-3 w-40 mb-2" />
-                  <Skeleton className="h-2 w-24" />
-                </td>
-                <td className="px-4 py-4 border-r border-uecg-line">
-                  <Skeleton className="h-4 w-24" />
-                </td>
-                {canManage && (
-                  <td className="px-4 py-4">
-                    <Skeleton className="h-8 w-20 mx-auto" />
-                  </td>
-                )}
+                ))}
               </tr>
             ))
+          ) : isError ? (
+            <tr>
+              <td colSpan={columnCount} className="p-0">
+                <SwissEmptyState variant="error" action={onRetry && { label: 'Reintentar', onClick: onRetry }} />
+              </td>
+            </tr>
           ) : requests.length === 0 ? (
             <tr>
               <td colSpan={columnCount} className="p-0">
-                <SwissEmptyState
-                  icon={Inbox}
-                  title={filtered ? 'Ninguna solicitud coincide con la búsqueda' : 'No hay solicitudes pendientes'}
-                  description={filtered ? 'Prueba con otro nombre o quita la búsqueda.' : 'No hay actualizaciones de datos pendientes por revisar.'}
-                />
+                {filtered ? (
+                  <SwissEmptyState variant="no-results" onClearFilters={onClearFilters} />
+                ) : (
+                  <SwissEmptyState {...EMPTY[tab]} />
+                )}
               </td>
             </tr>
           ) : (
-            requests.map((req, index) => {
+            requests.map((req) => {
               const student = req.enrollment?.student
               const classroom = req.enrollment?.classroom
+              const approved = req.status === 'APPROVED'
+              const name = requestName(req)
+              const folderLabel = req.hasPhysicalFolder ? 'Desmarcar folder' : 'Marcar folder recibido'
               return (
-                <tr
-                  key={req.id}
-                  className="border-b border-uecg-line hover:bg-blue-50/30 transition-colors group animate-in fade-in slide-in-from-bottom-2 fill-mode-both"
-                  style={{ animationDelay: `${index * 50}ms` }}
-                >
+                <tr key={req.id} className="hover:bg-uecg-surface/60 transition-colors">
                   {selection && (
-                    <td className="px-3 py-4 border-r border-uecg-line text-center">
+                    <td className="px-3 py-3 text-center">
                       <SelectBox
-                        label={`Seleccionar la solicitud de ${requestName(req)}`}
+                        label={`Seleccionar la solicitud de ${name}`}
                         checked={selection.isSelected(req.id)}
                         onToggle={() => selection.toggleSelect(req.id)}
                       />
                     </td>
                   )}
-                  <td className="px-4 py-4 border-r border-uecg-line text-caption font-bold text-uecg-gray tracking-widest uppercase">
-                    {new Date(req.createdAt).toLocaleString('es-BO', {
-                      dateStyle: 'short',
-                      timeStyle: 'short',
-                    })}
+                  <td className="px-4 py-3">
+                    <p className="text-xs font-black text-uecg-text">{name}</p>
+                    <p className="text-caption text-uecg-gray tabular-nums">
+                      C.I. {student?.ci || 'sin registrar'}
+                      {student?.rudeCode ? ` · RUDE ${student.rudeCode}` : ''}
+                    </p>
                   </td>
-                  <td className="px-4 py-4 border-r border-uecg-line">
-                    <p className="font-black uppercase tracking-tight text-sm text-uecg-dark">
-                      {student?.names || ''} {student?.lastNamePaterno || ''}
-                    </p>
-                    <p className="text-micro font-bold text-uecg-blue uppercase tracking-widest mt-0.5 bg-blue-50 px-2 py-0.5 inline-block border border-blue-100">
-                      CI: {student?.ci || 'S/N'}
-                    </p>
-                    {req.changesCount !== undefined && (
-                      <span
-                        className={`ml-2 text-micro font-black uppercase tracking-widest px-2 py-0.5 inline-block border ${
-                          req.changesCount === 0
-                            ? 'bg-gray-50 text-gray-500 border-gray-200'
-                            : 'bg-amber-50 text-amber-700 border-amber-200'
-                        }`}
-                      >
-                        {req.changesCount === 0
-                          ? 'Sin diferencias'
-                          : `${req.changesCount} ${req.changesCount === 1 ? 'cambio' : 'cambios'}`}
+                  <td className="px-4 py-3">
+                    <LevelBadge level={classroom?.level}>{classroomLabel(classroom)}</LevelBadge>
+                  </td>
+                  <td className="px-4 py-3 text-xs text-uecg-gray tabular-nums whitespace-nowrap">
+                    {formatWhen(tab === 'approved' ? (req.reviewedAt ?? req.createdAt) : req.createdAt)}
+                  </td>
+                  <td className="px-4 py-3">
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      {approved ? (
+                        <Badge tone="success" icon={<CheckCircle2 className="w-3 h-3" />}>Aprobada</Badge>
+                      ) : (
+                        <Badge tone="warning" icon={<Clock className="w-3 h-3" />}>En revisión</Badge>
+                      )}
+                      {!approved && req.changesCount !== undefined && (
+                        <Badge>
+                          {req.changesCount === 0
+                            ? 'Sin diferencias'
+                            : `${req.changesCount} ${req.changesCount === 1 ? 'cambio' : 'cambios'}`}
+                        </Badge>
+                      )}
+                      {reviewed?.has(req.id) && (
+                        <Badge tone="info" icon={<Eye className="w-3 h-3" />}>Revisada</Badge>
+                      )}
+                    </div>
+                    {req.hasPhysicalFolder ? (
+                      <FolderTag />
+                    ) : (
+                      <span className="mt-1 inline-flex items-center gap-1 text-micro font-bold uppercase tracking-widest text-uecg-warning">
+                        <FolderX className="w-3.5 h-3.5" aria-hidden="true" /> Falta el folder físico
                       </span>
                     )}
-                    {reviewed?.has(req.id) && (
-                      <span className="ml-2 inline-flex items-center gap-1 border border-green-200 bg-green-50 px-2 py-0.5 text-micro font-black uppercase tracking-widest text-green-700 dark:border-green-800 dark:bg-green-950/40 dark:text-green-400">
-                        <Eye className="w-3 h-3" aria-hidden="true" /> Revisada
-                      </span>
-                    )}
-                    {req.hasPhysicalFolder && (
-                      <div>
-                        <FolderTag />
-                      </div>
-                    )}
                   </td>
-                  <td className="px-4 py-4 border-r border-uecg-line">
-                    <span className="text-micro font-black uppercase tracking-widest px-2 py-1.5 bg-gray-50 text-uecg-dark border border-uecg-line shadow-sm">
-                      {classroom?.grade || 'S/N'} "{classroom?.section || ''}" — {classroom?.level || 'S/N'}
-                    </span>
-                  </td>
-                  {canManage && (
-                    <td className="px-4 py-4 text-center">
-                      <Button variant="secondary" size="lg"
-                        onClick={() => onAudit(req)} className="w-full"
-                      >
-                        <ShieldAlert className="w-3.5 h-3.5" /> Auditar
-                      </Button>
+                  {hasActions && (
+                    <td className="px-4 py-3 text-center">
+                      <RowActions
+                        name={name}
+                        primary={[
+                          ...(onReview && !approved
+                            ? [{ label: 'Revisar cambios', icon: <FileSearch className="w-4 h-4" />, onSelect: () => onReview(req) }]
+                            : []),
+                          ...(onToggleFolder
+                            ? [{
+                                label: folderLabel,
+                                icon: req.hasPhysicalFolder ? <FolderMinus className="w-4 h-4" /> : <FolderCheck className="w-4 h-4" />,
+                                onSelect: () => onToggleFolder(req),
+                              }]
+                            : []),
+                        ]}
+                      />
                     </td>
                   )}
                 </tr>

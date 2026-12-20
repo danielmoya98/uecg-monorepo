@@ -1,5 +1,5 @@
 import { Palmtree, Users, TrendingUp, TrendingDown, ClipboardCheck, BookOpen } from 'lucide-react'
-import { Skeleton, AnimatedNumber, MetricValue } from '@/shared/ui'
+import { Skeleton, AnimatedNumber, MetricValue, SwissTableContainer } from '@/shared/ui'
 import type { TeacherLoadItem, TeacherYearSummary } from '../types/dashboard.types'
 
 interface Props {
@@ -111,7 +111,7 @@ export default function TeacherYearView({ summary, isLoading, vacation, upcoming
                 No tuviste materias asignadas
               </p>
             ) : (
-              <div className="overflow-x-auto">
+              <SwissTableContainer flush>
                 <table className="w-full text-sm">
                   <thead>
                     <tr className="text-left text-micro font-black uppercase tracking-widest text-uecg-gray border-b border-uecg-line">
@@ -138,7 +138,7 @@ export default function TeacherYearView({ summary, isLoading, vacation, upcoming
                     ))}
                   </tbody>
                 </table>
-              </div>
+              </SwissTableContainer>
             )}
           </div>
         </>

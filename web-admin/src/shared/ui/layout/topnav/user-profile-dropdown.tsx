@@ -40,7 +40,7 @@ export default function UserProfileDropdown() {
         className="flex items-center gap-3 focus:outline-none group bg-transparent cursor-pointer"
         aria-label="Menú de perfil de usuario"
       >
-        <div className="text-right hidden md:block">
+        <div className="text-right hidden xl:block">
           <span className="label-swiss !mb-0 !text-micro text-uecg-gray tracking-widest uppercase block truncate max-w-[180px]">{user?.fullName ?? "Tu cuenta"}</span>
           <span className="font-black text-uecg-text text-micro uppercase group-hover:text-uecg-blue transition-colors block mt-0.5 tracking-widest">{roleLabel(user?.role)}</span>
         </div>

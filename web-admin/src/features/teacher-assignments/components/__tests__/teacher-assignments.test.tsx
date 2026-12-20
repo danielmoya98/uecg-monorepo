@@ -3,6 +3,8 @@ import { render, screen, fireEvent } from '@testing-library/react'
 import '@testing-library/jest-dom'
 import { ClassroomSelector } from '../classroom-selector'
 import { AssignmentsTable } from '../assignments-table'
+import type { ComponentProps } from 'react'
+import { countPeriods, courseProgress } from '../../lib/workload'
 import type { Classroom } from '@/features/classrooms/types/classrooms.types'
 import type { TeacherAssignment } from '../../types/teacher-assignments.types'
 
@@ -47,36 +49,56 @@ const mockAssignments: TeacherAssignment[] = [
   },
 ]
 
+const renderSelector = (props: Partial<ComponentProps<typeof ClassroomSelector>> = {}) =>
+  render(
+    <ClassroomSelector
+      classrooms={mockClassrooms}
+      selectedId="c1"
+      onSelect={() => {}}
+      search=""
+      onSearchChange={() => {}}
+      level=""
+      onLevelChange={() => {}}
+      onClearFilters={() => {}}
+      {...props}
+    />,
+  )
+
+const openMenu = () => fireEvent.keyDown(screen.getByRole('button', { name: 'Más acciones: Matemática' }), { key: 'Enter' })
+
 describe('Módulo Teacher Assignments - Pruebas Unitarias', () => {
   describe('ClassroomSelector', () => {
     it('debe renderizar la lista de cursos correctamente', () => {
-      render(
-        <ClassroomSelector
-          classrooms={mockClassrooms}
-          selectedId="c1"
-          onSelect={() => {}}
-          isFixedBaseMode={false}
-        />
-      )
+      renderSelector({ progress: new Map([['c1', { assigned: 5, total: 8 }]]) })
 
-      expect(screen.getByText(/Primero/i)).toBeInTheDocument()
-      expect(screen.getByText(/Segundo/i)).toBeInTheDocument()
-      expect(screen.getByText(/SECUNDARIA • Mañana/i)).toBeInTheDocument()
-      expect(screen.getByText(/PRIMARIA • TARDE/i)).toBeInTheDocument()
+      // Agrupada por nivel, Primaria primero, con código corto, turno y avance.
+      expect(screen.getAllByRole('region').map((r) => r.getAttribute('aria-label'))).toEqual(['Primaria', 'Secundaria'])
+      expect(screen.getByText('1A')).toBeInTheDocument()
+      expect(screen.getByText('2B')).toBeInTheDocument()
+      expect(screen.getByText('· Mañana')).toBeInTheDocument()
+      expect(screen.getByLabelText('5 de 8 materias con docente')).toBeInTheDocument()
+    })
+
+    it('busca por código y filtra por nivel', () => {
+      renderSelector({ search: '2b' })
+      expect(screen.getByText('2B')).toBeInTheDocument()
+      expect(screen.queryByText('1A')).not.toBeInTheDocument()
+    })
+
+    it('calcula el avance y los períodos por semana', () => {
+      const subjects = [{ level: 'SECUNDARIA' as const }, { level: 'SECUNDARIA' as const }, { level: 'PRIMARIA' as const }]
+      const progress = courseProgress(mockClassrooms, mockAssignments, subjects)
+      expect(progress.get('c1')).toEqual({ assigned: 1, total: 2 })
+      expect(progress.get('c2')).toEqual({ assigned: 0, total: 1 })
+      const slots = ['a1', 'a1', 'a2'].map((teacherAssignmentId) => ({ teacherAssignmentId }))
+      expect([...countPeriods(slots)]).toEqual([['a1', 2], ['a2', 1]])
     })
 
     it('debe disparar el callback onSelect al pulsar un curso', () => {
       const handleSelect = vi.fn()
-      render(
-        <ClassroomSelector
-          classrooms={mockClassrooms}
-          selectedId="c1"
-          onSelect={handleSelect}
-          isFixedBaseMode={false}
-        />
-      )
+      renderSelector({ onSelect: handleSelect })
 
-      const secondBtn = screen.getByText('Segundo').closest('button')
+      const secondBtn = screen.getByText('2B').closest('button')
       expect(secondBtn).toBeInTheDocument()
       if (secondBtn) {
         fireEvent.click(secondBtn)
@@ -107,13 +129,15 @@ describe('Módulo Teacher Assignments - Pruebas Unitarias', () => {
           isFetching={false}
           onDeleteRequest={() => {}}
           canManage={true}
+          periods={new Map([['a1', 6]])}
         />
       )
 
+      expect(screen.getAllByText('6')).toHaveLength(2) // fila y total del curso
       expect(screen.getByText('Matemática')).toBeInTheDocument()
       expect(screen.getByText('Juan Perez')).toBeInTheDocument()
-      // Botón de eliminar debe estar presente si canManage es true
-      expect(screen.getByRole('button', { name: 'Eliminar asignación' })).toBeInTheDocument()
+      openMenu()
+      expect(screen.getByRole('menuitem', { name: 'Eliminar asignación' })).toBeInTheDocument()
     })
 
     it('debe disparar onDeleteRequest al pulsar el botón de eliminar', () => {
@@ -127,8 +151,8 @@ describe('Módulo Teacher Assignments - Pruebas Unitarias', () => {
         />
       )
 
-      const deleteBtn = screen.getByRole('button', { name: 'Eliminar asignación' })
-      fireEvent.click(deleteBtn)
+      openMenu()
+      fireEvent.click(screen.getByRole('menuitem', { name: 'Eliminar asignación' }))
 
       expect(handleDelete).toHaveBeenCalledWith(mockAssignments[0])
     })
@@ -145,7 +169,7 @@ describe('Módulo Teacher Assignments - Pruebas Unitarias', () => {
         />
       )
 
-      const reassignBtn = screen.getByRole('button', { name: 'Reasignar Docente Titular' })
+      const reassignBtn = screen.getByRole('button', { name: 'Cambiar docente: Matemática' })
       fireEvent.click(reassignBtn)
 
       expect(handleReassign).toHaveBeenCalledWith(mockAssignments[0])
@@ -161,8 +185,8 @@ describe('Módulo Teacher Assignments - Pruebas Unitarias', () => {
         />
       )
 
-      expect(screen.queryByRole('button', { name: 'Eliminar asignación' })).not.toBeInTheDocument()
-      expect(screen.queryByRole('button', { name: 'Reasignar Docente Titular' })).not.toBeInTheDocument()
+      expect(screen.queryByRole('button', { name: 'Más acciones: Matemática' })).not.toBeInTheDocument()
+      expect(screen.queryByRole('button', { name: 'Cambiar docente: Matemática' })).not.toBeInTheDocument()
       expect(screen.queryByText('Acciones')).not.toBeInTheDocument()
     })
   })

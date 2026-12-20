@@ -29,6 +29,8 @@ export interface DataUpdateRequest {
   changesCount?: number;
   /** El folder físico ya está en secretaría. */
   hasPhysicalFolder?: boolean;
+  /** Solo en las aprobadas: cuándo se aprobó. */
+  reviewedAt?: string | null;
   enrollment?: Enrollment;
 }
 

@@ -1,7 +1,7 @@
 import { Copy, Trash2, Pencil } from 'lucide-react'
 import { m } from 'framer-motion'
 import type { ClassPeriod } from '../types/class-periods.types'
-import { Skeleton, RowActions } from '@/shared/ui'
+import { Skeleton, RowActions, SwissTableContainer } from '@/shared/ui'
 
 interface ClassPeriodsTableProps {
   periods: ClassPeriod[]
@@ -23,12 +23,7 @@ export default function ClassPeriodsTable({
 }: ClassPeriodsTableProps) {
   if (isLoading) {
     return (
-      <div
-        role="status"
-        aria-busy="true"
-        aria-label="Cargando períodos de clase"
-        className="swiss-cards border border-uecg-line flex-1 overflow-x-auto shadow-sm"
-      >
+      <SwissTableContainer compact role="status" aria-busy="true" aria-label="Cargando períodos de clase" className="flex-1">
         <table className="w-full text-left border-collapse whitespace-nowrap">
           <thead className="bg-gray-50 border-b border-uecg-line">
             <tr>
@@ -65,7 +60,7 @@ export default function ClassPeriodsTable({
             ))}
           </tbody>
         </table>
-      </div>
+      </SwissTableContainer>
     )
   }
 
@@ -80,7 +75,7 @@ export default function ClassPeriodsTable({
   }
 
   return (
-    <div className="swiss-cards border border-uecg-line flex-1 overflow-x-auto shadow-sm">
+    <SwissTableContainer compact className="flex-1">
       <table className="w-full text-left border-collapse whitespace-nowrap">
         <thead className="bg-gray-50 border-b border-uecg-line">
           <tr>
@@ -160,6 +155,6 @@ export default function ClassPeriodsTable({
           ))}
         </tbody>
       </table>
-    </div>
+    </SwissTableContainer>
   )
 }

@@ -1,97 +1,19 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef } from 'react'
 import { useForm, useWatch } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { Save, MapPin, ChevronDown } from 'lucide-react'
+import { Save, MapPin } from 'lucide-react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner'
 import { DrawerShell, DrawerActions } from '@/shared/ui/drawer-shell'
 import { PhysicalSpacesService } from '../api/physical-spaces.service'
 import { physicalSpaceSchema, type PhysicalSpaceFormValues } from '../schemas/physical-space.schema'
 import type { PhysicalSpace, PhysicalSpacePayload } from '../types/physical-spaces.types'
-import { Button } from '@/shared/ui'
+import { Button, SwissFormSelect } from '@/shared/ui'
 import type { ApiError } from '@/shared/api/api-error'
 import { apiErrorMessage } from '@/shared/api/api-error'
 import { useSaveAndClose } from '@/shared/hooks/use-save-feedback'
 import { useUnsavedChanges } from '@/shared/hooks/use-unsaved-changes'
 import { formSaver } from '@/shared/lib/unsaved-changes'
-
-
-interface Option {
-  value: string
-  label: string
-}
-
-const CustomSelect = ({
-  value,
-  onChange,
-  options,
-  placeholder,
-  hasError,
-  disabled,
-}: {
-  value: string
-  onChange: (v: string) => void
-  options: Option[]
-  placeholder: string
-  hasError?: boolean
-  disabled?: boolean
-}) => {
-  const [isOpen, setIsOpen] = useState(false)
-  const ref = useRef<HTMLDivElement>(null)
-
-  useEffect(() => {
-    function handleClickOutside(event: MouseEvent) {
-      if (ref.current && !ref.current.contains(event.target as Node)) {
-        setIsOpen(false)
-      }
-    }
-    document.addEventListener('mousedown', handleClickOutside)
-    return () => document.removeEventListener('mousedown', handleClickOutside)
-  }, [])
-
-  const selectedLabel = options.find((o) => o.value === value)?.label || placeholder
-
-  return (
-    <div className="relative w-full" ref={ref}>
-      <button
-        type="button"
-        onClick={() => !disabled && setIsOpen(!isOpen)}
-        disabled={disabled}
-        className={`w-full flex items-center justify-between border bg-white px-3 py-3 text-xs font-bold uppercase tracking-widest transition-colors shadow-sm focus:outline-none ${
-          disabled ? 'opacity-50 cursor-not-allowed bg-gray-50' : 'cursor-pointer'
-        } ${hasError ? 'border-red-500' : 'border-uecg-line hover:border-uecg-blue'}`}
-      >
-        <span className="truncate">{selectedLabel}</span>
-        <ChevronDown
-          className={`w-4 h-4 shrink-0 transition-transform ${
-            isOpen ? 'rotate-180 text-uecg-blue' : 'text-uecg-gray'
-          }`}
-        />
-      </button>
-      {isOpen && !disabled && (
-        <div className="absolute top-full left-0 mt-1 w-full bg-white border border-uecg-line shadow-xl z-[60] max-h-48 overflow-y-auto custom-scrollbar animate-in fade-in slide-in-from-top-1">
-          {options.map((opt) => (
-            <button
-              key={opt.value}
-              type="button"
-              onClick={() => {
-                onChange(opt.value)
-                setIsOpen(false)
-              }}
-              className={`block w-full text-left px-4 py-3 text-micro font-bold uppercase tracking-widest transition-colors cursor-pointer ${
-                value === opt.value
-                  ? 'bg-uecg-blue text-white'
-                  : 'text-uecg-gray hover:bg-gray-50 hover:text-uecg-dark'
-              }`}
-            >
-              {opt.label}
-            </button>
-          ))}
-        </div>
-      )}
-    </div>
-  )
-}
 
 interface PhysicalSpaceDrawerProps {
   isOpen: boolean
@@ -261,9 +183,10 @@ export default function PhysicalSpaceDrawer({ isOpen, onClose, mode, data }: Phy
 
               <div>
                 <label className="label-swiss !text-micro !mb-1.5 block">Tipo de Espacio</label>
-                <CustomSelect
+                <SwissFormSelect
+                  aria-label="Tipo de espacio"
                   value={currentType || ''}
-                  onChange={(v) => setValue('type', v as PhysicalSpaceFormValues['type'], { shouldValidate: true })}
+                  onChange={(e) => setValue('type', e.target.value as PhysicalSpaceFormValues['type'], { shouldValidate: true })}
                   options={[
                     { value: 'SALON', label: 'SALÓN REGULAR' },
                     { value: 'LABORATORIO', label: 'LABORATORIO' },
@@ -272,7 +195,7 @@ export default function PhysicalSpaceDrawer({ isOpen, onClose, mode, data }: Phy
                     { value: 'OTRO', label: 'OTRO ESPACIO' },
                   ]}
                   placeholder="Seleccione..."
-                  hasError={!!errors.type}
+                  aria-invalid={!!errors.type}
                   disabled={mutation.isPending}
                 />
                 {errors.type && (

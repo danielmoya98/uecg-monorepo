@@ -1,10 +1,14 @@
 import React from 'react'
 
-export interface SwissTableContainerProps {
+export interface SwissTableContainerProps extends React.HTMLAttributes<HTMLDivElement> {
   children: React.ReactNode
   isFetching?: boolean
   isPending?: boolean
   maxHeight?: string
+  /** Tabla corta con su propio marco: sin el espacio inferior de las listas. */
+  compact?: boolean
+  /** Dentro de una tarjeta que ya tiene borde: sin marco, fondo ni espacio inferior. */
+  flush?: boolean
   className?: string
 }
 
@@ -17,11 +21,17 @@ export function SwissTableContainer({
   isFetching = false,
   isPending = false,
   maxHeight,
+  compact = false,
+  flush = false,
   className = '',
+  ...rest
 }: SwissTableContainerProps) {
   return (
     <div
-      className={`swiss-cards border border-uecg-line bg-white dark:bg-uecg-card pb-12 shadow-sm overflow-auto custom-scrollbar relative transition-opacity duration-200 ${
+      {...rest}
+      className={`swiss-cards ${
+        flush ? '' : `border border-uecg-line bg-white dark:bg-uecg-card shadow-sm ${compact ? '' : 'pb-12'}`
+      } overflow-auto custom-scrollbar relative transition-opacity duration-200 ${
         maxHeight ? maxHeight : ''
       } ${
         isFetching && !isPending ? 'opacity-50 pointer-events-none' : 'opacity-100'

@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { History, ShieldAlert, CheckCircle, RefreshCw } from "lucide-react";
 import { ProfileService } from "../api/profile.service";
-import { SkeletonList } from '@/shared/ui'
+import { SkeletonList, SwissTableContainer } from '@/shared/ui'
 import { Tooltip } from '@/shared/ui/tooltip'
 
 export function SecurityLogsTable() {
@@ -51,7 +51,7 @@ export function SecurityLogsTable() {
           No hay actividad reciente registrada en esta cuenta.
         </p>
       ) : (
-        <div className="swiss-cards overflow-x-auto">
+        <SwissTableContainer flush>
           <table className="w-full text-left text-xs border-collapse">
             <thead>
               <tr className="border-b border-uecg-line bg-gray-50 text-micro font-black uppercase tracking-widest text-uecg-gray">
@@ -85,7 +85,7 @@ export function SecurityLogsTable() {
               ))}
             </tbody>
           </table>
-        </div>
+        </SwissTableContainer>
       )}
     </section>
   );

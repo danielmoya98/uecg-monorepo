@@ -99,6 +99,17 @@ export class DataUpdatesController {
     return this.dataUpdatesService.getPendingRequests();
   }
 
+  @Get('approved')
+  @ApiCookieAuth('uecg_access_token')
+  @UseGuards(AuthGuard('jwt'), PermissionsGuard)
+  @RequirePermissions(SystemPermissions.READ_ALL_STUDENT)
+  @ApiOperation({
+    summary: 'Lista solicitudes aprobadas de la gestión activa',
+  })
+  getApprovedRequests() {
+    return this.dataUpdatesService.getApprovedRequests();
+  }
+
   @Get('stats')
   @ApiCookieAuth('uecg_access_token')
   @UseGuards(AuthGuard('jwt'), PermissionsGuard)

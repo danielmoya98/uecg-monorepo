@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
-import { ArrowRight, FileText, Info, Search } from 'lucide-react'
+import { ArrowRight, FileText, Info } from 'lucide-react'
 import { AcademicClosureService } from '../api/academic-closure.service'
 import { AcademicYearsService } from '@/features/academic-years/api/academic-years.service'
 import { ClassroomsService } from '@/features/classrooms/api/classrooms.service'
@@ -11,7 +11,7 @@ import type { WizardStepId } from '../types/closure-wizard.types'
 import { SwissTableContainer } from '@/shared/ui/swiss-table-container'
 import { PageHeader } from '@/shared/ui/page-header'
 import { SwissEmptyState } from '@/shared/ui/swiss-empty-state'
-import { Badge, Button, type BadgeTone, SwissFormSelect } from '@/shared/ui'
+import { Badge, Button, type BadgeTone, SwissFormSelect, SwissSearchInput } from '@/shared/ui'
 import { cn } from '@/shared/utils/cn'
 import { matchesWords } from '@/shared/lib/search'
 
@@ -184,16 +184,7 @@ export default function AnnualSheetPage({
         </div>
       )}
 
-      <div className="relative w-full sm:max-w-md">
-        <Search className="w-4 h-4 text-uecg-secondary absolute left-3 top-1/2 -translate-y-1/2" />
-        <input
-          type="text"
-          placeholder="Buscar por estudiante o RUDE…"
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-          className="uecg-field w-full !pl-9"
-        />
-      </div>
+      <SwissSearchInput className="w-full sm:max-w-md" value={search} onChange={setSearch} placeholder="Buscar por estudiante o RUDE..." />
 
       <SwissTableContainer isFetching={sheet.isFetching}>
         {!classroomId ? (

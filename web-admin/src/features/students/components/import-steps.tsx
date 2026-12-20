@@ -1,6 +1,6 @@
 import { useRef, useState, type DragEvent } from 'react'
 import { AlertTriangle, CheckCircle2, CircleAlert, Download, FileSpreadsheet, Trash2, Upload } from 'lucide-react'
-import { Badge, Button, FieldStatus, IconButton, SwissFormSelect, Tabs } from '@/shared/ui'
+import { Badge, Button, FieldStatus, IconButton, SwissFormSelect, SwissSearchInput, Tabs, SwissTableContainer } from '@/shared/ui'
 import { cn } from '@/shared/utils/cn'
 import { matchesWords } from '@/shared/lib/search'
 import { shiftLabel } from '@/shared/lib/shift-label'
@@ -269,17 +269,10 @@ export function ReviewStep({ data, classroom }: { data: StudentImport; classroom
             { value: 'all', label: 'Todas', badge: preview.total },
           ]}
         />
-        <input
-          type="search"
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-          placeholder="Buscar por nombre"
-          aria-label="Buscar por nombre"
-          className="uecg-field w-full sm:w-64"
-        />
+        <SwissSearchInput className="w-full sm:max-w-xs" value={query} onChange={setQuery} placeholder="Buscar por nombre" hotkeyHint="" />
       </div>
 
-      <div className="max-h-[26rem] overflow-auto border border-uecg-line">
+      <SwissTableContainer compact maxHeight="max-h-[26rem]">
         <table className="w-full text-left text-caption">
           <thead className="sticky top-0 bg-uecg-surface text-micro text-uecg-gray">
             <tr>
@@ -319,7 +312,7 @@ export function ReviewStep({ data, classroom }: { data: StudentImport; classroom
             )}
           </tbody>
         </table>
-      </div>
+      </SwissTableContainer>
       {preview.rows.length < preview.total && (
         <p className="text-micro text-uecg-gray">
           Se muestran las primeras {preview.rows.length} filas; los totales cuentan las {preview.total}.

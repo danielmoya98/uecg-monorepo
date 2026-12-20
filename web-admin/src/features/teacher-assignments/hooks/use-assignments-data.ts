@@ -3,10 +3,14 @@ import { useQuery } from '@tanstack/react-query'
 import { InstitutionsService } from '@/features/institutions/api/institutions.service'
 import { ClassroomsService } from '@/features/classrooms/api/classrooms.service'
 import { UsersService } from '@/features/users/api/users.service'
+import { SubjectsService } from '@/features/subjects/api/subjects.service'
+import { TeacherAssignmentsService } from '../api/teacher-assignments.service'
+import { courseProgress } from '../lib/workload'
 import type { Classroom } from '@/features/classrooms/types/classrooms.types'
 import type { User } from '@/features/users/types/users.types'
 
-export const useAssignmentsData = (canManageAssignments: boolean) => {
+/** `seesAll`: el rol recibe la carga de todos los cursos; un docente solo recibe la suya. */
+export const useAssignmentsData = (canManageAssignments: boolean, seesAll: boolean) => {
   // 1. Obtener gestión escolar activa actualmente
   const { data: currentYear, isLoading: isLoadingYear } = useWorkingYear()
 
@@ -54,7 +58,26 @@ export const useAssignmentsData = (canManageAssignments: boolean) => {
     return list.filter((u: User) => u.role === 'DOCENTE')
   })()
 
+  // 5. Avance por curso: materias con docente sobre las materias de su nivel
+  const { data: yearAssignments } = useQuery({
+    queryKey: ['assignments', 'year', activeYearId],
+    queryFn: () => TeacherAssignmentsService.getAll({ academicYearId: activeYearId, limit: 500 }),
+    enabled: !!activeYearId && seesAll,
+    staleTime: 30 * 1000,
+  })
+  const { data: allSubjects } = useQuery({
+    queryKey: ['subjects_filtered', 'ACTIVE'],
+    queryFn: () => SubjectsService.getAll(1, 200, undefined, undefined, true),
+    enabled: seesAll,
+    staleTime: 5 * 60 * 1000,
+  })
+  // Con más asignaciones que el máximo por consulta, el avance saldría incompleto: no se muestra.
+  const complete = !!yearAssignments && (yearAssignments.meta?.total ?? 0) <= yearAssignments.data.length
+  const progress =
+    complete && allSubjects ? courseProgress(classrooms, yearAssignments.data, allSubjects.data) : undefined
+
   return {
+    progress,
     currentYear,
     isFixedBaseMode,
     classrooms,

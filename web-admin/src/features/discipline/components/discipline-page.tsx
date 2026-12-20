@@ -32,7 +32,7 @@ import { PageHeader, PageHeaderButton } from '@/shared/ui/page-header';
 import { SwissEmptyState } from '@/shared/ui/swiss-empty-state';
 import { StudentPicker, type PickedStudent } from './student-picker'
 import { classroomLabel } from '../lib/classroom-label';
-import { Spinner, Button, DateField, Tabs, FilterChips, SwissSelect, SwissFormSelect, SwissTextarea, SelectBox, SwissBatchActionBar } from '@/shared/ui'
+import { Spinner, Button, DateField, Tabs, FilterChips, SwissSelect, SwissFormSelect, SwissTextarea, SelectBox, SwissBatchActionBar, confirm } from '@/shared/ui'
 import { logger } from '@/shared/utils/logger'
 import { asApiError, apiErrorMessage } from '@/shared/api/api-error'
 import { matchesWords } from '@/shared/lib/search'
@@ -76,6 +76,8 @@ interface GuardianOption {
   id: string;
   label: string;
 }
+
+const isClosed = (s: ParentCitation['status']) => s === 'ATTENDED' || s === 'UNATTENDED' || s === 'CANCELLED';
 
 const formatDate = (iso?: string | null) => {
   if (!iso) return '—';
@@ -376,6 +378,41 @@ export default function DisciplinePage() {
     }
   };
 
+  /**
+   * Al anular una falta con citas por venir, pregunta si también se cancelan (DECISIONES_UX
+   * §5.2). Devuelve `true` si se cancelaron: eso ya no se deshace y no se ofrece «Deshacer».
+   */
+  const cancelOpenCitations = async (record: DisciplinaryRecord) => {
+    const open = (record.citations ?? []).filter((c) => !isClosed(c.status));
+    if (!open.length) return false;
+    const one = open.length === 1;
+    const ok = await confirm({
+      title: one ? `¿Cancelar también la citación ${open[0].citationNumber}?` : `¿Cancelar también las ${open.length} citaciones pendientes?`,
+      description: `La falta de ${studentFullName(record.student)} quedó anulada.`,
+      consequences: [
+        ...open.map((c) => `${c.citationNumber}: ${formatDate(c.scheduledDate)}, ${formatTime(c.scheduledDate)}`),
+        'La cancelación no llega como aviso al tutor: avísale si ya la había visto.',
+      ],
+      tone: 'danger',
+      confirmLabel: one ? 'Cancelar la citación' : 'Cancelar las citaciones',
+      cancelLabel: one ? 'Mantener la cita' : 'Mantener las citas',
+    });
+    if (!ok) return false;
+    const { failed } = await runBatch({
+      items: open,
+      nameOf: (c) => c.citationNumber,
+      progress: 'Cancelando citaciones',
+      success: (n) => `Falta anulada y ${plural(n, 'citación cancelada', 'citaciones canceladas')}`,
+      run: (c) =>
+        DisciplineService.resolveCitation(c.id, {
+          attendanceMinutes: 'Citación cancelada porque se anuló la falta.',
+          status: 'CANCELLED',
+        }),
+      refresh: () => boardQuery.refetch(),
+    });
+    return failed.length < open.length;
+  };
+
   // Reversible y no avisa a nadie → sin confirmación y con «Deshacer» (DECISIONES_UX §2.2).
   const handleUpdateSanctionStatus = async (
     record: DisciplinaryRecord,
@@ -386,6 +423,7 @@ export default function DisciplinePage() {
     try {
       await DisciplineService.updateSanctionStatus(record.id, newStatus);
       await loadData();
+      if (newStatus === 'CANCELLED' && (await cancelOpenCitations(record))) return;
       offerUndo({
         message: `Sanción de ${studentFullName(record.student)}: ${SANCTION_LABELS[newStatus]}`,
         description: record.title,
@@ -397,25 +435,22 @@ export default function DisciplinePage() {
     }
   };
 
-  const isClosed = (s: ParentCitation['status']) =>
-    s === 'ATTENDED' || s === 'UNATTENDED' || s === 'CANCELLED';
-
   return (
     <div className="flex flex-col gap-6 w-full pb-16 animate-in fade-in duration-300">
       {/* HEADER PRINCIPAL */}
       <PageHeader
         trail={[{ label: activeTab === 'kardex' ? 'Kárdex disciplinario' : 'Citaciones a padres' }]}
-        title="Kárdex Disciplinario & Citaciones"
-        description="Gestión integral de faltas normadas, seguimiento de acciones reparatorias, citaciones con acuse digital y actas de compromiso."
+        title="Regencia y convivencia"
+        description="Faltas de los estudiantes, su cumplimiento y las citas con los tutores."
       >
         {/* En una gestión cerrada el kárdex es solo de consulta. */}
         {yearClosed ? null : activeTab === 'kardex' ? (
           <PageHeaderButton variant="primary" icon={Plus} onClick={() => setIsRecordDrawerOpen(true)}>
-            Registrar Falta
+            Registrar falta
           </PageHeaderButton>
         ) : (
-          <PageHeaderButton variant="danger" icon={Plus} onClick={() => openCitationDrawer()}>
-            Emitir Citación
+          <PageHeaderButton variant="primary" icon={Send} onClick={() => openCitationDrawer()}>
+            Emitir citación
           </PageHeaderButton>
         )}
       </PageHeader>
@@ -432,7 +467,7 @@ export default function DisciplinePage() {
       />
 
       {/* BARRA DE BÚSQUEDA Y FILTROS */}
-      <div className="flex flex-col gap-3 bg-white p-3 border border-uecg-line">
+      <div className="flex flex-col gap-3">
         <SwissSearchInput
           value={list.text}
           onChange={list.setText}
@@ -626,6 +661,8 @@ export default function DisciplinePage() {
                               e.target.value as DisciplinarySanctionStatus
                             )
                           }
+                          aria-label={`Cumplimiento de la falta de ${studentFullName(r.student)}`}
+                          disabled={!canManage}
                           className={`!min-h-0 min-w-28 text-micro font-bold px-2 py-1 ${
                             r.sanctionStatus === 'FULFILLED'
                               ? 'bg-emerald-50 text-emerald-800 border-emerald-300'
@@ -641,14 +678,17 @@ export default function DisciplinePage() {
                       </td>
                       <td className="py-3 px-3 text-caption font-sans text-uecg-secondary">
                         <div>{r.reportedBy?.fullName ?? 'Regencia'}</div>
-                        <button
-                          type="button"
-                          onClick={() => openCitationDrawer(r)}
-                          className="mt-1.5 flex items-center gap-1 text-micro font-black uppercase tracking-wider text-uecg-red hover:underline"
-                        >
-                          <Send className="w-3 h-3" />
-                          {hasCitation ? 'Citar de nuevo' : 'Citar al tutor'}
-                        </button>
+                        {/* Solo se cita por una falta vigente (DECISIONES_UX §5.2; la API también lo exige). */}
+                        {canManage && !yearClosed && r.sanctionStatus === 'ACTIVE' && (
+                          <button
+                            type="button"
+                            onClick={() => openCitationDrawer(r)}
+                            className="mt-1.5 flex items-center gap-1 whitespace-nowrap text-micro font-black uppercase tracking-wider text-uecg-blue hover:underline"
+                          >
+                            <Send className="w-3 h-3" />
+                            {hasCitation ? 'Citar de nuevo' : 'Citar al tutor'}
+                          </button>
+                        )}
                       </td>
                     </tr>
                   );
@@ -685,11 +725,11 @@ export default function DisciplinePage() {
                     />
                   </th>
                   <th className="py-2.5 px-3">Correlativo</th>
-                  <th className="py-2.5 px-3">Estudiante & Tutor</th>
+                  <th className="py-2.5 px-3">Estudiante / Tutor</th>
                   <th className="py-2.5 px-3">Motivo</th>
                   <th className="py-2.5 px-3">Cita Programada</th>
-                  <th className="py-2.5 px-3">Acuse Digital (Padre)</th>
-                  <th className="py-2.5 px-3">Acciones / Acta</th>
+                  <th className="py-2.5 px-3">Respuesta del tutor</th>
+                  <th className="py-2.5 px-3">Acta</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-uecg-line text-xs tabular-nums">
@@ -842,8 +882,8 @@ export default function DisciplinePage() {
         maxWidth="max-w-[480px]"
         header={
           <DrawerHeader
-            title="Registrar Falta Disciplinaria"
-            kicker="KÁRDEX ESCOLAR"
+            title="Registrar falta"
+            kicker="Regencia"
             onClose={() => setIsRecordDrawerOpen(false)}
             variant="default"
           />
@@ -972,7 +1012,7 @@ export default function DisciplinePage() {
               disabled={submittingRecord || !recordStudent}
             >
               <Plus className="w-4 h-4" />
-              <span>{submittingRecord ? 'Guardando...' : 'Asentar Falta'}</span>
+              <span>{submittingRecord ? 'Guardando...' : 'Registrar falta'}</span>
             </Button>
           </div>
         </form>
@@ -985,10 +1025,10 @@ export default function DisciplinePage() {
         maxWidth="max-w-[500px]"
         header={
           <DrawerHeader
-            title="Emitir Citación Digital a Tutor"
-            kicker="REGENCIA & DIRECCIÓN"
+            title="Citar al tutor"
+            kicker="Regencia"
             onClose={() => setIsCitationDrawerOpen(false)}
-            variant="danger"
+            variant="default"
           />
         }
       >
@@ -1005,7 +1045,6 @@ export default function DisciplinePage() {
                 setCitationStudent(s);
                 setCitationRecordId(undefined);
               }}
-              accent="red"
             />
           </div>
 
@@ -1102,11 +1141,11 @@ export default function DisciplinePage() {
             />
           </div>
 
-          <div className="p-3 bg-red-50 border border-red-200 text-caption text-red-800 flex items-start gap-2">
-            <AlertTriangle className="w-4 h-4 text-red-600 shrink-0 mt-0.5" />
+          <div className="p-3 bg-uecg-warning-soft border border-uecg-warning/25 text-caption text-uecg-warning flex items-start gap-2">
+            <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
             <p>
-              Al emitir la citación se genera un correlativo oficial y se envía una
-              notificación Push al tutor (si tiene la app) con opción de acuse digital.
+              Al emitirla recibe su número oficial y le llega un aviso al celular del tutor, si tiene
+              la app, para que confirme que asistirá. El aviso no se puede retirar.
             </p>
           </div>
 
@@ -1118,12 +1157,12 @@ export default function DisciplinePage() {
             >
               Cancelar
             </Button>
-            <Button variant="danger"
+            <Button variant="primary"
               type="submit"
               disabled={submittingCitation || !citationStudent}
             >
-              <Plus className="w-4 h-4" />
-              <span>{submittingCitation ? 'Emitiendo...' : 'Emitir Citación'}</span>
+              <Send className="w-4 h-4" />
+              <span>{submittingCitation ? 'Emitiendo...' : 'Emitir citación'}</span>
             </Button>
           </div>
         </form>
@@ -1136,8 +1175,8 @@ export default function DisciplinePage() {
         maxWidth="max-w-[540px]"
         header={
           <DrawerHeader
-            title={`Acta de Compromiso: ${selectedCitationForResolve?.citationNumber ?? ''}`}
-            kicker="CONCLUSIÓN DE AUDIENCIA"
+            title={`Acta de compromiso: ${selectedCitationForResolve?.citationNumber ?? ''}`}
+            kicker="Resultado de la cita"
             onClose={() => setSelectedCitationForResolve(null)}
             variant="blue"
           />
@@ -1173,9 +1212,9 @@ export default function DisciplinePage() {
               onChange={(e) => setResolveStatus(e.target.value as CitationOutcome)}
               className="uecg-field w-full"
             >
-              <option value="ATTENDED">REUNIÓN CONCRETADA Y ACTA SUSCRITA</option>
-              <option value="UNATTENDED">APODERADO NO SE PRESENTÓ</option>
-              <option value="CANCELLED">CITACIÓN CANCELADA</option>
+              <option value="ATTENDED">El tutor asistió y firmó el acta</option>
+              <option value="UNATTENDED">El tutor no se presentó</option>
+              <option value="CANCELLED">La citación se canceló</option>
             </SwissFormSelect>
           </div>
 
@@ -1206,7 +1245,7 @@ export default function DisciplinePage() {
               disabled={submittingResolution}
             >
               <CheckCircle2 className="w-4 h-4" />
-              <span>{submittingResolution ? 'Guardando...' : 'Guardar y Archivar Acta'}</span>
+              <span>{submittingResolution ? 'Guardando...' : 'Guardar acta'}</span>
             </Button>
           </div>
         </form>

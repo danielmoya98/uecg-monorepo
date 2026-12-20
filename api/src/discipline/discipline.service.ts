@@ -315,6 +315,9 @@ export class DisciplineService {
     if (!student) {
       throw new NotFoundException('Estudiante no encontrado');
     }
+    if (dto.disciplinaryRecordId) {
+      await this.assertRecordCanBeCited(dto.disciplinaryRecordId, dto.studentId);
+    }
 
     // Generar correlativo oficial CIT-YYYY-0001
     const year = new Date().getFullYear();
@@ -419,6 +422,24 @@ export class DisciplineService {
     }
 
     return citation;
+  }
+
+  /** Solo se cita por una falta vigente y del mismo estudiante (DECISIONES_UX §5.2). */
+  private async assertRecordCanBeCited(recordId: string, studentId: string) {
+    const record = await this.prisma.disciplinaryRecord.findUnique({
+      where: { id: recordId },
+      select: { studentId: true, sanctionStatus: true },
+    });
+    if (!record) throw new NotFoundException('Registro disciplinario no encontrado');
+    if (record.studentId !== studentId) {
+      throw new BadRequestException('La falta no pertenece al estudiante citado.');
+    }
+    if (record.sanctionStatus !== 'ACTIVE') {
+      const state = record.sanctionStatus === 'FULFILLED' ? 'cumplida' : 'anulada';
+      throw new BadRequestException(
+        `La falta ya está ${state}: no se puede citar al tutor por ella. Emite una citación general.`,
+      );
+    }
   }
 
   async getCitations(query: {

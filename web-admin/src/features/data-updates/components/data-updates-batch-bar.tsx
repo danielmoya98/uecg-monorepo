@@ -31,7 +31,7 @@ export function DataUpdatesBatchBar({ selection, reviewed, canApprove, canMarkFo
   const approve = async () => {
     if (!ready.length) {
       return void toast.info('Todavía no revisaste ninguna de las elegidas', {
-        description: 'Ábrelas con «Auditar» para ver sus cambios; después podrás aprobarlas juntas.',
+        description: 'Ábrelas con «Revisar» para ver sus cambios; después podrás aprobarlas juntas.',
       })
     }
     const unread = selected.length - ready.length

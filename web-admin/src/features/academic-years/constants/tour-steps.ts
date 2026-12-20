@@ -104,7 +104,7 @@ export const DIRECTOR_TOUR_STEPS: TourStepConfig[] = [
     title: 'Carga horaria docente',
     description:
       'Vincula a cada profesor con las materias que dicta en cada curso. Así el docente ve sus listas en la app móvil.',
-    actionHint: 'Elige el curso, la materia y el profesor, y pulsa "Vincular".',
+    actionHint: 'Elige el curso, la materia y el profesor, y pulsa "Asignar".',
   },
   {
     id: 'timetables',

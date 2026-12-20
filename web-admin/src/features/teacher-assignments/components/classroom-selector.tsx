@@ -1,111 +1,123 @@
-import { BookOpen, ChevronRight, MapPin } from 'lucide-react'
-import type { Classroom } from '@/features/classrooms/types/classrooms.types'
+import { SwissEmptyState, SwissSearchInput, SwissSelect } from '@/shared/ui'
+import { GRADE_DISPLAY_MAP, type Classroom } from '@/features/classrooms/types/classrooms.types'
+import { classroomCode, classroomLabel } from '@/features/discipline/lib/classroom-label'
+import { LEVEL_LABELS, levelClasses, type EducationLevel } from '@/shared/lib/level-colors'
+import { matchesWords } from '@/shared/lib/search'
 import { shiftLabel } from '@/shared/lib/shift-label'
-import { levelClasses } from '@/shared/lib/level-colors'
+import type { CourseProgress } from '../lib/workload'
 
-const ClassroomBadge = ({ section, level, isActive }: { section: string; level: string; isActive: boolean }) => {
-  // Color del nivel (IDEAS §11); el curso seleccionado se invierte sobre el fondo azul de selección.
-  const bgColor = isActive ? 'bg-white text-uecg-blue' : levelClasses(level, 'solid')
-
-  return (
-    <div
-      className={`w-10 h-10 flex items-center justify-center font-black text-lg shadow-sm shrink-0 transition-colors border border-transparent ${bgColor}`}
-    >
-      {section}
-    </div>
-  )
-}
+const LEVEL_ORDER: EducationLevel[] = ['INICIAL', 'PRIMARIA', 'SECUNDARIA']
 
 interface ClassroomSelectorProps {
   classrooms: Classroom[]
   selectedId?: string
   onSelect: (classroom: Classroom) => void
-  isFixedBaseMode?: boolean
+  search: string
+  onSearchChange: (value: string) => void
+  level: string
+  onLevelChange: (level: string) => void
+  onClearFilters: () => void
+  /** Materias con docente por curso; sin él (rol que no ve todo), no se muestra. */
+  progress?: ReadonlyMap<string, CourseProgress>
 }
 
+/** Cursos de la gestión agrupados por nivel, con su avance de asignación (DECISIONES_UX §10). */
 export const ClassroomSelector = ({
   classrooms,
   selectedId,
   onSelect,
-  isFixedBaseMode,
+  search,
+  onSearchChange,
+  level,
+  onLevelChange,
+  onClearFilters,
+  progress,
 }: ClassroomSelectorProps) => {
+  const levels = LEVEL_ORDER.filter((l) => classrooms.some((c) => c.level === l))
+  const visible = classrooms.filter(
+    (c) =>
+      (!level || c.level === level) &&
+      (!search.trim() || matchesWords(`${classroomLabel(c)} ${classroomCode(c)} ${shiftLabel(c.shift)}`, search)),
+  )
+  const byCode = (a: Classroom, b: Classroom) => classroomCode(a).localeCompare(classroomCode(b))
+
   return (
-    <div className="flex flex-col h-full bg-white border border-uecg-line shadow-sm">
-      <div className="bg-gray-50 border-b border-uecg-line p-5 shrink-0">
-        <h2 className="text-micro font-black uppercase tracking-widest text-uecg-gray flex items-center gap-2">
-          <BookOpen className="w-4 h-4 text-uecg-blue" /> Seleccione un Aula
-        </h2>
-      </div>
+    <div className="flex flex-col gap-3 lg:sticky lg:top-4">
+      <SwissSearchInput value={search} onChange={onSearchChange} placeholder="Buscar curso..." />
+      {levels.length > 1 && (
+        <SwissSelect
+          value={level}
+          onChange={onLevelChange}
+          options={[{ id: '', label: 'Todos los niveles' }, ...levels.map((l) => ({ id: l, label: LEVEL_LABELS[l] }))]}
+          placeholder="Todos los niveles"
+        />
+      )}
 
-      <div className="flex flex-col max-h-[65vh] overflow-y-auto custom-scrollbar">
-        {classrooms.length === 0 ? (
-          <div className="p-8 text-center opacity-70">
-            <div className="w-12 h-12 border-2 border-dashed border-uecg-line mx-auto mb-3 flex items-center justify-center rotate-45"></div>
-            <p className="text-micro uppercase font-bold text-uecg-gray">No hay cursos registrados.</p>
-          </div>
+      <nav aria-label="Cursos" className="border border-uecg-line bg-uecg-card shadow-sm max-h-72 overflow-y-auto lg:max-h-[calc(100dvh-230px)] custom-scrollbar">
+        {visible.length === 0 ? (
+          <SwissEmptyState
+            className="!py-10"
+            variant={classrooms.length ? 'no-results' : 'no-data'}
+            title={classrooms.length ? 'Ningún curso coincide' : 'Todavía no hay cursos'}
+            description={classrooms.length ? undefined : 'Créalos en Cursos y paralelos.'}
+            onClearFilters={onClearFilters}
+          />
         ) : (
-          classrooms.map((c) => {
-            const isActive = selectedId === c.id
+          levels.map((l) => {
+            const rows = visible.filter((c) => c.level === l).sort(byCode)
+            if (!rows.length) return null
             return (
-              <button
-                key={c.id}
-                type="button"
-                onClick={() => onSelect(c)}
-                className={`flex items-center justify-between p-4 border-b transition-all text-left group cursor-pointer ${
-                  isActive
-                    ? 'border-uecg-blue bg-uecg-blue shadow-md relative z-10'
-                    : 'border-uecg-line bg-white hover:bg-blue-50/50'
-                }`}
-              >
-                <div className="flex items-center gap-4">
-                  <ClassroomBadge section={c.section} level={c.level} isActive={isActive} />
-                  <div className="flex flex-col gap-0.5">
-                    <p
-                      className={`font-black text-sm uppercase tracking-tight leading-none ${
-                        isActive ? 'text-white' : 'text-uecg-text'
-                      }`}
-                    >
-                      {c.grade}
-                    </p>
-                    <p
-                      className={`text-micro font-bold uppercase tracking-widest mt-1 ${
-                        isActive ? 'text-blue-100' : 'text-uecg-gray'
-                      }`}
-                    >
-                      {c.level} • {shiftLabel(c.shift)}
-                    </p>
-
-                    {isFixedBaseMode && (
-                      <div
-                        className={`flex items-center gap-1 text-micro font-black uppercase tracking-widest mt-1.5 ${
-                          !c.baseRoom
-                            ? isActive
-                              ? 'text-red-200'
-                              : 'text-red-500'
-                            : isActive
-                              ? 'text-white'
-                              : 'text-uecg-blue/80'
-                        }`}
-                      >
-                        <MapPin className="w-2.5 h-2.5" />
-                        {c.baseRoom ? c.baseRoom.name : 'SIN AULA BASE'}
-                      </div>
-                    )}
-                  </div>
-                </div>
-
-                <ChevronRight
-                  className={`w-5 h-5 shrink-0 transition-transform ${
-                    isActive
-                      ? 'text-white translate-x-1'
-                      : 'text-uecg-line group-hover:text-uecg-blue group-hover:translate-x-1'
-                  }`}
-                />
-              </button>
+              <section key={l} aria-label={LEVEL_LABELS[l]}>
+                <h2 className="border-b border-uecg-line bg-uecg-surface px-3 py-2 text-micro font-black uppercase tracking-widest text-uecg-gray">
+                  {LEVEL_LABELS[l]}
+                </h2>
+                <ul>
+                  {rows.map((c) => {
+                    const active = selectedId === c.id
+                    const p = progress?.get(c.id)
+                    const missing = p ? p.total - p.assigned : 0
+                    return (
+                      <li key={c.id} className="border-b border-uecg-line last:border-b-0">
+                        <button
+                          type="button"
+                          onClick={() => onSelect(c)}
+                          aria-current={active ? 'true' : undefined}
+                          className={`flex w-full items-center gap-3 border-l-4 px-3 py-2.5 text-left transition-colors cursor-pointer ${
+                            active ? 'border-l-uecg-blue bg-uecg-surface-tint' : 'border-l-transparent hover:bg-uecg-surface'
+                          }`}
+                        >
+                          <span className={`flex h-8 w-9 shrink-0 items-center justify-center border text-xs font-black ${levelClasses(c.level, 'solid')}`}>
+                            {classroomCode(c)}
+                          </span>
+                          <span className="min-w-0 flex-1 truncate text-xs">
+                            <span className={`font-black ${active ? 'text-uecg-blue' : 'text-uecg-text'}`}>
+                              {GRADE_DISPLAY_MAP[c.grade] ?? c.grade} "{c.section}"
+                            </span>
+                            <span className="text-uecg-gray lg:hidden xl:inline"> · {shiftLabel(c.shift)}</span>
+                          </span>
+                          {p && p.total > 0 && (
+                            <span
+                              title={missing ? `Faltan ${missing} materias por asignar` : 'Todas las materias tienen docente'}
+                              aria-label={`${p.assigned} de ${p.total} materias con docente`}
+                              className={`shrink-0 border px-1.5 py-0.5 text-micro font-black tabular-nums ${
+                                missing
+                                  ? 'border-uecg-warning/25 bg-uecg-warning-soft text-uecg-warning'
+                                  : 'border-uecg-success/25 bg-uecg-success-soft text-uecg-success'
+                              }`}
+                            >
+                              {p.assigned}/{p.total}
+                            </span>
+                          )}
+                        </button>
+                      </li>
+                    )
+                  })}
+                </ul>
+              </section>
             )
           })
         )}
-      </div>
+      </nav>
     </div>
   )
 }
