@@ -37,6 +37,7 @@ import { WebsiteModule } from './website/website.module';
 import { EarlyAlertsModule } from './early-alerts/early-alerts.module';
 import { CourseAdvisorModule } from './course-advisor/course-advisor.module';
 import { KeyMomentsModule } from './key-moments/key-moments.module';
+import { FilesModule } from './files/files.module';
 
 @Module({
   imports: [
@@ -75,6 +76,7 @@ import { KeyMomentsModule } from './key-moments/key-moments.module';
     EarlyAlertsModule,
     CourseAdvisorModule,
     KeyMomentsModule,
+    FilesModule,
   ],
   controllers: [AppController],
   providers: [AppService],

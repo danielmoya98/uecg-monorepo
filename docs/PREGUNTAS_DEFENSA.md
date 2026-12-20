@@ -18,7 +18,7 @@ Desarrollar una plataforma integral (API, panel web y app móvil) para gestionar
 El **retiro seguro con QR** (Fase 4): el tutor escanea el carnet del niño, la API valida el vínculo en `student_guardians` con `canPickUp = true`, se muestra un pase verde con foto y hora, y el otro progenitor recibe un push. Incluye pases temporales de un solo uso para terceros y salida autónoma para Secundaria. El aporte social es la seguridad infantil.
 
 **4. ¿Qué queda fuera del alcance?**
-Reemplazar al SIE (el boletín oficial sigue siendo el del SIE; el nuestro es informativo y la Matriz Pre-SIE ayuda a transcribir sin errores); subida de archivos (justificaciones solo texto); correo electrónico y SMS de pago (avisos por push y WhatsApp manual); Nivel Inicial en la promoción automática.
+Reemplazar al SIE (el boletín oficial sigue siendo el del SIE; el nuestro es informativo y la Matriz Pre-SIE ayuda a transcribir sin errores); fotos de estudiantes o familiares (protección de menores; sí se adjunta el certificado de una justificación); correo electrónico y SMS de pago (avisos por push y WhatsApp manual); Nivel Inicial en la promoción automática.
 
 **5. ¿Quiénes son los usuarios?**
 Roles activos: Super Admin, Director/a, Portero, Docente, Estudiante y Padre/Tutor. Secretaría y Regente existen como **plantillas** para el futuro (el colegio hoy no los tiene). Web: administración y docentes; móvil: docentes, estudiantes, padres y portero.
@@ -322,8 +322,8 @@ Hoy el procedimiento manual de la portería sigue siendo el respaldo (lista impr
 **86. ¿El sistema reemplaza al SIE?**
 No. El SIE es el sistema oficial; el nuestro gestiona el día a día y prepara los datos (Pre-SIE) para cargarlos sin errores. Los boletines del sistema son informativos.
 
-**87. ¿Por qué no hay subida de archivos (certificados médicos)?**
-Decisión de alcance: almacenamiento de archivos de menores implica costo, privacidad y moderación. Las justificaciones son texto y la directora puede pedir el respaldo físico. Está en ideas futuras.
+**87. ¿Qué archivos se pueden subir y cómo se protegen?**
+Solo documentos: hoy, el certificado de una justificación (foto o PDF, hasta 5 MB). Están prohibidas las fotos del rostro de estudiantes y familiares. La API comprueba el contenido, quita la ubicación GPS de las fotos y cifra el archivo (AES-256-GCM) antes de guardarlo. No hay enlaces públicos: se abre con permiso y cada apertura queda en Auditoría. En local se guarda en una carpeta de la PC; en línea, en Neon Object Storage, con el mismo código.
 
 **88. ¿Qué tan seguro es poner datos de niños en la nube gratuita?**
 La demo usa datos ficticios. En producción se recomienda el servidor del colegio o un proveedor con acuerdo de datos; igual, los datos sensibles van cifrados en la base y las conexiones son HTTPS/SSL.

@@ -1,4 +1,7 @@
+import 'dart:typed_data';
+
 import 'package:dio/dio.dart';
+import 'package:uecg_app/core/documents/document_viewer.dart';
 import 'package:uecg_app/core/network/api_client.dart';
 import 'package:uecg_app/core/network/api_error.dart';
 import '../models/attendance_summary_model.dart';
@@ -90,15 +93,27 @@ class GuardianRepository {
     required DateTime startDate,
     required DateTime endDate,
     required String reason,
+    Uint8List? document,
   }) =>
       _guard('No se pudo enviar la solicitud', () async {
         String fmt(DateTime d) =>
             '${d.year}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
+        final fields = {'startDate': fmt(startDate), 'endDate': fmt(endDate), 'reason': reason};
         await _dio.post(
           '/guardians/students/$childId/justifications',
-          data: {'startDate': fmt(startDate), 'endDate': fmt(endDate), 'reason': reason},
+          data: document == null
+              ? fields
+              : FormData.fromMap({
+                  ...fields,
+                  // La API reconoce el tipo por el contenido; el nombre no importa.
+                  'file': MultipartFile.fromBytes(document, filename: 'certificado'),
+                }),
         );
       });
+
+  /// Certificado que se adjuntó a una solicitud del hijo.
+  Future<Uint8List> getJustificationDocument(String childId, String id) =>
+      fetchDocument(_dio, '/guardians/students/$childId/justifications/$id/document');
 
   Future<List<HolidayModel>> getHolidays() => _guard('Error al obtener los feriados', () async {
         final response = await _dio.get('/guardians/holidays');

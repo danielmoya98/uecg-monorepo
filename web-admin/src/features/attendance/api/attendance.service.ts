@@ -8,6 +8,7 @@ import type {
   AttendanceRecord,
   MonitorResponse,
   PendingJustification,
+  StudentJustification,
   TodaySummary,
 } from '../types/attendance.types'
 
@@ -75,6 +76,20 @@ export const AttendanceService = {
   getPendingJustifications: async (): Promise<PendingJustification[]> => {
     const response = await api.get('/attendance/justifications/pending')
     return response.data.data !== undefined ? response.data.data : response.data
+  },
+
+  getStudentJustifications: async (enrollmentId: string): Promise<StudentJustification[]> => {
+    const response = await api.get(`/attendance/justifications/${enrollmentId}`)
+    return response.data.data !== undefined ? response.data.data : response.data
+  },
+
+  getJustificationDocument: async (id: string): Promise<Blob> => {
+    const response = await api.get(`/attendance/justifications/${id}/document`, { responseType: 'blob' })
+    return response.data
+  },
+
+  removeJustificationDocument: async (id: string) => {
+    await api.delete(`/attendance/justifications/${id}/document`)
   },
 
   reviewJustification: async (id: string, approve: boolean) => {

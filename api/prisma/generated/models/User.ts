@@ -414,6 +414,7 @@ export type UserWhereInput = {
   gradeExtensionRequests?: Prisma.GradeExtensionRequestListRelationFilter
   resolvedExtensionRequests?: Prisma.GradeExtensionRequestListRelationFilter
   keyMomentsSeen?: Prisma.KeyMomentSeenListRelationFilter
+  uploadedFiles?: Prisma.StoredFileListRelationFilter
 }
 
 export type UserOrderByWithRelationInput = {
@@ -480,6 +481,7 @@ export type UserOrderByWithRelationInput = {
   gradeExtensionRequests?: Prisma.GradeExtensionRequestOrderByRelationAggregateInput
   resolvedExtensionRequests?: Prisma.GradeExtensionRequestOrderByRelationAggregateInput
   keyMomentsSeen?: Prisma.KeyMomentSeenOrderByRelationAggregateInput
+  uploadedFiles?: Prisma.StoredFileOrderByRelationAggregateInput
 }
 
 export type UserWhereUniqueInput = Prisma.AtLeast<{
@@ -549,6 +551,7 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   gradeExtensionRequests?: Prisma.GradeExtensionRequestListRelationFilter
   resolvedExtensionRequests?: Prisma.GradeExtensionRequestListRelationFilter
   keyMomentsSeen?: Prisma.KeyMomentSeenListRelationFilter
+  uploadedFiles?: Prisma.StoredFileListRelationFilter
 }, "id" | "email" | "ciHash" | "guardianId" | "studentId">
 
 export type UserOrderByWithAggregationInput = {
@@ -675,6 +678,7 @@ export type UserCreateInput = {
   gradeExtensionRequests?: Prisma.GradeExtensionRequestCreateNestedManyWithoutTeacherInput
   resolvedExtensionRequests?: Prisma.GradeExtensionRequestCreateNestedManyWithoutResolvedByInput
   keyMomentsSeen?: Prisma.KeyMomentSeenCreateNestedManyWithoutUserInput
+  uploadedFiles?: Prisma.StoredFileCreateNestedManyWithoutUploadedByInput
 }
 
 export type UserUncheckedCreateInput = {
@@ -737,6 +741,7 @@ export type UserUncheckedCreateInput = {
   gradeExtensionRequests?: Prisma.GradeExtensionRequestUncheckedCreateNestedManyWithoutTeacherInput
   resolvedExtensionRequests?: Prisma.GradeExtensionRequestUncheckedCreateNestedManyWithoutResolvedByInput
   keyMomentsSeen?: Prisma.KeyMomentSeenUncheckedCreateNestedManyWithoutUserInput
+  uploadedFiles?: Prisma.StoredFileUncheckedCreateNestedManyWithoutUploadedByInput
 }
 
 export type UserUpdateInput = {
@@ -799,6 +804,7 @@ export type UserUpdateInput = {
   gradeExtensionRequests?: Prisma.GradeExtensionRequestUpdateManyWithoutTeacherNestedInput
   resolvedExtensionRequests?: Prisma.GradeExtensionRequestUpdateManyWithoutResolvedByNestedInput
   keyMomentsSeen?: Prisma.KeyMomentSeenUpdateManyWithoutUserNestedInput
+  uploadedFiles?: Prisma.StoredFileUpdateManyWithoutUploadedByNestedInput
 }
 
 export type UserUncheckedUpdateInput = {
@@ -861,6 +867,7 @@ export type UserUncheckedUpdateInput = {
   gradeExtensionRequests?: Prisma.GradeExtensionRequestUncheckedUpdateManyWithoutTeacherNestedInput
   resolvedExtensionRequests?: Prisma.GradeExtensionRequestUncheckedUpdateManyWithoutResolvedByNestedInput
   keyMomentsSeen?: Prisma.KeyMomentSeenUncheckedUpdateManyWithoutUserNestedInput
+  uploadedFiles?: Prisma.StoredFileUncheckedUpdateManyWithoutUploadedByNestedInput
 }
 
 export type UserCreateManyInput = {
@@ -1621,6 +1628,22 @@ export type UserUpdateOneRequiredWithoutAlertFollowUpsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutAlertFollowUpsInput, Prisma.UserUpdateWithoutAlertFollowUpsInput>, Prisma.UserUncheckedUpdateWithoutAlertFollowUpsInput>
 }
 
+export type UserCreateNestedOneWithoutUploadedFilesInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutUploadedFilesInput, Prisma.UserUncheckedCreateWithoutUploadedFilesInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutUploadedFilesInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneWithoutUploadedFilesNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutUploadedFilesInput, Prisma.UserUncheckedCreateWithoutUploadedFilesInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutUploadedFilesInput
+  upsert?: Prisma.UserUpsertWithoutUploadedFilesInput
+  disconnect?: Prisma.UserWhereInput | boolean
+  delete?: Prisma.UserWhereInput | boolean
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutUploadedFilesInput, Prisma.UserUpdateWithoutUploadedFilesInput>, Prisma.UserUncheckedUpdateWithoutUploadedFilesInput>
+}
+
 export type UserCreateNestedOneWithoutKeyMomentsSeenInput = {
   create?: Prisma.XOR<Prisma.UserCreateWithoutKeyMomentsSeenInput, Prisma.UserUncheckedCreateWithoutKeyMomentsSeenInput>
   connectOrCreate?: Prisma.UserCreateOrConnectWithoutKeyMomentsSeenInput
@@ -1768,6 +1791,7 @@ export type UserCreateWithoutRoleInput = {
   gradeExtensionRequests?: Prisma.GradeExtensionRequestCreateNestedManyWithoutTeacherInput
   resolvedExtensionRequests?: Prisma.GradeExtensionRequestCreateNestedManyWithoutResolvedByInput
   keyMomentsSeen?: Prisma.KeyMomentSeenCreateNestedManyWithoutUserInput
+  uploadedFiles?: Prisma.StoredFileCreateNestedManyWithoutUploadedByInput
 }
 
 export type UserUncheckedCreateWithoutRoleInput = {
@@ -1829,6 +1853,7 @@ export type UserUncheckedCreateWithoutRoleInput = {
   gradeExtensionRequests?: Prisma.GradeExtensionRequestUncheckedCreateNestedManyWithoutTeacherInput
   resolvedExtensionRequests?: Prisma.GradeExtensionRequestUncheckedCreateNestedManyWithoutResolvedByInput
   keyMomentsSeen?: Prisma.KeyMomentSeenUncheckedCreateNestedManyWithoutUserInput
+  uploadedFiles?: Prisma.StoredFileUncheckedCreateNestedManyWithoutUploadedByInput
 }
 
 export type UserCreateOrConnectWithoutRoleInput = {
@@ -1947,6 +1972,7 @@ export type UserCreateWithoutReceivedGrantsInput = {
   gradeExtensionRequests?: Prisma.GradeExtensionRequestCreateNestedManyWithoutTeacherInput
   resolvedExtensionRequests?: Prisma.GradeExtensionRequestCreateNestedManyWithoutResolvedByInput
   keyMomentsSeen?: Prisma.KeyMomentSeenCreateNestedManyWithoutUserInput
+  uploadedFiles?: Prisma.StoredFileCreateNestedManyWithoutUploadedByInput
 }
 
 export type UserUncheckedCreateWithoutReceivedGrantsInput = {
@@ -2008,6 +2034,7 @@ export type UserUncheckedCreateWithoutReceivedGrantsInput = {
   gradeExtensionRequests?: Prisma.GradeExtensionRequestUncheckedCreateNestedManyWithoutTeacherInput
   resolvedExtensionRequests?: Prisma.GradeExtensionRequestUncheckedCreateNestedManyWithoutResolvedByInput
   keyMomentsSeen?: Prisma.KeyMomentSeenUncheckedCreateNestedManyWithoutUserInput
+  uploadedFiles?: Prisma.StoredFileUncheckedCreateNestedManyWithoutUploadedByInput
 }
 
 export type UserCreateOrConnectWithoutReceivedGrantsInput = {
@@ -2074,6 +2101,7 @@ export type UserCreateWithoutGivenGrantsInput = {
   gradeExtensionRequests?: Prisma.GradeExtensionRequestCreateNestedManyWithoutTeacherInput
   resolvedExtensionRequests?: Prisma.GradeExtensionRequestCreateNestedManyWithoutResolvedByInput
   keyMomentsSeen?: Prisma.KeyMomentSeenCreateNestedManyWithoutUserInput
+  uploadedFiles?: Prisma.StoredFileCreateNestedManyWithoutUploadedByInput
 }
 
 export type UserUncheckedCreateWithoutGivenGrantsInput = {
@@ -2135,6 +2163,7 @@ export type UserUncheckedCreateWithoutGivenGrantsInput = {
   gradeExtensionRequests?: Prisma.GradeExtensionRequestUncheckedCreateNestedManyWithoutTeacherInput
   resolvedExtensionRequests?: Prisma.GradeExtensionRequestUncheckedCreateNestedManyWithoutResolvedByInput
   keyMomentsSeen?: Prisma.KeyMomentSeenUncheckedCreateNestedManyWithoutUserInput
+  uploadedFiles?: Prisma.StoredFileUncheckedCreateNestedManyWithoutUploadedByInput
 }
 
 export type UserCreateOrConnectWithoutGivenGrantsInput = {
@@ -2201,6 +2230,7 @@ export type UserCreateWithoutRevokedGrantsInput = {
   gradeExtensionRequests?: Prisma.GradeExtensionRequestCreateNestedManyWithoutTeacherInput
   resolvedExtensionRequests?: Prisma.GradeExtensionRequestCreateNestedManyWithoutResolvedByInput
   keyMomentsSeen?: Prisma.KeyMomentSeenCreateNestedManyWithoutUserInput
+  uploadedFiles?: Prisma.StoredFileCreateNestedManyWithoutUploadedByInput
 }
 
 export type UserUncheckedCreateWithoutRevokedGrantsInput = {
@@ -2262,6 +2292,7 @@ export type UserUncheckedCreateWithoutRevokedGrantsInput = {
   gradeExtensionRequests?: Prisma.GradeExtensionRequestUncheckedCreateNestedManyWithoutTeacherInput
   resolvedExtensionRequests?: Prisma.GradeExtensionRequestUncheckedCreateNestedManyWithoutResolvedByInput
   keyMomentsSeen?: Prisma.KeyMomentSeenUncheckedCreateNestedManyWithoutUserInput
+  uploadedFiles?: Prisma.StoredFileUncheckedCreateNestedManyWithoutUploadedByInput
 }
 
 export type UserCreateOrConnectWithoutRevokedGrantsInput = {
@@ -2339,6 +2370,7 @@ export type UserUpdateWithoutReceivedGrantsInput = {
   gradeExtensionRequests?: Prisma.GradeExtensionRequestUpdateManyWithoutTeacherNestedInput
   resolvedExtensionRequests?: Prisma.GradeExtensionRequestUpdateManyWithoutResolvedByNestedInput
   keyMomentsSeen?: Prisma.KeyMomentSeenUpdateManyWithoutUserNestedInput
+  uploadedFiles?: Prisma.StoredFileUpdateManyWithoutUploadedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutReceivedGrantsInput = {
@@ -2400,6 +2432,7 @@ export type UserUncheckedUpdateWithoutReceivedGrantsInput = {
   gradeExtensionRequests?: Prisma.GradeExtensionRequestUncheckedUpdateManyWithoutTeacherNestedInput
   resolvedExtensionRequests?: Prisma.GradeExtensionRequestUncheckedUpdateManyWithoutResolvedByNestedInput
   keyMomentsSeen?: Prisma.KeyMomentSeenUncheckedUpdateManyWithoutUserNestedInput
+  uploadedFiles?: Prisma.StoredFileUncheckedUpdateManyWithoutUploadedByNestedInput
 }
 
 export type UserUpsertWithoutGivenGrantsInput = {
@@ -2472,6 +2505,7 @@ export type UserUpdateWithoutGivenGrantsInput = {
   gradeExtensionRequests?: Prisma.GradeExtensionRequestUpdateManyWithoutTeacherNestedInput
   resolvedExtensionRequests?: Prisma.GradeExtensionRequestUpdateManyWithoutResolvedByNestedInput
   keyMomentsSeen?: Prisma.KeyMomentSeenUpdateManyWithoutUserNestedInput
+  uploadedFiles?: Prisma.StoredFileUpdateManyWithoutUploadedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutGivenGrantsInput = {
@@ -2533,6 +2567,7 @@ export type UserUncheckedUpdateWithoutGivenGrantsInput = {
   gradeExtensionRequests?: Prisma.GradeExtensionRequestUncheckedUpdateManyWithoutTeacherNestedInput
   resolvedExtensionRequests?: Prisma.GradeExtensionRequestUncheckedUpdateManyWithoutResolvedByNestedInput
   keyMomentsSeen?: Prisma.KeyMomentSeenUncheckedUpdateManyWithoutUserNestedInput
+  uploadedFiles?: Prisma.StoredFileUncheckedUpdateManyWithoutUploadedByNestedInput
 }
 
 export type UserUpsertWithoutRevokedGrantsInput = {
@@ -2605,6 +2640,7 @@ export type UserUpdateWithoutRevokedGrantsInput = {
   gradeExtensionRequests?: Prisma.GradeExtensionRequestUpdateManyWithoutTeacherNestedInput
   resolvedExtensionRequests?: Prisma.GradeExtensionRequestUpdateManyWithoutResolvedByNestedInput
   keyMomentsSeen?: Prisma.KeyMomentSeenUpdateManyWithoutUserNestedInput
+  uploadedFiles?: Prisma.StoredFileUpdateManyWithoutUploadedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutRevokedGrantsInput = {
@@ -2666,6 +2702,7 @@ export type UserUncheckedUpdateWithoutRevokedGrantsInput = {
   gradeExtensionRequests?: Prisma.GradeExtensionRequestUncheckedUpdateManyWithoutTeacherNestedInput
   resolvedExtensionRequests?: Prisma.GradeExtensionRequestUncheckedUpdateManyWithoutResolvedByNestedInput
   keyMomentsSeen?: Prisma.KeyMomentSeenUncheckedUpdateManyWithoutUserNestedInput
+  uploadedFiles?: Prisma.StoredFileUncheckedUpdateManyWithoutUploadedByNestedInput
 }
 
 export type UserCreateWithoutSessionsInput = {
@@ -2727,6 +2764,7 @@ export type UserCreateWithoutSessionsInput = {
   gradeExtensionRequests?: Prisma.GradeExtensionRequestCreateNestedManyWithoutTeacherInput
   resolvedExtensionRequests?: Prisma.GradeExtensionRequestCreateNestedManyWithoutResolvedByInput
   keyMomentsSeen?: Prisma.KeyMomentSeenCreateNestedManyWithoutUserInput
+  uploadedFiles?: Prisma.StoredFileCreateNestedManyWithoutUploadedByInput
 }
 
 export type UserUncheckedCreateWithoutSessionsInput = {
@@ -2788,6 +2826,7 @@ export type UserUncheckedCreateWithoutSessionsInput = {
   gradeExtensionRequests?: Prisma.GradeExtensionRequestUncheckedCreateNestedManyWithoutTeacherInput
   resolvedExtensionRequests?: Prisma.GradeExtensionRequestUncheckedCreateNestedManyWithoutResolvedByInput
   keyMomentsSeen?: Prisma.KeyMomentSeenUncheckedCreateNestedManyWithoutUserInput
+  uploadedFiles?: Prisma.StoredFileUncheckedCreateNestedManyWithoutUploadedByInput
 }
 
 export type UserCreateOrConnectWithoutSessionsInput = {
@@ -2865,6 +2904,7 @@ export type UserUpdateWithoutSessionsInput = {
   gradeExtensionRequests?: Prisma.GradeExtensionRequestUpdateManyWithoutTeacherNestedInput
   resolvedExtensionRequests?: Prisma.GradeExtensionRequestUpdateManyWithoutResolvedByNestedInput
   keyMomentsSeen?: Prisma.KeyMomentSeenUpdateManyWithoutUserNestedInput
+  uploadedFiles?: Prisma.StoredFileUpdateManyWithoutUploadedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutSessionsInput = {
@@ -2926,6 +2966,7 @@ export type UserUncheckedUpdateWithoutSessionsInput = {
   gradeExtensionRequests?: Prisma.GradeExtensionRequestUncheckedUpdateManyWithoutTeacherNestedInput
   resolvedExtensionRequests?: Prisma.GradeExtensionRequestUncheckedUpdateManyWithoutResolvedByNestedInput
   keyMomentsSeen?: Prisma.KeyMomentSeenUncheckedUpdateManyWithoutUserNestedInput
+  uploadedFiles?: Prisma.StoredFileUncheckedUpdateManyWithoutUploadedByNestedInput
 }
 
 export type UserCreateWithoutDirectedInstitutionInput = {
@@ -2987,6 +3028,7 @@ export type UserCreateWithoutDirectedInstitutionInput = {
   gradeExtensionRequests?: Prisma.GradeExtensionRequestCreateNestedManyWithoutTeacherInput
   resolvedExtensionRequests?: Prisma.GradeExtensionRequestCreateNestedManyWithoutResolvedByInput
   keyMomentsSeen?: Prisma.KeyMomentSeenCreateNestedManyWithoutUserInput
+  uploadedFiles?: Prisma.StoredFileCreateNestedManyWithoutUploadedByInput
 }
 
 export type UserUncheckedCreateWithoutDirectedInstitutionInput = {
@@ -3048,6 +3090,7 @@ export type UserUncheckedCreateWithoutDirectedInstitutionInput = {
   gradeExtensionRequests?: Prisma.GradeExtensionRequestUncheckedCreateNestedManyWithoutTeacherInput
   resolvedExtensionRequests?: Prisma.GradeExtensionRequestUncheckedCreateNestedManyWithoutResolvedByInput
   keyMomentsSeen?: Prisma.KeyMomentSeenUncheckedCreateNestedManyWithoutUserInput
+  uploadedFiles?: Prisma.StoredFileUncheckedCreateNestedManyWithoutUploadedByInput
 }
 
 export type UserCreateOrConnectWithoutDirectedInstitutionInput = {
@@ -3114,6 +3157,7 @@ export type UserCreateWithoutInstitutionInput = {
   gradeExtensionRequests?: Prisma.GradeExtensionRequestCreateNestedManyWithoutTeacherInput
   resolvedExtensionRequests?: Prisma.GradeExtensionRequestCreateNestedManyWithoutResolvedByInput
   keyMomentsSeen?: Prisma.KeyMomentSeenCreateNestedManyWithoutUserInput
+  uploadedFiles?: Prisma.StoredFileCreateNestedManyWithoutUploadedByInput
 }
 
 export type UserUncheckedCreateWithoutInstitutionInput = {
@@ -3175,6 +3219,7 @@ export type UserUncheckedCreateWithoutInstitutionInput = {
   gradeExtensionRequests?: Prisma.GradeExtensionRequestUncheckedCreateNestedManyWithoutTeacherInput
   resolvedExtensionRequests?: Prisma.GradeExtensionRequestUncheckedCreateNestedManyWithoutResolvedByInput
   keyMomentsSeen?: Prisma.KeyMomentSeenUncheckedCreateNestedManyWithoutUserInput
+  uploadedFiles?: Prisma.StoredFileUncheckedCreateNestedManyWithoutUploadedByInput
 }
 
 export type UserCreateOrConnectWithoutInstitutionInput = {
@@ -3257,6 +3302,7 @@ export type UserUpdateWithoutDirectedInstitutionInput = {
   gradeExtensionRequests?: Prisma.GradeExtensionRequestUpdateManyWithoutTeacherNestedInput
   resolvedExtensionRequests?: Prisma.GradeExtensionRequestUpdateManyWithoutResolvedByNestedInput
   keyMomentsSeen?: Prisma.KeyMomentSeenUpdateManyWithoutUserNestedInput
+  uploadedFiles?: Prisma.StoredFileUpdateManyWithoutUploadedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutDirectedInstitutionInput = {
@@ -3318,6 +3364,7 @@ export type UserUncheckedUpdateWithoutDirectedInstitutionInput = {
   gradeExtensionRequests?: Prisma.GradeExtensionRequestUncheckedUpdateManyWithoutTeacherNestedInput
   resolvedExtensionRequests?: Prisma.GradeExtensionRequestUncheckedUpdateManyWithoutResolvedByNestedInput
   keyMomentsSeen?: Prisma.KeyMomentSeenUncheckedUpdateManyWithoutUserNestedInput
+  uploadedFiles?: Prisma.StoredFileUncheckedUpdateManyWithoutUploadedByNestedInput
 }
 
 export type UserUpsertWithWhereUniqueWithoutInstitutionInput = {
@@ -3395,6 +3442,7 @@ export type UserCreateWithoutClassroomsInput = {
   gradeExtensionRequests?: Prisma.GradeExtensionRequestCreateNestedManyWithoutTeacherInput
   resolvedExtensionRequests?: Prisma.GradeExtensionRequestCreateNestedManyWithoutResolvedByInput
   keyMomentsSeen?: Prisma.KeyMomentSeenCreateNestedManyWithoutUserInput
+  uploadedFiles?: Prisma.StoredFileCreateNestedManyWithoutUploadedByInput
 }
 
 export type UserUncheckedCreateWithoutClassroomsInput = {
@@ -3456,6 +3504,7 @@ export type UserUncheckedCreateWithoutClassroomsInput = {
   gradeExtensionRequests?: Prisma.GradeExtensionRequestUncheckedCreateNestedManyWithoutTeacherInput
   resolvedExtensionRequests?: Prisma.GradeExtensionRequestUncheckedCreateNestedManyWithoutResolvedByInput
   keyMomentsSeen?: Prisma.KeyMomentSeenUncheckedCreateNestedManyWithoutUserInput
+  uploadedFiles?: Prisma.StoredFileUncheckedCreateNestedManyWithoutUploadedByInput
 }
 
 export type UserCreateOrConnectWithoutClassroomsInput = {
@@ -3533,6 +3582,7 @@ export type UserUpdateWithoutClassroomsInput = {
   gradeExtensionRequests?: Prisma.GradeExtensionRequestUpdateManyWithoutTeacherNestedInput
   resolvedExtensionRequests?: Prisma.GradeExtensionRequestUpdateManyWithoutResolvedByNestedInput
   keyMomentsSeen?: Prisma.KeyMomentSeenUpdateManyWithoutUserNestedInput
+  uploadedFiles?: Prisma.StoredFileUpdateManyWithoutUploadedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutClassroomsInput = {
@@ -3594,6 +3644,7 @@ export type UserUncheckedUpdateWithoutClassroomsInput = {
   gradeExtensionRequests?: Prisma.GradeExtensionRequestUncheckedUpdateManyWithoutTeacherNestedInput
   resolvedExtensionRequests?: Prisma.GradeExtensionRequestUncheckedUpdateManyWithoutResolvedByNestedInput
   keyMomentsSeen?: Prisma.KeyMomentSeenUncheckedUpdateManyWithoutUserNestedInput
+  uploadedFiles?: Prisma.StoredFileUncheckedUpdateManyWithoutUploadedByNestedInput
 }
 
 export type UserCreateWithoutTeacherAssignmentsInput = {
@@ -3655,6 +3706,7 @@ export type UserCreateWithoutTeacherAssignmentsInput = {
   gradeExtensionRequests?: Prisma.GradeExtensionRequestCreateNestedManyWithoutTeacherInput
   resolvedExtensionRequests?: Prisma.GradeExtensionRequestCreateNestedManyWithoutResolvedByInput
   keyMomentsSeen?: Prisma.KeyMomentSeenCreateNestedManyWithoutUserInput
+  uploadedFiles?: Prisma.StoredFileCreateNestedManyWithoutUploadedByInput
 }
 
 export type UserUncheckedCreateWithoutTeacherAssignmentsInput = {
@@ -3716,6 +3768,7 @@ export type UserUncheckedCreateWithoutTeacherAssignmentsInput = {
   gradeExtensionRequests?: Prisma.GradeExtensionRequestUncheckedCreateNestedManyWithoutTeacherInput
   resolvedExtensionRequests?: Prisma.GradeExtensionRequestUncheckedCreateNestedManyWithoutResolvedByInput
   keyMomentsSeen?: Prisma.KeyMomentSeenUncheckedCreateNestedManyWithoutUserInput
+  uploadedFiles?: Prisma.StoredFileUncheckedCreateNestedManyWithoutUploadedByInput
 }
 
 export type UserCreateOrConnectWithoutTeacherAssignmentsInput = {
@@ -3793,6 +3846,7 @@ export type UserUpdateWithoutTeacherAssignmentsInput = {
   gradeExtensionRequests?: Prisma.GradeExtensionRequestUpdateManyWithoutTeacherNestedInput
   resolvedExtensionRequests?: Prisma.GradeExtensionRequestUpdateManyWithoutResolvedByNestedInput
   keyMomentsSeen?: Prisma.KeyMomentSeenUpdateManyWithoutUserNestedInput
+  uploadedFiles?: Prisma.StoredFileUpdateManyWithoutUploadedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutTeacherAssignmentsInput = {
@@ -3854,6 +3908,7 @@ export type UserUncheckedUpdateWithoutTeacherAssignmentsInput = {
   gradeExtensionRequests?: Prisma.GradeExtensionRequestUncheckedUpdateManyWithoutTeacherNestedInput
   resolvedExtensionRequests?: Prisma.GradeExtensionRequestUncheckedUpdateManyWithoutResolvedByNestedInput
   keyMomentsSeen?: Prisma.KeyMomentSeenUncheckedUpdateManyWithoutUserNestedInput
+  uploadedFiles?: Prisma.StoredFileUncheckedUpdateManyWithoutUploadedByNestedInput
 }
 
 export type UserCreateWithoutScheduleSlotsInput = {
@@ -3915,6 +3970,7 @@ export type UserCreateWithoutScheduleSlotsInput = {
   gradeExtensionRequests?: Prisma.GradeExtensionRequestCreateNestedManyWithoutTeacherInput
   resolvedExtensionRequests?: Prisma.GradeExtensionRequestCreateNestedManyWithoutResolvedByInput
   keyMomentsSeen?: Prisma.KeyMomentSeenCreateNestedManyWithoutUserInput
+  uploadedFiles?: Prisma.StoredFileCreateNestedManyWithoutUploadedByInput
 }
 
 export type UserUncheckedCreateWithoutScheduleSlotsInput = {
@@ -3976,6 +4032,7 @@ export type UserUncheckedCreateWithoutScheduleSlotsInput = {
   gradeExtensionRequests?: Prisma.GradeExtensionRequestUncheckedCreateNestedManyWithoutTeacherInput
   resolvedExtensionRequests?: Prisma.GradeExtensionRequestUncheckedCreateNestedManyWithoutResolvedByInput
   keyMomentsSeen?: Prisma.KeyMomentSeenUncheckedCreateNestedManyWithoutUserInput
+  uploadedFiles?: Prisma.StoredFileUncheckedCreateNestedManyWithoutUploadedByInput
 }
 
 export type UserCreateOrConnectWithoutScheduleSlotsInput = {
@@ -4053,6 +4110,7 @@ export type UserUpdateWithoutScheduleSlotsInput = {
   gradeExtensionRequests?: Prisma.GradeExtensionRequestUpdateManyWithoutTeacherNestedInput
   resolvedExtensionRequests?: Prisma.GradeExtensionRequestUpdateManyWithoutResolvedByNestedInput
   keyMomentsSeen?: Prisma.KeyMomentSeenUpdateManyWithoutUserNestedInput
+  uploadedFiles?: Prisma.StoredFileUpdateManyWithoutUploadedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutScheduleSlotsInput = {
@@ -4114,6 +4172,7 @@ export type UserUncheckedUpdateWithoutScheduleSlotsInput = {
   gradeExtensionRequests?: Prisma.GradeExtensionRequestUncheckedUpdateManyWithoutTeacherNestedInput
   resolvedExtensionRequests?: Prisma.GradeExtensionRequestUncheckedUpdateManyWithoutResolvedByNestedInput
   keyMomentsSeen?: Prisma.KeyMomentSeenUncheckedUpdateManyWithoutUserNestedInput
+  uploadedFiles?: Prisma.StoredFileUncheckedUpdateManyWithoutUploadedByNestedInput
 }
 
 export type UserCreateWithoutStudentInput = {
@@ -4175,6 +4234,7 @@ export type UserCreateWithoutStudentInput = {
   gradeExtensionRequests?: Prisma.GradeExtensionRequestCreateNestedManyWithoutTeacherInput
   resolvedExtensionRequests?: Prisma.GradeExtensionRequestCreateNestedManyWithoutResolvedByInput
   keyMomentsSeen?: Prisma.KeyMomentSeenCreateNestedManyWithoutUserInput
+  uploadedFiles?: Prisma.StoredFileCreateNestedManyWithoutUploadedByInput
 }
 
 export type UserUncheckedCreateWithoutStudentInput = {
@@ -4236,6 +4296,7 @@ export type UserUncheckedCreateWithoutStudentInput = {
   gradeExtensionRequests?: Prisma.GradeExtensionRequestUncheckedCreateNestedManyWithoutTeacherInput
   resolvedExtensionRequests?: Prisma.GradeExtensionRequestUncheckedCreateNestedManyWithoutResolvedByInput
   keyMomentsSeen?: Prisma.KeyMomentSeenUncheckedCreateNestedManyWithoutUserInput
+  uploadedFiles?: Prisma.StoredFileUncheckedCreateNestedManyWithoutUploadedByInput
 }
 
 export type UserCreateOrConnectWithoutStudentInput = {
@@ -4313,6 +4374,7 @@ export type UserUpdateWithoutStudentInput = {
   gradeExtensionRequests?: Prisma.GradeExtensionRequestUpdateManyWithoutTeacherNestedInput
   resolvedExtensionRequests?: Prisma.GradeExtensionRequestUpdateManyWithoutResolvedByNestedInput
   keyMomentsSeen?: Prisma.KeyMomentSeenUpdateManyWithoutUserNestedInput
+  uploadedFiles?: Prisma.StoredFileUpdateManyWithoutUploadedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutStudentInput = {
@@ -4374,6 +4436,7 @@ export type UserUncheckedUpdateWithoutStudentInput = {
   gradeExtensionRequests?: Prisma.GradeExtensionRequestUncheckedUpdateManyWithoutTeacherNestedInput
   resolvedExtensionRequests?: Prisma.GradeExtensionRequestUncheckedUpdateManyWithoutResolvedByNestedInput
   keyMomentsSeen?: Prisma.KeyMomentSeenUncheckedUpdateManyWithoutUserNestedInput
+  uploadedFiles?: Prisma.StoredFileUncheckedUpdateManyWithoutUploadedByNestedInput
 }
 
 export type UserCreateWithoutCarnetIssuesInput = {
@@ -4435,6 +4498,7 @@ export type UserCreateWithoutCarnetIssuesInput = {
   gradeExtensionRequests?: Prisma.GradeExtensionRequestCreateNestedManyWithoutTeacherInput
   resolvedExtensionRequests?: Prisma.GradeExtensionRequestCreateNestedManyWithoutResolvedByInput
   keyMomentsSeen?: Prisma.KeyMomentSeenCreateNestedManyWithoutUserInput
+  uploadedFiles?: Prisma.StoredFileCreateNestedManyWithoutUploadedByInput
 }
 
 export type UserUncheckedCreateWithoutCarnetIssuesInput = {
@@ -4496,6 +4560,7 @@ export type UserUncheckedCreateWithoutCarnetIssuesInput = {
   gradeExtensionRequests?: Prisma.GradeExtensionRequestUncheckedCreateNestedManyWithoutTeacherInput
   resolvedExtensionRequests?: Prisma.GradeExtensionRequestUncheckedCreateNestedManyWithoutResolvedByInput
   keyMomentsSeen?: Prisma.KeyMomentSeenUncheckedCreateNestedManyWithoutUserInput
+  uploadedFiles?: Prisma.StoredFileUncheckedCreateNestedManyWithoutUploadedByInput
 }
 
 export type UserCreateOrConnectWithoutCarnetIssuesInput = {
@@ -4573,6 +4638,7 @@ export type UserUpdateWithoutCarnetIssuesInput = {
   gradeExtensionRequests?: Prisma.GradeExtensionRequestUpdateManyWithoutTeacherNestedInput
   resolvedExtensionRequests?: Prisma.GradeExtensionRequestUpdateManyWithoutResolvedByNestedInput
   keyMomentsSeen?: Prisma.KeyMomentSeenUpdateManyWithoutUserNestedInput
+  uploadedFiles?: Prisma.StoredFileUpdateManyWithoutUploadedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutCarnetIssuesInput = {
@@ -4634,6 +4700,7 @@ export type UserUncheckedUpdateWithoutCarnetIssuesInput = {
   gradeExtensionRequests?: Prisma.GradeExtensionRequestUncheckedUpdateManyWithoutTeacherNestedInput
   resolvedExtensionRequests?: Prisma.GradeExtensionRequestUncheckedUpdateManyWithoutResolvedByNestedInput
   keyMomentsSeen?: Prisma.KeyMomentSeenUncheckedUpdateManyWithoutUserNestedInput
+  uploadedFiles?: Prisma.StoredFileUncheckedUpdateManyWithoutUploadedByNestedInput
 }
 
 export type UserCreateWithoutGuardianInput = {
@@ -4695,6 +4762,7 @@ export type UserCreateWithoutGuardianInput = {
   gradeExtensionRequests?: Prisma.GradeExtensionRequestCreateNestedManyWithoutTeacherInput
   resolvedExtensionRequests?: Prisma.GradeExtensionRequestCreateNestedManyWithoutResolvedByInput
   keyMomentsSeen?: Prisma.KeyMomentSeenCreateNestedManyWithoutUserInput
+  uploadedFiles?: Prisma.StoredFileCreateNestedManyWithoutUploadedByInput
 }
 
 export type UserUncheckedCreateWithoutGuardianInput = {
@@ -4756,6 +4824,7 @@ export type UserUncheckedCreateWithoutGuardianInput = {
   gradeExtensionRequests?: Prisma.GradeExtensionRequestUncheckedCreateNestedManyWithoutTeacherInput
   resolvedExtensionRequests?: Prisma.GradeExtensionRequestUncheckedCreateNestedManyWithoutResolvedByInput
   keyMomentsSeen?: Prisma.KeyMomentSeenUncheckedCreateNestedManyWithoutUserInput
+  uploadedFiles?: Prisma.StoredFileUncheckedCreateNestedManyWithoutUploadedByInput
 }
 
 export type UserCreateOrConnectWithoutGuardianInput = {
@@ -4833,6 +4902,7 @@ export type UserUpdateWithoutGuardianInput = {
   gradeExtensionRequests?: Prisma.GradeExtensionRequestUpdateManyWithoutTeacherNestedInput
   resolvedExtensionRequests?: Prisma.GradeExtensionRequestUpdateManyWithoutResolvedByNestedInput
   keyMomentsSeen?: Prisma.KeyMomentSeenUpdateManyWithoutUserNestedInput
+  uploadedFiles?: Prisma.StoredFileUpdateManyWithoutUploadedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutGuardianInput = {
@@ -4894,6 +4964,7 @@ export type UserUncheckedUpdateWithoutGuardianInput = {
   gradeExtensionRequests?: Prisma.GradeExtensionRequestUncheckedUpdateManyWithoutTeacherNestedInput
   resolvedExtensionRequests?: Prisma.GradeExtensionRequestUncheckedUpdateManyWithoutResolvedByNestedInput
   keyMomentsSeen?: Prisma.KeyMomentSeenUncheckedUpdateManyWithoutUserNestedInput
+  uploadedFiles?: Prisma.StoredFileUncheckedUpdateManyWithoutUploadedByNestedInput
 }
 
 export type UserCreateWithoutReviewedDataUpdatesInput = {
@@ -4955,6 +5026,7 @@ export type UserCreateWithoutReviewedDataUpdatesInput = {
   gradeExtensionRequests?: Prisma.GradeExtensionRequestCreateNestedManyWithoutTeacherInput
   resolvedExtensionRequests?: Prisma.GradeExtensionRequestCreateNestedManyWithoutResolvedByInput
   keyMomentsSeen?: Prisma.KeyMomentSeenCreateNestedManyWithoutUserInput
+  uploadedFiles?: Prisma.StoredFileCreateNestedManyWithoutUploadedByInput
 }
 
 export type UserUncheckedCreateWithoutReviewedDataUpdatesInput = {
@@ -5016,6 +5088,7 @@ export type UserUncheckedCreateWithoutReviewedDataUpdatesInput = {
   gradeExtensionRequests?: Prisma.GradeExtensionRequestUncheckedCreateNestedManyWithoutTeacherInput
   resolvedExtensionRequests?: Prisma.GradeExtensionRequestUncheckedCreateNestedManyWithoutResolvedByInput
   keyMomentsSeen?: Prisma.KeyMomentSeenUncheckedCreateNestedManyWithoutUserInput
+  uploadedFiles?: Prisma.StoredFileUncheckedCreateNestedManyWithoutUploadedByInput
 }
 
 export type UserCreateOrConnectWithoutReviewedDataUpdatesInput = {
@@ -5093,6 +5166,7 @@ export type UserUpdateWithoutReviewedDataUpdatesInput = {
   gradeExtensionRequests?: Prisma.GradeExtensionRequestUpdateManyWithoutTeacherNestedInput
   resolvedExtensionRequests?: Prisma.GradeExtensionRequestUpdateManyWithoutResolvedByNestedInput
   keyMomentsSeen?: Prisma.KeyMomentSeenUpdateManyWithoutUserNestedInput
+  uploadedFiles?: Prisma.StoredFileUpdateManyWithoutUploadedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutReviewedDataUpdatesInput = {
@@ -5154,6 +5228,7 @@ export type UserUncheckedUpdateWithoutReviewedDataUpdatesInput = {
   gradeExtensionRequests?: Prisma.GradeExtensionRequestUncheckedUpdateManyWithoutTeacherNestedInput
   resolvedExtensionRequests?: Prisma.GradeExtensionRequestUncheckedUpdateManyWithoutResolvedByNestedInput
   keyMomentsSeen?: Prisma.KeyMomentSeenUncheckedUpdateManyWithoutUserNestedInput
+  uploadedFiles?: Prisma.StoredFileUncheckedUpdateManyWithoutUploadedByNestedInput
 }
 
 export type UserCreateWithoutAttendancesMarkedInput = {
@@ -5215,6 +5290,7 @@ export type UserCreateWithoutAttendancesMarkedInput = {
   gradeExtensionRequests?: Prisma.GradeExtensionRequestCreateNestedManyWithoutTeacherInput
   resolvedExtensionRequests?: Prisma.GradeExtensionRequestCreateNestedManyWithoutResolvedByInput
   keyMomentsSeen?: Prisma.KeyMomentSeenCreateNestedManyWithoutUserInput
+  uploadedFiles?: Prisma.StoredFileCreateNestedManyWithoutUploadedByInput
 }
 
 export type UserUncheckedCreateWithoutAttendancesMarkedInput = {
@@ -5276,6 +5352,7 @@ export type UserUncheckedCreateWithoutAttendancesMarkedInput = {
   gradeExtensionRequests?: Prisma.GradeExtensionRequestUncheckedCreateNestedManyWithoutTeacherInput
   resolvedExtensionRequests?: Prisma.GradeExtensionRequestUncheckedCreateNestedManyWithoutResolvedByInput
   keyMomentsSeen?: Prisma.KeyMomentSeenUncheckedCreateNestedManyWithoutUserInput
+  uploadedFiles?: Prisma.StoredFileUncheckedCreateNestedManyWithoutUploadedByInput
 }
 
 export type UserCreateOrConnectWithoutAttendancesMarkedInput = {
@@ -5353,6 +5430,7 @@ export type UserUpdateWithoutAttendancesMarkedInput = {
   gradeExtensionRequests?: Prisma.GradeExtensionRequestUpdateManyWithoutTeacherNestedInput
   resolvedExtensionRequests?: Prisma.GradeExtensionRequestUpdateManyWithoutResolvedByNestedInput
   keyMomentsSeen?: Prisma.KeyMomentSeenUpdateManyWithoutUserNestedInput
+  uploadedFiles?: Prisma.StoredFileUpdateManyWithoutUploadedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutAttendancesMarkedInput = {
@@ -5414,6 +5492,7 @@ export type UserUncheckedUpdateWithoutAttendancesMarkedInput = {
   gradeExtensionRequests?: Prisma.GradeExtensionRequestUncheckedUpdateManyWithoutTeacherNestedInput
   resolvedExtensionRequests?: Prisma.GradeExtensionRequestUncheckedUpdateManyWithoutResolvedByNestedInput
   keyMomentsSeen?: Prisma.KeyMomentSeenUncheckedUpdateManyWithoutUserNestedInput
+  uploadedFiles?: Prisma.StoredFileUncheckedUpdateManyWithoutUploadedByNestedInput
 }
 
 export type UserCreateWithoutApprovedJustificationsInput = {
@@ -5475,6 +5554,7 @@ export type UserCreateWithoutApprovedJustificationsInput = {
   gradeExtensionRequests?: Prisma.GradeExtensionRequestCreateNestedManyWithoutTeacherInput
   resolvedExtensionRequests?: Prisma.GradeExtensionRequestCreateNestedManyWithoutResolvedByInput
   keyMomentsSeen?: Prisma.KeyMomentSeenCreateNestedManyWithoutUserInput
+  uploadedFiles?: Prisma.StoredFileCreateNestedManyWithoutUploadedByInput
 }
 
 export type UserUncheckedCreateWithoutApprovedJustificationsInput = {
@@ -5536,6 +5616,7 @@ export type UserUncheckedCreateWithoutApprovedJustificationsInput = {
   gradeExtensionRequests?: Prisma.GradeExtensionRequestUncheckedCreateNestedManyWithoutTeacherInput
   resolvedExtensionRequests?: Prisma.GradeExtensionRequestUncheckedCreateNestedManyWithoutResolvedByInput
   keyMomentsSeen?: Prisma.KeyMomentSeenUncheckedCreateNestedManyWithoutUserInput
+  uploadedFiles?: Prisma.StoredFileUncheckedCreateNestedManyWithoutUploadedByInput
 }
 
 export type UserCreateOrConnectWithoutApprovedJustificationsInput = {
@@ -5613,6 +5694,7 @@ export type UserUpdateWithoutApprovedJustificationsInput = {
   gradeExtensionRequests?: Prisma.GradeExtensionRequestUpdateManyWithoutTeacherNestedInput
   resolvedExtensionRequests?: Prisma.GradeExtensionRequestUpdateManyWithoutResolvedByNestedInput
   keyMomentsSeen?: Prisma.KeyMomentSeenUpdateManyWithoutUserNestedInput
+  uploadedFiles?: Prisma.StoredFileUpdateManyWithoutUploadedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutApprovedJustificationsInput = {
@@ -5674,6 +5756,7 @@ export type UserUncheckedUpdateWithoutApprovedJustificationsInput = {
   gradeExtensionRequests?: Prisma.GradeExtensionRequestUncheckedUpdateManyWithoutTeacherNestedInput
   resolvedExtensionRequests?: Prisma.GradeExtensionRequestUncheckedUpdateManyWithoutResolvedByNestedInput
   keyMomentsSeen?: Prisma.KeyMomentSeenUncheckedUpdateManyWithoutUserNestedInput
+  uploadedFiles?: Prisma.StoredFileUncheckedUpdateManyWithoutUploadedByNestedInput
 }
 
 export type UserCreateWithoutOriginalSubstitutionsInput = {
@@ -5735,6 +5818,7 @@ export type UserCreateWithoutOriginalSubstitutionsInput = {
   gradeExtensionRequests?: Prisma.GradeExtensionRequestCreateNestedManyWithoutTeacherInput
   resolvedExtensionRequests?: Prisma.GradeExtensionRequestCreateNestedManyWithoutResolvedByInput
   keyMomentsSeen?: Prisma.KeyMomentSeenCreateNestedManyWithoutUserInput
+  uploadedFiles?: Prisma.StoredFileCreateNestedManyWithoutUploadedByInput
 }
 
 export type UserUncheckedCreateWithoutOriginalSubstitutionsInput = {
@@ -5796,6 +5880,7 @@ export type UserUncheckedCreateWithoutOriginalSubstitutionsInput = {
   gradeExtensionRequests?: Prisma.GradeExtensionRequestUncheckedCreateNestedManyWithoutTeacherInput
   resolvedExtensionRequests?: Prisma.GradeExtensionRequestUncheckedCreateNestedManyWithoutResolvedByInput
   keyMomentsSeen?: Prisma.KeyMomentSeenUncheckedCreateNestedManyWithoutUserInput
+  uploadedFiles?: Prisma.StoredFileUncheckedCreateNestedManyWithoutUploadedByInput
 }
 
 export type UserCreateOrConnectWithoutOriginalSubstitutionsInput = {
@@ -5862,6 +5947,7 @@ export type UserCreateWithoutAssignedSubstitutionsInput = {
   gradeExtensionRequests?: Prisma.GradeExtensionRequestCreateNestedManyWithoutTeacherInput
   resolvedExtensionRequests?: Prisma.GradeExtensionRequestCreateNestedManyWithoutResolvedByInput
   keyMomentsSeen?: Prisma.KeyMomentSeenCreateNestedManyWithoutUserInput
+  uploadedFiles?: Prisma.StoredFileCreateNestedManyWithoutUploadedByInput
 }
 
 export type UserUncheckedCreateWithoutAssignedSubstitutionsInput = {
@@ -5923,6 +6009,7 @@ export type UserUncheckedCreateWithoutAssignedSubstitutionsInput = {
   gradeExtensionRequests?: Prisma.GradeExtensionRequestUncheckedCreateNestedManyWithoutTeacherInput
   resolvedExtensionRequests?: Prisma.GradeExtensionRequestUncheckedCreateNestedManyWithoutResolvedByInput
   keyMomentsSeen?: Prisma.KeyMomentSeenUncheckedCreateNestedManyWithoutUserInput
+  uploadedFiles?: Prisma.StoredFileUncheckedCreateNestedManyWithoutUploadedByInput
 }
 
 export type UserCreateOrConnectWithoutAssignedSubstitutionsInput = {
@@ -5989,6 +6076,7 @@ export type UserCreateWithoutCreatedSubstitutionsInput = {
   gradeExtensionRequests?: Prisma.GradeExtensionRequestCreateNestedManyWithoutTeacherInput
   resolvedExtensionRequests?: Prisma.GradeExtensionRequestCreateNestedManyWithoutResolvedByInput
   keyMomentsSeen?: Prisma.KeyMomentSeenCreateNestedManyWithoutUserInput
+  uploadedFiles?: Prisma.StoredFileCreateNestedManyWithoutUploadedByInput
 }
 
 export type UserUncheckedCreateWithoutCreatedSubstitutionsInput = {
@@ -6050,6 +6138,7 @@ export type UserUncheckedCreateWithoutCreatedSubstitutionsInput = {
   gradeExtensionRequests?: Prisma.GradeExtensionRequestUncheckedCreateNestedManyWithoutTeacherInput
   resolvedExtensionRequests?: Prisma.GradeExtensionRequestUncheckedCreateNestedManyWithoutResolvedByInput
   keyMomentsSeen?: Prisma.KeyMomentSeenUncheckedCreateNestedManyWithoutUserInput
+  uploadedFiles?: Prisma.StoredFileUncheckedCreateNestedManyWithoutUploadedByInput
 }
 
 export type UserCreateOrConnectWithoutCreatedSubstitutionsInput = {
@@ -6127,6 +6216,7 @@ export type UserUpdateWithoutOriginalSubstitutionsInput = {
   gradeExtensionRequests?: Prisma.GradeExtensionRequestUpdateManyWithoutTeacherNestedInput
   resolvedExtensionRequests?: Prisma.GradeExtensionRequestUpdateManyWithoutResolvedByNestedInput
   keyMomentsSeen?: Prisma.KeyMomentSeenUpdateManyWithoutUserNestedInput
+  uploadedFiles?: Prisma.StoredFileUpdateManyWithoutUploadedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutOriginalSubstitutionsInput = {
@@ -6188,6 +6278,7 @@ export type UserUncheckedUpdateWithoutOriginalSubstitutionsInput = {
   gradeExtensionRequests?: Prisma.GradeExtensionRequestUncheckedUpdateManyWithoutTeacherNestedInput
   resolvedExtensionRequests?: Prisma.GradeExtensionRequestUncheckedUpdateManyWithoutResolvedByNestedInput
   keyMomentsSeen?: Prisma.KeyMomentSeenUncheckedUpdateManyWithoutUserNestedInput
+  uploadedFiles?: Prisma.StoredFileUncheckedUpdateManyWithoutUploadedByNestedInput
 }
 
 export type UserUpsertWithoutAssignedSubstitutionsInput = {
@@ -6260,6 +6351,7 @@ export type UserUpdateWithoutAssignedSubstitutionsInput = {
   gradeExtensionRequests?: Prisma.GradeExtensionRequestUpdateManyWithoutTeacherNestedInput
   resolvedExtensionRequests?: Prisma.GradeExtensionRequestUpdateManyWithoutResolvedByNestedInput
   keyMomentsSeen?: Prisma.KeyMomentSeenUpdateManyWithoutUserNestedInput
+  uploadedFiles?: Prisma.StoredFileUpdateManyWithoutUploadedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutAssignedSubstitutionsInput = {
@@ -6321,6 +6413,7 @@ export type UserUncheckedUpdateWithoutAssignedSubstitutionsInput = {
   gradeExtensionRequests?: Prisma.GradeExtensionRequestUncheckedUpdateManyWithoutTeacherNestedInput
   resolvedExtensionRequests?: Prisma.GradeExtensionRequestUncheckedUpdateManyWithoutResolvedByNestedInput
   keyMomentsSeen?: Prisma.KeyMomentSeenUncheckedUpdateManyWithoutUserNestedInput
+  uploadedFiles?: Prisma.StoredFileUncheckedUpdateManyWithoutUploadedByNestedInput
 }
 
 export type UserUpsertWithoutCreatedSubstitutionsInput = {
@@ -6393,6 +6486,7 @@ export type UserUpdateWithoutCreatedSubstitutionsInput = {
   gradeExtensionRequests?: Prisma.GradeExtensionRequestUpdateManyWithoutTeacherNestedInput
   resolvedExtensionRequests?: Prisma.GradeExtensionRequestUpdateManyWithoutResolvedByNestedInput
   keyMomentsSeen?: Prisma.KeyMomentSeenUpdateManyWithoutUserNestedInput
+  uploadedFiles?: Prisma.StoredFileUpdateManyWithoutUploadedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutCreatedSubstitutionsInput = {
@@ -6454,6 +6548,7 @@ export type UserUncheckedUpdateWithoutCreatedSubstitutionsInput = {
   gradeExtensionRequests?: Prisma.GradeExtensionRequestUncheckedUpdateManyWithoutTeacherNestedInput
   resolvedExtensionRequests?: Prisma.GradeExtensionRequestUncheckedUpdateManyWithoutResolvedByNestedInput
   keyMomentsSeen?: Prisma.KeyMomentSeenUncheckedUpdateManyWithoutUserNestedInput
+  uploadedFiles?: Prisma.StoredFileUncheckedUpdateManyWithoutUploadedByNestedInput
 }
 
 export type UserCreateWithoutGradesInput = {
@@ -6515,6 +6610,7 @@ export type UserCreateWithoutGradesInput = {
   gradeExtensionRequests?: Prisma.GradeExtensionRequestCreateNestedManyWithoutTeacherInput
   resolvedExtensionRequests?: Prisma.GradeExtensionRequestCreateNestedManyWithoutResolvedByInput
   keyMomentsSeen?: Prisma.KeyMomentSeenCreateNestedManyWithoutUserInput
+  uploadedFiles?: Prisma.StoredFileCreateNestedManyWithoutUploadedByInput
 }
 
 export type UserUncheckedCreateWithoutGradesInput = {
@@ -6576,6 +6672,7 @@ export type UserUncheckedCreateWithoutGradesInput = {
   gradeExtensionRequests?: Prisma.GradeExtensionRequestUncheckedCreateNestedManyWithoutTeacherInput
   resolvedExtensionRequests?: Prisma.GradeExtensionRequestUncheckedCreateNestedManyWithoutResolvedByInput
   keyMomentsSeen?: Prisma.KeyMomentSeenUncheckedCreateNestedManyWithoutUserInput
+  uploadedFiles?: Prisma.StoredFileUncheckedCreateNestedManyWithoutUploadedByInput
 }
 
 export type UserCreateOrConnectWithoutGradesInput = {
@@ -6653,6 +6750,7 @@ export type UserUpdateWithoutGradesInput = {
   gradeExtensionRequests?: Prisma.GradeExtensionRequestUpdateManyWithoutTeacherNestedInput
   resolvedExtensionRequests?: Prisma.GradeExtensionRequestUpdateManyWithoutResolvedByNestedInput
   keyMomentsSeen?: Prisma.KeyMomentSeenUpdateManyWithoutUserNestedInput
+  uploadedFiles?: Prisma.StoredFileUpdateManyWithoutUploadedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutGradesInput = {
@@ -6714,6 +6812,7 @@ export type UserUncheckedUpdateWithoutGradesInput = {
   gradeExtensionRequests?: Prisma.GradeExtensionRequestUncheckedUpdateManyWithoutTeacherNestedInput
   resolvedExtensionRequests?: Prisma.GradeExtensionRequestUncheckedUpdateManyWithoutResolvedByNestedInput
   keyMomentsSeen?: Prisma.KeyMomentSeenUncheckedUpdateManyWithoutUserNestedInput
+  uploadedFiles?: Prisma.StoredFileUncheckedUpdateManyWithoutUploadedByNestedInput
 }
 
 export type UserCreateWithoutGradeAuditsInput = {
@@ -6775,6 +6874,7 @@ export type UserCreateWithoutGradeAuditsInput = {
   gradeExtensionRequests?: Prisma.GradeExtensionRequestCreateNestedManyWithoutTeacherInput
   resolvedExtensionRequests?: Prisma.GradeExtensionRequestCreateNestedManyWithoutResolvedByInput
   keyMomentsSeen?: Prisma.KeyMomentSeenCreateNestedManyWithoutUserInput
+  uploadedFiles?: Prisma.StoredFileCreateNestedManyWithoutUploadedByInput
 }
 
 export type UserUncheckedCreateWithoutGradeAuditsInput = {
@@ -6836,6 +6936,7 @@ export type UserUncheckedCreateWithoutGradeAuditsInput = {
   gradeExtensionRequests?: Prisma.GradeExtensionRequestUncheckedCreateNestedManyWithoutTeacherInput
   resolvedExtensionRequests?: Prisma.GradeExtensionRequestUncheckedCreateNestedManyWithoutResolvedByInput
   keyMomentsSeen?: Prisma.KeyMomentSeenUncheckedCreateNestedManyWithoutUserInput
+  uploadedFiles?: Prisma.StoredFileUncheckedCreateNestedManyWithoutUploadedByInput
 }
 
 export type UserCreateOrConnectWithoutGradeAuditsInput = {
@@ -6913,6 +7014,7 @@ export type UserUpdateWithoutGradeAuditsInput = {
   gradeExtensionRequests?: Prisma.GradeExtensionRequestUpdateManyWithoutTeacherNestedInput
   resolvedExtensionRequests?: Prisma.GradeExtensionRequestUpdateManyWithoutResolvedByNestedInput
   keyMomentsSeen?: Prisma.KeyMomentSeenUpdateManyWithoutUserNestedInput
+  uploadedFiles?: Prisma.StoredFileUpdateManyWithoutUploadedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutGradeAuditsInput = {
@@ -6974,6 +7076,7 @@ export type UserUncheckedUpdateWithoutGradeAuditsInput = {
   gradeExtensionRequests?: Prisma.GradeExtensionRequestUncheckedUpdateManyWithoutTeacherNestedInput
   resolvedExtensionRequests?: Prisma.GradeExtensionRequestUncheckedUpdateManyWithoutResolvedByNestedInput
   keyMomentsSeen?: Prisma.KeyMomentSeenUncheckedUpdateManyWithoutUserNestedInput
+  uploadedFiles?: Prisma.StoredFileUncheckedUpdateManyWithoutUploadedByNestedInput
 }
 
 export type UserCreateWithoutReceivedGradeExtensionsInput = {
@@ -7035,6 +7138,7 @@ export type UserCreateWithoutReceivedGradeExtensionsInput = {
   gradeExtensionRequests?: Prisma.GradeExtensionRequestCreateNestedManyWithoutTeacherInput
   resolvedExtensionRequests?: Prisma.GradeExtensionRequestCreateNestedManyWithoutResolvedByInput
   keyMomentsSeen?: Prisma.KeyMomentSeenCreateNestedManyWithoutUserInput
+  uploadedFiles?: Prisma.StoredFileCreateNestedManyWithoutUploadedByInput
 }
 
 export type UserUncheckedCreateWithoutReceivedGradeExtensionsInput = {
@@ -7096,6 +7200,7 @@ export type UserUncheckedCreateWithoutReceivedGradeExtensionsInput = {
   gradeExtensionRequests?: Prisma.GradeExtensionRequestUncheckedCreateNestedManyWithoutTeacherInput
   resolvedExtensionRequests?: Prisma.GradeExtensionRequestUncheckedCreateNestedManyWithoutResolvedByInput
   keyMomentsSeen?: Prisma.KeyMomentSeenUncheckedCreateNestedManyWithoutUserInput
+  uploadedFiles?: Prisma.StoredFileUncheckedCreateNestedManyWithoutUploadedByInput
 }
 
 export type UserCreateOrConnectWithoutReceivedGradeExtensionsInput = {
@@ -7162,6 +7267,7 @@ export type UserCreateWithoutGrantedGradeExtensionsInput = {
   gradeExtensionRequests?: Prisma.GradeExtensionRequestCreateNestedManyWithoutTeacherInput
   resolvedExtensionRequests?: Prisma.GradeExtensionRequestCreateNestedManyWithoutResolvedByInput
   keyMomentsSeen?: Prisma.KeyMomentSeenCreateNestedManyWithoutUserInput
+  uploadedFiles?: Prisma.StoredFileCreateNestedManyWithoutUploadedByInput
 }
 
 export type UserUncheckedCreateWithoutGrantedGradeExtensionsInput = {
@@ -7223,6 +7329,7 @@ export type UserUncheckedCreateWithoutGrantedGradeExtensionsInput = {
   gradeExtensionRequests?: Prisma.GradeExtensionRequestUncheckedCreateNestedManyWithoutTeacherInput
   resolvedExtensionRequests?: Prisma.GradeExtensionRequestUncheckedCreateNestedManyWithoutResolvedByInput
   keyMomentsSeen?: Prisma.KeyMomentSeenUncheckedCreateNestedManyWithoutUserInput
+  uploadedFiles?: Prisma.StoredFileUncheckedCreateNestedManyWithoutUploadedByInput
 }
 
 export type UserCreateOrConnectWithoutGrantedGradeExtensionsInput = {
@@ -7300,6 +7407,7 @@ export type UserUpdateWithoutReceivedGradeExtensionsInput = {
   gradeExtensionRequests?: Prisma.GradeExtensionRequestUpdateManyWithoutTeacherNestedInput
   resolvedExtensionRequests?: Prisma.GradeExtensionRequestUpdateManyWithoutResolvedByNestedInput
   keyMomentsSeen?: Prisma.KeyMomentSeenUpdateManyWithoutUserNestedInput
+  uploadedFiles?: Prisma.StoredFileUpdateManyWithoutUploadedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutReceivedGradeExtensionsInput = {
@@ -7361,6 +7469,7 @@ export type UserUncheckedUpdateWithoutReceivedGradeExtensionsInput = {
   gradeExtensionRequests?: Prisma.GradeExtensionRequestUncheckedUpdateManyWithoutTeacherNestedInput
   resolvedExtensionRequests?: Prisma.GradeExtensionRequestUncheckedUpdateManyWithoutResolvedByNestedInput
   keyMomentsSeen?: Prisma.KeyMomentSeenUncheckedUpdateManyWithoutUserNestedInput
+  uploadedFiles?: Prisma.StoredFileUncheckedUpdateManyWithoutUploadedByNestedInput
 }
 
 export type UserUpsertWithoutGrantedGradeExtensionsInput = {
@@ -7433,6 +7542,7 @@ export type UserUpdateWithoutGrantedGradeExtensionsInput = {
   gradeExtensionRequests?: Prisma.GradeExtensionRequestUpdateManyWithoutTeacherNestedInput
   resolvedExtensionRequests?: Prisma.GradeExtensionRequestUpdateManyWithoutResolvedByNestedInput
   keyMomentsSeen?: Prisma.KeyMomentSeenUpdateManyWithoutUserNestedInput
+  uploadedFiles?: Prisma.StoredFileUpdateManyWithoutUploadedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutGrantedGradeExtensionsInput = {
@@ -7494,6 +7604,7 @@ export type UserUncheckedUpdateWithoutGrantedGradeExtensionsInput = {
   gradeExtensionRequests?: Prisma.GradeExtensionRequestUncheckedUpdateManyWithoutTeacherNestedInput
   resolvedExtensionRequests?: Prisma.GradeExtensionRequestUncheckedUpdateManyWithoutResolvedByNestedInput
   keyMomentsSeen?: Prisma.KeyMomentSeenUncheckedUpdateManyWithoutUserNestedInput
+  uploadedFiles?: Prisma.StoredFileUncheckedUpdateManyWithoutUploadedByNestedInput
 }
 
 export type UserCreateWithoutAuditLogsInput = {
@@ -7555,6 +7666,7 @@ export type UserCreateWithoutAuditLogsInput = {
   gradeExtensionRequests?: Prisma.GradeExtensionRequestCreateNestedManyWithoutTeacherInput
   resolvedExtensionRequests?: Prisma.GradeExtensionRequestCreateNestedManyWithoutResolvedByInput
   keyMomentsSeen?: Prisma.KeyMomentSeenCreateNestedManyWithoutUserInput
+  uploadedFiles?: Prisma.StoredFileCreateNestedManyWithoutUploadedByInput
 }
 
 export type UserUncheckedCreateWithoutAuditLogsInput = {
@@ -7616,6 +7728,7 @@ export type UserUncheckedCreateWithoutAuditLogsInput = {
   gradeExtensionRequests?: Prisma.GradeExtensionRequestUncheckedCreateNestedManyWithoutTeacherInput
   resolvedExtensionRequests?: Prisma.GradeExtensionRequestUncheckedCreateNestedManyWithoutResolvedByInput
   keyMomentsSeen?: Prisma.KeyMomentSeenUncheckedCreateNestedManyWithoutUserInput
+  uploadedFiles?: Prisma.StoredFileUncheckedCreateNestedManyWithoutUploadedByInput
 }
 
 export type UserCreateOrConnectWithoutAuditLogsInput = {
@@ -7693,6 +7806,7 @@ export type UserUpdateWithoutAuditLogsInput = {
   gradeExtensionRequests?: Prisma.GradeExtensionRequestUpdateManyWithoutTeacherNestedInput
   resolvedExtensionRequests?: Prisma.GradeExtensionRequestUpdateManyWithoutResolvedByNestedInput
   keyMomentsSeen?: Prisma.KeyMomentSeenUpdateManyWithoutUserNestedInput
+  uploadedFiles?: Prisma.StoredFileUpdateManyWithoutUploadedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutAuditLogsInput = {
@@ -7754,6 +7868,7 @@ export type UserUncheckedUpdateWithoutAuditLogsInput = {
   gradeExtensionRequests?: Prisma.GradeExtensionRequestUncheckedUpdateManyWithoutTeacherNestedInput
   resolvedExtensionRequests?: Prisma.GradeExtensionRequestUncheckedUpdateManyWithoutResolvedByNestedInput
   keyMomentsSeen?: Prisma.KeyMomentSeenUncheckedUpdateManyWithoutUserNestedInput
+  uploadedFiles?: Prisma.StoredFileUncheckedUpdateManyWithoutUploadedByNestedInput
 }
 
 export type UserCreateWithoutVerifiedTemporaryPassesInput = {
@@ -7815,6 +7930,7 @@ export type UserCreateWithoutVerifiedTemporaryPassesInput = {
   gradeExtensionRequests?: Prisma.GradeExtensionRequestCreateNestedManyWithoutTeacherInput
   resolvedExtensionRequests?: Prisma.GradeExtensionRequestCreateNestedManyWithoutResolvedByInput
   keyMomentsSeen?: Prisma.KeyMomentSeenCreateNestedManyWithoutUserInput
+  uploadedFiles?: Prisma.StoredFileCreateNestedManyWithoutUploadedByInput
 }
 
 export type UserUncheckedCreateWithoutVerifiedTemporaryPassesInput = {
@@ -7876,6 +7992,7 @@ export type UserUncheckedCreateWithoutVerifiedTemporaryPassesInput = {
   gradeExtensionRequests?: Prisma.GradeExtensionRequestUncheckedCreateNestedManyWithoutTeacherInput
   resolvedExtensionRequests?: Prisma.GradeExtensionRequestUncheckedCreateNestedManyWithoutResolvedByInput
   keyMomentsSeen?: Prisma.KeyMomentSeenUncheckedCreateNestedManyWithoutUserInput
+  uploadedFiles?: Prisma.StoredFileUncheckedCreateNestedManyWithoutUploadedByInput
 }
 
 export type UserCreateOrConnectWithoutVerifiedTemporaryPassesInput = {
@@ -7953,6 +8070,7 @@ export type UserUpdateWithoutVerifiedTemporaryPassesInput = {
   gradeExtensionRequests?: Prisma.GradeExtensionRequestUpdateManyWithoutTeacherNestedInput
   resolvedExtensionRequests?: Prisma.GradeExtensionRequestUpdateManyWithoutResolvedByNestedInput
   keyMomentsSeen?: Prisma.KeyMomentSeenUpdateManyWithoutUserNestedInput
+  uploadedFiles?: Prisma.StoredFileUpdateManyWithoutUploadedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutVerifiedTemporaryPassesInput = {
@@ -8014,6 +8132,7 @@ export type UserUncheckedUpdateWithoutVerifiedTemporaryPassesInput = {
   gradeExtensionRequests?: Prisma.GradeExtensionRequestUncheckedUpdateManyWithoutTeacherNestedInput
   resolvedExtensionRequests?: Prisma.GradeExtensionRequestUncheckedUpdateManyWithoutResolvedByNestedInput
   keyMomentsSeen?: Prisma.KeyMomentSeenUncheckedUpdateManyWithoutUserNestedInput
+  uploadedFiles?: Prisma.StoredFileUncheckedUpdateManyWithoutUploadedByNestedInput
 }
 
 export type UserCreateWithoutVerifiedDeparturesInput = {
@@ -8075,6 +8194,7 @@ export type UserCreateWithoutVerifiedDeparturesInput = {
   gradeExtensionRequests?: Prisma.GradeExtensionRequestCreateNestedManyWithoutTeacherInput
   resolvedExtensionRequests?: Prisma.GradeExtensionRequestCreateNestedManyWithoutResolvedByInput
   keyMomentsSeen?: Prisma.KeyMomentSeenCreateNestedManyWithoutUserInput
+  uploadedFiles?: Prisma.StoredFileCreateNestedManyWithoutUploadedByInput
 }
 
 export type UserUncheckedCreateWithoutVerifiedDeparturesInput = {
@@ -8136,6 +8256,7 @@ export type UserUncheckedCreateWithoutVerifiedDeparturesInput = {
   gradeExtensionRequests?: Prisma.GradeExtensionRequestUncheckedCreateNestedManyWithoutTeacherInput
   resolvedExtensionRequests?: Prisma.GradeExtensionRequestUncheckedCreateNestedManyWithoutResolvedByInput
   keyMomentsSeen?: Prisma.KeyMomentSeenUncheckedCreateNestedManyWithoutUserInput
+  uploadedFiles?: Prisma.StoredFileUncheckedCreateNestedManyWithoutUploadedByInput
 }
 
 export type UserCreateOrConnectWithoutVerifiedDeparturesInput = {
@@ -8213,6 +8334,7 @@ export type UserUpdateWithoutVerifiedDeparturesInput = {
   gradeExtensionRequests?: Prisma.GradeExtensionRequestUpdateManyWithoutTeacherNestedInput
   resolvedExtensionRequests?: Prisma.GradeExtensionRequestUpdateManyWithoutResolvedByNestedInput
   keyMomentsSeen?: Prisma.KeyMomentSeenUpdateManyWithoutUserNestedInput
+  uploadedFiles?: Prisma.StoredFileUpdateManyWithoutUploadedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutVerifiedDeparturesInput = {
@@ -8274,6 +8396,7 @@ export type UserUncheckedUpdateWithoutVerifiedDeparturesInput = {
   gradeExtensionRequests?: Prisma.GradeExtensionRequestUncheckedUpdateManyWithoutTeacherNestedInput
   resolvedExtensionRequests?: Prisma.GradeExtensionRequestUncheckedUpdateManyWithoutResolvedByNestedInput
   keyMomentsSeen?: Prisma.KeyMomentSeenUncheckedUpdateManyWithoutUserNestedInput
+  uploadedFiles?: Prisma.StoredFileUncheckedUpdateManyWithoutUploadedByNestedInput
 }
 
 export type UserCreateWithoutInspectorHallwayChecksInput = {
@@ -8335,6 +8458,7 @@ export type UserCreateWithoutInspectorHallwayChecksInput = {
   gradeExtensionRequests?: Prisma.GradeExtensionRequestCreateNestedManyWithoutTeacherInput
   resolvedExtensionRequests?: Prisma.GradeExtensionRequestCreateNestedManyWithoutResolvedByInput
   keyMomentsSeen?: Prisma.KeyMomentSeenCreateNestedManyWithoutUserInput
+  uploadedFiles?: Prisma.StoredFileCreateNestedManyWithoutUploadedByInput
 }
 
 export type UserUncheckedCreateWithoutInspectorHallwayChecksInput = {
@@ -8396,6 +8520,7 @@ export type UserUncheckedCreateWithoutInspectorHallwayChecksInput = {
   gradeExtensionRequests?: Prisma.GradeExtensionRequestUncheckedCreateNestedManyWithoutTeacherInput
   resolvedExtensionRequests?: Prisma.GradeExtensionRequestUncheckedCreateNestedManyWithoutResolvedByInput
   keyMomentsSeen?: Prisma.KeyMomentSeenUncheckedCreateNestedManyWithoutUserInput
+  uploadedFiles?: Prisma.StoredFileUncheckedCreateNestedManyWithoutUploadedByInput
 }
 
 export type UserCreateOrConnectWithoutInspectorHallwayChecksInput = {
@@ -8473,6 +8598,7 @@ export type UserUpdateWithoutInspectorHallwayChecksInput = {
   gradeExtensionRequests?: Prisma.GradeExtensionRequestUpdateManyWithoutTeacherNestedInput
   resolvedExtensionRequests?: Prisma.GradeExtensionRequestUpdateManyWithoutResolvedByNestedInput
   keyMomentsSeen?: Prisma.KeyMomentSeenUpdateManyWithoutUserNestedInput
+  uploadedFiles?: Prisma.StoredFileUpdateManyWithoutUploadedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutInspectorHallwayChecksInput = {
@@ -8534,6 +8660,7 @@ export type UserUncheckedUpdateWithoutInspectorHallwayChecksInput = {
   gradeExtensionRequests?: Prisma.GradeExtensionRequestUncheckedUpdateManyWithoutTeacherNestedInput
   resolvedExtensionRequests?: Prisma.GradeExtensionRequestUncheckedUpdateManyWithoutResolvedByNestedInput
   keyMomentsSeen?: Prisma.KeyMomentSeenUncheckedUpdateManyWithoutUserNestedInput
+  uploadedFiles?: Prisma.StoredFileUncheckedUpdateManyWithoutUploadedByNestedInput
 }
 
 export type UserCreateWithoutReportedDisciplinaryRecordsInput = {
@@ -8595,6 +8722,7 @@ export type UserCreateWithoutReportedDisciplinaryRecordsInput = {
   gradeExtensionRequests?: Prisma.GradeExtensionRequestCreateNestedManyWithoutTeacherInput
   resolvedExtensionRequests?: Prisma.GradeExtensionRequestCreateNestedManyWithoutResolvedByInput
   keyMomentsSeen?: Prisma.KeyMomentSeenCreateNestedManyWithoutUserInput
+  uploadedFiles?: Prisma.StoredFileCreateNestedManyWithoutUploadedByInput
 }
 
 export type UserUncheckedCreateWithoutReportedDisciplinaryRecordsInput = {
@@ -8656,6 +8784,7 @@ export type UserUncheckedCreateWithoutReportedDisciplinaryRecordsInput = {
   gradeExtensionRequests?: Prisma.GradeExtensionRequestUncheckedCreateNestedManyWithoutTeacherInput
   resolvedExtensionRequests?: Prisma.GradeExtensionRequestUncheckedCreateNestedManyWithoutResolvedByInput
   keyMomentsSeen?: Prisma.KeyMomentSeenUncheckedCreateNestedManyWithoutUserInput
+  uploadedFiles?: Prisma.StoredFileUncheckedCreateNestedManyWithoutUploadedByInput
 }
 
 export type UserCreateOrConnectWithoutReportedDisciplinaryRecordsInput = {
@@ -8733,6 +8862,7 @@ export type UserUpdateWithoutReportedDisciplinaryRecordsInput = {
   gradeExtensionRequests?: Prisma.GradeExtensionRequestUpdateManyWithoutTeacherNestedInput
   resolvedExtensionRequests?: Prisma.GradeExtensionRequestUpdateManyWithoutResolvedByNestedInput
   keyMomentsSeen?: Prisma.KeyMomentSeenUpdateManyWithoutUserNestedInput
+  uploadedFiles?: Prisma.StoredFileUpdateManyWithoutUploadedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutReportedDisciplinaryRecordsInput = {
@@ -8794,6 +8924,7 @@ export type UserUncheckedUpdateWithoutReportedDisciplinaryRecordsInput = {
   gradeExtensionRequests?: Prisma.GradeExtensionRequestUncheckedUpdateManyWithoutTeacherNestedInput
   resolvedExtensionRequests?: Prisma.GradeExtensionRequestUncheckedUpdateManyWithoutResolvedByNestedInput
   keyMomentsSeen?: Prisma.KeyMomentSeenUncheckedUpdateManyWithoutUserNestedInput
+  uploadedFiles?: Prisma.StoredFileUncheckedUpdateManyWithoutUploadedByNestedInput
 }
 
 export type UserCreateWithoutIssuedCitationsInput = {
@@ -8855,6 +8986,7 @@ export type UserCreateWithoutIssuedCitationsInput = {
   gradeExtensionRequests?: Prisma.GradeExtensionRequestCreateNestedManyWithoutTeacherInput
   resolvedExtensionRequests?: Prisma.GradeExtensionRequestCreateNestedManyWithoutResolvedByInput
   keyMomentsSeen?: Prisma.KeyMomentSeenCreateNestedManyWithoutUserInput
+  uploadedFiles?: Prisma.StoredFileCreateNestedManyWithoutUploadedByInput
 }
 
 export type UserUncheckedCreateWithoutIssuedCitationsInput = {
@@ -8916,6 +9048,7 @@ export type UserUncheckedCreateWithoutIssuedCitationsInput = {
   gradeExtensionRequests?: Prisma.GradeExtensionRequestUncheckedCreateNestedManyWithoutTeacherInput
   resolvedExtensionRequests?: Prisma.GradeExtensionRequestUncheckedCreateNestedManyWithoutResolvedByInput
   keyMomentsSeen?: Prisma.KeyMomentSeenUncheckedCreateNestedManyWithoutUserInput
+  uploadedFiles?: Prisma.StoredFileUncheckedCreateNestedManyWithoutUploadedByInput
 }
 
 export type UserCreateOrConnectWithoutIssuedCitationsInput = {
@@ -8993,6 +9126,7 @@ export type UserUpdateWithoutIssuedCitationsInput = {
   gradeExtensionRequests?: Prisma.GradeExtensionRequestUpdateManyWithoutTeacherNestedInput
   resolvedExtensionRequests?: Prisma.GradeExtensionRequestUpdateManyWithoutResolvedByNestedInput
   keyMomentsSeen?: Prisma.KeyMomentSeenUpdateManyWithoutUserNestedInput
+  uploadedFiles?: Prisma.StoredFileUpdateManyWithoutUploadedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutIssuedCitationsInput = {
@@ -9054,6 +9188,7 @@ export type UserUncheckedUpdateWithoutIssuedCitationsInput = {
   gradeExtensionRequests?: Prisma.GradeExtensionRequestUncheckedUpdateManyWithoutTeacherNestedInput
   resolvedExtensionRequests?: Prisma.GradeExtensionRequestUncheckedUpdateManyWithoutResolvedByNestedInput
   keyMomentsSeen?: Prisma.KeyMomentSeenUncheckedUpdateManyWithoutUserNestedInput
+  uploadedFiles?: Prisma.StoredFileUncheckedUpdateManyWithoutUploadedByNestedInput
 }
 
 export type UserCreateWithoutNotificationsInput = {
@@ -9115,6 +9250,7 @@ export type UserCreateWithoutNotificationsInput = {
   gradeExtensionRequests?: Prisma.GradeExtensionRequestCreateNestedManyWithoutTeacherInput
   resolvedExtensionRequests?: Prisma.GradeExtensionRequestCreateNestedManyWithoutResolvedByInput
   keyMomentsSeen?: Prisma.KeyMomentSeenCreateNestedManyWithoutUserInput
+  uploadedFiles?: Prisma.StoredFileCreateNestedManyWithoutUploadedByInput
 }
 
 export type UserUncheckedCreateWithoutNotificationsInput = {
@@ -9176,6 +9312,7 @@ export type UserUncheckedCreateWithoutNotificationsInput = {
   gradeExtensionRequests?: Prisma.GradeExtensionRequestUncheckedCreateNestedManyWithoutTeacherInput
   resolvedExtensionRequests?: Prisma.GradeExtensionRequestUncheckedCreateNestedManyWithoutResolvedByInput
   keyMomentsSeen?: Prisma.KeyMomentSeenUncheckedCreateNestedManyWithoutUserInput
+  uploadedFiles?: Prisma.StoredFileUncheckedCreateNestedManyWithoutUploadedByInput
 }
 
 export type UserCreateOrConnectWithoutNotificationsInput = {
@@ -9253,6 +9390,7 @@ export type UserUpdateWithoutNotificationsInput = {
   gradeExtensionRequests?: Prisma.GradeExtensionRequestUpdateManyWithoutTeacherNestedInput
   resolvedExtensionRequests?: Prisma.GradeExtensionRequestUpdateManyWithoutResolvedByNestedInput
   keyMomentsSeen?: Prisma.KeyMomentSeenUpdateManyWithoutUserNestedInput
+  uploadedFiles?: Prisma.StoredFileUpdateManyWithoutUploadedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutNotificationsInput = {
@@ -9314,6 +9452,7 @@ export type UserUncheckedUpdateWithoutNotificationsInput = {
   gradeExtensionRequests?: Prisma.GradeExtensionRequestUncheckedUpdateManyWithoutTeacherNestedInput
   resolvedExtensionRequests?: Prisma.GradeExtensionRequestUncheckedUpdateManyWithoutResolvedByNestedInput
   keyMomentsSeen?: Prisma.KeyMomentSeenUncheckedUpdateManyWithoutUserNestedInput
+  uploadedFiles?: Prisma.StoredFileUncheckedUpdateManyWithoutUploadedByNestedInput
 }
 
 export type UserCreateWithoutNoticeBroadcastsInput = {
@@ -9375,6 +9514,7 @@ export type UserCreateWithoutNoticeBroadcastsInput = {
   gradeExtensionRequests?: Prisma.GradeExtensionRequestCreateNestedManyWithoutTeacherInput
   resolvedExtensionRequests?: Prisma.GradeExtensionRequestCreateNestedManyWithoutResolvedByInput
   keyMomentsSeen?: Prisma.KeyMomentSeenCreateNestedManyWithoutUserInput
+  uploadedFiles?: Prisma.StoredFileCreateNestedManyWithoutUploadedByInput
 }
 
 export type UserUncheckedCreateWithoutNoticeBroadcastsInput = {
@@ -9436,6 +9576,7 @@ export type UserUncheckedCreateWithoutNoticeBroadcastsInput = {
   gradeExtensionRequests?: Prisma.GradeExtensionRequestUncheckedCreateNestedManyWithoutTeacherInput
   resolvedExtensionRequests?: Prisma.GradeExtensionRequestUncheckedCreateNestedManyWithoutResolvedByInput
   keyMomentsSeen?: Prisma.KeyMomentSeenUncheckedCreateNestedManyWithoutUserInput
+  uploadedFiles?: Prisma.StoredFileUncheckedCreateNestedManyWithoutUploadedByInput
 }
 
 export type UserCreateOrConnectWithoutNoticeBroadcastsInput = {
@@ -9513,6 +9654,7 @@ export type UserUpdateWithoutNoticeBroadcastsInput = {
   gradeExtensionRequests?: Prisma.GradeExtensionRequestUpdateManyWithoutTeacherNestedInput
   resolvedExtensionRequests?: Prisma.GradeExtensionRequestUpdateManyWithoutResolvedByNestedInput
   keyMomentsSeen?: Prisma.KeyMomentSeenUpdateManyWithoutUserNestedInput
+  uploadedFiles?: Prisma.StoredFileUpdateManyWithoutUploadedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutNoticeBroadcastsInput = {
@@ -9574,6 +9716,7 @@ export type UserUncheckedUpdateWithoutNoticeBroadcastsInput = {
   gradeExtensionRequests?: Prisma.GradeExtensionRequestUncheckedUpdateManyWithoutTeacherNestedInput
   resolvedExtensionRequests?: Prisma.GradeExtensionRequestUncheckedUpdateManyWithoutResolvedByNestedInput
   keyMomentsSeen?: Prisma.KeyMomentSeenUncheckedUpdateManyWithoutUserNestedInput
+  uploadedFiles?: Prisma.StoredFileUncheckedUpdateManyWithoutUploadedByNestedInput
 }
 
 export type UserCreateWithoutAlertFollowUpsInput = {
@@ -9635,6 +9778,7 @@ export type UserCreateWithoutAlertFollowUpsInput = {
   gradeExtensionRequests?: Prisma.GradeExtensionRequestCreateNestedManyWithoutTeacherInput
   resolvedExtensionRequests?: Prisma.GradeExtensionRequestCreateNestedManyWithoutResolvedByInput
   keyMomentsSeen?: Prisma.KeyMomentSeenCreateNestedManyWithoutUserInput
+  uploadedFiles?: Prisma.StoredFileCreateNestedManyWithoutUploadedByInput
 }
 
 export type UserUncheckedCreateWithoutAlertFollowUpsInput = {
@@ -9696,6 +9840,7 @@ export type UserUncheckedCreateWithoutAlertFollowUpsInput = {
   gradeExtensionRequests?: Prisma.GradeExtensionRequestUncheckedCreateNestedManyWithoutTeacherInput
   resolvedExtensionRequests?: Prisma.GradeExtensionRequestUncheckedCreateNestedManyWithoutResolvedByInput
   keyMomentsSeen?: Prisma.KeyMomentSeenUncheckedCreateNestedManyWithoutUserInput
+  uploadedFiles?: Prisma.StoredFileUncheckedCreateNestedManyWithoutUploadedByInput
 }
 
 export type UserCreateOrConnectWithoutAlertFollowUpsInput = {
@@ -9773,6 +9918,7 @@ export type UserUpdateWithoutAlertFollowUpsInput = {
   gradeExtensionRequests?: Prisma.GradeExtensionRequestUpdateManyWithoutTeacherNestedInput
   resolvedExtensionRequests?: Prisma.GradeExtensionRequestUpdateManyWithoutResolvedByNestedInput
   keyMomentsSeen?: Prisma.KeyMomentSeenUpdateManyWithoutUserNestedInput
+  uploadedFiles?: Prisma.StoredFileUpdateManyWithoutUploadedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutAlertFollowUpsInput = {
@@ -9828,6 +9974,271 @@ export type UserUncheckedUpdateWithoutAlertFollowUpsInput = {
   givenGrants?: Prisma.PermissionGrantUncheckedUpdateManyWithoutGrantedByNestedInput
   revokedGrants?: Prisma.PermissionGrantUncheckedUpdateManyWithoutRevokedByNestedInput
   noticeBroadcasts?: Prisma.NoticeBroadcastUncheckedUpdateManyWithoutSenderNestedInput
+  calendarSeasonsCreated?: Prisma.CalendarSeasonUncheckedUpdateManyWithoutCreatedByNestedInput
+  calendarSeasonsUpdated?: Prisma.CalendarSeasonUncheckedUpdateManyWithoutUpdatedByNestedInput
+  calendarSeasonChanges?: Prisma.CalendarSeasonChangeUncheckedUpdateManyWithoutUserNestedInput
+  gradeExtensionRequests?: Prisma.GradeExtensionRequestUncheckedUpdateManyWithoutTeacherNestedInput
+  resolvedExtensionRequests?: Prisma.GradeExtensionRequestUncheckedUpdateManyWithoutResolvedByNestedInput
+  keyMomentsSeen?: Prisma.KeyMomentSeenUncheckedUpdateManyWithoutUserNestedInput
+  uploadedFiles?: Prisma.StoredFileUncheckedUpdateManyWithoutUploadedByNestedInput
+}
+
+export type UserCreateWithoutUploadedFilesInput = {
+  id?: string
+  email: string
+  password: string
+  fullName: string
+  status?: $Enums.UserStatus
+  requiresPasswordChange?: boolean
+  setupGuide?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  lastLoginAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  ci?: string | null
+  ciHash?: string | null
+  phone?: string | null
+  address?: string | null
+  specialty?: string | null
+  recoveryEmail?: string | null
+  resetCode?: string | null
+  resetCodeExpiresAt?: Date | string | null
+  resetCodeAttempts?: number
+  failedLoginAttempts?: number
+  lockoutUntil?: Date | string | null
+  role: Prisma.RoleCreateNestedOneWithoutUsersInput
+  institution?: Prisma.InstitutionCreateNestedOneWithoutStaffInput
+  directedInstitution?: Prisma.InstitutionCreateNestedOneWithoutDirectorInput
+  classrooms?: Prisma.ClassroomCreateNestedManyWithoutAdvisorInput
+  teacherAssignments?: Prisma.TeacherAssignmentCreateNestedManyWithoutTeacherInput
+  scheduleSlots?: Prisma.ScheduleSlotCreateNestedManyWithoutTeacherInput
+  guardian?: Prisma.GuardianCreateNestedOneWithoutUserInput
+  student?: Prisma.StudentCreateNestedOneWithoutUserInput
+  attendancesMarked?: Prisma.AttendanceRecordCreateNestedManyWithoutMarkerInput
+  approvedJustifications?: Prisma.AttendanceJustificationCreateNestedManyWithoutApprovedByInput
+  originalSubstitutions?: Prisma.TeacherSubstitutionCreateNestedManyWithoutOriginalTeacherInput
+  assignedSubstitutions?: Prisma.TeacherSubstitutionCreateNestedManyWithoutSubstituteTeacherInput
+  createdSubstitutions?: Prisma.TeacherSubstitutionCreateNestedManyWithoutCreatedByInput
+  grantedGradeExtensions?: Prisma.GradeSubmissionExtensionCreateNestedManyWithoutGrantedByInput
+  receivedGradeExtensions?: Prisma.GradeSubmissionExtensionCreateNestedManyWithoutTeacherInput
+  verifiedTemporaryPasses?: Prisma.TemporaryPickupPassCreateNestedManyWithoutVerifiedByInput
+  carnetIssues?: Prisma.CarnetIssueCreateNestedManyWithoutIssuedByInput
+  verifiedDepartures?: Prisma.StudentDepartureCreateNestedManyWithoutVerifiedByInput
+  inspectorHallwayChecks?: Prisma.HallwayCheckLogCreateNestedManyWithoutInspectorInput
+  reportedDisciplinaryRecords?: Prisma.DisciplinaryRecordCreateNestedManyWithoutReportedByInput
+  issuedCitations?: Prisma.ParentCitationCreateNestedManyWithoutIssuedByInput
+  grades?: Prisma.GradeCreateNestedManyWithoutModifierInput
+  gradeAudits?: Prisma.GradeAuditCreateNestedManyWithoutChangerInput
+  auditLogs?: Prisma.AuditLogCreateNestedManyWithoutUserInput
+  sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
+  reviewedDataUpdates?: Prisma.DataUpdateRequestCreateNestedManyWithoutReviewedByInput
+  notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
+  receivedGrants?: Prisma.PermissionGrantCreateNestedManyWithoutUserInput
+  givenGrants?: Prisma.PermissionGrantCreateNestedManyWithoutGrantedByInput
+  revokedGrants?: Prisma.PermissionGrantCreateNestedManyWithoutRevokedByInput
+  noticeBroadcasts?: Prisma.NoticeBroadcastCreateNestedManyWithoutSenderInput
+  alertFollowUps?: Prisma.AlertFollowUpCreateNestedManyWithoutCreatedByInput
+  calendarSeasonsCreated?: Prisma.CalendarSeasonCreateNestedManyWithoutCreatedByInput
+  calendarSeasonsUpdated?: Prisma.CalendarSeasonCreateNestedManyWithoutUpdatedByInput
+  calendarSeasonChanges?: Prisma.CalendarSeasonChangeCreateNestedManyWithoutUserInput
+  gradeExtensionRequests?: Prisma.GradeExtensionRequestCreateNestedManyWithoutTeacherInput
+  resolvedExtensionRequests?: Prisma.GradeExtensionRequestCreateNestedManyWithoutResolvedByInput
+  keyMomentsSeen?: Prisma.KeyMomentSeenCreateNestedManyWithoutUserInput
+}
+
+export type UserUncheckedCreateWithoutUploadedFilesInput = {
+  id?: string
+  email: string
+  password: string
+  fullName: string
+  roleId: string
+  status?: $Enums.UserStatus
+  requiresPasswordChange?: boolean
+  setupGuide?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  lastLoginAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  ci?: string | null
+  ciHash?: string | null
+  phone?: string | null
+  address?: string | null
+  specialty?: string | null
+  institutionId?: string | null
+  guardianId?: string | null
+  studentId?: string | null
+  recoveryEmail?: string | null
+  resetCode?: string | null
+  resetCodeExpiresAt?: Date | string | null
+  resetCodeAttempts?: number
+  failedLoginAttempts?: number
+  lockoutUntil?: Date | string | null
+  directedInstitution?: Prisma.InstitutionUncheckedCreateNestedOneWithoutDirectorInput
+  classrooms?: Prisma.ClassroomUncheckedCreateNestedManyWithoutAdvisorInput
+  teacherAssignments?: Prisma.TeacherAssignmentUncheckedCreateNestedManyWithoutTeacherInput
+  scheduleSlots?: Prisma.ScheduleSlotUncheckedCreateNestedManyWithoutTeacherInput
+  attendancesMarked?: Prisma.AttendanceRecordUncheckedCreateNestedManyWithoutMarkerInput
+  approvedJustifications?: Prisma.AttendanceJustificationUncheckedCreateNestedManyWithoutApprovedByInput
+  originalSubstitutions?: Prisma.TeacherSubstitutionUncheckedCreateNestedManyWithoutOriginalTeacherInput
+  assignedSubstitutions?: Prisma.TeacherSubstitutionUncheckedCreateNestedManyWithoutSubstituteTeacherInput
+  createdSubstitutions?: Prisma.TeacherSubstitutionUncheckedCreateNestedManyWithoutCreatedByInput
+  grantedGradeExtensions?: Prisma.GradeSubmissionExtensionUncheckedCreateNestedManyWithoutGrantedByInput
+  receivedGradeExtensions?: Prisma.GradeSubmissionExtensionUncheckedCreateNestedManyWithoutTeacherInput
+  verifiedTemporaryPasses?: Prisma.TemporaryPickupPassUncheckedCreateNestedManyWithoutVerifiedByInput
+  carnetIssues?: Prisma.CarnetIssueUncheckedCreateNestedManyWithoutIssuedByInput
+  verifiedDepartures?: Prisma.StudentDepartureUncheckedCreateNestedManyWithoutVerifiedByInput
+  inspectorHallwayChecks?: Prisma.HallwayCheckLogUncheckedCreateNestedManyWithoutInspectorInput
+  reportedDisciplinaryRecords?: Prisma.DisciplinaryRecordUncheckedCreateNestedManyWithoutReportedByInput
+  issuedCitations?: Prisma.ParentCitationUncheckedCreateNestedManyWithoutIssuedByInput
+  grades?: Prisma.GradeUncheckedCreateNestedManyWithoutModifierInput
+  gradeAudits?: Prisma.GradeAuditUncheckedCreateNestedManyWithoutChangerInput
+  auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutUserInput
+  sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
+  reviewedDataUpdates?: Prisma.DataUpdateRequestUncheckedCreateNestedManyWithoutReviewedByInput
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
+  receivedGrants?: Prisma.PermissionGrantUncheckedCreateNestedManyWithoutUserInput
+  givenGrants?: Prisma.PermissionGrantUncheckedCreateNestedManyWithoutGrantedByInput
+  revokedGrants?: Prisma.PermissionGrantUncheckedCreateNestedManyWithoutRevokedByInput
+  noticeBroadcasts?: Prisma.NoticeBroadcastUncheckedCreateNestedManyWithoutSenderInput
+  alertFollowUps?: Prisma.AlertFollowUpUncheckedCreateNestedManyWithoutCreatedByInput
+  calendarSeasonsCreated?: Prisma.CalendarSeasonUncheckedCreateNestedManyWithoutCreatedByInput
+  calendarSeasonsUpdated?: Prisma.CalendarSeasonUncheckedCreateNestedManyWithoutUpdatedByInput
+  calendarSeasonChanges?: Prisma.CalendarSeasonChangeUncheckedCreateNestedManyWithoutUserInput
+  gradeExtensionRequests?: Prisma.GradeExtensionRequestUncheckedCreateNestedManyWithoutTeacherInput
+  resolvedExtensionRequests?: Prisma.GradeExtensionRequestUncheckedCreateNestedManyWithoutResolvedByInput
+  keyMomentsSeen?: Prisma.KeyMomentSeenUncheckedCreateNestedManyWithoutUserInput
+}
+
+export type UserCreateOrConnectWithoutUploadedFilesInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutUploadedFilesInput, Prisma.UserUncheckedCreateWithoutUploadedFilesInput>
+}
+
+export type UserUpsertWithoutUploadedFilesInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutUploadedFilesInput, Prisma.UserUncheckedUpdateWithoutUploadedFilesInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutUploadedFilesInput, Prisma.UserUncheckedCreateWithoutUploadedFilesInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutUploadedFilesInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutUploadedFilesInput, Prisma.UserUncheckedUpdateWithoutUploadedFilesInput>
+}
+
+export type UserUpdateWithoutUploadedFilesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  password?: Prisma.StringFieldUpdateOperationsInput | string
+  fullName?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  requiresPasswordChange?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  setupGuide?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  ci?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ciHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  specialty?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  recoveryEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  resetCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  resetCodeExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  resetCodeAttempts?: Prisma.IntFieldUpdateOperationsInput | number
+  failedLoginAttempts?: Prisma.IntFieldUpdateOperationsInput | number
+  lockoutUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  role?: Prisma.RoleUpdateOneRequiredWithoutUsersNestedInput
+  institution?: Prisma.InstitutionUpdateOneWithoutStaffNestedInput
+  directedInstitution?: Prisma.InstitutionUpdateOneWithoutDirectorNestedInput
+  classrooms?: Prisma.ClassroomUpdateManyWithoutAdvisorNestedInput
+  teacherAssignments?: Prisma.TeacherAssignmentUpdateManyWithoutTeacherNestedInput
+  scheduleSlots?: Prisma.ScheduleSlotUpdateManyWithoutTeacherNestedInput
+  guardian?: Prisma.GuardianUpdateOneWithoutUserNestedInput
+  student?: Prisma.StudentUpdateOneWithoutUserNestedInput
+  attendancesMarked?: Prisma.AttendanceRecordUpdateManyWithoutMarkerNestedInput
+  approvedJustifications?: Prisma.AttendanceJustificationUpdateManyWithoutApprovedByNestedInput
+  originalSubstitutions?: Prisma.TeacherSubstitutionUpdateManyWithoutOriginalTeacherNestedInput
+  assignedSubstitutions?: Prisma.TeacherSubstitutionUpdateManyWithoutSubstituteTeacherNestedInput
+  createdSubstitutions?: Prisma.TeacherSubstitutionUpdateManyWithoutCreatedByNestedInput
+  grantedGradeExtensions?: Prisma.GradeSubmissionExtensionUpdateManyWithoutGrantedByNestedInput
+  receivedGradeExtensions?: Prisma.GradeSubmissionExtensionUpdateManyWithoutTeacherNestedInput
+  verifiedTemporaryPasses?: Prisma.TemporaryPickupPassUpdateManyWithoutVerifiedByNestedInput
+  carnetIssues?: Prisma.CarnetIssueUpdateManyWithoutIssuedByNestedInput
+  verifiedDepartures?: Prisma.StudentDepartureUpdateManyWithoutVerifiedByNestedInput
+  inspectorHallwayChecks?: Prisma.HallwayCheckLogUpdateManyWithoutInspectorNestedInput
+  reportedDisciplinaryRecords?: Prisma.DisciplinaryRecordUpdateManyWithoutReportedByNestedInput
+  issuedCitations?: Prisma.ParentCitationUpdateManyWithoutIssuedByNestedInput
+  grades?: Prisma.GradeUpdateManyWithoutModifierNestedInput
+  gradeAudits?: Prisma.GradeAuditUpdateManyWithoutChangerNestedInput
+  auditLogs?: Prisma.AuditLogUpdateManyWithoutUserNestedInput
+  sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
+  reviewedDataUpdates?: Prisma.DataUpdateRequestUpdateManyWithoutReviewedByNestedInput
+  notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
+  receivedGrants?: Prisma.PermissionGrantUpdateManyWithoutUserNestedInput
+  givenGrants?: Prisma.PermissionGrantUpdateManyWithoutGrantedByNestedInput
+  revokedGrants?: Prisma.PermissionGrantUpdateManyWithoutRevokedByNestedInput
+  noticeBroadcasts?: Prisma.NoticeBroadcastUpdateManyWithoutSenderNestedInput
+  alertFollowUps?: Prisma.AlertFollowUpUpdateManyWithoutCreatedByNestedInput
+  calendarSeasonsCreated?: Prisma.CalendarSeasonUpdateManyWithoutCreatedByNestedInput
+  calendarSeasonsUpdated?: Prisma.CalendarSeasonUpdateManyWithoutUpdatedByNestedInput
+  calendarSeasonChanges?: Prisma.CalendarSeasonChangeUpdateManyWithoutUserNestedInput
+  gradeExtensionRequests?: Prisma.GradeExtensionRequestUpdateManyWithoutTeacherNestedInput
+  resolvedExtensionRequests?: Prisma.GradeExtensionRequestUpdateManyWithoutResolvedByNestedInput
+  keyMomentsSeen?: Prisma.KeyMomentSeenUpdateManyWithoutUserNestedInput
+}
+
+export type UserUncheckedUpdateWithoutUploadedFilesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  password?: Prisma.StringFieldUpdateOperationsInput | string
+  fullName?: Prisma.StringFieldUpdateOperationsInput | string
+  roleId?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  requiresPasswordChange?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  setupGuide?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  ci?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ciHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  specialty?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  institutionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  guardianId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  studentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  recoveryEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  resetCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  resetCodeExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  resetCodeAttempts?: Prisma.IntFieldUpdateOperationsInput | number
+  failedLoginAttempts?: Prisma.IntFieldUpdateOperationsInput | number
+  lockoutUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  directedInstitution?: Prisma.InstitutionUncheckedUpdateOneWithoutDirectorNestedInput
+  classrooms?: Prisma.ClassroomUncheckedUpdateManyWithoutAdvisorNestedInput
+  teacherAssignments?: Prisma.TeacherAssignmentUncheckedUpdateManyWithoutTeacherNestedInput
+  scheduleSlots?: Prisma.ScheduleSlotUncheckedUpdateManyWithoutTeacherNestedInput
+  attendancesMarked?: Prisma.AttendanceRecordUncheckedUpdateManyWithoutMarkerNestedInput
+  approvedJustifications?: Prisma.AttendanceJustificationUncheckedUpdateManyWithoutApprovedByNestedInput
+  originalSubstitutions?: Prisma.TeacherSubstitutionUncheckedUpdateManyWithoutOriginalTeacherNestedInput
+  assignedSubstitutions?: Prisma.TeacherSubstitutionUncheckedUpdateManyWithoutSubstituteTeacherNestedInput
+  createdSubstitutions?: Prisma.TeacherSubstitutionUncheckedUpdateManyWithoutCreatedByNestedInput
+  grantedGradeExtensions?: Prisma.GradeSubmissionExtensionUncheckedUpdateManyWithoutGrantedByNestedInput
+  receivedGradeExtensions?: Prisma.GradeSubmissionExtensionUncheckedUpdateManyWithoutTeacherNestedInput
+  verifiedTemporaryPasses?: Prisma.TemporaryPickupPassUncheckedUpdateManyWithoutVerifiedByNestedInput
+  carnetIssues?: Prisma.CarnetIssueUncheckedUpdateManyWithoutIssuedByNestedInput
+  verifiedDepartures?: Prisma.StudentDepartureUncheckedUpdateManyWithoutVerifiedByNestedInput
+  inspectorHallwayChecks?: Prisma.HallwayCheckLogUncheckedUpdateManyWithoutInspectorNestedInput
+  reportedDisciplinaryRecords?: Prisma.DisciplinaryRecordUncheckedUpdateManyWithoutReportedByNestedInput
+  issuedCitations?: Prisma.ParentCitationUncheckedUpdateManyWithoutIssuedByNestedInput
+  grades?: Prisma.GradeUncheckedUpdateManyWithoutModifierNestedInput
+  gradeAudits?: Prisma.GradeAuditUncheckedUpdateManyWithoutChangerNestedInput
+  auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutUserNestedInput
+  sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
+  reviewedDataUpdates?: Prisma.DataUpdateRequestUncheckedUpdateManyWithoutReviewedByNestedInput
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
+  receivedGrants?: Prisma.PermissionGrantUncheckedUpdateManyWithoutUserNestedInput
+  givenGrants?: Prisma.PermissionGrantUncheckedUpdateManyWithoutGrantedByNestedInput
+  revokedGrants?: Prisma.PermissionGrantUncheckedUpdateManyWithoutRevokedByNestedInput
+  noticeBroadcasts?: Prisma.NoticeBroadcastUncheckedUpdateManyWithoutSenderNestedInput
+  alertFollowUps?: Prisma.AlertFollowUpUncheckedUpdateManyWithoutCreatedByNestedInput
   calendarSeasonsCreated?: Prisma.CalendarSeasonUncheckedUpdateManyWithoutCreatedByNestedInput
   calendarSeasonsUpdated?: Prisma.CalendarSeasonUncheckedUpdateManyWithoutUpdatedByNestedInput
   calendarSeasonChanges?: Prisma.CalendarSeasonChangeUncheckedUpdateManyWithoutUserNestedInput
@@ -9895,6 +10306,7 @@ export type UserCreateWithoutKeyMomentsSeenInput = {
   calendarSeasonChanges?: Prisma.CalendarSeasonChangeCreateNestedManyWithoutUserInput
   gradeExtensionRequests?: Prisma.GradeExtensionRequestCreateNestedManyWithoutTeacherInput
   resolvedExtensionRequests?: Prisma.GradeExtensionRequestCreateNestedManyWithoutResolvedByInput
+  uploadedFiles?: Prisma.StoredFileCreateNestedManyWithoutUploadedByInput
 }
 
 export type UserUncheckedCreateWithoutKeyMomentsSeenInput = {
@@ -9956,6 +10368,7 @@ export type UserUncheckedCreateWithoutKeyMomentsSeenInput = {
   calendarSeasonChanges?: Prisma.CalendarSeasonChangeUncheckedCreateNestedManyWithoutUserInput
   gradeExtensionRequests?: Prisma.GradeExtensionRequestUncheckedCreateNestedManyWithoutTeacherInput
   resolvedExtensionRequests?: Prisma.GradeExtensionRequestUncheckedCreateNestedManyWithoutResolvedByInput
+  uploadedFiles?: Prisma.StoredFileUncheckedCreateNestedManyWithoutUploadedByInput
 }
 
 export type UserCreateOrConnectWithoutKeyMomentsSeenInput = {
@@ -10033,6 +10446,7 @@ export type UserUpdateWithoutKeyMomentsSeenInput = {
   calendarSeasonChanges?: Prisma.CalendarSeasonChangeUpdateManyWithoutUserNestedInput
   gradeExtensionRequests?: Prisma.GradeExtensionRequestUpdateManyWithoutTeacherNestedInput
   resolvedExtensionRequests?: Prisma.GradeExtensionRequestUpdateManyWithoutResolvedByNestedInput
+  uploadedFiles?: Prisma.StoredFileUpdateManyWithoutUploadedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutKeyMomentsSeenInput = {
@@ -10094,6 +10508,7 @@ export type UserUncheckedUpdateWithoutKeyMomentsSeenInput = {
   calendarSeasonChanges?: Prisma.CalendarSeasonChangeUncheckedUpdateManyWithoutUserNestedInput
   gradeExtensionRequests?: Prisma.GradeExtensionRequestUncheckedUpdateManyWithoutTeacherNestedInput
   resolvedExtensionRequests?: Prisma.GradeExtensionRequestUncheckedUpdateManyWithoutResolvedByNestedInput
+  uploadedFiles?: Prisma.StoredFileUncheckedUpdateManyWithoutUploadedByNestedInput
 }
 
 export type UserCreateWithoutGradeExtensionRequestsInput = {
@@ -10155,6 +10570,7 @@ export type UserCreateWithoutGradeExtensionRequestsInput = {
   calendarSeasonChanges?: Prisma.CalendarSeasonChangeCreateNestedManyWithoutUserInput
   resolvedExtensionRequests?: Prisma.GradeExtensionRequestCreateNestedManyWithoutResolvedByInput
   keyMomentsSeen?: Prisma.KeyMomentSeenCreateNestedManyWithoutUserInput
+  uploadedFiles?: Prisma.StoredFileCreateNestedManyWithoutUploadedByInput
 }
 
 export type UserUncheckedCreateWithoutGradeExtensionRequestsInput = {
@@ -10216,6 +10632,7 @@ export type UserUncheckedCreateWithoutGradeExtensionRequestsInput = {
   calendarSeasonChanges?: Prisma.CalendarSeasonChangeUncheckedCreateNestedManyWithoutUserInput
   resolvedExtensionRequests?: Prisma.GradeExtensionRequestUncheckedCreateNestedManyWithoutResolvedByInput
   keyMomentsSeen?: Prisma.KeyMomentSeenUncheckedCreateNestedManyWithoutUserInput
+  uploadedFiles?: Prisma.StoredFileUncheckedCreateNestedManyWithoutUploadedByInput
 }
 
 export type UserCreateOrConnectWithoutGradeExtensionRequestsInput = {
@@ -10282,6 +10699,7 @@ export type UserCreateWithoutResolvedExtensionRequestsInput = {
   calendarSeasonChanges?: Prisma.CalendarSeasonChangeCreateNestedManyWithoutUserInput
   gradeExtensionRequests?: Prisma.GradeExtensionRequestCreateNestedManyWithoutTeacherInput
   keyMomentsSeen?: Prisma.KeyMomentSeenCreateNestedManyWithoutUserInput
+  uploadedFiles?: Prisma.StoredFileCreateNestedManyWithoutUploadedByInput
 }
 
 export type UserUncheckedCreateWithoutResolvedExtensionRequestsInput = {
@@ -10343,6 +10761,7 @@ export type UserUncheckedCreateWithoutResolvedExtensionRequestsInput = {
   calendarSeasonChanges?: Prisma.CalendarSeasonChangeUncheckedCreateNestedManyWithoutUserInput
   gradeExtensionRequests?: Prisma.GradeExtensionRequestUncheckedCreateNestedManyWithoutTeacherInput
   keyMomentsSeen?: Prisma.KeyMomentSeenUncheckedCreateNestedManyWithoutUserInput
+  uploadedFiles?: Prisma.StoredFileUncheckedCreateNestedManyWithoutUploadedByInput
 }
 
 export type UserCreateOrConnectWithoutResolvedExtensionRequestsInput = {
@@ -10420,6 +10839,7 @@ export type UserUpdateWithoutGradeExtensionRequestsInput = {
   calendarSeasonChanges?: Prisma.CalendarSeasonChangeUpdateManyWithoutUserNestedInput
   resolvedExtensionRequests?: Prisma.GradeExtensionRequestUpdateManyWithoutResolvedByNestedInput
   keyMomentsSeen?: Prisma.KeyMomentSeenUpdateManyWithoutUserNestedInput
+  uploadedFiles?: Prisma.StoredFileUpdateManyWithoutUploadedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutGradeExtensionRequestsInput = {
@@ -10481,6 +10901,7 @@ export type UserUncheckedUpdateWithoutGradeExtensionRequestsInput = {
   calendarSeasonChanges?: Prisma.CalendarSeasonChangeUncheckedUpdateManyWithoutUserNestedInput
   resolvedExtensionRequests?: Prisma.GradeExtensionRequestUncheckedUpdateManyWithoutResolvedByNestedInput
   keyMomentsSeen?: Prisma.KeyMomentSeenUncheckedUpdateManyWithoutUserNestedInput
+  uploadedFiles?: Prisma.StoredFileUncheckedUpdateManyWithoutUploadedByNestedInput
 }
 
 export type UserUpsertWithoutResolvedExtensionRequestsInput = {
@@ -10553,6 +10974,7 @@ export type UserUpdateWithoutResolvedExtensionRequestsInput = {
   calendarSeasonChanges?: Prisma.CalendarSeasonChangeUpdateManyWithoutUserNestedInput
   gradeExtensionRequests?: Prisma.GradeExtensionRequestUpdateManyWithoutTeacherNestedInput
   keyMomentsSeen?: Prisma.KeyMomentSeenUpdateManyWithoutUserNestedInput
+  uploadedFiles?: Prisma.StoredFileUpdateManyWithoutUploadedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutResolvedExtensionRequestsInput = {
@@ -10614,6 +11036,7 @@ export type UserUncheckedUpdateWithoutResolvedExtensionRequestsInput = {
   calendarSeasonChanges?: Prisma.CalendarSeasonChangeUncheckedUpdateManyWithoutUserNestedInput
   gradeExtensionRequests?: Prisma.GradeExtensionRequestUncheckedUpdateManyWithoutTeacherNestedInput
   keyMomentsSeen?: Prisma.KeyMomentSeenUncheckedUpdateManyWithoutUserNestedInput
+  uploadedFiles?: Prisma.StoredFileUncheckedUpdateManyWithoutUploadedByNestedInput
 }
 
 export type UserCreateWithoutCalendarSeasonsCreatedInput = {
@@ -10675,6 +11098,7 @@ export type UserCreateWithoutCalendarSeasonsCreatedInput = {
   gradeExtensionRequests?: Prisma.GradeExtensionRequestCreateNestedManyWithoutTeacherInput
   resolvedExtensionRequests?: Prisma.GradeExtensionRequestCreateNestedManyWithoutResolvedByInput
   keyMomentsSeen?: Prisma.KeyMomentSeenCreateNestedManyWithoutUserInput
+  uploadedFiles?: Prisma.StoredFileCreateNestedManyWithoutUploadedByInput
 }
 
 export type UserUncheckedCreateWithoutCalendarSeasonsCreatedInput = {
@@ -10736,6 +11160,7 @@ export type UserUncheckedCreateWithoutCalendarSeasonsCreatedInput = {
   gradeExtensionRequests?: Prisma.GradeExtensionRequestUncheckedCreateNestedManyWithoutTeacherInput
   resolvedExtensionRequests?: Prisma.GradeExtensionRequestUncheckedCreateNestedManyWithoutResolvedByInput
   keyMomentsSeen?: Prisma.KeyMomentSeenUncheckedCreateNestedManyWithoutUserInput
+  uploadedFiles?: Prisma.StoredFileUncheckedCreateNestedManyWithoutUploadedByInput
 }
 
 export type UserCreateOrConnectWithoutCalendarSeasonsCreatedInput = {
@@ -10802,6 +11227,7 @@ export type UserCreateWithoutCalendarSeasonsUpdatedInput = {
   gradeExtensionRequests?: Prisma.GradeExtensionRequestCreateNestedManyWithoutTeacherInput
   resolvedExtensionRequests?: Prisma.GradeExtensionRequestCreateNestedManyWithoutResolvedByInput
   keyMomentsSeen?: Prisma.KeyMomentSeenCreateNestedManyWithoutUserInput
+  uploadedFiles?: Prisma.StoredFileCreateNestedManyWithoutUploadedByInput
 }
 
 export type UserUncheckedCreateWithoutCalendarSeasonsUpdatedInput = {
@@ -10863,6 +11289,7 @@ export type UserUncheckedCreateWithoutCalendarSeasonsUpdatedInput = {
   gradeExtensionRequests?: Prisma.GradeExtensionRequestUncheckedCreateNestedManyWithoutTeacherInput
   resolvedExtensionRequests?: Prisma.GradeExtensionRequestUncheckedCreateNestedManyWithoutResolvedByInput
   keyMomentsSeen?: Prisma.KeyMomentSeenUncheckedCreateNestedManyWithoutUserInput
+  uploadedFiles?: Prisma.StoredFileUncheckedCreateNestedManyWithoutUploadedByInput
 }
 
 export type UserCreateOrConnectWithoutCalendarSeasonsUpdatedInput = {
@@ -10940,6 +11367,7 @@ export type UserUpdateWithoutCalendarSeasonsCreatedInput = {
   gradeExtensionRequests?: Prisma.GradeExtensionRequestUpdateManyWithoutTeacherNestedInput
   resolvedExtensionRequests?: Prisma.GradeExtensionRequestUpdateManyWithoutResolvedByNestedInput
   keyMomentsSeen?: Prisma.KeyMomentSeenUpdateManyWithoutUserNestedInput
+  uploadedFiles?: Prisma.StoredFileUpdateManyWithoutUploadedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutCalendarSeasonsCreatedInput = {
@@ -11001,6 +11429,7 @@ export type UserUncheckedUpdateWithoutCalendarSeasonsCreatedInput = {
   gradeExtensionRequests?: Prisma.GradeExtensionRequestUncheckedUpdateManyWithoutTeacherNestedInput
   resolvedExtensionRequests?: Prisma.GradeExtensionRequestUncheckedUpdateManyWithoutResolvedByNestedInput
   keyMomentsSeen?: Prisma.KeyMomentSeenUncheckedUpdateManyWithoutUserNestedInput
+  uploadedFiles?: Prisma.StoredFileUncheckedUpdateManyWithoutUploadedByNestedInput
 }
 
 export type UserUpsertWithoutCalendarSeasonsUpdatedInput = {
@@ -11073,6 +11502,7 @@ export type UserUpdateWithoutCalendarSeasonsUpdatedInput = {
   gradeExtensionRequests?: Prisma.GradeExtensionRequestUpdateManyWithoutTeacherNestedInput
   resolvedExtensionRequests?: Prisma.GradeExtensionRequestUpdateManyWithoutResolvedByNestedInput
   keyMomentsSeen?: Prisma.KeyMomentSeenUpdateManyWithoutUserNestedInput
+  uploadedFiles?: Prisma.StoredFileUpdateManyWithoutUploadedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutCalendarSeasonsUpdatedInput = {
@@ -11134,6 +11564,7 @@ export type UserUncheckedUpdateWithoutCalendarSeasonsUpdatedInput = {
   gradeExtensionRequests?: Prisma.GradeExtensionRequestUncheckedUpdateManyWithoutTeacherNestedInput
   resolvedExtensionRequests?: Prisma.GradeExtensionRequestUncheckedUpdateManyWithoutResolvedByNestedInput
   keyMomentsSeen?: Prisma.KeyMomentSeenUncheckedUpdateManyWithoutUserNestedInput
+  uploadedFiles?: Prisma.StoredFileUncheckedUpdateManyWithoutUploadedByNestedInput
 }
 
 export type UserCreateWithoutCalendarSeasonChangesInput = {
@@ -11195,6 +11626,7 @@ export type UserCreateWithoutCalendarSeasonChangesInput = {
   gradeExtensionRequests?: Prisma.GradeExtensionRequestCreateNestedManyWithoutTeacherInput
   resolvedExtensionRequests?: Prisma.GradeExtensionRequestCreateNestedManyWithoutResolvedByInput
   keyMomentsSeen?: Prisma.KeyMomentSeenCreateNestedManyWithoutUserInput
+  uploadedFiles?: Prisma.StoredFileCreateNestedManyWithoutUploadedByInput
 }
 
 export type UserUncheckedCreateWithoutCalendarSeasonChangesInput = {
@@ -11256,6 +11688,7 @@ export type UserUncheckedCreateWithoutCalendarSeasonChangesInput = {
   gradeExtensionRequests?: Prisma.GradeExtensionRequestUncheckedCreateNestedManyWithoutTeacherInput
   resolvedExtensionRequests?: Prisma.GradeExtensionRequestUncheckedCreateNestedManyWithoutResolvedByInput
   keyMomentsSeen?: Prisma.KeyMomentSeenUncheckedCreateNestedManyWithoutUserInput
+  uploadedFiles?: Prisma.StoredFileUncheckedCreateNestedManyWithoutUploadedByInput
 }
 
 export type UserCreateOrConnectWithoutCalendarSeasonChangesInput = {
@@ -11333,6 +11766,7 @@ export type UserUpdateWithoutCalendarSeasonChangesInput = {
   gradeExtensionRequests?: Prisma.GradeExtensionRequestUpdateManyWithoutTeacherNestedInput
   resolvedExtensionRequests?: Prisma.GradeExtensionRequestUpdateManyWithoutResolvedByNestedInput
   keyMomentsSeen?: Prisma.KeyMomentSeenUpdateManyWithoutUserNestedInput
+  uploadedFiles?: Prisma.StoredFileUpdateManyWithoutUploadedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutCalendarSeasonChangesInput = {
@@ -11394,6 +11828,7 @@ export type UserUncheckedUpdateWithoutCalendarSeasonChangesInput = {
   gradeExtensionRequests?: Prisma.GradeExtensionRequestUncheckedUpdateManyWithoutTeacherNestedInput
   resolvedExtensionRequests?: Prisma.GradeExtensionRequestUncheckedUpdateManyWithoutResolvedByNestedInput
   keyMomentsSeen?: Prisma.KeyMomentSeenUncheckedUpdateManyWithoutUserNestedInput
+  uploadedFiles?: Prisma.StoredFileUncheckedUpdateManyWithoutUploadedByNestedInput
 }
 
 export type UserCreateManyRoleInput = {
@@ -11482,6 +11917,7 @@ export type UserUpdateWithoutRoleInput = {
   gradeExtensionRequests?: Prisma.GradeExtensionRequestUpdateManyWithoutTeacherNestedInput
   resolvedExtensionRequests?: Prisma.GradeExtensionRequestUpdateManyWithoutResolvedByNestedInput
   keyMomentsSeen?: Prisma.KeyMomentSeenUpdateManyWithoutUserNestedInput
+  uploadedFiles?: Prisma.StoredFileUpdateManyWithoutUploadedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutRoleInput = {
@@ -11543,6 +11979,7 @@ export type UserUncheckedUpdateWithoutRoleInput = {
   gradeExtensionRequests?: Prisma.GradeExtensionRequestUncheckedUpdateManyWithoutTeacherNestedInput
   resolvedExtensionRequests?: Prisma.GradeExtensionRequestUncheckedUpdateManyWithoutResolvedByNestedInput
   keyMomentsSeen?: Prisma.KeyMomentSeenUncheckedUpdateManyWithoutUserNestedInput
+  uploadedFiles?: Prisma.StoredFileUncheckedUpdateManyWithoutUploadedByNestedInput
 }
 
 export type UserUncheckedUpdateManyWithoutRoleInput = {
@@ -11658,6 +12095,7 @@ export type UserUpdateWithoutInstitutionInput = {
   gradeExtensionRequests?: Prisma.GradeExtensionRequestUpdateManyWithoutTeacherNestedInput
   resolvedExtensionRequests?: Prisma.GradeExtensionRequestUpdateManyWithoutResolvedByNestedInput
   keyMomentsSeen?: Prisma.KeyMomentSeenUpdateManyWithoutUserNestedInput
+  uploadedFiles?: Prisma.StoredFileUpdateManyWithoutUploadedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutInstitutionInput = {
@@ -11719,6 +12157,7 @@ export type UserUncheckedUpdateWithoutInstitutionInput = {
   gradeExtensionRequests?: Prisma.GradeExtensionRequestUncheckedUpdateManyWithoutTeacherNestedInput
   resolvedExtensionRequests?: Prisma.GradeExtensionRequestUncheckedUpdateManyWithoutResolvedByNestedInput
   keyMomentsSeen?: Prisma.KeyMomentSeenUncheckedUpdateManyWithoutUserNestedInput
+  uploadedFiles?: Prisma.StoredFileUncheckedUpdateManyWithoutUploadedByNestedInput
 }
 
 export type UserUncheckedUpdateManyWithoutInstitutionInput = {
@@ -11787,6 +12226,7 @@ export type UserCountOutputType = {
   gradeExtensionRequests: number
   resolvedExtensionRequests: number
   keyMomentsSeen: number
+  uploadedFiles: number
 }
 
 export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -11823,6 +12263,7 @@ export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.I
   gradeExtensionRequests?: boolean | UserCountOutputTypeCountGradeExtensionRequestsArgs
   resolvedExtensionRequests?: boolean | UserCountOutputTypeCountResolvedExtensionRequestsArgs
   keyMomentsSeen?: boolean | UserCountOutputTypeCountKeyMomentsSeenArgs
+  uploadedFiles?: boolean | UserCountOutputTypeCountUploadedFilesArgs
 }
 
 /**
@@ -12066,6 +12507,13 @@ export type UserCountOutputTypeCountKeyMomentsSeenArgs<ExtArgs extends runtime.T
   where?: Prisma.KeyMomentSeenWhereInput
 }
 
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountUploadedFilesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.StoredFileWhereInput
+}
+
 
 export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -12131,6 +12579,7 @@ export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   gradeExtensionRequests?: boolean | Prisma.User$gradeExtensionRequestsArgs<ExtArgs>
   resolvedExtensionRequests?: boolean | Prisma.User$resolvedExtensionRequestsArgs<ExtArgs>
   keyMomentsSeen?: boolean | Prisma.User$keyMomentsSeenArgs<ExtArgs>
+  uploadedFiles?: boolean | Prisma.User$uploadedFilesArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["user"]>
 
@@ -12266,6 +12715,7 @@ export type UserInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   gradeExtensionRequests?: boolean | Prisma.User$gradeExtensionRequestsArgs<ExtArgs>
   resolvedExtensionRequests?: boolean | Prisma.User$resolvedExtensionRequestsArgs<ExtArgs>
   keyMomentsSeen?: boolean | Prisma.User$keyMomentsSeenArgs<ExtArgs>
+  uploadedFiles?: boolean | Prisma.User$uploadedFilesArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type UserIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -12322,6 +12772,7 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     gradeExtensionRequests: Prisma.$GradeExtensionRequestPayload<ExtArgs>[]
     resolvedExtensionRequests: Prisma.$GradeExtensionRequestPayload<ExtArgs>[]
     keyMomentsSeen: Prisma.$KeyMomentSeenPayload<ExtArgs>[]
+    uploadedFiles: Prisma.$StoredFilePayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -12781,6 +13232,7 @@ export interface Prisma__UserClient<T, Null = never, ExtArgs extends runtime.Typ
   gradeExtensionRequests<T extends Prisma.User$gradeExtensionRequestsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$gradeExtensionRequestsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$GradeExtensionRequestPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   resolvedExtensionRequests<T extends Prisma.User$resolvedExtensionRequestsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$resolvedExtensionRequestsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$GradeExtensionRequestPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   keyMomentsSeen<T extends Prisma.User$keyMomentsSeenArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$keyMomentsSeenArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$KeyMomentSeenPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  uploadedFiles<T extends Prisma.User$uploadedFilesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$uploadedFilesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$StoredFilePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -14101,6 +14553,30 @@ export type User$keyMomentsSeenArgs<ExtArgs extends runtime.Types.Extensions.Int
   take?: number
   skip?: number
   distinct?: Prisma.KeyMomentSeenScalarFieldEnum | Prisma.KeyMomentSeenScalarFieldEnum[]
+}
+
+/**
+ * User.uploadedFiles
+ */
+export type User$uploadedFilesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the StoredFile
+   */
+  select?: Prisma.StoredFileSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the StoredFile
+   */
+  omit?: Prisma.StoredFileOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.StoredFileInclude<ExtArgs> | null
+  where?: Prisma.StoredFileWhereInput
+  orderBy?: Prisma.StoredFileOrderByWithRelationInput | Prisma.StoredFileOrderByWithRelationInput[]
+  cursor?: Prisma.StoredFileWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.StoredFileScalarFieldEnum | Prisma.StoredFileScalarFieldEnum[]
 }
 
 /**

@@ -17,6 +17,8 @@ build/
 .astro/
 out/
 temp-exports/
+# Archivos subidos en el entorno local (FILES_DIR)
+/api/storage/
 coverage/
 
 # Variables de entorno y secretos

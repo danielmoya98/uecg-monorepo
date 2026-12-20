@@ -139,6 +139,27 @@ export class EncryptionService {
   }
 
   // ======================================================
+  // ARCHIVOS
+  // ======================================================
+
+  /** Cifra los bytes de un archivo. Formato: iv (12) + authTag (16) + datos. */
+  encryptBytes(data: Buffer): Buffer {
+    const iv = crypto.randomBytes(12);
+    const cipher = crypto.createCipheriv(this.algorithm, this.key, iv);
+    const encrypted = Buffer.concat([cipher.update(data), cipher.final()]);
+    return Buffer.concat([iv, cipher.getAuthTag(), encrypted]);
+  }
+
+  /** Lanza un error si la clave no es la misma o si el archivo fue alterado. */
+  decryptBytes(data: Buffer): Buffer {
+    const decipher = crypto.createDecipheriv(this.algorithm, this.key, data.subarray(0, 12), {
+      authTagLength: 16,
+    });
+    decipher.setAuthTag(data.subarray(12, 28));
+    return Buffer.concat([decipher.update(data.subarray(28)), decipher.final()]);
+  }
+
+  // ======================================================
   // BLIND INDEX
   // ======================================================
 

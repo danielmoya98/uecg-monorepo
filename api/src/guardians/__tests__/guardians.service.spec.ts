@@ -5,6 +5,7 @@ import { PrismaService } from '../../prisma/prisma.service';
 import { EncryptionService } from '../../common/services/encryption.service';
 import { AttendanceService } from '../../attendance/attendance.service';
 import { DisciplineService } from '../../discipline/discipline.service';
+import { FilesService } from '../../files/files.service';
 
 describe('GuardiansService - vínculo tutor/estudiante', () => {
   let service: GuardiansService;
@@ -20,6 +21,7 @@ describe('GuardiansService - vínculo tutor/estudiante', () => {
     getJustificationsForStudent: jest.fn(),
     getHolidays: jest.fn(),
   };
+  const mockFiles = { save: jest.fn() };
   const mockDiscipline = { getDisciplinaryRecordsForStudent: jest.fn() };
 
   beforeEach(async () => {
@@ -31,6 +33,7 @@ describe('GuardiansService - vínculo tutor/estudiante', () => {
         { provide: EncryptionService, useValue: { decrypt: jest.fn() } },
         { provide: AttendanceService, useValue: mockAttendance },
         { provide: DisciplineService, useValue: mockDiscipline },
+        { provide: FilesService, useValue: mockFiles },
       ],
     }).compile();
     service = module.get(GuardiansService);

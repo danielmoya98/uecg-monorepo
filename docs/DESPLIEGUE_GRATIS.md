@@ -44,6 +44,7 @@ App móvil ───────────────────────
    pg_restore --no-owner --no-acl -d "<DIRECT_URL de Neon>" uecg.dump
    ```
    **Importante:** los datos personales (CI, etc.) están cifrados con `ENCRYPTION_KEY`. Si se copia la base local, en Render hay que poner **la misma** `ENCRYPTION_KEY` del `api/.env` local; con otra clave no se podrán leer.
+   Los certificados no van en `uecg.dump`: en local están en la carpeta `api/storage`. Sin copiarlos, esas justificaciones se ven, pero su archivo aparece como no disponible.
    Sin copia: la base queda vacía y la API aplica las migraciones al arrancar; se entra por el asistente de configuración inicial.
 
 ## 2. API y colas (Render)
@@ -61,6 +62,9 @@ App móvil ───────────────────────
 | `APP_URL` | `https://uecg-api.onrender.com` |
 | `FIREBASE_PROJECT_ID`, `FIREBASE_CLIENT_EMAIL`, `FIREBASE_PRIVATE_KEY` | De la cuenta de servicio de Firebase (la clave con sus `\n`) |
 | `LANDING_DEPLOY_HOOK_URL` | Se completa en el paso 4 |
+| `FILES_DRIVER` | `neon` (el disco de Render gratis se borra al reiniciar) |
+| `FILES_BUCKET` | Nombre del bucket **privado** creado en Neon → Object Storage |
+| `AWS_ENDPOINT_URL_S3`, `AWS_REGION`, `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY` | Los entrega Neon para esa rama |
 
    `JWT_SECRET` y `JWT_REFRESH_SECRET` los genera Render. `REDIS_URL` se conecta sola a `uecg-redis`.
 3. Desplegar. Comprobar `https://uecg-api.onrender.com/api/v1` → `{"status":"UP"}`.

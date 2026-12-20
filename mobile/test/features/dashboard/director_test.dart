@@ -54,6 +54,7 @@ final _extension = {
 };
 
 final _justification = {
+  'documentFileId': 'f1',
   'id': 'j1',
   'reason': 'Tuvo fiebre.',
   'createdAt': '2026-12-18T15:30:00.000Z',
@@ -156,6 +157,7 @@ void main() {
 
     // Días de calendario: la zona horaria no los corre.
     final justification = (await repo.pending(RequestKind.justification)).single;
+    expect(justification.hasDocument, isTrue);
     expect((justification.start, justification.end), (DateTime(2026, 12, 16), DateTime(2026, 12, 17)));
   });
 
@@ -221,6 +223,7 @@ void main() {
 
       // Justificación: se rechaza sin motivo (la API no lo guarda).
       await tapVisible(tester, find.text('JUSTIFICACIONES (1)'));
+      expect(find.text('VER CERTIFICADO'), findsOneWidget);
       expect(find.text('16 DIC 2026 al 17 DIC 2026'), findsOneWidget);
       await tapVisible(tester, find.text('RECHAZAR'));
       expect(find.text('Motivo del rechazo'), findsNothing);

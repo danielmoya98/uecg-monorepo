@@ -1266,10 +1266,14 @@ export class AttendanceService {
   // ==========================================
   // 📝 SOLICITUDES DE JUSTIFICACIÓN (TUTOR - APP MÓVIL)
   // ==========================================
-  /** Crea una solicitud PENDING; no modifica registros hasta que sea aprobada. */
+  /**
+   * Crea una solicitud PENDING; no modifica registros hasta que sea aprobada.
+   * `saveDocument` guarda el certificado solo cuando las fechas ya son válidas.
+   */
   async createGuardianJustificationRequest(
     studentId: string,
     dto: { startDate: string; endDate: string; reason: string },
+    saveDocument?: () => Promise<{ id: string }>,
   ) {
     const enrollment = await this.prisma.enrollment.findFirst({
       where: {
@@ -1310,6 +1314,7 @@ export class AttendanceService {
       );
     }
 
+    const document = await saveDocument?.();
     const created = await this.prisma.attendanceJustification.create({
       data: {
         enrollmentId: enrollment.id,
@@ -1317,6 +1322,7 @@ export class AttendanceService {
         endDate,
         reason: dto.reason,
         status: 'PENDING',
+        documentFileId: document?.id,
       },
       select: {
         id: true,
@@ -1324,6 +1330,7 @@ export class AttendanceService {
         endDate: true,
         reason: true,
         status: true,
+        documentFileId: true,
         createdAt: true,
       },
     });
@@ -1351,6 +1358,7 @@ export class AttendanceService {
         endDate: true,
         reason: true,
         status: true,
+        documentFileId: true,
         createdAt: true,
       },
       orderBy: { createdAt: 'desc' },

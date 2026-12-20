@@ -98,6 +98,9 @@ export interface MonitorResponse {
   summary: MonitorSummary;
 }
 
+/** Justificación ya presentada de un estudiante. */
+export type StudentJustification = Omit<PendingJustification, 'enrollment'>
+
 /** Solicitud de justificación enviada por un tutor (pendiente de revisión). */
 export interface PendingJustification {
   id: string
@@ -105,6 +108,8 @@ export interface PendingJustification {
   endDate: string
   reason: string
   status: 'PENDING' | 'APPROVED' | 'REJECTED'
+  /** Presente si el tutor adjuntó el certificado. */
+  documentFileId?: string | null
   createdAt: string
   enrollment: {
     id: string

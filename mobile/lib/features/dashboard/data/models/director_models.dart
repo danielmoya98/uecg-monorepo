@@ -117,6 +117,9 @@ class PendingRequest {
   final DateTime? start;
   final DateTime? end;
 
+  /// Justificación: si trae certificado.
+  final bool hasDocument;
+
   const PendingRequest({
     required this.kind,
     required this.id,
@@ -131,6 +134,7 @@ class PendingRequest {
     this.until,
     this.start,
     this.end,
+    this.hasDocument = false,
   });
 
   factory PendingRequest.fromJson(RequestKind kind, Map<String, dynamic> json) {
@@ -197,6 +201,7 @@ class PendingRequest {
           createdAt: createdAt,
           start: _day(json['startDate']),
           end: _day(json['endDate']),
+          hasDocument: json['documentFileId'] != null,
         );
     }
   }

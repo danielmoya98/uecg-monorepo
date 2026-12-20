@@ -126,6 +126,7 @@ const RULES: Rule[] = [
   ['POST', /\/attendance\/scan$/, 'ASISTENCIA', 'ATTENDANCE_SCAN', 'Registró asistencia por QR'],
   ['PATCH', /\/attendance\/justify\//, 'ASISTENCIA', 'ATTENDANCE_JUSTIFY', 'Justificó una inasistencia'],
   ['POST', /\/(attendance|guardians\/students\/[^/]+)\/justifications$/, 'ASISTENCIA', 'JUSTIFICATION_REQUEST', 'Envió una solicitud de justificación'],
+  ['DELETE', /\/attendance\/justifications\/[^/]+\/document$/, 'ASISTENCIA', 'JUSTIFICATION_DOCUMENT_DELETE', 'Eliminó el certificado de una justificación'],
   ['PATCH', /\/attendance\/justifications\/[^/]+\/review$/, 'ASISTENCIA', 'JUSTIFICATION_REVIEW', 'Resolvió una solicitud de justificación'],
 
   // ── Seguimiento de estudiantes ────────────────────────

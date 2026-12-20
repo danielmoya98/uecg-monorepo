@@ -3,7 +3,9 @@ import {
   Post,
   Patch,
   Body,
+  ParseUUIDPipe,
   Req,
+  Res,
   UseGuards,
   HttpCode,
   HttpStatus,
@@ -13,7 +15,9 @@ import {
   Param,
   Delete,
 } from '@nestjs/common';
+import type { Response } from 'express';
 import { AttendanceService } from './attendance.service';
+import { JustificationDocumentsService, type AuthRequest } from './justification-documents.service';
 import { Shift } from '../../prisma/generated/client';
 import { AttendanceTodayService } from './attendance-today.service';
 import { RegisterAttendanceDto } from './dto/register-attendance.dto';
@@ -42,6 +46,7 @@ export class AttendanceController {
   constructor(
     private readonly attendanceService: AttendanceService,
     private readonly todayService: AttendanceTodayService,
+    private readonly documents: JustificationDocumentsService,
   ) {}
 
   // ==========================================
@@ -239,6 +244,24 @@ export class AttendanceController {
     @Req() req: any,
   ) {
     return this.attendanceService.reviewJustification(id, dto.approve, req.user);
+  }
+
+  @Get('justifications/:id/document')
+  @RequirePermissions(SystemPermissions.MANAGE_ALL_ATTENDANCE)
+  @ApiOperation({ summary: 'Abre el certificado adjunto (queda en auditoría)' })
+  openJustificationDocument(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Req() req: AuthRequest,
+    @Res() res: Response,
+  ) {
+    return this.documents.send(id, req, res);
+  }
+
+  @Delete('justifications/:id/document')
+  @RequirePermissions(SystemPermissions.MANAGE_ALL_ATTENDANCE)
+  @ApiOperation({ summary: 'Elimina el certificado; la justificación se conserva' })
+  removeJustificationDocument(@Param('id', ParseUUIDPipe) id: string) {
+    return this.documents.remove(id);
   }
 
   @Get('justifications/:enrollmentId')

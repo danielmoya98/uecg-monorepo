@@ -20,14 +20,14 @@ export const DEFAULT_MESSAGES: Record<number, string> = {
   403: 'No tienes permiso para realizar esta acción.',
   404: 'No se encontró lo que buscas. Puede que ya no exista.',
   409: 'La operación entra en conflicto con datos ya registrados.',
-  413: 'El contenido enviado es demasiado grande.',
+  413: 'El archivo o el contenido enviado es demasiado grande.',
   429: 'Hiciste demasiados intentos seguidos. Espera un momento y vuelve a intentarlo.',
   500: 'Ocurrió un problema interno. Intenta de nuevo en unos minutos.',
 };
 
 /** Textos técnicos o en inglés que nunca deben llegar al usuario. */
 const TECHNICAL_MESSAGE =
-  /^(unauthorized|forbidden( resource)?|not found|bad request|conflict|internal server error|too many requests|payload too large|request entity too large|unprocessable entity|service unavailable|method not allowed|http exception)$|throttlerexception|^cannot (get|post|put|patch|delete) |unexpected (token|end of json)|in json at position|validation failed \(|is expected\)?$|prisma|invocation|econnrefused|timeout of \d+ms/i;
+  /^(unauthorized|forbidden( resource)?|not found|bad request|conflict|internal server error|too many requests|payload too large|file too large|request entity too large|unprocessable entity|service unavailable|method not allowed|http exception)$|throttlerexception|^cannot (get|post|put|patch|delete) |unexpected (token|end of json)|in json at position|validation failed \(|is expected\)?$|prisma|invocation|econnrefused|timeout of \d+ms/i;
 
 export function isTechnicalMessage(message: unknown): boolean {
   return (

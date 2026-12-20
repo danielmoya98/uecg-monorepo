@@ -233,6 +233,7 @@ model User {
   gradeExtensionRequests GradeExtensionRequest[] @relation("TeacherExtensionRequests")
   resolvedExtensionRequests GradeExtensionRequest[] @relation("ResolvedExtensionRequests")
   keyMomentsSeen KeyMomentSeen[]
+  uploadedFiles  StoredFile[]
   @@index([status, roleId])
   @@index([institutionId, status])
   @@index([createdAt(sort: Desc)])
@@ -981,6 +982,9 @@ model AttendanceJustification {
   endDate      DateTime            @map("end_date") @db.Date
   reason       String
   documentUrl  String?             @map("document_url")
+  /// Certificado (foto o PDF) que adjuntó el tutor.
+  documentFileId String?           @unique @map("document_file_id")
+  documentFile   StoredFile?       @relation(fields: [documentFileId], references: [id], onDelete: SetNull)
 
   status       JustificationStatus @default(APPROVED)
   approvedById String?             @map("approved_by_id")
@@ -1623,6 +1627,24 @@ model AlertFollowUp {
 
   @@index([enrollmentId, createdAt])
   @@map("alert_follow_ups")
+}
+
+/// Archivo privado. Los bytes van cifrados en una carpeta local o en Neon (`FILES_DRIVER`);
+/// aquí solo están sus datos. Nunca fotos del rostro de estudiantes ni familiares.
+model StoredFile {
+  id           String   @id @default(uuid())
+  kind         String   @db.VarChar(30) // JUSTIFICATION
+  storageKey   String   @unique @map("storage_key")
+  contentType  String   @map("content_type") @db.VarChar(60)
+  size         Int
+  uploadedById String?  @map("uploaded_by_id")
+  uploadedBy   User?    @relation(fields: [uploadedById], references: [id], onDelete: SetNull)
+  createdAt    DateTime @default(now()) @map("created_at")
+
+  justification AttendanceJustification?
+
+  @@index([kind, createdAt])
+  @@map("stored_files")
 }
 
 /// Momentos clave (celebraciones de la app) que ya vio cada persona. No vuelven a salir.
