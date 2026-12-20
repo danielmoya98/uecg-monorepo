@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 import { FULL_CAPABILITIES, type StudentCapabilities } from "../constants/capabilities";
 import { useState } from "react";
-import { Eye, Printer, QrCode, Users, Bell, FolderCheck, Trash2, Award } from "lucide-react";
+import { Eye, Printer, QrCode, Users, Bell, FolderCheck, Trash2, Award, History } from "lucide-react";
 import { SwissEmptyState } from "@/shared/ui";
 import { Spinner, Skeleton, IconButton } from '@/shared/ui'
 import type { StudentRow } from '../types/student-row'
@@ -20,6 +20,7 @@ interface StudentCardProps {
   onOpenCarnet: (student: StudentRow) => void;
   onOpenGuardians?: (student: StudentRow) => void;
   onOpenAnnualReport?: (student: StudentRow) => void;
+  onOpenHistory?: (student: StudentRow) => void;
   onDownloadBulletin: (id: string, name: string) => void;
   capabilities?: StudentCapabilities;
 }
@@ -33,6 +34,7 @@ const StudentCard = ({
   onOpenCarnet,
   onOpenGuardians,
   onOpenAnnualReport,
+  onOpenHistory,
   onDownloadBulletin,
   capabilities = FULL_CAPABILITIES,
 }: StudentCardProps) => {
@@ -152,6 +154,13 @@ const StudentCard = ({
               <Award className="w-4 h-4" />
             </IconButton>
           )}
+          {onOpenHistory && (
+            <IconButton label="Historial de cambios" size="sm"
+              onClick={() => onOpenHistory(student)}
+            >
+              <History className="w-4 h-4" />
+            </IconButton>
+          )}
 {capabilities.manage && (
           <IconButton label="Notificar Apoderado" size="sm"
             onClick={() => onActionRequest(student.id, student.studentName, "NOTIFY")}
@@ -183,6 +192,7 @@ interface StudentsGridProps {
   onOpenCarnet: (student: StudentRow) => void;
   onOpenGuardians?: (student: StudentRow) => void;
   onOpenAnnualReport?: (student: StudentRow) => void;
+  onOpenHistory?: (student: StudentRow) => void;
   onDownloadBulletin: (id: string, name: string) => void;
   capabilities?: StudentCapabilities;
   /** Estado vacío que arma la página (sin datos o sin resultados con filtros). */
@@ -199,6 +209,7 @@ export default function StudentsGrid({
   onOpenCarnet,
   onOpenGuardians,
   onOpenAnnualReport,
+  onOpenHistory,
   onDownloadBulletin,
   capabilities = FULL_CAPABILITIES,
   emptyState,
@@ -232,6 +243,7 @@ export default function StudentsGrid({
               onOpenCarnet={onOpenCarnet}
               onOpenGuardians={onOpenGuardians}
               onOpenAnnualReport={onOpenAnnualReport}
+              onOpenHistory={onOpenHistory}
               onDownloadBulletin={onDownloadBulletin}
               capabilities={capabilities}
             />

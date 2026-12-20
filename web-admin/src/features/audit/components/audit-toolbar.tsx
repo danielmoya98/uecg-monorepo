@@ -1,7 +1,7 @@
-import { Layers, User, Shield, CheckCircle2, Download } from 'lucide-react'
+import { Layers, User, Shield, CheckCircle2, Download, PencilLine } from 'lucide-react'
 import { SwissSearchInput, SwissSelect, Spinner, Button, DateField } from '@/shared/ui'
 import type { AuditFilterOptions } from '../types/audit.types'
-import { METHODS, RESULTS, type AuditFilterKey } from '../lib/audit-filter-options'
+import { CHANGES, METHODS, RESULTS, type AuditFilterKey } from '../lib/audit-filter-options'
 
 interface AuditToolbarProps {
   searchTerm: string
@@ -82,6 +82,13 @@ export const AuditToolbar = ({
           options={RESULTS}
           placeholder="RESULTADO"
           icon={CheckCircle2}
+        />
+        <SwissSelect
+          value={filters.changes || 'ALL'}
+          onChange={(v) => set({ changes: norm(v) })}
+          options={CHANGES}
+          placeholder="CAMBIOS"
+          icon={PencilLine}
         />
       </div>
 

@@ -8,7 +8,7 @@ const escapeCell = (value: unknown) => {
 };
 
 export const exportAuditCsv = (logs: AuditLog[]) => {
-  const header = ["Fecha", "Actor", "Rol", "Categoría", "Acción", "Método", "Ruta", "Estado", "IP"];
+  const header = ["Fecha", "Actor", "Rol", "Categoría", "Acción", "Método", "Ruta", "Estado", "IP", "Registros cambiados"];
   const rows = logs.map((l) => [
     new Date(l.createdAt).toLocaleString("es-BO"),
     l.user?.fullName || l.actorLabel || "Sin sesión",
@@ -19,6 +19,7 @@ export const exportAuditCsv = (logs: AuditLog[]) => {
     l.route,
     l.statusCode,
     l.ipAddress || "",
+    l.changeCount ?? 0,
   ]);
 
   const csv = [header, ...rows].map((r) => r.map(escapeCell).join(",")).join("\r\n");

@@ -430,6 +430,7 @@ export const ModelName = {
   ContinuousAssessmentScore: 'ContinuousAssessmentScore',
   GradeSubmissionExtension: 'GradeSubmissionExtension',
   AuditLog: 'AuditLog',
+  AuditChange: 'AuditChange',
   TemporaryPickupPass: 'TemporaryPickupPass',
   StudentDeparture: 'StudentDeparture',
   HallwayCheckLog: 'HallwayCheckLog',
@@ -458,7 +459,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "role" | "permission" | "permissionGrant" | "rolePermission" | "user" | "userSession" | "institution" | "academicYear" | "subject" | "classroom" | "teacherAssignment" | "classPeriod" | "scheduleSlot" | "student" | "carnetIssue" | "enrollment" | "guardian" | "studentGuardian" | "rudeRecord" | "physicalSpace" | "dataUpdateRequest" | "attendanceRecord" | "attendanceJustification" | "teacherSubstitution" | "holiday" | "trimester" | "grade" | "gradeChangeRequest" | "gradeAudit" | "continuousAssessmentItem" | "continuousAssessmentScore" | "gradeSubmissionExtension" | "auditLog" | "temporaryPickupPass" | "studentDeparture" | "hallwayCheckLog" | "disciplinaryRecord" | "parentCitation" | "annualSubjectSummary" | "notification" | "noticeBroadcast" | "gradeExtensionRequest" | "calendarSeason" | "calendarSeasonPeriod" | "calendarSeasonChange" | "websiteSection"
+    modelProps: "role" | "permission" | "permissionGrant" | "rolePermission" | "user" | "userSession" | "institution" | "academicYear" | "subject" | "classroom" | "teacherAssignment" | "classPeriod" | "scheduleSlot" | "student" | "carnetIssue" | "enrollment" | "guardian" | "studentGuardian" | "rudeRecord" | "physicalSpace" | "dataUpdateRequest" | "attendanceRecord" | "attendanceJustification" | "teacherSubstitution" | "holiday" | "trimester" | "grade" | "gradeChangeRequest" | "gradeAudit" | "continuousAssessmentItem" | "continuousAssessmentScore" | "gradeSubmissionExtension" | "auditLog" | "auditChange" | "temporaryPickupPass" | "studentDeparture" | "hallwayCheckLog" | "disciplinaryRecord" | "parentCitation" | "annualSubjectSummary" | "notification" | "noticeBroadcast" | "gradeExtensionRequest" | "calendarSeason" | "calendarSeasonPeriod" | "calendarSeasonChange" | "websiteSection"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -2904,6 +2905,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    AuditChange: {
+      payload: Prisma.$AuditChangePayload<ExtArgs>
+      fields: Prisma.AuditChangeFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.AuditChangeFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AuditChangePayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.AuditChangeFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AuditChangePayload>
+        }
+        findFirst: {
+          args: Prisma.AuditChangeFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AuditChangePayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.AuditChangeFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AuditChangePayload>
+        }
+        findMany: {
+          args: Prisma.AuditChangeFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AuditChangePayload>[]
+        }
+        create: {
+          args: Prisma.AuditChangeCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AuditChangePayload>
+        }
+        createMany: {
+          args: Prisma.AuditChangeCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.AuditChangeCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AuditChangePayload>[]
+        }
+        delete: {
+          args: Prisma.AuditChangeDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AuditChangePayload>
+        }
+        update: {
+          args: Prisma.AuditChangeUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AuditChangePayload>
+        }
+        deleteMany: {
+          args: Prisma.AuditChangeDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.AuditChangeUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.AuditChangeUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AuditChangePayload>[]
+        }
+        upsert: {
+          args: Prisma.AuditChangeUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AuditChangePayload>
+        }
+        aggregate: {
+          args: Prisma.AuditChangeAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateAuditChange>
+        }
+        groupBy: {
+          args: Prisma.AuditChangeGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AuditChangeGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.AuditChangeCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AuditChangeCountAggregateOutputType> | number
+        }
+      }
+    }
     TemporaryPickupPass: {
       payload: Prisma.$TemporaryPickupPassPayload<ExtArgs>
       fields: Prisma.TemporaryPickupPassFieldRefs
@@ -4531,6 +4606,21 @@ export const AuditLogScalarFieldEnum = {
 export type AuditLogScalarFieldEnum = (typeof AuditLogScalarFieldEnum)[keyof typeof AuditLogScalarFieldEnum]
 
 
+export const AuditChangeScalarFieldEnum = {
+  id: 'id',
+  auditLogId: 'auditLogId',
+  entity: 'entity',
+  entityId: 'entityId',
+  studentId: 'studentId',
+  operation: 'operation',
+  label: 'label',
+  diff: 'diff',
+  createdAt: 'createdAt'
+} as const
+
+export type AuditChangeScalarFieldEnum = (typeof AuditChangeScalarFieldEnum)[keyof typeof AuditChangeScalarFieldEnum]
+
+
 export const TemporaryPickupPassScalarFieldEnum = {
   id: 'id',
   studentId: 'studentId',
@@ -5631,6 +5721,7 @@ export type GlobalOmitConfig = {
   continuousAssessmentScore?: Prisma.ContinuousAssessmentScoreOmit
   gradeSubmissionExtension?: Prisma.GradeSubmissionExtensionOmit
   auditLog?: Prisma.AuditLogOmit
+  auditChange?: Prisma.AuditChangeOmit
   temporaryPickupPass?: Prisma.TemporaryPickupPassOmit
   studentDeparture?: Prisma.StudentDepartureOmit
   hallwayCheckLog?: Prisma.HallwayCheckLogOmit

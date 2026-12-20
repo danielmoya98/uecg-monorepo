@@ -1,8 +1,10 @@
-import type { ReactNode } from 'react'
+import { Fragment, useState, type ReactNode } from 'react'
 import type { TableSort } from '@/shared/lib/table-sort'
-import { ServerCrash } from 'lucide-react'
-import { SwissTableContainer, SwissEmptyState, Skeleton, SortTh } from '@/shared/ui'
+import { ChevronDown, ServerCrash } from 'lucide-react'
+import { Button, SwissTableContainer, SwissEmptyState, Skeleton, SortTh } from '@/shared/ui'
 import type { AuditLog } from '../types/audit.types'
+import { LogChanges } from './log-changes'
+import { cn } from '@/shared/utils/cn'
 import { parseAuditAction } from '../lib/parse-audit-action'
 import { roleLabel } from '@/shared/constants/role-labels'
 
@@ -56,6 +58,7 @@ const formatAuditDate = (dateString: string) => {
 }
 
 export const AuditTable = ({ logs, isLoading, emptyState, sort }: AuditTableProps) => {
+  const [openId, setOpenId] = useState<string | null>(null)
   return (
     <SwissTableContainer sort={sort} sortColumns={SORT_COLUMNS} isPending={isLoading}>
       <table className="w-full text-left border-collapse" aria-busy={isLoading}>
@@ -130,9 +133,10 @@ export const AuditTable = ({ logs, isLoading, emptyState, sort }: AuditTableProp
                 badgeColor: legacy.badgeColor,
               }
               const actorRole = log.user?.role?.name || log.actorRole ? roleLabel(log.user?.role?.name || log.actorRole) : ''
+              const open = openId === log.id
               return (
+                <Fragment key={log.id}>
                 <tr
-                  key={log.id}
                   className="border-b border-uecg-line hover:bg-blue-50/20 dark:hover:bg-uecg-surface/40 transition-colors group animate-in fade-in slide-in-from-bottom-2 fill-mode-both"
                   style={{ animationDelay: `${index * 25}ms` }}
                 >
@@ -185,6 +189,18 @@ export const AuditTable = ({ logs, isLoading, emptyState, sort }: AuditTableProp
                       >
                         {log.route}
                       </span>
+                      {!!log.changeCount && (
+                        <Button
+                          size="sm"
+                          variant="ghost"
+                          className="self-start"
+                          aria-expanded={open}
+                          rightIcon={<ChevronDown className={cn('h-3.5 w-3.5 transition-transform', open && 'rotate-180')} />}
+                          onClick={() => setOpenId(open ? null : log.id)}
+                        >
+                          {open ? 'Ocultar cambios' : `Ver qué cambió (${log.changeCount})`}
+                        </Button>
+                      )}
                     </div>
                   </td>
                   <td className="px-4 py-3 border-r border-uecg-line text-center">
@@ -203,6 +219,14 @@ export const AuditTable = ({ logs, isLoading, emptyState, sort }: AuditTableProp
                     {log.ipAddress?.replace('::ffff:', '') || 'Desconocida'}
                   </td>
                 </tr>
+                {open && (
+                  <tr className="border-b border-uecg-line bg-uecg-surface-tint">
+                    <td colSpan={6} className="px-4 py-4">
+                      <LogChanges logId={log.id} />
+                    </td>
+                  </tr>
+                )}
+                </Fragment>
               )
             })
           )}

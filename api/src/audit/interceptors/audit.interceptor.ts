@@ -18,6 +18,8 @@ import { AuditEvent } from '../interfaces/audit-event.interface';
 
 import { classifyAudit } from '../audit-classifier';
 
+import { changeStore, type ChangeDraft } from '../../prisma/audit-capture';
+
 @Injectable()
 export class AuditInterceptor implements NestInterceptor {
   private readonly logger = new Logger('AuditVigilante');
@@ -65,7 +67,14 @@ export class AuditInterceptor implements NestInterceptor {
 
     const sanitizedBody = this.sanitizePayload(body);
 
-    return next.handle().pipe(
+    // Modo auditor: lo que la petición cambie en la base queda anotado aquí.
+    const store = { changes: [] as ChangeDraft[] };
+
+    const handled = new Observable<any>((subscriber) =>
+      changeStore.run(store, () => next.handle().subscribe(subscriber)),
+    );
+
+    return handled.pipe(
       tap((result) => {
         this.dispatchLogEvent({
           req: request,
@@ -83,6 +92,8 @@ export class AuditInterceptor implements NestInterceptor {
           userAgent,
 
           payload: sanitizedBody,
+
+          changes: store.changes,
         });
       }),
 
@@ -105,6 +116,8 @@ export class AuditInterceptor implements NestInterceptor {
           payload: sanitizedBody,
 
           errorMsg: err.message,
+
+          changes: store.changes,
         });
 
         return throwError(() => err);
@@ -126,6 +139,7 @@ export class AuditInterceptor implements NestInterceptor {
     payload,
     errorMsg,
     result,
+    changes = [],
   }: {
     req: any;
 
@@ -144,11 +158,14 @@ export class AuditInterceptor implements NestInterceptor {
     payload?: any;
 
     errorMsg?: string;
+
+    changes?: ChangeDraft[];
   }) {
     const classification = classifyAudit(method, route);
 
-    // Ruido (renovación de token, marcar leído...): no se registra salvo que falle.
-    if (classification.skip && statusCode < 400) return;
+    // Ruido (renovación de token, marcar leído...): no se registra salvo que falle
+    // o que haya cambiado un dato importante.
+    if (classification.skip && statusCode < 400 && changes.length === 0) return;
 
     const actor = this.resolveActor(req, result, payload);
 
@@ -178,6 +195,8 @@ export class AuditInterceptor implements NestInterceptor {
       payload,
 
       errorMsg,
+
+      changes,
 
       timestamp: new Date(),
     };

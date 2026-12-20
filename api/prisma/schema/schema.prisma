@@ -1295,10 +1295,33 @@ model AuditLog {
 
   createdAt DateTime @default(now()) @map("created_at")
 
+  changes AuditChange[]
+
   @@index([createdAt])
   @@index([category, createdAt])
   @@index([userId, createdAt])
   @@map("audit_logs")
+}
+
+/// Modo auditor: qué dato cambió dentro de una acción, con su antes y su después.
+model AuditChange {
+  id         String   @id @default(uuid())
+  auditLogId String   @map("audit_log_id")
+  auditLog   AuditLog @relation(fields: [auditLogId], references: [id], onDelete: Cascade)
+
+  entity    String // Modelo cambiado: Student, Grade, Enrollment...
+  entityId  String  @map("entity_id")
+  studentId String? @map("student_id") // Sin relación: el historial sobrevive al registro
+  operation String // CREATE, UPDATE o DELETE
+  label     String? // «Matemática · 1.er trimestre»
+  diff      Json // [{ field, before, after }] o [{ field, masked: true }]
+
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@index([auditLogId])
+  @@index([studentId, createdAt])
+  @@index([entity, entityId, createdAt])
+  @@map("audit_changes")
 }
 
 // ==========================================

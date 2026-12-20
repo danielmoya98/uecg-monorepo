@@ -1,5 +1,5 @@
 import { api } from "@/shared/api/client";
-import type { AuditFilterOptions, AuditFilters, AuditResponse } from "../types/audit.types";
+import type { AuditChange, AuditFilterOptions, AuditFilters, AuditResponse, HistoryPage } from "../types/audit.types";
 
 export const AuditService = {
   /**
@@ -26,6 +26,13 @@ export const AuditService = {
     const result = response.data.data !== undefined ? response.data.data : response.data;
     return result as AuditResponse;
   },
+
+  /** Antes y después de los datos que cambió una acción. */
+  getChanges: async (logId: string): Promise<{ items: AuditChange[]; total: number }> =>
+    (await api.get(`/audit/${logId}/changes`)).data,
+
+  getHistory: async (type: 'student' | 'user', id: string, params: { kind?: string; cursor?: string }): Promise<HistoryPage> =>
+    (await api.get(`/audit/history/${type}/${id}`, { params: { kind: params.kind || undefined, cursor: params.cursor } })).data,
 
   getFilterOptions: async (): Promise<AuditFilterOptions> => {
     const response = await api.get("/audit/filters");
