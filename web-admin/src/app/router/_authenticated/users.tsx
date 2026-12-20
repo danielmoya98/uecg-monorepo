@@ -11,6 +11,6 @@ export const Route = createFileRoute('/_authenticated/users')({
       throw redirect({ to: '/dashboard' })
     }
   },
-  validateSearch: listSearch('role', 'status'),
+  validateSearch: listSearch('tab', 'role', 'status'),
   gcTime: 0,
 })

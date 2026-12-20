@@ -112,11 +112,12 @@ flowchart LR
 
 ### 🔑 Permisos
 
-#### ⏳ Pendiente (TODO prioritario): delegación temporal de permisos — observación de la defensa
+#### ✅ Hecho (2026-12-19): delegación temporal de permisos — observación de la defensa
 * **Origen:** observación del tribunal en la defensa del proyecto de grado (2026-12-17).
 * **Qué se pide:** que la dirección pueda dar a **una persona puntual** permiso para una tarea, **por un tiempo limitado**, y quitárselo después. Esa persona puede ser un docente o un padre o madre que ayuda en reuniones. Así no hace falta cambiarle el rol ni dar el permiso a todos los docentes. Al terminar, la persona vuelve a su rol normal.
 * **Dificultad:** 5/10 si solo se delega a docentes; 6/10 si incluye a padres en el panel web.
-* **Diseño completo:** [IDEAS_FUTURAS.md, sección 10](IDEAS_FUTURAS.md#10--delegación-temporal-de-permisos-observación-de-la-defensa).
+* **Dónde está:** panel web → Usuarios → **Tareas delegadas**. Falta la tarea «Apoyo en reuniones de padres», que depende del módulo de reuniones.
+* **Diseño y detalle:** [IDEAS_FUTURAS.md, sección 10](IDEAS_FUTURAS.md#10--delegación-temporal-de-permisos-observación-de-la-defensa).
 
 ---
 

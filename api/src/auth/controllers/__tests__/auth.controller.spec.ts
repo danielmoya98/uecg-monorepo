@@ -179,6 +179,7 @@ describe('AuthController', () => {
           email: 'docente@uecg.edu.bo',
           role: 'DOCENTE',
           permissions: ['read:own:Student'],
+          delegations: [],
           readOnly: false,
           readOnlyReason: null,
         },

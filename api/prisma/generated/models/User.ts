@@ -403,6 +403,9 @@ export type UserWhereInput = {
   sessions?: Prisma.UserSessionListRelationFilter
   reviewedDataUpdates?: Prisma.DataUpdateRequestListRelationFilter
   notifications?: Prisma.NotificationListRelationFilter
+  receivedGrants?: Prisma.PermissionGrantListRelationFilter
+  givenGrants?: Prisma.PermissionGrantListRelationFilter
+  revokedGrants?: Prisma.PermissionGrantListRelationFilter
   noticeBroadcasts?: Prisma.NoticeBroadcastListRelationFilter
   calendarSeasonsCreated?: Prisma.CalendarSeasonListRelationFilter
   calendarSeasonsUpdated?: Prisma.CalendarSeasonListRelationFilter
@@ -464,6 +467,9 @@ export type UserOrderByWithRelationInput = {
   sessions?: Prisma.UserSessionOrderByRelationAggregateInput
   reviewedDataUpdates?: Prisma.DataUpdateRequestOrderByRelationAggregateInput
   notifications?: Prisma.NotificationOrderByRelationAggregateInput
+  receivedGrants?: Prisma.PermissionGrantOrderByRelationAggregateInput
+  givenGrants?: Prisma.PermissionGrantOrderByRelationAggregateInput
+  revokedGrants?: Prisma.PermissionGrantOrderByRelationAggregateInput
   noticeBroadcasts?: Prisma.NoticeBroadcastOrderByRelationAggregateInput
   calendarSeasonsCreated?: Prisma.CalendarSeasonOrderByRelationAggregateInput
   calendarSeasonsUpdated?: Prisma.CalendarSeasonOrderByRelationAggregateInput
@@ -528,6 +534,9 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   sessions?: Prisma.UserSessionListRelationFilter
   reviewedDataUpdates?: Prisma.DataUpdateRequestListRelationFilter
   notifications?: Prisma.NotificationListRelationFilter
+  receivedGrants?: Prisma.PermissionGrantListRelationFilter
+  givenGrants?: Prisma.PermissionGrantListRelationFilter
+  revokedGrants?: Prisma.PermissionGrantListRelationFilter
   noticeBroadcasts?: Prisma.NoticeBroadcastListRelationFilter
   calendarSeasonsCreated?: Prisma.CalendarSeasonListRelationFilter
   calendarSeasonsUpdated?: Prisma.CalendarSeasonListRelationFilter
@@ -649,6 +658,9 @@ export type UserCreateInput = {
   sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
   reviewedDataUpdates?: Prisma.DataUpdateRequestCreateNestedManyWithoutReviewedByInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
+  receivedGrants?: Prisma.PermissionGrantCreateNestedManyWithoutUserInput
+  givenGrants?: Prisma.PermissionGrantCreateNestedManyWithoutGrantedByInput
+  revokedGrants?: Prisma.PermissionGrantCreateNestedManyWithoutRevokedByInput
   noticeBroadcasts?: Prisma.NoticeBroadcastCreateNestedManyWithoutSenderInput
   calendarSeasonsCreated?: Prisma.CalendarSeasonCreateNestedManyWithoutCreatedByInput
   calendarSeasonsUpdated?: Prisma.CalendarSeasonCreateNestedManyWithoutUpdatedByInput
@@ -706,6 +718,9 @@ export type UserUncheckedCreateInput = {
   sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
   reviewedDataUpdates?: Prisma.DataUpdateRequestUncheckedCreateNestedManyWithoutReviewedByInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
+  receivedGrants?: Prisma.PermissionGrantUncheckedCreateNestedManyWithoutUserInput
+  givenGrants?: Prisma.PermissionGrantUncheckedCreateNestedManyWithoutGrantedByInput
+  revokedGrants?: Prisma.PermissionGrantUncheckedCreateNestedManyWithoutRevokedByInput
   noticeBroadcasts?: Prisma.NoticeBroadcastUncheckedCreateNestedManyWithoutSenderInput
   calendarSeasonsCreated?: Prisma.CalendarSeasonUncheckedCreateNestedManyWithoutCreatedByInput
   calendarSeasonsUpdated?: Prisma.CalendarSeasonUncheckedCreateNestedManyWithoutUpdatedByInput
@@ -763,6 +778,9 @@ export type UserUpdateInput = {
   sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
   reviewedDataUpdates?: Prisma.DataUpdateRequestUpdateManyWithoutReviewedByNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
+  receivedGrants?: Prisma.PermissionGrantUpdateManyWithoutUserNestedInput
+  givenGrants?: Prisma.PermissionGrantUpdateManyWithoutGrantedByNestedInput
+  revokedGrants?: Prisma.PermissionGrantUpdateManyWithoutRevokedByNestedInput
   noticeBroadcasts?: Prisma.NoticeBroadcastUpdateManyWithoutSenderNestedInput
   calendarSeasonsCreated?: Prisma.CalendarSeasonUpdateManyWithoutCreatedByNestedInput
   calendarSeasonsUpdated?: Prisma.CalendarSeasonUpdateManyWithoutUpdatedByNestedInput
@@ -820,6 +838,9 @@ export type UserUncheckedUpdateInput = {
   sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
   reviewedDataUpdates?: Prisma.DataUpdateRequestUncheckedUpdateManyWithoutReviewedByNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
+  receivedGrants?: Prisma.PermissionGrantUncheckedUpdateManyWithoutUserNestedInput
+  givenGrants?: Prisma.PermissionGrantUncheckedUpdateManyWithoutGrantedByNestedInput
+  revokedGrants?: Prisma.PermissionGrantUncheckedUpdateManyWithoutRevokedByNestedInput
   noticeBroadcasts?: Prisma.NoticeBroadcastUncheckedUpdateManyWithoutSenderNestedInput
   calendarSeasonsCreated?: Prisma.CalendarSeasonUncheckedUpdateManyWithoutCreatedByNestedInput
   calendarSeasonsUpdated?: Prisma.CalendarSeasonUncheckedUpdateManyWithoutUpdatedByNestedInput
@@ -918,6 +939,16 @@ export type UserOrderByRelationAggregateInput = {
   _count?: Prisma.SortOrder
 }
 
+export type UserScalarRelationFilter = {
+  is?: Prisma.UserWhereInput
+  isNot?: Prisma.UserWhereInput
+}
+
+export type UserNullableScalarRelationFilter = {
+  is?: Prisma.UserWhereInput | null
+  isNot?: Prisma.UserWhereInput | null
+}
+
 export type UserCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
   email?: Prisma.SortOrder
@@ -1010,16 +1041,6 @@ export type UserSumOrderByAggregateInput = {
   failedLoginAttempts?: Prisma.SortOrder
 }
 
-export type UserScalarRelationFilter = {
-  is?: Prisma.UserWhereInput
-  isNot?: Prisma.UserWhereInput
-}
-
-export type UserNullableScalarRelationFilter = {
-  is?: Prisma.UserWhereInput | null
-  isNot?: Prisma.UserWhereInput | null
-}
-
 export type UserCreateNestedManyWithoutRoleInput = {
   create?: Prisma.XOR<Prisma.UserCreateWithoutRoleInput, Prisma.UserUncheckedCreateWithoutRoleInput> | Prisma.UserCreateWithoutRoleInput[] | Prisma.UserUncheckedCreateWithoutRoleInput[]
   connectOrCreate?: Prisma.UserCreateOrConnectWithoutRoleInput | Prisma.UserCreateOrConnectWithoutRoleInput[]
@@ -1062,12 +1083,52 @@ export type UserUncheckedUpdateManyWithoutRoleNestedInput = {
   deleteMany?: Prisma.UserScalarWhereInput | Prisma.UserScalarWhereInput[]
 }
 
-export type EnumUserStatusFieldUpdateOperationsInput = {
-  set?: $Enums.UserStatus
+export type UserCreateNestedOneWithoutReceivedGrantsInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutReceivedGrantsInput, Prisma.UserUncheckedCreateWithoutReceivedGrantsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutReceivedGrantsInput
+  connect?: Prisma.UserWhereUniqueInput
 }
 
-export type NullableDateTimeFieldUpdateOperationsInput = {
-  set?: Date | string | null
+export type UserCreateNestedOneWithoutGivenGrantsInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutGivenGrantsInput, Prisma.UserUncheckedCreateWithoutGivenGrantsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutGivenGrantsInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserCreateNestedOneWithoutRevokedGrantsInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutRevokedGrantsInput, Prisma.UserUncheckedCreateWithoutRevokedGrantsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutRevokedGrantsInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneRequiredWithoutReceivedGrantsNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutReceivedGrantsInput, Prisma.UserUncheckedCreateWithoutReceivedGrantsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutReceivedGrantsInput
+  upsert?: Prisma.UserUpsertWithoutReceivedGrantsInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutReceivedGrantsInput, Prisma.UserUpdateWithoutReceivedGrantsInput>, Prisma.UserUncheckedUpdateWithoutReceivedGrantsInput>
+}
+
+export type UserUpdateOneRequiredWithoutGivenGrantsNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutGivenGrantsInput, Prisma.UserUncheckedCreateWithoutGivenGrantsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutGivenGrantsInput
+  upsert?: Prisma.UserUpsertWithoutGivenGrantsInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutGivenGrantsInput, Prisma.UserUpdateWithoutGivenGrantsInput>, Prisma.UserUncheckedUpdateWithoutGivenGrantsInput>
+}
+
+export type UserUpdateOneWithoutRevokedGrantsNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutRevokedGrantsInput, Prisma.UserUncheckedCreateWithoutRevokedGrantsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutRevokedGrantsInput
+  upsert?: Prisma.UserUpsertWithoutRevokedGrantsInput
+  disconnect?: Prisma.UserWhereInput | boolean
+  delete?: Prisma.UserWhereInput | boolean
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutRevokedGrantsInput, Prisma.UserUpdateWithoutRevokedGrantsInput>, Prisma.UserUncheckedUpdateWithoutRevokedGrantsInput>
+}
+
+export type EnumUserStatusFieldUpdateOperationsInput = {
+  set?: $Enums.UserStatus
 }
 
 export type UserCreateNestedOneWithoutSessionsInput = {
@@ -1654,6 +1715,9 @@ export type UserCreateWithoutRoleInput = {
   sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
   reviewedDataUpdates?: Prisma.DataUpdateRequestCreateNestedManyWithoutReviewedByInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
+  receivedGrants?: Prisma.PermissionGrantCreateNestedManyWithoutUserInput
+  givenGrants?: Prisma.PermissionGrantCreateNestedManyWithoutGrantedByInput
+  revokedGrants?: Prisma.PermissionGrantCreateNestedManyWithoutRevokedByInput
   noticeBroadcasts?: Prisma.NoticeBroadcastCreateNestedManyWithoutSenderInput
   calendarSeasonsCreated?: Prisma.CalendarSeasonCreateNestedManyWithoutCreatedByInput
   calendarSeasonsUpdated?: Prisma.CalendarSeasonCreateNestedManyWithoutUpdatedByInput
@@ -1710,6 +1774,9 @@ export type UserUncheckedCreateWithoutRoleInput = {
   sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
   reviewedDataUpdates?: Prisma.DataUpdateRequestUncheckedCreateNestedManyWithoutReviewedByInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
+  receivedGrants?: Prisma.PermissionGrantUncheckedCreateNestedManyWithoutUserInput
+  givenGrants?: Prisma.PermissionGrantUncheckedCreateNestedManyWithoutGrantedByInput
+  revokedGrants?: Prisma.PermissionGrantUncheckedCreateNestedManyWithoutRevokedByInput
   noticeBroadcasts?: Prisma.NoticeBroadcastUncheckedCreateNestedManyWithoutSenderInput
   calendarSeasonsCreated?: Prisma.CalendarSeasonUncheckedCreateNestedManyWithoutCreatedByInput
   calendarSeasonsUpdated?: Prisma.CalendarSeasonUncheckedCreateNestedManyWithoutUpdatedByInput
@@ -1775,6 +1842,762 @@ export type UserScalarWhereInput = {
   lockoutUntil?: Prisma.DateTimeNullableFilter<"User"> | Date | string | null
 }
 
+export type UserCreateWithoutReceivedGrantsInput = {
+  id?: string
+  email: string
+  password: string
+  fullName: string
+  status?: $Enums.UserStatus
+  requiresPasswordChange?: boolean
+  setupGuide?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  lastLoginAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  ci?: string | null
+  ciHash?: string | null
+  phone?: string | null
+  address?: string | null
+  specialty?: string | null
+  recoveryEmail?: string | null
+  resetCode?: string | null
+  resetCodeExpiresAt?: Date | string | null
+  resetCodeAttempts?: number
+  failedLoginAttempts?: number
+  lockoutUntil?: Date | string | null
+  role: Prisma.RoleCreateNestedOneWithoutUsersInput
+  institution?: Prisma.InstitutionCreateNestedOneWithoutStaffInput
+  directedInstitution?: Prisma.InstitutionCreateNestedOneWithoutDirectorInput
+  classrooms?: Prisma.ClassroomCreateNestedManyWithoutAdvisorInput
+  teacherAssignments?: Prisma.TeacherAssignmentCreateNestedManyWithoutTeacherInput
+  scheduleSlots?: Prisma.ScheduleSlotCreateNestedManyWithoutTeacherInput
+  guardian?: Prisma.GuardianCreateNestedOneWithoutUserInput
+  student?: Prisma.StudentCreateNestedOneWithoutUserInput
+  attendancesMarked?: Prisma.AttendanceRecordCreateNestedManyWithoutMarkerInput
+  approvedJustifications?: Prisma.AttendanceJustificationCreateNestedManyWithoutApprovedByInput
+  originalSubstitutions?: Prisma.TeacherSubstitutionCreateNestedManyWithoutOriginalTeacherInput
+  assignedSubstitutions?: Prisma.TeacherSubstitutionCreateNestedManyWithoutSubstituteTeacherInput
+  createdSubstitutions?: Prisma.TeacherSubstitutionCreateNestedManyWithoutCreatedByInput
+  grantedGradeExtensions?: Prisma.GradeSubmissionExtensionCreateNestedManyWithoutGrantedByInput
+  receivedGradeExtensions?: Prisma.GradeSubmissionExtensionCreateNestedManyWithoutTeacherInput
+  verifiedTemporaryPasses?: Prisma.TemporaryPickupPassCreateNestedManyWithoutVerifiedByInput
+  carnetIssues?: Prisma.CarnetIssueCreateNestedManyWithoutIssuedByInput
+  verifiedDepartures?: Prisma.StudentDepartureCreateNestedManyWithoutVerifiedByInput
+  inspectorHallwayChecks?: Prisma.HallwayCheckLogCreateNestedManyWithoutInspectorInput
+  reportedDisciplinaryRecords?: Prisma.DisciplinaryRecordCreateNestedManyWithoutReportedByInput
+  issuedCitations?: Prisma.ParentCitationCreateNestedManyWithoutIssuedByInput
+  grades?: Prisma.GradeCreateNestedManyWithoutModifierInput
+  gradeAudits?: Prisma.GradeAuditCreateNestedManyWithoutChangerInput
+  auditLogs?: Prisma.AuditLogCreateNestedManyWithoutUserInput
+  sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
+  reviewedDataUpdates?: Prisma.DataUpdateRequestCreateNestedManyWithoutReviewedByInput
+  notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
+  givenGrants?: Prisma.PermissionGrantCreateNestedManyWithoutGrantedByInput
+  revokedGrants?: Prisma.PermissionGrantCreateNestedManyWithoutRevokedByInput
+  noticeBroadcasts?: Prisma.NoticeBroadcastCreateNestedManyWithoutSenderInput
+  calendarSeasonsCreated?: Prisma.CalendarSeasonCreateNestedManyWithoutCreatedByInput
+  calendarSeasonsUpdated?: Prisma.CalendarSeasonCreateNestedManyWithoutUpdatedByInput
+  calendarSeasonChanges?: Prisma.CalendarSeasonChangeCreateNestedManyWithoutUserInput
+  gradeExtensionRequests?: Prisma.GradeExtensionRequestCreateNestedManyWithoutTeacherInput
+  resolvedExtensionRequests?: Prisma.GradeExtensionRequestCreateNestedManyWithoutResolvedByInput
+}
+
+export type UserUncheckedCreateWithoutReceivedGrantsInput = {
+  id?: string
+  email: string
+  password: string
+  fullName: string
+  roleId: string
+  status?: $Enums.UserStatus
+  requiresPasswordChange?: boolean
+  setupGuide?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  lastLoginAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  ci?: string | null
+  ciHash?: string | null
+  phone?: string | null
+  address?: string | null
+  specialty?: string | null
+  institutionId?: string | null
+  guardianId?: string | null
+  studentId?: string | null
+  recoveryEmail?: string | null
+  resetCode?: string | null
+  resetCodeExpiresAt?: Date | string | null
+  resetCodeAttempts?: number
+  failedLoginAttempts?: number
+  lockoutUntil?: Date | string | null
+  directedInstitution?: Prisma.InstitutionUncheckedCreateNestedOneWithoutDirectorInput
+  classrooms?: Prisma.ClassroomUncheckedCreateNestedManyWithoutAdvisorInput
+  teacherAssignments?: Prisma.TeacherAssignmentUncheckedCreateNestedManyWithoutTeacherInput
+  scheduleSlots?: Prisma.ScheduleSlotUncheckedCreateNestedManyWithoutTeacherInput
+  attendancesMarked?: Prisma.AttendanceRecordUncheckedCreateNestedManyWithoutMarkerInput
+  approvedJustifications?: Prisma.AttendanceJustificationUncheckedCreateNestedManyWithoutApprovedByInput
+  originalSubstitutions?: Prisma.TeacherSubstitutionUncheckedCreateNestedManyWithoutOriginalTeacherInput
+  assignedSubstitutions?: Prisma.TeacherSubstitutionUncheckedCreateNestedManyWithoutSubstituteTeacherInput
+  createdSubstitutions?: Prisma.TeacherSubstitutionUncheckedCreateNestedManyWithoutCreatedByInput
+  grantedGradeExtensions?: Prisma.GradeSubmissionExtensionUncheckedCreateNestedManyWithoutGrantedByInput
+  receivedGradeExtensions?: Prisma.GradeSubmissionExtensionUncheckedCreateNestedManyWithoutTeacherInput
+  verifiedTemporaryPasses?: Prisma.TemporaryPickupPassUncheckedCreateNestedManyWithoutVerifiedByInput
+  carnetIssues?: Prisma.CarnetIssueUncheckedCreateNestedManyWithoutIssuedByInput
+  verifiedDepartures?: Prisma.StudentDepartureUncheckedCreateNestedManyWithoutVerifiedByInput
+  inspectorHallwayChecks?: Prisma.HallwayCheckLogUncheckedCreateNestedManyWithoutInspectorInput
+  reportedDisciplinaryRecords?: Prisma.DisciplinaryRecordUncheckedCreateNestedManyWithoutReportedByInput
+  issuedCitations?: Prisma.ParentCitationUncheckedCreateNestedManyWithoutIssuedByInput
+  grades?: Prisma.GradeUncheckedCreateNestedManyWithoutModifierInput
+  gradeAudits?: Prisma.GradeAuditUncheckedCreateNestedManyWithoutChangerInput
+  auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutUserInput
+  sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
+  reviewedDataUpdates?: Prisma.DataUpdateRequestUncheckedCreateNestedManyWithoutReviewedByInput
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
+  givenGrants?: Prisma.PermissionGrantUncheckedCreateNestedManyWithoutGrantedByInput
+  revokedGrants?: Prisma.PermissionGrantUncheckedCreateNestedManyWithoutRevokedByInput
+  noticeBroadcasts?: Prisma.NoticeBroadcastUncheckedCreateNestedManyWithoutSenderInput
+  calendarSeasonsCreated?: Prisma.CalendarSeasonUncheckedCreateNestedManyWithoutCreatedByInput
+  calendarSeasonsUpdated?: Prisma.CalendarSeasonUncheckedCreateNestedManyWithoutUpdatedByInput
+  calendarSeasonChanges?: Prisma.CalendarSeasonChangeUncheckedCreateNestedManyWithoutUserInput
+  gradeExtensionRequests?: Prisma.GradeExtensionRequestUncheckedCreateNestedManyWithoutTeacherInput
+  resolvedExtensionRequests?: Prisma.GradeExtensionRequestUncheckedCreateNestedManyWithoutResolvedByInput
+}
+
+export type UserCreateOrConnectWithoutReceivedGrantsInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutReceivedGrantsInput, Prisma.UserUncheckedCreateWithoutReceivedGrantsInput>
+}
+
+export type UserCreateWithoutGivenGrantsInput = {
+  id?: string
+  email: string
+  password: string
+  fullName: string
+  status?: $Enums.UserStatus
+  requiresPasswordChange?: boolean
+  setupGuide?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  lastLoginAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  ci?: string | null
+  ciHash?: string | null
+  phone?: string | null
+  address?: string | null
+  specialty?: string | null
+  recoveryEmail?: string | null
+  resetCode?: string | null
+  resetCodeExpiresAt?: Date | string | null
+  resetCodeAttempts?: number
+  failedLoginAttempts?: number
+  lockoutUntil?: Date | string | null
+  role: Prisma.RoleCreateNestedOneWithoutUsersInput
+  institution?: Prisma.InstitutionCreateNestedOneWithoutStaffInput
+  directedInstitution?: Prisma.InstitutionCreateNestedOneWithoutDirectorInput
+  classrooms?: Prisma.ClassroomCreateNestedManyWithoutAdvisorInput
+  teacherAssignments?: Prisma.TeacherAssignmentCreateNestedManyWithoutTeacherInput
+  scheduleSlots?: Prisma.ScheduleSlotCreateNestedManyWithoutTeacherInput
+  guardian?: Prisma.GuardianCreateNestedOneWithoutUserInput
+  student?: Prisma.StudentCreateNestedOneWithoutUserInput
+  attendancesMarked?: Prisma.AttendanceRecordCreateNestedManyWithoutMarkerInput
+  approvedJustifications?: Prisma.AttendanceJustificationCreateNestedManyWithoutApprovedByInput
+  originalSubstitutions?: Prisma.TeacherSubstitutionCreateNestedManyWithoutOriginalTeacherInput
+  assignedSubstitutions?: Prisma.TeacherSubstitutionCreateNestedManyWithoutSubstituteTeacherInput
+  createdSubstitutions?: Prisma.TeacherSubstitutionCreateNestedManyWithoutCreatedByInput
+  grantedGradeExtensions?: Prisma.GradeSubmissionExtensionCreateNestedManyWithoutGrantedByInput
+  receivedGradeExtensions?: Prisma.GradeSubmissionExtensionCreateNestedManyWithoutTeacherInput
+  verifiedTemporaryPasses?: Prisma.TemporaryPickupPassCreateNestedManyWithoutVerifiedByInput
+  carnetIssues?: Prisma.CarnetIssueCreateNestedManyWithoutIssuedByInput
+  verifiedDepartures?: Prisma.StudentDepartureCreateNestedManyWithoutVerifiedByInput
+  inspectorHallwayChecks?: Prisma.HallwayCheckLogCreateNestedManyWithoutInspectorInput
+  reportedDisciplinaryRecords?: Prisma.DisciplinaryRecordCreateNestedManyWithoutReportedByInput
+  issuedCitations?: Prisma.ParentCitationCreateNestedManyWithoutIssuedByInput
+  grades?: Prisma.GradeCreateNestedManyWithoutModifierInput
+  gradeAudits?: Prisma.GradeAuditCreateNestedManyWithoutChangerInput
+  auditLogs?: Prisma.AuditLogCreateNestedManyWithoutUserInput
+  sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
+  reviewedDataUpdates?: Prisma.DataUpdateRequestCreateNestedManyWithoutReviewedByInput
+  notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
+  receivedGrants?: Prisma.PermissionGrantCreateNestedManyWithoutUserInput
+  revokedGrants?: Prisma.PermissionGrantCreateNestedManyWithoutRevokedByInput
+  noticeBroadcasts?: Prisma.NoticeBroadcastCreateNestedManyWithoutSenderInput
+  calendarSeasonsCreated?: Prisma.CalendarSeasonCreateNestedManyWithoutCreatedByInput
+  calendarSeasonsUpdated?: Prisma.CalendarSeasonCreateNestedManyWithoutUpdatedByInput
+  calendarSeasonChanges?: Prisma.CalendarSeasonChangeCreateNestedManyWithoutUserInput
+  gradeExtensionRequests?: Prisma.GradeExtensionRequestCreateNestedManyWithoutTeacherInput
+  resolvedExtensionRequests?: Prisma.GradeExtensionRequestCreateNestedManyWithoutResolvedByInput
+}
+
+export type UserUncheckedCreateWithoutGivenGrantsInput = {
+  id?: string
+  email: string
+  password: string
+  fullName: string
+  roleId: string
+  status?: $Enums.UserStatus
+  requiresPasswordChange?: boolean
+  setupGuide?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  lastLoginAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  ci?: string | null
+  ciHash?: string | null
+  phone?: string | null
+  address?: string | null
+  specialty?: string | null
+  institutionId?: string | null
+  guardianId?: string | null
+  studentId?: string | null
+  recoveryEmail?: string | null
+  resetCode?: string | null
+  resetCodeExpiresAt?: Date | string | null
+  resetCodeAttempts?: number
+  failedLoginAttempts?: number
+  lockoutUntil?: Date | string | null
+  directedInstitution?: Prisma.InstitutionUncheckedCreateNestedOneWithoutDirectorInput
+  classrooms?: Prisma.ClassroomUncheckedCreateNestedManyWithoutAdvisorInput
+  teacherAssignments?: Prisma.TeacherAssignmentUncheckedCreateNestedManyWithoutTeacherInput
+  scheduleSlots?: Prisma.ScheduleSlotUncheckedCreateNestedManyWithoutTeacherInput
+  attendancesMarked?: Prisma.AttendanceRecordUncheckedCreateNestedManyWithoutMarkerInput
+  approvedJustifications?: Prisma.AttendanceJustificationUncheckedCreateNestedManyWithoutApprovedByInput
+  originalSubstitutions?: Prisma.TeacherSubstitutionUncheckedCreateNestedManyWithoutOriginalTeacherInput
+  assignedSubstitutions?: Prisma.TeacherSubstitutionUncheckedCreateNestedManyWithoutSubstituteTeacherInput
+  createdSubstitutions?: Prisma.TeacherSubstitutionUncheckedCreateNestedManyWithoutCreatedByInput
+  grantedGradeExtensions?: Prisma.GradeSubmissionExtensionUncheckedCreateNestedManyWithoutGrantedByInput
+  receivedGradeExtensions?: Prisma.GradeSubmissionExtensionUncheckedCreateNestedManyWithoutTeacherInput
+  verifiedTemporaryPasses?: Prisma.TemporaryPickupPassUncheckedCreateNestedManyWithoutVerifiedByInput
+  carnetIssues?: Prisma.CarnetIssueUncheckedCreateNestedManyWithoutIssuedByInput
+  verifiedDepartures?: Prisma.StudentDepartureUncheckedCreateNestedManyWithoutVerifiedByInput
+  inspectorHallwayChecks?: Prisma.HallwayCheckLogUncheckedCreateNestedManyWithoutInspectorInput
+  reportedDisciplinaryRecords?: Prisma.DisciplinaryRecordUncheckedCreateNestedManyWithoutReportedByInput
+  issuedCitations?: Prisma.ParentCitationUncheckedCreateNestedManyWithoutIssuedByInput
+  grades?: Prisma.GradeUncheckedCreateNestedManyWithoutModifierInput
+  gradeAudits?: Prisma.GradeAuditUncheckedCreateNestedManyWithoutChangerInput
+  auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutUserInput
+  sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
+  reviewedDataUpdates?: Prisma.DataUpdateRequestUncheckedCreateNestedManyWithoutReviewedByInput
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
+  receivedGrants?: Prisma.PermissionGrantUncheckedCreateNestedManyWithoutUserInput
+  revokedGrants?: Prisma.PermissionGrantUncheckedCreateNestedManyWithoutRevokedByInput
+  noticeBroadcasts?: Prisma.NoticeBroadcastUncheckedCreateNestedManyWithoutSenderInput
+  calendarSeasonsCreated?: Prisma.CalendarSeasonUncheckedCreateNestedManyWithoutCreatedByInput
+  calendarSeasonsUpdated?: Prisma.CalendarSeasonUncheckedCreateNestedManyWithoutUpdatedByInput
+  calendarSeasonChanges?: Prisma.CalendarSeasonChangeUncheckedCreateNestedManyWithoutUserInput
+  gradeExtensionRequests?: Prisma.GradeExtensionRequestUncheckedCreateNestedManyWithoutTeacherInput
+  resolvedExtensionRequests?: Prisma.GradeExtensionRequestUncheckedCreateNestedManyWithoutResolvedByInput
+}
+
+export type UserCreateOrConnectWithoutGivenGrantsInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutGivenGrantsInput, Prisma.UserUncheckedCreateWithoutGivenGrantsInput>
+}
+
+export type UserCreateWithoutRevokedGrantsInput = {
+  id?: string
+  email: string
+  password: string
+  fullName: string
+  status?: $Enums.UserStatus
+  requiresPasswordChange?: boolean
+  setupGuide?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  lastLoginAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  ci?: string | null
+  ciHash?: string | null
+  phone?: string | null
+  address?: string | null
+  specialty?: string | null
+  recoveryEmail?: string | null
+  resetCode?: string | null
+  resetCodeExpiresAt?: Date | string | null
+  resetCodeAttempts?: number
+  failedLoginAttempts?: number
+  lockoutUntil?: Date | string | null
+  role: Prisma.RoleCreateNestedOneWithoutUsersInput
+  institution?: Prisma.InstitutionCreateNestedOneWithoutStaffInput
+  directedInstitution?: Prisma.InstitutionCreateNestedOneWithoutDirectorInput
+  classrooms?: Prisma.ClassroomCreateNestedManyWithoutAdvisorInput
+  teacherAssignments?: Prisma.TeacherAssignmentCreateNestedManyWithoutTeacherInput
+  scheduleSlots?: Prisma.ScheduleSlotCreateNestedManyWithoutTeacherInput
+  guardian?: Prisma.GuardianCreateNestedOneWithoutUserInput
+  student?: Prisma.StudentCreateNestedOneWithoutUserInput
+  attendancesMarked?: Prisma.AttendanceRecordCreateNestedManyWithoutMarkerInput
+  approvedJustifications?: Prisma.AttendanceJustificationCreateNestedManyWithoutApprovedByInput
+  originalSubstitutions?: Prisma.TeacherSubstitutionCreateNestedManyWithoutOriginalTeacherInput
+  assignedSubstitutions?: Prisma.TeacherSubstitutionCreateNestedManyWithoutSubstituteTeacherInput
+  createdSubstitutions?: Prisma.TeacherSubstitutionCreateNestedManyWithoutCreatedByInput
+  grantedGradeExtensions?: Prisma.GradeSubmissionExtensionCreateNestedManyWithoutGrantedByInput
+  receivedGradeExtensions?: Prisma.GradeSubmissionExtensionCreateNestedManyWithoutTeacherInput
+  verifiedTemporaryPasses?: Prisma.TemporaryPickupPassCreateNestedManyWithoutVerifiedByInput
+  carnetIssues?: Prisma.CarnetIssueCreateNestedManyWithoutIssuedByInput
+  verifiedDepartures?: Prisma.StudentDepartureCreateNestedManyWithoutVerifiedByInput
+  inspectorHallwayChecks?: Prisma.HallwayCheckLogCreateNestedManyWithoutInspectorInput
+  reportedDisciplinaryRecords?: Prisma.DisciplinaryRecordCreateNestedManyWithoutReportedByInput
+  issuedCitations?: Prisma.ParentCitationCreateNestedManyWithoutIssuedByInput
+  grades?: Prisma.GradeCreateNestedManyWithoutModifierInput
+  gradeAudits?: Prisma.GradeAuditCreateNestedManyWithoutChangerInput
+  auditLogs?: Prisma.AuditLogCreateNestedManyWithoutUserInput
+  sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
+  reviewedDataUpdates?: Prisma.DataUpdateRequestCreateNestedManyWithoutReviewedByInput
+  notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
+  receivedGrants?: Prisma.PermissionGrantCreateNestedManyWithoutUserInput
+  givenGrants?: Prisma.PermissionGrantCreateNestedManyWithoutGrantedByInput
+  noticeBroadcasts?: Prisma.NoticeBroadcastCreateNestedManyWithoutSenderInput
+  calendarSeasonsCreated?: Prisma.CalendarSeasonCreateNestedManyWithoutCreatedByInput
+  calendarSeasonsUpdated?: Prisma.CalendarSeasonCreateNestedManyWithoutUpdatedByInput
+  calendarSeasonChanges?: Prisma.CalendarSeasonChangeCreateNestedManyWithoutUserInput
+  gradeExtensionRequests?: Prisma.GradeExtensionRequestCreateNestedManyWithoutTeacherInput
+  resolvedExtensionRequests?: Prisma.GradeExtensionRequestCreateNestedManyWithoutResolvedByInput
+}
+
+export type UserUncheckedCreateWithoutRevokedGrantsInput = {
+  id?: string
+  email: string
+  password: string
+  fullName: string
+  roleId: string
+  status?: $Enums.UserStatus
+  requiresPasswordChange?: boolean
+  setupGuide?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  lastLoginAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  ci?: string | null
+  ciHash?: string | null
+  phone?: string | null
+  address?: string | null
+  specialty?: string | null
+  institutionId?: string | null
+  guardianId?: string | null
+  studentId?: string | null
+  recoveryEmail?: string | null
+  resetCode?: string | null
+  resetCodeExpiresAt?: Date | string | null
+  resetCodeAttempts?: number
+  failedLoginAttempts?: number
+  lockoutUntil?: Date | string | null
+  directedInstitution?: Prisma.InstitutionUncheckedCreateNestedOneWithoutDirectorInput
+  classrooms?: Prisma.ClassroomUncheckedCreateNestedManyWithoutAdvisorInput
+  teacherAssignments?: Prisma.TeacherAssignmentUncheckedCreateNestedManyWithoutTeacherInput
+  scheduleSlots?: Prisma.ScheduleSlotUncheckedCreateNestedManyWithoutTeacherInput
+  attendancesMarked?: Prisma.AttendanceRecordUncheckedCreateNestedManyWithoutMarkerInput
+  approvedJustifications?: Prisma.AttendanceJustificationUncheckedCreateNestedManyWithoutApprovedByInput
+  originalSubstitutions?: Prisma.TeacherSubstitutionUncheckedCreateNestedManyWithoutOriginalTeacherInput
+  assignedSubstitutions?: Prisma.TeacherSubstitutionUncheckedCreateNestedManyWithoutSubstituteTeacherInput
+  createdSubstitutions?: Prisma.TeacherSubstitutionUncheckedCreateNestedManyWithoutCreatedByInput
+  grantedGradeExtensions?: Prisma.GradeSubmissionExtensionUncheckedCreateNestedManyWithoutGrantedByInput
+  receivedGradeExtensions?: Prisma.GradeSubmissionExtensionUncheckedCreateNestedManyWithoutTeacherInput
+  verifiedTemporaryPasses?: Prisma.TemporaryPickupPassUncheckedCreateNestedManyWithoutVerifiedByInput
+  carnetIssues?: Prisma.CarnetIssueUncheckedCreateNestedManyWithoutIssuedByInput
+  verifiedDepartures?: Prisma.StudentDepartureUncheckedCreateNestedManyWithoutVerifiedByInput
+  inspectorHallwayChecks?: Prisma.HallwayCheckLogUncheckedCreateNestedManyWithoutInspectorInput
+  reportedDisciplinaryRecords?: Prisma.DisciplinaryRecordUncheckedCreateNestedManyWithoutReportedByInput
+  issuedCitations?: Prisma.ParentCitationUncheckedCreateNestedManyWithoutIssuedByInput
+  grades?: Prisma.GradeUncheckedCreateNestedManyWithoutModifierInput
+  gradeAudits?: Prisma.GradeAuditUncheckedCreateNestedManyWithoutChangerInput
+  auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutUserInput
+  sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
+  reviewedDataUpdates?: Prisma.DataUpdateRequestUncheckedCreateNestedManyWithoutReviewedByInput
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
+  receivedGrants?: Prisma.PermissionGrantUncheckedCreateNestedManyWithoutUserInput
+  givenGrants?: Prisma.PermissionGrantUncheckedCreateNestedManyWithoutGrantedByInput
+  noticeBroadcasts?: Prisma.NoticeBroadcastUncheckedCreateNestedManyWithoutSenderInput
+  calendarSeasonsCreated?: Prisma.CalendarSeasonUncheckedCreateNestedManyWithoutCreatedByInput
+  calendarSeasonsUpdated?: Prisma.CalendarSeasonUncheckedCreateNestedManyWithoutUpdatedByInput
+  calendarSeasonChanges?: Prisma.CalendarSeasonChangeUncheckedCreateNestedManyWithoutUserInput
+  gradeExtensionRequests?: Prisma.GradeExtensionRequestUncheckedCreateNestedManyWithoutTeacherInput
+  resolvedExtensionRequests?: Prisma.GradeExtensionRequestUncheckedCreateNestedManyWithoutResolvedByInput
+}
+
+export type UserCreateOrConnectWithoutRevokedGrantsInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutRevokedGrantsInput, Prisma.UserUncheckedCreateWithoutRevokedGrantsInput>
+}
+
+export type UserUpsertWithoutReceivedGrantsInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutReceivedGrantsInput, Prisma.UserUncheckedUpdateWithoutReceivedGrantsInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutReceivedGrantsInput, Prisma.UserUncheckedCreateWithoutReceivedGrantsInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutReceivedGrantsInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutReceivedGrantsInput, Prisma.UserUncheckedUpdateWithoutReceivedGrantsInput>
+}
+
+export type UserUpdateWithoutReceivedGrantsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  password?: Prisma.StringFieldUpdateOperationsInput | string
+  fullName?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  requiresPasswordChange?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  setupGuide?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  ci?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ciHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  specialty?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  recoveryEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  resetCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  resetCodeExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  resetCodeAttempts?: Prisma.IntFieldUpdateOperationsInput | number
+  failedLoginAttempts?: Prisma.IntFieldUpdateOperationsInput | number
+  lockoutUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  role?: Prisma.RoleUpdateOneRequiredWithoutUsersNestedInput
+  institution?: Prisma.InstitutionUpdateOneWithoutStaffNestedInput
+  directedInstitution?: Prisma.InstitutionUpdateOneWithoutDirectorNestedInput
+  classrooms?: Prisma.ClassroomUpdateManyWithoutAdvisorNestedInput
+  teacherAssignments?: Prisma.TeacherAssignmentUpdateManyWithoutTeacherNestedInput
+  scheduleSlots?: Prisma.ScheduleSlotUpdateManyWithoutTeacherNestedInput
+  guardian?: Prisma.GuardianUpdateOneWithoutUserNestedInput
+  student?: Prisma.StudentUpdateOneWithoutUserNestedInput
+  attendancesMarked?: Prisma.AttendanceRecordUpdateManyWithoutMarkerNestedInput
+  approvedJustifications?: Prisma.AttendanceJustificationUpdateManyWithoutApprovedByNestedInput
+  originalSubstitutions?: Prisma.TeacherSubstitutionUpdateManyWithoutOriginalTeacherNestedInput
+  assignedSubstitutions?: Prisma.TeacherSubstitutionUpdateManyWithoutSubstituteTeacherNestedInput
+  createdSubstitutions?: Prisma.TeacherSubstitutionUpdateManyWithoutCreatedByNestedInput
+  grantedGradeExtensions?: Prisma.GradeSubmissionExtensionUpdateManyWithoutGrantedByNestedInput
+  receivedGradeExtensions?: Prisma.GradeSubmissionExtensionUpdateManyWithoutTeacherNestedInput
+  verifiedTemporaryPasses?: Prisma.TemporaryPickupPassUpdateManyWithoutVerifiedByNestedInput
+  carnetIssues?: Prisma.CarnetIssueUpdateManyWithoutIssuedByNestedInput
+  verifiedDepartures?: Prisma.StudentDepartureUpdateManyWithoutVerifiedByNestedInput
+  inspectorHallwayChecks?: Prisma.HallwayCheckLogUpdateManyWithoutInspectorNestedInput
+  reportedDisciplinaryRecords?: Prisma.DisciplinaryRecordUpdateManyWithoutReportedByNestedInput
+  issuedCitations?: Prisma.ParentCitationUpdateManyWithoutIssuedByNestedInput
+  grades?: Prisma.GradeUpdateManyWithoutModifierNestedInput
+  gradeAudits?: Prisma.GradeAuditUpdateManyWithoutChangerNestedInput
+  auditLogs?: Prisma.AuditLogUpdateManyWithoutUserNestedInput
+  sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
+  reviewedDataUpdates?: Prisma.DataUpdateRequestUpdateManyWithoutReviewedByNestedInput
+  notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
+  givenGrants?: Prisma.PermissionGrantUpdateManyWithoutGrantedByNestedInput
+  revokedGrants?: Prisma.PermissionGrantUpdateManyWithoutRevokedByNestedInput
+  noticeBroadcasts?: Prisma.NoticeBroadcastUpdateManyWithoutSenderNestedInput
+  calendarSeasonsCreated?: Prisma.CalendarSeasonUpdateManyWithoutCreatedByNestedInput
+  calendarSeasonsUpdated?: Prisma.CalendarSeasonUpdateManyWithoutUpdatedByNestedInput
+  calendarSeasonChanges?: Prisma.CalendarSeasonChangeUpdateManyWithoutUserNestedInput
+  gradeExtensionRequests?: Prisma.GradeExtensionRequestUpdateManyWithoutTeacherNestedInput
+  resolvedExtensionRequests?: Prisma.GradeExtensionRequestUpdateManyWithoutResolvedByNestedInput
+}
+
+export type UserUncheckedUpdateWithoutReceivedGrantsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  password?: Prisma.StringFieldUpdateOperationsInput | string
+  fullName?: Prisma.StringFieldUpdateOperationsInput | string
+  roleId?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  requiresPasswordChange?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  setupGuide?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  ci?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ciHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  specialty?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  institutionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  guardianId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  studentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  recoveryEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  resetCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  resetCodeExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  resetCodeAttempts?: Prisma.IntFieldUpdateOperationsInput | number
+  failedLoginAttempts?: Prisma.IntFieldUpdateOperationsInput | number
+  lockoutUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  directedInstitution?: Prisma.InstitutionUncheckedUpdateOneWithoutDirectorNestedInput
+  classrooms?: Prisma.ClassroomUncheckedUpdateManyWithoutAdvisorNestedInput
+  teacherAssignments?: Prisma.TeacherAssignmentUncheckedUpdateManyWithoutTeacherNestedInput
+  scheduleSlots?: Prisma.ScheduleSlotUncheckedUpdateManyWithoutTeacherNestedInput
+  attendancesMarked?: Prisma.AttendanceRecordUncheckedUpdateManyWithoutMarkerNestedInput
+  approvedJustifications?: Prisma.AttendanceJustificationUncheckedUpdateManyWithoutApprovedByNestedInput
+  originalSubstitutions?: Prisma.TeacherSubstitutionUncheckedUpdateManyWithoutOriginalTeacherNestedInput
+  assignedSubstitutions?: Prisma.TeacherSubstitutionUncheckedUpdateManyWithoutSubstituteTeacherNestedInput
+  createdSubstitutions?: Prisma.TeacherSubstitutionUncheckedUpdateManyWithoutCreatedByNestedInput
+  grantedGradeExtensions?: Prisma.GradeSubmissionExtensionUncheckedUpdateManyWithoutGrantedByNestedInput
+  receivedGradeExtensions?: Prisma.GradeSubmissionExtensionUncheckedUpdateManyWithoutTeacherNestedInput
+  verifiedTemporaryPasses?: Prisma.TemporaryPickupPassUncheckedUpdateManyWithoutVerifiedByNestedInput
+  carnetIssues?: Prisma.CarnetIssueUncheckedUpdateManyWithoutIssuedByNestedInput
+  verifiedDepartures?: Prisma.StudentDepartureUncheckedUpdateManyWithoutVerifiedByNestedInput
+  inspectorHallwayChecks?: Prisma.HallwayCheckLogUncheckedUpdateManyWithoutInspectorNestedInput
+  reportedDisciplinaryRecords?: Prisma.DisciplinaryRecordUncheckedUpdateManyWithoutReportedByNestedInput
+  issuedCitations?: Prisma.ParentCitationUncheckedUpdateManyWithoutIssuedByNestedInput
+  grades?: Prisma.GradeUncheckedUpdateManyWithoutModifierNestedInput
+  gradeAudits?: Prisma.GradeAuditUncheckedUpdateManyWithoutChangerNestedInput
+  auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutUserNestedInput
+  sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
+  reviewedDataUpdates?: Prisma.DataUpdateRequestUncheckedUpdateManyWithoutReviewedByNestedInput
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
+  givenGrants?: Prisma.PermissionGrantUncheckedUpdateManyWithoutGrantedByNestedInput
+  revokedGrants?: Prisma.PermissionGrantUncheckedUpdateManyWithoutRevokedByNestedInput
+  noticeBroadcasts?: Prisma.NoticeBroadcastUncheckedUpdateManyWithoutSenderNestedInput
+  calendarSeasonsCreated?: Prisma.CalendarSeasonUncheckedUpdateManyWithoutCreatedByNestedInput
+  calendarSeasonsUpdated?: Prisma.CalendarSeasonUncheckedUpdateManyWithoutUpdatedByNestedInput
+  calendarSeasonChanges?: Prisma.CalendarSeasonChangeUncheckedUpdateManyWithoutUserNestedInput
+  gradeExtensionRequests?: Prisma.GradeExtensionRequestUncheckedUpdateManyWithoutTeacherNestedInput
+  resolvedExtensionRequests?: Prisma.GradeExtensionRequestUncheckedUpdateManyWithoutResolvedByNestedInput
+}
+
+export type UserUpsertWithoutGivenGrantsInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutGivenGrantsInput, Prisma.UserUncheckedUpdateWithoutGivenGrantsInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutGivenGrantsInput, Prisma.UserUncheckedCreateWithoutGivenGrantsInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutGivenGrantsInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutGivenGrantsInput, Prisma.UserUncheckedUpdateWithoutGivenGrantsInput>
+}
+
+export type UserUpdateWithoutGivenGrantsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  password?: Prisma.StringFieldUpdateOperationsInput | string
+  fullName?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  requiresPasswordChange?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  setupGuide?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  ci?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ciHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  specialty?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  recoveryEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  resetCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  resetCodeExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  resetCodeAttempts?: Prisma.IntFieldUpdateOperationsInput | number
+  failedLoginAttempts?: Prisma.IntFieldUpdateOperationsInput | number
+  lockoutUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  role?: Prisma.RoleUpdateOneRequiredWithoutUsersNestedInput
+  institution?: Prisma.InstitutionUpdateOneWithoutStaffNestedInput
+  directedInstitution?: Prisma.InstitutionUpdateOneWithoutDirectorNestedInput
+  classrooms?: Prisma.ClassroomUpdateManyWithoutAdvisorNestedInput
+  teacherAssignments?: Prisma.TeacherAssignmentUpdateManyWithoutTeacherNestedInput
+  scheduleSlots?: Prisma.ScheduleSlotUpdateManyWithoutTeacherNestedInput
+  guardian?: Prisma.GuardianUpdateOneWithoutUserNestedInput
+  student?: Prisma.StudentUpdateOneWithoutUserNestedInput
+  attendancesMarked?: Prisma.AttendanceRecordUpdateManyWithoutMarkerNestedInput
+  approvedJustifications?: Prisma.AttendanceJustificationUpdateManyWithoutApprovedByNestedInput
+  originalSubstitutions?: Prisma.TeacherSubstitutionUpdateManyWithoutOriginalTeacherNestedInput
+  assignedSubstitutions?: Prisma.TeacherSubstitutionUpdateManyWithoutSubstituteTeacherNestedInput
+  createdSubstitutions?: Prisma.TeacherSubstitutionUpdateManyWithoutCreatedByNestedInput
+  grantedGradeExtensions?: Prisma.GradeSubmissionExtensionUpdateManyWithoutGrantedByNestedInput
+  receivedGradeExtensions?: Prisma.GradeSubmissionExtensionUpdateManyWithoutTeacherNestedInput
+  verifiedTemporaryPasses?: Prisma.TemporaryPickupPassUpdateManyWithoutVerifiedByNestedInput
+  carnetIssues?: Prisma.CarnetIssueUpdateManyWithoutIssuedByNestedInput
+  verifiedDepartures?: Prisma.StudentDepartureUpdateManyWithoutVerifiedByNestedInput
+  inspectorHallwayChecks?: Prisma.HallwayCheckLogUpdateManyWithoutInspectorNestedInput
+  reportedDisciplinaryRecords?: Prisma.DisciplinaryRecordUpdateManyWithoutReportedByNestedInput
+  issuedCitations?: Prisma.ParentCitationUpdateManyWithoutIssuedByNestedInput
+  grades?: Prisma.GradeUpdateManyWithoutModifierNestedInput
+  gradeAudits?: Prisma.GradeAuditUpdateManyWithoutChangerNestedInput
+  auditLogs?: Prisma.AuditLogUpdateManyWithoutUserNestedInput
+  sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
+  reviewedDataUpdates?: Prisma.DataUpdateRequestUpdateManyWithoutReviewedByNestedInput
+  notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
+  receivedGrants?: Prisma.PermissionGrantUpdateManyWithoutUserNestedInput
+  revokedGrants?: Prisma.PermissionGrantUpdateManyWithoutRevokedByNestedInput
+  noticeBroadcasts?: Prisma.NoticeBroadcastUpdateManyWithoutSenderNestedInput
+  calendarSeasonsCreated?: Prisma.CalendarSeasonUpdateManyWithoutCreatedByNestedInput
+  calendarSeasonsUpdated?: Prisma.CalendarSeasonUpdateManyWithoutUpdatedByNestedInput
+  calendarSeasonChanges?: Prisma.CalendarSeasonChangeUpdateManyWithoutUserNestedInput
+  gradeExtensionRequests?: Prisma.GradeExtensionRequestUpdateManyWithoutTeacherNestedInput
+  resolvedExtensionRequests?: Prisma.GradeExtensionRequestUpdateManyWithoutResolvedByNestedInput
+}
+
+export type UserUncheckedUpdateWithoutGivenGrantsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  password?: Prisma.StringFieldUpdateOperationsInput | string
+  fullName?: Prisma.StringFieldUpdateOperationsInput | string
+  roleId?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  requiresPasswordChange?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  setupGuide?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  ci?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ciHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  specialty?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  institutionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  guardianId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  studentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  recoveryEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  resetCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  resetCodeExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  resetCodeAttempts?: Prisma.IntFieldUpdateOperationsInput | number
+  failedLoginAttempts?: Prisma.IntFieldUpdateOperationsInput | number
+  lockoutUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  directedInstitution?: Prisma.InstitutionUncheckedUpdateOneWithoutDirectorNestedInput
+  classrooms?: Prisma.ClassroomUncheckedUpdateManyWithoutAdvisorNestedInput
+  teacherAssignments?: Prisma.TeacherAssignmentUncheckedUpdateManyWithoutTeacherNestedInput
+  scheduleSlots?: Prisma.ScheduleSlotUncheckedUpdateManyWithoutTeacherNestedInput
+  attendancesMarked?: Prisma.AttendanceRecordUncheckedUpdateManyWithoutMarkerNestedInput
+  approvedJustifications?: Prisma.AttendanceJustificationUncheckedUpdateManyWithoutApprovedByNestedInput
+  originalSubstitutions?: Prisma.TeacherSubstitutionUncheckedUpdateManyWithoutOriginalTeacherNestedInput
+  assignedSubstitutions?: Prisma.TeacherSubstitutionUncheckedUpdateManyWithoutSubstituteTeacherNestedInput
+  createdSubstitutions?: Prisma.TeacherSubstitutionUncheckedUpdateManyWithoutCreatedByNestedInput
+  grantedGradeExtensions?: Prisma.GradeSubmissionExtensionUncheckedUpdateManyWithoutGrantedByNestedInput
+  receivedGradeExtensions?: Prisma.GradeSubmissionExtensionUncheckedUpdateManyWithoutTeacherNestedInput
+  verifiedTemporaryPasses?: Prisma.TemporaryPickupPassUncheckedUpdateManyWithoutVerifiedByNestedInput
+  carnetIssues?: Prisma.CarnetIssueUncheckedUpdateManyWithoutIssuedByNestedInput
+  verifiedDepartures?: Prisma.StudentDepartureUncheckedUpdateManyWithoutVerifiedByNestedInput
+  inspectorHallwayChecks?: Prisma.HallwayCheckLogUncheckedUpdateManyWithoutInspectorNestedInput
+  reportedDisciplinaryRecords?: Prisma.DisciplinaryRecordUncheckedUpdateManyWithoutReportedByNestedInput
+  issuedCitations?: Prisma.ParentCitationUncheckedUpdateManyWithoutIssuedByNestedInput
+  grades?: Prisma.GradeUncheckedUpdateManyWithoutModifierNestedInput
+  gradeAudits?: Prisma.GradeAuditUncheckedUpdateManyWithoutChangerNestedInput
+  auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutUserNestedInput
+  sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
+  reviewedDataUpdates?: Prisma.DataUpdateRequestUncheckedUpdateManyWithoutReviewedByNestedInput
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
+  receivedGrants?: Prisma.PermissionGrantUncheckedUpdateManyWithoutUserNestedInput
+  revokedGrants?: Prisma.PermissionGrantUncheckedUpdateManyWithoutRevokedByNestedInput
+  noticeBroadcasts?: Prisma.NoticeBroadcastUncheckedUpdateManyWithoutSenderNestedInput
+  calendarSeasonsCreated?: Prisma.CalendarSeasonUncheckedUpdateManyWithoutCreatedByNestedInput
+  calendarSeasonsUpdated?: Prisma.CalendarSeasonUncheckedUpdateManyWithoutUpdatedByNestedInput
+  calendarSeasonChanges?: Prisma.CalendarSeasonChangeUncheckedUpdateManyWithoutUserNestedInput
+  gradeExtensionRequests?: Prisma.GradeExtensionRequestUncheckedUpdateManyWithoutTeacherNestedInput
+  resolvedExtensionRequests?: Prisma.GradeExtensionRequestUncheckedUpdateManyWithoutResolvedByNestedInput
+}
+
+export type UserUpsertWithoutRevokedGrantsInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutRevokedGrantsInput, Prisma.UserUncheckedUpdateWithoutRevokedGrantsInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutRevokedGrantsInput, Prisma.UserUncheckedCreateWithoutRevokedGrantsInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutRevokedGrantsInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutRevokedGrantsInput, Prisma.UserUncheckedUpdateWithoutRevokedGrantsInput>
+}
+
+export type UserUpdateWithoutRevokedGrantsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  password?: Prisma.StringFieldUpdateOperationsInput | string
+  fullName?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  requiresPasswordChange?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  setupGuide?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  ci?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ciHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  specialty?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  recoveryEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  resetCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  resetCodeExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  resetCodeAttempts?: Prisma.IntFieldUpdateOperationsInput | number
+  failedLoginAttempts?: Prisma.IntFieldUpdateOperationsInput | number
+  lockoutUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  role?: Prisma.RoleUpdateOneRequiredWithoutUsersNestedInput
+  institution?: Prisma.InstitutionUpdateOneWithoutStaffNestedInput
+  directedInstitution?: Prisma.InstitutionUpdateOneWithoutDirectorNestedInput
+  classrooms?: Prisma.ClassroomUpdateManyWithoutAdvisorNestedInput
+  teacherAssignments?: Prisma.TeacherAssignmentUpdateManyWithoutTeacherNestedInput
+  scheduleSlots?: Prisma.ScheduleSlotUpdateManyWithoutTeacherNestedInput
+  guardian?: Prisma.GuardianUpdateOneWithoutUserNestedInput
+  student?: Prisma.StudentUpdateOneWithoutUserNestedInput
+  attendancesMarked?: Prisma.AttendanceRecordUpdateManyWithoutMarkerNestedInput
+  approvedJustifications?: Prisma.AttendanceJustificationUpdateManyWithoutApprovedByNestedInput
+  originalSubstitutions?: Prisma.TeacherSubstitutionUpdateManyWithoutOriginalTeacherNestedInput
+  assignedSubstitutions?: Prisma.TeacherSubstitutionUpdateManyWithoutSubstituteTeacherNestedInput
+  createdSubstitutions?: Prisma.TeacherSubstitutionUpdateManyWithoutCreatedByNestedInput
+  grantedGradeExtensions?: Prisma.GradeSubmissionExtensionUpdateManyWithoutGrantedByNestedInput
+  receivedGradeExtensions?: Prisma.GradeSubmissionExtensionUpdateManyWithoutTeacherNestedInput
+  verifiedTemporaryPasses?: Prisma.TemporaryPickupPassUpdateManyWithoutVerifiedByNestedInput
+  carnetIssues?: Prisma.CarnetIssueUpdateManyWithoutIssuedByNestedInput
+  verifiedDepartures?: Prisma.StudentDepartureUpdateManyWithoutVerifiedByNestedInput
+  inspectorHallwayChecks?: Prisma.HallwayCheckLogUpdateManyWithoutInspectorNestedInput
+  reportedDisciplinaryRecords?: Prisma.DisciplinaryRecordUpdateManyWithoutReportedByNestedInput
+  issuedCitations?: Prisma.ParentCitationUpdateManyWithoutIssuedByNestedInput
+  grades?: Prisma.GradeUpdateManyWithoutModifierNestedInput
+  gradeAudits?: Prisma.GradeAuditUpdateManyWithoutChangerNestedInput
+  auditLogs?: Prisma.AuditLogUpdateManyWithoutUserNestedInput
+  sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
+  reviewedDataUpdates?: Prisma.DataUpdateRequestUpdateManyWithoutReviewedByNestedInput
+  notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
+  receivedGrants?: Prisma.PermissionGrantUpdateManyWithoutUserNestedInput
+  givenGrants?: Prisma.PermissionGrantUpdateManyWithoutGrantedByNestedInput
+  noticeBroadcasts?: Prisma.NoticeBroadcastUpdateManyWithoutSenderNestedInput
+  calendarSeasonsCreated?: Prisma.CalendarSeasonUpdateManyWithoutCreatedByNestedInput
+  calendarSeasonsUpdated?: Prisma.CalendarSeasonUpdateManyWithoutUpdatedByNestedInput
+  calendarSeasonChanges?: Prisma.CalendarSeasonChangeUpdateManyWithoutUserNestedInput
+  gradeExtensionRequests?: Prisma.GradeExtensionRequestUpdateManyWithoutTeacherNestedInput
+  resolvedExtensionRequests?: Prisma.GradeExtensionRequestUpdateManyWithoutResolvedByNestedInput
+}
+
+export type UserUncheckedUpdateWithoutRevokedGrantsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  password?: Prisma.StringFieldUpdateOperationsInput | string
+  fullName?: Prisma.StringFieldUpdateOperationsInput | string
+  roleId?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  requiresPasswordChange?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  setupGuide?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  ci?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ciHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  specialty?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  institutionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  guardianId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  studentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  recoveryEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  resetCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  resetCodeExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  resetCodeAttempts?: Prisma.IntFieldUpdateOperationsInput | number
+  failedLoginAttempts?: Prisma.IntFieldUpdateOperationsInput | number
+  lockoutUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  directedInstitution?: Prisma.InstitutionUncheckedUpdateOneWithoutDirectorNestedInput
+  classrooms?: Prisma.ClassroomUncheckedUpdateManyWithoutAdvisorNestedInput
+  teacherAssignments?: Prisma.TeacherAssignmentUncheckedUpdateManyWithoutTeacherNestedInput
+  scheduleSlots?: Prisma.ScheduleSlotUncheckedUpdateManyWithoutTeacherNestedInput
+  attendancesMarked?: Prisma.AttendanceRecordUncheckedUpdateManyWithoutMarkerNestedInput
+  approvedJustifications?: Prisma.AttendanceJustificationUncheckedUpdateManyWithoutApprovedByNestedInput
+  originalSubstitutions?: Prisma.TeacherSubstitutionUncheckedUpdateManyWithoutOriginalTeacherNestedInput
+  assignedSubstitutions?: Prisma.TeacherSubstitutionUncheckedUpdateManyWithoutSubstituteTeacherNestedInput
+  createdSubstitutions?: Prisma.TeacherSubstitutionUncheckedUpdateManyWithoutCreatedByNestedInput
+  grantedGradeExtensions?: Prisma.GradeSubmissionExtensionUncheckedUpdateManyWithoutGrantedByNestedInput
+  receivedGradeExtensions?: Prisma.GradeSubmissionExtensionUncheckedUpdateManyWithoutTeacherNestedInput
+  verifiedTemporaryPasses?: Prisma.TemporaryPickupPassUncheckedUpdateManyWithoutVerifiedByNestedInput
+  carnetIssues?: Prisma.CarnetIssueUncheckedUpdateManyWithoutIssuedByNestedInput
+  verifiedDepartures?: Prisma.StudentDepartureUncheckedUpdateManyWithoutVerifiedByNestedInput
+  inspectorHallwayChecks?: Prisma.HallwayCheckLogUncheckedUpdateManyWithoutInspectorNestedInput
+  reportedDisciplinaryRecords?: Prisma.DisciplinaryRecordUncheckedUpdateManyWithoutReportedByNestedInput
+  issuedCitations?: Prisma.ParentCitationUncheckedUpdateManyWithoutIssuedByNestedInput
+  grades?: Prisma.GradeUncheckedUpdateManyWithoutModifierNestedInput
+  gradeAudits?: Prisma.GradeAuditUncheckedUpdateManyWithoutChangerNestedInput
+  auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutUserNestedInput
+  sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
+  reviewedDataUpdates?: Prisma.DataUpdateRequestUncheckedUpdateManyWithoutReviewedByNestedInput
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
+  receivedGrants?: Prisma.PermissionGrantUncheckedUpdateManyWithoutUserNestedInput
+  givenGrants?: Prisma.PermissionGrantUncheckedUpdateManyWithoutGrantedByNestedInput
+  noticeBroadcasts?: Prisma.NoticeBroadcastUncheckedUpdateManyWithoutSenderNestedInput
+  calendarSeasonsCreated?: Prisma.CalendarSeasonUncheckedUpdateManyWithoutCreatedByNestedInput
+  calendarSeasonsUpdated?: Prisma.CalendarSeasonUncheckedUpdateManyWithoutUpdatedByNestedInput
+  calendarSeasonChanges?: Prisma.CalendarSeasonChangeUncheckedUpdateManyWithoutUserNestedInput
+  gradeExtensionRequests?: Prisma.GradeExtensionRequestUncheckedUpdateManyWithoutTeacherNestedInput
+  resolvedExtensionRequests?: Prisma.GradeExtensionRequestUncheckedUpdateManyWithoutResolvedByNestedInput
+}
+
 export type UserCreateWithoutSessionsInput = {
   id?: string
   email: string
@@ -1823,6 +2646,9 @@ export type UserCreateWithoutSessionsInput = {
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutUserInput
   reviewedDataUpdates?: Prisma.DataUpdateRequestCreateNestedManyWithoutReviewedByInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
+  receivedGrants?: Prisma.PermissionGrantCreateNestedManyWithoutUserInput
+  givenGrants?: Prisma.PermissionGrantCreateNestedManyWithoutGrantedByInput
+  revokedGrants?: Prisma.PermissionGrantCreateNestedManyWithoutRevokedByInput
   noticeBroadcasts?: Prisma.NoticeBroadcastCreateNestedManyWithoutSenderInput
   calendarSeasonsCreated?: Prisma.CalendarSeasonCreateNestedManyWithoutCreatedByInput
   calendarSeasonsUpdated?: Prisma.CalendarSeasonCreateNestedManyWithoutUpdatedByInput
@@ -1879,6 +2705,9 @@ export type UserUncheckedCreateWithoutSessionsInput = {
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutUserInput
   reviewedDataUpdates?: Prisma.DataUpdateRequestUncheckedCreateNestedManyWithoutReviewedByInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
+  receivedGrants?: Prisma.PermissionGrantUncheckedCreateNestedManyWithoutUserInput
+  givenGrants?: Prisma.PermissionGrantUncheckedCreateNestedManyWithoutGrantedByInput
+  revokedGrants?: Prisma.PermissionGrantUncheckedCreateNestedManyWithoutRevokedByInput
   noticeBroadcasts?: Prisma.NoticeBroadcastUncheckedCreateNestedManyWithoutSenderInput
   calendarSeasonsCreated?: Prisma.CalendarSeasonUncheckedCreateNestedManyWithoutCreatedByInput
   calendarSeasonsUpdated?: Prisma.CalendarSeasonUncheckedCreateNestedManyWithoutUpdatedByInput
@@ -1951,6 +2780,9 @@ export type UserUpdateWithoutSessionsInput = {
   auditLogs?: Prisma.AuditLogUpdateManyWithoutUserNestedInput
   reviewedDataUpdates?: Prisma.DataUpdateRequestUpdateManyWithoutReviewedByNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
+  receivedGrants?: Prisma.PermissionGrantUpdateManyWithoutUserNestedInput
+  givenGrants?: Prisma.PermissionGrantUpdateManyWithoutGrantedByNestedInput
+  revokedGrants?: Prisma.PermissionGrantUpdateManyWithoutRevokedByNestedInput
   noticeBroadcasts?: Prisma.NoticeBroadcastUpdateManyWithoutSenderNestedInput
   calendarSeasonsCreated?: Prisma.CalendarSeasonUpdateManyWithoutCreatedByNestedInput
   calendarSeasonsUpdated?: Prisma.CalendarSeasonUpdateManyWithoutUpdatedByNestedInput
@@ -2007,6 +2839,9 @@ export type UserUncheckedUpdateWithoutSessionsInput = {
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutUserNestedInput
   reviewedDataUpdates?: Prisma.DataUpdateRequestUncheckedUpdateManyWithoutReviewedByNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
+  receivedGrants?: Prisma.PermissionGrantUncheckedUpdateManyWithoutUserNestedInput
+  givenGrants?: Prisma.PermissionGrantUncheckedUpdateManyWithoutGrantedByNestedInput
+  revokedGrants?: Prisma.PermissionGrantUncheckedUpdateManyWithoutRevokedByNestedInput
   noticeBroadcasts?: Prisma.NoticeBroadcastUncheckedUpdateManyWithoutSenderNestedInput
   calendarSeasonsCreated?: Prisma.CalendarSeasonUncheckedUpdateManyWithoutCreatedByNestedInput
   calendarSeasonsUpdated?: Prisma.CalendarSeasonUncheckedUpdateManyWithoutUpdatedByNestedInput
@@ -2063,6 +2898,9 @@ export type UserCreateWithoutDirectedInstitutionInput = {
   sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
   reviewedDataUpdates?: Prisma.DataUpdateRequestCreateNestedManyWithoutReviewedByInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
+  receivedGrants?: Prisma.PermissionGrantCreateNestedManyWithoutUserInput
+  givenGrants?: Prisma.PermissionGrantCreateNestedManyWithoutGrantedByInput
+  revokedGrants?: Prisma.PermissionGrantCreateNestedManyWithoutRevokedByInput
   noticeBroadcasts?: Prisma.NoticeBroadcastCreateNestedManyWithoutSenderInput
   calendarSeasonsCreated?: Prisma.CalendarSeasonCreateNestedManyWithoutCreatedByInput
   calendarSeasonsUpdated?: Prisma.CalendarSeasonCreateNestedManyWithoutUpdatedByInput
@@ -2119,6 +2957,9 @@ export type UserUncheckedCreateWithoutDirectedInstitutionInput = {
   sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
   reviewedDataUpdates?: Prisma.DataUpdateRequestUncheckedCreateNestedManyWithoutReviewedByInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
+  receivedGrants?: Prisma.PermissionGrantUncheckedCreateNestedManyWithoutUserInput
+  givenGrants?: Prisma.PermissionGrantUncheckedCreateNestedManyWithoutGrantedByInput
+  revokedGrants?: Prisma.PermissionGrantUncheckedCreateNestedManyWithoutRevokedByInput
   noticeBroadcasts?: Prisma.NoticeBroadcastUncheckedCreateNestedManyWithoutSenderInput
   calendarSeasonsCreated?: Prisma.CalendarSeasonUncheckedCreateNestedManyWithoutCreatedByInput
   calendarSeasonsUpdated?: Prisma.CalendarSeasonUncheckedCreateNestedManyWithoutUpdatedByInput
@@ -2180,6 +3021,9 @@ export type UserCreateWithoutInstitutionInput = {
   sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
   reviewedDataUpdates?: Prisma.DataUpdateRequestCreateNestedManyWithoutReviewedByInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
+  receivedGrants?: Prisma.PermissionGrantCreateNestedManyWithoutUserInput
+  givenGrants?: Prisma.PermissionGrantCreateNestedManyWithoutGrantedByInput
+  revokedGrants?: Prisma.PermissionGrantCreateNestedManyWithoutRevokedByInput
   noticeBroadcasts?: Prisma.NoticeBroadcastCreateNestedManyWithoutSenderInput
   calendarSeasonsCreated?: Prisma.CalendarSeasonCreateNestedManyWithoutCreatedByInput
   calendarSeasonsUpdated?: Prisma.CalendarSeasonCreateNestedManyWithoutUpdatedByInput
@@ -2236,6 +3080,9 @@ export type UserUncheckedCreateWithoutInstitutionInput = {
   sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
   reviewedDataUpdates?: Prisma.DataUpdateRequestUncheckedCreateNestedManyWithoutReviewedByInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
+  receivedGrants?: Prisma.PermissionGrantUncheckedCreateNestedManyWithoutUserInput
+  givenGrants?: Prisma.PermissionGrantUncheckedCreateNestedManyWithoutGrantedByInput
+  revokedGrants?: Prisma.PermissionGrantUncheckedCreateNestedManyWithoutRevokedByInput
   noticeBroadcasts?: Prisma.NoticeBroadcastUncheckedCreateNestedManyWithoutSenderInput
   calendarSeasonsCreated?: Prisma.CalendarSeasonUncheckedCreateNestedManyWithoutCreatedByInput
   calendarSeasonsUpdated?: Prisma.CalendarSeasonUncheckedCreateNestedManyWithoutUpdatedByInput
@@ -2313,6 +3160,9 @@ export type UserUpdateWithoutDirectedInstitutionInput = {
   sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
   reviewedDataUpdates?: Prisma.DataUpdateRequestUpdateManyWithoutReviewedByNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
+  receivedGrants?: Prisma.PermissionGrantUpdateManyWithoutUserNestedInput
+  givenGrants?: Prisma.PermissionGrantUpdateManyWithoutGrantedByNestedInput
+  revokedGrants?: Prisma.PermissionGrantUpdateManyWithoutRevokedByNestedInput
   noticeBroadcasts?: Prisma.NoticeBroadcastUpdateManyWithoutSenderNestedInput
   calendarSeasonsCreated?: Prisma.CalendarSeasonUpdateManyWithoutCreatedByNestedInput
   calendarSeasonsUpdated?: Prisma.CalendarSeasonUpdateManyWithoutUpdatedByNestedInput
@@ -2369,6 +3219,9 @@ export type UserUncheckedUpdateWithoutDirectedInstitutionInput = {
   sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
   reviewedDataUpdates?: Prisma.DataUpdateRequestUncheckedUpdateManyWithoutReviewedByNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
+  receivedGrants?: Prisma.PermissionGrantUncheckedUpdateManyWithoutUserNestedInput
+  givenGrants?: Prisma.PermissionGrantUncheckedUpdateManyWithoutGrantedByNestedInput
+  revokedGrants?: Prisma.PermissionGrantUncheckedUpdateManyWithoutRevokedByNestedInput
   noticeBroadcasts?: Prisma.NoticeBroadcastUncheckedUpdateManyWithoutSenderNestedInput
   calendarSeasonsCreated?: Prisma.CalendarSeasonUncheckedUpdateManyWithoutCreatedByNestedInput
   calendarSeasonsUpdated?: Prisma.CalendarSeasonUncheckedUpdateManyWithoutUpdatedByNestedInput
@@ -2441,6 +3294,9 @@ export type UserCreateWithoutClassroomsInput = {
   sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
   reviewedDataUpdates?: Prisma.DataUpdateRequestCreateNestedManyWithoutReviewedByInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
+  receivedGrants?: Prisma.PermissionGrantCreateNestedManyWithoutUserInput
+  givenGrants?: Prisma.PermissionGrantCreateNestedManyWithoutGrantedByInput
+  revokedGrants?: Prisma.PermissionGrantCreateNestedManyWithoutRevokedByInput
   noticeBroadcasts?: Prisma.NoticeBroadcastCreateNestedManyWithoutSenderInput
   calendarSeasonsCreated?: Prisma.CalendarSeasonCreateNestedManyWithoutCreatedByInput
   calendarSeasonsUpdated?: Prisma.CalendarSeasonCreateNestedManyWithoutUpdatedByInput
@@ -2497,6 +3353,9 @@ export type UserUncheckedCreateWithoutClassroomsInput = {
   sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
   reviewedDataUpdates?: Prisma.DataUpdateRequestUncheckedCreateNestedManyWithoutReviewedByInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
+  receivedGrants?: Prisma.PermissionGrantUncheckedCreateNestedManyWithoutUserInput
+  givenGrants?: Prisma.PermissionGrantUncheckedCreateNestedManyWithoutGrantedByInput
+  revokedGrants?: Prisma.PermissionGrantUncheckedCreateNestedManyWithoutRevokedByInput
   noticeBroadcasts?: Prisma.NoticeBroadcastUncheckedCreateNestedManyWithoutSenderInput
   calendarSeasonsCreated?: Prisma.CalendarSeasonUncheckedCreateNestedManyWithoutCreatedByInput
   calendarSeasonsUpdated?: Prisma.CalendarSeasonUncheckedCreateNestedManyWithoutUpdatedByInput
@@ -2569,6 +3428,9 @@ export type UserUpdateWithoutClassroomsInput = {
   sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
   reviewedDataUpdates?: Prisma.DataUpdateRequestUpdateManyWithoutReviewedByNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
+  receivedGrants?: Prisma.PermissionGrantUpdateManyWithoutUserNestedInput
+  givenGrants?: Prisma.PermissionGrantUpdateManyWithoutGrantedByNestedInput
+  revokedGrants?: Prisma.PermissionGrantUpdateManyWithoutRevokedByNestedInput
   noticeBroadcasts?: Prisma.NoticeBroadcastUpdateManyWithoutSenderNestedInput
   calendarSeasonsCreated?: Prisma.CalendarSeasonUpdateManyWithoutCreatedByNestedInput
   calendarSeasonsUpdated?: Prisma.CalendarSeasonUpdateManyWithoutUpdatedByNestedInput
@@ -2625,6 +3487,9 @@ export type UserUncheckedUpdateWithoutClassroomsInput = {
   sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
   reviewedDataUpdates?: Prisma.DataUpdateRequestUncheckedUpdateManyWithoutReviewedByNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
+  receivedGrants?: Prisma.PermissionGrantUncheckedUpdateManyWithoutUserNestedInput
+  givenGrants?: Prisma.PermissionGrantUncheckedUpdateManyWithoutGrantedByNestedInput
+  revokedGrants?: Prisma.PermissionGrantUncheckedUpdateManyWithoutRevokedByNestedInput
   noticeBroadcasts?: Prisma.NoticeBroadcastUncheckedUpdateManyWithoutSenderNestedInput
   calendarSeasonsCreated?: Prisma.CalendarSeasonUncheckedUpdateManyWithoutCreatedByNestedInput
   calendarSeasonsUpdated?: Prisma.CalendarSeasonUncheckedUpdateManyWithoutUpdatedByNestedInput
@@ -2681,6 +3546,9 @@ export type UserCreateWithoutTeacherAssignmentsInput = {
   sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
   reviewedDataUpdates?: Prisma.DataUpdateRequestCreateNestedManyWithoutReviewedByInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
+  receivedGrants?: Prisma.PermissionGrantCreateNestedManyWithoutUserInput
+  givenGrants?: Prisma.PermissionGrantCreateNestedManyWithoutGrantedByInput
+  revokedGrants?: Prisma.PermissionGrantCreateNestedManyWithoutRevokedByInput
   noticeBroadcasts?: Prisma.NoticeBroadcastCreateNestedManyWithoutSenderInput
   calendarSeasonsCreated?: Prisma.CalendarSeasonCreateNestedManyWithoutCreatedByInput
   calendarSeasonsUpdated?: Prisma.CalendarSeasonCreateNestedManyWithoutUpdatedByInput
@@ -2737,6 +3605,9 @@ export type UserUncheckedCreateWithoutTeacherAssignmentsInput = {
   sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
   reviewedDataUpdates?: Prisma.DataUpdateRequestUncheckedCreateNestedManyWithoutReviewedByInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
+  receivedGrants?: Prisma.PermissionGrantUncheckedCreateNestedManyWithoutUserInput
+  givenGrants?: Prisma.PermissionGrantUncheckedCreateNestedManyWithoutGrantedByInput
+  revokedGrants?: Prisma.PermissionGrantUncheckedCreateNestedManyWithoutRevokedByInput
   noticeBroadcasts?: Prisma.NoticeBroadcastUncheckedCreateNestedManyWithoutSenderInput
   calendarSeasonsCreated?: Prisma.CalendarSeasonUncheckedCreateNestedManyWithoutCreatedByInput
   calendarSeasonsUpdated?: Prisma.CalendarSeasonUncheckedCreateNestedManyWithoutUpdatedByInput
@@ -2809,6 +3680,9 @@ export type UserUpdateWithoutTeacherAssignmentsInput = {
   sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
   reviewedDataUpdates?: Prisma.DataUpdateRequestUpdateManyWithoutReviewedByNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
+  receivedGrants?: Prisma.PermissionGrantUpdateManyWithoutUserNestedInput
+  givenGrants?: Prisma.PermissionGrantUpdateManyWithoutGrantedByNestedInput
+  revokedGrants?: Prisma.PermissionGrantUpdateManyWithoutRevokedByNestedInput
   noticeBroadcasts?: Prisma.NoticeBroadcastUpdateManyWithoutSenderNestedInput
   calendarSeasonsCreated?: Prisma.CalendarSeasonUpdateManyWithoutCreatedByNestedInput
   calendarSeasonsUpdated?: Prisma.CalendarSeasonUpdateManyWithoutUpdatedByNestedInput
@@ -2865,6 +3739,9 @@ export type UserUncheckedUpdateWithoutTeacherAssignmentsInput = {
   sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
   reviewedDataUpdates?: Prisma.DataUpdateRequestUncheckedUpdateManyWithoutReviewedByNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
+  receivedGrants?: Prisma.PermissionGrantUncheckedUpdateManyWithoutUserNestedInput
+  givenGrants?: Prisma.PermissionGrantUncheckedUpdateManyWithoutGrantedByNestedInput
+  revokedGrants?: Prisma.PermissionGrantUncheckedUpdateManyWithoutRevokedByNestedInput
   noticeBroadcasts?: Prisma.NoticeBroadcastUncheckedUpdateManyWithoutSenderNestedInput
   calendarSeasonsCreated?: Prisma.CalendarSeasonUncheckedUpdateManyWithoutCreatedByNestedInput
   calendarSeasonsUpdated?: Prisma.CalendarSeasonUncheckedUpdateManyWithoutUpdatedByNestedInput
@@ -2921,6 +3798,9 @@ export type UserCreateWithoutScheduleSlotsInput = {
   sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
   reviewedDataUpdates?: Prisma.DataUpdateRequestCreateNestedManyWithoutReviewedByInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
+  receivedGrants?: Prisma.PermissionGrantCreateNestedManyWithoutUserInput
+  givenGrants?: Prisma.PermissionGrantCreateNestedManyWithoutGrantedByInput
+  revokedGrants?: Prisma.PermissionGrantCreateNestedManyWithoutRevokedByInput
   noticeBroadcasts?: Prisma.NoticeBroadcastCreateNestedManyWithoutSenderInput
   calendarSeasonsCreated?: Prisma.CalendarSeasonCreateNestedManyWithoutCreatedByInput
   calendarSeasonsUpdated?: Prisma.CalendarSeasonCreateNestedManyWithoutUpdatedByInput
@@ -2977,6 +3857,9 @@ export type UserUncheckedCreateWithoutScheduleSlotsInput = {
   sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
   reviewedDataUpdates?: Prisma.DataUpdateRequestUncheckedCreateNestedManyWithoutReviewedByInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
+  receivedGrants?: Prisma.PermissionGrantUncheckedCreateNestedManyWithoutUserInput
+  givenGrants?: Prisma.PermissionGrantUncheckedCreateNestedManyWithoutGrantedByInput
+  revokedGrants?: Prisma.PermissionGrantUncheckedCreateNestedManyWithoutRevokedByInput
   noticeBroadcasts?: Prisma.NoticeBroadcastUncheckedCreateNestedManyWithoutSenderInput
   calendarSeasonsCreated?: Prisma.CalendarSeasonUncheckedCreateNestedManyWithoutCreatedByInput
   calendarSeasonsUpdated?: Prisma.CalendarSeasonUncheckedCreateNestedManyWithoutUpdatedByInput
@@ -3049,6 +3932,9 @@ export type UserUpdateWithoutScheduleSlotsInput = {
   sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
   reviewedDataUpdates?: Prisma.DataUpdateRequestUpdateManyWithoutReviewedByNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
+  receivedGrants?: Prisma.PermissionGrantUpdateManyWithoutUserNestedInput
+  givenGrants?: Prisma.PermissionGrantUpdateManyWithoutGrantedByNestedInput
+  revokedGrants?: Prisma.PermissionGrantUpdateManyWithoutRevokedByNestedInput
   noticeBroadcasts?: Prisma.NoticeBroadcastUpdateManyWithoutSenderNestedInput
   calendarSeasonsCreated?: Prisma.CalendarSeasonUpdateManyWithoutCreatedByNestedInput
   calendarSeasonsUpdated?: Prisma.CalendarSeasonUpdateManyWithoutUpdatedByNestedInput
@@ -3105,6 +3991,9 @@ export type UserUncheckedUpdateWithoutScheduleSlotsInput = {
   sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
   reviewedDataUpdates?: Prisma.DataUpdateRequestUncheckedUpdateManyWithoutReviewedByNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
+  receivedGrants?: Prisma.PermissionGrantUncheckedUpdateManyWithoutUserNestedInput
+  givenGrants?: Prisma.PermissionGrantUncheckedUpdateManyWithoutGrantedByNestedInput
+  revokedGrants?: Prisma.PermissionGrantUncheckedUpdateManyWithoutRevokedByNestedInput
   noticeBroadcasts?: Prisma.NoticeBroadcastUncheckedUpdateManyWithoutSenderNestedInput
   calendarSeasonsCreated?: Prisma.CalendarSeasonUncheckedUpdateManyWithoutCreatedByNestedInput
   calendarSeasonsUpdated?: Prisma.CalendarSeasonUncheckedUpdateManyWithoutUpdatedByNestedInput
@@ -3161,6 +4050,9 @@ export type UserCreateWithoutStudentInput = {
   sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
   reviewedDataUpdates?: Prisma.DataUpdateRequestCreateNestedManyWithoutReviewedByInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
+  receivedGrants?: Prisma.PermissionGrantCreateNestedManyWithoutUserInput
+  givenGrants?: Prisma.PermissionGrantCreateNestedManyWithoutGrantedByInput
+  revokedGrants?: Prisma.PermissionGrantCreateNestedManyWithoutRevokedByInput
   noticeBroadcasts?: Prisma.NoticeBroadcastCreateNestedManyWithoutSenderInput
   calendarSeasonsCreated?: Prisma.CalendarSeasonCreateNestedManyWithoutCreatedByInput
   calendarSeasonsUpdated?: Prisma.CalendarSeasonCreateNestedManyWithoutUpdatedByInput
@@ -3217,6 +4109,9 @@ export type UserUncheckedCreateWithoutStudentInput = {
   sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
   reviewedDataUpdates?: Prisma.DataUpdateRequestUncheckedCreateNestedManyWithoutReviewedByInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
+  receivedGrants?: Prisma.PermissionGrantUncheckedCreateNestedManyWithoutUserInput
+  givenGrants?: Prisma.PermissionGrantUncheckedCreateNestedManyWithoutGrantedByInput
+  revokedGrants?: Prisma.PermissionGrantUncheckedCreateNestedManyWithoutRevokedByInput
   noticeBroadcasts?: Prisma.NoticeBroadcastUncheckedCreateNestedManyWithoutSenderInput
   calendarSeasonsCreated?: Prisma.CalendarSeasonUncheckedCreateNestedManyWithoutCreatedByInput
   calendarSeasonsUpdated?: Prisma.CalendarSeasonUncheckedCreateNestedManyWithoutUpdatedByInput
@@ -3289,6 +4184,9 @@ export type UserUpdateWithoutStudentInput = {
   sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
   reviewedDataUpdates?: Prisma.DataUpdateRequestUpdateManyWithoutReviewedByNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
+  receivedGrants?: Prisma.PermissionGrantUpdateManyWithoutUserNestedInput
+  givenGrants?: Prisma.PermissionGrantUpdateManyWithoutGrantedByNestedInput
+  revokedGrants?: Prisma.PermissionGrantUpdateManyWithoutRevokedByNestedInput
   noticeBroadcasts?: Prisma.NoticeBroadcastUpdateManyWithoutSenderNestedInput
   calendarSeasonsCreated?: Prisma.CalendarSeasonUpdateManyWithoutCreatedByNestedInput
   calendarSeasonsUpdated?: Prisma.CalendarSeasonUpdateManyWithoutUpdatedByNestedInput
@@ -3345,6 +4243,9 @@ export type UserUncheckedUpdateWithoutStudentInput = {
   sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
   reviewedDataUpdates?: Prisma.DataUpdateRequestUncheckedUpdateManyWithoutReviewedByNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
+  receivedGrants?: Prisma.PermissionGrantUncheckedUpdateManyWithoutUserNestedInput
+  givenGrants?: Prisma.PermissionGrantUncheckedUpdateManyWithoutGrantedByNestedInput
+  revokedGrants?: Prisma.PermissionGrantUncheckedUpdateManyWithoutRevokedByNestedInput
   noticeBroadcasts?: Prisma.NoticeBroadcastUncheckedUpdateManyWithoutSenderNestedInput
   calendarSeasonsCreated?: Prisma.CalendarSeasonUncheckedUpdateManyWithoutCreatedByNestedInput
   calendarSeasonsUpdated?: Prisma.CalendarSeasonUncheckedUpdateManyWithoutUpdatedByNestedInput
@@ -3401,6 +4302,9 @@ export type UserCreateWithoutCarnetIssuesInput = {
   sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
   reviewedDataUpdates?: Prisma.DataUpdateRequestCreateNestedManyWithoutReviewedByInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
+  receivedGrants?: Prisma.PermissionGrantCreateNestedManyWithoutUserInput
+  givenGrants?: Prisma.PermissionGrantCreateNestedManyWithoutGrantedByInput
+  revokedGrants?: Prisma.PermissionGrantCreateNestedManyWithoutRevokedByInput
   noticeBroadcasts?: Prisma.NoticeBroadcastCreateNestedManyWithoutSenderInput
   calendarSeasonsCreated?: Prisma.CalendarSeasonCreateNestedManyWithoutCreatedByInput
   calendarSeasonsUpdated?: Prisma.CalendarSeasonCreateNestedManyWithoutUpdatedByInput
@@ -3457,6 +4361,9 @@ export type UserUncheckedCreateWithoutCarnetIssuesInput = {
   sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
   reviewedDataUpdates?: Prisma.DataUpdateRequestUncheckedCreateNestedManyWithoutReviewedByInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
+  receivedGrants?: Prisma.PermissionGrantUncheckedCreateNestedManyWithoutUserInput
+  givenGrants?: Prisma.PermissionGrantUncheckedCreateNestedManyWithoutGrantedByInput
+  revokedGrants?: Prisma.PermissionGrantUncheckedCreateNestedManyWithoutRevokedByInput
   noticeBroadcasts?: Prisma.NoticeBroadcastUncheckedCreateNestedManyWithoutSenderInput
   calendarSeasonsCreated?: Prisma.CalendarSeasonUncheckedCreateNestedManyWithoutCreatedByInput
   calendarSeasonsUpdated?: Prisma.CalendarSeasonUncheckedCreateNestedManyWithoutUpdatedByInput
@@ -3529,6 +4436,9 @@ export type UserUpdateWithoutCarnetIssuesInput = {
   sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
   reviewedDataUpdates?: Prisma.DataUpdateRequestUpdateManyWithoutReviewedByNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
+  receivedGrants?: Prisma.PermissionGrantUpdateManyWithoutUserNestedInput
+  givenGrants?: Prisma.PermissionGrantUpdateManyWithoutGrantedByNestedInput
+  revokedGrants?: Prisma.PermissionGrantUpdateManyWithoutRevokedByNestedInput
   noticeBroadcasts?: Prisma.NoticeBroadcastUpdateManyWithoutSenderNestedInput
   calendarSeasonsCreated?: Prisma.CalendarSeasonUpdateManyWithoutCreatedByNestedInput
   calendarSeasonsUpdated?: Prisma.CalendarSeasonUpdateManyWithoutUpdatedByNestedInput
@@ -3585,6 +4495,9 @@ export type UserUncheckedUpdateWithoutCarnetIssuesInput = {
   sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
   reviewedDataUpdates?: Prisma.DataUpdateRequestUncheckedUpdateManyWithoutReviewedByNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
+  receivedGrants?: Prisma.PermissionGrantUncheckedUpdateManyWithoutUserNestedInput
+  givenGrants?: Prisma.PermissionGrantUncheckedUpdateManyWithoutGrantedByNestedInput
+  revokedGrants?: Prisma.PermissionGrantUncheckedUpdateManyWithoutRevokedByNestedInput
   noticeBroadcasts?: Prisma.NoticeBroadcastUncheckedUpdateManyWithoutSenderNestedInput
   calendarSeasonsCreated?: Prisma.CalendarSeasonUncheckedUpdateManyWithoutCreatedByNestedInput
   calendarSeasonsUpdated?: Prisma.CalendarSeasonUncheckedUpdateManyWithoutUpdatedByNestedInput
@@ -3641,6 +4554,9 @@ export type UserCreateWithoutGuardianInput = {
   sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
   reviewedDataUpdates?: Prisma.DataUpdateRequestCreateNestedManyWithoutReviewedByInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
+  receivedGrants?: Prisma.PermissionGrantCreateNestedManyWithoutUserInput
+  givenGrants?: Prisma.PermissionGrantCreateNestedManyWithoutGrantedByInput
+  revokedGrants?: Prisma.PermissionGrantCreateNestedManyWithoutRevokedByInput
   noticeBroadcasts?: Prisma.NoticeBroadcastCreateNestedManyWithoutSenderInput
   calendarSeasonsCreated?: Prisma.CalendarSeasonCreateNestedManyWithoutCreatedByInput
   calendarSeasonsUpdated?: Prisma.CalendarSeasonCreateNestedManyWithoutUpdatedByInput
@@ -3697,6 +4613,9 @@ export type UserUncheckedCreateWithoutGuardianInput = {
   sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
   reviewedDataUpdates?: Prisma.DataUpdateRequestUncheckedCreateNestedManyWithoutReviewedByInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
+  receivedGrants?: Prisma.PermissionGrantUncheckedCreateNestedManyWithoutUserInput
+  givenGrants?: Prisma.PermissionGrantUncheckedCreateNestedManyWithoutGrantedByInput
+  revokedGrants?: Prisma.PermissionGrantUncheckedCreateNestedManyWithoutRevokedByInput
   noticeBroadcasts?: Prisma.NoticeBroadcastUncheckedCreateNestedManyWithoutSenderInput
   calendarSeasonsCreated?: Prisma.CalendarSeasonUncheckedCreateNestedManyWithoutCreatedByInput
   calendarSeasonsUpdated?: Prisma.CalendarSeasonUncheckedCreateNestedManyWithoutUpdatedByInput
@@ -3769,6 +4688,9 @@ export type UserUpdateWithoutGuardianInput = {
   sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
   reviewedDataUpdates?: Prisma.DataUpdateRequestUpdateManyWithoutReviewedByNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
+  receivedGrants?: Prisma.PermissionGrantUpdateManyWithoutUserNestedInput
+  givenGrants?: Prisma.PermissionGrantUpdateManyWithoutGrantedByNestedInput
+  revokedGrants?: Prisma.PermissionGrantUpdateManyWithoutRevokedByNestedInput
   noticeBroadcasts?: Prisma.NoticeBroadcastUpdateManyWithoutSenderNestedInput
   calendarSeasonsCreated?: Prisma.CalendarSeasonUpdateManyWithoutCreatedByNestedInput
   calendarSeasonsUpdated?: Prisma.CalendarSeasonUpdateManyWithoutUpdatedByNestedInput
@@ -3825,6 +4747,9 @@ export type UserUncheckedUpdateWithoutGuardianInput = {
   sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
   reviewedDataUpdates?: Prisma.DataUpdateRequestUncheckedUpdateManyWithoutReviewedByNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
+  receivedGrants?: Prisma.PermissionGrantUncheckedUpdateManyWithoutUserNestedInput
+  givenGrants?: Prisma.PermissionGrantUncheckedUpdateManyWithoutGrantedByNestedInput
+  revokedGrants?: Prisma.PermissionGrantUncheckedUpdateManyWithoutRevokedByNestedInput
   noticeBroadcasts?: Prisma.NoticeBroadcastUncheckedUpdateManyWithoutSenderNestedInput
   calendarSeasonsCreated?: Prisma.CalendarSeasonUncheckedUpdateManyWithoutCreatedByNestedInput
   calendarSeasonsUpdated?: Prisma.CalendarSeasonUncheckedUpdateManyWithoutUpdatedByNestedInput
@@ -3881,6 +4806,9 @@ export type UserCreateWithoutReviewedDataUpdatesInput = {
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutUserInput
   sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
+  receivedGrants?: Prisma.PermissionGrantCreateNestedManyWithoutUserInput
+  givenGrants?: Prisma.PermissionGrantCreateNestedManyWithoutGrantedByInput
+  revokedGrants?: Prisma.PermissionGrantCreateNestedManyWithoutRevokedByInput
   noticeBroadcasts?: Prisma.NoticeBroadcastCreateNestedManyWithoutSenderInput
   calendarSeasonsCreated?: Prisma.CalendarSeasonCreateNestedManyWithoutCreatedByInput
   calendarSeasonsUpdated?: Prisma.CalendarSeasonCreateNestedManyWithoutUpdatedByInput
@@ -3937,6 +4865,9 @@ export type UserUncheckedCreateWithoutReviewedDataUpdatesInput = {
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutUserInput
   sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
+  receivedGrants?: Prisma.PermissionGrantUncheckedCreateNestedManyWithoutUserInput
+  givenGrants?: Prisma.PermissionGrantUncheckedCreateNestedManyWithoutGrantedByInput
+  revokedGrants?: Prisma.PermissionGrantUncheckedCreateNestedManyWithoutRevokedByInput
   noticeBroadcasts?: Prisma.NoticeBroadcastUncheckedCreateNestedManyWithoutSenderInput
   calendarSeasonsCreated?: Prisma.CalendarSeasonUncheckedCreateNestedManyWithoutCreatedByInput
   calendarSeasonsUpdated?: Prisma.CalendarSeasonUncheckedCreateNestedManyWithoutUpdatedByInput
@@ -4009,6 +4940,9 @@ export type UserUpdateWithoutReviewedDataUpdatesInput = {
   auditLogs?: Prisma.AuditLogUpdateManyWithoutUserNestedInput
   sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
+  receivedGrants?: Prisma.PermissionGrantUpdateManyWithoutUserNestedInput
+  givenGrants?: Prisma.PermissionGrantUpdateManyWithoutGrantedByNestedInput
+  revokedGrants?: Prisma.PermissionGrantUpdateManyWithoutRevokedByNestedInput
   noticeBroadcasts?: Prisma.NoticeBroadcastUpdateManyWithoutSenderNestedInput
   calendarSeasonsCreated?: Prisma.CalendarSeasonUpdateManyWithoutCreatedByNestedInput
   calendarSeasonsUpdated?: Prisma.CalendarSeasonUpdateManyWithoutUpdatedByNestedInput
@@ -4065,6 +4999,9 @@ export type UserUncheckedUpdateWithoutReviewedDataUpdatesInput = {
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutUserNestedInput
   sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
+  receivedGrants?: Prisma.PermissionGrantUncheckedUpdateManyWithoutUserNestedInput
+  givenGrants?: Prisma.PermissionGrantUncheckedUpdateManyWithoutGrantedByNestedInput
+  revokedGrants?: Prisma.PermissionGrantUncheckedUpdateManyWithoutRevokedByNestedInput
   noticeBroadcasts?: Prisma.NoticeBroadcastUncheckedUpdateManyWithoutSenderNestedInput
   calendarSeasonsCreated?: Prisma.CalendarSeasonUncheckedUpdateManyWithoutCreatedByNestedInput
   calendarSeasonsUpdated?: Prisma.CalendarSeasonUncheckedUpdateManyWithoutUpdatedByNestedInput
@@ -4121,6 +5058,9 @@ export type UserCreateWithoutAttendancesMarkedInput = {
   sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
   reviewedDataUpdates?: Prisma.DataUpdateRequestCreateNestedManyWithoutReviewedByInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
+  receivedGrants?: Prisma.PermissionGrantCreateNestedManyWithoutUserInput
+  givenGrants?: Prisma.PermissionGrantCreateNestedManyWithoutGrantedByInput
+  revokedGrants?: Prisma.PermissionGrantCreateNestedManyWithoutRevokedByInput
   noticeBroadcasts?: Prisma.NoticeBroadcastCreateNestedManyWithoutSenderInput
   calendarSeasonsCreated?: Prisma.CalendarSeasonCreateNestedManyWithoutCreatedByInput
   calendarSeasonsUpdated?: Prisma.CalendarSeasonCreateNestedManyWithoutUpdatedByInput
@@ -4177,6 +5117,9 @@ export type UserUncheckedCreateWithoutAttendancesMarkedInput = {
   sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
   reviewedDataUpdates?: Prisma.DataUpdateRequestUncheckedCreateNestedManyWithoutReviewedByInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
+  receivedGrants?: Prisma.PermissionGrantUncheckedCreateNestedManyWithoutUserInput
+  givenGrants?: Prisma.PermissionGrantUncheckedCreateNestedManyWithoutGrantedByInput
+  revokedGrants?: Prisma.PermissionGrantUncheckedCreateNestedManyWithoutRevokedByInput
   noticeBroadcasts?: Prisma.NoticeBroadcastUncheckedCreateNestedManyWithoutSenderInput
   calendarSeasonsCreated?: Prisma.CalendarSeasonUncheckedCreateNestedManyWithoutCreatedByInput
   calendarSeasonsUpdated?: Prisma.CalendarSeasonUncheckedCreateNestedManyWithoutUpdatedByInput
@@ -4249,6 +5192,9 @@ export type UserUpdateWithoutAttendancesMarkedInput = {
   sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
   reviewedDataUpdates?: Prisma.DataUpdateRequestUpdateManyWithoutReviewedByNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
+  receivedGrants?: Prisma.PermissionGrantUpdateManyWithoutUserNestedInput
+  givenGrants?: Prisma.PermissionGrantUpdateManyWithoutGrantedByNestedInput
+  revokedGrants?: Prisma.PermissionGrantUpdateManyWithoutRevokedByNestedInput
   noticeBroadcasts?: Prisma.NoticeBroadcastUpdateManyWithoutSenderNestedInput
   calendarSeasonsCreated?: Prisma.CalendarSeasonUpdateManyWithoutCreatedByNestedInput
   calendarSeasonsUpdated?: Prisma.CalendarSeasonUpdateManyWithoutUpdatedByNestedInput
@@ -4305,6 +5251,9 @@ export type UserUncheckedUpdateWithoutAttendancesMarkedInput = {
   sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
   reviewedDataUpdates?: Prisma.DataUpdateRequestUncheckedUpdateManyWithoutReviewedByNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
+  receivedGrants?: Prisma.PermissionGrantUncheckedUpdateManyWithoutUserNestedInput
+  givenGrants?: Prisma.PermissionGrantUncheckedUpdateManyWithoutGrantedByNestedInput
+  revokedGrants?: Prisma.PermissionGrantUncheckedUpdateManyWithoutRevokedByNestedInput
   noticeBroadcasts?: Prisma.NoticeBroadcastUncheckedUpdateManyWithoutSenderNestedInput
   calendarSeasonsCreated?: Prisma.CalendarSeasonUncheckedUpdateManyWithoutCreatedByNestedInput
   calendarSeasonsUpdated?: Prisma.CalendarSeasonUncheckedUpdateManyWithoutUpdatedByNestedInput
@@ -4361,6 +5310,9 @@ export type UserCreateWithoutApprovedJustificationsInput = {
   sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
   reviewedDataUpdates?: Prisma.DataUpdateRequestCreateNestedManyWithoutReviewedByInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
+  receivedGrants?: Prisma.PermissionGrantCreateNestedManyWithoutUserInput
+  givenGrants?: Prisma.PermissionGrantCreateNestedManyWithoutGrantedByInput
+  revokedGrants?: Prisma.PermissionGrantCreateNestedManyWithoutRevokedByInput
   noticeBroadcasts?: Prisma.NoticeBroadcastCreateNestedManyWithoutSenderInput
   calendarSeasonsCreated?: Prisma.CalendarSeasonCreateNestedManyWithoutCreatedByInput
   calendarSeasonsUpdated?: Prisma.CalendarSeasonCreateNestedManyWithoutUpdatedByInput
@@ -4417,6 +5369,9 @@ export type UserUncheckedCreateWithoutApprovedJustificationsInput = {
   sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
   reviewedDataUpdates?: Prisma.DataUpdateRequestUncheckedCreateNestedManyWithoutReviewedByInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
+  receivedGrants?: Prisma.PermissionGrantUncheckedCreateNestedManyWithoutUserInput
+  givenGrants?: Prisma.PermissionGrantUncheckedCreateNestedManyWithoutGrantedByInput
+  revokedGrants?: Prisma.PermissionGrantUncheckedCreateNestedManyWithoutRevokedByInput
   noticeBroadcasts?: Prisma.NoticeBroadcastUncheckedCreateNestedManyWithoutSenderInput
   calendarSeasonsCreated?: Prisma.CalendarSeasonUncheckedCreateNestedManyWithoutCreatedByInput
   calendarSeasonsUpdated?: Prisma.CalendarSeasonUncheckedCreateNestedManyWithoutUpdatedByInput
@@ -4489,6 +5444,9 @@ export type UserUpdateWithoutApprovedJustificationsInput = {
   sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
   reviewedDataUpdates?: Prisma.DataUpdateRequestUpdateManyWithoutReviewedByNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
+  receivedGrants?: Prisma.PermissionGrantUpdateManyWithoutUserNestedInput
+  givenGrants?: Prisma.PermissionGrantUpdateManyWithoutGrantedByNestedInput
+  revokedGrants?: Prisma.PermissionGrantUpdateManyWithoutRevokedByNestedInput
   noticeBroadcasts?: Prisma.NoticeBroadcastUpdateManyWithoutSenderNestedInput
   calendarSeasonsCreated?: Prisma.CalendarSeasonUpdateManyWithoutCreatedByNestedInput
   calendarSeasonsUpdated?: Prisma.CalendarSeasonUpdateManyWithoutUpdatedByNestedInput
@@ -4545,6 +5503,9 @@ export type UserUncheckedUpdateWithoutApprovedJustificationsInput = {
   sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
   reviewedDataUpdates?: Prisma.DataUpdateRequestUncheckedUpdateManyWithoutReviewedByNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
+  receivedGrants?: Prisma.PermissionGrantUncheckedUpdateManyWithoutUserNestedInput
+  givenGrants?: Prisma.PermissionGrantUncheckedUpdateManyWithoutGrantedByNestedInput
+  revokedGrants?: Prisma.PermissionGrantUncheckedUpdateManyWithoutRevokedByNestedInput
   noticeBroadcasts?: Prisma.NoticeBroadcastUncheckedUpdateManyWithoutSenderNestedInput
   calendarSeasonsCreated?: Prisma.CalendarSeasonUncheckedUpdateManyWithoutCreatedByNestedInput
   calendarSeasonsUpdated?: Prisma.CalendarSeasonUncheckedUpdateManyWithoutUpdatedByNestedInput
@@ -4601,6 +5562,9 @@ export type UserCreateWithoutOriginalSubstitutionsInput = {
   sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
   reviewedDataUpdates?: Prisma.DataUpdateRequestCreateNestedManyWithoutReviewedByInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
+  receivedGrants?: Prisma.PermissionGrantCreateNestedManyWithoutUserInput
+  givenGrants?: Prisma.PermissionGrantCreateNestedManyWithoutGrantedByInput
+  revokedGrants?: Prisma.PermissionGrantCreateNestedManyWithoutRevokedByInput
   noticeBroadcasts?: Prisma.NoticeBroadcastCreateNestedManyWithoutSenderInput
   calendarSeasonsCreated?: Prisma.CalendarSeasonCreateNestedManyWithoutCreatedByInput
   calendarSeasonsUpdated?: Prisma.CalendarSeasonCreateNestedManyWithoutUpdatedByInput
@@ -4657,6 +5621,9 @@ export type UserUncheckedCreateWithoutOriginalSubstitutionsInput = {
   sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
   reviewedDataUpdates?: Prisma.DataUpdateRequestUncheckedCreateNestedManyWithoutReviewedByInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
+  receivedGrants?: Prisma.PermissionGrantUncheckedCreateNestedManyWithoutUserInput
+  givenGrants?: Prisma.PermissionGrantUncheckedCreateNestedManyWithoutGrantedByInput
+  revokedGrants?: Prisma.PermissionGrantUncheckedCreateNestedManyWithoutRevokedByInput
   noticeBroadcasts?: Prisma.NoticeBroadcastUncheckedCreateNestedManyWithoutSenderInput
   calendarSeasonsCreated?: Prisma.CalendarSeasonUncheckedCreateNestedManyWithoutCreatedByInput
   calendarSeasonsUpdated?: Prisma.CalendarSeasonUncheckedCreateNestedManyWithoutUpdatedByInput
@@ -4718,6 +5685,9 @@ export type UserCreateWithoutAssignedSubstitutionsInput = {
   sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
   reviewedDataUpdates?: Prisma.DataUpdateRequestCreateNestedManyWithoutReviewedByInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
+  receivedGrants?: Prisma.PermissionGrantCreateNestedManyWithoutUserInput
+  givenGrants?: Prisma.PermissionGrantCreateNestedManyWithoutGrantedByInput
+  revokedGrants?: Prisma.PermissionGrantCreateNestedManyWithoutRevokedByInput
   noticeBroadcasts?: Prisma.NoticeBroadcastCreateNestedManyWithoutSenderInput
   calendarSeasonsCreated?: Prisma.CalendarSeasonCreateNestedManyWithoutCreatedByInput
   calendarSeasonsUpdated?: Prisma.CalendarSeasonCreateNestedManyWithoutUpdatedByInput
@@ -4774,6 +5744,9 @@ export type UserUncheckedCreateWithoutAssignedSubstitutionsInput = {
   sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
   reviewedDataUpdates?: Prisma.DataUpdateRequestUncheckedCreateNestedManyWithoutReviewedByInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
+  receivedGrants?: Prisma.PermissionGrantUncheckedCreateNestedManyWithoutUserInput
+  givenGrants?: Prisma.PermissionGrantUncheckedCreateNestedManyWithoutGrantedByInput
+  revokedGrants?: Prisma.PermissionGrantUncheckedCreateNestedManyWithoutRevokedByInput
   noticeBroadcasts?: Prisma.NoticeBroadcastUncheckedCreateNestedManyWithoutSenderInput
   calendarSeasonsCreated?: Prisma.CalendarSeasonUncheckedCreateNestedManyWithoutCreatedByInput
   calendarSeasonsUpdated?: Prisma.CalendarSeasonUncheckedCreateNestedManyWithoutUpdatedByInput
@@ -4835,6 +5808,9 @@ export type UserCreateWithoutCreatedSubstitutionsInput = {
   sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
   reviewedDataUpdates?: Prisma.DataUpdateRequestCreateNestedManyWithoutReviewedByInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
+  receivedGrants?: Prisma.PermissionGrantCreateNestedManyWithoutUserInput
+  givenGrants?: Prisma.PermissionGrantCreateNestedManyWithoutGrantedByInput
+  revokedGrants?: Prisma.PermissionGrantCreateNestedManyWithoutRevokedByInput
   noticeBroadcasts?: Prisma.NoticeBroadcastCreateNestedManyWithoutSenderInput
   calendarSeasonsCreated?: Prisma.CalendarSeasonCreateNestedManyWithoutCreatedByInput
   calendarSeasonsUpdated?: Prisma.CalendarSeasonCreateNestedManyWithoutUpdatedByInput
@@ -4891,6 +5867,9 @@ export type UserUncheckedCreateWithoutCreatedSubstitutionsInput = {
   sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
   reviewedDataUpdates?: Prisma.DataUpdateRequestUncheckedCreateNestedManyWithoutReviewedByInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
+  receivedGrants?: Prisma.PermissionGrantUncheckedCreateNestedManyWithoutUserInput
+  givenGrants?: Prisma.PermissionGrantUncheckedCreateNestedManyWithoutGrantedByInput
+  revokedGrants?: Prisma.PermissionGrantUncheckedCreateNestedManyWithoutRevokedByInput
   noticeBroadcasts?: Prisma.NoticeBroadcastUncheckedCreateNestedManyWithoutSenderInput
   calendarSeasonsCreated?: Prisma.CalendarSeasonUncheckedCreateNestedManyWithoutCreatedByInput
   calendarSeasonsUpdated?: Prisma.CalendarSeasonUncheckedCreateNestedManyWithoutUpdatedByInput
@@ -4963,6 +5942,9 @@ export type UserUpdateWithoutOriginalSubstitutionsInput = {
   sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
   reviewedDataUpdates?: Prisma.DataUpdateRequestUpdateManyWithoutReviewedByNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
+  receivedGrants?: Prisma.PermissionGrantUpdateManyWithoutUserNestedInput
+  givenGrants?: Prisma.PermissionGrantUpdateManyWithoutGrantedByNestedInput
+  revokedGrants?: Prisma.PermissionGrantUpdateManyWithoutRevokedByNestedInput
   noticeBroadcasts?: Prisma.NoticeBroadcastUpdateManyWithoutSenderNestedInput
   calendarSeasonsCreated?: Prisma.CalendarSeasonUpdateManyWithoutCreatedByNestedInput
   calendarSeasonsUpdated?: Prisma.CalendarSeasonUpdateManyWithoutUpdatedByNestedInput
@@ -5019,6 +6001,9 @@ export type UserUncheckedUpdateWithoutOriginalSubstitutionsInput = {
   sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
   reviewedDataUpdates?: Prisma.DataUpdateRequestUncheckedUpdateManyWithoutReviewedByNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
+  receivedGrants?: Prisma.PermissionGrantUncheckedUpdateManyWithoutUserNestedInput
+  givenGrants?: Prisma.PermissionGrantUncheckedUpdateManyWithoutGrantedByNestedInput
+  revokedGrants?: Prisma.PermissionGrantUncheckedUpdateManyWithoutRevokedByNestedInput
   noticeBroadcasts?: Prisma.NoticeBroadcastUncheckedUpdateManyWithoutSenderNestedInput
   calendarSeasonsCreated?: Prisma.CalendarSeasonUncheckedUpdateManyWithoutCreatedByNestedInput
   calendarSeasonsUpdated?: Prisma.CalendarSeasonUncheckedUpdateManyWithoutUpdatedByNestedInput
@@ -5086,6 +6071,9 @@ export type UserUpdateWithoutAssignedSubstitutionsInput = {
   sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
   reviewedDataUpdates?: Prisma.DataUpdateRequestUpdateManyWithoutReviewedByNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
+  receivedGrants?: Prisma.PermissionGrantUpdateManyWithoutUserNestedInput
+  givenGrants?: Prisma.PermissionGrantUpdateManyWithoutGrantedByNestedInput
+  revokedGrants?: Prisma.PermissionGrantUpdateManyWithoutRevokedByNestedInput
   noticeBroadcasts?: Prisma.NoticeBroadcastUpdateManyWithoutSenderNestedInput
   calendarSeasonsCreated?: Prisma.CalendarSeasonUpdateManyWithoutCreatedByNestedInput
   calendarSeasonsUpdated?: Prisma.CalendarSeasonUpdateManyWithoutUpdatedByNestedInput
@@ -5142,6 +6130,9 @@ export type UserUncheckedUpdateWithoutAssignedSubstitutionsInput = {
   sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
   reviewedDataUpdates?: Prisma.DataUpdateRequestUncheckedUpdateManyWithoutReviewedByNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
+  receivedGrants?: Prisma.PermissionGrantUncheckedUpdateManyWithoutUserNestedInput
+  givenGrants?: Prisma.PermissionGrantUncheckedUpdateManyWithoutGrantedByNestedInput
+  revokedGrants?: Prisma.PermissionGrantUncheckedUpdateManyWithoutRevokedByNestedInput
   noticeBroadcasts?: Prisma.NoticeBroadcastUncheckedUpdateManyWithoutSenderNestedInput
   calendarSeasonsCreated?: Prisma.CalendarSeasonUncheckedUpdateManyWithoutCreatedByNestedInput
   calendarSeasonsUpdated?: Prisma.CalendarSeasonUncheckedUpdateManyWithoutUpdatedByNestedInput
@@ -5209,6 +6200,9 @@ export type UserUpdateWithoutCreatedSubstitutionsInput = {
   sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
   reviewedDataUpdates?: Prisma.DataUpdateRequestUpdateManyWithoutReviewedByNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
+  receivedGrants?: Prisma.PermissionGrantUpdateManyWithoutUserNestedInput
+  givenGrants?: Prisma.PermissionGrantUpdateManyWithoutGrantedByNestedInput
+  revokedGrants?: Prisma.PermissionGrantUpdateManyWithoutRevokedByNestedInput
   noticeBroadcasts?: Prisma.NoticeBroadcastUpdateManyWithoutSenderNestedInput
   calendarSeasonsCreated?: Prisma.CalendarSeasonUpdateManyWithoutCreatedByNestedInput
   calendarSeasonsUpdated?: Prisma.CalendarSeasonUpdateManyWithoutUpdatedByNestedInput
@@ -5265,6 +6259,9 @@ export type UserUncheckedUpdateWithoutCreatedSubstitutionsInput = {
   sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
   reviewedDataUpdates?: Prisma.DataUpdateRequestUncheckedUpdateManyWithoutReviewedByNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
+  receivedGrants?: Prisma.PermissionGrantUncheckedUpdateManyWithoutUserNestedInput
+  givenGrants?: Prisma.PermissionGrantUncheckedUpdateManyWithoutGrantedByNestedInput
+  revokedGrants?: Prisma.PermissionGrantUncheckedUpdateManyWithoutRevokedByNestedInput
   noticeBroadcasts?: Prisma.NoticeBroadcastUncheckedUpdateManyWithoutSenderNestedInput
   calendarSeasonsCreated?: Prisma.CalendarSeasonUncheckedUpdateManyWithoutCreatedByNestedInput
   calendarSeasonsUpdated?: Prisma.CalendarSeasonUncheckedUpdateManyWithoutUpdatedByNestedInput
@@ -5321,6 +6318,9 @@ export type UserCreateWithoutGradesInput = {
   sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
   reviewedDataUpdates?: Prisma.DataUpdateRequestCreateNestedManyWithoutReviewedByInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
+  receivedGrants?: Prisma.PermissionGrantCreateNestedManyWithoutUserInput
+  givenGrants?: Prisma.PermissionGrantCreateNestedManyWithoutGrantedByInput
+  revokedGrants?: Prisma.PermissionGrantCreateNestedManyWithoutRevokedByInput
   noticeBroadcasts?: Prisma.NoticeBroadcastCreateNestedManyWithoutSenderInput
   calendarSeasonsCreated?: Prisma.CalendarSeasonCreateNestedManyWithoutCreatedByInput
   calendarSeasonsUpdated?: Prisma.CalendarSeasonCreateNestedManyWithoutUpdatedByInput
@@ -5377,6 +6377,9 @@ export type UserUncheckedCreateWithoutGradesInput = {
   sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
   reviewedDataUpdates?: Prisma.DataUpdateRequestUncheckedCreateNestedManyWithoutReviewedByInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
+  receivedGrants?: Prisma.PermissionGrantUncheckedCreateNestedManyWithoutUserInput
+  givenGrants?: Prisma.PermissionGrantUncheckedCreateNestedManyWithoutGrantedByInput
+  revokedGrants?: Prisma.PermissionGrantUncheckedCreateNestedManyWithoutRevokedByInput
   noticeBroadcasts?: Prisma.NoticeBroadcastUncheckedCreateNestedManyWithoutSenderInput
   calendarSeasonsCreated?: Prisma.CalendarSeasonUncheckedCreateNestedManyWithoutCreatedByInput
   calendarSeasonsUpdated?: Prisma.CalendarSeasonUncheckedCreateNestedManyWithoutUpdatedByInput
@@ -5449,6 +6452,9 @@ export type UserUpdateWithoutGradesInput = {
   sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
   reviewedDataUpdates?: Prisma.DataUpdateRequestUpdateManyWithoutReviewedByNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
+  receivedGrants?: Prisma.PermissionGrantUpdateManyWithoutUserNestedInput
+  givenGrants?: Prisma.PermissionGrantUpdateManyWithoutGrantedByNestedInput
+  revokedGrants?: Prisma.PermissionGrantUpdateManyWithoutRevokedByNestedInput
   noticeBroadcasts?: Prisma.NoticeBroadcastUpdateManyWithoutSenderNestedInput
   calendarSeasonsCreated?: Prisma.CalendarSeasonUpdateManyWithoutCreatedByNestedInput
   calendarSeasonsUpdated?: Prisma.CalendarSeasonUpdateManyWithoutUpdatedByNestedInput
@@ -5505,6 +6511,9 @@ export type UserUncheckedUpdateWithoutGradesInput = {
   sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
   reviewedDataUpdates?: Prisma.DataUpdateRequestUncheckedUpdateManyWithoutReviewedByNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
+  receivedGrants?: Prisma.PermissionGrantUncheckedUpdateManyWithoutUserNestedInput
+  givenGrants?: Prisma.PermissionGrantUncheckedUpdateManyWithoutGrantedByNestedInput
+  revokedGrants?: Prisma.PermissionGrantUncheckedUpdateManyWithoutRevokedByNestedInput
   noticeBroadcasts?: Prisma.NoticeBroadcastUncheckedUpdateManyWithoutSenderNestedInput
   calendarSeasonsCreated?: Prisma.CalendarSeasonUncheckedUpdateManyWithoutCreatedByNestedInput
   calendarSeasonsUpdated?: Prisma.CalendarSeasonUncheckedUpdateManyWithoutUpdatedByNestedInput
@@ -5561,6 +6570,9 @@ export type UserCreateWithoutGradeAuditsInput = {
   sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
   reviewedDataUpdates?: Prisma.DataUpdateRequestCreateNestedManyWithoutReviewedByInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
+  receivedGrants?: Prisma.PermissionGrantCreateNestedManyWithoutUserInput
+  givenGrants?: Prisma.PermissionGrantCreateNestedManyWithoutGrantedByInput
+  revokedGrants?: Prisma.PermissionGrantCreateNestedManyWithoutRevokedByInput
   noticeBroadcasts?: Prisma.NoticeBroadcastCreateNestedManyWithoutSenderInput
   calendarSeasonsCreated?: Prisma.CalendarSeasonCreateNestedManyWithoutCreatedByInput
   calendarSeasonsUpdated?: Prisma.CalendarSeasonCreateNestedManyWithoutUpdatedByInput
@@ -5617,6 +6629,9 @@ export type UserUncheckedCreateWithoutGradeAuditsInput = {
   sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
   reviewedDataUpdates?: Prisma.DataUpdateRequestUncheckedCreateNestedManyWithoutReviewedByInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
+  receivedGrants?: Prisma.PermissionGrantUncheckedCreateNestedManyWithoutUserInput
+  givenGrants?: Prisma.PermissionGrantUncheckedCreateNestedManyWithoutGrantedByInput
+  revokedGrants?: Prisma.PermissionGrantUncheckedCreateNestedManyWithoutRevokedByInput
   noticeBroadcasts?: Prisma.NoticeBroadcastUncheckedCreateNestedManyWithoutSenderInput
   calendarSeasonsCreated?: Prisma.CalendarSeasonUncheckedCreateNestedManyWithoutCreatedByInput
   calendarSeasonsUpdated?: Prisma.CalendarSeasonUncheckedCreateNestedManyWithoutUpdatedByInput
@@ -5689,6 +6704,9 @@ export type UserUpdateWithoutGradeAuditsInput = {
   sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
   reviewedDataUpdates?: Prisma.DataUpdateRequestUpdateManyWithoutReviewedByNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
+  receivedGrants?: Prisma.PermissionGrantUpdateManyWithoutUserNestedInput
+  givenGrants?: Prisma.PermissionGrantUpdateManyWithoutGrantedByNestedInput
+  revokedGrants?: Prisma.PermissionGrantUpdateManyWithoutRevokedByNestedInput
   noticeBroadcasts?: Prisma.NoticeBroadcastUpdateManyWithoutSenderNestedInput
   calendarSeasonsCreated?: Prisma.CalendarSeasonUpdateManyWithoutCreatedByNestedInput
   calendarSeasonsUpdated?: Prisma.CalendarSeasonUpdateManyWithoutUpdatedByNestedInput
@@ -5745,6 +6763,9 @@ export type UserUncheckedUpdateWithoutGradeAuditsInput = {
   sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
   reviewedDataUpdates?: Prisma.DataUpdateRequestUncheckedUpdateManyWithoutReviewedByNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
+  receivedGrants?: Prisma.PermissionGrantUncheckedUpdateManyWithoutUserNestedInput
+  givenGrants?: Prisma.PermissionGrantUncheckedUpdateManyWithoutGrantedByNestedInput
+  revokedGrants?: Prisma.PermissionGrantUncheckedUpdateManyWithoutRevokedByNestedInput
   noticeBroadcasts?: Prisma.NoticeBroadcastUncheckedUpdateManyWithoutSenderNestedInput
   calendarSeasonsCreated?: Prisma.CalendarSeasonUncheckedUpdateManyWithoutCreatedByNestedInput
   calendarSeasonsUpdated?: Prisma.CalendarSeasonUncheckedUpdateManyWithoutUpdatedByNestedInput
@@ -5801,6 +6822,9 @@ export type UserCreateWithoutReceivedGradeExtensionsInput = {
   sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
   reviewedDataUpdates?: Prisma.DataUpdateRequestCreateNestedManyWithoutReviewedByInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
+  receivedGrants?: Prisma.PermissionGrantCreateNestedManyWithoutUserInput
+  givenGrants?: Prisma.PermissionGrantCreateNestedManyWithoutGrantedByInput
+  revokedGrants?: Prisma.PermissionGrantCreateNestedManyWithoutRevokedByInput
   noticeBroadcasts?: Prisma.NoticeBroadcastCreateNestedManyWithoutSenderInput
   calendarSeasonsCreated?: Prisma.CalendarSeasonCreateNestedManyWithoutCreatedByInput
   calendarSeasonsUpdated?: Prisma.CalendarSeasonCreateNestedManyWithoutUpdatedByInput
@@ -5857,6 +6881,9 @@ export type UserUncheckedCreateWithoutReceivedGradeExtensionsInput = {
   sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
   reviewedDataUpdates?: Prisma.DataUpdateRequestUncheckedCreateNestedManyWithoutReviewedByInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
+  receivedGrants?: Prisma.PermissionGrantUncheckedCreateNestedManyWithoutUserInput
+  givenGrants?: Prisma.PermissionGrantUncheckedCreateNestedManyWithoutGrantedByInput
+  revokedGrants?: Prisma.PermissionGrantUncheckedCreateNestedManyWithoutRevokedByInput
   noticeBroadcasts?: Prisma.NoticeBroadcastUncheckedCreateNestedManyWithoutSenderInput
   calendarSeasonsCreated?: Prisma.CalendarSeasonUncheckedCreateNestedManyWithoutCreatedByInput
   calendarSeasonsUpdated?: Prisma.CalendarSeasonUncheckedCreateNestedManyWithoutUpdatedByInput
@@ -5918,6 +6945,9 @@ export type UserCreateWithoutGrantedGradeExtensionsInput = {
   sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
   reviewedDataUpdates?: Prisma.DataUpdateRequestCreateNestedManyWithoutReviewedByInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
+  receivedGrants?: Prisma.PermissionGrantCreateNestedManyWithoutUserInput
+  givenGrants?: Prisma.PermissionGrantCreateNestedManyWithoutGrantedByInput
+  revokedGrants?: Prisma.PermissionGrantCreateNestedManyWithoutRevokedByInput
   noticeBroadcasts?: Prisma.NoticeBroadcastCreateNestedManyWithoutSenderInput
   calendarSeasonsCreated?: Prisma.CalendarSeasonCreateNestedManyWithoutCreatedByInput
   calendarSeasonsUpdated?: Prisma.CalendarSeasonCreateNestedManyWithoutUpdatedByInput
@@ -5974,6 +7004,9 @@ export type UserUncheckedCreateWithoutGrantedGradeExtensionsInput = {
   sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
   reviewedDataUpdates?: Prisma.DataUpdateRequestUncheckedCreateNestedManyWithoutReviewedByInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
+  receivedGrants?: Prisma.PermissionGrantUncheckedCreateNestedManyWithoutUserInput
+  givenGrants?: Prisma.PermissionGrantUncheckedCreateNestedManyWithoutGrantedByInput
+  revokedGrants?: Prisma.PermissionGrantUncheckedCreateNestedManyWithoutRevokedByInput
   noticeBroadcasts?: Prisma.NoticeBroadcastUncheckedCreateNestedManyWithoutSenderInput
   calendarSeasonsCreated?: Prisma.CalendarSeasonUncheckedCreateNestedManyWithoutCreatedByInput
   calendarSeasonsUpdated?: Prisma.CalendarSeasonUncheckedCreateNestedManyWithoutUpdatedByInput
@@ -6046,6 +7079,9 @@ export type UserUpdateWithoutReceivedGradeExtensionsInput = {
   sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
   reviewedDataUpdates?: Prisma.DataUpdateRequestUpdateManyWithoutReviewedByNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
+  receivedGrants?: Prisma.PermissionGrantUpdateManyWithoutUserNestedInput
+  givenGrants?: Prisma.PermissionGrantUpdateManyWithoutGrantedByNestedInput
+  revokedGrants?: Prisma.PermissionGrantUpdateManyWithoutRevokedByNestedInput
   noticeBroadcasts?: Prisma.NoticeBroadcastUpdateManyWithoutSenderNestedInput
   calendarSeasonsCreated?: Prisma.CalendarSeasonUpdateManyWithoutCreatedByNestedInput
   calendarSeasonsUpdated?: Prisma.CalendarSeasonUpdateManyWithoutUpdatedByNestedInput
@@ -6102,6 +7138,9 @@ export type UserUncheckedUpdateWithoutReceivedGradeExtensionsInput = {
   sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
   reviewedDataUpdates?: Prisma.DataUpdateRequestUncheckedUpdateManyWithoutReviewedByNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
+  receivedGrants?: Prisma.PermissionGrantUncheckedUpdateManyWithoutUserNestedInput
+  givenGrants?: Prisma.PermissionGrantUncheckedUpdateManyWithoutGrantedByNestedInput
+  revokedGrants?: Prisma.PermissionGrantUncheckedUpdateManyWithoutRevokedByNestedInput
   noticeBroadcasts?: Prisma.NoticeBroadcastUncheckedUpdateManyWithoutSenderNestedInput
   calendarSeasonsCreated?: Prisma.CalendarSeasonUncheckedUpdateManyWithoutCreatedByNestedInput
   calendarSeasonsUpdated?: Prisma.CalendarSeasonUncheckedUpdateManyWithoutUpdatedByNestedInput
@@ -6169,6 +7208,9 @@ export type UserUpdateWithoutGrantedGradeExtensionsInput = {
   sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
   reviewedDataUpdates?: Prisma.DataUpdateRequestUpdateManyWithoutReviewedByNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
+  receivedGrants?: Prisma.PermissionGrantUpdateManyWithoutUserNestedInput
+  givenGrants?: Prisma.PermissionGrantUpdateManyWithoutGrantedByNestedInput
+  revokedGrants?: Prisma.PermissionGrantUpdateManyWithoutRevokedByNestedInput
   noticeBroadcasts?: Prisma.NoticeBroadcastUpdateManyWithoutSenderNestedInput
   calendarSeasonsCreated?: Prisma.CalendarSeasonUpdateManyWithoutCreatedByNestedInput
   calendarSeasonsUpdated?: Prisma.CalendarSeasonUpdateManyWithoutUpdatedByNestedInput
@@ -6225,6 +7267,9 @@ export type UserUncheckedUpdateWithoutGrantedGradeExtensionsInput = {
   sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
   reviewedDataUpdates?: Prisma.DataUpdateRequestUncheckedUpdateManyWithoutReviewedByNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
+  receivedGrants?: Prisma.PermissionGrantUncheckedUpdateManyWithoutUserNestedInput
+  givenGrants?: Prisma.PermissionGrantUncheckedUpdateManyWithoutGrantedByNestedInput
+  revokedGrants?: Prisma.PermissionGrantUncheckedUpdateManyWithoutRevokedByNestedInput
   noticeBroadcasts?: Prisma.NoticeBroadcastUncheckedUpdateManyWithoutSenderNestedInput
   calendarSeasonsCreated?: Prisma.CalendarSeasonUncheckedUpdateManyWithoutCreatedByNestedInput
   calendarSeasonsUpdated?: Prisma.CalendarSeasonUncheckedUpdateManyWithoutUpdatedByNestedInput
@@ -6281,6 +7326,9 @@ export type UserCreateWithoutAuditLogsInput = {
   sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
   reviewedDataUpdates?: Prisma.DataUpdateRequestCreateNestedManyWithoutReviewedByInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
+  receivedGrants?: Prisma.PermissionGrantCreateNestedManyWithoutUserInput
+  givenGrants?: Prisma.PermissionGrantCreateNestedManyWithoutGrantedByInput
+  revokedGrants?: Prisma.PermissionGrantCreateNestedManyWithoutRevokedByInput
   noticeBroadcasts?: Prisma.NoticeBroadcastCreateNestedManyWithoutSenderInput
   calendarSeasonsCreated?: Prisma.CalendarSeasonCreateNestedManyWithoutCreatedByInput
   calendarSeasonsUpdated?: Prisma.CalendarSeasonCreateNestedManyWithoutUpdatedByInput
@@ -6337,6 +7385,9 @@ export type UserUncheckedCreateWithoutAuditLogsInput = {
   sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
   reviewedDataUpdates?: Prisma.DataUpdateRequestUncheckedCreateNestedManyWithoutReviewedByInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
+  receivedGrants?: Prisma.PermissionGrantUncheckedCreateNestedManyWithoutUserInput
+  givenGrants?: Prisma.PermissionGrantUncheckedCreateNestedManyWithoutGrantedByInput
+  revokedGrants?: Prisma.PermissionGrantUncheckedCreateNestedManyWithoutRevokedByInput
   noticeBroadcasts?: Prisma.NoticeBroadcastUncheckedCreateNestedManyWithoutSenderInput
   calendarSeasonsCreated?: Prisma.CalendarSeasonUncheckedCreateNestedManyWithoutCreatedByInput
   calendarSeasonsUpdated?: Prisma.CalendarSeasonUncheckedCreateNestedManyWithoutUpdatedByInput
@@ -6409,6 +7460,9 @@ export type UserUpdateWithoutAuditLogsInput = {
   sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
   reviewedDataUpdates?: Prisma.DataUpdateRequestUpdateManyWithoutReviewedByNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
+  receivedGrants?: Prisma.PermissionGrantUpdateManyWithoutUserNestedInput
+  givenGrants?: Prisma.PermissionGrantUpdateManyWithoutGrantedByNestedInput
+  revokedGrants?: Prisma.PermissionGrantUpdateManyWithoutRevokedByNestedInput
   noticeBroadcasts?: Prisma.NoticeBroadcastUpdateManyWithoutSenderNestedInput
   calendarSeasonsCreated?: Prisma.CalendarSeasonUpdateManyWithoutCreatedByNestedInput
   calendarSeasonsUpdated?: Prisma.CalendarSeasonUpdateManyWithoutUpdatedByNestedInput
@@ -6465,6 +7519,9 @@ export type UserUncheckedUpdateWithoutAuditLogsInput = {
   sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
   reviewedDataUpdates?: Prisma.DataUpdateRequestUncheckedUpdateManyWithoutReviewedByNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
+  receivedGrants?: Prisma.PermissionGrantUncheckedUpdateManyWithoutUserNestedInput
+  givenGrants?: Prisma.PermissionGrantUncheckedUpdateManyWithoutGrantedByNestedInput
+  revokedGrants?: Prisma.PermissionGrantUncheckedUpdateManyWithoutRevokedByNestedInput
   noticeBroadcasts?: Prisma.NoticeBroadcastUncheckedUpdateManyWithoutSenderNestedInput
   calendarSeasonsCreated?: Prisma.CalendarSeasonUncheckedUpdateManyWithoutCreatedByNestedInput
   calendarSeasonsUpdated?: Prisma.CalendarSeasonUncheckedUpdateManyWithoutUpdatedByNestedInput
@@ -6521,6 +7578,9 @@ export type UserCreateWithoutVerifiedTemporaryPassesInput = {
   sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
   reviewedDataUpdates?: Prisma.DataUpdateRequestCreateNestedManyWithoutReviewedByInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
+  receivedGrants?: Prisma.PermissionGrantCreateNestedManyWithoutUserInput
+  givenGrants?: Prisma.PermissionGrantCreateNestedManyWithoutGrantedByInput
+  revokedGrants?: Prisma.PermissionGrantCreateNestedManyWithoutRevokedByInput
   noticeBroadcasts?: Prisma.NoticeBroadcastCreateNestedManyWithoutSenderInput
   calendarSeasonsCreated?: Prisma.CalendarSeasonCreateNestedManyWithoutCreatedByInput
   calendarSeasonsUpdated?: Prisma.CalendarSeasonCreateNestedManyWithoutUpdatedByInput
@@ -6577,6 +7637,9 @@ export type UserUncheckedCreateWithoutVerifiedTemporaryPassesInput = {
   sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
   reviewedDataUpdates?: Prisma.DataUpdateRequestUncheckedCreateNestedManyWithoutReviewedByInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
+  receivedGrants?: Prisma.PermissionGrantUncheckedCreateNestedManyWithoutUserInput
+  givenGrants?: Prisma.PermissionGrantUncheckedCreateNestedManyWithoutGrantedByInput
+  revokedGrants?: Prisma.PermissionGrantUncheckedCreateNestedManyWithoutRevokedByInput
   noticeBroadcasts?: Prisma.NoticeBroadcastUncheckedCreateNestedManyWithoutSenderInput
   calendarSeasonsCreated?: Prisma.CalendarSeasonUncheckedCreateNestedManyWithoutCreatedByInput
   calendarSeasonsUpdated?: Prisma.CalendarSeasonUncheckedCreateNestedManyWithoutUpdatedByInput
@@ -6649,6 +7712,9 @@ export type UserUpdateWithoutVerifiedTemporaryPassesInput = {
   sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
   reviewedDataUpdates?: Prisma.DataUpdateRequestUpdateManyWithoutReviewedByNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
+  receivedGrants?: Prisma.PermissionGrantUpdateManyWithoutUserNestedInput
+  givenGrants?: Prisma.PermissionGrantUpdateManyWithoutGrantedByNestedInput
+  revokedGrants?: Prisma.PermissionGrantUpdateManyWithoutRevokedByNestedInput
   noticeBroadcasts?: Prisma.NoticeBroadcastUpdateManyWithoutSenderNestedInput
   calendarSeasonsCreated?: Prisma.CalendarSeasonUpdateManyWithoutCreatedByNestedInput
   calendarSeasonsUpdated?: Prisma.CalendarSeasonUpdateManyWithoutUpdatedByNestedInput
@@ -6705,6 +7771,9 @@ export type UserUncheckedUpdateWithoutVerifiedTemporaryPassesInput = {
   sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
   reviewedDataUpdates?: Prisma.DataUpdateRequestUncheckedUpdateManyWithoutReviewedByNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
+  receivedGrants?: Prisma.PermissionGrantUncheckedUpdateManyWithoutUserNestedInput
+  givenGrants?: Prisma.PermissionGrantUncheckedUpdateManyWithoutGrantedByNestedInput
+  revokedGrants?: Prisma.PermissionGrantUncheckedUpdateManyWithoutRevokedByNestedInput
   noticeBroadcasts?: Prisma.NoticeBroadcastUncheckedUpdateManyWithoutSenderNestedInput
   calendarSeasonsCreated?: Prisma.CalendarSeasonUncheckedUpdateManyWithoutCreatedByNestedInput
   calendarSeasonsUpdated?: Prisma.CalendarSeasonUncheckedUpdateManyWithoutUpdatedByNestedInput
@@ -6761,6 +7830,9 @@ export type UserCreateWithoutVerifiedDeparturesInput = {
   sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
   reviewedDataUpdates?: Prisma.DataUpdateRequestCreateNestedManyWithoutReviewedByInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
+  receivedGrants?: Prisma.PermissionGrantCreateNestedManyWithoutUserInput
+  givenGrants?: Prisma.PermissionGrantCreateNestedManyWithoutGrantedByInput
+  revokedGrants?: Prisma.PermissionGrantCreateNestedManyWithoutRevokedByInput
   noticeBroadcasts?: Prisma.NoticeBroadcastCreateNestedManyWithoutSenderInput
   calendarSeasonsCreated?: Prisma.CalendarSeasonCreateNestedManyWithoutCreatedByInput
   calendarSeasonsUpdated?: Prisma.CalendarSeasonCreateNestedManyWithoutUpdatedByInput
@@ -6817,6 +7889,9 @@ export type UserUncheckedCreateWithoutVerifiedDeparturesInput = {
   sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
   reviewedDataUpdates?: Prisma.DataUpdateRequestUncheckedCreateNestedManyWithoutReviewedByInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
+  receivedGrants?: Prisma.PermissionGrantUncheckedCreateNestedManyWithoutUserInput
+  givenGrants?: Prisma.PermissionGrantUncheckedCreateNestedManyWithoutGrantedByInput
+  revokedGrants?: Prisma.PermissionGrantUncheckedCreateNestedManyWithoutRevokedByInput
   noticeBroadcasts?: Prisma.NoticeBroadcastUncheckedCreateNestedManyWithoutSenderInput
   calendarSeasonsCreated?: Prisma.CalendarSeasonUncheckedCreateNestedManyWithoutCreatedByInput
   calendarSeasonsUpdated?: Prisma.CalendarSeasonUncheckedCreateNestedManyWithoutUpdatedByInput
@@ -6889,6 +7964,9 @@ export type UserUpdateWithoutVerifiedDeparturesInput = {
   sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
   reviewedDataUpdates?: Prisma.DataUpdateRequestUpdateManyWithoutReviewedByNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
+  receivedGrants?: Prisma.PermissionGrantUpdateManyWithoutUserNestedInput
+  givenGrants?: Prisma.PermissionGrantUpdateManyWithoutGrantedByNestedInput
+  revokedGrants?: Prisma.PermissionGrantUpdateManyWithoutRevokedByNestedInput
   noticeBroadcasts?: Prisma.NoticeBroadcastUpdateManyWithoutSenderNestedInput
   calendarSeasonsCreated?: Prisma.CalendarSeasonUpdateManyWithoutCreatedByNestedInput
   calendarSeasonsUpdated?: Prisma.CalendarSeasonUpdateManyWithoutUpdatedByNestedInput
@@ -6945,6 +8023,9 @@ export type UserUncheckedUpdateWithoutVerifiedDeparturesInput = {
   sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
   reviewedDataUpdates?: Prisma.DataUpdateRequestUncheckedUpdateManyWithoutReviewedByNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
+  receivedGrants?: Prisma.PermissionGrantUncheckedUpdateManyWithoutUserNestedInput
+  givenGrants?: Prisma.PermissionGrantUncheckedUpdateManyWithoutGrantedByNestedInput
+  revokedGrants?: Prisma.PermissionGrantUncheckedUpdateManyWithoutRevokedByNestedInput
   noticeBroadcasts?: Prisma.NoticeBroadcastUncheckedUpdateManyWithoutSenderNestedInput
   calendarSeasonsCreated?: Prisma.CalendarSeasonUncheckedUpdateManyWithoutCreatedByNestedInput
   calendarSeasonsUpdated?: Prisma.CalendarSeasonUncheckedUpdateManyWithoutUpdatedByNestedInput
@@ -7001,6 +8082,9 @@ export type UserCreateWithoutInspectorHallwayChecksInput = {
   sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
   reviewedDataUpdates?: Prisma.DataUpdateRequestCreateNestedManyWithoutReviewedByInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
+  receivedGrants?: Prisma.PermissionGrantCreateNestedManyWithoutUserInput
+  givenGrants?: Prisma.PermissionGrantCreateNestedManyWithoutGrantedByInput
+  revokedGrants?: Prisma.PermissionGrantCreateNestedManyWithoutRevokedByInput
   noticeBroadcasts?: Prisma.NoticeBroadcastCreateNestedManyWithoutSenderInput
   calendarSeasonsCreated?: Prisma.CalendarSeasonCreateNestedManyWithoutCreatedByInput
   calendarSeasonsUpdated?: Prisma.CalendarSeasonCreateNestedManyWithoutUpdatedByInput
@@ -7057,6 +8141,9 @@ export type UserUncheckedCreateWithoutInspectorHallwayChecksInput = {
   sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
   reviewedDataUpdates?: Prisma.DataUpdateRequestUncheckedCreateNestedManyWithoutReviewedByInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
+  receivedGrants?: Prisma.PermissionGrantUncheckedCreateNestedManyWithoutUserInput
+  givenGrants?: Prisma.PermissionGrantUncheckedCreateNestedManyWithoutGrantedByInput
+  revokedGrants?: Prisma.PermissionGrantUncheckedCreateNestedManyWithoutRevokedByInput
   noticeBroadcasts?: Prisma.NoticeBroadcastUncheckedCreateNestedManyWithoutSenderInput
   calendarSeasonsCreated?: Prisma.CalendarSeasonUncheckedCreateNestedManyWithoutCreatedByInput
   calendarSeasonsUpdated?: Prisma.CalendarSeasonUncheckedCreateNestedManyWithoutUpdatedByInput
@@ -7129,6 +8216,9 @@ export type UserUpdateWithoutInspectorHallwayChecksInput = {
   sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
   reviewedDataUpdates?: Prisma.DataUpdateRequestUpdateManyWithoutReviewedByNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
+  receivedGrants?: Prisma.PermissionGrantUpdateManyWithoutUserNestedInput
+  givenGrants?: Prisma.PermissionGrantUpdateManyWithoutGrantedByNestedInput
+  revokedGrants?: Prisma.PermissionGrantUpdateManyWithoutRevokedByNestedInput
   noticeBroadcasts?: Prisma.NoticeBroadcastUpdateManyWithoutSenderNestedInput
   calendarSeasonsCreated?: Prisma.CalendarSeasonUpdateManyWithoutCreatedByNestedInput
   calendarSeasonsUpdated?: Prisma.CalendarSeasonUpdateManyWithoutUpdatedByNestedInput
@@ -7185,6 +8275,9 @@ export type UserUncheckedUpdateWithoutInspectorHallwayChecksInput = {
   sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
   reviewedDataUpdates?: Prisma.DataUpdateRequestUncheckedUpdateManyWithoutReviewedByNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
+  receivedGrants?: Prisma.PermissionGrantUncheckedUpdateManyWithoutUserNestedInput
+  givenGrants?: Prisma.PermissionGrantUncheckedUpdateManyWithoutGrantedByNestedInput
+  revokedGrants?: Prisma.PermissionGrantUncheckedUpdateManyWithoutRevokedByNestedInput
   noticeBroadcasts?: Prisma.NoticeBroadcastUncheckedUpdateManyWithoutSenderNestedInput
   calendarSeasonsCreated?: Prisma.CalendarSeasonUncheckedUpdateManyWithoutCreatedByNestedInput
   calendarSeasonsUpdated?: Prisma.CalendarSeasonUncheckedUpdateManyWithoutUpdatedByNestedInput
@@ -7241,6 +8334,9 @@ export type UserCreateWithoutReportedDisciplinaryRecordsInput = {
   sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
   reviewedDataUpdates?: Prisma.DataUpdateRequestCreateNestedManyWithoutReviewedByInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
+  receivedGrants?: Prisma.PermissionGrantCreateNestedManyWithoutUserInput
+  givenGrants?: Prisma.PermissionGrantCreateNestedManyWithoutGrantedByInput
+  revokedGrants?: Prisma.PermissionGrantCreateNestedManyWithoutRevokedByInput
   noticeBroadcasts?: Prisma.NoticeBroadcastCreateNestedManyWithoutSenderInput
   calendarSeasonsCreated?: Prisma.CalendarSeasonCreateNestedManyWithoutCreatedByInput
   calendarSeasonsUpdated?: Prisma.CalendarSeasonCreateNestedManyWithoutUpdatedByInput
@@ -7297,6 +8393,9 @@ export type UserUncheckedCreateWithoutReportedDisciplinaryRecordsInput = {
   sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
   reviewedDataUpdates?: Prisma.DataUpdateRequestUncheckedCreateNestedManyWithoutReviewedByInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
+  receivedGrants?: Prisma.PermissionGrantUncheckedCreateNestedManyWithoutUserInput
+  givenGrants?: Prisma.PermissionGrantUncheckedCreateNestedManyWithoutGrantedByInput
+  revokedGrants?: Prisma.PermissionGrantUncheckedCreateNestedManyWithoutRevokedByInput
   noticeBroadcasts?: Prisma.NoticeBroadcastUncheckedCreateNestedManyWithoutSenderInput
   calendarSeasonsCreated?: Prisma.CalendarSeasonUncheckedCreateNestedManyWithoutCreatedByInput
   calendarSeasonsUpdated?: Prisma.CalendarSeasonUncheckedCreateNestedManyWithoutUpdatedByInput
@@ -7369,6 +8468,9 @@ export type UserUpdateWithoutReportedDisciplinaryRecordsInput = {
   sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
   reviewedDataUpdates?: Prisma.DataUpdateRequestUpdateManyWithoutReviewedByNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
+  receivedGrants?: Prisma.PermissionGrantUpdateManyWithoutUserNestedInput
+  givenGrants?: Prisma.PermissionGrantUpdateManyWithoutGrantedByNestedInput
+  revokedGrants?: Prisma.PermissionGrantUpdateManyWithoutRevokedByNestedInput
   noticeBroadcasts?: Prisma.NoticeBroadcastUpdateManyWithoutSenderNestedInput
   calendarSeasonsCreated?: Prisma.CalendarSeasonUpdateManyWithoutCreatedByNestedInput
   calendarSeasonsUpdated?: Prisma.CalendarSeasonUpdateManyWithoutUpdatedByNestedInput
@@ -7425,6 +8527,9 @@ export type UserUncheckedUpdateWithoutReportedDisciplinaryRecordsInput = {
   sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
   reviewedDataUpdates?: Prisma.DataUpdateRequestUncheckedUpdateManyWithoutReviewedByNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
+  receivedGrants?: Prisma.PermissionGrantUncheckedUpdateManyWithoutUserNestedInput
+  givenGrants?: Prisma.PermissionGrantUncheckedUpdateManyWithoutGrantedByNestedInput
+  revokedGrants?: Prisma.PermissionGrantUncheckedUpdateManyWithoutRevokedByNestedInput
   noticeBroadcasts?: Prisma.NoticeBroadcastUncheckedUpdateManyWithoutSenderNestedInput
   calendarSeasonsCreated?: Prisma.CalendarSeasonUncheckedUpdateManyWithoutCreatedByNestedInput
   calendarSeasonsUpdated?: Prisma.CalendarSeasonUncheckedUpdateManyWithoutUpdatedByNestedInput
@@ -7481,6 +8586,9 @@ export type UserCreateWithoutIssuedCitationsInput = {
   sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
   reviewedDataUpdates?: Prisma.DataUpdateRequestCreateNestedManyWithoutReviewedByInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
+  receivedGrants?: Prisma.PermissionGrantCreateNestedManyWithoutUserInput
+  givenGrants?: Prisma.PermissionGrantCreateNestedManyWithoutGrantedByInput
+  revokedGrants?: Prisma.PermissionGrantCreateNestedManyWithoutRevokedByInput
   noticeBroadcasts?: Prisma.NoticeBroadcastCreateNestedManyWithoutSenderInput
   calendarSeasonsCreated?: Prisma.CalendarSeasonCreateNestedManyWithoutCreatedByInput
   calendarSeasonsUpdated?: Prisma.CalendarSeasonCreateNestedManyWithoutUpdatedByInput
@@ -7537,6 +8645,9 @@ export type UserUncheckedCreateWithoutIssuedCitationsInput = {
   sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
   reviewedDataUpdates?: Prisma.DataUpdateRequestUncheckedCreateNestedManyWithoutReviewedByInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
+  receivedGrants?: Prisma.PermissionGrantUncheckedCreateNestedManyWithoutUserInput
+  givenGrants?: Prisma.PermissionGrantUncheckedCreateNestedManyWithoutGrantedByInput
+  revokedGrants?: Prisma.PermissionGrantUncheckedCreateNestedManyWithoutRevokedByInput
   noticeBroadcasts?: Prisma.NoticeBroadcastUncheckedCreateNestedManyWithoutSenderInput
   calendarSeasonsCreated?: Prisma.CalendarSeasonUncheckedCreateNestedManyWithoutCreatedByInput
   calendarSeasonsUpdated?: Prisma.CalendarSeasonUncheckedCreateNestedManyWithoutUpdatedByInput
@@ -7609,6 +8720,9 @@ export type UserUpdateWithoutIssuedCitationsInput = {
   sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
   reviewedDataUpdates?: Prisma.DataUpdateRequestUpdateManyWithoutReviewedByNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
+  receivedGrants?: Prisma.PermissionGrantUpdateManyWithoutUserNestedInput
+  givenGrants?: Prisma.PermissionGrantUpdateManyWithoutGrantedByNestedInput
+  revokedGrants?: Prisma.PermissionGrantUpdateManyWithoutRevokedByNestedInput
   noticeBroadcasts?: Prisma.NoticeBroadcastUpdateManyWithoutSenderNestedInput
   calendarSeasonsCreated?: Prisma.CalendarSeasonUpdateManyWithoutCreatedByNestedInput
   calendarSeasonsUpdated?: Prisma.CalendarSeasonUpdateManyWithoutUpdatedByNestedInput
@@ -7665,6 +8779,9 @@ export type UserUncheckedUpdateWithoutIssuedCitationsInput = {
   sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
   reviewedDataUpdates?: Prisma.DataUpdateRequestUncheckedUpdateManyWithoutReviewedByNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
+  receivedGrants?: Prisma.PermissionGrantUncheckedUpdateManyWithoutUserNestedInput
+  givenGrants?: Prisma.PermissionGrantUncheckedUpdateManyWithoutGrantedByNestedInput
+  revokedGrants?: Prisma.PermissionGrantUncheckedUpdateManyWithoutRevokedByNestedInput
   noticeBroadcasts?: Prisma.NoticeBroadcastUncheckedUpdateManyWithoutSenderNestedInput
   calendarSeasonsCreated?: Prisma.CalendarSeasonUncheckedUpdateManyWithoutCreatedByNestedInput
   calendarSeasonsUpdated?: Prisma.CalendarSeasonUncheckedUpdateManyWithoutUpdatedByNestedInput
@@ -7721,6 +8838,9 @@ export type UserCreateWithoutNotificationsInput = {
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutUserInput
   sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
   reviewedDataUpdates?: Prisma.DataUpdateRequestCreateNestedManyWithoutReviewedByInput
+  receivedGrants?: Prisma.PermissionGrantCreateNestedManyWithoutUserInput
+  givenGrants?: Prisma.PermissionGrantCreateNestedManyWithoutGrantedByInput
+  revokedGrants?: Prisma.PermissionGrantCreateNestedManyWithoutRevokedByInput
   noticeBroadcasts?: Prisma.NoticeBroadcastCreateNestedManyWithoutSenderInput
   calendarSeasonsCreated?: Prisma.CalendarSeasonCreateNestedManyWithoutCreatedByInput
   calendarSeasonsUpdated?: Prisma.CalendarSeasonCreateNestedManyWithoutUpdatedByInput
@@ -7777,6 +8897,9 @@ export type UserUncheckedCreateWithoutNotificationsInput = {
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutUserInput
   sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
   reviewedDataUpdates?: Prisma.DataUpdateRequestUncheckedCreateNestedManyWithoutReviewedByInput
+  receivedGrants?: Prisma.PermissionGrantUncheckedCreateNestedManyWithoutUserInput
+  givenGrants?: Prisma.PermissionGrantUncheckedCreateNestedManyWithoutGrantedByInput
+  revokedGrants?: Prisma.PermissionGrantUncheckedCreateNestedManyWithoutRevokedByInput
   noticeBroadcasts?: Prisma.NoticeBroadcastUncheckedCreateNestedManyWithoutSenderInput
   calendarSeasonsCreated?: Prisma.CalendarSeasonUncheckedCreateNestedManyWithoutCreatedByInput
   calendarSeasonsUpdated?: Prisma.CalendarSeasonUncheckedCreateNestedManyWithoutUpdatedByInput
@@ -7849,6 +8972,9 @@ export type UserUpdateWithoutNotificationsInput = {
   auditLogs?: Prisma.AuditLogUpdateManyWithoutUserNestedInput
   sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
   reviewedDataUpdates?: Prisma.DataUpdateRequestUpdateManyWithoutReviewedByNestedInput
+  receivedGrants?: Prisma.PermissionGrantUpdateManyWithoutUserNestedInput
+  givenGrants?: Prisma.PermissionGrantUpdateManyWithoutGrantedByNestedInput
+  revokedGrants?: Prisma.PermissionGrantUpdateManyWithoutRevokedByNestedInput
   noticeBroadcasts?: Prisma.NoticeBroadcastUpdateManyWithoutSenderNestedInput
   calendarSeasonsCreated?: Prisma.CalendarSeasonUpdateManyWithoutCreatedByNestedInput
   calendarSeasonsUpdated?: Prisma.CalendarSeasonUpdateManyWithoutUpdatedByNestedInput
@@ -7905,6 +9031,9 @@ export type UserUncheckedUpdateWithoutNotificationsInput = {
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutUserNestedInput
   sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
   reviewedDataUpdates?: Prisma.DataUpdateRequestUncheckedUpdateManyWithoutReviewedByNestedInput
+  receivedGrants?: Prisma.PermissionGrantUncheckedUpdateManyWithoutUserNestedInput
+  givenGrants?: Prisma.PermissionGrantUncheckedUpdateManyWithoutGrantedByNestedInput
+  revokedGrants?: Prisma.PermissionGrantUncheckedUpdateManyWithoutRevokedByNestedInput
   noticeBroadcasts?: Prisma.NoticeBroadcastUncheckedUpdateManyWithoutSenderNestedInput
   calendarSeasonsCreated?: Prisma.CalendarSeasonUncheckedUpdateManyWithoutCreatedByNestedInput
   calendarSeasonsUpdated?: Prisma.CalendarSeasonUncheckedUpdateManyWithoutUpdatedByNestedInput
@@ -7962,6 +9091,9 @@ export type UserCreateWithoutNoticeBroadcastsInput = {
   sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
   reviewedDataUpdates?: Prisma.DataUpdateRequestCreateNestedManyWithoutReviewedByInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
+  receivedGrants?: Prisma.PermissionGrantCreateNestedManyWithoutUserInput
+  givenGrants?: Prisma.PermissionGrantCreateNestedManyWithoutGrantedByInput
+  revokedGrants?: Prisma.PermissionGrantCreateNestedManyWithoutRevokedByInput
   calendarSeasonsCreated?: Prisma.CalendarSeasonCreateNestedManyWithoutCreatedByInput
   calendarSeasonsUpdated?: Prisma.CalendarSeasonCreateNestedManyWithoutUpdatedByInput
   calendarSeasonChanges?: Prisma.CalendarSeasonChangeCreateNestedManyWithoutUserInput
@@ -8018,6 +9150,9 @@ export type UserUncheckedCreateWithoutNoticeBroadcastsInput = {
   sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
   reviewedDataUpdates?: Prisma.DataUpdateRequestUncheckedCreateNestedManyWithoutReviewedByInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
+  receivedGrants?: Prisma.PermissionGrantUncheckedCreateNestedManyWithoutUserInput
+  givenGrants?: Prisma.PermissionGrantUncheckedCreateNestedManyWithoutGrantedByInput
+  revokedGrants?: Prisma.PermissionGrantUncheckedCreateNestedManyWithoutRevokedByInput
   calendarSeasonsCreated?: Prisma.CalendarSeasonUncheckedCreateNestedManyWithoutCreatedByInput
   calendarSeasonsUpdated?: Prisma.CalendarSeasonUncheckedCreateNestedManyWithoutUpdatedByInput
   calendarSeasonChanges?: Prisma.CalendarSeasonChangeUncheckedCreateNestedManyWithoutUserInput
@@ -8090,6 +9225,9 @@ export type UserUpdateWithoutNoticeBroadcastsInput = {
   sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
   reviewedDataUpdates?: Prisma.DataUpdateRequestUpdateManyWithoutReviewedByNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
+  receivedGrants?: Prisma.PermissionGrantUpdateManyWithoutUserNestedInput
+  givenGrants?: Prisma.PermissionGrantUpdateManyWithoutGrantedByNestedInput
+  revokedGrants?: Prisma.PermissionGrantUpdateManyWithoutRevokedByNestedInput
   calendarSeasonsCreated?: Prisma.CalendarSeasonUpdateManyWithoutCreatedByNestedInput
   calendarSeasonsUpdated?: Prisma.CalendarSeasonUpdateManyWithoutUpdatedByNestedInput
   calendarSeasonChanges?: Prisma.CalendarSeasonChangeUpdateManyWithoutUserNestedInput
@@ -8146,6 +9284,9 @@ export type UserUncheckedUpdateWithoutNoticeBroadcastsInput = {
   sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
   reviewedDataUpdates?: Prisma.DataUpdateRequestUncheckedUpdateManyWithoutReviewedByNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
+  receivedGrants?: Prisma.PermissionGrantUncheckedUpdateManyWithoutUserNestedInput
+  givenGrants?: Prisma.PermissionGrantUncheckedUpdateManyWithoutGrantedByNestedInput
+  revokedGrants?: Prisma.PermissionGrantUncheckedUpdateManyWithoutRevokedByNestedInput
   calendarSeasonsCreated?: Prisma.CalendarSeasonUncheckedUpdateManyWithoutCreatedByNestedInput
   calendarSeasonsUpdated?: Prisma.CalendarSeasonUncheckedUpdateManyWithoutUpdatedByNestedInput
   calendarSeasonChanges?: Prisma.CalendarSeasonChangeUncheckedUpdateManyWithoutUserNestedInput
@@ -8202,6 +9343,9 @@ export type UserCreateWithoutGradeExtensionRequestsInput = {
   sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
   reviewedDataUpdates?: Prisma.DataUpdateRequestCreateNestedManyWithoutReviewedByInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
+  receivedGrants?: Prisma.PermissionGrantCreateNestedManyWithoutUserInput
+  givenGrants?: Prisma.PermissionGrantCreateNestedManyWithoutGrantedByInput
+  revokedGrants?: Prisma.PermissionGrantCreateNestedManyWithoutRevokedByInput
   noticeBroadcasts?: Prisma.NoticeBroadcastCreateNestedManyWithoutSenderInput
   calendarSeasonsCreated?: Prisma.CalendarSeasonCreateNestedManyWithoutCreatedByInput
   calendarSeasonsUpdated?: Prisma.CalendarSeasonCreateNestedManyWithoutUpdatedByInput
@@ -8258,6 +9402,9 @@ export type UserUncheckedCreateWithoutGradeExtensionRequestsInput = {
   sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
   reviewedDataUpdates?: Prisma.DataUpdateRequestUncheckedCreateNestedManyWithoutReviewedByInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
+  receivedGrants?: Prisma.PermissionGrantUncheckedCreateNestedManyWithoutUserInput
+  givenGrants?: Prisma.PermissionGrantUncheckedCreateNestedManyWithoutGrantedByInput
+  revokedGrants?: Prisma.PermissionGrantUncheckedCreateNestedManyWithoutRevokedByInput
   noticeBroadcasts?: Prisma.NoticeBroadcastUncheckedCreateNestedManyWithoutSenderInput
   calendarSeasonsCreated?: Prisma.CalendarSeasonUncheckedCreateNestedManyWithoutCreatedByInput
   calendarSeasonsUpdated?: Prisma.CalendarSeasonUncheckedCreateNestedManyWithoutUpdatedByInput
@@ -8319,6 +9466,9 @@ export type UserCreateWithoutResolvedExtensionRequestsInput = {
   sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
   reviewedDataUpdates?: Prisma.DataUpdateRequestCreateNestedManyWithoutReviewedByInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
+  receivedGrants?: Prisma.PermissionGrantCreateNestedManyWithoutUserInput
+  givenGrants?: Prisma.PermissionGrantCreateNestedManyWithoutGrantedByInput
+  revokedGrants?: Prisma.PermissionGrantCreateNestedManyWithoutRevokedByInput
   noticeBroadcasts?: Prisma.NoticeBroadcastCreateNestedManyWithoutSenderInput
   calendarSeasonsCreated?: Prisma.CalendarSeasonCreateNestedManyWithoutCreatedByInput
   calendarSeasonsUpdated?: Prisma.CalendarSeasonCreateNestedManyWithoutUpdatedByInput
@@ -8375,6 +9525,9 @@ export type UserUncheckedCreateWithoutResolvedExtensionRequestsInput = {
   sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
   reviewedDataUpdates?: Prisma.DataUpdateRequestUncheckedCreateNestedManyWithoutReviewedByInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
+  receivedGrants?: Prisma.PermissionGrantUncheckedCreateNestedManyWithoutUserInput
+  givenGrants?: Prisma.PermissionGrantUncheckedCreateNestedManyWithoutGrantedByInput
+  revokedGrants?: Prisma.PermissionGrantUncheckedCreateNestedManyWithoutRevokedByInput
   noticeBroadcasts?: Prisma.NoticeBroadcastUncheckedCreateNestedManyWithoutSenderInput
   calendarSeasonsCreated?: Prisma.CalendarSeasonUncheckedCreateNestedManyWithoutCreatedByInput
   calendarSeasonsUpdated?: Prisma.CalendarSeasonUncheckedCreateNestedManyWithoutUpdatedByInput
@@ -8447,6 +9600,9 @@ export type UserUpdateWithoutGradeExtensionRequestsInput = {
   sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
   reviewedDataUpdates?: Prisma.DataUpdateRequestUpdateManyWithoutReviewedByNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
+  receivedGrants?: Prisma.PermissionGrantUpdateManyWithoutUserNestedInput
+  givenGrants?: Prisma.PermissionGrantUpdateManyWithoutGrantedByNestedInput
+  revokedGrants?: Prisma.PermissionGrantUpdateManyWithoutRevokedByNestedInput
   noticeBroadcasts?: Prisma.NoticeBroadcastUpdateManyWithoutSenderNestedInput
   calendarSeasonsCreated?: Prisma.CalendarSeasonUpdateManyWithoutCreatedByNestedInput
   calendarSeasonsUpdated?: Prisma.CalendarSeasonUpdateManyWithoutUpdatedByNestedInput
@@ -8503,6 +9659,9 @@ export type UserUncheckedUpdateWithoutGradeExtensionRequestsInput = {
   sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
   reviewedDataUpdates?: Prisma.DataUpdateRequestUncheckedUpdateManyWithoutReviewedByNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
+  receivedGrants?: Prisma.PermissionGrantUncheckedUpdateManyWithoutUserNestedInput
+  givenGrants?: Prisma.PermissionGrantUncheckedUpdateManyWithoutGrantedByNestedInput
+  revokedGrants?: Prisma.PermissionGrantUncheckedUpdateManyWithoutRevokedByNestedInput
   noticeBroadcasts?: Prisma.NoticeBroadcastUncheckedUpdateManyWithoutSenderNestedInput
   calendarSeasonsCreated?: Prisma.CalendarSeasonUncheckedUpdateManyWithoutCreatedByNestedInput
   calendarSeasonsUpdated?: Prisma.CalendarSeasonUncheckedUpdateManyWithoutUpdatedByNestedInput
@@ -8570,6 +9729,9 @@ export type UserUpdateWithoutResolvedExtensionRequestsInput = {
   sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
   reviewedDataUpdates?: Prisma.DataUpdateRequestUpdateManyWithoutReviewedByNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
+  receivedGrants?: Prisma.PermissionGrantUpdateManyWithoutUserNestedInput
+  givenGrants?: Prisma.PermissionGrantUpdateManyWithoutGrantedByNestedInput
+  revokedGrants?: Prisma.PermissionGrantUpdateManyWithoutRevokedByNestedInput
   noticeBroadcasts?: Prisma.NoticeBroadcastUpdateManyWithoutSenderNestedInput
   calendarSeasonsCreated?: Prisma.CalendarSeasonUpdateManyWithoutCreatedByNestedInput
   calendarSeasonsUpdated?: Prisma.CalendarSeasonUpdateManyWithoutUpdatedByNestedInput
@@ -8626,6 +9788,9 @@ export type UserUncheckedUpdateWithoutResolvedExtensionRequestsInput = {
   sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
   reviewedDataUpdates?: Prisma.DataUpdateRequestUncheckedUpdateManyWithoutReviewedByNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
+  receivedGrants?: Prisma.PermissionGrantUncheckedUpdateManyWithoutUserNestedInput
+  givenGrants?: Prisma.PermissionGrantUncheckedUpdateManyWithoutGrantedByNestedInput
+  revokedGrants?: Prisma.PermissionGrantUncheckedUpdateManyWithoutRevokedByNestedInput
   noticeBroadcasts?: Prisma.NoticeBroadcastUncheckedUpdateManyWithoutSenderNestedInput
   calendarSeasonsCreated?: Prisma.CalendarSeasonUncheckedUpdateManyWithoutCreatedByNestedInput
   calendarSeasonsUpdated?: Prisma.CalendarSeasonUncheckedUpdateManyWithoutUpdatedByNestedInput
@@ -8682,6 +9847,9 @@ export type UserCreateWithoutCalendarSeasonsCreatedInput = {
   sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
   reviewedDataUpdates?: Prisma.DataUpdateRequestCreateNestedManyWithoutReviewedByInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
+  receivedGrants?: Prisma.PermissionGrantCreateNestedManyWithoutUserInput
+  givenGrants?: Prisma.PermissionGrantCreateNestedManyWithoutGrantedByInput
+  revokedGrants?: Prisma.PermissionGrantCreateNestedManyWithoutRevokedByInput
   noticeBroadcasts?: Prisma.NoticeBroadcastCreateNestedManyWithoutSenderInput
   calendarSeasonsUpdated?: Prisma.CalendarSeasonCreateNestedManyWithoutUpdatedByInput
   calendarSeasonChanges?: Prisma.CalendarSeasonChangeCreateNestedManyWithoutUserInput
@@ -8738,6 +9906,9 @@ export type UserUncheckedCreateWithoutCalendarSeasonsCreatedInput = {
   sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
   reviewedDataUpdates?: Prisma.DataUpdateRequestUncheckedCreateNestedManyWithoutReviewedByInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
+  receivedGrants?: Prisma.PermissionGrantUncheckedCreateNestedManyWithoutUserInput
+  givenGrants?: Prisma.PermissionGrantUncheckedCreateNestedManyWithoutGrantedByInput
+  revokedGrants?: Prisma.PermissionGrantUncheckedCreateNestedManyWithoutRevokedByInput
   noticeBroadcasts?: Prisma.NoticeBroadcastUncheckedCreateNestedManyWithoutSenderInput
   calendarSeasonsUpdated?: Prisma.CalendarSeasonUncheckedCreateNestedManyWithoutUpdatedByInput
   calendarSeasonChanges?: Prisma.CalendarSeasonChangeUncheckedCreateNestedManyWithoutUserInput
@@ -8799,6 +9970,9 @@ export type UserCreateWithoutCalendarSeasonsUpdatedInput = {
   sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
   reviewedDataUpdates?: Prisma.DataUpdateRequestCreateNestedManyWithoutReviewedByInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
+  receivedGrants?: Prisma.PermissionGrantCreateNestedManyWithoutUserInput
+  givenGrants?: Prisma.PermissionGrantCreateNestedManyWithoutGrantedByInput
+  revokedGrants?: Prisma.PermissionGrantCreateNestedManyWithoutRevokedByInput
   noticeBroadcasts?: Prisma.NoticeBroadcastCreateNestedManyWithoutSenderInput
   calendarSeasonsCreated?: Prisma.CalendarSeasonCreateNestedManyWithoutCreatedByInput
   calendarSeasonChanges?: Prisma.CalendarSeasonChangeCreateNestedManyWithoutUserInput
@@ -8855,6 +10029,9 @@ export type UserUncheckedCreateWithoutCalendarSeasonsUpdatedInput = {
   sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
   reviewedDataUpdates?: Prisma.DataUpdateRequestUncheckedCreateNestedManyWithoutReviewedByInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
+  receivedGrants?: Prisma.PermissionGrantUncheckedCreateNestedManyWithoutUserInput
+  givenGrants?: Prisma.PermissionGrantUncheckedCreateNestedManyWithoutGrantedByInput
+  revokedGrants?: Prisma.PermissionGrantUncheckedCreateNestedManyWithoutRevokedByInput
   noticeBroadcasts?: Prisma.NoticeBroadcastUncheckedCreateNestedManyWithoutSenderInput
   calendarSeasonsCreated?: Prisma.CalendarSeasonUncheckedCreateNestedManyWithoutCreatedByInput
   calendarSeasonChanges?: Prisma.CalendarSeasonChangeUncheckedCreateNestedManyWithoutUserInput
@@ -8927,6 +10104,9 @@ export type UserUpdateWithoutCalendarSeasonsCreatedInput = {
   sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
   reviewedDataUpdates?: Prisma.DataUpdateRequestUpdateManyWithoutReviewedByNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
+  receivedGrants?: Prisma.PermissionGrantUpdateManyWithoutUserNestedInput
+  givenGrants?: Prisma.PermissionGrantUpdateManyWithoutGrantedByNestedInput
+  revokedGrants?: Prisma.PermissionGrantUpdateManyWithoutRevokedByNestedInput
   noticeBroadcasts?: Prisma.NoticeBroadcastUpdateManyWithoutSenderNestedInput
   calendarSeasonsUpdated?: Prisma.CalendarSeasonUpdateManyWithoutUpdatedByNestedInput
   calendarSeasonChanges?: Prisma.CalendarSeasonChangeUpdateManyWithoutUserNestedInput
@@ -8983,6 +10163,9 @@ export type UserUncheckedUpdateWithoutCalendarSeasonsCreatedInput = {
   sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
   reviewedDataUpdates?: Prisma.DataUpdateRequestUncheckedUpdateManyWithoutReviewedByNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
+  receivedGrants?: Prisma.PermissionGrantUncheckedUpdateManyWithoutUserNestedInput
+  givenGrants?: Prisma.PermissionGrantUncheckedUpdateManyWithoutGrantedByNestedInput
+  revokedGrants?: Prisma.PermissionGrantUncheckedUpdateManyWithoutRevokedByNestedInput
   noticeBroadcasts?: Prisma.NoticeBroadcastUncheckedUpdateManyWithoutSenderNestedInput
   calendarSeasonsUpdated?: Prisma.CalendarSeasonUncheckedUpdateManyWithoutUpdatedByNestedInput
   calendarSeasonChanges?: Prisma.CalendarSeasonChangeUncheckedUpdateManyWithoutUserNestedInput
@@ -9050,6 +10233,9 @@ export type UserUpdateWithoutCalendarSeasonsUpdatedInput = {
   sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
   reviewedDataUpdates?: Prisma.DataUpdateRequestUpdateManyWithoutReviewedByNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
+  receivedGrants?: Prisma.PermissionGrantUpdateManyWithoutUserNestedInput
+  givenGrants?: Prisma.PermissionGrantUpdateManyWithoutGrantedByNestedInput
+  revokedGrants?: Prisma.PermissionGrantUpdateManyWithoutRevokedByNestedInput
   noticeBroadcasts?: Prisma.NoticeBroadcastUpdateManyWithoutSenderNestedInput
   calendarSeasonsCreated?: Prisma.CalendarSeasonUpdateManyWithoutCreatedByNestedInput
   calendarSeasonChanges?: Prisma.CalendarSeasonChangeUpdateManyWithoutUserNestedInput
@@ -9106,6 +10292,9 @@ export type UserUncheckedUpdateWithoutCalendarSeasonsUpdatedInput = {
   sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
   reviewedDataUpdates?: Prisma.DataUpdateRequestUncheckedUpdateManyWithoutReviewedByNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
+  receivedGrants?: Prisma.PermissionGrantUncheckedUpdateManyWithoutUserNestedInput
+  givenGrants?: Prisma.PermissionGrantUncheckedUpdateManyWithoutGrantedByNestedInput
+  revokedGrants?: Prisma.PermissionGrantUncheckedUpdateManyWithoutRevokedByNestedInput
   noticeBroadcasts?: Prisma.NoticeBroadcastUncheckedUpdateManyWithoutSenderNestedInput
   calendarSeasonsCreated?: Prisma.CalendarSeasonUncheckedUpdateManyWithoutCreatedByNestedInput
   calendarSeasonChanges?: Prisma.CalendarSeasonChangeUncheckedUpdateManyWithoutUserNestedInput
@@ -9162,6 +10351,9 @@ export type UserCreateWithoutCalendarSeasonChangesInput = {
   sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
   reviewedDataUpdates?: Prisma.DataUpdateRequestCreateNestedManyWithoutReviewedByInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
+  receivedGrants?: Prisma.PermissionGrantCreateNestedManyWithoutUserInput
+  givenGrants?: Prisma.PermissionGrantCreateNestedManyWithoutGrantedByInput
+  revokedGrants?: Prisma.PermissionGrantCreateNestedManyWithoutRevokedByInput
   noticeBroadcasts?: Prisma.NoticeBroadcastCreateNestedManyWithoutSenderInput
   calendarSeasonsCreated?: Prisma.CalendarSeasonCreateNestedManyWithoutCreatedByInput
   calendarSeasonsUpdated?: Prisma.CalendarSeasonCreateNestedManyWithoutUpdatedByInput
@@ -9218,6 +10410,9 @@ export type UserUncheckedCreateWithoutCalendarSeasonChangesInput = {
   sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
   reviewedDataUpdates?: Prisma.DataUpdateRequestUncheckedCreateNestedManyWithoutReviewedByInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
+  receivedGrants?: Prisma.PermissionGrantUncheckedCreateNestedManyWithoutUserInput
+  givenGrants?: Prisma.PermissionGrantUncheckedCreateNestedManyWithoutGrantedByInput
+  revokedGrants?: Prisma.PermissionGrantUncheckedCreateNestedManyWithoutRevokedByInput
   noticeBroadcasts?: Prisma.NoticeBroadcastUncheckedCreateNestedManyWithoutSenderInput
   calendarSeasonsCreated?: Prisma.CalendarSeasonUncheckedCreateNestedManyWithoutCreatedByInput
   calendarSeasonsUpdated?: Prisma.CalendarSeasonUncheckedCreateNestedManyWithoutUpdatedByInput
@@ -9290,6 +10485,9 @@ export type UserUpdateWithoutCalendarSeasonChangesInput = {
   sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
   reviewedDataUpdates?: Prisma.DataUpdateRequestUpdateManyWithoutReviewedByNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
+  receivedGrants?: Prisma.PermissionGrantUpdateManyWithoutUserNestedInput
+  givenGrants?: Prisma.PermissionGrantUpdateManyWithoutGrantedByNestedInput
+  revokedGrants?: Prisma.PermissionGrantUpdateManyWithoutRevokedByNestedInput
   noticeBroadcasts?: Prisma.NoticeBroadcastUpdateManyWithoutSenderNestedInput
   calendarSeasonsCreated?: Prisma.CalendarSeasonUpdateManyWithoutCreatedByNestedInput
   calendarSeasonsUpdated?: Prisma.CalendarSeasonUpdateManyWithoutUpdatedByNestedInput
@@ -9346,6 +10544,9 @@ export type UserUncheckedUpdateWithoutCalendarSeasonChangesInput = {
   sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
   reviewedDataUpdates?: Prisma.DataUpdateRequestUncheckedUpdateManyWithoutReviewedByNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
+  receivedGrants?: Prisma.PermissionGrantUncheckedUpdateManyWithoutUserNestedInput
+  givenGrants?: Prisma.PermissionGrantUncheckedUpdateManyWithoutGrantedByNestedInput
+  revokedGrants?: Prisma.PermissionGrantUncheckedUpdateManyWithoutRevokedByNestedInput
   noticeBroadcasts?: Prisma.NoticeBroadcastUncheckedUpdateManyWithoutSenderNestedInput
   calendarSeasonsCreated?: Prisma.CalendarSeasonUncheckedUpdateManyWithoutCreatedByNestedInput
   calendarSeasonsUpdated?: Prisma.CalendarSeasonUncheckedUpdateManyWithoutUpdatedByNestedInput
@@ -9428,6 +10629,9 @@ export type UserUpdateWithoutRoleInput = {
   sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
   reviewedDataUpdates?: Prisma.DataUpdateRequestUpdateManyWithoutReviewedByNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
+  receivedGrants?: Prisma.PermissionGrantUpdateManyWithoutUserNestedInput
+  givenGrants?: Prisma.PermissionGrantUpdateManyWithoutGrantedByNestedInput
+  revokedGrants?: Prisma.PermissionGrantUpdateManyWithoutRevokedByNestedInput
   noticeBroadcasts?: Prisma.NoticeBroadcastUpdateManyWithoutSenderNestedInput
   calendarSeasonsCreated?: Prisma.CalendarSeasonUpdateManyWithoutCreatedByNestedInput
   calendarSeasonsUpdated?: Prisma.CalendarSeasonUpdateManyWithoutUpdatedByNestedInput
@@ -9484,6 +10688,9 @@ export type UserUncheckedUpdateWithoutRoleInput = {
   sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
   reviewedDataUpdates?: Prisma.DataUpdateRequestUncheckedUpdateManyWithoutReviewedByNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
+  receivedGrants?: Prisma.PermissionGrantUncheckedUpdateManyWithoutUserNestedInput
+  givenGrants?: Prisma.PermissionGrantUncheckedUpdateManyWithoutGrantedByNestedInput
+  revokedGrants?: Prisma.PermissionGrantUncheckedUpdateManyWithoutRevokedByNestedInput
   noticeBroadcasts?: Prisma.NoticeBroadcastUncheckedUpdateManyWithoutSenderNestedInput
   calendarSeasonsCreated?: Prisma.CalendarSeasonUncheckedUpdateManyWithoutCreatedByNestedInput
   calendarSeasonsUpdated?: Prisma.CalendarSeasonUncheckedUpdateManyWithoutUpdatedByNestedInput
@@ -9594,6 +10801,9 @@ export type UserUpdateWithoutInstitutionInput = {
   sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
   reviewedDataUpdates?: Prisma.DataUpdateRequestUpdateManyWithoutReviewedByNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
+  receivedGrants?: Prisma.PermissionGrantUpdateManyWithoutUserNestedInput
+  givenGrants?: Prisma.PermissionGrantUpdateManyWithoutGrantedByNestedInput
+  revokedGrants?: Prisma.PermissionGrantUpdateManyWithoutRevokedByNestedInput
   noticeBroadcasts?: Prisma.NoticeBroadcastUpdateManyWithoutSenderNestedInput
   calendarSeasonsCreated?: Prisma.CalendarSeasonUpdateManyWithoutCreatedByNestedInput
   calendarSeasonsUpdated?: Prisma.CalendarSeasonUpdateManyWithoutUpdatedByNestedInput
@@ -9650,6 +10860,9 @@ export type UserUncheckedUpdateWithoutInstitutionInput = {
   sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
   reviewedDataUpdates?: Prisma.DataUpdateRequestUncheckedUpdateManyWithoutReviewedByNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
+  receivedGrants?: Prisma.PermissionGrantUncheckedUpdateManyWithoutUserNestedInput
+  givenGrants?: Prisma.PermissionGrantUncheckedUpdateManyWithoutGrantedByNestedInput
+  revokedGrants?: Prisma.PermissionGrantUncheckedUpdateManyWithoutRevokedByNestedInput
   noticeBroadcasts?: Prisma.NoticeBroadcastUncheckedUpdateManyWithoutSenderNestedInput
   calendarSeasonsCreated?: Prisma.CalendarSeasonUncheckedUpdateManyWithoutCreatedByNestedInput
   calendarSeasonsUpdated?: Prisma.CalendarSeasonUncheckedUpdateManyWithoutUpdatedByNestedInput
@@ -9713,6 +10926,9 @@ export type UserCountOutputType = {
   sessions: number
   reviewedDataUpdates: number
   notifications: number
+  receivedGrants: number
+  givenGrants: number
+  revokedGrants: number
   noticeBroadcasts: number
   calendarSeasonsCreated: number
   calendarSeasonsUpdated: number
@@ -9744,6 +10960,9 @@ export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.I
   sessions?: boolean | UserCountOutputTypeCountSessionsArgs
   reviewedDataUpdates?: boolean | UserCountOutputTypeCountReviewedDataUpdatesArgs
   notifications?: boolean | UserCountOutputTypeCountNotificationsArgs
+  receivedGrants?: boolean | UserCountOutputTypeCountReceivedGrantsArgs
+  givenGrants?: boolean | UserCountOutputTypeCountGivenGrantsArgs
+  revokedGrants?: boolean | UserCountOutputTypeCountRevokedGrantsArgs
   noticeBroadcasts?: boolean | UserCountOutputTypeCountNoticeBroadcastsArgs
   calendarSeasonsCreated?: boolean | UserCountOutputTypeCountCalendarSeasonsCreatedArgs
   calendarSeasonsUpdated?: boolean | UserCountOutputTypeCountCalendarSeasonsUpdatedArgs
@@ -9919,6 +11138,27 @@ export type UserCountOutputTypeCountNotificationsArgs<ExtArgs extends runtime.Ty
 /**
  * UserCountOutputType without action
  */
+export type UserCountOutputTypeCountReceivedGrantsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.PermissionGrantWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountGivenGrantsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.PermissionGrantWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountRevokedGrantsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.PermissionGrantWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
 export type UserCountOutputTypeCountNoticeBroadcastsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   where?: Prisma.NoticeBroadcastWhereInput
 }
@@ -10012,6 +11252,9 @@ export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   sessions?: boolean | Prisma.User$sessionsArgs<ExtArgs>
   reviewedDataUpdates?: boolean | Prisma.User$reviewedDataUpdatesArgs<ExtArgs>
   notifications?: boolean | Prisma.User$notificationsArgs<ExtArgs>
+  receivedGrants?: boolean | Prisma.User$receivedGrantsArgs<ExtArgs>
+  givenGrants?: boolean | Prisma.User$givenGrantsArgs<ExtArgs>
+  revokedGrants?: boolean | Prisma.User$revokedGrantsArgs<ExtArgs>
   noticeBroadcasts?: boolean | Prisma.User$noticeBroadcastsArgs<ExtArgs>
   calendarSeasonsCreated?: boolean | Prisma.User$calendarSeasonsCreatedArgs<ExtArgs>
   calendarSeasonsUpdated?: boolean | Prisma.User$calendarSeasonsUpdatedArgs<ExtArgs>
@@ -10142,6 +11385,9 @@ export type UserInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   sessions?: boolean | Prisma.User$sessionsArgs<ExtArgs>
   reviewedDataUpdates?: boolean | Prisma.User$reviewedDataUpdatesArgs<ExtArgs>
   notifications?: boolean | Prisma.User$notificationsArgs<ExtArgs>
+  receivedGrants?: boolean | Prisma.User$receivedGrantsArgs<ExtArgs>
+  givenGrants?: boolean | Prisma.User$givenGrantsArgs<ExtArgs>
+  revokedGrants?: boolean | Prisma.User$revokedGrantsArgs<ExtArgs>
   noticeBroadcasts?: boolean | Prisma.User$noticeBroadcastsArgs<ExtArgs>
   calendarSeasonsCreated?: boolean | Prisma.User$calendarSeasonsCreatedArgs<ExtArgs>
   calendarSeasonsUpdated?: boolean | Prisma.User$calendarSeasonsUpdatedArgs<ExtArgs>
@@ -10193,6 +11439,9 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     sessions: Prisma.$UserSessionPayload<ExtArgs>[]
     reviewedDataUpdates: Prisma.$DataUpdateRequestPayload<ExtArgs>[]
     notifications: Prisma.$NotificationPayload<ExtArgs>[]
+    receivedGrants: Prisma.$PermissionGrantPayload<ExtArgs>[]
+    givenGrants: Prisma.$PermissionGrantPayload<ExtArgs>[]
+    revokedGrants: Prisma.$PermissionGrantPayload<ExtArgs>[]
     noticeBroadcasts: Prisma.$NoticeBroadcastPayload<ExtArgs>[]
     calendarSeasonsCreated: Prisma.$CalendarSeasonPayload<ExtArgs>[]
     calendarSeasonsUpdated: Prisma.$CalendarSeasonPayload<ExtArgs>[]
@@ -10647,6 +11896,9 @@ export interface Prisma__UserClient<T, Null = never, ExtArgs extends runtime.Typ
   sessions<T extends Prisma.User$sessionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$sessionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$UserSessionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   reviewedDataUpdates<T extends Prisma.User$reviewedDataUpdatesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$reviewedDataUpdatesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$DataUpdateRequestPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   notifications<T extends Prisma.User$notificationsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$notificationsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$NotificationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  receivedGrants<T extends Prisma.User$receivedGrantsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$receivedGrantsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PermissionGrantPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  givenGrants<T extends Prisma.User$givenGrantsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$givenGrantsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PermissionGrantPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  revokedGrants<T extends Prisma.User$revokedGrantsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$revokedGrantsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PermissionGrantPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   noticeBroadcasts<T extends Prisma.User$noticeBroadcastsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$noticeBroadcastsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$NoticeBroadcastPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   calendarSeasonsCreated<T extends Prisma.User$calendarSeasonsCreatedArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$calendarSeasonsCreatedArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$CalendarSeasonPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   calendarSeasonsUpdated<T extends Prisma.User$calendarSeasonsUpdatedArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$calendarSeasonsUpdatedArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$CalendarSeasonPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
@@ -11709,6 +12961,78 @@ export type User$notificationsArgs<ExtArgs extends runtime.Types.Extensions.Inte
   take?: number
   skip?: number
   distinct?: Prisma.NotificationScalarFieldEnum | Prisma.NotificationScalarFieldEnum[]
+}
+
+/**
+ * User.receivedGrants
+ */
+export type User$receivedGrantsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the PermissionGrant
+   */
+  select?: Prisma.PermissionGrantSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the PermissionGrant
+   */
+  omit?: Prisma.PermissionGrantOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.PermissionGrantInclude<ExtArgs> | null
+  where?: Prisma.PermissionGrantWhereInput
+  orderBy?: Prisma.PermissionGrantOrderByWithRelationInput | Prisma.PermissionGrantOrderByWithRelationInput[]
+  cursor?: Prisma.PermissionGrantWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.PermissionGrantScalarFieldEnum | Prisma.PermissionGrantScalarFieldEnum[]
+}
+
+/**
+ * User.givenGrants
+ */
+export type User$givenGrantsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the PermissionGrant
+   */
+  select?: Prisma.PermissionGrantSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the PermissionGrant
+   */
+  omit?: Prisma.PermissionGrantOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.PermissionGrantInclude<ExtArgs> | null
+  where?: Prisma.PermissionGrantWhereInput
+  orderBy?: Prisma.PermissionGrantOrderByWithRelationInput | Prisma.PermissionGrantOrderByWithRelationInput[]
+  cursor?: Prisma.PermissionGrantWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.PermissionGrantScalarFieldEnum | Prisma.PermissionGrantScalarFieldEnum[]
+}
+
+/**
+ * User.revokedGrants
+ */
+export type User$revokedGrantsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the PermissionGrant
+   */
+  select?: Prisma.PermissionGrantSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the PermissionGrant
+   */
+  omit?: Prisma.PermissionGrantOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.PermissionGrantInclude<ExtArgs> | null
+  where?: Prisma.PermissionGrantWhereInput
+  orderBy?: Prisma.PermissionGrantOrderByWithRelationInput | Prisma.PermissionGrantOrderByWithRelationInput[]
+  cursor?: Prisma.PermissionGrantWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.PermissionGrantScalarFieldEnum | Prisma.PermissionGrantScalarFieldEnum[]
 }
 
 /**

@@ -26,7 +26,7 @@
 | 11 | App móvil del director (resumen y aprobaciones) | mobile + api | 6 |
 | 12 | Asesor de curso (docente con vista del curso completo) | api + web + mobile | 5 |
 | 13 | Doble factor para Super Admin y Director | api + web | 5 |
-| 14 | 🔑 **Delegación temporal de permisos** (observación de la defensa, prioridad alta) | api + web + mobile | 5 (6 con padres) |
+| 14 | ✅ 🔑 **Delegación temporal de permisos** (observación de la defensa; hecha el 2026-12-19) | api + web + mobile | 5 (6 con padres) |
 | 15 | 🎨 **Colores por nivel educativo** (observación de la defensa, prioridad alta) | web + mobile + landing | 3 |
 | 16 | 📱 **Recordar la última cuenta + huella** (observación de la defensa, prioridad alta) | mobile (+ api en el nivel B) | 4 (6 con el nivel B) |
 | 17 | 📄 **Visor de PDF antes de descargar + reportes sin leyendas de estado** (observación de la defensa, prioridad alta) | web (+ api) | 3 |
@@ -298,7 +298,7 @@ dashboards de `web-admin/src/features/dashboard` y las vistas de `mobile/lib/fea
 | Suplencias: docente ausente → sugerir suplentes con hora libre en ese bloque | 6 | Ampliando lo que ya existe en "mis suplencias" del docente |
 | Fichas de acompañamiento pedagógico (visita al aula, solo texto) | 5 | Historial por docente |
 | Indicadores para la Distrital: matrícula por sexo y nivel, aprobación, abandono | 5 | Exportable |
-| **Delegación temporal de permisos** a un docente o un padre puntual, con vencimiento | 5-6 | Observación de la defensa. Ver sección 10 |
+| **Delegación temporal de permisos** a un docente o un padre puntual, con vencimiento | 5-6 | ✅ Hecha (2026-12-19). Ver sección 10 |
 | Reuniones de padres con confirmación de asistencia | 5 | Reutiliza el cuaderno (6.1) |
 
 ### 9.3 Docente
@@ -332,7 +332,17 @@ dashboards de `web-admin/src/features/dashboard` y las vistas de `mobile/lib/fea
 
 ## 10. 🔑 Delegación temporal de permisos (observación de la defensa)
 
-> **Prioridad alta.** Observación del tribunal en la defensa (2026-12-17). Solo documentada, sin implementar.
+> ✅ **Implementada el 2026-12-19.** Observación del tribunal en la defensa (2026-12-17).
+>
+> **Cómo quedó:**
+> * **Dónde:** panel web → Usuarios → pestaña **Tareas delegadas**, o «Delegar tarea» en el menú ⋮ de cada cuenta.
+> * **Modelo:** `permission_grants` guarda el nombre de la tarea, no los permisos. El catálogo está en `api/src/auth/constants/delegation-tasks.constant.ts`: para agregar una tarea o cambiar el máximo de 30 días se edita ese archivo.
+> * **Sin caché de delegaciones:** se consultan en cada petición junto con la sesión, así que dar, quitar y vencer es inmediato.
+> * **Dejan de regir solas** si vencen, si quien las dio está de baja o perdió el permiso, o si quien las recibió pasó a solo consulta. Lo recibido no se puede volver a delegar.
+> * **Docente con la asistencia o las inscripciones delegadas:** en la app y en su libreta sigue viendo solo sus cursos; las pantallas del panel piden todos con `?scope=all`.
+> * **Padre delegado:** entra al panel solo mientras dura la tarea, y su inicio son sus tareas. Al terminar, se cierra su sesión del panel.
+> * **Avisos** (campana y push): al recibirla, a las 8:00 del día anterior al último, y al quitarla.
+> * **Pendiente:** la tarea «Apoyo en reuniones de padres», porque el módulo de reuniones todavía no existe.
 
 ### 10.1 Qué se pide
 La dirección da a **una persona puntual** permiso para una tarea, **por un tiempo limitado**, y se lo quita después:
@@ -586,7 +596,7 @@ Que el color ayude a leer la interfaz. Hoy, en la población escolar, el color d
 
 ## 🧭 Orden sugerido
 
-0. **Observaciones de la defensa:** delegación temporal de permisos (5-6, sección 10), colores por nivel (3, sección 11), recordar cuenta + huella (4, sección 12, después de `TODO(token-storage)`) y visor de PDF sin leyendas de estado (3, sección 13). Van primero.
+0. **Observaciones de la defensa:** ✅ delegación temporal de permisos (hecha, sección 10), colores por nivel (3, sección 11), recordar cuenta + huella (4, sección 12, después de `TODO(token-storage)`) y visor de PDF sin leyendas de estado (3, sección 13). Van primero.
 1. **Eventos de dominio (4).** Es infraestructura que habilita lo demás.
 2. **Modo auditor (6).** Da confianza y es la base de la trazabilidad del cuaderno.
 3. **Cuaderno de comunicados con autorizaciones (6).** Mayor impacto diario para el colegio.

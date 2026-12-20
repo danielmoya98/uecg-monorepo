@@ -17,7 +17,7 @@ export const useImportConfig = () => {
 
   const { data: response } = useQuery({
     queryKey: ['classrooms_for_import', academicYearId],
-    queryFn: () => ClassroomsService.getAll(1, 200, '', academicYearId),
+    queryFn: () => ClassroomsService.getAll(1, 200, '', academicYearId, undefined, undefined, undefined, true),
     enabled: !!academicYearId,
     staleTime: 5 * 60 * 1000,
   })

@@ -1,15 +1,18 @@
-import { Plus } from 'lucide-react'
+import { KeyRound, Plus } from 'lucide-react'
 import { PageHeader, PageHeaderButton } from '@/shared/ui/page-header'
 import { Spinner } from '@/shared/ui'
 
 interface UsersHeaderProps {
   onOpenCreate: () => void
+  /** En la pestaña «Tareas delegadas», la acción principal es delegar. */
+  onDelegate?: () => void
   isFetching?: boolean
   isPending?: boolean
 }
 
 export function UsersHeader({
   onOpenCreate,
+  onDelegate,
   isFetching = false,
   isPending = false,
 }: UsersHeaderProps) {
@@ -25,6 +28,11 @@ export function UsersHeader({
         title="Usuarios del Sistema"
         description="Gestión de cuentas, roles de acceso y credenciales de docentes y personal."
       >
+        {onDelegate ? (
+          <PageHeaderButton onClick={onDelegate} icon={KeyRound} variant="dark" hotkey="N">
+            Delegar tarea
+          </PageHeaderButton>
+        ) : (
         <PageHeaderButton
           id="btn-new-user"
           data-tour="btn-new-user"
@@ -35,6 +43,7 @@ export function UsersHeader({
         >
           Nuevo Usuario
         </PageHeaderButton>
+        )}
       </PageHeader>
     </div>
   )

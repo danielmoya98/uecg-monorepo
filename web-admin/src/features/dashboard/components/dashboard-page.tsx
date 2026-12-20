@@ -9,6 +9,7 @@ import AdministrativeMetricsWidget from './administrative-metrics-widget'
 import TeacherDashboard from './teacher-dashboard'
 import SecretaryDashboard from './secretary-dashboard'
 import RegencyDashboard from './regency-dashboard'
+import { DelegatedTasks } from '@/features/delegations/components/delegated-tasks'
 
 /** Títulos que preceden al nombre en actas ("Lic. Ana…"): el saludo usa el nombre. */
 const TITLES = /^(lic|licda?|ing|prof|profa|dr|dra|msc|mgr|sr|sra|srta)\.?$/i
@@ -152,7 +153,11 @@ export default function DashboardPage() {
         )}
       </div>
 
-      {!showRootLayer && !showAdminLayer && !showTeacherLayer && (
+      {/* 6. Sin panel propio (p. ej. un padre): su inicio son las tareas que le delegaron. */}
+      {!showRootLayer && !showAdminLayer && !showTeacherLayer && !!user?.delegations?.length && (
+        <DelegatedTasks tasks={user.delegations} />
+      )}
+      {!showRootLayer && !showAdminLayer && !showTeacherLayer && !user?.delegations?.length && (
         <div className="border-2 border-dashed border-uecg-line p-20 text-center bg-gray-50/50" role="alert">
           <p className="text-micro font-black uppercase tracking-widest text-uecg-gray">
             No se detectaron paneles activos para los permisos de su credencial.

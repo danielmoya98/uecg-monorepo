@@ -56,8 +56,8 @@ export class AttendanceController {
     SystemPermissions.READ_ALL_ATTENDANCE,
   )
   @ApiOperation({ summary: 'Obtiene el horario del día AGRUPADO EN BLOQUES' })
-  async getDailySchedule(@Query('date') date: string, @Req() req: any) {
-    return this.attendanceService.getDailySchedule(date, req.user);
+  async getDailySchedule(@Query('date') date: string, @Query('scope') scope: string | undefined, @Req() req: any) {
+    return this.attendanceService.getDailySchedule(date, req.user, scope === 'all');
   }
 
   @Get('classroom')

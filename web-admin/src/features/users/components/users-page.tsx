@@ -1,6 +1,7 @@
-import { FilterChips, ListEmptyState, SwissEmptyState } from '@/shared/ui'
+import { FilterChips, ListEmptyState, SwissEmptyState, Tabs } from '@/shared/ui'
 import { ROLE_OPTIONS, USER_STATUS_OPTIONS } from '../lib/user-filter-options'
-import { useCallback } from 'react'
+import { useCallback, useState } from 'react'
+import { KeyRound, UsersRound } from 'lucide-react'
 import { useRouteContext } from '@tanstack/react-router'
 import { useBatchSelection } from '@/shared/hooks'
 
@@ -12,6 +13,8 @@ import UsersGrid, { type DisplayUser } from './users-grid'
 import { UsersBatchBar } from './users-batch-bar'
 import UsersPagination from './users-pagination'
 import UserDrawer from './user-drawer'
+import { DelegationsPanel } from '@/features/delegations/components/delegations-panel'
+import { DelegateTaskDialog, type DelegateTo } from '@/features/delegations/components/delegate-task-dialog'
 
 export default function UsersPage() {
   // 1. Doble Escudo de Seguridad ABAC (Router context)
@@ -49,6 +52,9 @@ export default function UsersPage() {
     resetPasswordMutation,
   } = useUsersData()
   const { values: filters, page, setPage } = list
+  const onDelegations = filters.tab === 'delegations'
+  // Diálogo «Delegar tarea»: con la persona ya elegida desde su fila, o vacío.
+  const [delegate, setDelegate] = useState<{ open: boolean; to: DelegateTo | null }>({ open: false, to: null })
   const isSelectable = useCallback((u: DisplayUser) => u.id !== user?.id, [user?.id])
   const selection = useBatchSelection<DisplayUser>(displayUsers, { isSelectable })
 
@@ -78,10 +84,22 @@ export default function UsersPage() {
         {/* CABECERA (Brutalismo Suizo) */}
         <UsersHeader
           onOpenCreate={() => handleAction('create')}
+          onDelegate={onDelegations ? () => setDelegate({ open: true, to: null }) : undefined}
           isFetching={isFetching}
           isPending={isPending}
         />
 
+        <Tabs
+          aria-label="Secciones de usuarios"
+          value={onDelegations ? 'delegations' : 'accounts'}
+          onValueChange={(tab) => list.set({ tab })}
+          items={[
+            { value: 'accounts', label: 'Cuentas', icon: <UsersRound className="w-4 h-4" /> },
+            { value: 'delegations', label: 'Tareas delegadas', icon: <KeyRound className="w-4 h-4" /> },
+          ]}
+        />
+
+        {onDelegations ? <DelegationsPanel onDelegate={() => setDelegate({ open: true, to: null })} /> : (<>
         {/* FILTROS (Buscador, Toggle y Rol Combobox) */}
         <UsersFilters
           searchTerm={list.text}
@@ -126,6 +144,7 @@ export default function UsersPage() {
               isPending={isPending}
               isFetching={isFetching}
               onAction={handleAction}
+              onDelegate={(u) => setDelegate({ open: true, to: u })}
             />
           ) : (
             <UsersGrid emptyState={emptyState}
@@ -136,17 +155,28 @@ export default function UsersPage() {
             />
           )}
         </div>
+        </>)}
       </div>
 
       {/* PAGINACIÓN */}
-      <UsersPagination
-        page={page}
-        totalPages={meta.totalPages}
-        totalItems={meta.total}
-        onPageChange={setPage}
+      {!onDelegations && (
+        <UsersPagination
+          page={page}
+          totalPages={meta.totalPages}
+          totalItems={meta.total}
+          onPageChange={setPage}
+        />
+      )}
+
+      <DelegateTaskDialog
+        open={delegate.open}
+        to={delegate.to}
+        currentUserId={user?.id}
+        onClose={() => setDelegate((d) => ({ ...d, open: false }))}
+        onDone={() => list.set({ tab: 'delegations' })}
       />
 
-      {viewMode === 'table' && (
+      {!onDelegations && viewMode === 'table' && (
         <UsersBatchBar selection={selection} canCloseSessions={can('manage:all', 'Session')} />
       )}
 

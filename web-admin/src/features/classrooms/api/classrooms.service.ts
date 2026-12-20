@@ -23,7 +23,9 @@ export const ClassroomsService = {
     academicYearId?: string,
     level?: string,
     shift?: string,
-    sort?: string
+    sort?: string,
+    /** Todos los cursos también para quien tiene delegada la inscripción o la asistencia. */
+    all?: boolean
   ): Promise<ClassroomsResponse> => {
     const params = new URLSearchParams({
       page: page.toString(),
@@ -34,6 +36,7 @@ export const ClassroomsService = {
     if (level) params.append('level', level)
     if (shift) params.append('shift', shift)
     if (sort) params.append('sort', sort)
+    if (all) params.append('scope', 'all')
 
     const response = await api.get(`/classrooms?${params.toString()}`)
     return response.data

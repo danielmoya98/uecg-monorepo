@@ -28,6 +28,11 @@ export type Role = Prisma.RoleModel
  */
 export type Permission = Prisma.PermissionModel
 /**
+ * Model PermissionGrant
+ * 
+ */
+export type PermissionGrant = Prisma.PermissionGrantModel
+/**
  * Model RolePermission
  * 
  */

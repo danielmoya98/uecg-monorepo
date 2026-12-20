@@ -2,7 +2,10 @@ import { useEffect } from 'react'
 import { useRouter } from '@tanstack/react-router'
 import { toast } from 'sonner'
 import { api } from '@/shared/api/client'
+import { AuthService } from '../api/auth.service'
+import { isMobileOnly } from '../lib/panel-access'
 import { useAuthStore } from '../store/auth.store'
+import type { ActiveDelegation } from '../types/auth.types'
 
 const SYNC_INTERVAL_MS = 60_000
 
@@ -27,9 +30,12 @@ export function usePermissionSync() {
       running = true
       try {
         const res = await api.get('/auth/me')
-        const me = res.data?.user as { id?: string; role?: string; email?: string; permissions?: unknown } | undefined
+        const me = res.data?.user as
+          | { id?: string; role?: string; email?: string; permissions?: unknown; delegations?: ActiveDelegation[] }
+          | undefined
         const fresh: unknown = me?.permissions
         if (!me || !Array.isArray(fresh)) return
+        const delegations = me.delegations ?? []
 
         // Las cookies son de otra cuenta (se inició sesión con otra persona en
         // otra pestaña): la pantalla no puede seguir mostrando la anterior.
@@ -40,6 +46,7 @@ export function usePermissionSync() {
             email: me.email ?? '',
             role: me.role ?? '',
             permissions: fresh as string[],
+            delegations,
             fullName: profile?.data?.fullName ?? me.email ?? '',
           })
           await new Promise((r) => requestAnimationFrame(() => setTimeout(r, 0)))
@@ -48,15 +55,28 @@ export function usePermissionSync() {
         }
 
         const roleChanged = !!me.role && me.role !== current.role
-        if (!roleChanged && sameSet(current.permissions ?? [], fresh as string[])) return
+        // Terminó la tarea delegada de quien solo usa la app móvil: ya no tiene nada que hacer aquí.
+        if (isMobileOnly(me.role ?? current.role) && !delegations.length) {
+          await AuthService.logout().catch(() => undefined)
+          toast.info('Tu tarea delegada terminó. Sigue usando la aplicación móvil como siempre.')
+          return
+        }
+
+        const before = current.delegations ?? []
+        const started = delegations.filter((d) => !before.some((b) => b.id === d.id))
+        const ended = before.filter((b) => !delegations.some((d) => d.id === b.id))
+        if (!roleChanged && !started.length && !ended.length && sameSet(current.permissions ?? [], fresh as string[])) return
         useAuthStore
           .getState()
-          .updateUser({ permissions: fresh as string[], ...(roleChanged ? { role: me.role } : {}) })
+          .updateUser({ permissions: fresh as string[], delegations, ...(roleChanged ? { role: me.role } : {}) })
         // Espera a que AppRouter entregue el contexto nuevo al router y luego
         // revalida la ruta abierta: si ya no está permitida, la guardia la redirige.
         await new Promise((r) => requestAnimationFrame(() => setTimeout(r, 0)))
         await router.invalidate()
-        toast.info(roleChanged ? 'Tu rol cambió: el panel se ajustó.' : 'Tus permisos se actualizaron.')
+        if (roleChanged) toast.info('Tu rol cambió: el panel se ajustó.')
+        else if (started.length) toast.info(`Te delegaron: ${started.map((d) => d.label).join(', ')}`)
+        else if (ended.length) toast.info(`Terminó tu tarea delegada: ${ended.map((d) => d.label).join(', ')}`)
+        else toast.info('Tus permisos se actualizaron.')
       } catch {
         // Sin conexión o sesión vencida: lo resuelve el interceptor de la API.
       } finally {

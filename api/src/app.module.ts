@@ -24,6 +24,7 @@ import { ClassPeriodsModule } from './class-periods/class-periods.module';
 import { GradesModule } from './grades/grades.module';
 import { TrimestersModule } from './trimesters/trimesters.module';
 import { AuditModule } from './audit/audit.module';
+import { DelegationsModule } from './delegations/delegations.module';
 import { DashboardModule } from './dashboard/dashboard.module';
 import { ReportsModule } from './reports/reports.module';
 import { RealtimeModule } from './realtime/realtime.module';
@@ -43,6 +44,7 @@ import { WebsiteModule } from './website/website.module';
     // 🏫 Dominios de Negocio
     UsersModule,
     AuthModule,
+    DelegationsModule,
     InstitutionsModule,
     AcademicYearsModule,
     ClassroomsModule,
