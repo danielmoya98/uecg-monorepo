@@ -1,4 +1,5 @@
 import { Injectable } from "@nestjs/common";
+import type { Shift } from "../../prisma/generated/client";
 import { PrismaService } from "../prisma/prisma.service";
 import {
   CalendarSeasonsService,
@@ -29,6 +30,7 @@ interface ClassroomRef {
 export interface MissedClass {
   date: string;
   startTime: string;
+  endTime: string;
   subject: string;
   classroom: ClassroomRef;
 }
@@ -62,6 +64,58 @@ const minutes = (hhmm: string) => {
   const [h, m] = hhmm.split(":").map(Number);
   return h * 60 + m;
 };
+
+interface Slot {
+  dayOfWeek: number;
+  classroomId: string;
+  teacherAssignmentId: string;
+  classPeriod: {
+    id: string;
+    shift: Shift;
+    startTime: string;
+    endTime: string;
+  };
+}
+
+/**
+ * Une los periodos seguidos de la misma materia y curso: la asistencia se toma
+ * una vez por bloque. El recreo no lo corta; otra materia en medio, sí.
+ */
+export function groupBlocks(
+  slots: Slot[],
+  periods: { id: string; shift: Shift }[],
+) {
+  const position = new Map<string, number>();
+  const perShift = new Map<Shift, number>();
+  for (const p of periods) {
+    const n = perShift.get(p.shift) ?? 0;
+    position.set(p.id, n);
+    perShift.set(p.shift, n + 1);
+  }
+  const at = (p: Slot["classPeriod"]) => position.get(p.id) ?? -1;
+
+  const blocks: (Omit<Slot, "classPeriod"> & {
+    periods: Slot["classPeriod"][];
+  })[] = [];
+  const open = new Map<string, (typeof blocks)[number]>();
+  for (const { classPeriod, ...slot } of [...slots].sort(
+    (a, b) => at(a.classPeriod) - at(b.classPeriod),
+  )) {
+    const key = `${slot.dayOfWeek}|${slot.classroomId}|${slot.teacherAssignmentId}|${classPeriod.shift}`;
+    const block = open.get(key);
+    if (
+      block &&
+      at(block.periods[block.periods.length - 1]) === at(classPeriod) - 1
+    ) {
+      block.periods.push(classPeriod);
+      continue;
+    }
+    const started = { ...slot, periods: [classPeriod] };
+    blocks.push(started);
+    open.set(key, started);
+  }
+  return blocks;
+}
 
 /** Hora actual en Bolivia, en minutos desde medianoche. */
 const nowInBolivia = () =>
@@ -191,7 +245,7 @@ export class TeacherComplianceService {
       ),
     ]);
 
-    const [slots, taken] = await Promise.all([
+    const [slots, periods, taken] = await Promise.all([
       this.prisma.scheduleSlot.findMany({
         where: {
           academicYearId: year.id,
@@ -211,40 +265,51 @@ export class TeacherComplianceService {
           },
         },
       }),
+      this.prisma.classPeriod.findMany({
+        where: { isBreak: false, isActive: true },
+        select: { id: true, shift: true },
+        orderBy: { order: "asc" },
+      }),
       this.takenClasses(year.id, days),
     ]);
     const now = nowInBolivia();
+    const blocks = groupBlocks(slots, periods);
     for (const { iso, seasons } of days.open) {
       const on = fromIso(iso);
       const isToday = iso === date;
-      for (const slot of slots) {
-        const assignment = byId.get(slot.teacherAssignmentId);
-        const { shift } = slot.classPeriod;
+      for (const block of blocks) {
+        const assignment = byId.get(block.teacherAssignmentId);
+        const first = block.periods[0];
+        const last = block.periods[block.periods.length - 1];
         if (
           !assignment ||
-          slot.dayOfWeek !== on.getUTCDay() ||
-          !students.has(slot.classroomId) ||
-          seasons.closure(shift) ||
+          block.dayOfWeek !== on.getUTCDay() ||
+          !students.has(block.classroomId) ||
+          seasons.closure(first.shift) ||
           // La materia todavía no estaba asignada ese día.
           todayInBolivia(assignment.createdAt) > iso ||
           // Nadie del turno tomó asistencia: seguramente no hubo clases y falta cargarlo.
-          (!isToday && !taken.shifts.has(`${iso}|${shift}`))
+          (!isToday && !taken.shifts.has(`${iso}|${first.shift}`))
         )
           continue;
-        const { startTime, endTime } = seasons.time(slot.classPeriod);
+        const { startTime } = seasons.time(first);
+        const { endTime } = seasons.time(last);
         if (isToday && now < minutes(endTime) + GRACE_MINUTES) continue;
 
         const { attendance } = responsible(assignment, on);
         attendance.expected++;
         if (isToday) attendance.todayExpected++;
         if (
-          taken.classes.has(`${iso}|${slot.classroomId}|${slot.classPeriod.id}`)
+          block.periods.some((p) =>
+            taken.classes.has(`${iso}|${block.classroomId}|${p.id}`),
+          )
         )
           continue;
         if (isToday) attendance.todayMissed++;
         attendance.missed.push({
           date: iso,
           startTime,
+          endTime,
           subject: assignment.subject.name,
           classroom: assignment.classroom,
         });

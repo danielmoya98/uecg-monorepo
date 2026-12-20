@@ -322,7 +322,7 @@ dashboards de `web-admin/src/features/dashboard` y las vistas de `mobile/lib/fea
 |---|---|---|
 | ✅ **App móvil del director**: resumen del día y aprobación de pendientes (cambios de nota, prórrogas, justificaciones) | 6 | Hecho el 2026-12-20: también muestra las alertas tempranas y permite anotar el seguimiento. Inscripciones, datos de familias y citaciones se resuelven en el panel web |
 | Resumen diario por push: asistencia del día, docentes sin registrar asistencia, citaciones | 4 | A una hora fija; se puede desactivar |
-| ✅ Cumplimiento docente: quién no tomó asistencia hoy, quién está atrasado con las notas del trimestre | 4 | Hecho el 2026-12-20, en «Cumplimiento Docente» (solo Dirección). Revisa 14 días de asistencia y las notas publicadas del trimestre. No cuenta feriados, suspensiones ni los días en que nadie del turno tomó asistencia; durante una suplencia responde el suplente. Código: `api/src/teacher-compliance` |
+| ✅ Cumplimiento docente: quién no tomó asistencia hoy, quién está atrasado con las notas del trimestre | 4 | Hecho el 2026-12-20, en «Cumplimiento Docente» (solo Dirección). Revisa 14 días de asistencia (una toma por bloque de periodos seguidos de la misma materia) y las notas publicadas del trimestre. No cuenta feriados, suspensiones ni los días en que nadie del turno tomó asistencia; durante una suplencia responde el suplente. Código: `api/src/teacher-compliance` |
 | Suplencias: docente ausente → sugerir suplentes con hora libre en ese bloque | 6 | Ampliando lo que ya existe en "mis suplencias" del docente |
 | Fichas de acompañamiento pedagógico (visita al aula, solo texto) | 5 | Historial por docente |
 | Indicadores para la Distrital: matrícula por sexo y nivel, aprobación, abandono | 5 | Exportable |
