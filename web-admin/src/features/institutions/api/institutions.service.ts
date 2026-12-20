@@ -67,7 +67,7 @@ export const InstitutionsService = {
   /**
    * Actualiza la configuración de la campaña RUDE.
    */
-  updateCampaignSettings: async (data: CampaignSettingsPayload): Promise<CampaignSettingsPayload> => {
+  updateCampaignSettings: async (data: Partial<CampaignSettingsPayload>): Promise<CampaignSettingsPayload> => {
     const response = await api.patch('/institutions/campaign-settings', data);
     return response.data;
   },
@@ -84,7 +84,7 @@ export const InstitutionsService = {
    * Actualiza la configuración de asistencia.
    */
   updateAttendanceSettings: async (
-    data: AttendanceSettingsPayload,
+    data: Partial<AttendanceSettingsPayload>,
   ): Promise<AttendanceSettingsPayload> => {
     const response = await api.patch('/institutions/attendance-settings', data);
     return response.data;

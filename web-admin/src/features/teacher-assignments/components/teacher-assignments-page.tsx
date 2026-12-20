@@ -3,7 +3,6 @@ import { useWorkingYear } from '@/features/academic-years/hooks/use-working-year
 import { useState } from 'react'
 import { useRouteContext } from '@tanstack/react-router'
 import { useAssignmentsData } from '../hooks/use-assignments-data'
-import { useClassroomSelection } from '../hooks/use-classroom-selection'
 import { useClassroomAssignments } from '../hooks/use-classroom-assignments'
 import { useCloneDrawer } from '../hooks/use-clone-drawer'
 import { AssignmentsHeader, NoActiveYearAlert, TeacherAssignmentsSkeleton } from './ui-parts'
@@ -14,7 +13,12 @@ import DeleteAssignmentDrawer from './delete-assignment-drawer'
 import CloneAssignmentsDrawer from './clone-assignments-drawer'
 import ReassignTeacherModal from './reassign-teacher-modal'
 import { CreateSubstitutionDrawer } from './create-substitution-drawer'
+import { useUrlFilters } from '@/shared/hooks/use-url-filters'
 import type { TeacherAssignment } from '../types/teacher-assignments.types'
+
+// El curso elegido no se borra con «Limpiar filtros».
+const FILTERS = { level: '', course: '' }
+const STICKY = ['course'] as const
 
 export const TeacherAssignmentsPage = () => {
   // 1. Permisos ABAC mediante el contexto del Router
@@ -22,21 +26,26 @@ export const TeacherAssignmentsPage = () => {
   // En una gestión cerrada la carga horaria es solo de consulta.
   const { isClosed } = useWorkingYear()
   const canManageAssignments = (can('manage:all', 'TeacherAssignment') || can('manage:all', 'all')) && !isClosed
+  const seesAll = can('manage:all', 'TeacherAssignment') || can('manage:all', 'all')
   const canReadAssignments =
     can('manage:all', 'TeacherAssignment') ||
     can('read:all', 'TeacherAssignment') ||
     can('manage:all', 'all')
 
   // 2. Inyección de Dependencias de Servidor y Selección
-  const { currentYear, isFixedBaseMode, classrooms, teachers, isLoading } =
-    useAssignmentsData(canManageAssignments)
+  const { currentYear, isFixedBaseMode, classrooms, teachers, progress, isLoading } =
+    useAssignmentsData(canManageAssignments, seesAll)
 
-  const { selectedClassroom, handleSelectClassroom } = useClassroomSelection(classrooms)
+  // Curso, nivel y búsqueda viven en la URL: se conservan al recargar.
+  const list = useUrlFilters(FILTERS, STICKY)
+  const selectedClassroom = classrooms.find((c) => c.id === list.values.course) ?? classrooms[0] ?? null
 
   // 3. Obtener asignaciones y operaciones para el curso seleccionado
   const {
     assignments,
     subjects,
+    periods,
+    isStale,
     isFetchingAssignments,
     assignMutation,
     updateMutation,
@@ -117,19 +126,24 @@ export const TeacherAssignmentsPage = () => {
     <div className="flex flex-col gap-6 w-full animate-in fade-in duration-300">
       <AssignmentsHeader year={currentYear.year} canManage={canManageAssignments} />
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 min-h-[60vh] pb-20">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 pb-20">
         {/* COLUMNA IZQUIERDA (Selector de Cursos) */}
         <div className="lg:col-span-4">
           <ClassroomSelector
             classrooms={classrooms}
             selectedId={selectedClassroom?.id}
-            onSelect={handleSelectClassroom}
-            isFixedBaseMode={isFixedBaseMode}
+            onSelect={(c) => list.set({ course: c.id })}
+            search={list.text}
+            onSearchChange={list.setText}
+            level={list.values.level}
+            onLevelChange={(level) => list.set({ level })}
+            onClearFilters={list.clear}
+            progress={progress}
           />
         </div>
 
         {/* COLUMNA DERECHA (Panel Detallado) */}
-        <div className="lg:col-span-8">
+        <div className="lg:col-span-8 min-w-0">
           <AssignmentPanel
             classroom={selectedClassroom}
             teachers={teachers}
@@ -137,6 +151,8 @@ export const TeacherAssignmentsPage = () => {
             canManage={canManageAssignments}
             assignments={assignments}
             subjects={subjects}
+            periods={periods}
+            isStale={isStale}
             isFetchingAssignments={isFetchingAssignments}
             onAssign={(formData) => {
               if (selectedClassroom) {

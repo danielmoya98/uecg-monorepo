@@ -15,9 +15,8 @@ import type { TimetableSlot } from '../types/timetables.types'
 
 import { SubjectBank } from './subject-bank'
 import { GridTable } from './grid-table'
-import { CustomSelect } from './custom-select'
 import { TimetableVariantSelect } from './timetable-variant-select'
-import { Spinner, Skeleton, Button, IconButton } from '@/shared/ui'
+import { Spinner, Skeleton, Button, IconButton, SwissFormSelect } from '@/shared/ui'
 import { shiftLabel } from '@/shared/lib/shift-label'
 
 // ==========================================
@@ -352,9 +351,10 @@ export function ClassroomScheduleDrawer({
                 <label className="text-micro font-black uppercase tracking-widest text-uecg-dark">
                   Ubicación Asignada
                 </label>
-                <CustomSelect
+                <SwissFormSelect
+                  aria-label="Aula asignada"
                   value={editSpaceId}
-                  onChange={setEditSpaceId}
+                  onChange={(e) => setEditSpaceId(e.target.value)}
                   options={[{ value: '', label: '-- SIN AULA ASIGNADA --' }, ...spaceOptions]}
                   placeholder="-- SELECCIONAR AULA --"
                 />

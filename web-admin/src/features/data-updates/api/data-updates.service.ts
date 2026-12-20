@@ -9,6 +9,13 @@ export const DataUpdatesService = {
     return data?.data !== undefined ? data.data : data;
   },
 
+  // 1a. Aprobadas de la gestión activa
+  getApproved: async (): Promise<DataUpdateRequest[]> => {
+    const response = await api.get("/data-updates/approved");
+    const data = response.data;
+    return data?.data !== undefined ? data.data : data;
+  },
+
   // 1a. Contadores del tablero
   getStats: async (): Promise<{ approvedToday: number; requirePhysical: number }> => {
     const response = await api.get("/data-updates/stats");

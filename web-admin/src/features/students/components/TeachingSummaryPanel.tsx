@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { AlertTriangle, CalendarCheck, GraduationCap, ShieldAlert, Sparkles } from "lucide-react";
 import { api } from "@/shared/api/client";
-import { SkeletonText } from '@/shared/ui'
+import { SkeletonText, SwissTableContainer } from '@/shared/ui'
 
 interface Summary {
   year: number | null;
@@ -113,7 +113,7 @@ export default function TeachingSummaryPanel({ enrollmentId }: { enrollmentId: s
           {data.grades.subjects.length === 0 ? (
             <p className="text-caption text-uecg-gray">Aún no hay notas cargadas.</p>
           ) : (
-            <div className="overflow-x-auto border border-uecg-line">
+            <SwissTableContainer compact>
               <table className="w-full text-xs">
                 <thead className="bg-gray-50">
                   <tr>
@@ -139,7 +139,7 @@ export default function TeachingSummaryPanel({ enrollmentId }: { enrollmentId: s
                   ))}
                 </tbody>
               </table>
-            </div>
+            </SwissTableContainer>
           )}
         </div>
 

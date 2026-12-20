@@ -39,6 +39,7 @@ export default function SettingsPage() {
     isSubmitting: isCampSubmitting,
     isSaved: isCampSaved,
     saveSettings: saveCampaign,
+    saveSwitch: switchCampaign,
   } = useCampaignSettings();
 
   const {
@@ -47,6 +48,7 @@ export default function SettingsPage() {
     isSubmitting: isAttSubmitting,
     isSaved: isAttSaved,
     saveSettings: saveAttendance,
+    saveSwitch: switchAttendance,
   } = useAttendanceSettings();
 
   if (isInstLoading || isCampLoading || isAttLoading) {
@@ -110,12 +112,14 @@ export default function SettingsPage() {
             isSubmitting={isCampSubmitting}
             saved={isCampSaved}
             onSubmit={saveCampaign}
+            onSwitch={switchCampaign}
           />
           <AttendanceSettingsPanel
             initialData={attendanceSettings || null}
             isSubmitting={isAttSubmitting}
             saved={isAttSaved}
             onSubmit={saveAttendance}
+            onSwitch={switchAttendance}
           />
         </div>
       )}

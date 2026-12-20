@@ -10,13 +10,13 @@ interface HeaderProps {
 export const AssignmentsHeader = ({ canManage }: HeaderProps) => {
   return (
     <PageHeader
-      title="Carga Horaria"
-      description="Asignación de materias y plantel docente para la gestión escolar."
+      title="Carga horaria"
+      description="Qué docente dicta cada materia en cada curso, y cuántos períodos por semana."
     >
       {/* Quien puede editar no necesita aviso; quien solo consulta, sí. */}
       {!canManage && (
         <span className="px-3 py-2 text-micro font-black uppercase tracking-widest border bg-yellow-50 border-yellow-200 text-yellow-700">
-          Modo Lector
+          Solo lectura
         </span>
       )}
     </PageHeader>
@@ -27,12 +27,12 @@ export const TeacherAssignmentsSkeleton = () => {
   return (
     <div className="flex flex-col gap-6 w-full animate-in fade-in duration-300">
       <PageHeader
-        title="Carga Horaria"
-        description="Asignación de materias y plantel docente para la gestión escolar."
+        title="Carga horaria"
+        description="Qué docente dicta cada materia en cada curso, y cuántos períodos por semana."
       />
 
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 min-h-[60vh] pb-20">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 pb-20">
         {/* Columna Izquierda: Selector de Cursos Skeleton */}
         <div className="lg:col-span-4 flex flex-col gap-3">
           <div className="border border-uecg-line bg-white p-4 shadow-sm flex flex-col gap-3">
@@ -54,11 +54,9 @@ export const TeacherAssignmentsSkeleton = () => {
 
         {/* Columna Derecha: Panel de Asignación Skeleton */}
         <div className="lg:col-span-8 flex flex-col border border-uecg-line bg-white shadow-sm min-h-[500px]">
-          {/* Header Ticket */}
-          <div className="bg-uecg-dark p-6 md:p-8 flex flex-col gap-3">
-            <Skeleton tone="inverse" className="h-3 w-28" />
-            <Skeleton tone="inverse" className="h-8 w-48" />
-            <Skeleton tone="inverse" className="h-3 w-36 mt-1" />
+          <div className="p-5 flex flex-col gap-3">
+            <Skeleton className="h-6 w-48" />
+            <Skeleton className="h-3 w-64" />
           </div>
 
           {/* Form */}
@@ -97,10 +95,10 @@ export const NoActiveYearAlert = () => {
     <div className="flex flex-col items-center justify-center p-12 text-center border border-yellow-200 bg-yellow-50/50 shadow-sm max-w-2xl mx-auto my-12 animate-in zoom-in-95">
       <AlertTriangle className="w-16 h-16 text-yellow-600 mb-4" strokeWidth={1.5} />
       <h2 className="text-lg font-black uppercase tracking-widest text-yellow-900">
-        Sin Gestión Activa
+        No hay una gestión activa
       </h2>
       <p className="text-caption font-bold text-yellow-700 uppercase tracking-widest mt-3 max-w-md leading-relaxed">
-        No se ha detectado ninguna gestión escolar en estado "ACTIVO". Configure y active un año académico en el panel de Gestión Académica para poder administrar la carga horaria.
+        Activa una gestión en Gestiones académicas para asignar materias a los docentes.
       </p>
     </div>
   )

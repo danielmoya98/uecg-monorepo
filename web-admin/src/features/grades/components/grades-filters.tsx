@@ -1,4 +1,9 @@
-import { CustomSelect, type Option } from './custom-select'
+import { SwissFormSelect } from '@/shared/ui'
+
+interface Option {
+  value: string
+  label: string
+}
 
 interface GradesFiltersProps {
   selectedTrimester: string
@@ -30,9 +35,10 @@ export const GradesFilters = ({
       <label className="text-micro font-black uppercase tracking-widest text-uecg-gray">
         1. Trimestre
       </label>
-      <CustomSelect
+      <SwissFormSelect
+        aria-label="Trimestre"
         value={selectedTrimester}
-        onChange={setSelectedTrimester}
+        onChange={(e) => setSelectedTrimester(e.target.value)}
         options={trimestersOptions}
         placeholder="SELECCIONAR"
       />
@@ -41,9 +47,10 @@ export const GradesFilters = ({
       <label className="text-micro font-black uppercase tracking-widest text-uecg-gray">
         2. Curso
       </label>
-      <CustomSelect
+      <SwissFormSelect
+        aria-label="Curso"
         value={selectedClassroom}
-        onChange={setSelectedClassroom}
+        onChange={(e) => setSelectedClassroom(e.target.value)}
         options={classroomsOptions}
         placeholder="SELECCIONAR"
         disabled={!selectedTrimester}
@@ -53,9 +60,10 @@ export const GradesFilters = ({
       <label className="text-micro font-black uppercase tracking-widest text-uecg-gray">
         3. Materia
       </label>
-      <CustomSelect
+      <SwissFormSelect
+        aria-label="Materia"
         value={selectedAssignment}
-        onChange={setSelectedAssignment}
+        onChange={(e) => setSelectedAssignment(e.target.value)}
         options={assignmentsOptions}
         placeholder="SELECCIONAR"
         disabled={!selectedClassroom}

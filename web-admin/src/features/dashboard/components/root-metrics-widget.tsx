@@ -23,7 +23,7 @@ import {
 import { m } from 'framer-motion'
 import type { RootStats } from "../types/dashboard.types";
 import RootSecurityPanel from "./root-security-panel";
-import { Skeleton, AnimatedNumber } from '@/shared/ui'
+import { Skeleton, AnimatedNumber, SwissTableContainer } from '@/shared/ui'
 import { roleLabel } from '@/shared/constants/role-labels'
 
 interface RootMetricsWidgetProps {
@@ -489,7 +489,7 @@ export default function RootMetricsWidget({ stats, isLoading }: RootMetricsWidge
         </div>
 
         {stats?.recentAuditLogs && stats.recentAuditLogs.length > 0 ? (
-          <div className="overflow-x-auto">
+          <SwissTableContainer flush>
             <table className="w-full text-left text-xs border-collapse">
               <thead>
                 <tr className="border-b border-uecg-line text-micro font-black uppercase tracking-wider text-uecg-gray bg-gray-50/50">
@@ -537,7 +537,7 @@ export default function RootMetricsWidget({ stats, isLoading }: RootMetricsWidge
                 })}
               </tbody>
             </table>
-          </div>
+          </SwissTableContainer>
         ) : (
           <p className="text-xs text-uecg-gray py-6 text-center">
             No se han registrado eventos de auditoría recientes.

@@ -186,6 +186,29 @@ describe('DisciplineService', () => {
       ).rejects.toThrow(/fecha y hora futuras/);
       expect(mockPrisma.parentCitation.create).not.toHaveBeenCalled();
     });
+
+    it.each([
+      ['de otro estudiante', { studentId: 'otro', sanctionStatus: 'ACTIVE' }, /no pertenece/],
+      ['cumplida', { studentId: 'stud-1', sanctionStatus: 'FULFILLED' }, /ya está cumplida/],
+      ['anulada', { studentId: 'stud-1', sanctionStatus: 'CANCELLED' }, /ya está anulada/],
+    ])('rechaza citar por una falta %s', async (_caso, record, error) => {
+      mockPrisma.student.findUnique.mockResolvedValue({ id: 'stud-1', names: 'Mateo', guardians: [] });
+      mockPrisma.disciplinaryRecord.findUnique.mockResolvedValue(record);
+      mockPrisma.parentCitation.create.mockClear();
+      await expect(
+        service.createParentCitation(
+          {
+            studentId: 'stud-1',
+            disciplinaryRecordId: 'rec-1',
+            title: 'x',
+            description: 'y',
+            scheduledDate: new Date(Date.now() + 86_400_000).toISOString(),
+          } as any,
+          'regente-1',
+        ),
+      ).rejects.toThrow(error);
+      expect(mockPrisma.parentCitation.create).not.toHaveBeenCalled();
+    });
   });
 
   describe('createDisciplinaryRecord · fecha del incidente', () => {

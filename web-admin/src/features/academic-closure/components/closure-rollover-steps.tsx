@@ -2,8 +2,8 @@ import { useMemo, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
 import { toast } from 'sonner'
-import { AlertTriangle, ArrowRight, CheckCircle2, Search, Undo2, UserMinus, UserPlus, Users } from 'lucide-react'
-import { Badge, Button, Spinner, confirm, prompt, type BadgeTone, SwissFormSelect } from '@/shared/ui'
+import { AlertTriangle, ArrowRight, CheckCircle2, Undo2, UserMinus, UserPlus, Users } from 'lucide-react'
+import { Badge, Button, Spinner, confirm, prompt, type BadgeTone, SwissFormSelect, SwissSearchInput, SwissTableContainer } from '@/shared/ui'
 import { cn } from '@/shared/utils/cn'
 import { apiErrorMessage, asApiError } from '@/shared/api/api-error'
 import { ClosureWizardService } from '../api/closure-wizard.service'
@@ -164,15 +164,7 @@ export function ContinuityStep({ readOnly = false }: { readOnly?: boolean }) {
             </option>
           ))}
         </SwissFormSelect>
-        <label className="flex-1 flex items-center gap-2 border border-uecg-line bg-uecg-field px-2">
-          <Search className="w-3.5 h-3.5 text-uecg-secondary" />
-          <input
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            placeholder="Buscar estudiante"
-            className="flex-1 bg-transparent py-1.5 text-caption text-uecg-text outline-none"
-          />
-        </label>
+        <SwissSearchInput value={search} onChange={setSearch} placeholder="Buscar estudiante..." />
         <label className="flex items-center gap-2 text-caption text-uecg-text">
           <input type="checkbox" checked={onlyLeaving} onChange={(e) => setOnlyLeaving(e.target.checked)} /> Solo los que se van
         </label>
@@ -257,7 +249,7 @@ export function ProjectionStep({ step, readOnly = false }: { step: WizardStep; r
         No cuentan los {data.leaving} que no continúan ni los {data.graduates} egresados. Puedes cambiar la cantidad de paralelos antes de aprobar.
       </p>
 
-      <div className="border border-uecg-line overflow-x-auto">
+      <SwissTableContainer compact>
         <table className="w-full text-caption">
           <thead className="bg-uecg-surface text-micro uppercase tracking-wider text-uecg-secondary">
             <tr>
@@ -317,7 +309,7 @@ export function ProjectionStep({ step, readOnly = false }: { step: WizardStep; r
             })}
           </tbody>
         </table>
-      </div>
+      </SwissTableContainer>
 
       {readOnly ? null : toCreate.length > 0 ? (
         <div className="flex flex-col gap-2">

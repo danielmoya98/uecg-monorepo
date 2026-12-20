@@ -3,7 +3,6 @@ import { Layers, MapPin } from 'lucide-react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner'
 import { DrawerShell } from '@/shared/ui/drawer-shell'
-import { CustomSelect } from './custom-select'
 import { ClassroomsService } from '../api/classrooms.service'
 import { InstitutionsService } from '@/features/institutions/api/institutions.service'
 import { PhysicalSpacesService } from '@/features/physical-spaces'
@@ -13,7 +12,7 @@ import {
   type SchoolGrade,
   type BulkClassroomPayload,
 } from '../types/classrooms.types'
-import { Spinner, Button } from '@/shared/ui'
+import { Spinner, Button, SwissFormSelect } from '@/shared/ui'
 import type { ApiError } from '@/shared/api/api-error'
 import { useResetOnChange } from '@/shared/hooks/use-reset-on-change'
 import { apiErrorMessage } from '@/shared/api/api-error'
@@ -247,10 +246,11 @@ export const BulkClassroomDrawer = ({
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="flex flex-col gap-1.5">
                   <label className="text-micro font-black text-uecg-gray uppercase tracking-widest leading-none">Nivel Educativo</label>
-                  <CustomSelect
+                  <SwissFormSelect
+                    aria-label="Nivel educativo"
                     value={level}
-                    onChange={(val) => {
-                      setLevel(val)
+                    onChange={(e) => {
+                      setLevel(e.target.value)
                       setSelectedGrades([])
                       setCapacities({})
                       setBaseRooms({})
@@ -262,9 +262,10 @@ export const BulkClassroomDrawer = ({
                 </div>
                 <div className="flex flex-col gap-1.5">
                   <label className="text-micro font-black text-uecg-gray uppercase tracking-widest leading-none">Turno RUE</label>
-                  <CustomSelect
+                  <SwissFormSelect
+                    aria-label="Turno"
                     value={shift}
-                    onChange={setShift}
+                    onChange={(e) => setShift(e.target.value)}
                     options={allowedShifts.map((s) => ({ value: s, label: SHIFT_LABELS[s] || s }))}
                     placeholder="Seleccione Turno"
                     disabled={isProcessing || allowedShifts.length === 0}
@@ -272,9 +273,10 @@ export const BulkClassroomDrawer = ({
                 </div>
                 <div className="flex flex-col gap-1.5 col-span-2">
                   <label className="text-micro font-black text-uecg-gray uppercase tracking-widest leading-none">Paralelo Común a Crear</label>
-                  <CustomSelect
+                  <SwissFormSelect
+                    aria-label="Paralelo a crear"
                     value={section}
-                    onChange={setSection}
+                    onChange={(e) => setSection(e.target.value)}
                     options={SECTIONS.map((s) => ({ value: s, label: `Paralelo "${s}"` }))}
                     placeholder="Seleccione Paralelo"
                     disabled={isProcessing}
@@ -351,9 +353,10 @@ export const BulkClassroomDrawer = ({
                                 <span className="text-micro font-bold text-uecg-gray uppercase tracking-widest flex items-center gap-1">
                                   <MapPin className="w-2.5 h-2.5" /> Aula Base (Opcional)
                                 </span>
-                                <CustomSelect
+                                <SwissFormSelect
+                                  aria-label="Aula base"
                                   value={baseRooms[grade] || ''}
-                                  onChange={(val) => handleRoomChange(grade, val)}
+                                  onChange={(e) => handleRoomChange(grade, e.target.value)}
                                   options={[
                                     { value: '', label: '-- Sin Asignar --' },
                                     ...activeSpaces.map((s) => ({

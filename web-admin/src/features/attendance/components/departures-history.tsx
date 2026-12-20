@@ -15,7 +15,7 @@ import {
   Ticket,
   XCircle,
 } from 'lucide-react'
-import { Badge, Button, Spinner, SwissEmptyState, SwissPagination, Tabs, prompt, type BadgeTone, DateField } from '@/shared/ui'
+import { Badge, Button, Spinner, SwissEmptyState, SwissPagination, Tabs, prompt, type BadgeTone, DateField, SwissTableContainer } from '@/shared/ui'
 import { boliviaToday } from '@/shared/utils/bolivia-date'
 import { DeparturesService } from '../api/departures.service'
 import type { DayPass, DepartureType, PassStatus } from '../types/departures.types'
@@ -165,7 +165,7 @@ function DeparturesTable({ date }: { date: string }) {
 
   return (
     <>
-      <div className="swiss-cards overflow-x-auto">
+      <SwissTableContainer flush>
         <table className="w-full text-left text-xs">
           <thead className="bg-gray-50 border-b border-uecg-line text-micro font-black uppercase tracking-wider text-uecg-gray">
             <tr>
@@ -213,7 +213,7 @@ function DeparturesTable({ date }: { date: string }) {
             )}
           </tbody>
         </table>
-      </div>
+      </SwissTableContainer>
       {(q.data?.totalPages ?? 1) > 1 && (
         <div className="p-4 border-t border-uecg-line">
           <SwissPagination page={page} totalPages={q.data?.totalPages ?? 1} totalItems={q.data?.total} itemLabel="salidas" onPageChange={setPage} />
@@ -286,7 +286,7 @@ function PassesTable({ date }: { date: string }) {
       {!q.isLoading && items.length === 0 ? (
         <SwissEmptyState icon={Ticket} title="Sin pases" description="No hay pases temporales para el día y filtro seleccionados." className="m-6" />
       ) : (
-        <div className="swiss-cards overflow-x-auto">
+        <SwissTableContainer flush>
           <table className="w-full text-left text-xs">
             <thead className="bg-gray-50 border-b border-uecg-line text-micro font-black uppercase tracking-wider text-uecg-gray">
               <tr>
@@ -346,7 +346,7 @@ function PassesTable({ date }: { date: string }) {
               )}
             </tbody>
           </table>
-        </div>
+        </SwissTableContainer>
       )}
     </div>
   )
@@ -380,7 +380,7 @@ function HallwayTable({ date }: { date: string }) {
       {!q.isLoading && rows.length === 0 ? (
         <SwissEmptyState icon={Compass} title="Sin controles" description="No se registraron controles de pasillo en el día seleccionado." className="m-6" />
       ) : (
-        <div className="swiss-cards overflow-x-auto">
+        <SwissTableContainer flush>
           <table className="w-full text-left text-xs">
             <thead className="bg-gray-50 border-b border-uecg-line text-micro font-black uppercase tracking-wider text-uecg-gray">
               <tr>
@@ -425,7 +425,7 @@ function HallwayTable({ date }: { date: string }) {
               )}
             </tbody>
           </table>
-        </div>
+        </SwissTableContainer>
       )}
       {(q.data?.totalPages ?? 1) > 1 && (
         <div className="p-4 border-t border-uecg-line">

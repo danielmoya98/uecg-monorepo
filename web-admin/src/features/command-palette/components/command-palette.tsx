@@ -263,7 +263,7 @@ export function CommandPalette({ extraActions = [] }: CommandPaletteProps) {
           type="button"
           id="tour-global-search"
           aria-label="Abrir buscador (Ctrl+K)"
-          className="flex items-center justify-center sm:justify-start h-10 w-10 shrink-0 sm:w-full sm:max-w-[320px] relative group text-left border border-uecg-line bg-uecg-surface hover:bg-uecg-card hover:border-uecg-blue transition-colors cursor-pointer"
+          className="flex items-center justify-center sm:justify-start h-10 w-10 shrink-0 sm:shrink sm:min-w-0 sm:w-full sm:overflow-hidden sm:max-w-[320px] relative group text-left border border-uecg-line bg-uecg-surface hover:bg-uecg-card hover:border-uecg-blue transition-colors cursor-pointer"
         >
           <Search className="sm:absolute sm:left-3 w-4 h-4 text-uecg-gray group-hover:text-uecg-blue transition-colors" />
           <span className="hidden sm:block w-full pl-10 pr-16 py-2.5 truncate text-micro font-black tracking-widest uppercase text-uecg-gray group-hover:text-uecg-text transition-colors">

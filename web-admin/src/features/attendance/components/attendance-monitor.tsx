@@ -7,7 +7,7 @@ import { toast } from 'sonner'
 import { AttendanceService } from '../api/attendance.service'
 import type { ManualAttendancePayload } from '../types/attendance.types'
 import { ExceptionAttendanceDrawer } from './exception-attendance-drawer'
-import { Skeleton, IconButton } from '@/shared/ui'
+import { Skeleton, IconButton, SwissTableContainer } from '@/shared/ui'
 import { apiErrorMessage } from '@/shared/api/api-error'
 
 interface AttendanceMonitorProps {
@@ -89,7 +89,7 @@ export const AttendanceMonitor = ({
         </div>
 
         {/* Skeleton Table */}
-        <div className="swiss-cards border border-uecg-line bg-white shadow-sm overflow-x-auto">
+        <SwissTableContainer compact>
           <table className="w-full min-w-[640px] text-left border-collapse">
             <thead>
               <tr className="bg-gray-50 border-b border-uecg-line">
@@ -119,7 +119,7 @@ export const AttendanceMonitor = ({
               ))}
             </tbody>
           </table>
-        </div>
+        </SwissTableContainer>
       </div>
     )
   }
@@ -208,7 +208,7 @@ export const AttendanceMonitor = ({
       )}
 
       {/* TABLA DE ALUMNOS Y ACCIONES */}
-      <div className="swiss-cards bg-white border border-uecg-line overflow-x-auto shadow-sm">
+      <SwissTableContainer compact>
         <table className="w-full min-w-[640px] text-left border-collapse">
           <thead>
             <tr className="bg-uecg-dark text-white text-micro font-black uppercase tracking-widest select-none">
@@ -279,7 +279,7 @@ export const AttendanceMonitor = ({
             })}
           </tbody>
         </table>
-      </div>
+      </SwissTableContainer>
 
       {/* MODAL / DRAWER DE MARCADO POR EXCEPCIÓN */}
       <ExceptionAttendanceDrawer

@@ -1,8 +1,7 @@
 import { Users, ShieldCheck, Download } from 'lucide-react'
 import { PageHeader } from '@/shared/ui/page-header'
-import { CustomSelect } from './custom-select'
 import type { Option } from '../types/identity.types'
-import { Spinner, Skeleton, Button } from '@/shared/ui'
+import { Spinner, Skeleton, Button, SwissFormSelect } from '@/shared/ui'
 
 export const IdentityHeader = () => (
   <PageHeader
@@ -94,10 +93,11 @@ export const ExportFiltersPanel = ({
           </span>
           Nivel Educativo
         </label>
-        <CustomSelect
+        <SwissFormSelect
+          aria-label="Nivel educativo"
           value={levelFilter}
-          onChange={(val) => {
-            setLevelFilter(val)
+          onChange={(e) => {
+            setLevelFilter(e.target.value)
             setClassroomFilter('')
           }}
           options={levelOptions}
@@ -112,9 +112,10 @@ export const ExportFiltersPanel = ({
           </span>
           Curso Específico
         </label>
-        <CustomSelect
+        <SwissFormSelect
+          aria-label="Curso"
           value={classroomFilter}
-          onChange={setClassroomFilter}
+          onChange={(e) => setClassroomFilter(e.target.value)}
           options={classroomOptions}
           placeholder="TODOS LOS CURSOS"
           disabled={!levelFilter}

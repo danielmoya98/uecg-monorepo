@@ -1,11 +1,11 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { Layers, GraduationCap, Search, Check, X } from 'lucide-react';
+import { Layers, GraduationCap, Check, X } from 'lucide-react';
 import { SwissSelect } from '@/shared/ui/swiss-select';
 import { ClassroomsService } from '@/features/classrooms/api/classrooms.service';
 import { EnrollmentsService } from '@/features/enrollments/api/enrollments.service';
 import { studentFullName } from '../types/discipline.types';
-import { Spinner, IconButton } from '@/shared/ui'
+import { Spinner, IconButton, SwissSearchInput } from '@/shared/ui'
 import type { RawEnrollment } from '@/features/students/types/student-row';
 import { classroomLabel } from '../lib/classroom-label';
 
@@ -21,7 +21,6 @@ interface Props {
   academicYearId?: string;
   value: PickedStudent | null;
   onChange: (student: PickedStudent | null) => void;
-  accent?: 'primary' | 'red';
 }
 
 const LEVELS = [
@@ -37,7 +36,7 @@ const SHIFT: Record<string, string> = { MANANA: 'Mañana', TARDE: 'Tarde', NOCHE
  * Selector de estudiante en cascada: Nivel → Curso → lista con buscador.
  * También permite buscar directamente por nombre o RUDE sin elegir curso.
  */
-export function StudentPicker({ academicYearId, value, onChange, accent = 'primary' }: Props) {
+export function StudentPicker({ academicYearId, value, onChange }: Props) {
   const [level, setLevel] = useState('');
   const [classroomId, setClassroomId] = useState('');
   const [search, setSearch] = useState('');
@@ -91,7 +90,6 @@ export function StudentPicker({ academicYearId, value, onChange, accent = 'prima
     staleTime: 60_000,
   });
 
-  const ring = accent === 'red' ? 'focus:border-uecg-red' : 'focus:border-uecg-primary';
 
   if (value) {
     return (
@@ -137,16 +135,7 @@ export function StudentPicker({ academicYearId, value, onChange, accent = 'prima
         />
       </div>
 
-      <div className="relative">
-        <Search className="w-4 h-4 text-uecg-secondary absolute left-3 top-1/2 -translate-y-1/2" />
-        <input
-          type="text"
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-          placeholder="Buscar por apellido, nombre o RUDE..."
-          className={`w-full pl-9 pr-3 py-2 text-xs border border-uecg-line bg-white focus:outline-none ${ring}`}
-        />
-      </div>
+      <SwissSearchInput value={search} onChange={setSearch} placeholder="Buscar por apellido, nombre o RUDE..." hotkeyHint="" />
 
       <div className="border border-uecg-line bg-white max-h-56 overflow-y-auto">
         {!canList ? (

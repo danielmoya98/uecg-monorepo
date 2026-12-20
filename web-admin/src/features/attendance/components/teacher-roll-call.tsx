@@ -1,11 +1,11 @@
 import { useMemo, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { CheckCircle2, Clock, XCircle, FileHeart, RotateCcw, Save, Search, ShieldAlert } from 'lucide-react'
+import { CheckCircle2, Clock, XCircle, FileHeart, RotateCcw, Save, ShieldAlert } from 'lucide-react'
 import { toast } from 'sonner'
 import { AttendanceService } from '../api/attendance.service'
 import type { DailyBlock } from '../types/attendance.types'
 import { ReportIncidentDialog } from './report-incident-dialog'
-import { Spinner, Button, IconButton, SkeletonList } from '@/shared/ui'
+import { Spinner, Button, IconButton, SkeletonList, SwissSearchInput } from '@/shared/ui'
 import { useResetOnChange } from '@/shared/hooks/use-reset-on-change'
 import { apiErrorMessage } from '@/shared/api/api-error'
 import { matchesWords } from '@/shared/lib/search'
@@ -160,15 +160,7 @@ export function TeacherRollCall({ block }: { block: DailyBlock }) {
           </span>
         </div>
         <div className="flex items-center gap-2">
-          <div className="relative flex-1 sm:w-56">
-            <Search className="w-3.5 h-3.5 text-uecg-gray absolute left-2.5 top-1/2 -translate-y-1/2" />
-            <input
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              placeholder="Buscar estudiante..."
-              className="uecg-field w-full"
-            />
-          </div>
+          <SwissSearchInput className="sm:w-72" value={search} onChange={setSearch} placeholder="Buscar estudiante..." />
           <Button variant="secondary"
             onClick={resetAll}
           >

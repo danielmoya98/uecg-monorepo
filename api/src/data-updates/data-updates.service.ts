@@ -504,30 +504,66 @@ export class DataUpdatesService {
       },
     });
 
-    // Se descifra el C.I. y no se expone el hash ni los datos de tutores.
-    return requests.map((r) => {
-      const { student, classroom } = r.enrollment;
-      return {
-        id: r.id,
-        createdAt: r.createdAt,
-        enrollmentId: r.enrollmentId,
-        status: r.status,
-        changesCount: this.diffAgainstCurrent(r.enrollment, r.proposedData).total,
-        hasPhysicalFolder:
-          (r.enrollment.receivedDocuments as Record<string, boolean> | null)?.physicalFolder === true,
-        enrollment: {
-          id: r.enrollment.id,
-          classroom,
-          student: {
-            id: student.id,
-            names: student.names,
-            lastNamePaterno: student.lastNamePaterno,
-            lastNameMaterno: student.lastNameMaterno,
-            rudeCode: student.rudeCode,
-            ci: student.ci ? this.encryption.decrypt(student.ci) : null,
-          },
-        },
-      };
+    return requests.map((r) => ({
+      ...this.toListItem(r),
+      changesCount: this.diffAgainstCurrent(r.enrollment, r.proposedData).total,
+    }));
+  }
+
+  /** Aprobadas de la gestión activa, la más reciente primero. */
+  async getApprovedRequests() {
+    const requests = await this.prisma.dataUpdateRequest.findMany({
+      where: {
+        status: 'APPROVED',
+        enrollment: { academicYear: { status: 'ACTIVE' } },
+      },
+      include: { enrollment: { include: { student: true, classroom: true } } },
+      orderBy: { reviewedAt: 'desc' },
+      take: 500,
     });
+    return requests.map((r) => ({ ...this.toListItem(r), reviewedAt: r.reviewedAt }));
+  }
+
+  /** Fila de la bandeja: se descifra el C.I. y no se expone el hash ni los datos de tutores. */
+  private toListItem<C>(r: {
+    id: string;
+    createdAt: Date;
+    enrollmentId: string;
+    status: string;
+    enrollment: {
+      id: string;
+      receivedDocuments: unknown;
+      classroom: C;
+      student: {
+        id: string;
+        names: string;
+        lastNamePaterno: string | null;
+        lastNameMaterno: string | null;
+        rudeCode: string | null;
+        ci: string | null;
+      };
+    };
+  }) {
+    const { student, classroom } = r.enrollment;
+    return {
+      id: r.id,
+      createdAt: r.createdAt,
+      enrollmentId: r.enrollmentId,
+      status: r.status,
+      hasPhysicalFolder:
+        (r.enrollment.receivedDocuments as Record<string, boolean> | null)?.physicalFolder === true,
+      enrollment: {
+        id: r.enrollment.id,
+        classroom,
+        student: {
+          id: student.id,
+          names: student.names,
+          lastNamePaterno: student.lastNamePaterno,
+          lastNameMaterno: student.lastNameMaterno,
+          rudeCode: student.rudeCode,
+          ci: student.ci ? this.encryption.decrypt(student.ci) : null,
+        },
+      },
+    };
   }
 }

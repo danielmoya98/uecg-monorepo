@@ -176,8 +176,8 @@ export const DiffUpdateDrawer = ({ isOpen, onClose, request, onSuccess, canManag
     <DrawerShell
       isOpen={isOpen}
       onClose={onClose}
-      title="Revisión de Cambios"
-      kicker="Auditoría de Expediente"
+      title="Revisar cambios"
+      kicker="Cambios que propone el tutor"
       icon={<ShieldAlert className="w-5 h-5 text-white" />}
       headerVariant="dark"
       isSubmitting={isSubmitting}
@@ -208,7 +208,7 @@ export const DiffUpdateDrawer = ({ isOpen, onClose, request, onSuccess, canManag
               <div className="border border-uecg-line p-6 bg-white shadow-sm relative overflow-hidden">
                 <div className="absolute right-0 top-0 bottom-0 w-2 bg-uecg-blue"></div>
                 <p className="text-micro font-black uppercase tracking-widest text-uecg-gray mb-1">
-                  Titular del Expediente Modificado
+                  Estudiante
                 </p>
                 <p className="text-2xl font-black uppercase tracking-tighter text-uecg-dark leading-none">
                   {diff.student.names}{" "}
