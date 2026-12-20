@@ -62,6 +62,13 @@ describe("TeacherComplianceService", () => {
           .fn()
           .mockResolvedValue([{ classroomId: "c1", _count: { _all: 20 } }]),
       },
+      classPeriod: {
+        findMany: jest
+          .fn()
+          .mockResolvedValue(
+            ["p1", "p2", "p3", "p4"].map((id) => ({ id, shift: "MANANA" })),
+          ),
+      },
       holiday: { findMany: jest.fn().mockResolvedValue([]) },
       scheduleSlot: {
         findMany: jest.fn().mockResolvedValue(
@@ -197,6 +204,71 @@ describe("TeacherComplianceService", () => {
     expect((await load())[0].grades.pending[0]).toMatchObject({
       overdue: false,
       extendedUntil: expiresAt,
+    });
+  });
+
+  describe("bloques de la misma materia", () => {
+    // Miércoles de 07:00 a 09:40: p1, p2 y p3 seguidos (con recreo en medio).
+    const times: Record<string, [string, string]> = {
+      p1: ["07:00", "07:40"],
+      p2: ["07:40", "08:20"],
+      p3: ["08:40", "09:40"],
+      p4: ["09:40", "10:20"],
+    };
+    const schedule = (ids: string[]) =>
+      prisma.scheduleSlot.findMany.mockResolvedValue(
+        ids.map((id) => ({
+          dayOfWeek: 3,
+          classroomId: "c1",
+          teacherAssignmentId: "a1",
+          classPeriod: {
+            id,
+            shift: "MANANA",
+            startTime: times[id][0],
+            endTime: times[id][1],
+          },
+        })),
+      );
+    const takenToday = (periodId: string) =>
+      prisma.$queryRaw.mockResolvedValue([
+        {
+          date: day("2026-06-10"),
+          classroomId: "c1",
+          periodId,
+          shift: "MANANA",
+        },
+      ]);
+
+    it("varios periodos seguidos son una sola clase", async () => {
+      schedule(["p3", "p1", "p2"]);
+      const { attendance } = (await load())[0];
+      expect(attendance).toMatchObject({
+        todayExpected: 1,
+        todayMissed: 1,
+        missed: [{ startTime: "07:00", endTime: "09:40" }],
+      });
+
+      takenToday("p1");
+      expect((await load())[0].attendance).toMatchObject({
+        todayExpected: 1,
+        todayMissed: 0,
+      });
+    });
+
+    it("espera a que termine el último periodo", async () => {
+      schedule(["p1", "p2", "p3"]);
+      jest.setSystemTime(new Date("2026-06-10T13:54:00Z"));
+      expect((await load())[0].attendance.todayExpected).toBe(0);
+    });
+
+    it("separados por otra materia son dos clases", async () => {
+      schedule(["p1", "p3"]);
+      takenToday("p1");
+      expect((await load())[0].attendance).toMatchObject({
+        todayExpected: 2,
+        todayMissed: 1,
+        missed: [{ startTime: "08:40" }],
+      });
     });
   });
 

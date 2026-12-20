@@ -5,9 +5,11 @@ export interface ClassroomRef {
   section: string
 }
 
+/** Periodos seguidos de la misma materia: la asistencia se toma una vez. */
 export interface MissedClass {
   date: string
   startTime: string
+  endTime: string
   subject: string
   classroom: ClassroomRef
 }

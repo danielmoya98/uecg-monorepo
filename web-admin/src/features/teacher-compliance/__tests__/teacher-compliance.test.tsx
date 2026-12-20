@@ -51,7 +51,7 @@ describe('Cumplimiento docente', () => {
         teacher({
           attendance: {
             expected: 10,
-            missed: [{ date: '2026-06-10', startTime: '08:00', subject: 'Física', classroom }],
+            missed: [{ date: '2026-06-10', startTime: '08:00', endTime: '09:20', subject: 'Física', classroom }],
             todayExpected: 2,
             todayMissed: 1,
           },
@@ -71,6 +71,7 @@ describe('Cumplimiento docente', () => {
     const drawer = await screen.findByRole('dialog')
     // La fecha no se corre un día por la zona horaria.
     expect(within(drawer).getByText(/miércoles, 10 de junio/)).toBeInTheDocument()
+    expect(within(drawer).getByText('08:00–09:20')).toBeInTheDocument()
     expect(within(drawer).getByText('Faltan 15 de 40 (5 en borrador)')).toBeInTheDocument()
   })
 

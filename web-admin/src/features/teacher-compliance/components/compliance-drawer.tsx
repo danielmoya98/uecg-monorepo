@@ -58,7 +58,7 @@ function MissedClasses({ missed }: { missed: MissedClass[] }) {
           <ul className="mt-1 flex flex-col gap-1">
             {missed.filter((m) => m.date === date).map((m) => (
               <li key={`${m.startTime}-${m.classroom.id}`} className="flex gap-3 text-xs text-uecg-text">
-                <span className="tabular-nums text-uecg-gray">{m.startTime}</span>
+                <span className="tabular-nums text-uecg-gray">{m.startTime}–{m.endTime}</span>
                 <span><b>{m.subject}</b> · {classroomLabel(m.classroom)}</span>
               </li>
             ))}
