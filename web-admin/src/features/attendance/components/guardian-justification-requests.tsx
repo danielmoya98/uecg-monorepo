@@ -5,14 +5,10 @@ import { AttendanceService } from '../api/attendance.service'
 import { Spinner, Button, SkeletonList, SelectBox, SwissBatchActionBar, confirm } from '@/shared/ui'
 import { useBatchBusy, useBatchSelection } from '@/shared/hooks'
 import { plural, runBatch } from '@/shared/lib/batch'
+import { justificationRange } from '../lib/justification-range'
+import { JustificationDocument } from './justification-document'
 import type { ApiError } from '@/shared/api/api-error'
 import { apiErrorMessage } from '@/shared/api/api-error'
-
-// Las fechas se guardan como medianoche UTC: se formatean en UTC para no correr el día.
-const fmtDate = (iso: string) => {
-  const [y, m, d] = iso.slice(0, 10).split('-')
-  return `${d}/${m}/${y}`
-}
 
 const studentName = (s: { names: string; lastNamePaterno?: string | null; lastNameMaterno?: string | null }) =>
   [s.lastNamePaterno, s.lastNameMaterno, s.names].filter(Boolean).join(' ')
@@ -33,6 +29,7 @@ export const GuardianJustificationRequests = () => {
       toast.success(vars.approve ? 'Justificación aprobada.' : 'Justificación rechazada.')
       queryClient.invalidateQueries({ queryKey: ['attendance_pending_justifications'] })
       queryClient.invalidateQueries({ queryKey: ['attendance_debts'] })
+      queryClient.invalidateQueries({ queryKey: ['attendance_student_justifications'] })
       queryClient.invalidateQueries({ queryKey: ['dashboard'] })
     },
     onError: (error: ApiError) => {
@@ -67,7 +64,7 @@ export const GuardianJustificationRequests = () => {
         success: (n) => `${plural(n, 'justificación', 'justificaciones')} ${approve ? 'aprobada' : 'rechazada'}${n === 1 ? '' : 's'}`,
         run: (r) => AttendanceService.reviewJustification(r.id, approve),
         refresh: () =>
-          [['attendance_pending_justifications'], ['attendance_debts'], ['dashboard']].forEach((queryKey) => {
+          [['attendance_pending_justifications'], ['attendance_debts'], ['attendance_student_justifications'], ['dashboard']].forEach((queryKey) => {
             void queryClient.invalidateQueries({ queryKey })
           }),
       })
@@ -109,7 +106,6 @@ export const GuardianJustificationRequests = () => {
             const s = req.enrollment.student
             const c = req.enrollment.classroom
             const name = studentName(s)
-            const sameDay = req.startDate.slice(0, 10) === req.endDate.slice(0, 10)
             const busy = busyId === req.id
             return (
               <li key={req.id} className={`p-5 flex flex-col md:flex-row md:items-center gap-4 ${selection.isSelected(req.id) ? 'bg-blue-50/30 dark:bg-blue-950/20' : ''}`}>
@@ -131,13 +127,12 @@ export const GuardianJustificationRequests = () => {
                   )}
                   <p className="mt-2 text-caption font-bold text-uecg-blue flex items-center gap-1.5">
                     <Calendar className="w-3.5 h-3.5" />
-                    {sameDay
-                      ? fmtDate(req.startDate)
-                      : `${fmtDate(req.startDate)} al ${fmtDate(req.endDate)}`}
+                    {justificationRange(req)}
                   </p>
                   <p className="mt-1 text-[12px] text-uecg-text break-words">
                     {req.reason}
                   </p>
+                  {req.documentFileId && <JustificationDocument id={req.id} student={name} />}
                   <p className="mt-1 text-micro font-bold uppercase tracking-widest text-uecg-gray">
                     Enviada el {new Date(req.createdAt).toLocaleString('es-BO')}
                   </p>

@@ -238,6 +238,12 @@ export type AlertSettings = Prisma.AlertSettingsModel
  */
 export type AlertFollowUp = Prisma.AlertFollowUpModel
 /**
+ * Model StoredFile
+ * Archivo privado. Los bytes van cifrados en una carpeta local o en Neon (`FILES_DRIVER`);
+ * aquí solo están sus datos. Nunca fotos del rostro de estudiantes ni familiares.
+ */
+export type StoredFile = Prisma.StoredFileModel
+/**
  * Model KeyMomentSeen
  * Momentos clave (celebraciones de la app) que ya vio cada persona. No vuelven a salir.
  */

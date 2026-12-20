@@ -1,4 +1,7 @@
+import 'dart:typed_data';
+
 import 'package:dio/dio.dart';
+import 'package:uecg_app/core/documents/document_viewer.dart';
 import 'package:uecg_app/core/network/api_client.dart';
 import 'package:uecg_app/core/network/api_error.dart';
 import '../models/director_models.dart';
@@ -39,6 +42,10 @@ class DirectorRepository {
     final epoch = DateTime(0);
     return list..sort((a, b) => (a.createdAt ?? epoch).compareTo(b.createdAt ?? epoch));
   }
+
+  /// Certificado adjunto a una justificación.
+  Future<Uint8List> justificationDocument(String id) =>
+      fetchDocument(_dio, '/attendance/justifications/$id/document');
 
   /// [note] es el motivo del rechazo; [until], el plazo que se concede en una prórroga.
   Future<void> resolve(PendingRequest r, {required bool approve, String note = '', DateTime? until}) {

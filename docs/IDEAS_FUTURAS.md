@@ -4,7 +4,7 @@
 > Recopilado el 2026-12-16, después de la defensa. Cada idea lleva una **dificultad del 1 al 10**
 > (1 = una tarde, 10 = un proyecto entero) pensada para el equipo actual.
 >
-> Algunas ideas **cambian decisiones vigentes** (sin subida de archivos; avisos solo por push y
+> Algunas ideas **cambian decisiones vigentes** (fotos de menores prohibidas; avisos solo por push y
 > WhatsApp manual). Están marcadas con ⚠️ y requieren decidirlo explícitamente antes de empezar.
 
 ---
@@ -18,7 +18,7 @@
 | 3 | Cuaderno de comunicados digital con autorizaciones firmadas | api + mobile + web | 6 |
 | 4 | ⚠️ Chat propio por curso | api + mobile + web | 8 |
 | 5 | ✅ Modo auditor: antes/después de cada dato (hecho el 2026-12-20; falta «revertir») | api + web | 6 |
-| 6 | ⚠️ Subida de archivos (justificaciones con foto) en Neon Object Storage | api + mobile | 5 |
+| 6 | ✅ Archivos: base para los dos entornos y certificado en justificaciones (falta: landing y otros módulos) | api + mobile + web | 6 |
 | 7 | ⚠️ RUDE desde una foto (lectura asistida) | mobile + api | 7 (9 si fuera 100 % automático) |
 | 8 | Búsqueda y comandos por voz en el panel web | web | 3 (6 con comandos) |
 | 9 | ✅ Alertas tempranas de estudiantes en riesgo (hecho el 2026-12-20) | api + web | 6 |
@@ -97,7 +97,7 @@ Ver [bocetos de conceptos](ideas/kuntur/conceptos.svg).
 | Boletín visual (evolución de notas por trimestre) | 4 | Informativo; el oficial sigue siendo el del SIE |
 | Lectura sin conexión (horario, calendario y notas en caché) | 5 | Complementa el offline-first de la Fase 5 |
 | Widget de pantalla de inicio ("Próxima clase: Física, aula 3") | 6 | APIs distintas en Android e iOS |
-| ✅ Justificación de faltas desde la app (texto) | 4 | Con foto: ver 6.1 |
+| ✅ Justificación de faltas desde la app (texto) | 4 | ✅ Con certificado adjunto: ver 6.3 |
 | Recordatorio push el día antes de cada evento del calendario | 3 | Con `api/src/queues` |
 | Modo oscuro y tamaño de letra accesible | 3 | ✅ Modo oscuro hecho. Pensado para tutores mayores |
 | Racha de asistencia ("15 días seguidos") | 3 | Alimenta los Momentos clave |
@@ -214,28 +214,28 @@ Cambia la decisión vigente de usar solo push y WhatsApp manual.
   - En planes gratis de hosting, las conexiones largas y los servicios que se duermen son un problema: hay que medirlo antes.
 * **Adjuntos:** dependen de 6.3.
 
-### 6.3 ⚠️ Subida de archivos (dificultad 5)
-Cambia la decisión vigente de no subir archivos.
+### 6.3 ✅ Archivos: base y certificado en justificaciones (dificultad 6)
+Aplicado el 2026-12-20.
 
-* **Primer uso:** foto como respaldo de una justificación de falta. Después: adjuntos del cuaderno y del chat.
-* **Almacenamiento recomendado: Neon Object Storage.** Es el mismo proyecto de Neon que ya se usa como staging (`us-east-1`, una de las regiones habilitadas).
-  - **Plan gratis:** 5 GB de archivos por proyecto, y 5 GB al mes de transferencia compartidos con la base de datos. En los planes pagos: USD 0,023 por GB al mes, sin costo por operación. Una foto comprimida pesa ~200 KB, así que entran ~25.000.
-  - **Compatible con S3:** funciona con `@aws-sdk/client-s3` (con `forcePathStyle: true`) o con `files-sdk` y su adaptador `neon`. Variables: `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_ENDPOINT_URL_S3` y `AWS_REGION`.
-  - **Se ramifica con la base de datos:** una rama de Neon recibe una copia de las filas **y de los archivos** a los que apuntan, sin duplicar espacio. Se puede probar en staging sin tocar los datos reales.
-  - **URLs firmadas** que vencen (de 5 minutos a 7 días), tanto para subir como para leer. No tiene CDN, pero para estos archivos no hace falta.
-  - **Verificar antes de usarlo** (la documentación no lo aclara al 2026-12-17):
-    - si el servicio es estable o beta;
-    - una subida de prueba desde la API, que corre fuera de Neon;
-    - si los archivos se cifran al guardarse y qué cubre el acuerdo de tratamiento de datos (DPA) para documentos de menores.
-* **Arquitectura (dificultad 5):**
-  1. **En la API:** un `StoragePort` con dos adaptadores, uno para Neon (staging y en línea) y otro para MinIO o una carpeta local (desarrollo en la PC, según la regla de ejecución 100 % local).
-  2. **Subida:** la app pide permiso a la API → la API revisa con ABAC si puede subir y devuelve una URL firmada de subida por 5 minutos → la app sube directo a Neon → la API guarda en Postgres **la clave del archivo**, no el archivo.
-  3. **Lectura:** la API revisa con ABAC (solo el tutor, el docente del curso y la dirección) y entrega una URL firmada de pocos minutos. Cada lectura se registra en la auditoría.
-  4. **En el celular:** comprimir antes de subir (máximo 1600 px y JPEG al 80 %) con `image_picker` y `flutter_image_compress`.
-  5. **Validaciones:** solo imágenes y PDF, de hasta 5 MB.
-  6. **Retención:** borrar los archivos al vencer su plazo.
-* **Alternativas:** MinIO en un servidor propio, o Cloudflare R2.
-* **Privacidad:** son documentos de menores. Nunca se exponen con URLs públicas y todo acceso queda en la auditoría.
+**Reglas sobre fotos (ley de protección a menores):**
+* **Prohibido:** fotos del rostro de estudiantes o de familiares, foto de perfil libre y foto de quien tiene un pase de recojo. Tampoco se sube el carnet de identidad escaneado, porque lleva foto: basta con marcarlo como recibido.
+* **Permitido:** documentos y certificados, evidencias de Regencia sin rostros, y fotos de la fachada y los ambientes para la landing.
+* La app muestra la regla antes de elegir el archivo. El sistema no detecta rostros: si llega uno, quien revisa lo elimina.
+
+**Cómo funciona:**
+* La app envía el archivo a la API, y la API decide dónde guardarlo con `FILES_DRIVER`: `local` (una carpeta de la PC, sin internet ni otros programas) o `neon` (Neon Object Storage, en línea). El resto del código es el mismo.
+* **Tipos:** JPG, PNG, WebP y PDF, hasta 5 MB. La API mira el contenido, no el nombre. Las fotos se reducen a 1600 px y pierden la ubicación GPS; los PDF se guardan como llegan.
+* **Cifrado:** la API cifra cada archivo con `ENCRYPTION_KEY` antes de guardarlo, en los dos entornos. La base solo guarda la clave interna, el tipo, el tamaño y quién lo subió.
+* **Lectura:** no hay enlaces públicos. La API revisa el permiso (tutor del estudiante, o personal que gestiona asistencia) y registra cada apertura en Auditoría.
+* **Conservación:** `FILES_RETENTION_DAYS` borra lo que supere ese plazo. Vacío = no se borra nada; el plazo lo define el colegio.
+* **Código:** `api/src/files` (base) y `api/src/attendance/justification-documents.service.ts` (primer uso).
+
+**Pendiente:**
+1. Probar contra un bucket real de Neon. El adaptador solo se probó con un servidor S3 simulado.
+2. Fotos de la landing, reemplazando las que muestran rostros.
+3. Adjuntos en cambio de nota y citaciones; después, evidencias de Regencia, documentos de inscripción, cartas de retiro, custodia y avisos en PDF.
+
+**Neon Object Storage, plan gratis:** 5 GB por proyecto y 5 GB al mes de transferencia **compartidos con la base de datos**; al pasarse, Neon suspende la base. Por eso se comprimen las fotos. La documentación no aclara si cifra los archivos al guardarlos: por eso los cifra la API.
 
 ### 6.4 ⚠️ RUDE desde una foto (dificultad 7; 9 si fuera 100 % automático)
 * **Realidad:** el RUDE es un formulario largo, muchas veces escrito a mano. Ningún OCR gratuito lo llena solo con fiabilidad.
@@ -623,5 +623,5 @@ Que el color ayude a leer la interfaz. Hoy, en la población escolar, el color d
 4. ✅ **App móvil del director (6)** y ✅ **asesor de curso (5)**. Cubren los vacíos más grandes por rol.
 5. ✅ **Momentos clave + Kuntur (6 + 5; hecho el 2026-12-20).** Identidad y experiencia.
 6. ✅ **Alertas tempranas (6).**
-7. ⚠️ **Subida de archivos (5)**, luego **RUDE asistido (7)**.
+7. ✅ **Subida de archivos (6)**: base y justificaciones hechas (6.3); luego **RUDE asistido (7)**.
 8. ⚠️ **Canal de anuncios por curso (5)**, y el **chat bidireccional (8)** solo si hace falta.

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:uecg_app/core/documents/document_viewer.dart';
 import 'package:uecg_app/core/network/api_error.dart';
 import 'package:uecg_app/core/theme/app_theme.dart';
 import 'package:uecg_app/core/widgets/app_state_views.dart';
@@ -135,6 +136,17 @@ class _RequestCard extends ConsumerWidget {
           },
           const SizedBox(height: 10),
           Text('«${r.reason}»', style: body),
+          if (r.hasDocument)
+            TextButton.icon(
+              style: TextButton.styleFrom(padding: EdgeInsets.zero),
+              onPressed: () => showDocument(
+                context,
+                title: 'Certificado',
+                load: () => ref.read(directorRepositoryProvider).justificationDocument(r.id),
+              ),
+              icon: const Icon(Icons.description_outlined, size: 18),
+              label: const Text('VER CERTIFICADO'),
+            ),
           const SizedBox(height: 6),
           Text(
             [

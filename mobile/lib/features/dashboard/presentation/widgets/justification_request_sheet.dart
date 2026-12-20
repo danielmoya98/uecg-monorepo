@@ -1,5 +1,8 @@
+import 'dart:typed_data';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:uecg_app/core/documents/document_attachment.dart';
 import 'package:uecg_app/core/network/api_error.dart';
 import 'package:uecg_app/core/theme/app_theme.dart';
 import '../providers/guardian_providers.dart';
@@ -21,9 +24,10 @@ Future<void> showJustificationRequestSheet(
 /// Formulario para solicitar la justificación de una ausencia
 /// (`POST /guardians/students/:id/justifications`). Queda pendiente de revisión.
 class JustificationRequestSheet extends ConsumerStatefulWidget {
-  const JustificationRequestSheet({super.key, required this.childId, this.initialDate});
+  const JustificationRequestSheet({super.key, required this.childId, this.initialDate, this.picker = pickDocument});
 
   final String childId;
+  final DocumentPicker picker;
 
   /// Fecha sugerida (por ejemplo, la de la falta que se quiere justificar).
   final DateTime? initialDate;
@@ -37,6 +41,7 @@ class _JustificationRequestSheetState extends ConsumerState<JustificationRequest
   final _reasonCtrl = TextEditingController();
   late DateTime _start;
   late DateTime _end;
+  Uint8List? _document;
   bool _submitting = false;
 
   @override
@@ -96,6 +101,7 @@ class _JustificationRequestSheetState extends ConsumerState<JustificationRequest
             startDate: _start,
             endDate: _end,
             reason: _reasonCtrl.text.trim(),
+            document: _document,
           );
       ref.invalidate(childJustificationsProvider(widget.childId));
       if (!mounted) return;
@@ -114,8 +120,7 @@ class _JustificationRequestSheetState extends ConsumerState<JustificationRequest
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
     final earliest = ref.watch(justificationEarliestDateProvider(widget.childId)).value;
-    final outOfTime = earliest != null &&
-        _start.isBefore(DateTime(earliest.year, earliest.month, earliest.day));
+    final outOfTime = earliest != null && _start.isBefore(DateTime(earliest.year, earliest.month, earliest.day));
 
     return Padding(
       padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
@@ -127,74 +132,84 @@ class _JustificationRequestSheetState extends ConsumerState<JustificationRequest
         padding: const EdgeInsets.fromLTRB(24, 12, 24, 24),
         child: Form(
           key: _formKey,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Center(
-                child: Container(
-                  width: 40,
-                  height: 4,
-                  decoration: BoxDecoration(color: AppTheme.lineGray, borderRadius: BorderRadius.circular(2)),
-                ),
-              ),
-              const SizedBox(height: 18),
-              Text('SOLICITAR JUSTIFICACIÓN', style: textTheme.labelSmall),
-              const SizedBox(height: 6),
-              Text(
-                'Indica los días de ausencia y el motivo. Regencia revisará la solicitud.',
-                style: textTheme.bodyLarge?.copyWith(fontSize: 12.5),
-              ),
-              if (earliest != null) ...[
-                const SizedBox(height: 12),
-                Container(
-                  width: double.infinity,
-                  padding: const EdgeInsets.all(12),
-                  decoration: BoxDecoration(
-                    color: outOfTime ? AppTheme.dangerSoft : AppTheme.surfaceTint,
-                    borderRadius: BorderRadius.circular(AppTheme.radiusSm),
+          // En celulares chicos, o con el teclado abierto, el formulario se desplaza.
+          child: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Center(
+                  child: Container(
+                    width: 40,
+                    height: 4,
+                    decoration: BoxDecoration(color: AppTheme.lineGray, borderRadius: BorderRadius.circular(2)),
                   ),
-                  child: Text(
-                    outOfTime
-                        ? 'Esa falta ya está fuera del plazo de 5 días hábiles. '
-                            'Solo puedes justificar desde el ${_fmt(earliest)}; para fechas anteriores acude a Regencia.'
-                        : 'Plazo: 5 días hábiles después de la falta. Hoy puedes justificar desde el ${_fmt(earliest)}.',
-                    style: textTheme.bodyLarge?.copyWith(
-                      fontSize: 12,
-                      color: outOfTime ? AppTheme.danger : AppTheme.slateGray,
+                ),
+                const SizedBox(height: 18),
+                Text('SOLICITAR JUSTIFICACIÓN', style: textTheme.labelSmall),
+                const SizedBox(height: 6),
+                Text(
+                  'Indica los días de ausencia y el motivo. Regencia revisará la solicitud.',
+                  style: textTheme.bodyLarge?.copyWith(fontSize: 12.5),
+                ),
+                if (earliest != null) ...[
+                  const SizedBox(height: 12),
+                  Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.all(12),
+                    decoration: BoxDecoration(
+                      color: outOfTime ? AppTheme.dangerSoft : AppTheme.surfaceTint,
+                      borderRadius: BorderRadius.circular(AppTheme.radiusSm),
                     ),
+                    child: Text(
+                      outOfTime
+                          ? 'Esa falta ya está fuera del plazo de 5 días hábiles. '
+                              'Solo puedes justificar desde el ${_fmt(earliest)}; para fechas anteriores acude a Regencia.'
+                          : 'Plazo: 5 días hábiles después de la falta. Hoy puedes justificar desde el ${_fmt(earliest)}.',
+                      style: textTheme.bodyLarge?.copyWith(
+                        fontSize: 12,
+                        color: outOfTime ? AppTheme.danger : AppTheme.slateGray,
+                      ),
+                    ),
+                  ),
+                ],
+                const SizedBox(height: 18),
+                Row(
+                  children: [
+                    Expanded(child: _DateField(label: 'DESDE', value: _fmt(_start), onTap: () => _pick(isStart: true))),
+                    const SizedBox(width: 12),
+                    Expanded(child: _DateField(label: 'HASTA', value: _fmt(_end), onTap: () => _pick(isStart: false))),
+                  ],
+                ),
+                const SizedBox(height: 14),
+                TextFormField(
+                  controller: _reasonCtrl,
+                  maxLines: 3,
+                  maxLength: 500,
+                  textCapitalization: TextCapitalization.sentences,
+                  decoration: const InputDecoration(labelText: 'Motivo', alignLabelWithHint: true),
+                  validator: (v) => (v == null || v.trim().length < 5) ? 'Escribe al menos 5 caracteres.' : null,
+                ),
+                const SizedBox(height: 4),
+                DocumentAttachmentField(
+                  label: 'ADJUNTAR CERTIFICADO (OPCIONAL)',
+                  value: _document,
+                  enabled: !_submitting,
+                  picker: widget.picker,
+                  onChanged: (bytes) => setState(() => _document = bytes),
+                ),
+                const SizedBox(height: 16),
+                SizedBox(
+                  width: double.infinity,
+                  child: ElevatedButton(
+                    onPressed: _submitting || outOfTime ? null : _submit,
+                    child: _submitting
+                        ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
+                        : const Text('ENVIAR SOLICITUD'),
                   ),
                 ),
               ],
-              const SizedBox(height: 18),
-              Row(
-                children: [
-                  Expanded(child: _DateField(label: 'DESDE', value: _fmt(_start), onTap: () => _pick(isStart: true))),
-                  const SizedBox(width: 12),
-                  Expanded(child: _DateField(label: 'HASTA', value: _fmt(_end), onTap: () => _pick(isStart: false))),
-                ],
-              ),
-              const SizedBox(height: 14),
-              TextFormField(
-                controller: _reasonCtrl,
-                maxLines: 3,
-                maxLength: 500,
-                textCapitalization: TextCapitalization.sentences,
-                decoration: const InputDecoration(labelText: 'Motivo', alignLabelWithHint: true),
-                validator: (v) =>
-                    (v == null || v.trim().length < 5) ? 'Escribe al menos 5 caracteres.' : null,
-              ),
-              const SizedBox(height: 8),
-              SizedBox(
-                width: double.infinity,
-                child: ElevatedButton(
-                  onPressed: _submitting || outOfTime ? null : _submit,
-                  child: _submitting
-                      ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
-                      : const Text('ENVIAR SOLICITUD'),
-                ),
-              ),
-            ],
+            ),
           ),
         ),
       ),

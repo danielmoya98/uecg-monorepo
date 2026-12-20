@@ -104,12 +104,16 @@ class JustificationRequestModel {
   final String reason;
   final String status; // PENDING | APPROVED | REJECTED
 
+  /// Si el tutor adjuntó el certificado.
+  final bool hasDocument;
+
   const JustificationRequestModel({
     required this.id,
     this.startDate,
     this.endDate,
     required this.reason,
     required this.status,
+    this.hasDocument = false,
   });
 
   String get statusLabel {
@@ -130,6 +134,7 @@ class JustificationRequestModel {
       endDate: DateTime.tryParse(json['endDate']?.toString() ?? ''),
       reason: json['reason']?.toString() ?? '',
       status: json['status']?.toString() ?? 'PENDING',
+      hasDocument: json['documentFileId'] != null,
     );
   }
 }

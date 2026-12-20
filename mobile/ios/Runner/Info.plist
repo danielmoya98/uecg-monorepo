@@ -45,6 +45,10 @@
 	<true/>
 	<key>UIApplicationSupportsIndirectInputEvents</key>
 	<true/>
+	<key>NSCameraUsageDescription</key>
+	<string>La cámara se usa para leer códigos QR y fotografiar documentos.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>Se usa para adjuntar la foto de un documento.</string>
 	<key>NSFaceIDUsageDescription</key>
 	<string>Face ID abre la app sin escribir tu PIN.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>

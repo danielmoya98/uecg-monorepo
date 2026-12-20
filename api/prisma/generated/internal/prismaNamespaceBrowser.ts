@@ -95,6 +95,7 @@ export const ModelName = {
   NoticeBroadcast: 'NoticeBroadcast',
   AlertSettings: 'AlertSettings',
   AlertFollowUp: 'AlertFollowUp',
+  StoredFile: 'StoredFile',
   KeyMomentSeen: 'KeyMomentSeen',
   GradeExtensionRequest: 'GradeExtensionRequest',
   CalendarSeason: 'CalendarSeason',
@@ -569,6 +570,7 @@ export const AttendanceJustificationScalarFieldEnum = {
   endDate: 'endDate',
   reason: 'reason',
   documentUrl: 'documentUrl',
+  documentFileId: 'documentFileId',
   status: 'status',
   approvedById: 'approvedById',
   createdAt: 'createdAt',
@@ -931,6 +933,19 @@ export const AlertFollowUpScalarFieldEnum = {
 } as const
 
 export type AlertFollowUpScalarFieldEnum = (typeof AlertFollowUpScalarFieldEnum)[keyof typeof AlertFollowUpScalarFieldEnum]
+
+
+export const StoredFileScalarFieldEnum = {
+  id: 'id',
+  kind: 'kind',
+  storageKey: 'storageKey',
+  contentType: 'contentType',
+  size: 'size',
+  uploadedById: 'uploadedById',
+  createdAt: 'createdAt'
+} as const
+
+export type StoredFileScalarFieldEnum = (typeof StoredFileScalarFieldEnum)[keyof typeof StoredFileScalarFieldEnum]
 
 
 export const KeyMomentSeenScalarFieldEnum = {

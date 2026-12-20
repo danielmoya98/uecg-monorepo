@@ -7,6 +7,7 @@ import { IdentityModule } from '../identity/identity.module';
 import { AttendanceCronService } from './attendance.cron';
 import { FirebaseModule } from '../firebase/firebase.module'; // 🔥 IMPORTANTE
 import { AttendanceListener } from './attendance.listener'; // 🔥 IMPORTAMOS EL LISTENER
+import { JustificationDocumentsService } from './justification-documents.service';
 import { AttendanceTodayService } from './attendance-today.service';
 
 import { InstitutionsModule } from '../institutions/institutions.module';
@@ -20,7 +21,8 @@ import { CalendarSeasonsModule } from '../calendar-seasons/calendar-seasons.modu
     AttendanceCronService,
     AttendanceListener,
     AttendanceTodayService,
+    JustificationDocumentsService,
   ],
-  exports: [AttendanceService],
+  exports: [AttendanceService, JustificationDocumentsService],
 })
 export class AttendanceModule {}

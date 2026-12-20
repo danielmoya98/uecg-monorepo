@@ -33,7 +33,7 @@ export const TIMEOUT_MESSAGE = 'El servidor tardó demasiado en responder. Inten
 const STATUS_MESSAGES: Record<number, string> = {
   401: 'Tu sesión expiró. Vuelve a iniciar sesión.',
   403: 'No tienes permiso para realizar esta acción.',
-  413: 'El contenido enviado es demasiado grande.',
+  413: 'El archivo o el contenido enviado es demasiado grande.',
   429: 'Hiciste demasiados intentos seguidos. Espera un momento y vuelve a intentarlo.',
 }
 

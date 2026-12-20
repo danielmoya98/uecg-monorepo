@@ -9,6 +9,7 @@ import { useDebounce } from '@/shared/hooks/use-debounce'
 import { DrawerShell } from '@/shared/ui/drawer-shell'
 import { AttendanceService } from '../api/attendance.service'
 import { GuardianJustificationRequests } from './guardian-justification-requests'
+import { StudentJustifications } from './student-justifications'
 import { EnrollmentsService } from '@/features/enrollments/api/enrollments.service'
 import type { AttendanceRecord } from '../types/attendance.types'
 import { apiErrorMessage } from '@/shared/api/api-error'
@@ -304,6 +305,10 @@ export const JustificationsPanel = () => {
                 </div>
               )}
             </div>
+            <StudentJustifications
+              enrollmentId={selectedEnrollment.id}
+              student={`${selectedEnrollment.student.lastNamePaterno} ${selectedEnrollment.student.names}`}
+            />
           </div>
         )}
       </div>

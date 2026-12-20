@@ -85,6 +85,9 @@ class ApiClient {
 
                 // Reintentar la petición original con el nuevo token
                 final options = error.requestOptions;
+                // Un formulario con archivo solo se puede enviar una vez: se copia.
+                final form = options.data;
+                if (form is FormData) options.data = form.clone();
                 options.headers['Authorization'] = 'Bearer $newAccessToken';
                 if (newRefreshToken != null) {
                   options.headers['x-refresh-token'] = newRefreshToken;

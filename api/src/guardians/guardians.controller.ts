@@ -9,12 +9,22 @@ import {
   Post,
   Query,
   Req,
+  Res,
+  UploadedFile,
   UseGuards,
+  UseInterceptors,
 } from '@nestjs/common';
+import { Throttle } from '@nestjs/throttler';
+import type { Response } from 'express';
+import {
+  JustificationDocumentsService,
+  type AuthRequest,
+} from '../attendance/justification-documents.service';
+import { documentUpload } from '../files/document';
 import { GetMySummaryDto } from '../attendance/dto/get-my-summary.dto';
 import { CreateJustificationRequestDto } from './dto/create-justification-request.dto';
 import { GuardiansService } from './guardians.service';
-import { ApiTags, ApiOperation, ApiCookieAuth } from '@nestjs/swagger';
+import { ApiTags, ApiOperation, ApiConsumes, ApiCookieAuth } from '@nestjs/swagger';
 
 // 🔥 NUEVAS IMPORTACIONES ABAC
 import { AuthGuard } from '@nestjs/passport';
@@ -27,7 +37,10 @@ import { SystemPermissions } from '../auth/constants/permissions.constant';
 @Controller('guardians')
 @UseGuards(AuthGuard('jwt'), PermissionsGuard) // 🔥 Escudo Activado
 export class GuardiansController {
-  constructor(private readonly guardiansService: GuardiansService) {}
+  constructor(
+    private readonly guardiansService: GuardiansService,
+    private readonly documents: JustificationDocumentsService,
+  ) {}
 
   @Get('me')
   @RequirePermissions(SystemPermissions.READ_OWN_GUARDIAN) // 🔥 ABAC: Exclusivo para el dueño del perfil
@@ -92,7 +105,23 @@ export class GuardiansController {
     return this.guardiansService.getChildJustificationWindow(req.user.userId, studentId);
   }
 
+  @Get('students/:studentId/justifications/:id/document')
+  @RequirePermissions(SystemPermissions.READ_OWN_GUARDIAN)
+  @ApiOperation({ summary: 'Abre el certificado que se adjuntó a la justificación de un hijo' })
+  async openChildJustificationDocument(
+    @Param('studentId', ParseUUIDPipe) studentId: string,
+    @Param('id', ParseUUIDPipe) id: string,
+    @Req() req: AuthRequest,
+    @Res() res: Response,
+  ) {
+    await this.guardiansService.assertGuardianOfStudent(req.user.userId, studentId);
+    return this.documents.send(id, req, res, studentId);
+  }
+
   @Post('students/:studentId/justifications')
+  @Throttle({ default: { limit: 10, ttl: 60_000 } })
+  @UseInterceptors(documentUpload())
+  @ApiConsumes('application/json', 'multipart/form-data')
   @HttpCode(HttpStatus.CREATED)
   @RequirePermissions(SystemPermissions.READ_OWN_GUARDIAN)
   @ApiOperation({
@@ -102,11 +131,13 @@ export class GuardiansController {
     @Param('studentId', ParseUUIDPipe) studentId: string,
     @Body() dto: CreateJustificationRequestDto,
     @Req() req: any,
+    @UploadedFile() file?: Express.Multer.File,
   ) {
     return this.guardiansService.requestChildJustification(
       req.user.userId,
       studentId,
       dto,
+      file?.buffer,
     );
   }
 

@@ -44,6 +44,21 @@ void main() {
     expect(await SecureStorageService.getRefreshToken(), 'r2');
   });
 
+  test('al renovar, un formulario con archivo se vuelve a enviar completo', () async {
+    final sent = <FormData>[];
+    serve(
+      refresh: renewed,
+      retry: (o) {
+        sent.add(o.data as FormData);
+        return (status: 201, body: {'ok': true});
+      },
+    );
+    final form = FormData.fromMap({'reason': 'x', 'file': MultipartFile.fromBytes([1, 2, 3], filename: 'c')});
+    final res = await ApiClient.dio.post('/notas', data: form);
+    expect(res.statusCode, 201);
+    expect(sent.single.files.single.value.length, 3);
+  });
+
   test('sin red o con error del servidor al renovar, la cuenta sigue abierta', () async {
     serve(refresh: FakeAdapter.offline);
     await expectFails();

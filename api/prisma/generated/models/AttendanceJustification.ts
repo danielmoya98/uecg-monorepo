@@ -31,6 +31,7 @@ export type AttendanceJustificationMinAggregateOutputType = {
   endDate: Date | null
   reason: string | null
   documentUrl: string | null
+  documentFileId: string | null
   status: $Enums.JustificationStatus | null
   approvedById: string | null
   createdAt: Date | null
@@ -44,6 +45,7 @@ export type AttendanceJustificationMaxAggregateOutputType = {
   endDate: Date | null
   reason: string | null
   documentUrl: string | null
+  documentFileId: string | null
   status: $Enums.JustificationStatus | null
   approvedById: string | null
   createdAt: Date | null
@@ -57,6 +59,7 @@ export type AttendanceJustificationCountAggregateOutputType = {
   endDate: number
   reason: number
   documentUrl: number
+  documentFileId: number
   status: number
   approvedById: number
   createdAt: number
@@ -72,6 +75,7 @@ export type AttendanceJustificationMinAggregateInputType = {
   endDate?: true
   reason?: true
   documentUrl?: true
+  documentFileId?: true
   status?: true
   approvedById?: true
   createdAt?: true
@@ -85,6 +89,7 @@ export type AttendanceJustificationMaxAggregateInputType = {
   endDate?: true
   reason?: true
   documentUrl?: true
+  documentFileId?: true
   status?: true
   approvedById?: true
   createdAt?: true
@@ -98,6 +103,7 @@ export type AttendanceJustificationCountAggregateInputType = {
   endDate?: true
   reason?: true
   documentUrl?: true
+  documentFileId?: true
   status?: true
   approvedById?: true
   createdAt?: true
@@ -184,6 +190,7 @@ export type AttendanceJustificationGroupByOutputType = {
   endDate: Date
   reason: string
   documentUrl: string | null
+  documentFileId: string | null
   status: $Enums.JustificationStatus
   approvedById: string | null
   createdAt: Date
@@ -218,11 +225,13 @@ export type AttendanceJustificationWhereInput = {
   endDate?: Prisma.DateTimeFilter<"AttendanceJustification"> | Date | string
   reason?: Prisma.StringFilter<"AttendanceJustification"> | string
   documentUrl?: Prisma.StringNullableFilter<"AttendanceJustification"> | string | null
+  documentFileId?: Prisma.StringNullableFilter<"AttendanceJustification"> | string | null
   status?: Prisma.EnumJustificationStatusFilter<"AttendanceJustification"> | $Enums.JustificationStatus
   approvedById?: Prisma.StringNullableFilter<"AttendanceJustification"> | string | null
   createdAt?: Prisma.DateTimeFilter<"AttendanceJustification"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"AttendanceJustification"> | Date | string
   enrollment?: Prisma.XOR<Prisma.EnrollmentScalarRelationFilter, Prisma.EnrollmentWhereInput>
+  documentFile?: Prisma.XOR<Prisma.StoredFileNullableScalarRelationFilter, Prisma.StoredFileWhereInput> | null
   approvedBy?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
   attendanceRecords?: Prisma.AttendanceRecordListRelationFilter
 }
@@ -234,17 +243,20 @@ export type AttendanceJustificationOrderByWithRelationInput = {
   endDate?: Prisma.SortOrder
   reason?: Prisma.SortOrder
   documentUrl?: Prisma.SortOrderInput | Prisma.SortOrder
+  documentFileId?: Prisma.SortOrderInput | Prisma.SortOrder
   status?: Prisma.SortOrder
   approvedById?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   enrollment?: Prisma.EnrollmentOrderByWithRelationInput
+  documentFile?: Prisma.StoredFileOrderByWithRelationInput
   approvedBy?: Prisma.UserOrderByWithRelationInput
   attendanceRecords?: Prisma.AttendanceRecordOrderByRelationAggregateInput
 }
 
 export type AttendanceJustificationWhereUniqueInput = Prisma.AtLeast<{
   id?: string
+  documentFileId?: string
   AND?: Prisma.AttendanceJustificationWhereInput | Prisma.AttendanceJustificationWhereInput[]
   OR?: Prisma.AttendanceJustificationWhereInput[]
   NOT?: Prisma.AttendanceJustificationWhereInput | Prisma.AttendanceJustificationWhereInput[]
@@ -258,9 +270,10 @@ export type AttendanceJustificationWhereUniqueInput = Prisma.AtLeast<{
   createdAt?: Prisma.DateTimeFilter<"AttendanceJustification"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"AttendanceJustification"> | Date | string
   enrollment?: Prisma.XOR<Prisma.EnrollmentScalarRelationFilter, Prisma.EnrollmentWhereInput>
+  documentFile?: Prisma.XOR<Prisma.StoredFileNullableScalarRelationFilter, Prisma.StoredFileWhereInput> | null
   approvedBy?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
   attendanceRecords?: Prisma.AttendanceRecordListRelationFilter
-}, "id">
+}, "id" | "documentFileId">
 
 export type AttendanceJustificationOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
@@ -269,6 +282,7 @@ export type AttendanceJustificationOrderByWithAggregationInput = {
   endDate?: Prisma.SortOrder
   reason?: Prisma.SortOrder
   documentUrl?: Prisma.SortOrderInput | Prisma.SortOrder
+  documentFileId?: Prisma.SortOrderInput | Prisma.SortOrder
   status?: Prisma.SortOrder
   approvedById?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -288,6 +302,7 @@ export type AttendanceJustificationScalarWhereWithAggregatesInput = {
   endDate?: Prisma.DateTimeWithAggregatesFilter<"AttendanceJustification"> | Date | string
   reason?: Prisma.StringWithAggregatesFilter<"AttendanceJustification"> | string
   documentUrl?: Prisma.StringNullableWithAggregatesFilter<"AttendanceJustification"> | string | null
+  documentFileId?: Prisma.StringNullableWithAggregatesFilter<"AttendanceJustification"> | string | null
   status?: Prisma.EnumJustificationStatusWithAggregatesFilter<"AttendanceJustification"> | $Enums.JustificationStatus
   approvedById?: Prisma.StringNullableWithAggregatesFilter<"AttendanceJustification"> | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"AttendanceJustification"> | Date | string
@@ -304,6 +319,7 @@ export type AttendanceJustificationCreateInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   enrollment: Prisma.EnrollmentCreateNestedOneWithoutAttendanceJustificationsInput
+  documentFile?: Prisma.StoredFileCreateNestedOneWithoutJustificationInput
   approvedBy?: Prisma.UserCreateNestedOneWithoutApprovedJustificationsInput
   attendanceRecords?: Prisma.AttendanceRecordCreateNestedManyWithoutJustificationRefInput
 }
@@ -315,6 +331,7 @@ export type AttendanceJustificationUncheckedCreateInput = {
   endDate: Date | string
   reason: string
   documentUrl?: string | null
+  documentFileId?: string | null
   status?: $Enums.JustificationStatus
   approvedById?: string | null
   createdAt?: Date | string
@@ -332,6 +349,7 @@ export type AttendanceJustificationUpdateInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   enrollment?: Prisma.EnrollmentUpdateOneRequiredWithoutAttendanceJustificationsNestedInput
+  documentFile?: Prisma.StoredFileUpdateOneWithoutJustificationNestedInput
   approvedBy?: Prisma.UserUpdateOneWithoutApprovedJustificationsNestedInput
   attendanceRecords?: Prisma.AttendanceRecordUpdateManyWithoutJustificationRefNestedInput
 }
@@ -343,6 +361,7 @@ export type AttendanceJustificationUncheckedUpdateInput = {
   endDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   reason?: Prisma.StringFieldUpdateOperationsInput | string
   documentUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  documentFileId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumJustificationStatusFieldUpdateOperationsInput | $Enums.JustificationStatus
   approvedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -357,6 +376,7 @@ export type AttendanceJustificationCreateManyInput = {
   endDate: Date | string
   reason: string
   documentUrl?: string | null
+  documentFileId?: string | null
   status?: $Enums.JustificationStatus
   approvedById?: string | null
   createdAt?: Date | string
@@ -381,6 +401,7 @@ export type AttendanceJustificationUncheckedUpdateManyInput = {
   endDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   reason?: Prisma.StringFieldUpdateOperationsInput | string
   documentUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  documentFileId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumJustificationStatusFieldUpdateOperationsInput | $Enums.JustificationStatus
   approvedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -409,6 +430,7 @@ export type AttendanceJustificationCountOrderByAggregateInput = {
   endDate?: Prisma.SortOrder
   reason?: Prisma.SortOrder
   documentUrl?: Prisma.SortOrder
+  documentFileId?: Prisma.SortOrder
   status?: Prisma.SortOrder
   approvedById?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -422,6 +444,7 @@ export type AttendanceJustificationMaxOrderByAggregateInput = {
   endDate?: Prisma.SortOrder
   reason?: Prisma.SortOrder
   documentUrl?: Prisma.SortOrder
+  documentFileId?: Prisma.SortOrder
   status?: Prisma.SortOrder
   approvedById?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -435,6 +458,7 @@ export type AttendanceJustificationMinOrderByAggregateInput = {
   endDate?: Prisma.SortOrder
   reason?: Prisma.SortOrder
   documentUrl?: Prisma.SortOrder
+  documentFileId?: Prisma.SortOrder
   status?: Prisma.SortOrder
   approvedById?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -545,6 +569,38 @@ export type EnumJustificationStatusFieldUpdateOperationsInput = {
   set?: $Enums.JustificationStatus
 }
 
+export type AttendanceJustificationCreateNestedOneWithoutDocumentFileInput = {
+  create?: Prisma.XOR<Prisma.AttendanceJustificationCreateWithoutDocumentFileInput, Prisma.AttendanceJustificationUncheckedCreateWithoutDocumentFileInput>
+  connectOrCreate?: Prisma.AttendanceJustificationCreateOrConnectWithoutDocumentFileInput
+  connect?: Prisma.AttendanceJustificationWhereUniqueInput
+}
+
+export type AttendanceJustificationUncheckedCreateNestedOneWithoutDocumentFileInput = {
+  create?: Prisma.XOR<Prisma.AttendanceJustificationCreateWithoutDocumentFileInput, Prisma.AttendanceJustificationUncheckedCreateWithoutDocumentFileInput>
+  connectOrCreate?: Prisma.AttendanceJustificationCreateOrConnectWithoutDocumentFileInput
+  connect?: Prisma.AttendanceJustificationWhereUniqueInput
+}
+
+export type AttendanceJustificationUpdateOneWithoutDocumentFileNestedInput = {
+  create?: Prisma.XOR<Prisma.AttendanceJustificationCreateWithoutDocumentFileInput, Prisma.AttendanceJustificationUncheckedCreateWithoutDocumentFileInput>
+  connectOrCreate?: Prisma.AttendanceJustificationCreateOrConnectWithoutDocumentFileInput
+  upsert?: Prisma.AttendanceJustificationUpsertWithoutDocumentFileInput
+  disconnect?: Prisma.AttendanceJustificationWhereInput | boolean
+  delete?: Prisma.AttendanceJustificationWhereInput | boolean
+  connect?: Prisma.AttendanceJustificationWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.AttendanceJustificationUpdateToOneWithWhereWithoutDocumentFileInput, Prisma.AttendanceJustificationUpdateWithoutDocumentFileInput>, Prisma.AttendanceJustificationUncheckedUpdateWithoutDocumentFileInput>
+}
+
+export type AttendanceJustificationUncheckedUpdateOneWithoutDocumentFileNestedInput = {
+  create?: Prisma.XOR<Prisma.AttendanceJustificationCreateWithoutDocumentFileInput, Prisma.AttendanceJustificationUncheckedCreateWithoutDocumentFileInput>
+  connectOrCreate?: Prisma.AttendanceJustificationCreateOrConnectWithoutDocumentFileInput
+  upsert?: Prisma.AttendanceJustificationUpsertWithoutDocumentFileInput
+  disconnect?: Prisma.AttendanceJustificationWhereInput | boolean
+  delete?: Prisma.AttendanceJustificationWhereInput | boolean
+  connect?: Prisma.AttendanceJustificationWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.AttendanceJustificationUpdateToOneWithWhereWithoutDocumentFileInput, Prisma.AttendanceJustificationUpdateWithoutDocumentFileInput>, Prisma.AttendanceJustificationUncheckedUpdateWithoutDocumentFileInput>
+}
+
 export type AttendanceJustificationCreateWithoutApprovedByInput = {
   id?: string
   startDate: Date | string
@@ -555,6 +611,7 @@ export type AttendanceJustificationCreateWithoutApprovedByInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   enrollment: Prisma.EnrollmentCreateNestedOneWithoutAttendanceJustificationsInput
+  documentFile?: Prisma.StoredFileCreateNestedOneWithoutJustificationInput
   attendanceRecords?: Prisma.AttendanceRecordCreateNestedManyWithoutJustificationRefInput
 }
 
@@ -565,6 +622,7 @@ export type AttendanceJustificationUncheckedCreateWithoutApprovedByInput = {
   endDate: Date | string
   reason: string
   documentUrl?: string | null
+  documentFileId?: string | null
   status?: $Enums.JustificationStatus
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -607,6 +665,7 @@ export type AttendanceJustificationScalarWhereInput = {
   endDate?: Prisma.DateTimeFilter<"AttendanceJustification"> | Date | string
   reason?: Prisma.StringFilter<"AttendanceJustification"> | string
   documentUrl?: Prisma.StringNullableFilter<"AttendanceJustification"> | string | null
+  documentFileId?: Prisma.StringNullableFilter<"AttendanceJustification"> | string | null
   status?: Prisma.EnumJustificationStatusFilter<"AttendanceJustification"> | $Enums.JustificationStatus
   approvedById?: Prisma.StringNullableFilter<"AttendanceJustification"> | string | null
   createdAt?: Prisma.DateTimeFilter<"AttendanceJustification"> | Date | string
@@ -622,6 +681,7 @@ export type AttendanceJustificationCreateWithoutEnrollmentInput = {
   status?: $Enums.JustificationStatus
   createdAt?: Date | string
   updatedAt?: Date | string
+  documentFile?: Prisma.StoredFileCreateNestedOneWithoutJustificationInput
   approvedBy?: Prisma.UserCreateNestedOneWithoutApprovedJustificationsInput
   attendanceRecords?: Prisma.AttendanceRecordCreateNestedManyWithoutJustificationRefInput
 }
@@ -632,6 +692,7 @@ export type AttendanceJustificationUncheckedCreateWithoutEnrollmentInput = {
   endDate: Date | string
   reason: string
   documentUrl?: string | null
+  documentFileId?: string | null
   status?: $Enums.JustificationStatus
   approvedById?: string | null
   createdAt?: Date | string
@@ -675,6 +736,7 @@ export type AttendanceJustificationCreateWithoutAttendanceRecordsInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   enrollment: Prisma.EnrollmentCreateNestedOneWithoutAttendanceJustificationsInput
+  documentFile?: Prisma.StoredFileCreateNestedOneWithoutJustificationInput
   approvedBy?: Prisma.UserCreateNestedOneWithoutApprovedJustificationsInput
 }
 
@@ -685,6 +747,7 @@ export type AttendanceJustificationUncheckedCreateWithoutAttendanceRecordsInput 
   endDate: Date | string
   reason: string
   documentUrl?: string | null
+  documentFileId?: string | null
   status?: $Enums.JustificationStatus
   approvedById?: string | null
   createdAt?: Date | string
@@ -717,6 +780,7 @@ export type AttendanceJustificationUpdateWithoutAttendanceRecordsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   enrollment?: Prisma.EnrollmentUpdateOneRequiredWithoutAttendanceJustificationsNestedInput
+  documentFile?: Prisma.StoredFileUpdateOneWithoutJustificationNestedInput
   approvedBy?: Prisma.UserUpdateOneWithoutApprovedJustificationsNestedInput
 }
 
@@ -727,10 +791,83 @@ export type AttendanceJustificationUncheckedUpdateWithoutAttendanceRecordsInput 
   endDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   reason?: Prisma.StringFieldUpdateOperationsInput | string
   documentUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  documentFileId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumJustificationStatusFieldUpdateOperationsInput | $Enums.JustificationStatus
   approvedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type AttendanceJustificationCreateWithoutDocumentFileInput = {
+  id?: string
+  startDate: Date | string
+  endDate: Date | string
+  reason: string
+  documentUrl?: string | null
+  status?: $Enums.JustificationStatus
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  enrollment: Prisma.EnrollmentCreateNestedOneWithoutAttendanceJustificationsInput
+  approvedBy?: Prisma.UserCreateNestedOneWithoutApprovedJustificationsInput
+  attendanceRecords?: Prisma.AttendanceRecordCreateNestedManyWithoutJustificationRefInput
+}
+
+export type AttendanceJustificationUncheckedCreateWithoutDocumentFileInput = {
+  id?: string
+  enrollmentId: string
+  startDate: Date | string
+  endDate: Date | string
+  reason: string
+  documentUrl?: string | null
+  status?: $Enums.JustificationStatus
+  approvedById?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  attendanceRecords?: Prisma.AttendanceRecordUncheckedCreateNestedManyWithoutJustificationRefInput
+}
+
+export type AttendanceJustificationCreateOrConnectWithoutDocumentFileInput = {
+  where: Prisma.AttendanceJustificationWhereUniqueInput
+  create: Prisma.XOR<Prisma.AttendanceJustificationCreateWithoutDocumentFileInput, Prisma.AttendanceJustificationUncheckedCreateWithoutDocumentFileInput>
+}
+
+export type AttendanceJustificationUpsertWithoutDocumentFileInput = {
+  update: Prisma.XOR<Prisma.AttendanceJustificationUpdateWithoutDocumentFileInput, Prisma.AttendanceJustificationUncheckedUpdateWithoutDocumentFileInput>
+  create: Prisma.XOR<Prisma.AttendanceJustificationCreateWithoutDocumentFileInput, Prisma.AttendanceJustificationUncheckedCreateWithoutDocumentFileInput>
+  where?: Prisma.AttendanceJustificationWhereInput
+}
+
+export type AttendanceJustificationUpdateToOneWithWhereWithoutDocumentFileInput = {
+  where?: Prisma.AttendanceJustificationWhereInput
+  data: Prisma.XOR<Prisma.AttendanceJustificationUpdateWithoutDocumentFileInput, Prisma.AttendanceJustificationUncheckedUpdateWithoutDocumentFileInput>
+}
+
+export type AttendanceJustificationUpdateWithoutDocumentFileInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  startDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  endDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  reason?: Prisma.StringFieldUpdateOperationsInput | string
+  documentUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumJustificationStatusFieldUpdateOperationsInput | $Enums.JustificationStatus
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  enrollment?: Prisma.EnrollmentUpdateOneRequiredWithoutAttendanceJustificationsNestedInput
+  approvedBy?: Prisma.UserUpdateOneWithoutApprovedJustificationsNestedInput
+  attendanceRecords?: Prisma.AttendanceRecordUpdateManyWithoutJustificationRefNestedInput
+}
+
+export type AttendanceJustificationUncheckedUpdateWithoutDocumentFileInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  enrollmentId?: Prisma.StringFieldUpdateOperationsInput | string
+  startDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  endDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  reason?: Prisma.StringFieldUpdateOperationsInput | string
+  documentUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumJustificationStatusFieldUpdateOperationsInput | $Enums.JustificationStatus
+  approvedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  attendanceRecords?: Prisma.AttendanceRecordUncheckedUpdateManyWithoutJustificationRefNestedInput
 }
 
 export type AttendanceJustificationCreateManyApprovedByInput = {
@@ -740,6 +877,7 @@ export type AttendanceJustificationCreateManyApprovedByInput = {
   endDate: Date | string
   reason: string
   documentUrl?: string | null
+  documentFileId?: string | null
   status?: $Enums.JustificationStatus
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -755,6 +893,7 @@ export type AttendanceJustificationUpdateWithoutApprovedByInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   enrollment?: Prisma.EnrollmentUpdateOneRequiredWithoutAttendanceJustificationsNestedInput
+  documentFile?: Prisma.StoredFileUpdateOneWithoutJustificationNestedInput
   attendanceRecords?: Prisma.AttendanceRecordUpdateManyWithoutJustificationRefNestedInput
 }
 
@@ -765,6 +904,7 @@ export type AttendanceJustificationUncheckedUpdateWithoutApprovedByInput = {
   endDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   reason?: Prisma.StringFieldUpdateOperationsInput | string
   documentUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  documentFileId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumJustificationStatusFieldUpdateOperationsInput | $Enums.JustificationStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -778,6 +918,7 @@ export type AttendanceJustificationUncheckedUpdateManyWithoutApprovedByInput = {
   endDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   reason?: Prisma.StringFieldUpdateOperationsInput | string
   documentUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  documentFileId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumJustificationStatusFieldUpdateOperationsInput | $Enums.JustificationStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -789,6 +930,7 @@ export type AttendanceJustificationCreateManyEnrollmentInput = {
   endDate: Date | string
   reason: string
   documentUrl?: string | null
+  documentFileId?: string | null
   status?: $Enums.JustificationStatus
   approvedById?: string | null
   createdAt?: Date | string
@@ -804,6 +946,7 @@ export type AttendanceJustificationUpdateWithoutEnrollmentInput = {
   status?: Prisma.EnumJustificationStatusFieldUpdateOperationsInput | $Enums.JustificationStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  documentFile?: Prisma.StoredFileUpdateOneWithoutJustificationNestedInput
   approvedBy?: Prisma.UserUpdateOneWithoutApprovedJustificationsNestedInput
   attendanceRecords?: Prisma.AttendanceRecordUpdateManyWithoutJustificationRefNestedInput
 }
@@ -814,6 +957,7 @@ export type AttendanceJustificationUncheckedUpdateWithoutEnrollmentInput = {
   endDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   reason?: Prisma.StringFieldUpdateOperationsInput | string
   documentUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  documentFileId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumJustificationStatusFieldUpdateOperationsInput | $Enums.JustificationStatus
   approvedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -827,6 +971,7 @@ export type AttendanceJustificationUncheckedUpdateManyWithoutEnrollmentInput = {
   endDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   reason?: Prisma.StringFieldUpdateOperationsInput | string
   documentUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  documentFileId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumJustificationStatusFieldUpdateOperationsInput | $Enums.JustificationStatus
   approvedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -871,11 +1016,13 @@ export type AttendanceJustificationSelect<ExtArgs extends runtime.Types.Extensio
   endDate?: boolean
   reason?: boolean
   documentUrl?: boolean
+  documentFileId?: boolean
   status?: boolean
   approvedById?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   enrollment?: boolean | Prisma.EnrollmentDefaultArgs<ExtArgs>
+  documentFile?: boolean | Prisma.AttendanceJustification$documentFileArgs<ExtArgs>
   approvedBy?: boolean | Prisma.AttendanceJustification$approvedByArgs<ExtArgs>
   attendanceRecords?: boolean | Prisma.AttendanceJustification$attendanceRecordsArgs<ExtArgs>
   _count?: boolean | Prisma.AttendanceJustificationCountOutputTypeDefaultArgs<ExtArgs>
@@ -888,11 +1035,13 @@ export type AttendanceJustificationSelectCreateManyAndReturn<ExtArgs extends run
   endDate?: boolean
   reason?: boolean
   documentUrl?: boolean
+  documentFileId?: boolean
   status?: boolean
   approvedById?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   enrollment?: boolean | Prisma.EnrollmentDefaultArgs<ExtArgs>
+  documentFile?: boolean | Prisma.AttendanceJustification$documentFileArgs<ExtArgs>
   approvedBy?: boolean | Prisma.AttendanceJustification$approvedByArgs<ExtArgs>
 }, ExtArgs["result"]["attendanceJustification"]>
 
@@ -903,11 +1052,13 @@ export type AttendanceJustificationSelectUpdateManyAndReturn<ExtArgs extends run
   endDate?: boolean
   reason?: boolean
   documentUrl?: boolean
+  documentFileId?: boolean
   status?: boolean
   approvedById?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   enrollment?: boolean | Prisma.EnrollmentDefaultArgs<ExtArgs>
+  documentFile?: boolean | Prisma.AttendanceJustification$documentFileArgs<ExtArgs>
   approvedBy?: boolean | Prisma.AttendanceJustification$approvedByArgs<ExtArgs>
 }, ExtArgs["result"]["attendanceJustification"]>
 
@@ -918,25 +1069,29 @@ export type AttendanceJustificationSelectScalar = {
   endDate?: boolean
   reason?: boolean
   documentUrl?: boolean
+  documentFileId?: boolean
   status?: boolean
   approvedById?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type AttendanceJustificationOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "enrollmentId" | "startDate" | "endDate" | "reason" | "documentUrl" | "status" | "approvedById" | "createdAt" | "updatedAt", ExtArgs["result"]["attendanceJustification"]>
+export type AttendanceJustificationOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "enrollmentId" | "startDate" | "endDate" | "reason" | "documentUrl" | "documentFileId" | "status" | "approvedById" | "createdAt" | "updatedAt", ExtArgs["result"]["attendanceJustification"]>
 export type AttendanceJustificationInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   enrollment?: boolean | Prisma.EnrollmentDefaultArgs<ExtArgs>
+  documentFile?: boolean | Prisma.AttendanceJustification$documentFileArgs<ExtArgs>
   approvedBy?: boolean | Prisma.AttendanceJustification$approvedByArgs<ExtArgs>
   attendanceRecords?: boolean | Prisma.AttendanceJustification$attendanceRecordsArgs<ExtArgs>
   _count?: boolean | Prisma.AttendanceJustificationCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type AttendanceJustificationIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   enrollment?: boolean | Prisma.EnrollmentDefaultArgs<ExtArgs>
+  documentFile?: boolean | Prisma.AttendanceJustification$documentFileArgs<ExtArgs>
   approvedBy?: boolean | Prisma.AttendanceJustification$approvedByArgs<ExtArgs>
 }
 export type AttendanceJustificationIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   enrollment?: boolean | Prisma.EnrollmentDefaultArgs<ExtArgs>
+  documentFile?: boolean | Prisma.AttendanceJustification$documentFileArgs<ExtArgs>
   approvedBy?: boolean | Prisma.AttendanceJustification$approvedByArgs<ExtArgs>
 }
 
@@ -944,6 +1099,7 @@ export type $AttendanceJustificationPayload<ExtArgs extends runtime.Types.Extens
   name: "AttendanceJustification"
   objects: {
     enrollment: Prisma.$EnrollmentPayload<ExtArgs>
+    documentFile: Prisma.$StoredFilePayload<ExtArgs> | null
     approvedBy: Prisma.$UserPayload<ExtArgs> | null
     attendanceRecords: Prisma.$AttendanceRecordPayload<ExtArgs>[]
   }
@@ -954,6 +1110,10 @@ export type $AttendanceJustificationPayload<ExtArgs extends runtime.Types.Extens
     endDate: Date
     reason: string
     documentUrl: string | null
+    /**
+     * Certificado (foto o PDF) que adjuntó el tutor.
+     */
+    documentFileId: string | null
     status: $Enums.JustificationStatus
     approvedById: string | null
     createdAt: Date
@@ -1353,6 +1513,7 @@ readonly fields: AttendanceJustificationFieldRefs;
 export interface Prisma__AttendanceJustificationClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
   enrollment<T extends Prisma.EnrollmentDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.EnrollmentDefaultArgs<ExtArgs>>): Prisma.Prisma__EnrollmentClient<runtime.Types.Result.GetResult<Prisma.$EnrollmentPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+  documentFile<T extends Prisma.AttendanceJustification$documentFileArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.AttendanceJustification$documentFileArgs<ExtArgs>>): Prisma.Prisma__StoredFileClient<runtime.Types.Result.GetResult<Prisma.$StoredFilePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   approvedBy<T extends Prisma.AttendanceJustification$approvedByArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.AttendanceJustification$approvedByArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   attendanceRecords<T extends Prisma.AttendanceJustification$attendanceRecordsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.AttendanceJustification$attendanceRecordsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AttendanceRecordPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
@@ -1390,6 +1551,7 @@ export interface AttendanceJustificationFieldRefs {
   readonly endDate: Prisma.FieldRef<"AttendanceJustification", 'DateTime'>
   readonly reason: Prisma.FieldRef<"AttendanceJustification", 'String'>
   readonly documentUrl: Prisma.FieldRef<"AttendanceJustification", 'String'>
+  readonly documentFileId: Prisma.FieldRef<"AttendanceJustification", 'String'>
   readonly status: Prisma.FieldRef<"AttendanceJustification", 'JustificationStatus'>
   readonly approvedById: Prisma.FieldRef<"AttendanceJustification", 'String'>
   readonly createdAt: Prisma.FieldRef<"AttendanceJustification", 'DateTime'>
@@ -1792,6 +1954,25 @@ export type AttendanceJustificationDeleteManyArgs<ExtArgs extends runtime.Types.
    * Limit how many AttendanceJustifications to delete.
    */
   limit?: number
+}
+
+/**
+ * AttendanceJustification.documentFile
+ */
+export type AttendanceJustification$documentFileArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the StoredFile
+   */
+  select?: Prisma.StoredFileSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the StoredFile
+   */
+  omit?: Prisma.StoredFileOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.StoredFileInclude<ExtArgs> | null
+  where?: Prisma.StoredFileWhereInput
 }
 
 /**

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:uecg_app/core/documents/document_viewer.dart';
 import 'package:uecg_app/core/motion/app_motion.dart';
 import 'package:uecg_app/core/network/api_error.dart';
 import 'package:uecg_app/core/theme/app_theme.dart';
@@ -115,7 +116,7 @@ class ParentAttendancePanel extends ConsumerWidget {
                     icon: Icons.description_outlined,
                     text: 'No has enviado solicitudes de justificación.',
                   )
-                : Column(children: [for (final j in items) _JustificationTile(item: j)]),
+                : Column(children: [for (final j in items) _JustificationTile(childId: childId, item: j)]),
           ),
         ],
       ),
@@ -123,9 +124,10 @@ class ParentAttendancePanel extends ConsumerWidget {
   }
 }
 
-class _JustificationTile extends StatelessWidget {
-  const _JustificationTile({required this.item});
+class _JustificationTile extends ConsumerWidget {
+  const _JustificationTile({required this.childId, required this.item});
 
+  final String childId;
   final JustificationRequestModel item;
 
   String _range() {
@@ -138,7 +140,7 @@ class _JustificationTile extends StatelessWidget {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final textTheme = Theme.of(context).textTheme;
     final (color, soft) = switch (item.status) {
       'APPROVED' => (AppTheme.success, AppTheme.successSoft),
@@ -163,6 +165,17 @@ class _JustificationTile extends StatelessWidget {
                 Text(_range(), style: textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
                 const SizedBox(height: 3),
                 Text(item.reason, style: textTheme.bodyLarge?.copyWith(fontSize: 12.5)),
+                if (item.hasDocument)
+                  TextButton.icon(
+                    style: TextButton.styleFrom(padding: EdgeInsets.zero),
+                    onPressed: () => showDocument(
+                      context,
+                      title: 'Certificado',
+                      load: () => ref.read(guardianRepositoryProvider).getJustificationDocument(childId, item.id),
+                    ),
+                    icon: const Icon(Icons.description_outlined, size: 18),
+                    label: const Text('VER CERTIFICADO'),
+                  ),
               ],
             ),
           ),

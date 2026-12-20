@@ -6,6 +6,7 @@ import {
 import { PrismaService } from '../prisma/prisma.service';
 import { EncryptionService } from '../common/services/encryption.service'; // 🔥 IMPORTADO
 import { AttendanceService } from '../attendance/attendance.service';
+import { FilesService } from '../files/files.service';
 import { DisciplineService } from '../discipline/discipline.service';
 import { CreateJustificationRequestDto } from './dto/create-justification-request.dto';
 import { CURRENT_ENROLLMENT } from '../common/account-standing';
@@ -17,6 +18,7 @@ export class GuardiansService {
     private encryptionService: EncryptionService, // 🔥 INYECTADO
     private attendanceService: AttendanceService,
     private disciplineService: DisciplineService,
+    private files: FilesService,
   ) {}
 
   /**
@@ -77,11 +79,13 @@ export class GuardiansService {
     userId: string,
     studentId: string,
     dto: CreateJustificationRequestDto,
+    document?: Buffer,
   ) {
     await this.assertGuardianOfStudent(userId, studentId);
     return this.attendanceService.createGuardianJustificationRequest(
       studentId,
       dto,
+      document && (() => this.files.save('JUSTIFICATION', document, userId)),
     );
   }
 
