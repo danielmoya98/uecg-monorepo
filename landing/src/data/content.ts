@@ -6,10 +6,13 @@ import * as site from './site';
 
 export interface Contact { whatsapp: string; days: string; hours: string }
 export interface Notice { date: string; tag: string; title: string; text: string; photo: string | null }
-export interface Activity { photo: string; title: string; when: string; text: string }
+export interface Activity { photo: string | null; photos?: string[]; title: string; when: string; text: string }
 export interface Achievement { year: string; text: string }
 export interface Testimonial { quote: string; name: string; who: string; avatar: string }
 export interface CalendarDate { date: string; title: string; text: string }
+
+/** Foto subida por el colegio desde el panel. */
+export interface UploadedPhoto { label: string; width: number; height: number }
 
 export interface SiteContent {
   contact: Contact;
@@ -18,9 +21,11 @@ export interface SiteContent {
   achievements: Achievement[];
   testimonials: Testimonial[];
   calendar: { year: number; dates: CalendarDate[] };
+  photos: Record<site.Spot, string>;
+  uploadedPhotos: Record<string, UploadedPhoto>;
 }
 
-const API_URL = (import.meta.env.PUBLIC_API_URL || 'http://localhost:4000/api/v1').replace(/\/+$/, '');
+export const API_URL = (import.meta.env.PUBLIC_API_URL || 'http://localhost:4000/api/v1').replace(/\/+$/, '');
 // En desarrollo se consulta en cada visita: corto. Al construir para publicar (Cloudflare Pages),
 // la API gratuita de Render puede estar dormida y tarda hasta un minuto en despertar.
 const FETCH_TIMEOUT_MS = import.meta.env.PROD ? 90_000 : 3000;
@@ -32,6 +37,8 @@ const fallback: SiteContent = {
   achievements: site.achievements,
   testimonials: site.testimonials,
   calendar: { year: site.calendar.year, dates: site.calendar.dates },
+  photos: site.spots,
+  uploadedPhotos: {},
 };
 
 async function fetchContent(): Promise<SiteContent> {
@@ -47,6 +54,8 @@ async function fetchContent(): Promise<SiteContent> {
       achievements: d.achievements?.items ?? fallback.achievements,
       testimonials: d.testimonials?.items ?? fallback.testimonials,
       calendar: d.calendar ?? fallback.calendar,
+      photos: { ...fallback.photos, ...d.photos },
+      uploadedPhotos: d.uploadedPhotos ?? {},
     };
   } catch (e) {
     console.warn(`[landing] Sin contenido de la API (${API_URL}): se usa el de site.ts. ${(e as Error).message}`);

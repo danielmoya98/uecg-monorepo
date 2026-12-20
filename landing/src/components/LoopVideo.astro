@@ -13,11 +13,12 @@ interface Props {
   class?: string;
 }
 const { name, poster, hd = false, label, class: cls } = Astro.props;
-const posterImg = await getImage({ src: photo(poster), width: 960, format: 'webp' });
+const p = await photo(poster);
+const posterImg = p && (await getImage({ ...p.image, width: 960, format: 'webp' }));
 ---
 
 <div class:list={['loop-video overflow-hidden bg-ink', cls ?? 'relative']} data-loop-video>
-  <video class="absolute inset-0 h-full w-full object-cover" muted loop playsinline preload="none" poster={posterImg.src} aria-label={label}>
+  <video class="absolute inset-0 h-full w-full object-cover" muted loop playsinline preload="none" poster={posterImg?.src} aria-label={label}>
     {hd && <source src={`/videos/${name}-720.mp4`} type="video/mp4" media="(min-width: 1024px)" />}
     <source src={`/videos/${name}.mp4`} type="video/mp4" />
   </video>

@@ -16,6 +16,7 @@ import type * as Prisma from "../internal/prismaNamespace.js"
  * Model StoredFile
  * Archivo privado. Los bytes van cifrados en una carpeta local o en Neon (`FILES_DRIVER`);
  * aquí solo están sus datos. Nunca fotos del rostro de estudiantes ni familiares.
+ * Excepción a «privado»: las de WEBSITE se muestran en la landing.
  */
 export type StoredFileModel = runtime.Types.Result.DefaultSelection<Prisma.$StoredFilePayload>
 
@@ -235,6 +236,7 @@ export type StoredFileWhereInput = {
   createdAt?: Prisma.DateTimeFilter<"StoredFile"> | Date | string
   uploadedBy?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
   justification?: Prisma.XOR<Prisma.AttendanceJustificationNullableScalarRelationFilter, Prisma.AttendanceJustificationWhereInput> | null
+  websitePhoto?: Prisma.XOR<Prisma.WebsitePhotoNullableScalarRelationFilter, Prisma.WebsitePhotoWhereInput> | null
 }
 
 export type StoredFileOrderByWithRelationInput = {
@@ -247,6 +249,7 @@ export type StoredFileOrderByWithRelationInput = {
   createdAt?: Prisma.SortOrder
   uploadedBy?: Prisma.UserOrderByWithRelationInput
   justification?: Prisma.AttendanceJustificationOrderByWithRelationInput
+  websitePhoto?: Prisma.WebsitePhotoOrderByWithRelationInput
 }
 
 export type StoredFileWhereUniqueInput = Prisma.AtLeast<{
@@ -262,6 +265,7 @@ export type StoredFileWhereUniqueInput = Prisma.AtLeast<{
   createdAt?: Prisma.DateTimeFilter<"StoredFile"> | Date | string
   uploadedBy?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
   justification?: Prisma.XOR<Prisma.AttendanceJustificationNullableScalarRelationFilter, Prisma.AttendanceJustificationWhereInput> | null
+  websitePhoto?: Prisma.XOR<Prisma.WebsitePhotoNullableScalarRelationFilter, Prisma.WebsitePhotoWhereInput> | null
 }, "id" | "storageKey">
 
 export type StoredFileOrderByWithAggregationInput = {
@@ -301,6 +305,7 @@ export type StoredFileCreateInput = {
   createdAt?: Date | string
   uploadedBy?: Prisma.UserCreateNestedOneWithoutUploadedFilesInput
   justification?: Prisma.AttendanceJustificationCreateNestedOneWithoutDocumentFileInput
+  websitePhoto?: Prisma.WebsitePhotoCreateNestedOneWithoutFileInput
 }
 
 export type StoredFileUncheckedCreateInput = {
@@ -312,6 +317,7 @@ export type StoredFileUncheckedCreateInput = {
   uploadedById?: string | null
   createdAt?: Date | string
   justification?: Prisma.AttendanceJustificationUncheckedCreateNestedOneWithoutDocumentFileInput
+  websitePhoto?: Prisma.WebsitePhotoUncheckedCreateNestedOneWithoutFileInput
 }
 
 export type StoredFileUpdateInput = {
@@ -323,6 +329,7 @@ export type StoredFileUpdateInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   uploadedBy?: Prisma.UserUpdateOneWithoutUploadedFilesNestedInput
   justification?: Prisma.AttendanceJustificationUpdateOneWithoutDocumentFileNestedInput
+  websitePhoto?: Prisma.WebsitePhotoUpdateOneWithoutFileNestedInput
 }
 
 export type StoredFileUncheckedUpdateInput = {
@@ -334,6 +341,7 @@ export type StoredFileUncheckedUpdateInput = {
   uploadedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   justification?: Prisma.AttendanceJustificationUncheckedUpdateOneWithoutDocumentFileNestedInput
+  websitePhoto?: Prisma.WebsitePhotoUncheckedUpdateOneWithoutFileNestedInput
 }
 
 export type StoredFileCreateManyInput = {
@@ -418,6 +426,11 @@ export type StoredFileSumOrderByAggregateInput = {
   size?: Prisma.SortOrder
 }
 
+export type StoredFileScalarRelationFilter = {
+  is?: Prisma.StoredFileWhereInput
+  isNot?: Prisma.StoredFileWhereInput
+}
+
 export type StoredFileCreateNestedManyWithoutUploadedByInput = {
   create?: Prisma.XOR<Prisma.StoredFileCreateWithoutUploadedByInput, Prisma.StoredFileUncheckedCreateWithoutUploadedByInput> | Prisma.StoredFileCreateWithoutUploadedByInput[] | Prisma.StoredFileUncheckedCreateWithoutUploadedByInput[]
   connectOrCreate?: Prisma.StoredFileCreateOrConnectWithoutUploadedByInput | Prisma.StoredFileCreateOrConnectWithoutUploadedByInput[]
@@ -476,6 +489,20 @@ export type StoredFileUpdateOneWithoutJustificationNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.StoredFileUpdateToOneWithWhereWithoutJustificationInput, Prisma.StoredFileUpdateWithoutJustificationInput>, Prisma.StoredFileUncheckedUpdateWithoutJustificationInput>
 }
 
+export type StoredFileCreateNestedOneWithoutWebsitePhotoInput = {
+  create?: Prisma.XOR<Prisma.StoredFileCreateWithoutWebsitePhotoInput, Prisma.StoredFileUncheckedCreateWithoutWebsitePhotoInput>
+  connectOrCreate?: Prisma.StoredFileCreateOrConnectWithoutWebsitePhotoInput
+  connect?: Prisma.StoredFileWhereUniqueInput
+}
+
+export type StoredFileUpdateOneRequiredWithoutWebsitePhotoNestedInput = {
+  create?: Prisma.XOR<Prisma.StoredFileCreateWithoutWebsitePhotoInput, Prisma.StoredFileUncheckedCreateWithoutWebsitePhotoInput>
+  connectOrCreate?: Prisma.StoredFileCreateOrConnectWithoutWebsitePhotoInput
+  upsert?: Prisma.StoredFileUpsertWithoutWebsitePhotoInput
+  connect?: Prisma.StoredFileWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.StoredFileUpdateToOneWithWhereWithoutWebsitePhotoInput, Prisma.StoredFileUpdateWithoutWebsitePhotoInput>, Prisma.StoredFileUncheckedUpdateWithoutWebsitePhotoInput>
+}
+
 export type StoredFileCreateWithoutUploadedByInput = {
   id?: string
   kind: string
@@ -484,6 +511,7 @@ export type StoredFileCreateWithoutUploadedByInput = {
   size: number
   createdAt?: Date | string
   justification?: Prisma.AttendanceJustificationCreateNestedOneWithoutDocumentFileInput
+  websitePhoto?: Prisma.WebsitePhotoCreateNestedOneWithoutFileInput
 }
 
 export type StoredFileUncheckedCreateWithoutUploadedByInput = {
@@ -494,6 +522,7 @@ export type StoredFileUncheckedCreateWithoutUploadedByInput = {
   size: number
   createdAt?: Date | string
   justification?: Prisma.AttendanceJustificationUncheckedCreateNestedOneWithoutDocumentFileInput
+  websitePhoto?: Prisma.WebsitePhotoUncheckedCreateNestedOneWithoutFileInput
 }
 
 export type StoredFileCreateOrConnectWithoutUploadedByInput = {
@@ -543,6 +572,7 @@ export type StoredFileCreateWithoutJustificationInput = {
   size: number
   createdAt?: Date | string
   uploadedBy?: Prisma.UserCreateNestedOneWithoutUploadedFilesInput
+  websitePhoto?: Prisma.WebsitePhotoCreateNestedOneWithoutFileInput
 }
 
 export type StoredFileUncheckedCreateWithoutJustificationInput = {
@@ -553,6 +583,7 @@ export type StoredFileUncheckedCreateWithoutJustificationInput = {
   size: number
   uploadedById?: string | null
   createdAt?: Date | string
+  websitePhoto?: Prisma.WebsitePhotoUncheckedCreateNestedOneWithoutFileInput
 }
 
 export type StoredFileCreateOrConnectWithoutJustificationInput = {
@@ -579,6 +610,7 @@ export type StoredFileUpdateWithoutJustificationInput = {
   size?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   uploadedBy?: Prisma.UserUpdateOneWithoutUploadedFilesNestedInput
+  websitePhoto?: Prisma.WebsitePhotoUpdateOneWithoutFileNestedInput
 }
 
 export type StoredFileUncheckedUpdateWithoutJustificationInput = {
@@ -589,6 +621,67 @@ export type StoredFileUncheckedUpdateWithoutJustificationInput = {
   size?: Prisma.IntFieldUpdateOperationsInput | number
   uploadedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  websitePhoto?: Prisma.WebsitePhotoUncheckedUpdateOneWithoutFileNestedInput
+}
+
+export type StoredFileCreateWithoutWebsitePhotoInput = {
+  id?: string
+  kind: string
+  storageKey: string
+  contentType: string
+  size: number
+  createdAt?: Date | string
+  uploadedBy?: Prisma.UserCreateNestedOneWithoutUploadedFilesInput
+  justification?: Prisma.AttendanceJustificationCreateNestedOneWithoutDocumentFileInput
+}
+
+export type StoredFileUncheckedCreateWithoutWebsitePhotoInput = {
+  id?: string
+  kind: string
+  storageKey: string
+  contentType: string
+  size: number
+  uploadedById?: string | null
+  createdAt?: Date | string
+  justification?: Prisma.AttendanceJustificationUncheckedCreateNestedOneWithoutDocumentFileInput
+}
+
+export type StoredFileCreateOrConnectWithoutWebsitePhotoInput = {
+  where: Prisma.StoredFileWhereUniqueInput
+  create: Prisma.XOR<Prisma.StoredFileCreateWithoutWebsitePhotoInput, Prisma.StoredFileUncheckedCreateWithoutWebsitePhotoInput>
+}
+
+export type StoredFileUpsertWithoutWebsitePhotoInput = {
+  update: Prisma.XOR<Prisma.StoredFileUpdateWithoutWebsitePhotoInput, Prisma.StoredFileUncheckedUpdateWithoutWebsitePhotoInput>
+  create: Prisma.XOR<Prisma.StoredFileCreateWithoutWebsitePhotoInput, Prisma.StoredFileUncheckedCreateWithoutWebsitePhotoInput>
+  where?: Prisma.StoredFileWhereInput
+}
+
+export type StoredFileUpdateToOneWithWhereWithoutWebsitePhotoInput = {
+  where?: Prisma.StoredFileWhereInput
+  data: Prisma.XOR<Prisma.StoredFileUpdateWithoutWebsitePhotoInput, Prisma.StoredFileUncheckedUpdateWithoutWebsitePhotoInput>
+}
+
+export type StoredFileUpdateWithoutWebsitePhotoInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  kind?: Prisma.StringFieldUpdateOperationsInput | string
+  storageKey?: Prisma.StringFieldUpdateOperationsInput | string
+  contentType?: Prisma.StringFieldUpdateOperationsInput | string
+  size?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  uploadedBy?: Prisma.UserUpdateOneWithoutUploadedFilesNestedInput
+  justification?: Prisma.AttendanceJustificationUpdateOneWithoutDocumentFileNestedInput
+}
+
+export type StoredFileUncheckedUpdateWithoutWebsitePhotoInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  kind?: Prisma.StringFieldUpdateOperationsInput | string
+  storageKey?: Prisma.StringFieldUpdateOperationsInput | string
+  contentType?: Prisma.StringFieldUpdateOperationsInput | string
+  size?: Prisma.IntFieldUpdateOperationsInput | number
+  uploadedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  justification?: Prisma.AttendanceJustificationUncheckedUpdateOneWithoutDocumentFileNestedInput
 }
 
 export type StoredFileCreateManyUploadedByInput = {
@@ -608,6 +701,7 @@ export type StoredFileUpdateWithoutUploadedByInput = {
   size?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   justification?: Prisma.AttendanceJustificationUpdateOneWithoutDocumentFileNestedInput
+  websitePhoto?: Prisma.WebsitePhotoUpdateOneWithoutFileNestedInput
 }
 
 export type StoredFileUncheckedUpdateWithoutUploadedByInput = {
@@ -618,6 +712,7 @@ export type StoredFileUncheckedUpdateWithoutUploadedByInput = {
   size?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   justification?: Prisma.AttendanceJustificationUncheckedUpdateOneWithoutDocumentFileNestedInput
+  websitePhoto?: Prisma.WebsitePhotoUncheckedUpdateOneWithoutFileNestedInput
 }
 
 export type StoredFileUncheckedUpdateManyWithoutUploadedByInput = {
@@ -641,6 +736,7 @@ export type StoredFileSelect<ExtArgs extends runtime.Types.Extensions.InternalAr
   createdAt?: boolean
   uploadedBy?: boolean | Prisma.StoredFile$uploadedByArgs<ExtArgs>
   justification?: boolean | Prisma.StoredFile$justificationArgs<ExtArgs>
+  websitePhoto?: boolean | Prisma.StoredFile$websitePhotoArgs<ExtArgs>
 }, ExtArgs["result"]["storedFile"]>
 
 export type StoredFileSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -679,6 +775,7 @@ export type StoredFileOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs
 export type StoredFileInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   uploadedBy?: boolean | Prisma.StoredFile$uploadedByArgs<ExtArgs>
   justification?: boolean | Prisma.StoredFile$justificationArgs<ExtArgs>
+  websitePhoto?: boolean | Prisma.StoredFile$websitePhotoArgs<ExtArgs>
 }
 export type StoredFileIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   uploadedBy?: boolean | Prisma.StoredFile$uploadedByArgs<ExtArgs>
@@ -692,6 +789,7 @@ export type $StoredFilePayload<ExtArgs extends runtime.Types.Extensions.Internal
   objects: {
     uploadedBy: Prisma.$UserPayload<ExtArgs> | null
     justification: Prisma.$AttendanceJustificationPayload<ExtArgs> | null
+    websitePhoto: Prisma.$WebsitePhotoPayload<ExtArgs> | null
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1097,6 +1195,7 @@ export interface Prisma__StoredFileClient<T, Null = never, ExtArgs extends runti
   readonly [Symbol.toStringTag]: "PrismaPromise"
   uploadedBy<T extends Prisma.StoredFile$uploadedByArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.StoredFile$uploadedByArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   justification<T extends Prisma.StoredFile$justificationArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.StoredFile$justificationArgs<ExtArgs>>): Prisma.Prisma__AttendanceJustificationClient<runtime.Types.Result.GetResult<Prisma.$AttendanceJustificationPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  websitePhoto<T extends Prisma.StoredFile$websitePhotoArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.StoredFile$websitePhotoArgs<ExtArgs>>): Prisma.Prisma__WebsitePhotoClient<runtime.Types.Result.GetResult<Prisma.$WebsitePhotoPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1569,6 +1668,25 @@ export type StoredFile$justificationArgs<ExtArgs extends runtime.Types.Extension
    */
   include?: Prisma.AttendanceJustificationInclude<ExtArgs> | null
   where?: Prisma.AttendanceJustificationWhereInput
+}
+
+/**
+ * StoredFile.websitePhoto
+ */
+export type StoredFile$websitePhotoArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the WebsitePhoto
+   */
+  select?: Prisma.WebsitePhotoSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the WebsitePhoto
+   */
+  omit?: Prisma.WebsitePhotoOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.WebsitePhotoInclude<ExtArgs> | null
+  where?: Prisma.WebsitePhotoWhereInput
 }
 
 /**

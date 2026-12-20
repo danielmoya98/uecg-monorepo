@@ -2,7 +2,11 @@
 import { Image } from 'astro:assets';
 import { director, school, team } from '../data/site';
 import { photo } from '../lib/photos';
+import { getContent } from '../data/content';
 import PhotoCard from './PhotoCard.astro';
+
+const { photos: spots } = await getContent();
+const [aerial, portrait] = await Promise.all([photo(spots.aerea), photo(spots.direccion)]);
 ---
 
 <!-- Hoja blanca que sube sobre la portada, como la hoja de login en la app. -->
@@ -12,10 +16,10 @@ import PhotoCard from './PhotoCard.astro';
       Somos un colegio joven de Sucre. Desde {school.founded} enseñamos primaria y secundaria en Molle Molle, con familias que saben cada día cómo les va a sus hijos.
     </p>
 
-    <!-- El colegio desde arriba. PROVISIONAL: foto de Unsplash; reemplazar por una toma con dron del colegio (src/assets/photos/colegio-aerea.webp). -->
+    <!-- El colegio desde arriba. La foto se cambia desde el panel (Sitio web → Fotos). -->
     <figure class="mt-16 lg:mt-24" data-reveal-frame>
       <div class="relative aspect-[4/3] overflow-hidden rounded-[2rem] bg-tint sm:aspect-[21/9]">
-        <Image src={photo('colegio-aerea')} alt="Vista aérea del colegio y el barrio" widths={[640, 960, 1280, 1920]} sizes="(min-width: 1280px) 1200px, 100vw" loading="lazy" class="absolute inset-x-0 -top-[8%] h-[116%] w-full object-cover" data-parallax="-8" />
+        {aerial && <Image {...aerial.image} alt={aerial.label ?? 'Vista aérea del colegio y el barrio'} widths={[640, 960, 1280, 1920]} sizes="(min-width: 1280px) 1200px, 100vw" loading="lazy" class="absolute inset-x-0 -top-[8%] h-[116%] w-full object-cover" data-parallax="-8" />}
         <div class="absolute inset-0 bg-royal/15 mix-blend-multiply" aria-hidden="true"></div>
       </div>
       <figcaption class="mt-3 text-sm text-muted">{school.address[1]}, {school.address[2]}.</figcaption>
@@ -24,7 +28,7 @@ import PhotoCard from './PhotoCard.astro';
     <div class="mt-20 grid items-center gap-10 lg:mt-32 lg:grid-cols-12 lg:gap-16">
       <figure class="relative overflow-hidden rounded-[2rem] bg-tint lg:col-span-5" data-reveal-frame>
         <div class="aspect-[4/5] overflow-hidden">
-          <Image src={photo('director')} alt={`${director.name}, ${director.role.toLowerCase()} del colegio`} widths={[480, 720, 960]} sizes="(min-width: 1024px) 40vw, 100vw" class="h-[118%] w-full object-cover object-[50%_20%]" data-parallax="-12" />
+          {portrait && <Image {...portrait.image} alt={`${director.name}, ${director.role.toLowerCase()} del colegio`} widths={[480, 720, 960]} sizes="(min-width: 1024px) 40vw, 100vw" class="h-[118%] w-full object-cover object-[50%_20%]" data-parallax="-12" />}
         </div>
       </figure>
       <div class="lg:col-span-7">
@@ -46,7 +50,7 @@ import PhotoCard from './PhotoCard.astro';
       <ul class="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3 lg:gap-8">
         {team.map((t, i) => (
           <li class:list={[i === 1 && 'lg:translate-y-16']}>
-            <PhotoCard name={t.photo} focus={'focus' in t ? t.focus : undefined} widths={[400, 640]} sizes="(min-width: 1024px) 30vw, (min-width: 640px) 50vw, 100vw" class="aspect-[4/5]">
+            <PhotoCard name={spots[t.spot]} widths={[400, 640]} sizes="(min-width: 1024px) 30vw, (min-width: 640px) 50vw, 100vw" class="aspect-[4/5]">
               <h3 class="text-2xl font-semibold">{t.role}</h3>
               <p class="mt-1 text-white/80">{t.text}</p>
             </PhotoCard>

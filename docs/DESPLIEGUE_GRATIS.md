@@ -103,6 +103,7 @@ Alternativa con Cloudflare Pages: la misma lógica está en `web-admin/functions
 3. Dirección: `https://uecg-landing.<subdominio>.workers.dev`. Ponerla en el panel como `VITE_LANDING_URL` (variable de build) y volver a desplegar el panel.
 4. La landing toma el contenido del módulo «Sitio web» **al construirse**. Para que los cambios del panel se publiquen solos, crear un deploy hook del build de la landing (si la cuenta lo ofrece en Settings → Build) y pegarlo en Render como `LANDING_DEPLOY_HOOK_URL`: al guardar una sección la API espera 60 s (agrupa varios guardados) y pide una nueva publicación. Sin hook, volver a ejecutar el build a mano desde **Deployments**.
    - Al construir, la landing espera hasta 90 s a que la API despierte; si no responde, usa el contenido de `site.ts`.
+   - Las fotos subidas desde el panel se descargan de la API al construirse y quedan dentro de la landing: una visita no gasta la transferencia de Neon. Sin deploy hook, una foto nueva o eliminada se refleja recién en la siguiente construcción.
 
 ## 5. Mantener despierta la API
 

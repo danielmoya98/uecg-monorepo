@@ -15,8 +15,9 @@ import {
   Min,
   ValidateNested,
 } from 'class-validator';
-import { WEBSITE_AVATAR_IDS, WEBSITE_LIMITS, WEBSITE_PHOTO_IDS } from '../website.constants';
+import { WEBSITE_AVATAR_IDS, WEBSITE_LIMITS } from '../website.constants';
 
+// Que la foto exista (de muestra o subida) lo revisa WebsiteService al guardar.
 const PHOTO_MSG = 'Elige una foto del catálogo del sitio web.';
 
 // ── Contacto ──
@@ -66,7 +67,7 @@ export class WebsiteNoticeDto {
 
   @ApiPropertyOptional({ nullable: true })
   @IsOptional()
-  @IsIn(WEBSITE_PHOTO_IDS, { message: PHOTO_MSG })
+  @IsString({ message: PHOTO_MSG })
   photo?: string | null;
 }
 
@@ -83,8 +84,15 @@ export class WebsiteNoticesDto {
 
 export class WebsiteActivityDto {
   @ApiProperty({ example: 'deportes' })
-  @IsIn(WEBSITE_PHOTO_IDS, { message: PHOTO_MSG })
+  @IsString({ message: PHOTO_MSG })
   photo: string;
+
+  @ApiPropertyOptional({ type: [String], description: 'Más fotos para el visor de la actividad' })
+  @IsOptional()
+  @IsArray()
+  @ArrayMaxSize(WEBSITE_LIMITS.activityPhotos)
+  @IsString({ each: true, message: PHOTO_MSG })
+  photos?: string[];
 
   @ApiProperty()
   @IsString()
@@ -205,4 +213,44 @@ export class WebsiteCalendarDto {
   @ValidateNested({ each: true })
   @Type(() => WebsiteCalendarDateDto)
   dates: WebsiteCalendarDateDto[];
+}
+
+// ── Fotos ──
+
+/** Foto de cada lugar fijo de la landing (WEBSITE_SPOTS). */
+export class WebsitePhotosDto {
+  @IsString({ message: PHOTO_MSG })
+  aerea: string;
+
+  @IsString({ message: PHOTO_MSG })
+  direccion: string;
+
+  @IsString({ message: PHOTO_MSG })
+  docentesPrimaria: string;
+
+  @IsString({ message: PHOTO_MSG })
+  docentesSecundaria: string;
+
+  @IsString({ message: PHOTO_MSG })
+  porteria: string;
+
+  @IsString({ message: PHOTO_MSG })
+  primaria: string;
+
+  @IsString({ message: PHOTO_MSG })
+  secundaria: string;
+
+  @IsString({ message: PHOTO_MSG })
+  recreo: string;
+
+  @IsString({ message: PHOTO_MSG })
+  aula: string;
+}
+
+export class UploadWebsitePhotoDto {
+  @ApiProperty({ example: 'Fachada del colegio' })
+  @IsString()
+  @IsNotEmpty({ message: 'Ponle un nombre a la foto.' })
+  @MaxLength(60)
+  label: string;
 }

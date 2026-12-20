@@ -65,6 +65,8 @@ const RULES: Rule[] = [
   ['DELETE', /\/attendance\/holidays\//, 'GESTIÓN ESCOLAR', 'HOLIDAY_DELETE', 'Eliminó un feriado'],
   ['POST', /\/institutions$/, 'GESTIÓN ESCOLAR', 'INSTITUTION_CREATE', 'Registró una institución'],
   ['PUT', /\/website\/[a-z]+$/, 'SITIO WEB', 'WEBSITE_UPDATE', 'Actualizó el contenido del sitio web'],
+  ['POST', /\/website\/photos$/, 'SITIO WEB', 'WEBSITE_PHOTO_UPLOAD', 'Subió una foto del sitio web'],
+  ['DELETE', /\/website\/photos\/[^/]+$/, 'SITIO WEB', 'WEBSITE_PHOTO_DELETE', 'Eliminó una foto del sitio web'],
   ['DELETE', /\/website\/[a-z]+$/, 'SITIO WEB', 'WEBSITE_RESET', 'Restableció una sección del sitio web'],
   ['PATCH', /\/institutions\//, 'GESTIÓN ESCOLAR', 'INSTITUTION_UPDATE', 'Modificó la configuración institucional'],
   ['POST', /\/annual-closure\/calculate-averages$/, 'CIERRE DE GESTIÓN', 'CLOSURE_AVERAGES', 'Consolidó los promedios anuales'],

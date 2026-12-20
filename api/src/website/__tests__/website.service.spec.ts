@@ -1,8 +1,10 @@
+import { readdirSync } from 'fs';
+import { join } from 'path';
 import { plainToInstance } from 'class-transformer';
 import { validate } from 'class-validator';
 import { WebsiteService } from '../website.service';
 import { LANDING_REBUILD_DELAY_MS, LandingRebuildService } from '../landing-rebuild.service';
-import { WEBSITE_DEFAULTS } from '../website.constants';
+import { WEBSITE_DEFAULTS, WEBSITE_PHOTO_IDS } from '../website.constants';
 import {
   WebsiteActivitiesDto,
   WebsiteContactDto,
@@ -25,6 +27,7 @@ describe('WebsiteService', () => {
         upsert: jest.fn().mockImplementation(({ create }) => ({ ...create, updatedAt: new Date('2026-12-02') })),
         deleteMany: jest.fn().mockResolvedValue({ count: 1 }),
       },
+      websitePhoto: { findMany: jest.fn().mockResolvedValue([]), count: jest.fn().mockResolvedValue(0) },
       user: { findMany: jest.fn().mockResolvedValue([{ id: 'u1', fullName: 'Julieta Arciénaga' }]) },
     };
     landing = { schedule: jest.fn() };
@@ -38,7 +41,42 @@ describe('WebsiteService', () => {
     const content = await service.content();
     expect(content.contact).toEqual({ whatsapp: '59171234567', days: 'Lunes a viernes', hours: '8:00 a 12:00' });
     expect(content.notices).toBe(WEBSITE_DEFAULTS.notices);
-    expect(Object.keys(content)).toEqual(['contact', 'notices', 'activities', 'achievements', 'testimonials', 'calendar']);
+    expect(Object.keys(content)).toEqual(['contact', 'notices', 'activities', 'achievements', 'testimonials', 'calendar', 'photos', 'uploadedPhotos']);
+  });
+
+  it('una foto eliminada desaparece de donde se usaba, sin reeditar las secciones', async () => {
+    prisma.websitePhoto.findMany.mockResolvedValue([{ id: 'viva', label: 'Fachada', width: 1600, height: 900 }]);
+    prisma.websiteSection.findMany.mockResolvedValue([
+      { key: 'notices', data: { items: [{ title: 'A', photo: 'borrada' }, { title: 'B', photo: 'viva' }] } },
+      { key: 'activities', data: { items: [{ title: 'C', photo: 'deportes', photos: ['borrada', 'viva'] }] } },
+      { key: 'photos', data: { aerea: 'viva', direccion: 'borrada' } },
+    ]);
+    const content: any = await service.content();
+    expect(content.notices.items.map((n: any) => n.photo)).toEqual([null, 'viva']);
+    expect(content.activities.items[0].photos).toEqual(['viva']);
+    expect(content.photos.aerea).toBe('viva');
+    expect(content.photos.direccion).toBe('director');
+    expect(content.uploadedPhotos).toEqual({ viva: { label: 'Fachada', width: 1600, height: 900 } });
+  });
+
+  it('no guarda una sección con una foto que no existe', async () => {
+    const item = { title: 'A', when: 'x', text: 'y', photo: 'deportes', photos: ['inventada'] };
+    await expect(service.save('activities', { items: [item] }, 'u1')).rejects.toThrow('ya no existe');
+    prisma.websitePhoto.count.mockResolvedValue(1);
+    await expect(service.save('activities', { items: [item] }, 'u1')).resolves.toBeDefined();
+  });
+
+  it('el contenido provisional solo usa fotos de muestra', async () => {
+    const content: any = await service.content();
+    const ids = [
+      ...content.notices.items.map((n: any) => n.photo),
+      ...content.activities.items.map((a: any) => a.photo),
+      ...Object.values(content.photos),
+    ].filter(Boolean);
+    expect(ids.filter((id) => !WEBSITE_PHOTO_IDS.includes(id))).toEqual([]);
+    // Cada muestra existe en la landing.
+    const files = readdirSync(join(__dirname, '../../../../landing/src/assets/photos')).map((f) => f.replace('.webp', ''));
+    expect(WEBSITE_PHOTO_IDS.filter((id) => !files.includes(id))).toEqual([]);
   });
 
   it('el panel ve quién editó cada sección y cuáles siguen con el contenido provisional', async () => {
@@ -149,11 +187,6 @@ describe('Validación del sitio web', () => {
 
   it('rechaza un WhatsApp con «+» o espacios', async () => {
     expect(await errors(WebsiteContactDto, { whatsapp: '+591 7000 0000', days: 'L a V', hours: '8 a 12' })).toBe(1);
-  });
-
-  it('solo acepta fotos del catálogo (no hay subida de archivos)', async () => {
-    const body = { items: [{ photo: 'https://ejemplo.com/foto.jpg', title: 'T', when: 'W', text: 'X' }] };
-    expect(await errors(WebsiteActivitiesDto, body)).toBe(1);
   });
 
   it('limita la cantidad de testimonios', async () => {

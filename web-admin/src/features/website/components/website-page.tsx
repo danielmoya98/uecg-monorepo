@@ -1,9 +1,10 @@
 import { useState, type ReactNode } from 'react'
-import { Award, CalendarDays, ExternalLink, Globe, Megaphone, MessageCircle, Quote, RotateCcw, Save, Shapes } from 'lucide-react'
+import { Award, CalendarDays, ExternalLink, Globe, Images, Megaphone, MessageCircle, Quote, RotateCcw, Save, Shapes } from 'lucide-react'
 import { PageHeader } from '@/shared/ui/page-header'
 import { Button, SwissEmptyState, Tabs, confirm, SkeletonDetail } from '@/shared/ui'
 import { useResetWebsiteSection, useSaveWebsiteSection, useWebsite } from '../hooks/use-website'
 import { FieldInput, ListEditor, inputClass, labelClass, type Catalogs, type FieldDef } from './list-editor'
+import { PhotoLibrary } from './photo-library'
 import { missingFields } from '../lib/missing-fields'
 import { useUnsavedChanges } from '@/shared/hooks/use-unsaved-changes'
 import { leaveThen } from '@/shared/lib/unsaved-changes'
@@ -27,6 +28,7 @@ const TABS: { value: WebsiteSectionKey; label: string; icon: ReactNode; hint: st
   { value: 'achievements', label: 'Logros', icon: <Award className="h-4 w-4" />, hint: 'Lista «Lo que llevamos logrado», debajo de las actividades.' },
   { value: 'testimonials', label: 'Testimonios', icon: <Quote className="h-4 w-4" />, hint: 'El primero sale destacado. Usa solo el nombre de pila y pide permiso a cada familia.' },
   { value: 'calendar', label: 'Calendario', icon: <CalendarDays className="h-4 w-4" />, hint: 'Fechas clave de la gestión que se muestran en la sección «Gestión».' },
+  { value: 'photos', label: 'Fotos', icon: <Images className="h-4 w-4" />, hint: 'Sube fotos del colegio y elige cuál va en cada lugar fijo de la página. Las que subas también aparecen al elegir la foto de un comunicado o una actividad.' },
   { value: 'contact', label: 'Contacto', icon: <MessageCircle className="h-4 w-4" />, hint: 'Número de WhatsApp de todos los botones «Escríbenos» y horario de atención.' },
 ]
 
@@ -42,6 +44,7 @@ const ACTIVITY_FIELDS: FieldDef<WebsiteActivity>[] = [
   { name: 'when', label: 'Cuándo', kind: 'text', max: 40, placeholder: 'Ej. Cada trimestre' },
   { name: 'text', label: 'Descripción', kind: 'textarea', max: 300, wide: true },
   { name: 'photo', label: 'Foto de la tarjeta', kind: 'photo' },
+  { name: 'photos', label: 'Más fotos para el visor (opcional)', kind: 'photos', max: 8, optional: true },
 ]
 const ACHIEVEMENT_FIELDS: FieldDef<WebsiteAchievement>[] = [
   { name: 'year', label: 'Año', kind: 'text', max: 4, placeholder: '2026' },
@@ -71,7 +74,7 @@ export default function WebsitePage() {
     <div className="flex w-full flex-col gap-6">
       <PageHeader
         title="Sitio Web"
-        description="Lo que ven las familias en la página pública del colegio. Las fotos se eligen del catálogo de la landing: para cambiar una imagen se reemplaza su archivo."
+        description="Lo que ven las familias en la página pública del colegio. Las fotos se suben y se eligen aquí mismo, en «Fotos»."
       >
         <a href={LANDING_URL} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-10 items-center gap-2 border border-uecg-line-strong bg-uecg-card px-4 text-caption font-black uppercase tracking-widest text-uecg-text hover:border-uecg-blue hover:text-uecg-blue">
           <ExternalLink className="h-4 w-4" /> Ver sitio
@@ -105,7 +108,11 @@ export default function WebsitePage() {
 }
 
 function SectionEditor({ section, admin }: { section: WebsiteSectionKey; admin: WebsiteAdmin }) {
-  const catalogs: Catalogs = { photos: admin.photos, avatars: admin.avatars }
+  const catalogs: Catalogs = {
+    photos: [...admin.uploadedPhotos, ...admin.photos.map((p) => ({ ...p, label: `${p.label} (muestra)` }))],
+    uploaded: new Set(admin.uploadedPhotos.map((p) => p.id)),
+    avatars: admin.avatars,
+  }
   const { sections, limits, meta } = admin
   switch (section) {
     case 'notices':
@@ -121,7 +128,7 @@ function SectionEditor({ section, admin }: { section: WebsiteSectionKey; admin: 
         <ListSection
           section="activities" meta={meta.activities} initial={sections.activities.items} wrap={(items) => ({ items })}
           fields={ACTIVITY_FIELDS} limit={limits.activities} noun="actividad" catalogs={catalogs}
-          empty={() => ({ photo: admin.photos[0]?.id ?? '', title: '', when: '', text: '' })} titleOf={(a) => a.title}
+          empty={() => ({ photo: catalogs.photos[0]?.id ?? null, title: '', when: '', text: '' })} titleOf={(a) => a.title}
         />
       )
     case 'achievements':
@@ -142,6 +149,8 @@ function SectionEditor({ section, admin }: { section: WebsiteSectionKey; admin: 
       )
     case 'calendar':
       return <CalendarSection admin={admin} catalogs={catalogs} />
+    case 'photos':
+      return <PhotosSection admin={admin} catalogs={catalogs} />
     case 'contact':
       return <ContactSection admin={admin} catalogs={catalogs} />
   }
@@ -262,6 +271,31 @@ function CalendarSection({ admin, catalogs }: { admin: WebsiteAdmin; catalogs: C
       />
       <ErrorLine error={error} />
       <SectionFooter section="calendar" meta={admin.meta.calendar} dirty={dirty} saving={save.isPending} onSave={onSave} />
+    </>
+  )
+}
+
+// ── Fotos: las subidas y la de cada lugar fijo ──
+
+function PhotosSection({ admin, catalogs }: { admin: WebsiteAdmin; catalogs: Catalogs }) {
+  const { draft, setDraft, dirty } = useDraft(admin.sections.photos)
+  const save = useSaveWebsiteSection('photos')
+  return (
+    <>
+      <PhotoLibrary admin={admin} />
+      <h2 className="mt-8 mb-3 text-caption font-black uppercase tracking-widest text-uecg-text">Foto de cada lugar</h2>
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+        {admin.spots.map((s) => (
+          <div key={s.id}>
+            <label htmlFor={`spot-${s.id}`} className={labelClass}>{s.label}</label>
+            <FieldInput<Record<string, string>>
+              field={{ name: s.id, label: s.label, kind: 'photo' }} id={`spot-${s.id}`} value={draft[s.id]} catalogs={catalogs}
+              onChange={(v) => setDraft({ ...draft, [s.id]: String(v ?? '') })}
+            />
+          </div>
+        ))}
+      </div>
+      <SectionFooter section="photos" meta={admin.meta.photos} dirty={dirty} saving={save.isPending} onSave={() => save.mutate(draft)} />
     </>
   )
 }

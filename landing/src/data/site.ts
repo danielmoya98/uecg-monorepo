@@ -26,33 +26,45 @@ export const mapsLink = `https://www.google.com/maps/search/?api=1&query=${schoo
 export const director = {
   name: 'Lic. Julieta Arciénaga Polo',
   role: 'Directora',
-  // PROVISIONAL: la foto es de Unsplash hasta tener una propia.
+  // PROVISIONAL: la foto es de muestra; se cambia desde el panel (Sitio web → Fotos).
   message: [
     'Abrimos las puertas en 2022 con una idea sencilla: que cada familia sepa cómo le va a su hijo, todos los días, sin tener que adivinar.',
     'Por eso la asistencia, las notas y los avisos del colegio llegan al celular de cada familia. Y por eso, si tienes una duda, nuestra puerta y nuestro WhatsApp están abiertos.',
   ],
 };
 
-// PROVISIONAL: fotos de Unsplash; sin nombres hasta tener los del plantel.
+// PROVISIONAL: sin nombres hasta tener los del plantel.
 export const team = [
-  { photo: 'docente-1', role: 'Docentes de primaria', text: 'Lectura, escritura y cálculo con acompañamiento cercano.' },
-  { photo: 'docente-2', role: 'Docentes de secundaria', text: 'Áreas científicas, humanísticas y técnicas.' },
-  { photo: 'docente-3', focus: '22% 50%', role: 'Regencia y portería', text: 'Convivencia, puntualidad y salidas seguras.' },
-];
+  { spot: 'docentesPrimaria', role: 'Docentes de primaria', text: 'Lectura, escritura y cálculo con acompañamiento cercano.' },
+  { spot: 'docentesSecundaria', role: 'Docentes de secundaria', text: 'Áreas científicas, humanísticas y técnicas.' },
+  { spot: 'porteria', role: 'Regencia y portería', text: 'Convivencia, puntualidad y salidas seguras.' },
+] as const;
+
+// Foto de cada lugar fijo. Se cambian desde el panel (Sitio web → Fotos); estas son las de muestra.
+export const spots = {
+  aerea: 'colegio-aerea',
+  direccion: 'director',
+  docentesPrimaria: 'lectura',
+  docentesSecundaria: 'docente-2',
+  porteria: 'docente-3',
+  primaria: 'primaria',
+  secundaria: 'secundaria',
+  recreo: 'deportes',
+  aula: 'primaria',
+};
+export type Spot = keyof typeof spots;
 
 export const levels = [
   {
-    id: 'primaria',
+    id: 'primaria' as Spot,
     name: 'Primaria',
     grades: '1.º a 6.º',
-    photo: 'primaria',
     text: 'Educación Primaria Comunitaria Vocacional. Los primeros años de lectura, escritura y matemática, con grupos donde cada niño tiene nombre y seguimiento.',
   },
   {
-    id: 'secundaria',
+    id: 'secundaria' as Spot,
     name: 'Secundaria',
     grades: '1.º a 6.º',
-    photo: 'secundaria',
     text: 'Educación Secundaria Comunitaria Productiva. Seis años hacia el bachillerato, con evaluación por trimestre que la familia puede seguir desde la app.',
   },
 ];
@@ -102,10 +114,10 @@ export const appRoles = [
 // PROVISIONAL: actividades y logros de ejemplo, acordes a un colegio fiscal joven.
 export const activities = [
   { photo: 'deportes', title: 'Campeonato intercursos', when: 'Cada trimestre', text: 'Fútbol de salón y vóley entre cursos, con la barra de las familias.' },
-  { photo: 'huerto', title: 'Huerto escolar', when: 'Todo el año', text: 'Cada curso cuida su parcela y aprende de dónde viene lo que come.' },
+  { photo: 'huerto', photos: ['huerto-3'], title: 'Huerto escolar', when: 'Todo el año', text: 'Cada curso cuida su parcela y aprende de dónde viene lo que come.' },
   { photo: 'danza', title: 'Entrada folklórica estudiantil', when: 'Septiembre', text: 'Ensayamos semanas para bailar por las calles de Sucre.' },
   { photo: 'utiles', title: 'Feria de ciencias', when: 'Octubre', text: 'Proyectos de los estudiantes abiertos a las familias del barrio.' },
-  { photo: 'arte', title: 'Taller de artes plásticas', when: 'Después de clases', text: 'Pintura y murales para los pasillos del colegio.' },
+  { photo: 'arte', photos: ['arte-2', 'arte-3'], title: 'Taller de artes plásticas', when: 'Después de clases', text: 'Pintura y murales para los pasillos del colegio.' },
   { photo: 'lectura', title: 'Hora de lectura', when: 'Cada semana', text: 'Un libro por mes y una ronda para contarlo en voz alta.' },
 ];
 
@@ -150,26 +162,15 @@ export const nav = [
   { href: '#contacto', label: 'Contacto' },
 ];
 
-// Galería de cada actividad (la primera foto es la de la tarjeta).
-// PROVISIONAL: fotos de Unsplash; reemplazar por las propias con el mismo nombre.
-export const activityGallery: Record<string, string[]> = {
-  deportes: ['deportes', 'deportes-2', 'deportes-3'],
-  huerto: ['huerto', 'huerto-2', 'huerto-3'],
-  danza: ['danza', 'danza-2', 'danza-3'],
-  utiles: ['utiles', 'utiles-2', 'utiles-3'],
-  arte: ['arte', 'arte-2', 'arte-3'],
-  lectura: ['lectura', 'lectura-2', 'lectura-3'],
-};
-
 // Un día en el colegio: una mañana real, paso a paso, y lo que pasa en la app.
-// PROVISIONAL: confirmar las horas del turno; videos de Mixkit (licencia libre).
+// PROVISIONAL: confirmar las horas del turno; video de Mixkit (licencia libre).
 export const schoolDay = [
   { time: '7:45', title: 'Llegada', text: 'Cada estudiante entra con su carnet QR. Portería ve quién ya llegó.', media: { video: 'llegada' } },
   { time: '8:00', title: 'Primera clase', text: 'El docente pasa lista escaneando el carnet o marcando en su lista.', media: { ui: 'attendance' } },
   { time: '8:10', title: 'Aviso a la familia', text: 'Si alguien no llegó, su familia recibe un aviso en el celular ese mismo momento.', media: { ui: 'notice' } },
-  { time: '10:00', title: 'Recreo', text: 'Patio, deporte y merienda. El turno mañana también se juega.', media: { photo: 'deportes-2' } },
+  { time: '10:00', title: 'Recreo', text: 'Patio, deporte y merienda. El turno mañana también se juega.', media: { spot: 'recreo' } },
   { time: '11:30', title: 'Evaluación', text: 'Las notas del trimestre se registran y la familia las ve en la app.', media: { ui: 'grades' } },
-  { time: '12:30', title: 'Salida segura', text: 'Portería verifica quién recoge a cada estudiante. Si va otra persona, debe tener pase.', media: { video: 'salida' } },
+  { time: '12:30', title: 'Salida segura', text: 'Portería verifica quién recoge a cada estudiante. Si va otra persona, debe tener pase.', media: { spot: 'porteria' } },
 ] as const;
 
 // PROVISIONAL: testimonios de ejemplo; reemplazar por frases reales con permiso de cada familia.

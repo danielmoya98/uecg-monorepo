@@ -96,6 +96,7 @@ export const ModelName = {
   AlertSettings: 'AlertSettings',
   AlertFollowUp: 'AlertFollowUp',
   StoredFile: 'StoredFile',
+  WebsitePhoto: 'WebsitePhoto',
   KeyMomentSeen: 'KeyMomentSeen',
   GradeExtensionRequest: 'GradeExtensionRequest',
   CalendarSeason: 'CalendarSeason',
@@ -946,6 +947,18 @@ export const StoredFileScalarFieldEnum = {
 } as const
 
 export type StoredFileScalarFieldEnum = (typeof StoredFileScalarFieldEnum)[keyof typeof StoredFileScalarFieldEnum]
+
+
+export const WebsitePhotoScalarFieldEnum = {
+  id: 'id',
+  label: 'label',
+  width: 'width',
+  height: 'height',
+  fileId: 'fileId',
+  createdAt: 'createdAt'
+} as const
+
+export type WebsitePhotoScalarFieldEnum = (typeof WebsitePhotoScalarFieldEnum)[keyof typeof WebsitePhotoScalarFieldEnum]
 
 
 export const KeyMomentSeenScalarFieldEnum = {

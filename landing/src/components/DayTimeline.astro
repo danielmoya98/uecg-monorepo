@@ -4,11 +4,15 @@
 // Celular: línea de tiempo vertical.
 import { Image } from 'astro:assets';
 import { schoolDay } from '../data/site';
+import { getContent } from '../data/content';
 import { photo } from '../lib/photos';
 import LoopVideo from './LoopVideo.astro';
 import Escudo from './Escudo.astro';
 
-const posters: Record<string, string> = { llegada: 'primaria', salida: 'secundaria' };
+const { photos: spots } = await getContent();
+const steps = await Promise.all(
+  schoolDay.map(async (s) => ({ ...s, photo: 'spot' in s.media ? await photo(spots[s.media.spot]) : null })),
+);
 const first = schoolDay[0].time;
 const last = schoolDay[schoolDay.length - 1].time;
 ---
@@ -34,7 +38,7 @@ const last = schoolDay[schoolDay.length - 1].time;
     </div>
 
     <ol class="relative mx-4 mt-12 flex flex-col gap-12 border-l-2 border-royal/10 pl-7 sm:mx-6 lg:mx-0 lg:mt-14 lg:flex-row lg:gap-8 lg:border-l-0 lg:px-10 lg:pl-10" data-hscroll-track>
-      {schoolDay.map((s, i) => (
+      {steps.map((s, i) => (
         <li class="relative lg:w-[24rem] lg:shrink-0" data-rise>
           <!-- Punto sobre la línea vertical (celular). -->
           <span class="absolute top-2 -left-[calc(1.75rem+7px)] h-3 w-3 rounded-full bg-electric ring-4 ring-white lg:hidden" aria-hidden="true"></span>
@@ -46,11 +50,11 @@ const last = schoolDay[schoolDay.length - 1].time;
 
           <div class="relative mt-4 aspect-[5/4] overflow-hidden sm:aspect-[4/3] rounded-[1.5rem] lg:h-[min(18rem,34svh)] lg:aspect-auto">
             {'video' in s.media && (
-              <LoopVideo name={s.media.video} poster={posters[s.media.video]} label={`Video: ${s.title.toLowerCase()}`} class="absolute inset-0" />
+              <LoopVideo name={s.media.video} poster="colegio-aerea" label={`Video: ${s.title.toLowerCase()}`} class="absolute inset-0" />
             )}
-            {'photo' in s.media && (
+            {s.photo && (
               <>
-                <Image src={photo(s.media.photo)} alt="" widths={[420, 640]} sizes="(min-width: 1024px) 24rem, 90vw" loading="lazy" class="absolute inset-0 h-full w-full object-cover" />
+                <Image {...s.photo.image} alt="" widths={[420, 640]} sizes="(min-width: 1024px) 24rem, 90vw" loading="lazy" class="absolute inset-0 h-full w-full object-cover" style={s.photo.focus ? `object-position:${s.photo.focus}` : undefined} />
                 <div class="absolute inset-0 bg-royal/20 mix-blend-multiply" aria-hidden="true"></div>
               </>
             )}

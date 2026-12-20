@@ -10,39 +10,46 @@ export const WEBSITE_SECTIONS = [
   'achievements',
   'testimonials',
   'calendar',
+  'photos',
 ] as const;
 export type WebsiteSectionKey = (typeof WEBSITE_SECTIONS)[number];
 
 /**
- * Fotos disponibles en la landing (landing/src/assets/photos/<id>.webp).
- * El sistema no sube archivos: se elige una de estas, y para cambiar la imagen
- * se reemplaza el archivo con el mismo nombre.
+ * Fotos de muestra que trae la landing (landing/src/assets/photos/<id>.webp). Se suman a las que
+ * sube el colegio. En ninguna se reconoce el rostro de estudiantes ni de familiares.
  */
 export const WEBSITE_PHOTOS = [
-  { id: 'reunion', label: 'Reunión con familias' },
+  { id: 'colegio-aerea', label: 'Vista aérea del colegio' },
   { id: 'primaria', label: 'Aula de primaria' },
   { id: 'secundaria', label: 'Aula de secundaria' },
-  { id: 'colegio-aerea', label: 'Vista aérea del colegio' },
-  { id: 'deportes', label: 'Deportes 1' },
-  { id: 'deportes-2', label: 'Deportes 2' },
-  { id: 'deportes-3', label: 'Deportes 3' },
+  { id: 'reunion', label: 'Aula para reuniones' },
+  { id: 'director', label: 'Retrato de Dirección' },
+  { id: 'docente-2', label: 'Docente en la pizarra' },
+  { id: 'docente-3', label: 'Portería con QR' },
+  { id: 'deportes', label: 'Deportes' },
   { id: 'huerto', label: 'Huerto 1' },
-  { id: 'huerto-2', label: 'Huerto 2' },
-  { id: 'huerto-3', label: 'Huerto 3' },
-  { id: 'danza', label: 'Danza 1' },
-  { id: 'danza-2', label: 'Danza 2' },
-  { id: 'danza-3', label: 'Danza 3' },
-  { id: 'utiles', label: 'Feria de ciencias 1' },
-  { id: 'utiles-2', label: 'Feria de ciencias 2' },
-  { id: 'utiles-3', label: 'Feria de ciencias 3' },
+  { id: 'huerto-3', label: 'Huerto 2' },
+  { id: 'danza', label: 'Danza' },
+  { id: 'utiles', label: 'Feria de ciencias' },
   { id: 'arte', label: 'Artes plásticas 1' },
   { id: 'arte-2', label: 'Artes plásticas 2' },
   { id: 'arte-3', label: 'Artes plásticas 3' },
-  { id: 'lectura', label: 'Lectura 1' },
-  { id: 'lectura-2', label: 'Lectura 2' },
-  { id: 'lectura-3', label: 'Lectura 3' },
+  { id: 'lectura', label: 'Lectura' },
 ] as const;
 export const WEBSITE_PHOTO_IDS: string[] = WEBSITE_PHOTOS.map((p) => p.id);
+
+/** Lugares fijos de la landing que llevan foto, en el orden en que aparecen. */
+export const WEBSITE_SPOTS = [
+  { id: 'aerea', label: 'Foto ancha del colegio', photo: 'colegio-aerea' },
+  { id: 'direccion', label: 'Mensaje de la Dirección', photo: 'director' },
+  { id: 'docentesPrimaria', label: 'Docentes de primaria', photo: 'lectura' },
+  { id: 'docentesSecundaria', label: 'Docentes de secundaria', photo: 'docente-2' },
+  { id: 'porteria', label: 'Regencia y portería', photo: 'docente-3' },
+  { id: 'primaria', label: 'Nivel primaria', photo: 'primaria' },
+  { id: 'secundaria', label: 'Nivel secundaria', photo: 'secundaria' },
+  { id: 'recreo', label: 'Recreo («Un día en el colegio»)', photo: 'deportes' },
+  { id: 'aula', label: 'Foto grande de «Más allá del aula»', photo: 'primaria' },
+] as const;
 
 /** Avatares 3D de la app (landing/public/avatars/<id>.svg) para los testimonios. */
 export const WEBSITE_AVATARS = [
@@ -62,6 +69,10 @@ export const WEBSITE_LIMITS = {
   achievements: 12,
   testimonials: 6,
   calendarDates: 20,
+  /** Fotos extra del visor de cada actividad. */
+  activityPhotos: 8,
+  /** Fotos subidas por el colegio. */
+  uploadedPhotos: 60,
 } as const;
 
 // Contenido provisional (igual al de landing/src/data/site.ts).
@@ -95,10 +106,10 @@ export const WEBSITE_DEFAULTS: Record<WebsiteSectionKey, unknown> = {
   activities: {
     items: [
       { photo: 'deportes', title: 'Campeonato intercursos', when: 'Cada trimestre', text: 'Fútbol de salón y vóley entre cursos, con la barra de las familias.' },
-      { photo: 'huerto', title: 'Huerto escolar', when: 'Todo el año', text: 'Cada curso cuida su parcela y aprende de dónde viene lo que come.' },
+      { photo: 'huerto', photos: ['huerto-3'], title: 'Huerto escolar', when: 'Todo el año', text: 'Cada curso cuida su parcela y aprende de dónde viene lo que come.' },
       { photo: 'danza', title: 'Entrada folklórica estudiantil', when: 'Septiembre', text: 'Ensayamos semanas para bailar por las calles de Sucre.' },
       { photo: 'utiles', title: 'Feria de ciencias', when: 'Octubre', text: 'Proyectos de los estudiantes abiertos a las familias del barrio.' },
-      { photo: 'arte', title: 'Taller de artes plásticas', when: 'Después de clases', text: 'Pintura y murales para los pasillos del colegio.' },
+      { photo: 'arte', photos: ['arte-2', 'arte-3'], title: 'Taller de artes plásticas', when: 'Después de clases', text: 'Pintura y murales para los pasillos del colegio.' },
       { photo: 'lectura', title: 'Hora de lectura', when: 'Cada semana', text: 'Un libro por mes y una ronda para contarlo en voz alta.' },
     ],
   },
@@ -142,4 +153,5 @@ export const WEBSITE_DEFAULTS: Record<WebsiteSectionKey, unknown> = {
       { date: '2026-12-04', title: 'Clausura de la gestión', text: 'Entrega de boletines finales.' },
     ],
   },
+  photos: Object.fromEntries(WEBSITE_SPOTS.map((s) => [s.id, s.photo])),
 };
