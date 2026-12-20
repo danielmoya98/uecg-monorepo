@@ -1524,11 +1524,21 @@ enum SystemNotificationType {
   ACTION_REQUIRED
 }
 
+enum NotificationCategory {
+  ACADEMIC
+  ATTENDANCE
+  ENROLLMENT
+  DISCIPLINE
+  NOTICE
+  SYSTEM
+}
+
 model Notification {
   id        String                 @id @default(uuid())
   userId    String                 @map("user_id")
   user      User                   @relation(fields: [userId], references: [id], onDelete: Cascade)
   type      SystemNotificationType @default(INFO)
+  category  NotificationCategory   @default(SYSTEM)
   title     String
   message   String
   link      String?

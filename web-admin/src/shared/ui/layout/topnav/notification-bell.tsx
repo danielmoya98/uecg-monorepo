@@ -1,79 +1,19 @@
 import { useState, useEffect, useRef } from "react";
+import { Bell, CheckCheck, ExternalLink, Download } from "lucide-react";
+import { Link, useNavigate } from "@tanstack/react-router";
+import { useNotificationActions, useNotifications } from "@/features/notifications";
 import {
-  Bell,
-  CheckCircle2,
-  AlertTriangle,
-  AlertOctagon,
-  Info,
-  Clock,
-  CheckCheck,
-  ExternalLink,
-  Download,
-} from "lucide-react";
-import { useNavigate } from "@tanstack/react-router";
-import { useNotifications, type SystemNotificationType } from "@/features/notifications";
+  TYPE_VIEW, downloadOf, groupNotifications, panelLink, relativeTime, type NotificationGroup,
+} from "@/features/notifications/lib/notification-view";
 import { downloadFileFromApi } from "@/shared/utils/download";
-import type { SystemNotification } from '@/features/notifications/types/notifications.types'
-
-function getNotificationVisuals(type: SystemNotificationType) {
-  switch (type) {
-    case "SUCCESS":
-      return {
-        icon: CheckCircle2,
-        bgClass: "bg-green-50 text-green-600 border-green-200 group-hover:bg-green-600 group-hover:text-white",
-      };
-    case "WARNING":
-      return {
-        icon: AlertTriangle,
-        bgClass: "bg-amber-50 text-amber-600 border-amber-200 group-hover:bg-amber-500 group-hover:text-white",
-      };
-    case "CRITICAL":
-      return {
-        icon: AlertOctagon,
-        bgClass: "bg-red-50 text-red-600 border-red-200 group-hover:bg-red-600 group-hover:text-white",
-      };
-    case "ACTION_REQUIRED":
-      return {
-        icon: Clock,
-        bgClass: "bg-blue-50 text-uecg-blue border-blue-200 group-hover:bg-uecg-blue group-hover:text-white",
-      };
-    case "INFO":
-    default:
-      return {
-        icon: Info,
-        bgClass: "bg-slate-50 text-slate-600 border-slate-200 group-hover:bg-slate-600 group-hover:text-white",
-      };
-  }
-}
-
-function formatRelativeTime(dateString: string): string {
-  const date = new Date(dateString);
-  const now = new Date();
-  const diffInSeconds = Math.floor((now.getTime() - date.getTime()) / 1000);
-
-  if (diffInSeconds < 60) return "Hace un momento";
-  const diffInMinutes = Math.floor(diffInSeconds / 60);
-  if (diffInMinutes < 60) return `Hace ${diffInMinutes} min`;
-  const diffInHours = Math.floor(diffInMinutes / 60);
-  if (diffInHours < 24) return `Hace ${diffInHours} h`;
-  const diffInDays = Math.floor(diffInHours / 24);
-  if (diffInDays < 7) return `Hace ${diffInDays} d`;
-
-  return date.toLocaleDateString("es-BO", { day: "2-digit", month: "2-digit" });
-}
 
 export default function NotificationBell() {
   const [isOpen, setIsOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
   const navigate = useNavigate();
 
-  const {
-    notifications,
-    unreadCount,
-    markAsRead,
-    markAllAsRead,
-    isMarkingAll,
-  } = useNotifications();
+  const { notifications, unreadCount } = useNotifications();
+  const { setRead, markAll, isMarkingAll } = useNotificationActions();
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
@@ -85,37 +25,13 @@ export default function NotificationBell() {
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
-  const handleNotificationClick = (id: string, read: boolean, link?: string | null) => {
-    if (!read) {
-      markAsRead(id);
-    }
-    // Solo rutas del panel: un enlace externo o «javascript:» no se sigue desde la campana.
-    if (link && /^\/(?![/\\])\S*$/.test(link)) {
+  const openGroup = ({ items }: NotificationGroup) => {
+    setRead(items, true);
+    const link = panelLink(items[0].link);
+    if (link) {
       setIsOpen(false);
-      navigate({ href: link });
+      void navigate({ href: link });
     }
-  };
-
-  const getDownloadInfo = (notif: SystemNotification) => {
-    const meta = notif.metadata;
-    if (!meta) return null;
-    if (meta.downloadEndpoint && meta.fileName) {
-      return { endpoint: meta.downloadEndpoint, fileName: meta.fileName };
-    }
-    if (meta.fileName) {
-      const link = notif.link || "";
-      const title = (notif.title || "").toLowerCase();
-      if (link.includes("identity") || title.includes("carnet")) {
-        return { endpoint: `/identity/export/zip/download/${meta.fileName}`, fileName: meta.fileName };
-      }
-      if (link.includes("timetables") || title.includes("horario")) {
-        return { endpoint: `/timetables/export/zip/download/${meta.fileName}`, fileName: meta.fileName };
-      }
-      if (link.includes("reports") || title.includes("libreta")) {
-        return { endpoint: `/reports/export/zip/download/${meta.fileName}`, fileName: meta.fileName };
-      }
-    }
-    return null;
   };
 
   return (
@@ -155,7 +71,7 @@ export default function NotificationBell() {
 
             {unreadCount > 0 && (
               <button
-                onClick={() => markAllAsRead()}
+                onClick={() => markAll()}
                 disabled={isMarkingAll}
                 className="text-micro font-bold text-uecg-blue hover:text-blue-700 uppercase tracking-wider flex items-center gap-1 transition-colors disabled:opacity-50 cursor-pointer"
               >
@@ -178,14 +94,15 @@ export default function NotificationBell() {
                 </p>
               </div>
             ) : (
-              notifications.map((notif) => {
-                const { icon: Icon, bgClass } = getNotificationVisuals(notif.type);
-                const downloadInfo = getDownloadInfo(notif);
+              groupNotifications(notifications).map((group) => {
+                const notif = group.items[0];
+                const { icon: Icon, className: bgClass } = TYPE_VIEW[notif.type] ?? TYPE_VIEW.INFO;
+                const downloadInfo = downloadOf(notif);
 
                 return (
                   <div
-                    key={notif.id}
-                    onClick={() => handleNotificationClick(notif.id, notif.read, notif.link)}
+                    key={group.key}
+                    onClick={() => openGroup(group)}
                     className={`flex items-start gap-3 p-3.5 transition-colors cursor-pointer group ${
                       notif.read ? "bg-white hover:bg-gray-50" : "bg-blue-50/40 hover:bg-blue-50/70"
                     }`}
@@ -205,6 +122,11 @@ export default function NotificationBell() {
                         >
                           {notif.title}
                         </p>
+                        {group.items.length > 1 && (
+                          <span className="shrink-0 border border-uecg-blue/25 bg-uecg-surface-tint px-1.5 text-micro font-bold text-uecg-blue">
+                            {group.items.length} iguales
+                          </span>
+                        )}
                         {!notif.read && (
                           <span className="w-1.5 h-1.5 rounded-full bg-uecg-blue shrink-0" />
                         )}
@@ -219,7 +141,7 @@ export default function NotificationBell() {
                           type="button"
                           onClick={(e) => {
                             e.stopPropagation();
-                            if (!notif.read) markAsRead(notif.id);
+                            setRead(group.items, true);
                             downloadFileFromApi(downloadInfo.endpoint, downloadInfo.fileName);
                           }}
                           className="mt-2 py-1 px-2.5 bg-blue-50 hover:bg-uecg-blue text-uecg-blue hover:text-white border border-uecg-blue/30 text-micro font-black uppercase tracking-wider flex items-center gap-1.5 transition-colors cursor-pointer w-fit shadow-xs"
@@ -231,7 +153,7 @@ export default function NotificationBell() {
 
                       <div className="flex items-center justify-between mt-1.5">
                         <span className="text-micro text-uecg-gray font-bold uppercase tracking-wider">
-                          {formatRelativeTime(notif.createdAt)}
+                          {relativeTime(notif.createdAt)}
                         </span>
                         {notif.link && (
                           <span className="text-micro text-uecg-blue font-bold flex items-center gap-0.5 group-hover:underline">
@@ -245,6 +167,14 @@ export default function NotificationBell() {
               })
             )}
           </div>
+
+          <Link
+            to="/notifications"
+            onClick={() => setIsOpen(false)}
+            className="border-t border-uecg-line bg-uecg-surface px-4 py-3 text-center text-caption font-bold text-uecg-blue hover:underline"
+          >
+            Ver todas las notificaciones
+          </Link>
         </div>
       )}
     </div>

@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useNavigate, useSearch } from '@tanstack/react-router'
 import { BookOpen, Save, FileSpreadsheet, NotebookPen, ShieldCheck, Calculator } from 'lucide-react'
 import { SwissKbd, Skeleton, Button, Tabs } from '@/shared/ui'
 import { useHotkey, modKeyLabel } from '@/shared/hooks/use-hotkey'
@@ -72,8 +73,11 @@ type GradeViewMode = 'CONSOLIDATED' | 'CONTINUOUS' | 'PRE_SIE'
 
 export default function GradesPage() {
   const [activeView, setActiveView] = useState<GradeViewMode>('CONSOLIDATED')
-  const [isRequestsDrawerOpen, setIsRequestsDrawerOpen] = useState(false)
-  const [isExtensionsDrawerOpen, setIsExtensionsDrawerOpen] = useState(false)
+  // El cajón abierto va en la dirección: un aviso abre «Solicitudes» directamente.
+  const { panel } = useSearch({ strict: false }) as { panel?: string }
+  const navigate = useNavigate()
+  const openPanel = (next?: 'requests' | 'extensions') =>
+    void navigate({ to: '.', search: next ? { panel: next } : {}, replace: !next, resetScroll: false } as never)
   const [isRequestExtensionOpen, setIsRequestExtensionOpen] = useState(false)
 
   // Inyectamos todo el cerebro de operaciones
@@ -125,12 +129,12 @@ export default function GradesPage() {
       {workspace.canManageGrades && (
         <>
           <ChangeRequestsDrawer
-            isOpen={isRequestsDrawerOpen}
-            onClose={() => setIsRequestsDrawerOpen(false)}
+            isOpen={panel === 'requests'}
+            onClose={() => openPanel()}
           />
           <GradeExtensionsDrawer
-            isOpen={isExtensionsDrawerOpen}
-            onClose={() => setIsExtensionsDrawerOpen(false)}
+            isOpen={panel === 'extensions'}
+            onClose={() => openPanel()}
             trimestersOptions={workspace.trimestersOptions}
           />
         </>
@@ -157,8 +161,8 @@ export default function GradesPage() {
       <GradesHeader
         canManageGrades={workspace.canManageGrades}
         pendingRequestsCount={workspace.pendingRequests.length}
-        onOpenRequests={() => setIsRequestsDrawerOpen(true)}
-        onOpenExtensions={() => setIsExtensionsDrawerOpen(true)}
+        onOpenRequests={() => openPanel('requests')}
+        onOpenExtensions={() => openPanel('extensions')}
         onRequestExtension={() => setIsRequestExtensionOpen(true)}
         canExport
         isExporting={gradeSheetExport.isExporting}

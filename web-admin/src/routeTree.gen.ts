@@ -25,6 +25,7 @@ import { Route as AuthenticatedSessionsRouteImport } from './app/router/_authent
 import { Route as AuthenticatedRbacRouteImport } from './app/router/_authenticated/rbac'
 import { Route as AuthenticatedProfileRouteImport } from './app/router/_authenticated/profile'
 import { Route as AuthenticatedPhysicalSpacesRouteImport } from './app/router/_authenticated/physical-spaces'
+import { Route as AuthenticatedNotificationsRouteImport } from './app/router/_authenticated/notifications'
 import { Route as AuthenticatedNoticesRouteImport } from './app/router/_authenticated/notices'
 import { Route as AuthenticatedIdentityRouteImport } from './app/router/_authenticated/identity'
 import { Route as AuthenticatedGradesRouteImport } from './app/router/_authenticated/grades'
@@ -144,6 +145,16 @@ const AuthenticatedPhysicalSpacesRoute =
     getParentRoute: () => AuthenticatedRoute,
   } as any).lazy(() =>
     import('./app/router/_authenticated/physical-spaces.lazy').then(
+      (d) => d.Route,
+    ),
+  )
+const AuthenticatedNotificationsRoute =
+  AuthenticatedNotificationsRouteImport.update({
+    id: '/notifications',
+    path: '/notifications',
+    getParentRoute: () => AuthenticatedRoute,
+  } as any).lazy(() =>
+    import('./app/router/_authenticated/notifications.lazy').then(
       (d) => d.Route,
     ),
   )
@@ -296,6 +307,7 @@ export interface FileRoutesByFullPath {
   '/grades': typeof AuthenticatedGradesRoute
   '/identity': typeof AuthenticatedIdentityRoute
   '/notices': typeof AuthenticatedNoticesRoute
+  '/notifications': typeof AuthenticatedNotificationsRoute
   '/physical-spaces': typeof AuthenticatedPhysicalSpacesRoute
   '/profile': typeof AuthenticatedProfileRoute
   '/rbac': typeof AuthenticatedRbacRoute
@@ -328,6 +340,7 @@ export interface FileRoutesByTo {
   '/grades': typeof AuthenticatedGradesRoute
   '/identity': typeof AuthenticatedIdentityRoute
   '/notices': typeof AuthenticatedNoticesRoute
+  '/notifications': typeof AuthenticatedNotificationsRoute
   '/physical-spaces': typeof AuthenticatedPhysicalSpacesRoute
   '/profile': typeof AuthenticatedProfileRoute
   '/rbac': typeof AuthenticatedRbacRoute
@@ -362,6 +375,7 @@ export interface FileRoutesById {
   '/_authenticated/grades': typeof AuthenticatedGradesRoute
   '/_authenticated/identity': typeof AuthenticatedIdentityRoute
   '/_authenticated/notices': typeof AuthenticatedNoticesRoute
+  '/_authenticated/notifications': typeof AuthenticatedNotificationsRoute
   '/_authenticated/physical-spaces': typeof AuthenticatedPhysicalSpacesRoute
   '/_authenticated/profile': typeof AuthenticatedProfileRoute
   '/_authenticated/rbac': typeof AuthenticatedRbacRoute
@@ -397,6 +411,7 @@ export interface FileRouteTypes {
     | '/grades'
     | '/identity'
     | '/notices'
+    | '/notifications'
     | '/physical-spaces'
     | '/profile'
     | '/rbac'
@@ -429,6 +444,7 @@ export interface FileRouteTypes {
     | '/grades'
     | '/identity'
     | '/notices'
+    | '/notifications'
     | '/physical-spaces'
     | '/profile'
     | '/rbac'
@@ -462,6 +478,7 @@ export interface FileRouteTypes {
     | '/_authenticated/grades'
     | '/_authenticated/identity'
     | '/_authenticated/notices'
+    | '/_authenticated/notifications'
     | '/_authenticated/physical-spaces'
     | '/_authenticated/profile'
     | '/_authenticated/rbac'
@@ -600,6 +617,13 @@ declare module '@tanstack/react-router' {
       path: '/physical-spaces'
       fullPath: '/physical-spaces'
       preLoaderRoute: typeof AuthenticatedPhysicalSpacesRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/notifications': {
+      id: '/_authenticated/notifications'
+      path: '/notifications'
+      fullPath: '/notifications'
+      preLoaderRoute: typeof AuthenticatedNotificationsRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
     '/_authenticated/notices': {
@@ -761,6 +785,7 @@ interface AuthenticatedRouteChildren {
   AuthenticatedGradesRoute: typeof AuthenticatedGradesRoute
   AuthenticatedIdentityRoute: typeof AuthenticatedIdentityRoute
   AuthenticatedNoticesRoute: typeof AuthenticatedNoticesRoute
+  AuthenticatedNotificationsRoute: typeof AuthenticatedNotificationsRoute
   AuthenticatedPhysicalSpacesRoute: typeof AuthenticatedPhysicalSpacesRoute
   AuthenticatedProfileRoute: typeof AuthenticatedProfileRoute
   AuthenticatedRbacRoute: typeof AuthenticatedRbacRoute
@@ -787,6 +812,7 @@ const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
   AuthenticatedGradesRoute: AuthenticatedGradesRoute,
   AuthenticatedIdentityRoute: AuthenticatedIdentityRoute,
   AuthenticatedNoticesRoute: AuthenticatedNoticesRoute,
+  AuthenticatedNotificationsRoute: AuthenticatedNotificationsRoute,
   AuthenticatedPhysicalSpacesRoute: AuthenticatedPhysicalSpacesRoute,
   AuthenticatedProfileRoute: AuthenticatedProfileRoute,
   AuthenticatedRbacRoute: AuthenticatedRbacRoute,

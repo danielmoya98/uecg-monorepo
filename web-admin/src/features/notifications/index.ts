@@ -1,3 +1,5 @@
 export * from './types/notifications.types'
 export * from './api/notifications.service'
 export * from './hooks/use-notifications'
+export * from './hooks/use-notification-actions'
+export { default as NotificationCenterPage } from './components/notification-center-page'

@@ -360,6 +360,18 @@ export const SystemNotificationType = {
 export type SystemNotificationType = (typeof SystemNotificationType)[keyof typeof SystemNotificationType]
 
 
+export const NotificationCategory = {
+  ACADEMIC: 'ACADEMIC',
+  ATTENDANCE: 'ATTENDANCE',
+  ENROLLMENT: 'ENROLLMENT',
+  DISCIPLINE: 'DISCIPLINE',
+  NOTICE: 'NOTICE',
+  SYSTEM: 'SYSTEM'
+} as const
+
+export type NotificationCategory = (typeof NotificationCategory)[keyof typeof NotificationCategory]
+
+
 export const ExtensionRequestStatus = {
   PENDING: 'PENDING',
   APPROVED: 'APPROVED',

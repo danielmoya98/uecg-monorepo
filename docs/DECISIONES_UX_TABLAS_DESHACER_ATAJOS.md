@@ -616,7 +616,7 @@ Decisiones:
 
 | Patrón | Hoy | Dónde | Funciones | Dif. |
 |---|---|---|---|---|
-| **Centro de notificaciones** | Campana (`shared/ui/layout/topnav/notification-bell.tsx`) con no leídas y tipo de aviso | Barra superior y una página nueva `/notifications` | **Categorías** (Académico, Asistencia, Inscripciones, Regencia, Sistema) y **prioridad** (urgente/normal): **requieren API**. Filtro leídas/no leídas, "marcar todas", agrupar avisos repetidos ("5 justificaciones nuevas"), acción directa ("Revisar" lleva al registro), historial completo | 5 |
+| **Centro de notificaciones** | **Hecho el 2026-12-19:** página `/notifications` (campana → «Ver todas») y campana con los repetidos agrupados. Se agregó la categoría «Avisos» (comunicados de Dirección). La prioridad sale del tipo: urgente (`CRITICAL`) y por atender (`ACTION_REQUIRED`). Las categorías se asignan en `api/src/system-notifications/notification-category.ts`. Los avisos de justificaciones, cambios de nota y ampliaciones abren su pestaña exacta | Barra superior y una página nueva `/notifications` | **Categorías** (Académico, Asistencia, Inscripciones, Regencia, Sistema) y **prioridad** (urgente/normal): **requieren API**. Filtro leídas/no leídas, "marcar todas", agrupar avisos repetidos ("5 justificaciones nuevas"), acción directa ("Revisar" lleva al registro), historial completo | 5 |
 | **Atajos de teclado** | Decidido en §3 | §3.3 | Además: ventana de ayuda con **?** que liste todos; Ctrl+K también sirve para **ir a una página y ejecutar acciones** ("nueva inscripción", "ir a asistencia"), así no hacen falta combinaciones de varias teclas | 2 |
 
 ### 15.6 Tandas de implementación
@@ -626,7 +626,7 @@ Decisiones:
 | **1. Ganancias rápidas** | Confirmaciones, estados vacíos, tooltips, estados de botón, contadores, regla de esqueletos | Muy visibles, dificultad 1 a 3, sin API |
 | **2. Evitar pérdida de datos** | Cambios sin guardar, validación en línea, deshacer | Protegen el trabajo de docentes y Secretaría |
 | **3. Tablas** | Filtros con chips en la URL, ordenar columnas (API), menús ⋮, lote (§1) | Lo que más usa Secretaría |
-| **4. Centros** | Descargas (junto con el visor PDF), notificaciones, historial | Requieren API y el modo auditor |
+| **4. Centros** | Descargas (junto con el visor PDF), ~~notificaciones~~ (hecho), historial | Requieren API y el modo auditor |
 | Durante todo el proceso | Breadcrumbs, `Stepper`, atajos | Se completan al tocar cada pantalla |
 
 Total aproximado: **50 a 55 puntos de dificultad**, repartidos en tandas que se pueden entregar por separado.

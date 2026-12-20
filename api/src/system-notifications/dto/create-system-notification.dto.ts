@@ -1,12 +1,17 @@
 import { IsEnum, IsNotEmpty, IsOptional, IsString } from 'class-validator';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { SystemNotificationType } from '../../../prisma/generated/client';
+import { NotificationCategory, SystemNotificationType } from '../../../prisma/generated/client';
 
 export class CreateSystemNotificationDto {
   @ApiPropertyOptional({ enum: SystemNotificationType, default: 'INFO' })
   @IsEnum(SystemNotificationType)
   @IsOptional()
   type?: SystemNotificationType;
+
+  @ApiPropertyOptional({ enum: NotificationCategory, description: 'Si se omite, se deduce de la clase o del enlace' })
+  @IsEnum(NotificationCategory)
+  @IsOptional()
+  category?: NotificationCategory;
 
   @ApiProperty({ description: 'Título de la notificación', example: 'Nueva solicitud de cambio de nota' })
   @IsString()

@@ -4654,6 +4654,7 @@ export const NotificationScalarFieldEnum = {
   id: 'id',
   userId: 'userId',
   type: 'type',
+  category: 'category',
   title: 'title',
   message: 'message',
   link: 'link',
@@ -5388,6 +5389,20 @@ export type EnumSystemNotificationTypeFieldRefInput<$PrismaModel> = FieldRefInpu
  * Reference to a field of type 'SystemNotificationType[]'
  */
 export type ListEnumSystemNotificationTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'SystemNotificationType[]'>
+    
+
+
+/**
+ * Reference to a field of type 'NotificationCategory'
+ */
+export type EnumNotificationCategoryFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'NotificationCategory'>
+    
+
+
+/**
+ * Reference to a field of type 'NotificationCategory[]'
+ */
+export type ListEnumNotificationCategoryFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'NotificationCategory[]'>
     
 
 
