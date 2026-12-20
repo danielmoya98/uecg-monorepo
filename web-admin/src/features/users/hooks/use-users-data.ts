@@ -11,13 +11,14 @@ import { apiErrorMessage } from '@/shared/api/api-error'
 export type DrawerMode = 'create' | 'edit' | 'delete' | 'reset' | 'reactivate'
 
 /** Filtros de Usuarios (viven en la URL). */
-const USER_FILTERS = { role: 'Todos', status: '' }
+const USER_FILTERS = { tab: 'accounts', role: 'Todos', status: '' }
+const STICKY_TAB = ['tab'] as const
 
 export const useUsersData = () => {
   const queryClient = useQueryClient()
 
   // 1. Estados de Filtros y Paginación
-  const list = useUrlFilters(USER_FILTERS)
+  const list = useUrlFilters(USER_FILTERS, STICKY_TAB)
   const { page, q, values: filters } = list
   const sort = list.sort.value
   const [viewMode, setViewMode] = useState<'table' | 'grid'>('table')
@@ -34,7 +35,7 @@ export const useUsersData = () => {
     isFetching,
     refetch,
   } = useQuery({
-    queryKey: ['users', page, q, filters, sort],
+    queryKey: ['users', page, q, filters.role, filters.status, sort],
     queryFn: () =>
       UsersService.getAll(
         page,
@@ -44,6 +45,7 @@ export const useUsersData = () => {
         filters.status,
         sort
       ),
+    enabled: filters.tab !== 'delegations',
     staleTime: 60 * 1000,
     placeholderData: keepPreviousData,
   })

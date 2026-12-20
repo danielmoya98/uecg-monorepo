@@ -61,7 +61,7 @@ export default function StepReview({ academicYearId, onEdit, documents }: StepRe
   // Misma consulta que el selector de curso: ya está en caché.
   const { data } = useQuery({
     queryKey: ['classrooms_enrollment', academicYearId],
-    queryFn: () => ClassroomsService.getAll(1, 100, '', academicYearId),
+    queryFn: () => ClassroomsService.getAll(1, 100, '', academicYearId, undefined, undefined, undefined, true),
   })
   const classroom = data?.data?.find((c) => c.id === v.classroomId)
 

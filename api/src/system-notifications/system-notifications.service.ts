@@ -6,6 +6,12 @@ import { FirebaseService } from '../firebase/firebase.service';
 import { CreateSystemNotificationDto } from './dto/create-system-notification.dto';
 import { SystemNotificationType } from '../../prisma/generated/client';
 import { activeMemberWhere } from '../common/account-standing';
+import { DELEGATION_TASKS } from '../auth/constants/delegation-tasks.constant';
+import type { DelegationEvent } from '../delegations/delegations.service';
+
+/** «20 de marzo» en hora de Bolivia. */
+const dayLabel = (date: Date) =>
+  new Intl.DateTimeFormat('es-BO', { timeZone: 'America/La_Paz', day: 'numeric', month: 'long' }).format(date);
 
 @Injectable()
 export class SystemNotificationsService {
@@ -166,7 +172,7 @@ export class SystemNotificationsService {
    * Notifica a los usuarios activos cuyo rol tiene alguno de los permisos dados
    * (formato `accion:alcance:Sujeto`). Así el aviso llega a quien atiende la tarea
    * (hoy Dirección; mañana Secretaría o Regencia si se activan) sin nombres de rol
-   * escritos en el código. El Super Admin (`manage:all:all`) no se incluye.
+   * escritos en el código. También llega a quien tiene la tarea delegada. El Super Admin (`manage:all:all`) no se incluye.
    */
   async notifyPermission(permissions: string[], dto: CreateSystemNotificationDto) {
     const pairs = permissions
@@ -177,10 +183,25 @@ export class SystemNotificationsService {
       .filter((x): x is { action: string; subject: string } => !!x);
     if (pairs.length === 0) return [];
 
+    const now = new Date();
+    const tasks = DELEGATION_TASKS.filter((t) => t.permissions.some((p) => permissions.includes(p))).map((t) => t.id);
     const users = await this.prisma.user.findMany({
       where: {
         status: 'ACTIVE',
-        role: { permissions: { some: { permission: { OR: pairs } } } },
+        OR: [
+          { role: { permissions: { some: { permission: { OR: pairs } } } } },
+          {
+            receivedGrants: {
+              some: {
+                task: { in: tasks },
+                revokedAt: null,
+                startsAt: { lte: now },
+                expiresAt: { gt: now },
+                grantedBy: { status: 'ACTIVE' },
+              },
+            },
+          },
+        ],
       },
       select: { id: true },
     });
@@ -203,6 +224,39 @@ export class SystemNotificationsService {
   // ==========================================
   // EVENT LISTENERS DEL SISTEMA (EventEmitter2)
   // ==========================================
+
+  @OnEvent('delegation.created')
+  async handleDelegationCreated(d: DelegationEvent) {
+    // El último día es el anterior a la medianoche en que vence.
+    const until = dayLabel(new Date(d.expiresAt.getTime() - 1));
+    const from = d.startsAt > new Date() ? `Desde el ${dayLabel(d.startsAt)} y hasta` : 'Hasta';
+    await this.createNotification(d.userId, {
+      type: SystemNotificationType.INFO,
+      title: `Te delegaron: ${d.taskLabel}`,
+      message: `${from} el ${until} puedes hacer esta tarea en el panel web, con tu misma cuenta.`,
+      link: d.link,
+    });
+  }
+
+  @OnEvent('delegation.expiring')
+  async handleDelegationExpiring(d: DelegationEvent) {
+    await this.createNotification(d.userId, {
+      type: SystemNotificationType.WARNING,
+      title: `Mañana termina: ${d.taskLabel}`,
+      message: 'Mañana es tu último día con esta tarea delegada. Si necesitas más tiempo, habla con Dirección.',
+      link: d.link,
+    });
+  }
+
+  @OnEvent('delegation.revoked')
+  async handleDelegationRevoked(d: DelegationEvent) {
+    await this.createNotification(d.userId, {
+      type: SystemNotificationType.INFO,
+      title: `Terminó tu tarea: ${d.taskLabel}`,
+      message: 'Dirección retiró esta tarea delegada. Tu cuenta sigue funcionando como siempre.',
+      link: '/dashboard',
+    });
+  }
 
   @OnEvent('identity.massive.completed')
   async handleIdentityCompleted(payload: {

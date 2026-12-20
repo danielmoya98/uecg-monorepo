@@ -15,7 +15,7 @@ function CourseSelector({ academicYearId }: { academicYearId: string }) {
 
     const { data, isLoading } = useQuery({
         queryKey: ["classrooms_enrollment", academicYearId],
-        queryFn: () => ClassroomsService.getAll(1, 100, "", academicYearId),
+        queryFn: () => ClassroomsService.getAll(1, 100, "", academicYearId, undefined, undefined, undefined, true),
         enabled: !!academicYearId,
     });
 

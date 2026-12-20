@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
+import { useRouteContext } from '@tanstack/react-router'
 import {
   LayoutDashboard,
   FileDown,
@@ -29,6 +30,11 @@ export const AttendanceHeader = ({
   canJustify,
 }: AttendanceHeaderProps) => {
   const [exportOpen, setExportOpen] = useState(false)
+  // La tarea delegada «Asistencia y justificaciones» no incluye las salidas.
+  const { can } = useRouteContext({ from: '/_authenticated' })
+  const managesDepartures = can('manage:all', 'Departure')
+  const seesDepartures = managesDepartures || can('read:all', 'Departure')
+  const recordsDepartures = managesDepartures || can('create:any', 'Departure')
   // Contador de solicitudes de tutores pendientes (misma consulta que la bandeja).
   const { data: pending = [] } = useQuery({
     queryKey: ['attendance_pending_justifications'],
@@ -56,14 +62,18 @@ export const AttendanceHeader = ({
           },
         ]
       : []),
-    { id: 'departures-history', label: 'Salidas', icon: History },
+    ...(seesDepartures ? [{ id: 'departures-history' as const, label: 'Salidas', icon: History }] : []),
   ]
   // Herramientas operativas: agrupadas en un menú para no saturar la barra.
   const tools: TabDef[] = [
     { id: 'monitor', label: 'Monitor por Aula', icon: Users },
     { id: 'scanner', label: 'Estación QR', icon: QrCode },
-    { id: 'departures', label: 'Retiro y Portería', icon: ShieldCheck },
-    { id: 'hallway', label: 'Inspector Pasillo', icon: Compass },
+    ...(recordsDepartures
+      ? [
+          { id: 'departures' as const, label: 'Retiro y Portería', icon: ShieldCheck },
+          { id: 'hallway' as const, label: 'Inspector Pasillo', icon: Compass },
+        ]
+      : []),
   ]
   const activeTool = tools.find((t) => t.id === activeTab)
   const [menuOpen, setMenuOpen] = useState(false)

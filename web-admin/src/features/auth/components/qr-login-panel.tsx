@@ -5,6 +5,7 @@ import { m } from 'framer-motion'
 import { toast } from 'sonner'
 import { queryClient } from '@/app/providers/query-client'
 import { AuthService } from '../api/auth.service'
+import { MOBILE_ONLY_MESSAGE, withLiveAccess } from '../lib/panel-access'
 import type { AuthUser } from '../types/auth.types'
 import { Button } from '@/shared/ui'
 
@@ -23,11 +24,19 @@ export function QrLoginPanel() {
   const pollingRef = useRef<ReturnType<typeof setInterval> | null>(null)
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null)
 
-  const handleAuthorizedLogin = useCallback(async (user: AuthUser) => {
+  const handleAuthorizedLogin = useCallback(async (authorized: AuthUser) => {
     setIsAuthorized(true)
     if (pollingRef.current) clearInterval(pollingRef.current)
     if (timerRef.current) clearInterval(timerRef.current)
 
+    const user = await withLiveAccess(authorized)
+    if (!user) {
+      await AuthService.logout().catch(() => undefined)
+      toast.error(MOBILE_ONLY_MESSAGE)
+      setIsAuthorized(false)
+      setTimeLeft(0)
+      return
+    }
     AuthService.saveSessionMetadata(user)
     document.cookie = 'uecg_is_logged_in=true; path=/; max-age=28800; SameSite=Lax'
     queryClient.clear()

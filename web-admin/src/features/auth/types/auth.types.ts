@@ -4,6 +4,17 @@ export interface AuthUser {
   email: string
   role: string
   permissions: string[]
+  /** Tareas delegadas vigentes (sus permisos ya están en `permissions`). */
+  delegations?: ActiveDelegation[]
+}
+
+export interface ActiveDelegation {
+  id: string
+  task: string
+  label: string
+  /** Pantalla del panel donde se hace. */
+  link: string
+  expiresAt: string
 }
 
 /** POST /auth/setup-initial-director: primer director + datos de la institución. */

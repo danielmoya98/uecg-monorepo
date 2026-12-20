@@ -44,6 +44,8 @@ const RULES: Rule[] = [
   ['POST', /\/users\/[^/]+\/reset-password$/, 'USUARIOS Y ROLES', 'USER_RESET_PASSWORD', 'Restableció la contraseña de un usuario'],
   ['POST', /\/users\/[^/]+\/handover$/, 'USUARIOS Y ROLES', 'USER_HANDOVER', 'Traspasó materias y asesorías a otro docente'],
   ['PATCH', /\/users\/[^/]+\/reactivate$/,'USUARIOS Y ROLES', 'USER_REACTIVATE', 'Reactivó una cuenta de usuario'],
+  ['POST', /\/delegations$/, 'USUARIOS Y ROLES', 'DELEGATION_CREATE', 'Delegó una tarea por un tiempo'],
+  ['PATCH', /\/delegations\/[^/]+\/revoke$/, 'USUARIOS Y ROLES', 'DELEGATION_REVOKE', 'Quitó una tarea delegada'],
   ['POST', /\/users$/, 'USUARIOS Y ROLES', 'USER_CREATE', 'Creó un usuario'],
   ['PATCH', /\/users\/[^/]+$/, 'USUARIOS Y ROLES', 'USER_UPDATE', 'Actualizó un usuario'],
   ['DELETE', /\/users\/[^/]+$/, 'USUARIOS Y ROLES', 'USER_DEACTIVATE', 'Desactivó una cuenta de usuario'],

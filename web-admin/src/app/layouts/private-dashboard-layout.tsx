@@ -1,5 +1,6 @@
 import React, { useMemo } from 'react'
 import { Moon, Palette, Sun } from 'lucide-react'
+import { DelegationBanner } from '@/features/delegations/components/delegation-banner'
 import { m } from 'framer-motion'
 import { useLocation, useRouteContext } from '@tanstack/react-router'
 import { Sidebar } from '@/shared/ui/layout/sidebar'
@@ -72,6 +73,7 @@ export function PrivateDashboardLayout({ children }: Props) {
         <KeyboardShortcutsDialog />
         <WorkingYearBanner />
         <SeasonBanner />
+        <DelegationBanner />
         {/* Contenedor Principal con Transición Suave Suiza */}
         <main className="flex-1 overflow-x-hidden overflow-y-auto p-4 sm:p-6 lg:p-8 relative">
           {/* Solo entrada (sin esperar la salida de la página anterior): antes `mode="wait"`

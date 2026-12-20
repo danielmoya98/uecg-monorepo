@@ -23,7 +23,7 @@ export const AttendanceService = {
   },
 
   getClassrooms: async () => {
-    const response = await api.get('/classrooms')
+    const response = await api.get('/classrooms', { params: { scope: 'all' } })
     return response.data.data !== undefined ? response.data.data : response.data
   },
 
@@ -105,7 +105,7 @@ export const AttendanceService = {
   },
 
   getDailySchedule: async (date: string): Promise<DailyBlock[]> => {
-    const response = await api.get(`/attendance/schedule?date=${date}`)
+    const response = await api.get(`/attendance/schedule?date=${date}&scope=all`)
     return response.data.data !== undefined ? response.data.data : response.data
   },
 

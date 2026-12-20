@@ -275,7 +275,11 @@ export class AttendanceService {
   // ==========================================
   // 👨‍🏫 RUTAS DEL DOCENTE (MAGIA DE BLOQUES)
   // ==========================================
-  async getDailySchedule(date: string, user: AuthenticatedUser) {
+  /**
+   * Bloques del día. Quien también dicta clases recibe los suyos salvo que pida `all`: un docente
+   * con la asistencia delegada no debe perder su propia lista en la app.
+   */
+  async getDailySchedule(date: string, user: AuthenticatedUser, all = false) {
     // "YYYY-MM-DD" se interpreta como UTC: con getDay() (hora local) un servidor en
     // UTC-4 devolvía el día anterior y mostraba el horario equivocado.
     const dayOfWeek = /^\d{4}-\d{2}-\d{2}/.test(date)
@@ -286,8 +290,9 @@ export class AttendanceService {
     const permissions = user.permissions || [];
     const isPowerUser =
       permissions.includes(SystemPermissions.MANAGE_ALL) ||
-      permissions.includes(SystemPermissions.READ_ALL_ATTENDANCE) ||
-      permissions.includes(SystemPermissions.MANAGE_ALL_ATTENDANCE);
+      ((all || !permissions.includes(SystemPermissions.CREATE_OWN_ATTENDANCE)) &&
+        (permissions.includes(SystemPermissions.READ_ALL_ATTENDANCE) ||
+          permissions.includes(SystemPermissions.MANAGE_ALL_ATTENDANCE)));
 
     // 🔄 Obtener asignaciones donde el usuario es titular o suplente activo hoy
     let substituteAssignmentIds: string[] = [];
@@ -890,7 +895,12 @@ export class AttendanceService {
       : dto.classPeriodId
         ? [dto.classPeriodId]
         : [];
-    const blocks: any[] = await this.getDailySchedule(todayIso, user);
+    const blocks: any[] = await this.getDailySchedule(
+      todayIso,
+      user,
+      // Si eligió la clase, puede ser de otro docente cuando gestiona la asistencia de todos.
+      !!(dto.classroomId || dto.teacherAssignmentId),
+    );
     const candidates = blocks.filter(
       (b) =>
         (!dto.classroomId || b.classroomId === dto.classroomId) &&

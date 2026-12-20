@@ -100,6 +100,29 @@ model Permission {
   @@map("permissions")
 }
 
+// Delegación temporal: una tarea (DELEGATION_TASKS), a una persona, entre dos fechas.
+// Vence sola: JwtStrategy filtra por fecha en cada petición.
+model PermissionGrant {
+  id          String    @id @default(uuid())
+  userId      String    @map("user_id")
+  grantedById String    @map("granted_by_id")
+  task        String
+  reason      String
+  startsAt    DateTime  @map("starts_at")
+  expiresAt   DateTime  @map("expires_at")
+  revokedAt   DateTime? @map("revoked_at")
+  revokedById String?   @map("revoked_by_id")
+  createdAt   DateTime  @default(now()) @map("created_at")
+
+  user      User  @relation("GrantReceiver", fields: [userId], references: [id], onDelete: Cascade)
+  grantedBy User  @relation("GrantGiver", fields: [grantedById], references: [id], onDelete: Cascade)
+  revokedBy User? @relation("GrantRevoker", fields: [revokedById], references: [id], onDelete: SetNull)
+
+  @@index([userId, expiresAt])
+  @@index([expiresAt])
+  @@map("permission_grants")
+}
+
 model RolePermission {
   roleId       String @map("role_id")
   permissionId String @map("permission_id")
@@ -198,6 +221,9 @@ model User {
   sessions            UserSession[]
   reviewedDataUpdates DataUpdateRequest[] @relation("ReviewedDataUpdates")
   notifications       Notification[]
+  receivedGrants      PermissionGrant[] @relation("GrantReceiver")
+  givenGrants         PermissionGrant[] @relation("GrantGiver")
+  revokedGrants       PermissionGrant[] @relation("GrantRevoker")
   noticeBroadcasts    NoticeBroadcast[]
   calendarSeasonsCreated CalendarSeason[]       @relation("CalendarSeasonCreatedBy")
   calendarSeasonsUpdated CalendarSeason[]       @relation("CalendarSeasonUpdatedBy")

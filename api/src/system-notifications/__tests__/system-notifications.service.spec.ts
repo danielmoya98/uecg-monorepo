@@ -125,7 +125,11 @@ describe('SystemNotificationsService', () => {
         expect.objectContaining({
           where: {
             status: 'ACTIVE',
-            role: { permissions: { some: { permission: { OR: [{ action: 'manage:all', subject: 'Attendance' }] } } } },
+            OR: [
+              { role: { permissions: { some: { permission: { OR: [{ action: 'manage:all', subject: 'Attendance' }] } } } } },
+              // También a quien tiene la tarea delegada y vigente.
+              { receivedGrants: { some: expect.objectContaining({ task: { in: ['ATTENDANCE'] }, revokedAt: null }) } },
+            ],
           },
         }),
       );

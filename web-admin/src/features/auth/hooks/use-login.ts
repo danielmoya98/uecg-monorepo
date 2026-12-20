@@ -4,11 +4,9 @@ import { useMutation } from '@tanstack/react-query'
 import type { AxiosError } from 'axios'
 import { queryClient } from '@/app/providers/query-client'
 import { AuthService } from '../api/auth.service'
+import { MOBILE_ONLY_MESSAGE, withLiveAccess } from '../lib/panel-access'
 import type { AuthUser, LoginPayload, LoginResponse } from '../types/auth.types'
 import { apiErrorMessage } from '@/shared/api/api-error'
-
-// Roles cuyo acceso es exclusivamente la app móvil.
-const MOBILE_ONLY_ROLES = ['PADRE', 'ESTUDIANTE', 'PORTERO']
 
 interface ApiError {
   message?: string | string[]
@@ -29,16 +27,17 @@ export function useLogin() {
         return
       }
 
-      if (result.status === 'SUCCESS' && MOBILE_ONLY_ROLES.includes(result.user?.role ?? '')) {
-        // Cerramos la sesión recién abierta: este rol opera solo desde la app móvil.
-        await AuthService.logout().catch(() => undefined)
-        toast.error('Tu perfil utiliza la aplicación móvil. El panel web es solo para el personal administrativo y docente.')
-        return
-      }
-
       if (result.status === 'SUCCESS') {
+        const user = await withLiveAccess(result.user as AuthUser)
+        if (!user) {
+          // Cerramos la sesión recién abierta: este rol opera solo desde la app móvil.
+          await AuthService.logout().catch(() => undefined)
+          toast.error(MOBILE_ONLY_MESSAGE)
+          return
+        }
+
         // 1. Guardamos la sesión (detona el storage-update automáticamente)
-        AuthService.saveSessionMetadata(result.user as AuthUser)
+        AuthService.saveSessionMetadata(user)
         document.cookie = 'uecg_is_logged_in=true; path=/; max-age=28800; SameSite=Lax'
 
         // 2. Limpiamos la caché vieja de consultas
@@ -47,7 +46,7 @@ export function useLogin() {
         // 3. Forzamos la re-evaluación síncrona
         await router.invalidate()
 
-        toast.success(`Bienvenido ${result.user?.fullName}`)
+        toast.success(`Bienvenido ${user.fullName}`)
 
         // 🟢 SOLUCIÓN SIN PARPADEO: Navegación suave interna por transiciones de memoria de la SPA
         navigate({ to: '/dashboard' })

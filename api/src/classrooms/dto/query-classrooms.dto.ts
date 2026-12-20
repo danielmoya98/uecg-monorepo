@@ -1,4 +1,4 @@
-import { IsOptional, IsUUID, IsEnum } from 'class-validator';
+import { IsOptional, IsUUID, IsEnum, IsIn } from 'class-validator';
 import { ApiPropertyOptional } from '@nestjs/swagger';
 import { PaginationDto } from '../../common/dto/pagination.dto';
 import { EducationLevel, Shift } from '../../../prisma/generated/client';
@@ -29,4 +29,9 @@ export class QueryClassroomsDto extends PaginationDto {
   @IsEnum(Shift, { message: 'Turno inválido' })
   @IsOptional()
   shift?: Shift;
+
+  @ApiPropertyOptional({ enum: ['all'], description: 'Todos los cursos, para quien inscribe o revisa la asistencia' })
+  @IsOptional()
+  @IsIn(['all'])
+  scope?: 'all';
 }

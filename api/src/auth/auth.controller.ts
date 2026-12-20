@@ -511,6 +511,7 @@ export class AuthController {
         email: user.email,
         role: user.role,
         permissions: user.permissions,
+        delegations: user.delegations ?? [],
         ...standing,
       },
     };

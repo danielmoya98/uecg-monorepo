@@ -28,6 +28,17 @@ const CLASSROOM_SORT: SortColumns<Prisma.ClassroomOrderByWithRelationInput> = {
   advisor: (dir) => [{ advisor: { fullName: dir } }, { level: 'asc' }, { grade: 'asc' }, { section: 'asc' }],
 };
 
+/**
+ * Permisos con los que `?scope=all` entrega todos los cursos (inscribir o revisar asistencia).
+ * Hay que pedirlo: un docente con una tarea delegada sigue viendo solo los suyos en su libreta y en la app.
+ */
+const SEES_ALL_CLASSROOMS: string[] = [
+  SystemPermissions.READ_ALL_ENROLLMENT,
+  SystemPermissions.WRITE_ANY_ENROLLMENT,
+  SystemPermissions.READ_ALL_ATTENDANCE,
+  SystemPermissions.MANAGE_ALL_ATTENDANCE,
+];
+
 @Injectable()
 export class ClassroomsService {
   private readonly logger = new Logger(ClassroomsService.name);
@@ -170,10 +181,13 @@ export class ClassroomsService {
       academicYearId?: string;
       level?: string;
       shift?: string;
+      scope?: 'all';
     },
     user: any,
   ) {
-    const cacheKey = this.getClassroomsCacheKey(query, user.userId);
+    // Con una tarea delegada, la misma persona pasa a ver todos los cursos y luego deja de verlos.
+    const seesAll = SEES_ALL_CLASSROOMS.some((p) => user.permissions?.includes(p));
+    const cacheKey = this.getClassroomsCacheKey(query, seesAll ? `${user.userId}:all` : user.userId);
 
     // ======================================================
     // CACHE HIT
@@ -197,7 +211,8 @@ export class ClassroomsService {
 
     const isPowerUser =
       permissions.includes(SystemPermissions.MANAGE_ALL) ||
-      permissions.includes(SystemPermissions.MANAGE_ALL_CLASSROOM);
+      permissions.includes(SystemPermissions.MANAGE_ALL_CLASSROOM) ||
+      (query.scope === 'all' && SEES_ALL_CLASSROOMS.some((p) => permissions.includes(p)));
 
     const whereCondition: any = {
       AND: [

@@ -96,3 +96,49 @@ describe('JwtStrategy · sesión y rol vigentes', () => {
   });
 });
 
+
+describe('JwtStrategy · tareas delegadas', () => {
+  const NOTICE = 'manage:all:Notice';
+  const grant = (over = {}) => ({
+    id: 'g1',
+    task: 'NOTICES',
+    expiresAt: new Date(Date.now() + 60_000),
+    grantedBy: { status: 'ACTIVE', role: { name: 'DIRECTOR' } },
+    ...over,
+  });
+  const validate = async (g: unknown[], role = 'SECRETARIA', directorPermissions = [NOTICE]) => {
+    const { strategy, prisma, cache } = build([], ['read:own:Student']);
+    await cache.set(rolePermissionsCacheKey('DIRECTOR'), directorPermissions);
+    await cache.set(rolePermissionsCacheKey('PADRE'), []);
+    prisma.studentGuardian = { count: jest.fn(async () => 1) };
+    prisma.userSession.findUnique.mockResolvedValue({
+      userId: 'u1',
+      user: { status: 'ACTIVE', role: { name: role }, receivedGrants: g },
+    });
+    return { user: await strategy.validate({ ...payload, sessionId: 's1' }), prisma };
+  };
+
+  it('suma sus permisos a los del rol y solo pide a la BD las vigentes ahora', async () => {
+    const { user, prisma } = await validate([grant()]);
+    expect(user.permissions).toEqual(['read:own:Student', NOTICE]);
+    expect(user.delegations).toEqual([expect.objectContaining({ id: 'g1', task: 'NOTICES', label: 'Publicar avisos' })]);
+    const { where } = prisma.userSession.findUnique.mock.calls[0][0].select.user.select.receivedGrants;
+    expect(where).toEqual({ revokedAt: null, startsAt: { lte: expect.any(Date) }, expiresAt: { gt: expect.any(Date) } });
+  });
+
+  it('sin delegaciones vigentes queda solo con su rol, sin cerrar la sesión', async () => {
+    const { user } = await validate([]);
+    expect(user.permissions).toEqual(['read:own:Student']);
+  });
+
+  it.each([
+    ['quien la dio está de baja', [grant({ grantedBy: { status: 'INACTIVE', role: { name: 'DIRECTOR' } } })], 'SECRETARIA', [NOTICE]],
+    ['quien la dio perdió el permiso', [grant()], 'SECRETARIA', ['read:all:Student']],
+    ['la tarea ya no existe', [grant({ task: 'OTRA' })], 'SECRETARIA', [NOTICE]],
+    ['la persona pasó a ser tutor', [grant()], 'PADRE', [NOTICE]],
+  ])('no rige si %s', async (_caso, grants, role, director) => {
+    const { user } = await validate(grants as unknown[], role as string, director as string[]);
+    expect(user.permissions).not.toContain(NOTICE);
+    expect(user.delegations).toEqual([]);
+  });
+});

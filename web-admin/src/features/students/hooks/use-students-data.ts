@@ -22,7 +22,7 @@ export const useStudentsData = () => {
   // 2. Obtener cursos del año académico activo para filtros
   const { data: classroomsResponse } = useQuery({
     queryKey: ["classrooms_for_filters", academicYearId],
-    queryFn: () => ClassroomsService.getAll(1, 200, "", academicYearId),
+    queryFn: () => ClassroomsService.getAll(1, 200, "", academicYearId, undefined, undefined, undefined, true),
     enabled: !!academicYearId,
     staleTime: 5 * 60 * 1000,
   });
