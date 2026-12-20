@@ -12,15 +12,16 @@ vi.mock('@/features/identity/providers/socket-provider', () => ({ useSocket: () 
 vi.mock('@/shared/utils/sound', () => ({ playNotificationSound: vi.fn() }))
 
 const getAll = vi.fn()
-const markAsRead = vi.fn()
+const setRead = vi.fn()
 vi.mock('../api/notifications.service', () => ({
   NotificationsService: {
     getAll: (...a: unknown[]) => getAll(...a),
-    markAsRead: (...a: unknown[]) => markAsRead(...a),
+    setRead: (...a: unknown[]) => setRead(...a),
     markAllAsRead: vi.fn(),
   },
 }))
 
+import { useNotificationActions } from '../hooks/use-notification-actions'
 import { useNotifications } from '../hooks/use-notifications'
 
 const n = (id: string, read = false) => ({ id, userId: 'u', type: 'INFO', title: id, message: '', read, createdAt: '' })
@@ -28,13 +29,13 @@ const n = (id: string, read = false) => ({ id, userId: 'u', type: 'INFO', title:
 function setup() {
   const qc = new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } })
   const wrapper = ({ children }: { children: ReactNode }) => <QueryClientProvider client={qc}>{children}</QueryClientProvider>
-  return renderHook(() => useNotifications(), { wrapper })
+  return renderHook(() => ({ ...useNotifications(), ...useNotificationActions() }), { wrapper })
 }
 
 beforeEach(() => {
   listeners.clear()
   getAll.mockReset().mockResolvedValue({ notifications: [n('a'), n('b', true)], unreadCount: 1 })
-  markAsRead.mockReset()
+  setRead.mockReset()
 })
 
 describe('useNotifications', () => {
@@ -52,10 +53,10 @@ describe('useNotifications', () => {
 
   it('marcar como leída es optimista y se revierte si la API falla', async () => {
     let fail!: (e: Error) => void
-    markAsRead.mockReturnValue(new Promise((_, rej) => (fail = rej)))
+    setRead.mockReturnValue(new Promise((_, rej) => (fail = rej)))
     const { result } = setup()
     await waitFor(() => expect(result.current.unreadCount).toBe(1))
-    act(() => result.current.markAsRead('a'))
+    act(() => result.current.setRead([result.current.notifications[0]], true))
     await waitFor(() => expect(result.current.unreadCount).toBe(0))
     getAll.mockResolvedValue({ notifications: [n('a'), n('b', true)], unreadCount: 1 })
     act(() => fail(new Error('500')))

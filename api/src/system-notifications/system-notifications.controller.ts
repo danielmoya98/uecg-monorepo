@@ -22,6 +22,7 @@ import { SystemPermissions } from '../auth/constants/permissions.constant';
 import { NoticeBroadcastsService } from './notice-broadcasts.service';
 import { BroadcastNoticeDto, PreviewNoticeDto } from './dto/broadcast-notice.dto';
 import { SystemNotificationsService } from './system-notifications.service';
+import { NotificationCategoryDto, NotificationCenterQueryDto, SetReadDto } from './dto/notification-center.dto';
 import { CreateSystemNotificationDto } from './dto/create-system-notification.dto';
 
 @ApiTags('Notificaciones del Sistema')
@@ -44,6 +45,18 @@ export class SystemNotificationsController {
     return this.notificationsService.getUserNotifications(req.user.userId, take);
   }
 
+  @Get('center')
+  @ApiOperation({ summary: 'Historial completo del usuario, con filtros y no leídas por categoría' })
+  center(@Req() req: any, @Query() query: NotificationCenterQueryDto) {
+    return this.notificationsService.center(req.user.userId, query);
+  }
+
+  @Patch('status')
+  @ApiOperation({ summary: 'Marca varias notificaciones propias como leídas o no leídas' })
+  setRead(@Req() req: any, @Body() dto: SetReadDto) {
+    return this.notificationsService.setRead(req.user.userId, dto.ids, dto.read);
+  }
+
   @Patch(':id/read')
   @ApiOperation({ summary: 'Marca una notificación individual como leída' })
   markAsRead(
@@ -55,8 +68,8 @@ export class SystemNotificationsController {
 
   @Patch('read-all')
   @ApiOperation({ summary: 'Marca todas las notificaciones pendientes del usuario como leídas' })
-  markAllAsRead(@Req() req: any) {
-    return this.notificationsService.markAllAsRead(req.user.userId);
+  markAllAsRead(@Req() req: any, @Query() query: NotificationCategoryDto) {
+    return this.notificationsService.markAllAsRead(req.user.userId, query.category);
   }
 
   @Post('test')

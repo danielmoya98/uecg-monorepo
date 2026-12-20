@@ -946,6 +946,13 @@ export type EnumSystemNotificationTypeFilter<$PrismaModel = never> = {
   not?: Prisma.NestedEnumSystemNotificationTypeFilter<$PrismaModel> | $Enums.SystemNotificationType
 }
 
+export type EnumNotificationCategoryFilter<$PrismaModel = never> = {
+  equals?: $Enums.NotificationCategory | Prisma.EnumNotificationCategoryFieldRefInput<$PrismaModel>
+  in?: $Enums.NotificationCategory[] | Prisma.ListEnumNotificationCategoryFieldRefInput<$PrismaModel>
+  notIn?: $Enums.NotificationCategory[] | Prisma.ListEnumNotificationCategoryFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumNotificationCategoryFilter<$PrismaModel> | $Enums.NotificationCategory
+}
+
 export type EnumSystemNotificationTypeWithAggregatesFilter<$PrismaModel = never> = {
   equals?: $Enums.SystemNotificationType | Prisma.EnumSystemNotificationTypeFieldRefInput<$PrismaModel>
   in?: $Enums.SystemNotificationType[] | Prisma.ListEnumSystemNotificationTypeFieldRefInput<$PrismaModel>
@@ -954,6 +961,16 @@ export type EnumSystemNotificationTypeWithAggregatesFilter<$PrismaModel = never>
   _count?: Prisma.NestedIntFilter<$PrismaModel>
   _min?: Prisma.NestedEnumSystemNotificationTypeFilter<$PrismaModel>
   _max?: Prisma.NestedEnumSystemNotificationTypeFilter<$PrismaModel>
+}
+
+export type EnumNotificationCategoryWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.NotificationCategory | Prisma.EnumNotificationCategoryFieldRefInput<$PrismaModel>
+  in?: $Enums.NotificationCategory[] | Prisma.ListEnumNotificationCategoryFieldRefInput<$PrismaModel>
+  notIn?: $Enums.NotificationCategory[] | Prisma.ListEnumNotificationCategoryFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumNotificationCategoryWithAggregatesFilter<$PrismaModel> | $Enums.NotificationCategory
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumNotificationCategoryFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumNotificationCategoryFilter<$PrismaModel>
 }
 
 export type EnumExtensionRequestStatusFilter<$PrismaModel = never> = {
@@ -1904,6 +1921,13 @@ export type NestedEnumSystemNotificationTypeFilter<$PrismaModel = never> = {
   not?: Prisma.NestedEnumSystemNotificationTypeFilter<$PrismaModel> | $Enums.SystemNotificationType
 }
 
+export type NestedEnumNotificationCategoryFilter<$PrismaModel = never> = {
+  equals?: $Enums.NotificationCategory | Prisma.EnumNotificationCategoryFieldRefInput<$PrismaModel>
+  in?: $Enums.NotificationCategory[] | Prisma.ListEnumNotificationCategoryFieldRefInput<$PrismaModel>
+  notIn?: $Enums.NotificationCategory[] | Prisma.ListEnumNotificationCategoryFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumNotificationCategoryFilter<$PrismaModel> | $Enums.NotificationCategory
+}
+
 export type NestedEnumSystemNotificationTypeWithAggregatesFilter<$PrismaModel = never> = {
   equals?: $Enums.SystemNotificationType | Prisma.EnumSystemNotificationTypeFieldRefInput<$PrismaModel>
   in?: $Enums.SystemNotificationType[] | Prisma.ListEnumSystemNotificationTypeFieldRefInput<$PrismaModel>
@@ -1912,6 +1936,16 @@ export type NestedEnumSystemNotificationTypeWithAggregatesFilter<$PrismaModel = 
   _count?: Prisma.NestedIntFilter<$PrismaModel>
   _min?: Prisma.NestedEnumSystemNotificationTypeFilter<$PrismaModel>
   _max?: Prisma.NestedEnumSystemNotificationTypeFilter<$PrismaModel>
+}
+
+export type NestedEnumNotificationCategoryWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.NotificationCategory | Prisma.EnumNotificationCategoryFieldRefInput<$PrismaModel>
+  in?: $Enums.NotificationCategory[] | Prisma.ListEnumNotificationCategoryFieldRefInput<$PrismaModel>
+  notIn?: $Enums.NotificationCategory[] | Prisma.ListEnumNotificationCategoryFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumNotificationCategoryWithAggregatesFilter<$PrismaModel> | $Enums.NotificationCategory
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumNotificationCategoryFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumNotificationCategoryFilter<$PrismaModel>
 }
 
 export type NestedEnumExtensionRequestStatusFilter<$PrismaModel = never> = {

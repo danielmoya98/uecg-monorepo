@@ -202,7 +202,7 @@ export class GradeExtensionRequestsService {
         type: 'ACTION_REQUIRED' as never,
         title,
         message,
-        link: '/grades',
+        link: '/grades?panel=extensions',
       });
     } catch {
       /* noop */

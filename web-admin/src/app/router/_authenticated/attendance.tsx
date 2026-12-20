@@ -1,4 +1,5 @@
 import { createFileRoute, redirect } from '@tanstack/react-router'
+import { listSearch } from '@/shared/lib/url-filters'
 import { notifyAccessDenied } from '@/shared/lib/access-denied'
 
 export const Route = createFileRoute('/_authenticated/attendance')({
@@ -13,5 +14,6 @@ export const Route = createFileRoute('/_authenticated/attendance')({
       throw redirect({ to: '/dashboard' })
     }
   },
+  validateSearch: listSearch('tab'),
   gcTime: 0,
 })

@@ -28,6 +28,7 @@ export type NotificationMinAggregateOutputType = {
   id: string | null
   userId: string | null
   type: $Enums.SystemNotificationType | null
+  category: $Enums.NotificationCategory | null
   title: string | null
   message: string | null
   link: string | null
@@ -39,6 +40,7 @@ export type NotificationMaxAggregateOutputType = {
   id: string | null
   userId: string | null
   type: $Enums.SystemNotificationType | null
+  category: $Enums.NotificationCategory | null
   title: string | null
   message: string | null
   link: string | null
@@ -50,6 +52,7 @@ export type NotificationCountAggregateOutputType = {
   id: number
   userId: number
   type: number
+  category: number
   title: number
   message: number
   link: number
@@ -64,6 +67,7 @@ export type NotificationMinAggregateInputType = {
   id?: true
   userId?: true
   type?: true
+  category?: true
   title?: true
   message?: true
   link?: true
@@ -75,6 +79,7 @@ export type NotificationMaxAggregateInputType = {
   id?: true
   userId?: true
   type?: true
+  category?: true
   title?: true
   message?: true
   link?: true
@@ -86,6 +91,7 @@ export type NotificationCountAggregateInputType = {
   id?: true
   userId?: true
   type?: true
+  category?: true
   title?: true
   message?: true
   link?: true
@@ -171,6 +177,7 @@ export type NotificationGroupByOutputType = {
   id: string
   userId: string
   type: $Enums.SystemNotificationType
+  category: $Enums.NotificationCategory
   title: string
   message: string
   link: string | null
@@ -204,6 +211,7 @@ export type NotificationWhereInput = {
   id?: Prisma.StringFilter<"Notification"> | string
   userId?: Prisma.StringFilter<"Notification"> | string
   type?: Prisma.EnumSystemNotificationTypeFilter<"Notification"> | $Enums.SystemNotificationType
+  category?: Prisma.EnumNotificationCategoryFilter<"Notification"> | $Enums.NotificationCategory
   title?: Prisma.StringFilter<"Notification"> | string
   message?: Prisma.StringFilter<"Notification"> | string
   link?: Prisma.StringNullableFilter<"Notification"> | string | null
@@ -217,6 +225,7 @@ export type NotificationOrderByWithRelationInput = {
   id?: Prisma.SortOrder
   userId?: Prisma.SortOrder
   type?: Prisma.SortOrder
+  category?: Prisma.SortOrder
   title?: Prisma.SortOrder
   message?: Prisma.SortOrder
   link?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -233,6 +242,7 @@ export type NotificationWhereUniqueInput = Prisma.AtLeast<{
   NOT?: Prisma.NotificationWhereInput | Prisma.NotificationWhereInput[]
   userId?: Prisma.StringFilter<"Notification"> | string
   type?: Prisma.EnumSystemNotificationTypeFilter<"Notification"> | $Enums.SystemNotificationType
+  category?: Prisma.EnumNotificationCategoryFilter<"Notification"> | $Enums.NotificationCategory
   title?: Prisma.StringFilter<"Notification"> | string
   message?: Prisma.StringFilter<"Notification"> | string
   link?: Prisma.StringNullableFilter<"Notification"> | string | null
@@ -246,6 +256,7 @@ export type NotificationOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
   userId?: Prisma.SortOrder
   type?: Prisma.SortOrder
+  category?: Prisma.SortOrder
   title?: Prisma.SortOrder
   message?: Prisma.SortOrder
   link?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -264,6 +275,7 @@ export type NotificationScalarWhereWithAggregatesInput = {
   id?: Prisma.StringWithAggregatesFilter<"Notification"> | string
   userId?: Prisma.StringWithAggregatesFilter<"Notification"> | string
   type?: Prisma.EnumSystemNotificationTypeWithAggregatesFilter<"Notification"> | $Enums.SystemNotificationType
+  category?: Prisma.EnumNotificationCategoryWithAggregatesFilter<"Notification"> | $Enums.NotificationCategory
   title?: Prisma.StringWithAggregatesFilter<"Notification"> | string
   message?: Prisma.StringWithAggregatesFilter<"Notification"> | string
   link?: Prisma.StringNullableWithAggregatesFilter<"Notification"> | string | null
@@ -275,6 +287,7 @@ export type NotificationScalarWhereWithAggregatesInput = {
 export type NotificationCreateInput = {
   id?: string
   type?: $Enums.SystemNotificationType
+  category?: $Enums.NotificationCategory
   title: string
   message: string
   link?: string | null
@@ -288,6 +301,7 @@ export type NotificationUncheckedCreateInput = {
   id?: string
   userId: string
   type?: $Enums.SystemNotificationType
+  category?: $Enums.NotificationCategory
   title: string
   message: string
   link?: string | null
@@ -299,6 +313,7 @@ export type NotificationUncheckedCreateInput = {
 export type NotificationUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   type?: Prisma.EnumSystemNotificationTypeFieldUpdateOperationsInput | $Enums.SystemNotificationType
+  category?: Prisma.EnumNotificationCategoryFieldUpdateOperationsInput | $Enums.NotificationCategory
   title?: Prisma.StringFieldUpdateOperationsInput | string
   message?: Prisma.StringFieldUpdateOperationsInput | string
   link?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -312,6 +327,7 @@ export type NotificationUncheckedUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   type?: Prisma.EnumSystemNotificationTypeFieldUpdateOperationsInput | $Enums.SystemNotificationType
+  category?: Prisma.EnumNotificationCategoryFieldUpdateOperationsInput | $Enums.NotificationCategory
   title?: Prisma.StringFieldUpdateOperationsInput | string
   message?: Prisma.StringFieldUpdateOperationsInput | string
   link?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -324,6 +340,7 @@ export type NotificationCreateManyInput = {
   id?: string
   userId: string
   type?: $Enums.SystemNotificationType
+  category?: $Enums.NotificationCategory
   title: string
   message: string
   link?: string | null
@@ -335,6 +352,7 @@ export type NotificationCreateManyInput = {
 export type NotificationUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   type?: Prisma.EnumSystemNotificationTypeFieldUpdateOperationsInput | $Enums.SystemNotificationType
+  category?: Prisma.EnumNotificationCategoryFieldUpdateOperationsInput | $Enums.NotificationCategory
   title?: Prisma.StringFieldUpdateOperationsInput | string
   message?: Prisma.StringFieldUpdateOperationsInput | string
   link?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -347,6 +365,7 @@ export type NotificationUncheckedUpdateManyInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   type?: Prisma.EnumSystemNotificationTypeFieldUpdateOperationsInput | $Enums.SystemNotificationType
+  category?: Prisma.EnumNotificationCategoryFieldUpdateOperationsInput | $Enums.NotificationCategory
   title?: Prisma.StringFieldUpdateOperationsInput | string
   message?: Prisma.StringFieldUpdateOperationsInput | string
   link?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -369,6 +388,7 @@ export type NotificationCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
   userId?: Prisma.SortOrder
   type?: Prisma.SortOrder
+  category?: Prisma.SortOrder
   title?: Prisma.SortOrder
   message?: Prisma.SortOrder
   link?: Prisma.SortOrder
@@ -381,6 +401,7 @@ export type NotificationMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
   userId?: Prisma.SortOrder
   type?: Prisma.SortOrder
+  category?: Prisma.SortOrder
   title?: Prisma.SortOrder
   message?: Prisma.SortOrder
   link?: Prisma.SortOrder
@@ -392,6 +413,7 @@ export type NotificationMinOrderByAggregateInput = {
   id?: Prisma.SortOrder
   userId?: Prisma.SortOrder
   type?: Prisma.SortOrder
+  category?: Prisma.SortOrder
   title?: Prisma.SortOrder
   message?: Prisma.SortOrder
   link?: Prisma.SortOrder
@@ -445,9 +467,14 @@ export type EnumSystemNotificationTypeFieldUpdateOperationsInput = {
   set?: $Enums.SystemNotificationType
 }
 
+export type EnumNotificationCategoryFieldUpdateOperationsInput = {
+  set?: $Enums.NotificationCategory
+}
+
 export type NotificationCreateWithoutUserInput = {
   id?: string
   type?: $Enums.SystemNotificationType
+  category?: $Enums.NotificationCategory
   title: string
   message: string
   link?: string | null
@@ -459,6 +486,7 @@ export type NotificationCreateWithoutUserInput = {
 export type NotificationUncheckedCreateWithoutUserInput = {
   id?: string
   type?: $Enums.SystemNotificationType
+  category?: $Enums.NotificationCategory
   title: string
   message: string
   link?: string | null
@@ -500,6 +528,7 @@ export type NotificationScalarWhereInput = {
   id?: Prisma.StringFilter<"Notification"> | string
   userId?: Prisma.StringFilter<"Notification"> | string
   type?: Prisma.EnumSystemNotificationTypeFilter<"Notification"> | $Enums.SystemNotificationType
+  category?: Prisma.EnumNotificationCategoryFilter<"Notification"> | $Enums.NotificationCategory
   title?: Prisma.StringFilter<"Notification"> | string
   message?: Prisma.StringFilter<"Notification"> | string
   link?: Prisma.StringNullableFilter<"Notification"> | string | null
@@ -511,6 +540,7 @@ export type NotificationScalarWhereInput = {
 export type NotificationCreateManyUserInput = {
   id?: string
   type?: $Enums.SystemNotificationType
+  category?: $Enums.NotificationCategory
   title: string
   message: string
   link?: string | null
@@ -522,6 +552,7 @@ export type NotificationCreateManyUserInput = {
 export type NotificationUpdateWithoutUserInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   type?: Prisma.EnumSystemNotificationTypeFieldUpdateOperationsInput | $Enums.SystemNotificationType
+  category?: Prisma.EnumNotificationCategoryFieldUpdateOperationsInput | $Enums.NotificationCategory
   title?: Prisma.StringFieldUpdateOperationsInput | string
   message?: Prisma.StringFieldUpdateOperationsInput | string
   link?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -533,6 +564,7 @@ export type NotificationUpdateWithoutUserInput = {
 export type NotificationUncheckedUpdateWithoutUserInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   type?: Prisma.EnumSystemNotificationTypeFieldUpdateOperationsInput | $Enums.SystemNotificationType
+  category?: Prisma.EnumNotificationCategoryFieldUpdateOperationsInput | $Enums.NotificationCategory
   title?: Prisma.StringFieldUpdateOperationsInput | string
   message?: Prisma.StringFieldUpdateOperationsInput | string
   link?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -544,6 +576,7 @@ export type NotificationUncheckedUpdateWithoutUserInput = {
 export type NotificationUncheckedUpdateManyWithoutUserInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   type?: Prisma.EnumSystemNotificationTypeFieldUpdateOperationsInput | $Enums.SystemNotificationType
+  category?: Prisma.EnumNotificationCategoryFieldUpdateOperationsInput | $Enums.NotificationCategory
   title?: Prisma.StringFieldUpdateOperationsInput | string
   message?: Prisma.StringFieldUpdateOperationsInput | string
   link?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -558,6 +591,7 @@ export type NotificationSelect<ExtArgs extends runtime.Types.Extensions.Internal
   id?: boolean
   userId?: boolean
   type?: boolean
+  category?: boolean
   title?: boolean
   message?: boolean
   link?: boolean
@@ -571,6 +605,7 @@ export type NotificationSelectCreateManyAndReturn<ExtArgs extends runtime.Types.
   id?: boolean
   userId?: boolean
   type?: boolean
+  category?: boolean
   title?: boolean
   message?: boolean
   link?: boolean
@@ -584,6 +619,7 @@ export type NotificationSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.
   id?: boolean
   userId?: boolean
   type?: boolean
+  category?: boolean
   title?: boolean
   message?: boolean
   link?: boolean
@@ -597,6 +633,7 @@ export type NotificationSelectScalar = {
   id?: boolean
   userId?: boolean
   type?: boolean
+  category?: boolean
   title?: boolean
   message?: boolean
   link?: boolean
@@ -605,7 +642,7 @@ export type NotificationSelectScalar = {
   createdAt?: boolean
 }
 
-export type NotificationOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "type" | "title" | "message" | "link" | "read" | "metadata" | "createdAt", ExtArgs["result"]["notification"]>
+export type NotificationOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "type" | "category" | "title" | "message" | "link" | "read" | "metadata" | "createdAt", ExtArgs["result"]["notification"]>
 export type NotificationInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
 }
@@ -625,6 +662,7 @@ export type $NotificationPayload<ExtArgs extends runtime.Types.Extensions.Intern
     id: string
     userId: string
     type: $Enums.SystemNotificationType
+    category: $Enums.NotificationCategory
     title: string
     message: string
     link: string | null
@@ -1058,6 +1096,7 @@ export interface NotificationFieldRefs {
   readonly id: Prisma.FieldRef<"Notification", 'String'>
   readonly userId: Prisma.FieldRef<"Notification", 'String'>
   readonly type: Prisma.FieldRef<"Notification", 'SystemNotificationType'>
+  readonly category: Prisma.FieldRef<"Notification", 'NotificationCategory'>
   readonly title: Prisma.FieldRef<"Notification", 'String'>
   readonly message: Prisma.FieldRef<"Notification", 'String'>
   readonly link: Prisma.FieldRef<"Notification", 'String'>

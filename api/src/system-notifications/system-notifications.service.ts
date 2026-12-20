@@ -4,7 +4,10 @@ import { PrismaService } from '../prisma/prisma.service';
 import { RealtimeService } from '../realtime/realtime.service';
 import { FirebaseService } from '../firebase/firebase.service';
 import { CreateSystemNotificationDto } from './dto/create-system-notification.dto';
-import { SystemNotificationType } from '../../prisma/generated/client';
+import { NotificationCategory, Prisma, SystemNotificationType } from '../../prisma/generated/client';
+import { everyWordIn } from '../common/helpers/search-words';
+import { HIGH_PRIORITY, categoryOf } from './notification-category';
+import { MAX_READ_IDS, type NotificationCenterQueryDto } from './dto/notification-center.dto';
 import { activeMemberWhere } from '../common/account-standing';
 import { DELEGATION_TASKS } from '../auth/constants/delegation-tasks.constant';
 import type { DelegationEvent } from '../delegations/delegations.service';
@@ -46,6 +49,41 @@ export class SystemNotificationsService {
     };
   }
 
+  /** Centro de notificaciones: de la más nueva a la más antigua, con cursor (no se repiten si llega otra). */
+  async center(userId: string, query: NotificationCenterQueryDto) {
+    const { category, state, priority, search, cursor, limit = 30 } = query;
+    const where: Prisma.NotificationWhereInput = {
+      userId,
+      category,
+      read: state ? state === 'read' : undefined,
+      type: priority ? (priority === 'high' ? { in: HIGH_PRIORITY } : { notIn: HIGH_PRIORITY }) : undefined,
+      ...everyWordIn(search, (w) => [
+        { title: { contains: w, mode: 'insensitive' } },
+        { message: { contains: w, mode: 'insensitive' } },
+      ]),
+    };
+    const [rows, groups] = await Promise.all([
+      this.prisma.notification.findMany({
+        where,
+        orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
+        take: limit + 1,
+        ...(cursor && { cursor: { id: cursor }, skip: 1 }),
+      }),
+      this.prisma.notification.groupBy({ by: ['category'], where: { userId, read: false }, _count: { _all: true } }),
+    ]);
+    const items = rows.slice(0, limit);
+    return {
+      items,
+      nextCursor: rows.length > limit ? items[items.length - 1].id : null,
+      unread: Object.fromEntries(groups.map((g) => [g.category, g._count._all])),
+    };
+  }
+
+  /** Marca varias como leídas o no leídas; las ajenas se ignoran. */
+  setRead(userId: string, ids: string[], read: boolean) {
+    return this.prisma.notification.updateMany({ where: { userId, id: { in: ids } }, data: { read } });
+  }
+
   /**
    * Marca una notificación como leída verificando propiedad.
    */
@@ -65,13 +103,19 @@ export class SystemNotificationsService {
   }
 
   /**
-   * Marca todas las notificaciones pendientes de un usuario como leídas.
+   * Marca todas las pendientes (o las de una categoría) como leídas. Devuelve cuáles fueron,
+   * para «Deshacer»; si son demasiadas, la lista va vacía.
    */
-  async markAllAsRead(userId: string) {
-    return await this.prisma.notification.updateMany({
-      where: { userId, read: false },
-      data: { read: true },
-    });
+  async markAllAsRead(userId: string, category?: NotificationCategory) {
+    const where = { userId, read: false, category };
+    const pending = await this.prisma.notification.findMany({ where, select: { id: true }, take: MAX_READ_IDS + 1 });
+    if (pending.length > MAX_READ_IDS) {
+      const { count } = await this.prisma.notification.updateMany({ where, data: { read: true } });
+      return { count, ids: [] as string[] };
+    }
+    const ids = pending.map((n) => n.id);
+    const { count } = await this.setRead(userId, ids, true);
+    return { count, ids };
   }
 
   /**
@@ -90,6 +134,7 @@ export class SystemNotificationsService {
       data: {
         userId,
         type: dto.type || SystemNotificationType.INFO,
+        category: dto.category ?? categoryOf(dto),
         title: dto.title,
         message: dto.message,
         link: dto.link,
@@ -232,6 +277,7 @@ export class SystemNotificationsService {
     const from = d.startsAt > new Date() ? `Desde el ${dayLabel(d.startsAt)} y hasta` : 'Hasta';
     await this.createNotification(d.userId, {
       type: SystemNotificationType.INFO,
+      category: NotificationCategory.SYSTEM,
       title: `Te delegaron: ${d.taskLabel}`,
       message: `${from} el ${until} puedes hacer esta tarea en el panel web, con tu misma cuenta.`,
       link: d.link,
@@ -242,6 +288,7 @@ export class SystemNotificationsService {
   async handleDelegationExpiring(d: DelegationEvent) {
     await this.createNotification(d.userId, {
       type: SystemNotificationType.WARNING,
+      category: NotificationCategory.SYSTEM,
       title: `Mañana termina: ${d.taskLabel}`,
       message: 'Mañana es tu último día con esta tarea delegada. Si necesitas más tiempo, habla con Dirección.',
       link: d.link,
@@ -316,7 +363,7 @@ export class SystemNotificationsService {
       type: SystemNotificationType.ACTION_REQUIRED,
       title: 'Solicitud de Cambio de Nota',
       message: `${payload.teacherName} pide corregir la nota${student} en ${payload.subjectName}${course}.`,
-      link: '/grades',
+      link: '/grades?panel=requests',
       metadata: payload,
     });
   }
@@ -384,7 +431,7 @@ export class SystemNotificationsService {
       type: SystemNotificationType.ACTION_REQUIRED,
       title: 'Solicitud de Justificación',
       message: `Un tutor solicitó justificar la inasistencia de ${payload.studentName}${payload.courseName ? ` (${payload.courseName})` : ''}.`,
-      link: '/attendance',
+      link: '/attendance?tab=justifications',
       metadata: payload,
     });
   }

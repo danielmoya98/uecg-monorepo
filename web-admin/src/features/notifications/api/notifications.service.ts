@@ -1,5 +1,8 @@
 import { api } from '@/shared/api/client'
-import type { NotificationsResponse, SystemNotification, SystemNotificationType } from '../types/notifications.types'
+import type {
+  NotificationCategory, NotificationCenterFilters, NotificationCenterPage, NotificationsResponse, SystemNotification,
+  SystemNotificationType,
+} from '../types/notifications.types'
 
 export const NotificationsService = {
   getAll: async (limit = 30): Promise<NotificationsResponse> => {
@@ -7,13 +10,20 @@ export const NotificationsService = {
     return response.data?.data !== undefined ? response.data.data : response.data
   },
 
-  markAsRead: async (id: string): Promise<SystemNotification> => {
-    const response = await api.patch(`/notifications/${id}/read`)
+  center: async (filters: NotificationCenterFilters, cursor?: string): Promise<NotificationCenterPage> => {
+    const params = Object.fromEntries(Object.entries({ ...filters, cursor }).filter(([, v]) => v))
+    const response = await api.get('/notifications/center', { params })
     return response.data?.data !== undefined ? response.data.data : response.data
   },
 
-  markAllAsRead: async (): Promise<{ count: number }> => {
-    const response = await api.patch('/notifications/read-all')
+  setRead: async (ids: string[], read: boolean): Promise<{ count: number }> => {
+    const response = await api.patch('/notifications/status', { ids, read })
+    return response.data?.data !== undefined ? response.data.data : response.data
+  },
+
+  /** `ids`: las que cambiaron, para «Deshacer» (vacío si son demasiadas). */
+  markAllAsRead: async (category?: NotificationCategory): Promise<{ count: number; ids?: string[] }> => {
+    const response = await api.patch('/notifications/read-all', undefined, { params: { category } })
     return response.data?.data !== undefined ? response.data.data : response.data
   },
 

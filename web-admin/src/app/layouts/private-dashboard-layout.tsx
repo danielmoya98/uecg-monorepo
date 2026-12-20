@@ -1,5 +1,5 @@
 import React, { useMemo } from 'react'
-import { Moon, Palette, Sun } from 'lucide-react'
+import { Bell, Moon, Palette, Sun } from 'lucide-react'
 import { DelegationBanner } from '@/features/delegations/components/delegation-banner'
 import { m } from 'framer-motion'
 import { useLocation, useRouteContext } from '@tanstack/react-router'
@@ -20,6 +20,7 @@ const EXTRA_TITLES: Array<[RegExp, string]> = [
   [/^\/enrollments\/new/, 'Nueva inscripción'],
   [/^\/students\/import/, 'Importar estudiantes'],
   [/^\/profile/, 'Mi perfil'],
+  [/^\/notifications/, 'Notificaciones'],
 ]
 
 /** Nombre de la pantalla según el menú; si una ruta tiene dos nombres por rol, el del rol actual. */
@@ -50,6 +51,14 @@ export function PrivateDashboardLayout({ children }: Props) {
         sub: 'Apariencia del panel',
         icon: theme === 'dark' ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />,
         run: () => setMode(theme === 'dark' ? 'light' : 'dark'),
+      },
+      {
+        key: 'action:notifications',
+        kind: 'action',
+        label: 'Ver notificaciones',
+        sub: 'Historial completo, por categoría',
+        icon: <Bell className="w-4 h-4" />,
+        href: '/notifications',
       },
       // Un acceso por tema de la galería («tema grafito», «tema pergamino»…).
       ...THEME_PALETTES.filter((p) => p.id !== palette).map<PaletteItem>((p) => ({

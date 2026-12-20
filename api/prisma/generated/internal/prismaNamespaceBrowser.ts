@@ -864,6 +864,7 @@ export const NotificationScalarFieldEnum = {
   id: 'id',
   userId: 'userId',
   type: 'type',
+  category: 'category',
   title: 'title',
   message: 'message',
   link: 'link',
