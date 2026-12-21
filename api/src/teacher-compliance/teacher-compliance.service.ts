@@ -1,5 +1,8 @@
 import { Injectable } from "@nestjs/common";
-import type { Shift } from "../../prisma/generated/client";
+import {
+  ATTENDANCE_GRACE_MINUTES,
+  groupBlocks,
+} from "../attendance/class-blocks";
 import { PrismaService } from "../prisma/prisma.service";
 import {
   CalendarSeasonsService,
@@ -13,8 +16,6 @@ import { coveringOn } from "../teacher-assignments/substitution-coverage";
 const DAY_MS = 86_400_000;
 /** Días de calendario que se revisan, contando hoy. */
 export const WINDOW_DAYS = 14;
-/** Margen tras terminar la clase: el mismo del aviso automático al docente. */
-const GRACE_MINUTES = 15;
 
 const CLASSROOM = {
   select: { id: true, level: true, grade: true, section: true },
@@ -64,58 +65,6 @@ const minutes = (hhmm: string) => {
   const [h, m] = hhmm.split(":").map(Number);
   return h * 60 + m;
 };
-
-interface Slot {
-  dayOfWeek: number;
-  classroomId: string;
-  teacherAssignmentId: string;
-  classPeriod: {
-    id: string;
-    shift: Shift;
-    startTime: string;
-    endTime: string;
-  };
-}
-
-/**
- * Une los periodos seguidos de la misma materia y curso: la asistencia se toma
- * una vez por bloque. El recreo no lo corta; otra materia en medio, sí.
- */
-export function groupBlocks(
-  slots: Slot[],
-  periods: { id: string; shift: Shift }[],
-) {
-  const position = new Map<string, number>();
-  const perShift = new Map<Shift, number>();
-  for (const p of periods) {
-    const n = perShift.get(p.shift) ?? 0;
-    position.set(p.id, n);
-    perShift.set(p.shift, n + 1);
-  }
-  const at = (p: Slot["classPeriod"]) => position.get(p.id) ?? -1;
-
-  const blocks: (Omit<Slot, "classPeriod"> & {
-    periods: Slot["classPeriod"][];
-  })[] = [];
-  const open = new Map<string, (typeof blocks)[number]>();
-  for (const { classPeriod, ...slot } of [...slots].sort(
-    (a, b) => at(a.classPeriod) - at(b.classPeriod),
-  )) {
-    const key = `${slot.dayOfWeek}|${slot.classroomId}|${slot.teacherAssignmentId}|${classPeriod.shift}`;
-    const block = open.get(key);
-    if (
-      block &&
-      at(block.periods[block.periods.length - 1]) === at(classPeriod) - 1
-    ) {
-      block.periods.push(classPeriod);
-      continue;
-    }
-    const started = { ...slot, periods: [classPeriod] };
-    blocks.push(started);
-    open.set(key, started);
-  }
-  return blocks;
-}
 
 /** Hora actual en Bolivia, en minutos desde medianoche. */
 const nowInBolivia = () =>
@@ -278,13 +227,14 @@ export class TeacherComplianceService {
       const on = fromIso(iso);
       const isToday = iso === date;
       for (const block of blocks) {
-        const assignment = byId.get(block.teacherAssignmentId);
-        const first = block.periods[0];
-        const last = block.periods[block.periods.length - 1];
+        const [slot] = block;
+        const first = slot.classPeriod;
+        const last = block[block.length - 1].classPeriod;
+        const assignment = byId.get(slot.teacherAssignmentId);
         if (
           !assignment ||
-          block.dayOfWeek !== on.getUTCDay() ||
-          !students.has(block.classroomId) ||
+          slot.dayOfWeek !== on.getUTCDay() ||
+          !students.has(slot.classroomId) ||
           seasons.closure(first.shift) ||
           // La materia todavía no estaba asignada ese día.
           todayInBolivia(assignment.createdAt) > iso ||
@@ -294,14 +244,15 @@ export class TeacherComplianceService {
           continue;
         const { startTime } = seasons.time(first);
         const { endTime } = seasons.time(last);
-        if (isToday && now < minutes(endTime) + GRACE_MINUTES) continue;
+        if (isToday && now < minutes(endTime) + ATTENDANCE_GRACE_MINUTES)
+          continue;
 
         const { attendance } = responsible(assignment, on);
         attendance.expected++;
         if (isToday) attendance.todayExpected++;
         if (
-          block.periods.some((p) =>
-            taken.classes.has(`${iso}|${block.classroomId}|${p.id}`),
+          block.some((s) =>
+            taken.classes.has(`${iso}|${s.classroomId}|${s.classPeriod.id}`),
           )
         )
           continue;
