@@ -440,6 +440,8 @@ export const ModelName = {
   Notification: 'Notification',
   NoticeBroadcast: 'NoticeBroadcast',
   DailyDigestSettings: 'DailyDigestSettings',
+  WeeklyDigestSettings: 'WeeklyDigestSettings',
+  WeeklyDigestOptOut: 'WeeklyDigestOptOut',
   AlertSettings: 'AlertSettings',
   AlertFollowUp: 'AlertFollowUp',
   StoredFile: 'StoredFile',
@@ -465,7 +467,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "role" | "permission" | "permissionGrant" | "rolePermission" | "user" | "userSession" | "institution" | "academicYear" | "subject" | "classroom" | "teacherAssignment" | "classPeriod" | "scheduleSlot" | "student" | "carnetIssue" | "enrollment" | "guardian" | "studentGuardian" | "rudeRecord" | "physicalSpace" | "dataUpdateRequest" | "attendanceRecord" | "attendanceJustification" | "teacherSubstitution" | "holiday" | "trimester" | "grade" | "gradeChangeRequest" | "gradeAudit" | "continuousAssessmentItem" | "continuousAssessmentScore" | "gradeSubmissionExtension" | "auditLog" | "auditChange" | "temporaryPickupPass" | "studentDeparture" | "hallwayCheckLog" | "disciplinaryRecord" | "parentCitation" | "annualSubjectSummary" | "notification" | "noticeBroadcast" | "dailyDigestSettings" | "alertSettings" | "alertFollowUp" | "storedFile" | "websitePhoto" | "keyMomentSeen" | "gradeExtensionRequest" | "calendarSeason" | "calendarSeasonPeriod" | "calendarSeasonChange" | "websiteSection"
+    modelProps: "role" | "permission" | "permissionGrant" | "rolePermission" | "user" | "userSession" | "institution" | "academicYear" | "subject" | "classroom" | "teacherAssignment" | "classPeriod" | "scheduleSlot" | "student" | "carnetIssue" | "enrollment" | "guardian" | "studentGuardian" | "rudeRecord" | "physicalSpace" | "dataUpdateRequest" | "attendanceRecord" | "attendanceJustification" | "teacherSubstitution" | "holiday" | "trimester" | "grade" | "gradeChangeRequest" | "gradeAudit" | "continuousAssessmentItem" | "continuousAssessmentScore" | "gradeSubmissionExtension" | "auditLog" | "auditChange" | "temporaryPickupPass" | "studentDeparture" | "hallwayCheckLog" | "disciplinaryRecord" | "parentCitation" | "annualSubjectSummary" | "notification" | "noticeBroadcast" | "dailyDigestSettings" | "weeklyDigestSettings" | "weeklyDigestOptOut" | "alertSettings" | "alertFollowUp" | "storedFile" | "websitePhoto" | "keyMomentSeen" | "gradeExtensionRequest" | "calendarSeason" | "calendarSeasonPeriod" | "calendarSeasonChange" | "websiteSection"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -3651,6 +3653,154 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    WeeklyDigestSettings: {
+      payload: Prisma.$WeeklyDigestSettingsPayload<ExtArgs>
+      fields: Prisma.WeeklyDigestSettingsFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.WeeklyDigestSettingsFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WeeklyDigestSettingsPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.WeeklyDigestSettingsFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WeeklyDigestSettingsPayload>
+        }
+        findFirst: {
+          args: Prisma.WeeklyDigestSettingsFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WeeklyDigestSettingsPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.WeeklyDigestSettingsFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WeeklyDigestSettingsPayload>
+        }
+        findMany: {
+          args: Prisma.WeeklyDigestSettingsFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WeeklyDigestSettingsPayload>[]
+        }
+        create: {
+          args: Prisma.WeeklyDigestSettingsCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WeeklyDigestSettingsPayload>
+        }
+        createMany: {
+          args: Prisma.WeeklyDigestSettingsCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.WeeklyDigestSettingsCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WeeklyDigestSettingsPayload>[]
+        }
+        delete: {
+          args: Prisma.WeeklyDigestSettingsDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WeeklyDigestSettingsPayload>
+        }
+        update: {
+          args: Prisma.WeeklyDigestSettingsUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WeeklyDigestSettingsPayload>
+        }
+        deleteMany: {
+          args: Prisma.WeeklyDigestSettingsDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.WeeklyDigestSettingsUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.WeeklyDigestSettingsUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WeeklyDigestSettingsPayload>[]
+        }
+        upsert: {
+          args: Prisma.WeeklyDigestSettingsUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WeeklyDigestSettingsPayload>
+        }
+        aggregate: {
+          args: Prisma.WeeklyDigestSettingsAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateWeeklyDigestSettings>
+        }
+        groupBy: {
+          args: Prisma.WeeklyDigestSettingsGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.WeeklyDigestSettingsGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.WeeklyDigestSettingsCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.WeeklyDigestSettingsCountAggregateOutputType> | number
+        }
+      }
+    }
+    WeeklyDigestOptOut: {
+      payload: Prisma.$WeeklyDigestOptOutPayload<ExtArgs>
+      fields: Prisma.WeeklyDigestOptOutFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.WeeklyDigestOptOutFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WeeklyDigestOptOutPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.WeeklyDigestOptOutFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WeeklyDigestOptOutPayload>
+        }
+        findFirst: {
+          args: Prisma.WeeklyDigestOptOutFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WeeklyDigestOptOutPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.WeeklyDigestOptOutFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WeeklyDigestOptOutPayload>
+        }
+        findMany: {
+          args: Prisma.WeeklyDigestOptOutFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WeeklyDigestOptOutPayload>[]
+        }
+        create: {
+          args: Prisma.WeeklyDigestOptOutCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WeeklyDigestOptOutPayload>
+        }
+        createMany: {
+          args: Prisma.WeeklyDigestOptOutCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.WeeklyDigestOptOutCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WeeklyDigestOptOutPayload>[]
+        }
+        delete: {
+          args: Prisma.WeeklyDigestOptOutDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WeeklyDigestOptOutPayload>
+        }
+        update: {
+          args: Prisma.WeeklyDigestOptOutUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WeeklyDigestOptOutPayload>
+        }
+        deleteMany: {
+          args: Prisma.WeeklyDigestOptOutDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.WeeklyDigestOptOutUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.WeeklyDigestOptOutUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WeeklyDigestOptOutPayload>[]
+        }
+        upsert: {
+          args: Prisma.WeeklyDigestOptOutUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WeeklyDigestOptOutPayload>
+        }
+        aggregate: {
+          args: Prisma.WeeklyDigestOptOutAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateWeeklyDigestOptOut>
+        }
+        groupBy: {
+          args: Prisma.WeeklyDigestOptOutGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.WeeklyDigestOptOutGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.WeeklyDigestOptOutCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.WeeklyDigestOptOutCountAggregateOutputType> | number
+        }
+      }
+    }
     AlertSettings: {
       payload: Prisma.$AlertSettingsPayload<ExtArgs>
       fields: Prisma.AlertSettingsFieldRefs
@@ -5235,6 +5385,26 @@ export const DailyDigestSettingsScalarFieldEnum = {
 export type DailyDigestSettingsScalarFieldEnum = (typeof DailyDigestSettingsScalarFieldEnum)[keyof typeof DailyDigestSettingsScalarFieldEnum]
 
 
+export const WeeklyDigestSettingsScalarFieldEnum = {
+  id: 'id',
+  enabled: 'enabled',
+  weekday: 'weekday',
+  time: 'time',
+  lastSentAt: 'lastSentAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type WeeklyDigestSettingsScalarFieldEnum = (typeof WeeklyDigestSettingsScalarFieldEnum)[keyof typeof WeeklyDigestSettingsScalarFieldEnum]
+
+
+export const WeeklyDigestOptOutScalarFieldEnum = {
+  userId: 'userId',
+  createdAt: 'createdAt'
+} as const
+
+export type WeeklyDigestOptOutScalarFieldEnum = (typeof WeeklyDigestOptOutScalarFieldEnum)[keyof typeof WeeklyDigestOptOutScalarFieldEnum]
+
+
 export const AlertSettingsScalarFieldEnum = {
   id: 'id',
   rules: 'rules',
@@ -6248,6 +6418,8 @@ export type GlobalOmitConfig = {
   notification?: Prisma.NotificationOmit
   noticeBroadcast?: Prisma.NoticeBroadcastOmit
   dailyDigestSettings?: Prisma.DailyDigestSettingsOmit
+  weeklyDigestSettings?: Prisma.WeeklyDigestSettingsOmit
+  weeklyDigestOptOut?: Prisma.WeeklyDigestOptOutOmit
   alertSettings?: Prisma.AlertSettingsOmit
   alertFollowUp?: Prisma.AlertFollowUpOmit
   storedFile?: Prisma.StoredFileOmit

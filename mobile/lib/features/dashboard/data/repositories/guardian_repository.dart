@@ -115,6 +115,17 @@ class GuardianRepository {
   Future<Uint8List> getJustificationDocument(String childId, String id) =>
       fetchDocument(_dio, '/guardians/students/$childId/justifications/$id/document');
 
+  Future<WeeklyDigestModel> getWeeklyDigest() =>
+      _guard('Error al obtener el resumen semanal', () async {
+        final response = await _dio.get('/weekly-digest/mine');
+        return WeeklyDigestModel.fromJson(Map<String, dynamic>.from(unwrapApiData(response.data) as Map));
+      });
+
+  Future<void> setWeeklyDigest(bool enabled) => _guard(
+        'No se pudo guardar el cambio',
+        () => _dio.patch('/weekly-digest/mine', data: {'enabled': enabled}),
+      );
+
   Future<List<HolidayModel>> getHolidays() => _guard('Error al obtener los feriados', () async {
         final response = await _dio.get('/guardians/holidays');
         final data = unwrapApiData(response.data);

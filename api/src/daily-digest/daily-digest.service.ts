@@ -10,6 +10,7 @@ import {
   fromIso,
   todayInBolivia,
 } from "../calendar-seasons/calendar-seasons.service";
+import { minutesSince } from "../common/bolivia-time";
 import { PrismaService } from "../prisma/prisma.service";
 import { SystemNotificationsService } from "../system-notifications/system-notifications.service";
 import { TeacherComplianceService } from "../teacher-compliance/teacher-compliance.service";
@@ -20,17 +21,6 @@ const DAY_MS = 86_400_000;
 /** Si el servidor estaba apagado a la hora elegida, todavía se envía hasta 2 horas después. */
 const LATE_MINUTES = 120;
 
-const minutesOf = (hhmm: string) => {
-  const [h, m] = hhmm.split(":").map(Number);
-  return h * 60 + m;
-};
-const boliviaTime = () =>
-  new Intl.DateTimeFormat("en-GB", {
-    timeZone: "America/La_Paz",
-    hour: "2-digit",
-    minute: "2-digit",
-    hourCycle: "h23",
-  }).format(new Date());
 /** Fechas «solo día», guardadas a las 00:00 UTC. */
 const dayName = (date: Date, options: Intl.DateTimeFormatOptions) =>
   date.toLocaleDateString("es-BO", { ...options, timeZone: "UTC" });
@@ -74,7 +64,7 @@ export class DailyDigestService {
   async sendWhenDue(): Promise<boolean> {
     try {
       const settings = await this.settings();
-      const late = minutesOf(boliviaTime()) - minutesOf(settings.time);
+      const late = minutesSince(settings.time);
       if (!settings.enabled || late < 0 || late > LATE_MINUTES) return false;
 
       // Se reserva el día antes de enviar: nunca sale dos veces, aunque la API se reinicie.

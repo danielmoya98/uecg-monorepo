@@ -19,6 +19,12 @@ final guardianProfileProvider = FutureProvider<GuardianProfileModel>((ref) async
   return ref.watch(guardianRepositoryProvider).getProfile();
 });
 
+/// Resumen semanal: si el tutor lo recibe y cuándo lo envía el colegio.
+final weeklyDigestProvider = FutureProvider.autoDispose<WeeklyDigestModel>((ref) {
+  ref.watch(currentUserIdProvider);
+  return ref.watch(guardianRepositoryProvider).getWeeklyDigest();
+});
+
 /// Pestaña interna de Seguimiento (0 notas, 1 asistencia, 2 conducta, 3 horario).
 final parentFollowUpTabProvider = StateProvider<int>((ref) => 0);
 

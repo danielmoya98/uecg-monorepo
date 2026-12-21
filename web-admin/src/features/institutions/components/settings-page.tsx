@@ -13,6 +13,7 @@ import {
 } from '@/features/institutions';
 import { Tabs } from '@/shared/ui'
 import { DailyDigestPanel } from './daily-digest-panel';
+import { WeeklyDigestPanel } from './weekly-digest-panel';
 
 const SETTINGS_TABS = [
   { id: 'identity', label: 'Identidad & Dirección', icon: Building2 },
@@ -123,6 +124,7 @@ export default function SettingsPage() {
             onSwitch={switchAttendance}
           />
           <DailyDigestPanel />
+          <WeeklyDigestPanel />
         </div>
       )}
     </div>
