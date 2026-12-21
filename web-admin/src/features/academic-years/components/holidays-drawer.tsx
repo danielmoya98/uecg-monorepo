@@ -136,7 +136,7 @@ export default function HolidaysDrawer({ isOpen, onClose, academicYear }: Holida
                   onClick={() => removeHoliday(h)}
                   disabled={isRemoving}
                   className="shrink-0 p-2 text-uecg-gray transition-colors hover:text-red-600 disabled:opacity-40 cursor-pointer"
-                  aria-label={`Eliminar ${h.name}`}
+                  aria-label={h.academicYearId && h.academicYearId !== academicYear?.id ? `Dejar de repetir ${h.name}` : `Eliminar ${h.name}`}
                 >
                   <Trash2 className="w-4 h-4" />
                 </button>

@@ -5,6 +5,7 @@ import { Cron } from '@nestjs/schedule';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { PrismaService } from '../prisma/prisma.service';
 import { ATTENDANCE_GRACE_MINUTES, TAKEN_BY_TEACHER, blockPeriodName, groupBlocks } from './class-blocks';
+import { holidayOn } from '../calendar-seasons/holidays';
 import { CalendarSeasonsService } from '../calendar-seasons/calendar-seasons.service';
 import {
   AttendanceStatus,
@@ -70,15 +71,7 @@ export class AttendanceCronService {
     const dateOnly = this.getSafeBoliviaDate(new Date());
 
     // 2. Validar si hoy es feriado
-    const holiday = await this.prisma.holiday.findFirst({
-      where: {
-        date: dateOnly,
-        OR: [
-          { academicYearId: activeTrimester.academicYearId },
-          { academicYearId: null },
-        ],
-      },
-    });
+    const holiday = await holidayOn(this.prisma, dateOnly, activeTrimester.academicYearId);
 
     if (holiday) return;
 
@@ -228,15 +221,7 @@ export class AttendanceCronService {
     const dateOnly = this.getSafeBoliviaDate(new Date());
 
     // 🔥 2. SALVAVIDAS: Verificar si hoy es feriado o día no lectivo
-    const holiday = await this.prisma.holiday.findFirst({
-      where: {
-        date: dateOnly,
-        OR: [
-          { academicYearId: activeTrimester.academicYearId },
-          { academicYearId: null },
-        ],
-      },
-    });
+    const holiday = await holidayOn(this.prisma, dateOnly, activeTrimester.academicYearId);
 
     if (holiday) {
       this.logger.log(

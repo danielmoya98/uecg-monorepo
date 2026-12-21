@@ -605,6 +605,28 @@ describe('AttendanceService', () => {
     });
   });
 
+  describe('quitar un feriado que se repite', () => {
+    const boss = { userId: 'u', permissions: ['manage:all:Attendance'] } as any;
+    const holiday = (mockPrisma as any).holiday;
+    beforeEach(() => {
+      holiday.findUnique = jest.fn().mockResolvedValue({ id: 'h', academicYearId: 'y2026', isRecurring: true });
+      holiday.update = jest.fn();
+      holiday.delete = jest.fn();
+    });
+
+    it('desde otra gestión deja de repetirse, sin borrar el original', async () => {
+      await service.deleteHoliday('h', boss, 'y2027');
+      expect(holiday.update).toHaveBeenCalledWith({ where: { id: 'h' }, data: { isRecurring: false } });
+      expect(holiday.delete).not.toHaveBeenCalled();
+    });
+
+    it('desde su propia gestión se elimina', async () => {
+      await service.deleteHoliday('h', boss, 'y2026');
+      expect(holiday.delete).toHaveBeenCalled();
+      expect(holiday.update).not.toHaveBeenCalled();
+    });
+  });
+
   describe('Feriados de una gestión', () => {
     const director = {
       userId: 'dir-1',
@@ -616,7 +638,7 @@ describe('AttendanceService', () => {
       (mockPrisma as any).academicYear = {
         findUnique: jest.fn().mockResolvedValue({ year: 2028 }),
       };
-      (mockPrisma as any).holiday.findFirst = jest.fn().mockResolvedValue(null);
+      (mockPrisma as any).holiday.findMany = jest.fn().mockResolvedValue([]);
       (mockPrisma as any).holiday.create = jest.fn(({ data }) => data);
     });
 

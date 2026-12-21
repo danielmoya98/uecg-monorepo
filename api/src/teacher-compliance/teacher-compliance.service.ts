@@ -11,6 +11,7 @@ import {
   toIso,
   type DaySeasons,
 } from "../calendar-seasons/calendar-seasons.service";
+import { holidaysBetween } from "../calendar-seasons/holidays";
 import { coveringOn } from "../teacher-assignments/substitution-coverage";
 
 const DAY_MS = 86_400_000;
@@ -295,27 +296,14 @@ export class TeacherComplianceService {
   ) {
     const today = fromIso(date);
     const from = new Date(today.getTime() - (WINDOW_DAYS - 1) * DAY_MS);
-    const holidays = await this.prisma.holiday.findMany({
-      where: {
-        AND: [
-          { OR: [{ academicYearId: year.id }, { academicYearId: null }] },
-          {
-            OR: [{ date: { gte: from, lte: today } }, { isRecurring: true }],
-          },
-        ],
-      },
-      select: { name: true, date: true, isRecurring: true },
-    });
+    const holidays = await holidaysBetween(this.prisma, from, today, year.id);
     const open: { iso: string; seasons: DaySeasons }[] = [];
     let noClassesToday: string | null = null;
     for (let i = WINDOW_DAYS - 1; i >= 0; i--) {
       const day = new Date(today.getTime() - i * DAY_MS);
       const iso = toIso(day);
       const seasons = await this.seasons.forDay(iso);
-      const holiday = holidays.find((h) => {
-        const on = toIso(h.date);
-        return on === iso || (h.isRecurring && on.slice(5) === iso.slice(5));
-      });
+      const holiday = holidays.find((h) => toIso(h.date) === iso);
       const reason =
         day < year.startDate || day > year.endDate
           ? "Fuera del período de clases"

@@ -18,7 +18,8 @@ export const HolidaysService = {
     return unwrap<Holiday>(response.data)
   },
 
-  remove: async (id: string): Promise<void> => {
-    await api.delete(`/attendance/holidays/${id}`)
+  /** Uno repetido de una gestión anterior no se borra: deja de repetirse. */
+  remove: async (id: string, academicYearId?: string): Promise<void> => {
+    await api.delete(`/attendance/holidays/${id}`, { params: { academicYearId } })
   },
 }

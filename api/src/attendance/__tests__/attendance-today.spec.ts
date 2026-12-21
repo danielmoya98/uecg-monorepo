@@ -26,7 +26,7 @@ describe('AttendanceTodayService · clases del día', () => {
   const summary = (records: { classPeriodId: string; status: string; method: string }[]) => {
     const prisma = {
       academicYear: { findFirst: jest.fn().mockResolvedValue({ id: 'y1' }) },
-      holiday: { findFirst: jest.fn().mockResolvedValue(null) },
+      holiday: { findMany: jest.fn().mockResolvedValue([]) },
       scheduleSlot: {
         findMany: jest.fn().mockResolvedValue([
           slot('p1', 'mate', 'Matemática'),

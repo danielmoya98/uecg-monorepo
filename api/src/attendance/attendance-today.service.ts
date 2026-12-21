@@ -3,6 +3,7 @@ import { PrismaService } from '../prisma/prisma.service';
 import { AttendanceStatus } from '../../prisma/generated/client';
 import { ATTENDANCE_GRACE_MINUTES, TAKEN_BY_TEACHER, blockPeriodName, groupBlocks } from './class-blocks';
 import { classifyDay } from './day-status';
+import { holidayOn } from '../calendar-seasons/holidays';
 import { CalendarSeasonsService } from '../calendar-seasons/calendar-seasons.service';
 
 const MAX_LIST = 50;
@@ -75,13 +76,7 @@ export class AttendanceTodayService {
       return { date: iso, noActiveYear: true };
     }
 
-    const holiday = await this.prisma.holiday.findFirst({
-      where: {
-        date: dateOnly,
-        OR: [{ academicYearId: activeYear.id }, { academicYearId: null }],
-      },
-      select: { name: true },
-    });
+    const holiday = await holidayOn(this.prisma, dateOnly, activeYear.id);
     const isWeekend = dayOfWeek === 0 || dayOfWeek === 6;
     if (holiday || isWeekend) {
       return {

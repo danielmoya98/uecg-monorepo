@@ -25,7 +25,8 @@ export const useHolidaysData = (academicYearId?: string, enabled = false) => {
     mutationFn: (payload: HolidayPayload) => HolidaysService.create(payload),
     onSuccess: () => {
       toast.success('Feriado registrado')
-      queryClient.invalidateQueries({ queryKey: key })
+      // Uno que se repite también aparece en las gestiones siguientes.
+      queryClient.invalidateQueries({ queryKey: ['holidays'] })
     },
     onError: (e) => toast.error(errorMessage(e, 'No se pudo registrar el feriado')),
   })
@@ -33,18 +34,20 @@ export const useHolidaysData = (academicYearId?: string, enabled = false) => {
   // Borrar un feriado no avisa a nadie: sin confirmación y con «Deshacer», que lo vuelve a
   // crear con los mismos datos (DECISIONES_UX §2.2).
   const removeMutation = useMutation({
-    mutationFn: (holiday: Holiday) => HolidaysService.remove(holiday.id),
+    mutationFn: (holiday: Holiday) => HolidaysService.remove(holiday.id, academicYearId),
     onSuccess: (_d, h) => {
-      queryClient.invalidateQueries({ queryKey: key })
+      queryClient.invalidateQueries({ queryKey: ['holidays'] })
+      const repeated = !!h.academicYearId && h.academicYearId !== academicYearId
       offerUndo({
-        message: `Feriado «${h.name}» eliminado`,
+        message: repeated ? `«${h.name}» ya no se repite` : `Feriado «${h.name}» eliminado`,
         undo: () =>
           HolidaysService.create({
             name: h.name,
             date: h.date.slice(0, 10),
-            academicYearId: h.academicYearId ?? academicYearId,
+            // Se vuelve a crear en la gestión que se está viendo: la fecha es la de este año.
+            academicYearId,
             isRecurring: h.isRecurring,
-          }).then(() => queryClient.invalidateQueries({ queryKey: key })),
+          }).then(() => queryClient.invalidateQueries({ queryKey: ['holidays'] })),
         undoneMessage: `Feriado «${h.name}» restaurado`,
       })
     },
