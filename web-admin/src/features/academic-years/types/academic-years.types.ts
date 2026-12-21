@@ -18,6 +18,39 @@ export interface AcademicYearData {
   gradingMode?: GradingMode
 }
 
+/** Lo que hay para copiar de una gestión a otra. */
+export interface ClonePreview {
+  source: { id: string; year: number }
+  target: { id: string; year: number }
+  classrooms: { total: number; existing: number }
+  baseRooms: number
+  advisors: number
+  assignments: { total: number; existing: number; inactiveSubjects: number }
+  slots: number
+  /** Docentes que ya no trabajan, con las materias que dejan. */
+  missingTeachers: { id: string; fullName: string; assignments: number }[]
+  teachers: { id: string; fullName: string }[]
+}
+
+export interface CloneOptions {
+  sourceYearId: string
+  cloneBaseRooms: boolean
+  cloneAdvisors: boolean
+  cloneAssignments: boolean
+  cloneSchedule: boolean
+  replacements: { teacherId: string; replacementId: string }[]
+}
+
+export interface CloneResult {
+  sourceYear: number
+  targetYear: number
+  classrooms: number
+  assignments: number
+  slots: number
+  withoutTeacher: number
+  clashes: { level: string; grade: string; section: string; subject: string; dayOfWeek: number; period: string }[]
+}
+
 /** Gestión vigente (GET /academic-years/current): incluye sus trimestres. */
 export interface CurrentAcademicYear extends AcademicYearData {
   trimesters?: Trimester[]

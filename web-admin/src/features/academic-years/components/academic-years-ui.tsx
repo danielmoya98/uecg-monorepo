@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import { m } from 'framer-motion'
-import { CalendarCheck, CalendarDays, CalendarHeart, CalendarX, Plus, Edit, Settings2, CalendarOff, CalendarRange, Power, PowerOff, RefreshCcw, Trash2 } from 'lucide-react'
+import { CalendarCheck, CalendarDays, CalendarHeart, CopyPlus, CalendarX, Plus, Edit, Settings2, CalendarOff, CalendarRange, Power, PowerOff, RefreshCcw, Trash2 } from 'lucide-react'
 
 import { SwissSearchInput, SwissTableContainer, SwissEmptyState, Spinner, Skeleton, RowActions } from '@/shared/ui'
 import { GRADING_MODE_LABEL, type AcademicYearData } from '../types/academic-years.types'
@@ -103,6 +103,8 @@ export interface AcademicYearsTableProps {
   onOpenHolidays?: (year: AcademicYearData) => void
   onOpenEvents?: (year: AcademicYearData) => void
   onOpenSeasons?: (year: AcademicYearData) => void
+  /** Traer cursos, materias y horarios de otra gestión. */
+  onOpenClone?: (year: AcademicYearData) => void
   onDelete: (year: AcademicYearData) => void
   onStatusChange: (id: string, status: 'ACTIVE' | 'CLOSED') => void
   isUpdatingStatus: boolean
@@ -119,6 +121,7 @@ export const AcademicYearsTable = ({
   onOpenHolidays,
   onOpenEvents,
   onOpenSeasons,
+  onOpenClone,
   onDelete,
   onStatusChange,
   isUpdatingStatus,
@@ -190,6 +193,9 @@ export const AcademicYearsTable = ({
                           ...(onOpenHolidays ? [{ label: 'Feriados', icon: <CalendarOff />, onSelect: () => onOpenHolidays(y) }] : []),
                           ...(onOpenEvents ? [{ label: 'Eventos', icon: <CalendarHeart />, onSelect: () => onOpenEvents(y) }] : []),
                           ...(onOpenSeasons ? [{ label: 'Temporadas y días lectivos', icon: <CalendarRange />, onSelect: () => onOpenSeasons(y) }] : []),
+                          ...(onOpenClone && y.status !== 'CLOSED'
+                            ? [{ label: 'Copiar de otra gestión', icon: <CopyPlus />, onSelect: () => onOpenClone(y) }]
+                            : []),
                           ...(y.status === 'PLANNING'
                             ? [{ label: 'Activar gestión', icon: <Power />, separatorBefore: true, onSelect: () => onStatusChange(y.id, 'ACTIVE') }]
                             : []),

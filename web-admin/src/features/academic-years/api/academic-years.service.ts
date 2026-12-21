@@ -1,5 +1,7 @@
 import { api } from '@/shared/api/client'
-import type { AcademicYearData, AcademicYearPayload, CurrentAcademicYear } from '../types/academic-years.types'
+import type {
+  AcademicYearData, AcademicYearPayload, CloneOptions, ClonePreview, CloneResult, CurrentAcademicYear,
+} from '../types/academic-years.types'
 
 export interface AcademicYearsResponse {
   data: AcademicYearData[]
@@ -86,27 +88,10 @@ export const AcademicYearsService = {
     return response.data
   },
 
-  /**
-   * 🔄 Clonación Atómica de Estructura: Copia cursos y carga horaria desde un año origen.
-   */
-  cloneStructure: async (
-    targetYearId: string,
-    payload: {
-      sourceYearId: string
-      cloneAssignments?: boolean
-      cloneBaseRooms?: boolean
-    }
-  ): Promise<{
-    message: string
-    sourceYear: number
-    targetYear: number
-    clonedClassroomsCount: number
-    clonedAssignmentsCount: number
-  }> => {
-    const response = await api.post(
-      `/academic-years/${targetYearId}/clone-structure`,
-      payload
-    )
-    return response.data
-  },
+  /** Qué se copiaría desde otra gestión, sin copiar nada. */
+  previewClone: async (targetYearId: string, sourceYearId: string): Promise<ClonePreview> =>
+    (await api.get(`/academic-years/${targetYearId}/clone-structure`, { params: { sourceYearId } })).data,
+
+  cloneStructure: async (targetYearId: string, options: CloneOptions): Promise<CloneResult> =>
+    (await api.post(`/academic-years/${targetYearId}/clone-structure`, options)).data,
 }

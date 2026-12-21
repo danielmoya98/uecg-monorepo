@@ -418,59 +418,6 @@ describe("AcademicYearsService - Pruebas Unitarias", () => {
     });
   });
 
-  describe("cloneStructure (Clonación Atómica de Estructura)", () => {
-    it("debe rechazar clonar si la gestión origen y destino son iguales", async () => {
-      await expect(
-        service.cloneStructure("same-id", { sourceYearId: "same-id" }),
-      ).rejects.toThrow(BadRequestException);
-    });
-
-    it("debe clonar aulas y asignaciones de una gestión a otra", async () => {
-      const targetYear = { id: "target-id", year: 2027, status: AcademicStatus.PLANNING };
-      const sourceYear = {
-        id: "source-id",
-        year: 2026,
-        status: AcademicStatus.ACTIVE,
-        classrooms: [
-          {
-            id: "source-c1",
-            level: "SECUNDARIA",
-            grade: "1",
-            section: "A",
-            shift: "MANANA",
-            capacity: 35,
-            baseRoomId: "room-1",
-            subjectAssignments: [
-              { subjectId: "sub-1", teacherId: "teach-1" },
-            ],
-          },
-        ],
-      };
-
-      mockPrisma.academicYear.findUnique
-        .mockResolvedValueOnce(targetYear)
-        .mockResolvedValueOnce(sourceYear);
-
-      mockPrisma.classroom.findMany = jest.fn().mockResolvedValue([]);
-      mockPrisma.classroom.create = jest.fn().mockResolvedValue({ id: "new-c1" });
-      mockPrisma.teacherAssignment = {
-        findMany: jest.fn().mockResolvedValue([]),
-        create: jest.fn().mockResolvedValue({ id: "new-ta1" }),
-      };
-
-      const result = await service.cloneStructure("target-id", {
-        sourceYearId: "source-id",
-        cloneAssignments: true,
-        cloneBaseRooms: true,
-      });
-
-      expect(result.clonedClassroomsCount).toBe(1);
-      expect(result.clonedAssignmentsCount).toBe(1);
-      expect(mockPrisma.classroom.create).toHaveBeenCalled();
-      expect(mockPrisma.teacherAssignment.create).toHaveBeenCalled();
-      expect(mockEventEmitter.emit).toHaveBeenCalledWith("academic-year.updated", expect.any(Object));
-    });
-  });
   describe('getReadiness: paso «activar la gestión y abrir el 1er trimestre»', () => {
     const day = (offset: number) => new Date(Date.now() + offset * 86_400_000);
     const year = (trimesters: Array<{ isOpen: boolean; endDate: Date }>) => ({

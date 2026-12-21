@@ -1,34 +1,61 @@
 import { ApiProperty } from "@nestjs/swagger";
-import { IsUUID, IsBoolean, IsOptional } from "class-validator";
+import { Type } from "class-transformer";
+import {
+  IsArray,
+  IsBoolean,
+  IsOptional,
+  IsUUID,
+  ValidateNested,
+} from "class-validator";
+
+class TeacherReplacementDto {
+  @IsUUID("4")
+  teacherId: string;
+
+  @IsUUID("4")
+  replacementId: string;
+}
 
 export class CloneStructureDto {
-  @ApiProperty({
-    example: "9b1deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d",
-    description:
-      "ID de la gestión escolar origen desde donde se copiará la estructura de cursos",
-  })
+  @ApiProperty({ description: "Gestión desde la que se copia" })
   @IsUUID("4", { message: "sourceYearId debe ser un UUID válido" })
   sourceYearId: string;
 
+  @ApiProperty({ required: false, default: true })
+  @IsOptional()
+  @IsBoolean()
+  cloneBaseRooms?: boolean;
+
+  @ApiProperty({ required: false, default: false })
+  @IsOptional()
+  @IsBoolean()
+  cloneAdvisors?: boolean;
+
   @ApiProperty({
-    example: true,
     required: false,
     default: true,
-    description:
-      "Indica si también se deben clonar las vinculaciones de materias y profesores asignados",
+    description: "Materias de cada curso con su docente",
   })
   @IsOptional()
   @IsBoolean()
   cloneAssignments?: boolean;
 
   @ApiProperty({
-    example: true,
     required: false,
     default: true,
-    description:
-      "Indica si se deben mantener las aulas físicas fijas asociadas a cada curso",
+    description: "Horario semanal; necesita la carga horaria",
   })
   @IsOptional()
   @IsBoolean()
-  cloneBaseRooms?: boolean;
+  cloneSchedule?: boolean;
+
+  @ApiProperty({
+    required: false,
+    description: "Quién toma las materias de cada docente que ya no trabaja",
+  })
+  @IsOptional()
+  @IsArray()
+  @ValidateNested({ each: true })
+  @Type(() => TeacherReplacementDto)
+  replacements?: TeacherReplacementDto[];
 }
