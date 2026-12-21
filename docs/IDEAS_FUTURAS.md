@@ -112,7 +112,7 @@ Ver [bocetos de conceptos](ideas/kuntur/conceptos.svg).
 | ✅ Alertas tempranas: estudiantes en riesgo (notas, faltas y conducta) | 6 | Hecho el 2026-12-20, en «Alertas Tempranas». Dirección ajusta las reglas; la familia no recibe avisos. No cuenta los días en que nadie tomó asistencia |
 | Panel comparativo por curso y materia (promedios, dispersión) | 5 | |
 | Generador de mensajes de WhatsApp (plantilla → copiar → abrir `wa.me`) | 3 | Respeta el canal manual actual |
-| Asistente de inicio de gestión (clonar cursos, materias y asignaciones) | 6 | Ahorra horas en febrero |
+| ✅ Asistente de inicio de gestión: copia cursos, aulas, materias con docente y horario de otra gestión (Gestión Escolar → «Copiar de otra gestión»; hecho el 2026-12-21) | 6 | Ahorra horas en febrero |
 | Vista "mi día" del docente (horario + pendientes) | 4 | |
 | Más acciones en la paleta de comandos y acciones masivas | 3 | `web-admin/src/features/command-palette` |
 | Búsqueda y comandos por voz | 3 / 6 | Ver 8 |
@@ -336,13 +336,56 @@ dashboards de `web-admin/src/features/dashboard` y las vistas de `mobile/lib/fea
 |---|---|---|
 | ✅ **Asesor de curso**: un docente ve su curso completo (todas las materias, faltas y conducta) | 5 | Hecho el 2026-12-20: «Mi Curso» en el panel y en la app, solo para quien Dirección asignó como asesor. Es de consulta; puede dejar notas de seguimiento |
 | Plan de desarrollo curricular (PDC) por semana, en texto | 6 | Requisito del Ministerio; con plantillas y copia entre paralelos |
-| Copiar actividades evaluativas a otro paralelo de la misma materia | 3 | Ahorra tiempo de carga |
+| Copiar actividades evaluativas a otro paralelo de la misma materia | 3 | Aplazada el 2026-12-21, con diseño: ver 9.3.1 |
 | Banco de actividades reutilizables de un año para otro | 4 | |
-| Observaciones de seguimiento por estudiante (registro anecdótico) | 4 | Privadas para el docente, el asesor y la dirección |
+| Observaciones de seguimiento por estudiante (registro anecdótico) | 4 | Aplazada el 2026-12-21, con diseño: ver 9.3.2 |
 | ✅ **"¿Cuánto le falta para aprobar?"** por estudiante y trimestre | 3 | Hecho el 2026-12-20: en la planilla de notas del panel y de la app, los puntos que faltan para 51 en el trimestre y en el promedio anual, con el mismo redondeo que el cierre de gestión |
 | ✅ **Estudiantes en riesgo de sus cursos** | 3 | Hecho el 2026-12-21: «Estudiantes en Riesgo» en el panel y en la app, solo con las notas y faltas de las materias del docente; usa los límites de Alertas Tempranas |
 | Horario de atención a padres con reservas | 5 | |
 | Comunicados y autorizaciones a su curso | — | Ver 6.1 |
+
+#### 9.3.1 Copiar actividades evaluativas a otro paralelo (dificultad 3; aplazada el 2026-12-21)
+**Para qué:** quien da la misma materia en 3.º A y 3.º B crea las actividades una vez y las copia al otro paralelo.
+
+> **Condición:** solo sirve en gestiones con **cuaderno pedagógico**. La gestión 2026 usa planilla directa, así que se aprovecha desde la próxima gestión que se cree con cuaderno.
+
+* **Uso:** Libreta de Notas → Cuaderno Pedagógico → «Copiar a otro paralelo» → elegir las actividades y uno o más paralelos → revisar las fechas → confirmar.
+* **Se copia:** título, descripción, dimensión, tipo, puntaje máximo y fechas. **Nunca** las notas ni quién entregó.
+* **Destinos:** solo otras asignaciones del mismo docente, de la misma materia y gestión (o las que suple ese día).
+* **Fechas:** se proponen las mismas y se pueden cambiar antes de copiar, porque cada paralelo tiene la clase otro día.
+* **Reglas:**
+  - El trimestre debe estar abierto en el destino, o tener prórroga (la misma regla que al crear una actividad).
+  - Una actividad con el mismo título, dimensión y fecha en el destino se marca «Ya existe» y no se copia.
+  - Se copian todas o ninguna, en una sola transacción.
+* **Avisos:** al crear una actividad con entrega se avisa a los estudiantes. Al copiar varias debe salir **un solo aviso por curso**, no uno por actividad.
+* **Trabajo:** un endpoint en `api/src/grades/continuous-assessment.service.ts` (junto a `createItem`) y un cajón en `continuous-assessment-tab.tsx`. No necesita migración. En la app se puede dejar para después.
+* **Se relaciona con:** el banco de actividades de un año para otro (4), que usaría la misma copia.
+
+#### 9.3.2 Observaciones de seguimiento por estudiante (dificultad 4; aplazada el 2026-12-21)
+**Para qué:** que el docente anote qué observó o qué hizo con un estudiante. Completa «Estudiantes en Riesgo»: se ve quién va mal y queda escrito qué se intentó.
+
+* **Uso:** desde «Estudiantes en Riesgo», la planilla o «Mi Curso» → estudiante → «Observaciones» → escribir y guardar. En el panel y en la app.
+* **Datos:** estudiante (su inscripción), autor, materia, fecha, tipo (académica, actitud, apoyo dado, conversación con la familia) y texto de hasta 500 letras.
+* **Quién la ve:**
+
+| Persona | Ve |
+|---|---|
+| Docente | Las que escribió |
+| Asesor del curso | Todas las de su curso |
+| Dirección | Todas |
+| Familia y estudiante | Ninguna |
+
+* **Reglas:**
+  - El docente solo anota sobre estudiantes de sus materias (o de las que suple ese día).
+  - El autor puede corregir o borrar la suya durante 24 horas; después queda fija. Todo pasa por Auditoría.
+  - **No es una falta de conducta:** no cuenta en Regencia ni en las alertas. Lo grave se sigue reportando con «Reportar incidente».
+  - Sin fotos ni archivos.
+* **Qué ya existe:** `AlertFollowUp` guarda las notas de Dirección y del asesor ante una alerta. **Conviene una tabla propia:** esas notas van atadas a una alerta y deciden si está atendida; mezclar ambas cambiaría ese cálculo.
+* **Privacidad:** el texto puede tocar temas de salud o familia de un menor. En Auditoría debe constar el cambio, no el contenido, y el formulario debe pedir que se escriban solo hechos observados.
+* **Por decidir antes de empezar:**
+  1. ¿Los demás docentes del curso ven las observaciones, o solo el autor, el asesor y Dirección? (Propuesto: lo segundo.)
+  2. ¿Se conservan al pasar de gestión? (Propuesto: sí, visibles para Dirección y el nuevo asesor.)
+* **Trabajo:** migración, un módulo nuevo en la API, una sección en el cajón del estudiante del panel y una pantalla corta en la app.
 
 ### 9.4 Otros roles (en corto)
 

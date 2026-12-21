@@ -17,6 +17,7 @@ import { AcademicYearsService } from "./academic-years.service";
 import { CreateAcademicYearDto } from "./dto/create-academic-year.dto";
 import { UpdateAcademicYearDto } from "./dto/update-academic-year.dto";
 import { CloneStructureDto } from "./dto/clone-structure.dto";
+import { CloneStructureService } from "./clone-structure.service";
 import { ApiTags, ApiOperation, ApiCookieAuth } from "@nestjs/swagger";
 import { AuthGuard } from "@nestjs/passport";
 import { PaginationDto } from "../common/dto/pagination.dto";
@@ -33,7 +34,10 @@ import { SystemPermissions } from "../auth/constants/permissions.constant"; // �
 @UseGuards(AuthGuard("jwt"), PermissionsGuard)
 @Controller("academic-years")
 export class AcademicYearsController {
-  constructor(private readonly academicYearsService: AcademicYearsService) {}
+  constructor(
+    private readonly academicYearsService: AcademicYearsService,
+    private readonly cloneStructureService: CloneStructureService,
+  ) {}
 
   // =======================================================
   // ENDPOINTS DE LECTURA
@@ -91,19 +95,29 @@ export class AcademicYearsController {
     return this.academicYearsService.create(createAcademicYearDto);
   }
 
+  @Get(":id/clone-structure")
+  @RequirePermissions(SystemPermissions.MANAGE_ALL_ACADEMIC_YEAR)
+  @ApiOperation({ summary: "Qué se copiaría desde otra gestión, sin copiar" })
+  previewClone(
+    @Param("id", ParseUUIDPipe) id: string,
+    @Query("sourceYearId", ParseUUIDPipe) sourceYearId: string,
+  ) {
+    return this.cloneStructureService.preview(id, sourceYearId);
+  }
+
   @Post(":id/clone-structure")
   @RequirePermissions(SystemPermissions.MANAGE_ALL_ACADEMIC_YEAR)
   @UseInterceptors(IdempotencyInterceptor)
   @HttpCode(HttpStatus.OK)
   @ApiOperation({
     summary:
-      "Clona atómicamente la estructura de cursos y carga horaria desde otra gestión",
+      "Copia cursos, carga horaria y horarios desde otra gestión",
   })
   cloneStructure(
     @Param("id", ParseUUIDPipe) id: string,
     @Body() cloneStructureDto: CloneStructureDto,
   ) {
-    return this.academicYearsService.cloneStructure(id, cloneStructureDto);
+    return this.cloneStructureService.apply(id, cloneStructureDto);
   }
 
   @Patch(":id")

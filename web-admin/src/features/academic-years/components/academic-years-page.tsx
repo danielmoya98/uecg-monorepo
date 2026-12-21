@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useRouteContext } from '@tanstack/react-router'
+import { toast } from 'sonner'
 import type { AcademicYearData } from '../types/academic-years.types'
 import {
   AcademicYearsHeader,
@@ -11,6 +12,7 @@ import TrimestersDrawer from './trimesters-drawer'
 import HolidaysDrawer from './holidays-drawer'
 import SchoolEventsDrawer from './school-events-drawer'
 import CalendarSeasonsDrawer from './calendar-seasons-drawer'
+import CloneStructureDrawer from './clone-structure-drawer'
 import { useAcademicYearsData } from '../hooks/use-academic-years-data'
 import { useAcademicYearsDrawers } from '../hooks/use-academic-years-drawers'
 
@@ -50,6 +52,7 @@ export default function AcademicYearsPage() {
   const [holidaysYear, setHolidaysYear] = useState<AcademicYearData | null>(null)
   const [eventsYear, setEventsYear] = useState<AcademicYearData | null>(null)
   const [seasonsYear, setSeasonsYear] = useState<AcademicYearData | null>(null)
+  const [cloneYear, setCloneYear] = useState<AcademicYearData | null>(null)
   const { can } = useRouteContext({ from: '/_authenticated' })
   const canManageSeasons = can('manage:all', 'CalendarSeason')
 
@@ -83,6 +86,7 @@ export default function AcademicYearsPage() {
           onOpenHolidays={setHolidaysYear}
           onOpenEvents={canManageSeasons ? setEventsYear : undefined}
           onOpenSeasons={setSeasonsYear}
+          onOpenClone={can('manage:all', 'AcademicYear') ? setCloneYear : undefined}
           onStatusChange={async (id, status) => {
             // Activar o cerrar una gestión afecta a todo el colegio y no vuelve a planificación.
             const year = years.find((y) => y.id === id)?.year
@@ -155,7 +159,14 @@ export default function AcademicYearsPage() {
             { id: selectedYear?.id, payload },
             {
               // «✓ Guardado» en el botón y el drawer se cierra solo.
-              onSuccess: () => yearSavedDone(),
+              onSuccess: (year) => {
+                yearSavedDone()
+                if (selectedYear || meta.total === 0) return
+                toast(`¿Preparar la ${year.year} con los cursos de otra gestión?`, {
+                  duration: 15_000,
+                  action: { label: 'Preparar', onClick: () => setCloneYear(year) },
+                })
+              },
             }
           )
         }
@@ -174,6 +185,7 @@ export default function AcademicYearsPage() {
         academicYear={holidaysYear}
       />
       <SchoolEventsDrawer onClose={() => setEventsYear(null)} academicYear={eventsYear} />
+      <CloneStructureDrawer target={cloneYear} onClose={() => setCloneYear(null)} />
       <CalendarSeasonsDrawer
         isOpen={!!seasonsYear}
         onClose={() => setSeasonsYear(null)}
