@@ -93,6 +93,7 @@ export const ModelName = {
   AnnualSubjectSummary: 'AnnualSubjectSummary',
   Notification: 'Notification',
   NoticeBroadcast: 'NoticeBroadcast',
+  DailyDigestSettings: 'DailyDigestSettings',
   AlertSettings: 'AlertSettings',
   AlertFollowUp: 'AlertFollowUp',
   StoredFile: 'StoredFile',
@@ -913,6 +914,17 @@ export const NoticeBroadcastScalarFieldEnum = {
 } as const
 
 export type NoticeBroadcastScalarFieldEnum = (typeof NoticeBroadcastScalarFieldEnum)[keyof typeof NoticeBroadcastScalarFieldEnum]
+
+
+export const DailyDigestSettingsScalarFieldEnum = {
+  id: 'id',
+  enabled: 'enabled',
+  time: 'time',
+  lastSentOn: 'lastSentOn',
+  updatedAt: 'updatedAt'
+} as const
+
+export type DailyDigestSettingsScalarFieldEnum = (typeof DailyDigestSettingsScalarFieldEnum)[keyof typeof DailyDigestSettingsScalarFieldEnum]
 
 
 export const AlertSettingsScalarFieldEnum = {

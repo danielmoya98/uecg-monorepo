@@ -1604,6 +1604,17 @@ model NoticeBroadcast {
 // ALERTAS TEMPRANAS
 // ==========================================
 
+/// Resumen diario para Dirección: una sola fila.
+model DailyDigestSettings {
+  id         String    @id @default("default")
+  enabled    Boolean   @default(true)
+  time       String    @default("14:30") @db.VarChar(5) // Hora de Bolivia
+  lastSentOn DateTime? @map("last_sent_on") @db.Date
+  updatedAt  DateTime  @updatedAt @map("updated_at")
+
+  @@map("daily_digest_settings")
+}
+
 /// Reglas de las alertas tempranas (una sola fila). Sin fila rigen las de `alert-rules.ts`.
 model AlertSettings {
   id        String   @id @default("default")

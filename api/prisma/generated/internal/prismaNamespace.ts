@@ -439,6 +439,7 @@ export const ModelName = {
   AnnualSubjectSummary: 'AnnualSubjectSummary',
   Notification: 'Notification',
   NoticeBroadcast: 'NoticeBroadcast',
+  DailyDigestSettings: 'DailyDigestSettings',
   AlertSettings: 'AlertSettings',
   AlertFollowUp: 'AlertFollowUp',
   StoredFile: 'StoredFile',
@@ -464,7 +465,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "role" | "permission" | "permissionGrant" | "rolePermission" | "user" | "userSession" | "institution" | "academicYear" | "subject" | "classroom" | "teacherAssignment" | "classPeriod" | "scheduleSlot" | "student" | "carnetIssue" | "enrollment" | "guardian" | "studentGuardian" | "rudeRecord" | "physicalSpace" | "dataUpdateRequest" | "attendanceRecord" | "attendanceJustification" | "teacherSubstitution" | "holiday" | "trimester" | "grade" | "gradeChangeRequest" | "gradeAudit" | "continuousAssessmentItem" | "continuousAssessmentScore" | "gradeSubmissionExtension" | "auditLog" | "auditChange" | "temporaryPickupPass" | "studentDeparture" | "hallwayCheckLog" | "disciplinaryRecord" | "parentCitation" | "annualSubjectSummary" | "notification" | "noticeBroadcast" | "alertSettings" | "alertFollowUp" | "storedFile" | "websitePhoto" | "keyMomentSeen" | "gradeExtensionRequest" | "calendarSeason" | "calendarSeasonPeriod" | "calendarSeasonChange" | "websiteSection"
+    modelProps: "role" | "permission" | "permissionGrant" | "rolePermission" | "user" | "userSession" | "institution" | "academicYear" | "subject" | "classroom" | "teacherAssignment" | "classPeriod" | "scheduleSlot" | "student" | "carnetIssue" | "enrollment" | "guardian" | "studentGuardian" | "rudeRecord" | "physicalSpace" | "dataUpdateRequest" | "attendanceRecord" | "attendanceJustification" | "teacherSubstitution" | "holiday" | "trimester" | "grade" | "gradeChangeRequest" | "gradeAudit" | "continuousAssessmentItem" | "continuousAssessmentScore" | "gradeSubmissionExtension" | "auditLog" | "auditChange" | "temporaryPickupPass" | "studentDeparture" | "hallwayCheckLog" | "disciplinaryRecord" | "parentCitation" | "annualSubjectSummary" | "notification" | "noticeBroadcast" | "dailyDigestSettings" | "alertSettings" | "alertFollowUp" | "storedFile" | "websitePhoto" | "keyMomentSeen" | "gradeExtensionRequest" | "calendarSeason" | "calendarSeasonPeriod" | "calendarSeasonChange" | "websiteSection"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -3576,6 +3577,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    DailyDigestSettings: {
+      payload: Prisma.$DailyDigestSettingsPayload<ExtArgs>
+      fields: Prisma.DailyDigestSettingsFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.DailyDigestSettingsFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DailyDigestSettingsPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.DailyDigestSettingsFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DailyDigestSettingsPayload>
+        }
+        findFirst: {
+          args: Prisma.DailyDigestSettingsFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DailyDigestSettingsPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.DailyDigestSettingsFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DailyDigestSettingsPayload>
+        }
+        findMany: {
+          args: Prisma.DailyDigestSettingsFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DailyDigestSettingsPayload>[]
+        }
+        create: {
+          args: Prisma.DailyDigestSettingsCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DailyDigestSettingsPayload>
+        }
+        createMany: {
+          args: Prisma.DailyDigestSettingsCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.DailyDigestSettingsCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DailyDigestSettingsPayload>[]
+        }
+        delete: {
+          args: Prisma.DailyDigestSettingsDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DailyDigestSettingsPayload>
+        }
+        update: {
+          args: Prisma.DailyDigestSettingsUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DailyDigestSettingsPayload>
+        }
+        deleteMany: {
+          args: Prisma.DailyDigestSettingsDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.DailyDigestSettingsUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.DailyDigestSettingsUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DailyDigestSettingsPayload>[]
+        }
+        upsert: {
+          args: Prisma.DailyDigestSettingsUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DailyDigestSettingsPayload>
+        }
+        aggregate: {
+          args: Prisma.DailyDigestSettingsAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateDailyDigestSettings>
+        }
+        groupBy: {
+          args: Prisma.DailyDigestSettingsGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.DailyDigestSettingsGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.DailyDigestSettingsCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.DailyDigestSettingsCountAggregateOutputType> | number
+        }
+      }
+    }
     AlertSettings: {
       payload: Prisma.$AlertSettingsPayload<ExtArgs>
       fields: Prisma.AlertSettingsFieldRefs
@@ -5149,6 +5224,17 @@ export const NoticeBroadcastScalarFieldEnum = {
 export type NoticeBroadcastScalarFieldEnum = (typeof NoticeBroadcastScalarFieldEnum)[keyof typeof NoticeBroadcastScalarFieldEnum]
 
 
+export const DailyDigestSettingsScalarFieldEnum = {
+  id: 'id',
+  enabled: 'enabled',
+  time: 'time',
+  lastSentOn: 'lastSentOn',
+  updatedAt: 'updatedAt'
+} as const
+
+export type DailyDigestSettingsScalarFieldEnum = (typeof DailyDigestSettingsScalarFieldEnum)[keyof typeof DailyDigestSettingsScalarFieldEnum]
+
+
 export const AlertSettingsScalarFieldEnum = {
   id: 'id',
   rules: 'rules',
@@ -6161,6 +6247,7 @@ export type GlobalOmitConfig = {
   annualSubjectSummary?: Prisma.AnnualSubjectSummaryOmit
   notification?: Prisma.NotificationOmit
   noticeBroadcast?: Prisma.NoticeBroadcastOmit
+  dailyDigestSettings?: Prisma.DailyDigestSettingsOmit
   alertSettings?: Prisma.AlertSettingsOmit
   alertFollowUp?: Prisma.AlertFollowUpOmit
   storedFile?: Prisma.StoredFileOmit

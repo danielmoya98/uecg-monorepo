@@ -8,5 +8,6 @@ import { TeacherComplianceService } from "./teacher-compliance.service";
   imports: [PrismaModule, CalendarSeasonsModule],
   controllers: [TeacherComplianceController],
   providers: [TeacherComplianceService],
+  exports: [TeacherComplianceService],
 })
 export class TeacherComplianceModule {}

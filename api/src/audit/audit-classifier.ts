@@ -130,6 +130,7 @@ const RULES: Rule[] = [
   ['POST', /\/(attendance|guardians\/students\/[^/]+)\/justifications$/, 'ASISTENCIA', 'JUSTIFICATION_REQUEST', 'Envió una solicitud de justificación'],
   ['DELETE', /\/attendance\/justifications\/[^/]+\/document$/, 'ASISTENCIA', 'JUSTIFICATION_DOCUMENT_DELETE', 'Eliminó el certificado de una justificación'],
   ['PATCH', /\/attendance\/justifications\/[^/]+\/review$/, 'ASISTENCIA', 'JUSTIFICATION_REVIEW', 'Resolvió una solicitud de justificación'],
+  ['PATCH', /\/daily-digest$/, 'ASISTENCIA', 'DAILY_DIGEST_SETTINGS', 'Cambió el resumen diario de Dirección'],
 
   // ── Seguimiento de estudiantes ────────────────────────
   ['PUT', /\/early-alerts\/rules$/, 'SECRETARÍA', 'ALERT_RULES', 'Cambió las reglas de las alertas tempranas'],

@@ -250,6 +250,11 @@ export type Notification = Prisma.NotificationModel
  */
 export type NoticeBroadcast = Prisma.NoticeBroadcastModel
 /**
+ * Model DailyDigestSettings
+ * Resumen diario para Dirección: una sola fila.
+ */
+export type DailyDigestSettings = Prisma.DailyDigestSettingsModel
+/**
  * Model AlertSettings
  * Reglas de las alertas tempranas (una sola fila). Sin fila rigen las de `alert-rules.ts`.
  */
