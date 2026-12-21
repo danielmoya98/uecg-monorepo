@@ -5,8 +5,7 @@ import RootMetricsWidget from "../root-metrics-widget";
 import GlobalMetricsWidget from "../global-metrics-widget";
 import DirectorMetricsWidget from "../director-metrics-widget";
 import AdministrativeMetricsWidget from "../administrative-metrics-widget";
-import TeacherMetricsWidget from "../teacher-metrics-widget";
-import type { RootStats, GlobalStats, TeacherStats } from "../../types/dashboard.types";
+import type { RootStats, GlobalStats } from "../../types/dashboard.types";
 
 // Mock de @tanstack/react-router
 // Permisos del usuario simulado: por defecto todos; cada prueba puede acotarlos.
@@ -31,15 +30,6 @@ const mockGlobalStats: GlobalStats = {
   teachers: 60,
   classrooms: 32,
   lastSync: "17/06/2026 09:30",
-};
-
-const mockTeacherStats: TeacherStats = {
-  nextClassTime: "09:00",
-  nextSubject: "Química",
-  nextGroup: "5to A",
-  studentsCount: 38,
-  attendanceStatus: "Al día",
-  currentTrimester: "2do Trimestre",
 };
 
 describe("Dashboard Module - Presentational Widgets Tests", () => {
@@ -111,20 +101,6 @@ describe("Dashboard Module - Presentational Widgets Tests", () => {
       } finally {
         allowed = () => true;
       }
-    });
-  });
-
-  describe("TeacherMetricsWidget", () => {
-    it("debe renderizar las métricas de profesor con datos simulados", () => {
-      render(<TeacherMetricsWidget stats={mockTeacherStats} isLoading={false} />);
-      expect(screen.getByText("Panel Docente")).toBeInTheDocument();
-      expect(screen.getByText("09:00")).toBeInTheDocument();
-      expect(screen.getByText(/Química/i)).toBeInTheDocument();
-      expect(screen.getByText("38")).toBeInTheDocument();
-      expect(screen.getByText("Al día")).toBeInTheDocument();
-      expect(screen.getByText("2do Trimestre")).toBeInTheDocument();
-      expect(screen.getByText("Tomar Asistencia")).toBeInTheDocument();
-      expect(screen.getByText("Libreta Escolar")).toBeInTheDocument();
     });
   });
 });

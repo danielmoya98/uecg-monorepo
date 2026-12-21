@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { render, screen } from '@testing-library/react'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import type { TeacherStats, TeacherYearSummary } from '../../types/dashboard.types'
+import type { TeacherDay, TeacherStats, TeacherYearSummary } from '../../types/dashboard.types'
 
 const years = [
   { id: 'y26', year: 2026, name: 'Gestión 2026', status: 'CLOSED', startDate: '2026-02-02', endDate: '2026-12-11' },
@@ -24,22 +24,32 @@ const summary: TeacherYearSummary = {
   ],
 }
 const getTeacherYearSummary = vi.fn(async () => summary)
+
+const room = { id: 'c1', level: 'SECUNDARIA', grade: 'TERCERO', section: 'A' }
+const lesson = (id: string, over: object) => ({
+  id, startTime: '08:00', endTime: '09:20', subjectName: id, classroom: room, room: 'Aula 3',
+  isSubstitution: false, teacherName: 'Titular', coveredBy: null, status: 'DONE', attendance: 'TAKEN', ...over,
+})
+const emptyDay: TeacherDay = {
+  date: '2027-05-12', noClassesToday: null, classes: [], next: null, missedAttendance: [], windowDays: 14,
+  trimester: null, pendingGrades: [], atRisk: { total: 0, urgent: 0 },
+}
+const getTeacherDay = vi.fn(async (): Promise<TeacherDay> => emptyDay)
 vi.mock('../../api/dashboard.service', () => ({
-  DashboardService: { getTeacherYearSummary: () => getTeacherYearSummary() },
+  DashboardService: { getTeacherYearSummary: () => getTeacherYearSummary(), getTeacherDay: () => getTeacherDay() },
 }))
-vi.mock('@tanstack/react-router', () => ({ Link: ({ children }: { children: React.ReactNode }) => <a>{children}</a> }))
+vi.mock('@tanstack/react-router', () => ({
+  Link: ({ to, search, children }: { to: string; search?: Record<string, string>; children: React.ReactNode }) => (
+    <a href={`${to}?${new URLSearchParams(search)}`}>{children}</a>
+  ),
+}))
 
 import { useAppStore } from '@/shared/store/use-app-store'
 import TeacherDashboard from '../teacher-dashboard'
 
 const base: TeacherStats = {
-  nextClassTime: '--:--',
-  nextSubject: 'SIN CLASES',
-  nextGroup: 'LIBRE',
   studentsCount: 0,
-  attendanceStatus: 'Al día',
   currentTrimester: 'Cerrado',
-  todaySchedule: [],
 }
 
 function setup(stats: TeacherStats) {
@@ -70,7 +80,7 @@ describe('Panel docente por gestión', () => {
     expect(screen.getByText('Matemáticas')).toBeInTheDocument()
     expect(screen.getByText('90%')).toBeInTheDocument()
     expect(screen.getByText('Tu carga 2027')).toBeInTheDocument()
-    expect(screen.queryByText(/agenda de hoy/i)).not.toBeInTheDocument()
+    expect(screen.queryByText(/clases de hoy/i)).not.toBeInTheDocument()
   })
 
   it('con una gestión cerrada elegida en el encabezado muestra su resultado', async () => {
@@ -81,8 +91,43 @@ describe('Panel docente por gestión', () => {
     expect(getTeacherYearSummary).toHaveBeenCalled()
   })
 
-  it('con clases muestra el panel del día', async () => {
+  it('sin clases ni pendientes: dice el motivo, la próxima clase y que está al día', async () => {
+    getTeacherDay.mockResolvedValue({
+      ...emptyDay,
+      noClassesToday: 'Feriado local',
+      next: { ...lesson('Química', {}), date: '2027-05-13' } as unknown as TeacherDay['next'],
+    })
     setup({ ...base, mode: 'IN_SESSION' })
-    expect(await screen.findByText(/agenda de hoy/i)).toBeInTheDocument()
+    expect(await screen.findByText('Hoy no hay clases: Feriado local.')).toBeInTheDocument()
+    expect(screen.getByText(/^Mañana · Química/)).toBeInTheDocument()
+    expect(screen.getByText('Estás al día')).toBeInTheDocument()
+  })
+
+  it('con clases: enlaza la lista que falta, muestra suplencias y lleva a cada pendiente', async () => {
+    getTeacherDay.mockResolvedValue({
+      ...emptyDay,
+      classes: [
+        lesson('Física', {}),
+        lesson('Química', { status: 'NOW', attendance: 'PENDING', isSubstitution: true }),
+        lesson('Biología', { attendance: 'COVERED', coveredBy: 'Suplente Uno' }),
+      ] as unknown as TeacherDay['classes'],
+      missedAttendance: [{ date: '2027-05-10', startTime: '11:00', endTime: '12:20', subject: 'Arte', classroom: room }],
+      trimester: { name: 'TRIMESTRE_1', endDate: '2027-05-20', ended: false },
+      pendingGrades: [
+        { assignmentId: 'a1', subject: 'Física', classroom: room, missing: 5, drafts: 2, total: 30, overdue: false, extendedUntil: null },
+      ],
+      atRisk: { total: 4, urgent: 1 },
+    })
+    setup({ ...base, mode: 'IN_SESSION' })
+    expect(await screen.findByRole('link', { name: 'Pasar lista' })).toHaveAttribute('href', '/attendance?class=Qu%C3%ADmica')
+    expect(screen.getByText('Lista tomada')).toBeInTheDocument()
+    expect(screen.getByText('1 sin lista')).toBeInTheDocument()
+    // La que dicta el suplente no cuenta como propia.
+    expect(screen.getByText('2 clases hoy')).toBeInTheDocument()
+    expect(screen.getByText('Suplencia: cubres a Titular')).toBeInTheDocument()
+    expect(screen.getByText('Hoy la dicta Suplente Uno')).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: /Faltan 5 de 30/ })).toHaveAttribute('href', '/grades?classroom=c1&assignment=a1')
+    expect(screen.getByText(/1 urgente/)).toBeInTheDocument()
+    expect(screen.getByText('Arte')).toBeInTheDocument()
   })
 })

@@ -113,7 +113,7 @@ Ver [bocetos de conceptos](ideas/kuntur/conceptos.svg).
 | Panel comparativo por curso y materia (promedios, dispersión) | 5 | |
 | Generador de mensajes de WhatsApp (plantilla → copiar → abrir `wa.me`) | 3 | Respeta el canal manual actual |
 | ✅ Asistente de inicio de gestión: copia cursos, aulas, materias con docente y horario de otra gestión (Gestión Escolar → «Copiar de otra gestión»; hecho el 2026-12-21) | 6 | Ahorra horas en febrero |
-| Vista "mi día" del docente (horario + pendientes) | 4 | |
+| ✅ Vista "mi día" del docente (horario + pendientes; hecho el 2026-12-21) | 4 | Clases por bloque con suplencias, feriados y asistencia; notas por publicar, estudiantes en riesgo y clases sin lista. Panel y app |
 | Más acciones en la paleta de comandos y acciones masivas | 3 | `web-admin/src/features/command-palette` |
 | Búsqueda y comandos por voz | 3 / 6 | Ver 8 |
 | ✅ Modo auditor | 6 | Ver 5.1 |

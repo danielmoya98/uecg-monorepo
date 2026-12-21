@@ -1,5 +1,5 @@
 import { api } from "@/shared/api/client";
-import type { RootStats, GlobalStats, TeacherStats, TeacherYearSummary, SecretaryStats, RegencyStats } from "../types/dashboard.types";
+import type { RootStats, GlobalStats, TeacherDay, TeacherStats, TeacherYearSummary, SecretaryStats, RegencyStats } from "../types/dashboard.types";
 
 export const DashboardService = {
   getRootStats: async (): Promise<RootStats> => {
@@ -16,6 +16,9 @@ export const DashboardService = {
     const response = await api.get<TeacherStats>("/dashboard/teacher");
     return response.data;
   },
+
+  /** Clases de hoy y pendientes del docente. */
+  getTeacherDay: async (): Promise<TeacherDay> => (await api.get<TeacherDay>("/dashboard/teacher/day")).data,
 
   /** Resultado de una gestión para el docente (por defecto, la última cerrada). */
   getTeacherYearSummary: async (academicYearId?: string): Promise<TeacherYearSummary | null> => {
