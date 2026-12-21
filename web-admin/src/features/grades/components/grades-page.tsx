@@ -22,7 +22,7 @@ import { PreSieMatrixTab } from './pre-sie-matrix-tab'
 
 const GradesTableSkeleton = () => (
   <div className="overflow-x-auto custom-scrollbar flex-1">
-    <table className="w-full text-left border-collapse min-w-[800px]">
+    <table className="w-full text-left border-collapse min-w-[940px]">
       <thead>
         <tr className="bg-uecg-dark text-white text-micro font-black uppercase tracking-widest leading-none">
           <th className="p-3 border-r border-white/20">Estudiante</th>
@@ -33,6 +33,7 @@ const GradesTableSkeleton = () => (
           <th className="p-2 text-center border-r border-white/20 w-16">SUMA</th>
           <th className="p-2 text-center border-r border-white/20 w-20">RECUP.</th>
           <th className="p-3 text-center bg-blue-600 w-20">FINAL</th>
+          <th className="p-2 border-l border-white/20 w-40">PARA APROBAR</th>
         </tr>
       </thead>
       <tbody>
@@ -61,6 +62,9 @@ const GradesTableSkeleton = () => (
             </td>
             <td className="p-3 text-center bg-blue-50/30">
               <div className="h-5 w-10 bg-blue-200 mx-auto" />
+            </td>
+            <td className="p-2 border-l border-uecg-line">
+              <Skeleton className="h-3.5 w-24" />
             </td>
           </tr>
         ))}
@@ -263,7 +267,7 @@ export default function GradesPage() {
               <GradesTableSkeleton />
             ) : (
               <div className="isolate overflow-auto custom-scrollbar flex-1 max-h-[calc(100vh-320px)]">
-                <table className="w-full text-left border-collapse min-w-[800px]">
+                <table className="w-full text-left border-collapse min-w-[940px]">
                   <caption className="sr-only">
                     Planilla de notas académicas del curso seleccionado
                   </caption>
@@ -298,6 +302,13 @@ export default function GradesPage() {
                       </th>
                       <th className="p-3 text-center bg-blue-600 w-20" scope="col">
                         FINAL
+                      </th>
+                      <th
+                        className="p-2 border-l border-white/20 w-40"
+                        scope="col"
+                        title="Puntos que faltan para llegar a 51 en el trimestre y en el promedio anual"
+                      >
+                        PARA APROBAR
                       </th>
                     </tr>
                   </thead>

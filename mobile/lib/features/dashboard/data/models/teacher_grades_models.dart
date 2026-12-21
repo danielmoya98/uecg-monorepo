@@ -138,6 +138,9 @@ class GradeSheetRow {
   /// MASCULINO | FEMENINO (para el avatar).
   final String? gender;
 
+  /// Nota definitiva de los otros trimestres, por orden (null si aún no tiene).
+  final Map<int, int?> otherTrimesters;
+
   const GradeSheetRow({
     required this.enrollmentId,
     required this.fullName,
@@ -148,6 +151,7 @@ class GradeSheetRow {
     this.status = '',
     this.gradeId,
     this.gender,
+    this.otherTrimesters = const {},
   });
 
   bool get isLocked => status == 'LOCKED';
@@ -159,6 +163,13 @@ class GradeSheetRow {
     final values = scores.values.whereType<int>();
     if (values.isEmpty) return null;
     return values.fold<int>(0, (a, b) => a + b);
+  }
+
+  /// Nota definitiva: el total o, si no llega a 51, el reforzamiento (máximo 51).
+  int? get finalScore {
+    final sum = total;
+    if (sum == null || sum >= 51 || recoveryScore == null) return sum;
+    return recoveryScore! > 51 ? 51 : recoveryScore;
   }
 
   bool get hasAllScores => GradeField.values.every((f) => scores[f] != null);
@@ -173,6 +184,7 @@ class GradeSheetRow {
         status: status,
         gradeId: gradeId,
         gender: gender,
+        otherTrimesters: otherTrimesters,
       );
 
   factory GradeSheetRow.fromJson(Map<String, dynamic> json) {
@@ -203,6 +215,11 @@ class GradeSheetRow {
       status: grade['status']?.toString() ?? '',
       gradeId: grade['id']?.toString(),
       gender: student['gender']?.toString(),
+      otherTrimesters: {
+        if (json['otherTrimesters'] is List)
+          for (final t in (json['otherTrimesters'] as List).whereType<Map>())
+            if (n(t['order']) != null) n(t['order'])!: n(t['finalScore']),
+      },
     );
   }
 }

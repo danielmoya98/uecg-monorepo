@@ -12,6 +12,7 @@ import 'package:uecg_app/features/dashboard/data/models/teacher_course_model.dar
 import 'package:uecg_app/features/dashboard/data/models/teacher_grades_models.dart';
 import 'package:uecg_app/features/dashboard/presentation/providers/teacher_grades_provider.dart';
 import 'package:uecg_app/features/dashboard/presentation/utils/grade_insights.dart';
+import 'package:uecg_app/features/dashboard/presentation/utils/passing_gap.dart';
 import 'package:uecg_app/features/dashboard/presentation/widgets/attendance_widgets.dart';
 import 'package:uecg_app/features/dashboard/presentation/widgets/report_incident_sheet.dart';
 import 'package:uecg_app/features/dashboard/presentation/widgets/grade_change_request_sheet.dart';
@@ -624,6 +625,38 @@ class _StudentGradeCard extends StatelessWidget {
               ],
             ],
           ),
+          PassingGapLine(gap: passingGap(row.finalScore, row.otherTrimesters)),
+        ],
+      ),
+    );
+  }
+}
+
+/// «Faltan 12 · Año: faltan 20» bajo las notas; nada si el estudiante va bien.
+class PassingGapLine extends StatelessWidget {
+  const PassingGapLine({super.key, required this.gap});
+
+  final PassingGap gap;
+
+  @override
+  Widget build(BuildContext context) {
+    final notes = [gap.trimester, gap.year].nonNulls;
+    if (notes.every((n) => n.ok)) return const SizedBox.shrink();
+    return Padding(
+      padding: const EdgeInsets.only(top: 10),
+      child: Wrap(
+        spacing: 14,
+        runSpacing: 2,
+        children: [
+          for (final n in notes)
+            Text(
+              n.text,
+              style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                    fontSize: 12.5,
+                    fontWeight: n.ok ? FontWeight.w400 : FontWeight.w700,
+                    color: n.ok ? AppTheme.slateGray : AppTheme.danger,
+                  ),
+            ),
         ],
       ),
     );

@@ -339,7 +339,7 @@ dashboards de `web-admin/src/features/dashboard` y las vistas de `mobile/lib/fea
 | Copiar actividades evaluativas a otro paralelo de la misma materia | 3 | Ahorra tiempo de carga |
 | Banco de actividades reutilizables de un año para otro | 4 | |
 | Observaciones de seguimiento por estudiante (registro anecdótico) | 4 | Privadas para el docente, el asesor y la dirección |
-| "¿Cuánto le falta para aprobar?" por estudiante y trimestre | 3 | Calculado con la regla de 51 |
+| ✅ **"¿Cuánto le falta para aprobar?"** por estudiante y trimestre | 3 | Hecho el 2026-12-20: en la planilla de notas del panel y de la app, los puntos que faltan para 51 en el trimestre y en el promedio anual, con el mismo redondeo que el cierre de gestión |
 | Estudiantes en riesgo de sus cursos | 3 | El asesor ya ve las alertas de su curso en «Mi Curso»; falta para los demás docentes |
 | Horario de atención a padres con reservas | 5 | |
 | Comunicados y autorizaciones a su curso | — | Ver 6.1 |
