@@ -12,6 +12,7 @@ import {
   AttendanceSettingsPanel,
 } from '@/features/institutions';
 import { Tabs } from '@/shared/ui'
+import { DailyDigestPanel } from './daily-digest-panel';
 
 const SETTINGS_TABS = [
   { id: 'identity', label: 'Identidad & Dirección', icon: Building2 },
@@ -121,6 +122,7 @@ export default function SettingsPage() {
             onSubmit={saveAttendance}
             onSwitch={switchAttendance}
           />
+          <DailyDigestPanel />
         </div>
       )}
     </div>

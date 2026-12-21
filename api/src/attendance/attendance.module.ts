@@ -23,6 +23,6 @@ import { CalendarSeasonsModule } from '../calendar-seasons/calendar-seasons.modu
     AttendanceTodayService,
     JustificationDocumentsService,
   ],
-  exports: [AttendanceService, JustificationDocumentsService],
+  exports: [AttendanceService, AttendanceTodayService, JustificationDocumentsService],
 })
 export class AttendanceModule {}

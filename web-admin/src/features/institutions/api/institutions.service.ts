@@ -4,6 +4,7 @@ import type {
   InstitutionPayload,
   CampaignSettingsPayload,
   AttendanceSettingsPayload,
+  DailyDigestSettings,
 } from '../types/institutions.types';
 
 export const InstitutionsService = {
@@ -90,4 +91,11 @@ export const InstitutionsService = {
     return response.data;
   },
 };
+/** Resumen diario por push para Dirección. */
+export const DailyDigestService = {
+  get: async (): Promise<DailyDigestSettings> => (await api.get('/daily-digest')).data,
+  update: async ({ enabled, time }: Partial<DailyDigestSettings>): Promise<DailyDigestSettings> =>
+    (await api.patch('/daily-digest', { enabled, time })).data,
+};
+
 export type { InstitutionPayload, CampaignSettingsPayload, AttendanceSettingsPayload };

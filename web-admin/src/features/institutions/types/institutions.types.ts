@@ -47,6 +47,15 @@ export interface CampaignSettingsPayload {
   activeNotificationChannels: string[];
 }
 
+export interface DailyDigestSettings {
+  enabled: boolean;
+  /** «14:30», hora de Bolivia. */
+  time: string;
+  /** El texto que se enviaría ahora; `null` si hoy no hay clases. */
+  preview: { title: string; message: string } | null;
+  noClasses: string | null;
+}
+
 export interface AttendanceSettingsPayload {
   enableQrAttendance: boolean;
   enableBiometricAttendance: boolean;

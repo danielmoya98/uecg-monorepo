@@ -35,6 +35,7 @@ import { SystemNotificationsModule } from './system-notifications/system-notific
 import { CalendarSeasonsModule } from './calendar-seasons/calendar-seasons.module';
 import { WebsiteModule } from './website/website.module';
 import { EarlyAlertsModule } from './early-alerts/early-alerts.module';
+import { DailyDigestModule } from './daily-digest/daily-digest.module';
 import { TeacherComplianceModule } from './teacher-compliance/teacher-compliance.module';
 import { CourseAdvisorModule } from './course-advisor/course-advisor.module';
 import { KeyMomentsModule } from './key-moments/key-moments.module';
@@ -76,6 +77,7 @@ import { FilesModule } from './files/files.module';
     WebsiteModule,
     EarlyAlertsModule,
     TeacherComplianceModule,
+    DailyDigestModule,
     CourseAdvisorModule,
     KeyMomentsModule,
     FilesModule,
