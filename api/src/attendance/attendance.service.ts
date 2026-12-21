@@ -1,3 +1,4 @@
+import { holidayOn, holidaysBetween } from '../calendar-seasons/holidays';
 import {
   Injectable,
   NotFoundException,
@@ -859,22 +860,9 @@ export class AttendanceService {
     return c ? `${String(c.grade)} "${c.section}"${c.level ? ` ${String(c.level)}` : ''}` : 'otro curso';
   }
 
-  /** Feriados del día (fecha exacta o recurrentes cada año en el mismo día y mes). */
+  /** Sin asistencia en feriado. */
   private async assertNotHoliday(dateOnly: Date, academicYearId: string) {
-    const iso = dateOnly.toISOString().slice(0, 10);
-    const holidays = await this.prisma.holiday.findMany({
-      where: {
-        AND: [
-          { OR: [{ academicYearId }, { academicYearId: null }] },
-          { OR: [{ date: dateOnly }, { isRecurring: true }] },
-        ],
-      },
-      select: { name: true, date: true, isRecurring: true },
-    });
-    const hit = holidays.find((h) => {
-      const d = h.date.toISOString().slice(0, 10);
-      return d === iso || (h.isRecurring && d.slice(5) === iso.slice(5));
-    });
+    const hit = await holidayOn(this.prisma, dateOnly, academicYearId);
     if (hit) {
       throw new AppException('NO_CLASSES_TODAY', `Hoy no hay clases (${hit.name}): no se registra asistencia.`);
     }
@@ -1704,9 +1692,7 @@ export class AttendanceService {
       }
     }
 
-    const duplicated = await this.prisma.holiday.findFirst({
-      where: { date: dateOnly, academicYearId: dto.academicYearId ?? null },
-    });
+    const duplicated = await holidayOn(this.prisma, dateOnly, dto.academicYearId);
     if (duplicated) {
       throw new ConflictException(
         `Ya existe un feriado registrado para esa fecha: ${duplicated.name}.`,
@@ -1723,7 +1709,11 @@ export class AttendanceService {
     });
   }
 
-  async deleteHoliday(id: string, user: AuthenticatedUser) {
+  /**
+   * Un feriado que se repite, quitado desde una gestión posterior (`academicYearId`),
+   * deja de repetirse pero sigue registrado en la gestión donde nació.
+   */
+  async deleteHoliday(id: string, user: AuthenticatedUser, academicYearId?: string) {
     const isPowerUser =
       user.permissions?.includes(SystemPermissions.MANAGE_ALL) ||
       user.permissions?.includes(SystemPermissions.MANAGE_ALL_ATTENDANCE);
@@ -1732,15 +1722,25 @@ export class AttendanceService {
     }
     const holiday = await this.prisma.holiday.findUnique({ where: { id } });
     if (!holiday) throw new NotFoundException('Feriado no encontrado.');
+    if (holiday.isRecurring && holiday.academicYearId && academicYearId && holiday.academicYearId !== academicYearId) {
+      await this.prisma.holiday.update({ where: { id }, data: { isRecurring: false } });
+      return { message: 'El feriado ya no se repite' };
+    }
     await this.prisma.holiday.delete({ where: { id } });
     return { message: 'Feriado eliminado' };
   }
 
+  /** Con gestión: los suyos y los que se repiten, cada uno con su fecha de ese año. */
   async getHolidays(academicYearId?: string) {
-    return this.prisma.holiday.findMany({
-      where: academicYearId ? { academicYearId } : {},
-      orderBy: { date: 'asc' },
-    });
+    if (!academicYearId) return this.prisma.holiday.findMany({ orderBy: { date: 'asc' } });
+    const year = await this.prisma.academicYear.findUnique({ where: { id: academicYearId }, select: { year: true } });
+    if (!year) return [];
+    return holidaysBetween(
+      this.prisma,
+      new Date(Date.UTC(year.year, 0, 1)),
+      new Date(Date.UTC(year.year, 11, 31)),
+      academicYearId,
+    );
   }
 
   // ==========================================

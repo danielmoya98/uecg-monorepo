@@ -1,3 +1,4 @@
+import { holidaysBetween } from '../calendar-seasons/holidays';
 import { classifyDay } from '../attendance/day-status';
 import {
   BadRequestException,
@@ -197,9 +198,7 @@ export class AttendanceSheetService {
     }
 
     // Días hábiles (lunes a viernes) del rango + feriados
-    const holidays = await this.prisma.holiday.findMany({
-      where: { date: { gte: start, lte: end } },
-    });
+    const holidays = await holidaysBetween(this.prisma, start, end);
     const holidayMap = new Map(holidays.map((h) => [dayKey(h.date), h.name]));
 
     const days: AttendanceSheetDay[] = [];

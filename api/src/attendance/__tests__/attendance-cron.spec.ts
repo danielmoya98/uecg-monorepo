@@ -14,7 +14,7 @@ describe('AttendanceCronService · cierre automático', () => {
   const build = (enrolled: string[], present: string[]) => {
     const prisma = {
       trimester: { findFirst: jest.fn().mockResolvedValue({ academicYearId: 'y1' }) },
-      holiday: { findFirst: jest.fn().mockResolvedValue(null) },
+      holiday: { findMany: jest.fn().mockResolvedValue([]) },
       enrollment: { findMany: jest.fn().mockResolvedValue(enrolled.map((id) => ({ id }))) },
       classPeriod: { findFirst: jest.fn().mockResolvedValue({ id: 'p1', name: '1er periodo' }) },
       attendanceRecord: {
@@ -33,6 +33,16 @@ describe('AttendanceCronService · cierre automático', () => {
     await cron.handleMorningClosing();
     const data = prisma.attendanceRecord.createMany.mock.calls[0][0].data;
     expect(data.map((d: { enrollmentId: string }) => d.enrollmentId)).toEqual(['e2', 'e3']);
+  });
+
+  it('no marca faltas en un feriado que se repite, aunque sea de otra gestión', async () => {
+    const { cron, prisma } = build(['e1', 'e2'], ['e1']);
+    const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/La_Paz' }).format(new Date());
+    prisma.holiday.findMany.mockResolvedValue([
+      { id: 'h', name: 'Anual', date: new Date(`2020${today.slice(4)}T00:00:00Z`), academicYearId: 'otra', isRecurring: true },
+    ] as never);
+    await cron.handleMorningClosing();
+    expect(prisma.attendanceRecord.createMany).not.toHaveBeenCalled();
   });
 
   it('si nadie del turno tiene registro, no marca a todo el colegio como ausente', async () => {
@@ -64,7 +74,7 @@ describe('AttendanceCronService · aviso de clase sin registrar', () => {
     }));
     const prisma = {
       trimester: { findFirst: jest.fn().mockResolvedValue({ academicYearId: 'y1' }) },
-      holiday: { findFirst: jest.fn().mockResolvedValue(null) },
+      holiday: { findMany: jest.fn().mockResolvedValue([]) },
       scheduleSlot: { findMany: jest.fn().mockResolvedValue(slots) },
       classPeriod: { findMany: jest.fn().mockResolvedValue(['p1', 'p2', 'p3'].map((id) => ({ id, shift: 'MANANA' }))) },
       attendanceRecord: { findFirst: jest.fn().mockResolvedValue(null) },

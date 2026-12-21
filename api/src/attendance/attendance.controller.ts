@@ -292,8 +292,8 @@ export class AttendanceController {
   @Delete('holidays/:id')
   @RequirePermissions(SystemPermissions.MANAGE_ALL_ATTENDANCE)
   @ApiOperation({ summary: 'Elimina un feriado o día no lectivo' })
-  async deleteHoliday(@Param('id') id: string, @Req() req: any) {
-    return this.attendanceService.deleteHoliday(id, req.user);
+  async deleteHoliday(@Param('id') id: string, @Req() req: any, @Query('academicYearId') academicYearId?: string) {
+    return this.attendanceService.deleteHoliday(id, req.user, academicYearId);
   }
 
   @Get('holidays')

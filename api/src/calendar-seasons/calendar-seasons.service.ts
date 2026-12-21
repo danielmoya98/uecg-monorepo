@@ -1,3 +1,4 @@
+import { holidaysBetween } from './holidays';
 import {
   BadRequestException,
   ConflictException,
@@ -306,10 +307,7 @@ export class CalendarSeasonsService {
     const from = fromIso(addDays(today, -120));
     const to = fromIso(today);
     const [holidays, closures] = await Promise.all([
-      this.prisma.holiday.findMany({
-        where: { date: { gte: from, lte: to } },
-        select: { date: true },
-      }),
+      holidaysBetween(this.prisma, from, to),
       this.prisma.calendarSeason.findMany({
         where: {
           type: { in: CLOSURE_TYPES },
@@ -415,12 +413,7 @@ export class CalendarSeasonsService {
     const horizon = addDays(toIso(rangeEnd), 120);
 
     const [holidays, seasons] = await Promise.all([
-      this.prisma.holiday.findMany({
-        where: {
-          date: { gte: rangeStart, lte: fromIso(horizon) },
-          OR: [{ academicYearId }, { academicYearId: null }],
-        },
-      }),
+      holidaysBetween(this.prisma, rangeStart, fromIso(horizon), academicYearId),
       this.prisma.calendarSeason.findMany({
         where: { academicYearId, type: { in: CLOSURE_TYPES }, shift: null },
         orderBy: { startDate: 'asc' },
