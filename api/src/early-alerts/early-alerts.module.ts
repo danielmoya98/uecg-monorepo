@@ -8,6 +8,6 @@ import { TeacherRiskService } from "./teacher-risk.service";
   imports: [PrismaModule],
   controllers: [EarlyAlertsController],
   providers: [EarlyAlertsService, TeacherRiskService],
-  exports: [EarlyAlertsService],
+  exports: [EarlyAlertsService, TeacherRiskService],
 })
 export class EarlyAlertsModule {}

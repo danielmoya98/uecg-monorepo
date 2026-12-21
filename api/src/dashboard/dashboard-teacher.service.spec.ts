@@ -16,11 +16,6 @@ function makePrisma(active: { startDate: Date; endDate: Date } | null) {
       ),
       findUnique: jest.fn(async () => Y26),
     },
-    scheduleSlot: {
-      findFirst: jest.fn().mockResolvedValue(null),
-      findMany: jest.fn().mockResolvedValue([]),
-      count: jest.fn().mockResolvedValue(0),
-    },
     enrollment: {
       count: jest.fn().mockResolvedValue(0),
       groupBy: jest.fn().mockResolvedValue([
@@ -81,16 +76,12 @@ describe('Panel docente por gestión', () => {
     const r: any = await service.getTeacherStats('doc');
 
     expect(r.mode).toBe('VACATION');
-    expect(r.todaySchedule).toEqual([]);
-    expect(r.pendingAttendance).toBe(0);
     expect(r.upcomingYear).toEqual({ year: 2027, startDate: new Date('2099-02-01') });
     expect(r.nextYearLoad).toEqual([expect.objectContaining({ subject: 'Física', group: 'TERCERO "A"', grade: 'TERCERO' })]);
     expect(r.yearSummary.year.year).toBe(2026);
-    // Los horarios se consultan solo de una gestión que no existe (ninguna clase).
-    expect(prisma.scheduleSlot.findMany.mock.calls[0][0].where.academicYearId).not.toBe('y27');
   });
 
-  it('con la gestión activa en curso: horarios solo de esa gestión y sin resumen', async () => {
+  it('con la gestión activa en curso: sin resumen de la anterior', async () => {
     const prisma = makePrisma({ startDate: new Date('2000-02-01'), endDate: new Date('2099-12-11') });
     const service = await build(prisma);
     const r: any = await service.getTeacherStats('doc');
@@ -98,8 +89,6 @@ describe('Panel docente por gestión', () => {
     expect(r.mode).toBe('IN_SESSION');
     expect(r.yearSummary).toBeNull();
     expect(r.upcomingYear).toBeNull();
-    expect(prisma.scheduleSlot.findMany.mock.calls[0][0].where.academicYearId).toBe('y27');
-    expect(prisma.scheduleSlot.count.mock.calls[0][0].where.academicYearId).toBe('y27');
   });
 
   it('el resumen da promedio, aprobados, promovidos y asistencia de la gestión', async () => {

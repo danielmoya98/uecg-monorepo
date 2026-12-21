@@ -604,272 +604,29 @@ export class DashboardService {
 
   async getTeacherStats(userId: string) {
     const cacheKey = this.getTeacherCacheKey(userId);
-
-    // 🔥 SHORT CACHE
     const cached = await this.cacheManager.get(cacheKey);
-
-    if (cached) {
-      return cached;
-    }
-
-    const { dayOfWeek, currentHourMin } = this.getBoliviaTime();
+    if (cached) return cached;
 
     // ¿Hay clases? Solo con la gestión activa ya empezada y aún no terminada.
-    // En vacaciones (p. ej. 2026 cerrada y 2027 desde febrero) no hay agenda ni
-    // asistencia pendiente: el panel muestra el resultado de la última gestión.
+    // En vacaciones (p. ej. 2026 cerrada y 2027 desde febrero) el panel muestra el
+    // resultado de la última gestión. Las clases y pendientes del día: TeacherDayService.
     const session = await this.getTeacherSession();
-    const slotYear = session.inSession ? session.activeYear!.id : NO_YEAR;
-
-    const nextSlotPromise = this.prisma.scheduleSlot.findFirst({
-      where: {
-        academicYearId: slotYear,
-        teacherAssignment: {
-          teacherId: userId,
-        },
-
-        dayOfWeek,
-
-        classPeriod: {
-          startTime: {
-            gte: currentHourMin,
-          },
-        },
-      },
-
-      include: {
-        classPeriod: true,
-
-        teacherAssignment: {
-          include: {
-            subject: true,
-          },
-        },
-
-        classroom: true,
-      },
-
-      orderBy: {
-        classPeriod: {
-          startTime: 'asc',
-        },
-      },
-    });
-
-    const studentsCountPromise = this.prisma.enrollment.count({
-      where: {
-        status: 'INSCRITO',
-
-        academicYear: {
-          status: 'ACTIVE',
-        },
-
-        classroom: {
-          subjectAssignments: {
-            some: {
-              teacherId: userId,
-            },
-          },
-        },
-      },
-    });
-
-    const activeTrimesterPromise = this.prisma.trimester.findFirst({
-      where: {
-        isOpen: true,
-
-        academicYear: {
-          status: 'ACTIVE',
-        },
-      },
-    });
-
-    const classesTodayPromise = this.prisma.scheduleSlot.count({
-      where: {
-        academicYearId: slotYear,
-        teacherAssignment: {
-          teacherId: userId,
-        },
-
-        dayOfWeek,
-      },
-    });
-
-    const [nextSlot, studentsCount, activeTrimester, classesToday] =
-      await Promise.all([
-        nextSlotPromise,
-
-        studentsCountPromise,
-
-        activeTrimesterPromise,
-
-        classesTodayPromise,
-      ]);
-
-    // ── Agenda de hoy + asistencia realmente tomada ─────────────────────
-    const todaySlots = await this.prisma.scheduleSlot.findMany({
-      where: { academicYearId: slotYear, teacherAssignment: { teacherId: userId }, dayOfWeek },
-      include: {
-        classPeriod: true,
-        teacherAssignment: { include: { subject: true } },
-        classroom: true,
-      },
-      orderBy: { classPeriod: { startTime: 'asc' } },
-    });
-
-    const { boliviaDate } = this.getBoliviaTime();
-    const todayDate = new Date(
-      Date.UTC(
-        boliviaDate.getFullYear(),
-        boliviaDate.getMonth(),
-        boliviaDate.getDate(),
-      ),
-    );
-
-    const takenRecords = todaySlots.length
-      ? await this.prisma.attendanceRecord.findMany({
-          where: {
-            date: todayDate,
-            classPeriodId: {
-              in: todaySlots.map((sl) => sl.classPeriodId),
-            },
-            enrollment: {
-              classroomId: { in: todaySlots.map((sl) => sl.classroomId) },
-            },
-          },
-          select: {
-            classPeriodId: true,
-            enrollment: { select: { classroomId: true } },
-          },
-          distinct: ['classPeriodId', 'enrollmentId'],
-        })
-      : [];
-    const takenSet = new Set(
-      takenRecords.map((r) => `${r.enrollment.classroomId}_${r.classPeriodId}`),
-    );
-
-    const todaySchedule = todaySlots.map((sl) => {
-      const started = sl.classPeriod.startTime <= currentHourMin;
-      const finished = sl.classPeriod.endTime < currentHourMin;
-      return {
-        id: sl.id,
-        startTime: sl.classPeriod.startTime,
-        endTime: sl.classPeriod.endTime,
-        subject: sl.teacherAssignment.subject.name,
-        group: `${sl.classroom.grade} "${sl.classroom.section}"`,
-        status: finished ? 'DONE' : started ? 'NOW' : 'UPCOMING',
-        attendanceTaken: takenSet.has(`${sl.classroomId}_${sl.classPeriodId}`),
-      };
-    });
-
-    const startedSlots = todaySchedule.filter((x) => x.status !== 'UPCOMING');
-    const pendingAttendance = startedSlots.filter(
-      (x) => !x.attendanceTaken,
-    ).length;
-
-    // Si ya no quedan clases hoy, mostrar la primera del próximo día con clases
-    let nextClassDay: string | null = null;
-    let fallbackSlot: typeof nextSlot = null;
-    if (!nextSlot && session.inSession) {
-      const DAY_NAMES = ['', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo'];
-      for (let i = 1; i <= 7 && !fallbackSlot; i++) {
-        const dow = ((dayOfWeek - 1 + i) % 7) + 1;
-        fallbackSlot = await this.prisma.scheduleSlot.findFirst({
-          where: { academicYearId: slotYear, teacherAssignment: { teacherId: userId }, dayOfWeek: dow },
-          include: {
-            classPeriod: true,
-            teacherAssignment: { include: { subject: true } },
-            classroom: true,
-          },
-          orderBy: { classPeriod: { startTime: 'asc' } },
-        });
-        if (fallbackSlot) nextClassDay = i === 1 ? 'Mañana' : DAY_NAMES[dow];
-      }
-    }
-    const shownSlot = nextSlot ?? fallbackSlot;
-
-    // ── Notas pendientes del trimestre abierto ──────────────────────────
-    let pendingGrades: Array<{
-      assignmentId: string;
-      subject: string;
-      group: string;
-      missing: number;
-      total: number;
-    }> = [];
-    if (activeTrimester) {
-      const myAssignments = await this.prisma.teacherAssignment.findMany({
+    const [studentsCount, activeTrimester] = await Promise.all([
+      this.prisma.enrollment.count({
         where: {
-          teacherId: userId,
-          classroom: { academicYear: { status: 'ACTIVE' } },
+          status: 'INSCRITO',
+          academicYear: { status: 'ACTIVE' },
+          classroom: { subjectAssignments: { some: { teacherId: userId } } },
         },
-        select: {
-          id: true,
-          subject: { select: { name: true } },
-          classroom: {
-            select: {
-              grade: true,
-              section: true,
-              _count: { select: { enrollments: { where: { status: 'INSCRITO' } } } },
-            },
-          },
-        },
-      });
-      const graded = myAssignments.length
-        ? await this.prisma.grade.groupBy({
-            by: ['teacherAssignmentId'],
-            where: {
-              trimesterId: activeTrimester.id,
-              teacherAssignmentId: { in: myAssignments.map((a) => a.id) },
-              totalScore: { not: null },
-              enrollment: { status: 'INSCRITO' },
-            },
-            _count: { _all: true },
-          })
-        : [];
-      const gradedMap = new Map(
-        graded.map((g) => [g.teacherAssignmentId, g._count._all]),
-      );
-      pendingGrades = myAssignments
-        .map((a) => {
-          const total = a.classroom._count.enrollments;
-          return {
-            assignmentId: a.id,
-            subject: a.subject.name,
-            group: `${a.classroom.grade} "${a.classroom.section}"`,
-            total,
-            missing: Math.max(0, total - (gradedMap.get(a.id) ?? 0)),
-          };
-        })
-        .filter((x) => x.missing > 0 && x.total > 0)
-        .sort((x, y) => y.missing - x.missing);
-    }
+      }),
+      this.prisma.trimester.findFirst({
+        where: { isOpen: true, academicYear: { status: 'ACTIVE' } },
+      }),
+    ]);
 
     const payload = {
-      nextClassTime: shownSlot ? shownSlot.classPeriod.startTime : '--:--',
-
-      nextSubject: shownSlot
-        ? shownSlot.teacherAssignment.subject.name
-        : 'SIN CLASES',
-
-      nextGroup: shownSlot
-        ? `${shownSlot.classroom.grade} "${shownSlot.classroom.section}"`
-        : 'LIBRE',
-
       studentsCount,
-
-      // Estado real: al día si todas las clases ya iniciadas tienen asistencia
-      attendanceStatus:
-        classesToday > 0 && pendingAttendance > 0 ? 'Pendiente hoy' : 'Al día',
-
-      currentTrimester: activeTrimester
-        ? activeTrimester.name.replace('_', ' ')
-        : 'Cerrado',
-
-      // Extras aditivos (clientes antiguos los ignoran)
-      pendingGrades,
-      nextClassDay,
-      classesToday,
-      pendingAttendance,
-      todaySchedule,
+      currentTrimester: activeTrimester ? activeTrimester.name.replace('_', ' ') : 'Cerrado',
 
       // Vacaciones: sin clases; resultado de la última gestión y carga de la próxima.
       mode: session.inSession ? ('IN_SESSION' as const) : ('VACATION' as const),
@@ -1342,8 +1099,6 @@ export class DashboardService {
   }
 }
 
-/** Id que no existe: sin clases (vacaciones). */
-const NO_YEAR = '00000000-0000-0000-0000-000000000000';
 
 type RootStats = Awaited<ReturnType<DashboardService['buildRootStats']>>;
 type GlobalStats = Awaited<ReturnType<DashboardService['buildGlobalStats']>>;

@@ -5,6 +5,7 @@ import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/swiss_bottom_nav_bar.dart';
 import '../../../auth/presentation/providers/auth_provider.dart';
 import '../../../notifications/presentation/widgets/notification_bell.dart';
+import '../providers/teacher_courses_provider.dart';
 import '../providers/teacher_grades_provider.dart';
 import '../widgets/pending_grades_sheet.dart';
 // Vistas del rol docente
@@ -25,7 +26,11 @@ class _TeacherDashboardState extends ConsumerState<TeacherDashboard> {
 
   static const List<String> _titles = ['PANEL DOCENTE', 'MIS CURSOS', 'ASISTENCIA', 'MI PERFIL'];
 
-  void _goTo(int index) => setState(() => _currentIndex = index);
+  void _goTo(int index) {
+    // La lista pudo tomarse en la otra pestaña.
+    if (index == 0 && _currentIndex != 0) ref.invalidate(teacherDayProvider);
+    setState(() => _currentIndex = index);
+  }
 
   Future<void> _sync() async {
     final messenger = ScaffoldMessenger.of(context);

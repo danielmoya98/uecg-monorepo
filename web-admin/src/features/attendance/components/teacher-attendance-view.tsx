@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
+import { useSearch } from '@tanstack/react-router'
 import { ClipboardList, QrCode, Clock, FileDown } from 'lucide-react'
 import { PageHeader } from '@/shared/ui/page-header'
 import { useAttendanceData } from '../hooks/use-attendance-data'
@@ -26,6 +27,8 @@ export function TeacherAttendanceView() {
   const [selectedBlock, setSelectedBlock] = useState<DailyBlock | null>(null)
   const [mode, setMode] = useState<'manual' | 'qr'>('manual')
   const [autoPicked, setAutoPicked] = useState(false)
+  // «Mi día» enlaza directo a una clase.
+  const { class: linkedId } = useSearch({ strict: false }) as { class?: string }
   const queryClient = useQueryClient()
   const [exportOpen, setExportOpen] = useState(false)
 
@@ -42,10 +45,10 @@ export function TeacherAttendanceView() {
     )
   }, [dailyBlocks])
 
-  // Preselecciona la clase en curso, o la única del día, para ahorrar un paso
+  // Preselecciona la clase del enlace, la que está en curso o la única del día, para ahorrar un paso
   useResetOnChange([currentBlock?.id, dailyBlocks.map((b) => b.id), isLoadingBlocks], () => {
     if (autoPicked || isLoadingBlocks || dailyBlocks.length === 0) return
-    const auto = currentBlock ?? (dailyBlocks.length === 1 ? dailyBlocks[0] : null)
+    const auto = dailyBlocks.find((b) => b.id === linkedId) ?? currentBlock ?? (dailyBlocks.length === 1 ? dailyBlocks[0] : null)
     if (auto) {
       setSelectedBlock(auto)
       setAutoPicked(true)

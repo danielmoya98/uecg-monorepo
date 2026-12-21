@@ -2,8 +2,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/legacy.dart';
 import '../../data/models/subject_risk_model.dart';
 import '../../data/models/teacher_course_model.dart';
+import '../../data/models/teacher_day_model.dart';
 import '../../data/models/teacher_year_summary_model.dart';
 import '../../data/repositories/teacher_dashboard_repository.dart';
+import 'attendance_provider.dart';
 
 final teacherDashboardRepositoryProvider = Provider<TeacherDashboardRepository>((ref) {
   return TeacherDashboardRepository();
@@ -16,6 +18,17 @@ final teacherStatsProvider = FutureProvider.autoDispose<TeacherDashboardStats?>(
     return await ref.watch(teacherDashboardRepositoryProvider).getTeacherStats();
   } catch (_) {
     return null;
+  }
+});
+
+/// «Mi día». Sin conexión quedan las clases guardadas en el teléfono, para poder pasar lista.
+final teacherDayProvider = FutureProvider.autoDispose<TeacherDay>((ref) async {
+  try {
+    return await ref.watch(teacherDashboardRepositoryProvider).getTeacherDay();
+  } catch (_) {
+    return TeacherDay.fromSavedSchedule(
+      await ref.read(attendanceRepositoryProvider).getDailySchedule(getTodayDateString()),
+    );
   }
 });
 

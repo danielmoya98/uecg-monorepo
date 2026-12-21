@@ -401,6 +401,7 @@ export class AttendanceService {
             classroomId: slot.classroomId,
             classroom: slot.classroom,
             subjectName: slot.teacherAssignment.subject.name,
+            room: slot.physicalSpace?.name ?? null,
             teacherName: slot.teacherAssignment.teacher.fullName,
             teacherAssignmentId: slot.teacherAssignmentId,
             startTime: effectiveStartTime,

@@ -1,6 +1,7 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { DashboardController } from './dashboard.controller';
 import { DashboardService } from './dashboard.service';
+import { TeacherDayService } from './teacher-day.service';
 import { CACHE_MANAGER } from '@nestjs/cache-manager';
 
 describe('DashboardController - Pruebas Unitarias', () => {
@@ -26,6 +27,7 @@ describe('DashboardController - Pruebas Unitarias', () => {
           provide: DashboardService,
           useValue: mockDashboardService,
         },
+        { provide: TeacherDayService, useValue: {} },
         {
           provide: CACHE_MANAGER,
           useValue: mockCacheManager,

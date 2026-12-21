@@ -3,6 +3,7 @@ import '../../../../core/network/api_client.dart';
 import '../../../../core/network/api_error.dart';
 import '../models/subject_risk_model.dart';
 import '../models/teacher_course_model.dart';
+import '../models/teacher_day_model.dart';
 import '../models/teacher_year_summary_model.dart';
 
 class TeacherDashboardRepository {
@@ -55,6 +56,16 @@ class TeacherDashboardRepository {
       ];
     } on DioException catch (e) {
       throw Exception(apiErrorMessage(e, 'No se pudo cargar la lista'));
+    }
+  }
+
+  /// Clases de hoy con su asistencia, y lo pendiente.
+  Future<TeacherDay> getTeacherDay() async {
+    try {
+      final data = unwrapApiData((await _dio.get('/dashboard/teacher/day')).data);
+      return TeacherDay.fromJson(data is Map ? Map<String, dynamic>.from(data) : const {});
+    } on DioException catch (e) {
+      throw Exception(apiErrorMessage(e, 'No se pudieron cargar tus clases'));
     }
   }
 

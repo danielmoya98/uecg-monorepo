@@ -1,3 +1,5 @@
+import type { MissedClass, PendingGrades } from '@/features/teacher-compliance/types/teacher-compliance.types'
+
 export interface RoleDistributionItem {
   role: string
   count: number
@@ -131,24 +133,8 @@ export interface GlobalStats {
 }
 
 export interface TeacherStats {
-  nextClassTime: string
-  nextSubject: string
-  nextGroup: string
   studentsCount: number
-  attendanceStatus: string
   currentTrimester: string
-  // Extras (el API los envía desde la versión nueva; opcionales por compatibilidad)
-  nextClassDay?: string | null
-  classesToday?: number
-  pendingAttendance?: number
-  todaySchedule?: TeacherTodayClass[]
-  pendingGrades?: Array<{
-    assignmentId: string
-    subject: string
-    group: string
-    missing: number
-    total: number
-  }>
   /** IN_SESSION: hay clases. VACATION: sin agenda; resultado de la última gestión. */
   mode?: 'IN_SESSION' | 'VACATION'
   upcomingYear?: { year: number; startDate: string } | null
@@ -187,14 +173,40 @@ export interface TeacherYearSummary {
   }>
 }
 
-export interface TeacherTodayClass {
+/** Una clase del docente: periodos seguidos de la misma materia, con una sola lista. */
+export interface TeacherClass {
   id: string
   startTime: string
   endTime: string
-  subject: string
-  group: string
+  subjectName: string
+  classroom: { level: string; grade: string; section: string }
+  room: string | null
+  /** Clase de otro docente que cubre hoy; `teacherName` es el titular. */
+  isSubstitution: boolean
+  teacherName: string
+  /** Suplente que hoy dicta esta clase propia. */
+  coveredBy: string | null
+}
+
+export interface TeacherTodayClass extends TeacherClass {
   status: 'DONE' | 'NOW' | 'UPCOMING'
-  attendanceTaken: boolean
+  attendance: 'TAKEN' | 'PENDING' | 'UPCOMING' | 'COVERED'
+}
+
+/** «Mi día» (GET /dashboard/teacher/day). */
+export interface TeacherDay {
+  date: string
+  /** Por qué hoy no hay clases, o `null` si las hay. */
+  noClassesToday: string | null
+  classes: TeacherTodayClass[]
+  /** Primera clase de otro día, cuando hoy ya no queda ninguna. */
+  next: (TeacherClass & { date: string }) | null
+  /** Clases de días anteriores sin lista. */
+  missedAttendance: MissedClass[]
+  windowDays: number
+  trimester: { name: string; endDate: string; ended: boolean } | null
+  pendingGrades: PendingGrades[]
+  atRisk: { total: number; urgent: number }
 }
 
 /** Panel de secretaría (GET /dashboard/secretary). */

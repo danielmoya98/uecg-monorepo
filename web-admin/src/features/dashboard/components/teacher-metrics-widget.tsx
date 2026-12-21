@@ -1,10 +1,13 @@
 import { Link } from "@tanstack/react-router";
 import { Clock, ClipboardCheck, ArrowRight, BookOpen, Users } from "lucide-react";
+import type { ReactNode } from "react";
 import { m } from 'framer-motion'
+import { classroomLabel } from "@/features/discipline/lib/classroom-label";
+import { useTeacherDay } from "../hooks/use-dashboard-stats";
 import type { TeacherStats } from "../types/dashboard.types";
 import TeacherTodayAgenda from "./teacher-today-agenda";
-import TeacherPendingGrades from "./teacher-pending-grades";
-import { Skeleton, AnimatedNumber } from '@/shared/ui'
+import TeacherPending from "./teacher-pending";
+import { AnimatedNumber, Button, Skeleton, SkeletonList } from '@/shared/ui'
 
 interface TeacherMetricsWidgetProps {
   stats: TeacherStats | undefined;
@@ -28,175 +31,94 @@ const itemVariants = {
   },
 };
 
-export default function TeacherMetricsWidget({ stats, isLoading }: TeacherMetricsWidgetProps) {
-  return (
-    <section 
-      aria-labelledby="teacher-metrics-title"
-      className="flex flex-col gap-6 transition-all duration-500"
-    >
-      <div className="flex justify-between items-end border-b border-uecg-line pb-2 mt-4">
-        <div>
-          <span className="text-micro font-black uppercase tracking-widest text-uecg-blue">
-            Resumen Operativo
-          </span>
-          <h2 id="teacher-metrics-title" className="text-2xl mt-1 font-black tracking-tighter uppercase text-uecg-text">
-            Panel Docente
-          </h2>
-        </div>
-      </div>
+/** «Mañana» o «el lunes». */
+const nextDay = (iso: string, today: string) => {
+  const days = (Date.parse(iso) - Date.parse(today)) / 86_400_000
+  if (days === 1) return "Mañana"
+  return new Date(`${iso}T00:00:00Z`).toLocaleDateString("es-BO", {
+    weekday: "long",
+    ...(days > 6 && { day: "numeric", month: "short" }),
+    timeZone: "UTC",
+  })
+}
 
-      {/* 📊 CONTENEDOR EN CASCADA */}
+export default function TeacherMetricsWidget({ stats, isLoading }: TeacherMetricsWidgetProps) {
+  const { data: day, isLoading: isLoadingDay, isError, refetch } = useTeacherDay()
+  // Las que hoy dicta un suplente no son suyas.
+  const own = day?.classes.filter((c) => c.attendance !== "COVERED") ?? []
+  const current = own.find((c) => c.status === "NOW")
+  const upcoming = current ?? own.find((c) => c.status === "UPCOMING") ?? day?.next
+  const withoutList = own.filter((c) => c.attendance === "PENDING").length
+  const open = !!stats && stats.currentTrimester !== "Cerrado"
+
+  return (
+    <section aria-labelledby="teacher-metrics-title" className="flex flex-col gap-6">
+      <h2
+        id="teacher-metrics-title"
+        className="text-2xl mt-4 pb-2 border-b border-uecg-line font-black tracking-tighter uppercase text-uecg-text"
+      >
+        Mi día
+      </h2>
+
       <m.div
         variants={containerVariants}
         initial="hidden"
         animate="visible"
-        className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-0 border border-uecg-line bg-white"
+        className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-px border border-uecg-line bg-uecg-line"
       >
-        {/* Siguiente Clase */}
-        <m.div 
-          variants={itemVariants} 
-          className="flex flex-col group h-36 p-5 border-r border-b xl:border-b-0 border-uecg-line"
-          role="region"
-          aria-labelledby="next-class-label"
-        >
-          <div className="flex justify-between items-start">
-            <span id="next-class-label" className="text-micro font-black uppercase tracking-widest text-uecg-gray leading-tight">
-              Siguiente<br />Clase
-            </span>
-            <Clock className="text-uecg-blue w-4 h-4" aria-hidden="true" />
-          </div>
-          <div className="mt-auto" aria-live="polite" aria-busy={isLoading}>
-            {isLoading ? (
-              <div className="flex flex-col gap-1">
-                <Skeleton className="h-8 w-20" />
-                <Skeleton className="h-2.5 w-28 mt-1" />
-              </div>
-            ) : (
-              <>
-                <span className="text-4xl font-black text-uecg-blue tracking-tighter block leading-none">
-                  {stats?.nextClassTime && stats.nextClassTime !== "--:--" ? stats.nextClassTime : "—"}
-                </span>
-                <span className="text-micro font-bold text-uecg-text uppercase tracking-widest mt-1 block flex items-center gap-1 truncate">
-                  {stats?.nextSubject || "Sin Asignar"}{" "}
-                  <ArrowRight className="w-2.5 h-2.5 text-uecg-gray" aria-hidden="true" />{" "}
-                  {stats?.nextGroup || "--"}
-                </span>
-                {stats?.nextClassDay && (
-                  <span className="text-micro font-black text-uecg-blue uppercase tracking-widest block mt-0.5">
-                    {stats.nextClassDay}
-                  </span>
-                )}
-              </>
-            )}
-          </div>
-        </m.div>
-
-        {/* Estudiantes */}
-        <m.div 
-          variants={itemVariants} 
-          className="flex flex-col group h-36 p-5 border-r border-b xl:border-b-0 border-uecg-line"
-          role="region"
-          aria-labelledby="students-charge-label"
-        >
-          <div className="flex justify-between items-start">
-            <span id="students-charge-label" className="text-micro font-black uppercase tracking-widest text-uecg-gray leading-tight">
-              Estudiantes<br />A Cargo
-            </span>
-            <Users className="text-uecg-blue w-4 h-4" aria-hidden="true" />
-          </div>
-          <div className="mt-auto" aria-live="polite" aria-busy={isLoading}>
-            {isLoading ? (
-              <div className="flex flex-col gap-1">
-                <Skeleton className="h-8 w-16" />
-                <Skeleton className="h-2.5 w-20 mt-1" />
-              </div>
-            ) : (
-              <>
-                <span className="text-4xl font-black text-uecg-blue tracking-tighter block leading-none">
-                  <AnimatedNumber value={stats?.studentsCount ?? 0} />
-                </span>
-                <span className="text-micro font-bold text-uecg-gray uppercase tracking-widest mt-1 block">
-                  Alumnos únicos
-                </span>
-              </>
-            )}
-          </div>
-        </m.div>
-
-        {/* Asistencia */}
-        <m.div 
-          variants={itemVariants} 
-          className="flex flex-col group h-36 p-5 border-r border-b md:border-b-0 border-uecg-line"
-          role="region"
-          aria-labelledby="attendance-ctrl-label"
-        >
-          <div className="flex justify-between items-start">
-            <span id="attendance-ctrl-label" className="text-micro font-black uppercase tracking-widest text-uecg-gray leading-tight">
-              Control de<br />Asistencia
-            </span>
-            <ClipboardCheck className={`${stats?.attendanceStatus === "Al día" ? "text-green-600" : "text-yellow-600"} w-4 h-4`} aria-hidden="true" />
-          </div>
-          <div className="mt-auto" aria-live="polite" aria-busy={isLoading}>
-            {isLoading ? (
-              <div className="flex flex-col gap-1">
-                <Skeleton className="h-7 w-24" />
-                <Skeleton className="h-2.5 w-16 mt-1" />
-              </div>
-            ) : (
-              <>
-                <span className={`text-2xl font-black uppercase tracking-tighter block leading-none ${stats?.attendanceStatus === "Al día" ? "text-green-600" : "text-yellow-600"}`}>
-                  {stats?.attendanceStatus || "Sin Datos"}
-                </span>
-                <span className="text-micro font-bold text-uecg-gray uppercase tracking-widest mt-1 block">
-                  {stats?.classesToday
-                    ? stats.pendingAttendance
-                      ? `${stats.pendingAttendance} clase(s) sin lista`
-                      : `${stats.classesToday} clase(s) hoy`
-                    : "Sin clases hoy"}
-                </span>
-              </>
-            )}
-          </div>
-        </m.div>
-
-        {/* Trimestre */}
-        <m.div 
-          variants={itemVariants} 
-          className="flex flex-col bg-uecg-dark text-white group relative overflow-hidden h-36 p-5"
-          role="region"
-          aria-labelledby="trimester-ctrl-label"
-        >
-          <span id="trimester-ctrl-label" className="text-micro font-black uppercase tracking-widest text-white/50 relative z-10">
-            Calificaciones
-          </span>
-          <div className="mt-auto relative z-10" aria-live="polite" aria-busy={isLoading}>
-            {isLoading ? (
-              <div className="flex flex-col gap-1">
-                <Skeleton tone="inverse" className="h-7 w-28" />
-                <Skeleton tone="inverse" className="h-2.5 w-24 mt-1" />
-              </div>
-            ) : (
-              <>
-                <span className={`text-3xl font-black uppercase block leading-none ${stats?.currentTrimester === "Cerrado" ? "text-rose-400" : "text-emerald-400"}`}>
-                  {stats?.currentTrimester || "Cerrado"}
-                </span>
-                <p className="text-micro uppercase tracking-widest mt-1 text-white/50 flex items-center gap-1.5">
-                  <span className={`w-1.5 h-1.5 ${stats?.currentTrimester !== "Cerrado" ? "bg-emerald-400 animate-pulse" : "bg-rose-400"}`} aria-hidden="true"></span>
-                  {stats?.currentTrimester !== "Cerrado" ? "Sistema Abierto" : "Sistema Bloqueado"}
-                </p>
-              </>
-            )}
-          </div>
-          <div className="absolute -right-6 -top-6 w-24 h-24 bg-white opacity-5 rotate-45 transform group-hover:rotate-90 transition-transform duration-700 ease-out" aria-hidden="true"></div>
-        </m.div>
+        <Metric
+          label={current ? "Clase en curso" : "Siguiente clase"}
+          icon={<Clock className="text-uecg-blue w-4 h-4" />}
+          loading={isLoadingDay}
+          value={upcoming?.startTime ?? "—"}
+          detail={
+            upcoming
+              ? [
+                  day?.next && nextDay(day.next.date, day.date),
+                  upcoming.subjectName,
+                  classroomLabel(upcoming.classroom),
+                ]
+                  .filter(Boolean)
+                  .join(" · ")
+              : "Sin clases próximas"
+          }
+        />
+        <Metric
+          label="Asistencia de hoy"
+          icon={<ClipboardCheck className={`${withoutList ? "text-yellow-600" : "text-green-600"} w-4 h-4`} />}
+          loading={isLoadingDay}
+          value={!day ? "—" : withoutList ? `${withoutList} sin lista` : "Al día"}
+          tone={withoutList ? "text-yellow-600" : "text-green-600"}
+          detail={own.length === 1 ? "1 clase hoy" : own.length ? `${own.length} clases hoy` : "Sin clases hoy"}
+        />
+        <Metric
+          label="Estudiantes a cargo"
+          icon={<Users className="text-uecg-blue w-4 h-4" />}
+          loading={isLoading}
+          value={<AnimatedNumber value={stats?.studentsCount ?? 0} />}
+          detail="En todos tus cursos"
+        />
+        <Metric
+          label="Calificaciones"
+          icon={<BookOpen className="text-uecg-blue w-4 h-4" />}
+          loading={isLoading}
+          value={stats?.currentTrimester ?? "—"}
+          tone={open ? "text-green-600" : "text-uecg-danger"}
+          detail={open ? "Se pueden cargar notas" : "Ningún trimestre abierto"}
+        />
       </m.div>
 
-      {!isLoading && (
-        <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
-          <TeacherTodayAgenda classes={stats?.todaySchedule ?? []} />
-          {stats?.currentTrimester && stats.currentTrimester !== "Cerrado" && (
-            <TeacherPendingGrades items={stats.pendingGrades ?? []} trimester={stats.currentTrimester} />
-          )}
+      {isLoadingDay && <SkeletonList rows={5} label="Cargando tu día" />}
+      {isError && !day && (
+        <div role="alert" className="flex flex-col items-center gap-3 border border-uecg-line bg-white p-8 text-caption text-uecg-danger">
+          No se pudieron cargar tus clases y pendientes.
+          <Button variant="secondary" onClick={() => void refetch()}>Reintentar</Button>
+        </div>
+      )}
+      {day && (
+        <div className="grid grid-cols-1 items-start xl:grid-cols-2 gap-6">
+          <TeacherTodayAgenda day={day} />
+          <TeacherPending day={day} />
         </div>
       )}
 
@@ -249,5 +171,40 @@ export default function TeacherMetricsWidget({ stats, isLoading }: TeacherMetric
         </Link>
       </div>
     </section>
+  );
+}
+
+function Metric({
+  label,
+  icon,
+  value,
+  detail,
+  loading,
+  tone = "text-uecg-blue",
+}: {
+  label: string;
+  icon: ReactNode;
+  value: ReactNode;
+  detail: string;
+  loading: boolean;
+  tone?: string;
+}) {
+  return (
+    <m.div variants={itemVariants} role="region" aria-label={label} className="flex min-h-32 flex-col justify-between gap-3 bg-white p-5">
+      <div className="flex items-start justify-between">
+        <span className="text-micro font-black uppercase tracking-widest text-uecg-gray">{label}</span>
+        {icon}
+      </div>
+      <div aria-live="polite" aria-busy={loading}>
+        {loading ? (
+          <Skeleton className="h-8 w-24" />
+        ) : (
+          <>
+            <span className={`block text-2xl font-black tracking-tighter leading-none ${tone}`}>{value}</span>
+            <span className="mt-1 block text-caption text-uecg-gray">{detail}</span>
+          </>
+        )}
+      </div>
+    </m.div>
   );
 }

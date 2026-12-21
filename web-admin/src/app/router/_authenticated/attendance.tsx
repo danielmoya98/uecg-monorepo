@@ -14,6 +14,6 @@ export const Route = createFileRoute('/_authenticated/attendance')({
       throw redirect({ to: '/dashboard' })
     }
   },
-  validateSearch: listSearch('tab'),
+  validateSearch: listSearch('tab', 'class'),
   gcTime: 0,
 })

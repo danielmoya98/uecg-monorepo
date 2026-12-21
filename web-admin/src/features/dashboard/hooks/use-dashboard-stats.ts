@@ -29,6 +29,16 @@ export function useTeacherStats(options?: Partial<UseQueryOptions<TeacherStats>>
   });
 }
 
+/** «Mi día» del docente: se vuelve a pedir al regresar de tomar lista y mientras la pantalla está abierta. */
+export function useTeacherDay() {
+  return useQuery({
+    queryKey: ["teacherDay"],
+    queryFn: DashboardService.getTeacherDay,
+    staleTime: 0,
+    refetchInterval: 2 * 60 * 1000,
+  });
+}
+
 /** Panel de secretaría de la gestión de trabajo (la del selector del encabezado). */
 export function useSecretaryStats(academicYearId: string | undefined, options?: { enabled?: boolean }) {
   return useQuery<SecretaryStats | null>({

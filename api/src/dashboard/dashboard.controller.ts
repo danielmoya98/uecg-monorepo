@@ -10,6 +10,7 @@ import {
 import { AuthGuard } from '@nestjs/passport';
 
 import { DashboardService } from './dashboard.service';
+import { TeacherDayService } from './teacher-day.service';
 
 import { PermissionsGuard } from '../auth/guards/permissions.guard';
 
@@ -26,7 +27,10 @@ import { DashboardTeacherStatsDto } from './dto/dashboard-teacher-stats.dto';
 @Controller('dashboard')
 @UseGuards(AuthGuard('jwt'), PermissionsGuard)
 export class DashboardController {
-  constructor(private readonly dashboardService: DashboardService) {}
+  constructor(
+    private readonly dashboardService: DashboardService,
+    private readonly teacherDay: TeacherDayService,
+  ) {}
 
   // ======================================================
   // ROOT DASHBOARD
@@ -77,6 +81,15 @@ export class DashboardController {
   })
   async getTeacherStats(@Req() req: any) {
     return this.dashboardService.getTeacherStats(req.user.userId);
+  }
+
+  @Get('teacher/day')
+  @RequirePermissions(SystemPermissions.READ_OWN_DASHBOARD)
+  @ApiOperation({
+    summary: '«Mi día»: clases de hoy del docente, asistencia y notas pendientes y estudiantes en riesgo',
+  })
+  getTeacherDay(@Req() req: any) {
+    return this.teacherDay.get(req.user);
   }
 
   @Get('teacher/summary')
