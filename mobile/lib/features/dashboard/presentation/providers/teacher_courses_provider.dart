@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/legacy.dart';
+import '../../data/models/subject_risk_model.dart';
 import '../../data/models/teacher_course_model.dart';
 import '../../data/models/teacher_year_summary_model.dart';
 import '../../data/repositories/teacher_dashboard_repository.dart';
@@ -17,6 +18,11 @@ final teacherStatsProvider = FutureProvider.autoDispose<TeacherDashboardStats?>(
     return null;
   }
 });
+
+/// Estudiantes en riesgo en las materias del docente.
+final teacherRiskProvider = FutureProvider.autoDispose<List<SubjectRisk>>(
+  (ref) => ref.watch(teacherDashboardRepositoryProvider).getAtRisk(),
+);
 
 class TeacherCoursesNotifier extends StateNotifier<AsyncValue<List<TeacherCourseModel>>> {
   final TeacherDashboardRepository _repository;

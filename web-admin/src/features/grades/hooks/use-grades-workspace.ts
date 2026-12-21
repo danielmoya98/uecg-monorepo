@@ -3,7 +3,7 @@ import { useState, useEffect, useMemo } from 'react'
 import { useUnsavedChanges } from '@/shared/hooks/use-unsaved-changes'
 import { leaveThen } from '@/shared/lib/unsaved-changes'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
-import { useNavigate, useRouteContext } from '@tanstack/react-router'
+import { useNavigate, useRouteContext, useSearch } from '@tanstack/react-router'
 import { toast } from 'sonner'
 
 import { ClassroomsService } from '@/features/classrooms/api/classrooms.service'
@@ -32,15 +32,19 @@ export const useGradesWorkspace = () => {
   }, [hasAccess, navigate])
 
   // 2. Estado de Filtros
-  const [selectedTrimester, setSelectedTrimester] = useState<string>('')
-  const [selectedClassroom, setSelectedClassroom] = useState<string>('')
-  const [selectedAssignment, setSelectedAssignment] = useState<string>('')
+  // Un enlace («Estudiantes en riesgo») puede traer el curso y la materia ya elegidos.
+  const linked = useSearch({ strict: false }) as { classroom?: string; assignment?: string }
+  const [chosenTrimester, setSelectedTrimester] = useState<string>('')
+  const [selectedClassroom, setSelectedClassroom] = useState<string>(linked.classroom ?? '')
+  const [selectedAssignment, setSelectedAssignment] = useState<string>(linked.assignment ?? '')
 
   // 3. Diccionario de Notas Locales
   const [gradesDict, setGradesDict] = useState<Record<string, GradeInput>>({})
 
   // 4. Consultas a la API
   const { data: currentYear } = useWorkingYear()
+  const selectedTrimester =
+    chosenTrimester || (linked.assignment && currentYear?.trimesters?.find((t) => t.isOpen)?.id) || ''
 
   const { data: pendingRequests = [] } = useQuery({
     queryKey: ['pending-grade-change-requests'],

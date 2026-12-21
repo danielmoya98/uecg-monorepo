@@ -175,6 +175,49 @@ export function evaluateStudent(
   return reasons;
 }
 
+/**
+ * Lo que un docente ve de un estudiante en su materia: la última nota bajo 51, una caída que de
+ * repetirse lo dejaría bajo 51 (bajar de 95 a 84 no es un riesgo) y las clases a las que faltó.
+ */
+export function evaluateSubject(
+  scores: Map<number, number>,
+  absentDays: string[],
+  rules: Pick<AlertRules, "gradeDrop" | "absences">,
+): AlertReason[] {
+  const reasons: AlertReason[] = [];
+  const [last, previous] = [...scores.keys()].sort((a, b) => b - a);
+  const now = scores.get(last);
+  if (now !== undefined && now < PASSING_SCORE) {
+    reasons.push({
+      type: "FAILING",
+      count: PASSING_SCORE - now,
+      text: `Nota ${now} en el trimestre ${last}`,
+      details: [],
+    });
+  }
+  const before = scores.get(previous);
+  if (rules.gradeDrop && now !== undefined && before !== undefined) {
+    const drop = before - now;
+    if (drop >= rules.gradeDrop && now - drop < PASSING_SCORE) {
+      reasons.push({
+        type: "GRADE_DROP",
+        count: drop,
+        text: `Bajó ${times(drop, "punto", "puntos")}: de ${before} a ${now}`,
+        details: [],
+      });
+    }
+  }
+  if (rules.absences && absentDays.length >= rules.absences) {
+    reasons.push({
+      type: "ABSENCES",
+      count: absentDays.length,
+      text: `Faltó ${times(absentDays.length, "día", "días")} a tu clase en ${ABSENCE_WINDOW_DAYS} días`,
+      details: absentDays.map((d) => d.split("-").reverse().join("/")),
+    });
+  }
+  return reasons;
+}
+
 /** Urgente: dos o más motivos a la vez, o una falta muy grave. */
 export const levelOf = (
   reasons: AlertReason[],

@@ -88,6 +88,14 @@ export const MASTER_SIDEBAR_CATEGORIES: NavCategory[] = [
         hideIfHas: ["read:all:Grade", "manage:all:Grade"],
       },
       {
+        name: "Estudiantes en Riesgo",
+        href: "/at-risk",
+        icon: BellRing,
+        desc: "Quiénes van mal en tus materias y por qué",
+        permissions: ["update:own:Grade"],
+        hideIfHas: ["read:all:Grade", "manage:all:Grade"],
+      },
+      {
         name: "Mi Curso",
         href: "/my-classroom",
         icon: UsersRound,

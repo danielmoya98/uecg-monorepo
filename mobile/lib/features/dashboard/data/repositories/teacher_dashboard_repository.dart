@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 import '../../../../core/network/api_client.dart';
 import '../../../../core/network/api_error.dart';
+import '../models/subject_risk_model.dart';
 import '../models/teacher_course_model.dart';
 import '../models/teacher_year_summary_model.dart';
 
@@ -41,6 +42,19 @@ class TeacherDashboardRepository {
       throw Exception(errorMessage);
     } catch (e) {
       throw Exception('Error inesperado al obtener los cursos: $e');
+    }
+  }
+
+  /// Estudiantes en riesgo en las materias del docente, lo urgente primero.
+  Future<List<SubjectRisk>> getAtRisk() async {
+    try {
+      final data = unwrapApiData((await _dio.get('/early-alerts/mine')).data);
+      final students = data is Map && data['students'] is List ? data['students'] as List : const [];
+      return [
+        for (final s in students.whereType<Map>()) SubjectRisk.fromJson(Map<String, dynamic>.from(s)),
+      ];
+    } on DioException catch (e) {
+      throw Exception(apiErrorMessage(e, 'No se pudo cargar la lista'));
     }
   }
 

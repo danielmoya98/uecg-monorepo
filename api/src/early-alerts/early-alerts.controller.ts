@@ -18,6 +18,7 @@ import { PermissionsGuard } from "../auth/guards/permissions.guard";
 import type { AuthenticatedUser } from "../auth/interfaces/authenticated-user.interface";
 import { AlertRulesDto, CreateFollowUpDto } from "./dto/early-alerts.dto";
 import { EarlyAlertsService } from "./early-alerts.service";
+import { TeacherRiskService } from "./teacher-risk.service";
 
 type AuthRequest = Request & { user: AuthenticatedUser };
 
@@ -26,13 +27,25 @@ type AuthRequest = Request & { user: AuthenticatedUser };
 @UseGuards(AuthGuard("jwt"), PermissionsGuard)
 @Controller("early-alerts")
 export class EarlyAlertsController {
-  constructor(private readonly service: EarlyAlertsService) {}
+  constructor(
+    private readonly service: EarlyAlertsService,
+    private readonly teacherRisk: TeacherRiskService,
+  ) {}
 
   @Get()
   @RequirePermissions(SystemPermissions.READ_ALL_STUDENT)
   @ApiOperation({ summary: "Estudiantes que necesitan atención y por qué" })
   list(@Req() req: AuthRequest) {
     return this.service.list(req.user);
+  }
+
+  @Get("mine")
+  @RequirePermissions(SystemPermissions.UPDATE_OWN_GRADE)
+  @ApiOperation({
+    summary: "Estudiantes en riesgo en las materias que dicta el docente",
+  })
+  mine(@Req() req: AuthRequest) {
+    return this.teacherRisk.list(req.user.userId);
   }
 
   @Put("rules")

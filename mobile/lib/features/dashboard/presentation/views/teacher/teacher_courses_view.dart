@@ -14,6 +14,7 @@ import 'package:uecg_app/features/dashboard/presentation/providers/course_adviso
 import 'package:uecg_app/features/dashboard/presentation/providers/teacher_courses_provider.dart';
 import 'package:uecg_app/features/dashboard/presentation/providers/teacher_grades_provider.dart';
 import 'package:uecg_app/features/dashboard/presentation/screens/advised_course_screen.dart';
+import 'package:uecg_app/features/dashboard/presentation/screens/teacher_risk_screen.dart';
 import 'package:uecg_app/features/dashboard/presentation/widgets/attendance_widgets.dart';
 
 /// Materias y cursos asignados al docente. Cada tarjeta abre su planilla de notas.
@@ -25,12 +26,15 @@ class TeacherCoursesView extends ConsumerWidget {
     final textTheme = Theme.of(context).textTheme;
     final coursesState = ref.watch(teacherCoursesProvider);
     final advised = ref.watch(advisedCoursesProvider).value ?? const <AdvisedCourse>[];
+    // Sin conexión no aparece: la lista de materias no depende de esto.
+    final atRisk = ref.watch(teacherRiskProvider).value?.map((r) => r.enrollmentId).toSet().length ?? 0;
     final pending = ref.watch(pendingGradesProvider);
     final pendingIds = pending.items.map((e) => e.assignmentId).toSet();
 
     return RefreshIndicator(
       onRefresh: () {
         ref.invalidate(advisedCoursesProvider);
+        ref.invalidate(teacherRiskProvider);
         return ref.read(teacherCoursesProvider.notifier).refresh();
       },
       color: AppTheme.swissBlue,
@@ -68,6 +72,15 @@ class TeacherCoursesView extends ConsumerWidget {
             padding: const EdgeInsets.fromLTRB(24, 16, 24, 32),
             children: [
               for (final c in advised) _AdvisedTile(course: c),
+              if (atRisk > 0)
+                _LinkTile(
+                  icon: Icons.notification_important_outlined,
+                  accent: AppAccent.orange,
+                  overline: 'EN TUS MATERIAS',
+                  title: '$atRisk ${atRisk == 1 ? 'estudiante' : 'estudiantes'} en riesgo',
+                  subtitle: 'Por notas bajas o faltas a tu clase',
+                  open: (_) => const TeacherRiskScreen(),
+                ),
               Text('CURSOS ASIGNADOS · ${courses.length}', style: textTheme.labelSmall),
               const SizedBox(height: 14),
               for (var i = 0; i < courses.length; i++)
@@ -90,6 +103,34 @@ class _AdvisedTile extends StatelessWidget {
   final AdvisedCourse course;
 
   @override
+  Widget build(BuildContext context) => _LinkTile(
+        icon: Icons.groups_rounded,
+        accent: AppAccent.violet,
+        overline: 'ASESORAS ESTE CURSO',
+        title: course.displayName,
+        subtitle: 'Notas, asistencia y conducta de ${course.students} estudiantes',
+        open: (_) => AdvisedCourseScreen(course: course),
+      );
+}
+
+class _LinkTile extends StatelessWidget {
+  const _LinkTile({
+    required this.icon,
+    required this.accent,
+    required this.overline,
+    required this.title,
+    required this.subtitle,
+    required this.open,
+  });
+
+  final IconData icon;
+  final AppAccent accent;
+  final String overline;
+  final String title;
+  final String subtitle;
+  final WidgetBuilder open;
+
+  @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
     return Padding(
@@ -99,26 +140,21 @@ class _AdvisedTile extends StatelessWidget {
         borderRadius: BorderRadius.circular(AppTheme.radiusMd),
         child: InkWell(
           borderRadius: BorderRadius.circular(AppTheme.radiusMd),
-          onTap: () => Navigator.of(context).push(
-            MaterialPageRoute(builder: (_) => AdvisedCourseScreen(course: course)),
-          ),
+          onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: open)),
           child: Padding(
             padding: const EdgeInsets.all(16),
             child: Row(
               children: [
-                const IconBadge(icon: Icons.groups_rounded, accent: AppAccent.violet, size: 44),
+                IconBadge(icon: icon, accent: accent, size: 44),
                 const SizedBox(width: 14),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('ASESORAS ESTE CURSO', style: textTheme.labelSmall?.copyWith(fontSize: 10)),
+                      Text(overline, style: textTheme.labelSmall?.copyWith(fontSize: 10)),
                       const SizedBox(height: 2),
-                      Text(course.displayName, style: textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800)),
-                      Text(
-                        'Notas, asistencia y conducta de ${course.students} estudiantes',
-                        style: textTheme.bodyLarge?.copyWith(fontSize: 12.5),
-                      ),
+                      Text(title, style: textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800)),
+                      Text(subtitle, style: textTheme.bodyLarge?.copyWith(fontSize: 12.5)),
                     ],
                   ),
                 ),
