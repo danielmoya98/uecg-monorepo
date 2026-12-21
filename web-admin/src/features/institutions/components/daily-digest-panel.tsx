@@ -1,12 +1,9 @@
 import { BellRing } from 'lucide-react';
 import { SwissFormSelect, SwissSwitch } from '@/shared/ui';
 import { useDailyDigest } from '../hooks/use-daily-digest';
+import { halfHours } from './half-hours';
 
-/** De 11:00 a 20:30, cada media hora (lo que acepta la API). */
-const HOURS = Array.from({ length: 20 }, (_, i) => {
-  const time = `${11 + Math.floor(i / 2)}:${i % 2 ? '30' : '00'}`;
-  return { value: time, label: time };
-});
+const HOURS = halfHours(11);
 
 /** Aviso al celular de Dirección al terminar el día. Todo se guarda al tocarlo, con «Deshacer». */
 export function DailyDigestPanel() {

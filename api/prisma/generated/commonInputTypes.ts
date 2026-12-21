@@ -708,6 +708,23 @@ export type EnumSubstitutionStatusWithAggregatesFilter<$PrismaModel = never> = {
   _max?: Prisma.NestedEnumSubstitutionStatusFilter<$PrismaModel>
 }
 
+export type EnumSchoolEventAudienceFilter<$PrismaModel = never> = {
+  equals?: $Enums.SchoolEventAudience | Prisma.EnumSchoolEventAudienceFieldRefInput<$PrismaModel>
+  in?: $Enums.SchoolEventAudience[] | Prisma.ListEnumSchoolEventAudienceFieldRefInput<$PrismaModel>
+  notIn?: $Enums.SchoolEventAudience[] | Prisma.ListEnumSchoolEventAudienceFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumSchoolEventAudienceFilter<$PrismaModel> | $Enums.SchoolEventAudience
+}
+
+export type EnumSchoolEventAudienceWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.SchoolEventAudience | Prisma.EnumSchoolEventAudienceFieldRefInput<$PrismaModel>
+  in?: $Enums.SchoolEventAudience[] | Prisma.ListEnumSchoolEventAudienceFieldRefInput<$PrismaModel>
+  notIn?: $Enums.SchoolEventAudience[] | Prisma.ListEnumSchoolEventAudienceFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumSchoolEventAudienceWithAggregatesFilter<$PrismaModel> | $Enums.SchoolEventAudience
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumSchoolEventAudienceFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumSchoolEventAudienceFilter<$PrismaModel>
+}
+
 export type EnumTrimesterNameFilter<$PrismaModel = never> = {
   equals?: $Enums.TrimesterName | Prisma.EnumTrimesterNameFieldRefInput<$PrismaModel>
   in?: $Enums.TrimesterName[] | Prisma.ListEnumTrimesterNameFieldRefInput<$PrismaModel>
@@ -1692,6 +1709,23 @@ export type NestedEnumSubstitutionStatusWithAggregatesFilter<$PrismaModel = neve
   _count?: Prisma.NestedIntFilter<$PrismaModel>
   _min?: Prisma.NestedEnumSubstitutionStatusFilter<$PrismaModel>
   _max?: Prisma.NestedEnumSubstitutionStatusFilter<$PrismaModel>
+}
+
+export type NestedEnumSchoolEventAudienceFilter<$PrismaModel = never> = {
+  equals?: $Enums.SchoolEventAudience | Prisma.EnumSchoolEventAudienceFieldRefInput<$PrismaModel>
+  in?: $Enums.SchoolEventAudience[] | Prisma.ListEnumSchoolEventAudienceFieldRefInput<$PrismaModel>
+  notIn?: $Enums.SchoolEventAudience[] | Prisma.ListEnumSchoolEventAudienceFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumSchoolEventAudienceFilter<$PrismaModel> | $Enums.SchoolEventAudience
+}
+
+export type NestedEnumSchoolEventAudienceWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.SchoolEventAudience | Prisma.EnumSchoolEventAudienceFieldRefInput<$PrismaModel>
+  in?: $Enums.SchoolEventAudience[] | Prisma.ListEnumSchoolEventAudienceFieldRefInput<$PrismaModel>
+  notIn?: $Enums.SchoolEventAudience[] | Prisma.ListEnumSchoolEventAudienceFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumSchoolEventAudienceWithAggregatesFilter<$PrismaModel> | $Enums.SchoolEventAudience
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumSchoolEventAudienceFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumSchoolEventAudienceFilter<$PrismaModel>
 }
 
 export type NestedEnumTrimesterNameFilter<$PrismaModel = never> = {

@@ -6,6 +6,7 @@ import type {
   AttendanceSettingsPayload,
   DailyDigestSettings,
   WeeklyDigestSettings,
+  EventReminderSettings,
 } from '../types/institutions.types';
 
 export const InstitutionsService = {
@@ -97,6 +98,12 @@ export const DailyDigestService = {
   get: async (): Promise<DailyDigestSettings> => (await api.get('/daily-digest')).data,
   update: async ({ enabled, time }: Partial<DailyDigestSettings>): Promise<DailyDigestSettings> =>
     (await api.patch('/daily-digest', { enabled, time })).data,
+};
+/** Recordatorio por push el día antes de cada evento. */
+export const EventReminderService = {
+  get: async (): Promise<EventReminderSettings> => (await api.get('/school-events/reminders')).data,
+  update: async ({ enabled, time }: Partial<EventReminderSettings>): Promise<EventReminderSettings> =>
+    (await api.patch('/school-events/reminders', { enabled, time })).data,
 };
 /** Resumen semanal por push para los tutores. */
 export const WeeklyDigestService = {

@@ -1,17 +1,14 @@
 import { CalendarCheck } from 'lucide-react';
 import { SwissFormSelect, SwissSwitch } from '@/shared/ui';
 import { useWeeklyDigest } from '../hooks/use-weekly-digest';
+import { halfHours } from './half-hours';
 
 const DAYS = [
   { value: '5', label: 'Viernes' },
   { value: '6', label: 'Sábado' },
   { value: '0', label: 'Domingo' },
 ];
-/** De 14:00 a 20:30, cada media hora (lo que acepta la API). */
-const HOURS = Array.from({ length: 14 }, (_, i) => {
-  const time = `${14 + Math.floor(i / 2)}:${i % 2 ? '30' : '00'}`;
-  return { value: time, label: time };
-});
+const HOURS = halfHours(14);
 const guardians = (n: number) => (n === 1 ? '1 tutor' : `${n} tutores`);
 
 /** Aviso semanal al celular de cada tutor. Todo se guarda al tocarlo, con «Deshacer». */

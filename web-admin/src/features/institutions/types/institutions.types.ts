@@ -56,6 +56,14 @@ export interface DailyDigestSettings {
   noClasses: string | null;
 }
 
+/** Recordatorio del día anterior a cada evento del calendario. */
+export interface EventReminderSettings {
+  enabled: boolean;
+  time: string;
+  /** Lo que se avisaría hoy sobre mañana; `null` si mañana no hay nada. */
+  preview: { title: string; message: string } | null;
+}
+
 /** Resumen semanal para tutores. */
 export interface WeeklyDigestSettings {
   enabled: boolean;

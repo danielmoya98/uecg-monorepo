@@ -22,8 +22,6 @@ const SETTINGS_ID = "default";
 const DAY_MS = 86_400_000;
 /** Si el servidor estaba apagado a la hora elegida, todavía se envía hasta 2 horas después. */
 const LATE_MINUTES = 120;
-/** Avisos que salen a la vez, para no saturar la base ni Firebase. */
-const BATCH = 20;
 
 const GUARDIANS = {
   status: "ACTIVE" as const,
@@ -156,26 +154,18 @@ export class WeeklyDigestService {
         throw error;
       }
 
-      let sent = 0;
-      for (let i = 0; i < messages.length; i += BATCH) {
-        const results = await Promise.allSettled(
-          messages.slice(i, i + BATCH).map(({ userId, message }) =>
-            this.notifications.createNotification(userId, {
-              type: SystemNotificationType.INFO,
-              category: NotificationCategory.ACADEMIC,
-              title: "Resumen de la semana",
-              message,
-              metadata: { type: "WEEKLY_DIGEST" },
-            }),
-          ),
-        );
-        sent += results.filter((r) => r.status === "fulfilled").length;
-      }
-      if (sent < messages.length)
-        this.logger.warn(
-          `Resumen semanal: ${messages.length - sent} avisos no salieron`,
-        );
-      return sent;
+      return await this.notifications.createInBatches(
+        messages.map(({ userId, message }) => ({
+          userId,
+          dto: {
+            type: SystemNotificationType.INFO,
+            category: NotificationCategory.ACADEMIC,
+            title: "Resumen de la semana",
+            message,
+            metadata: { type: "WEEKLY_DIGEST" },
+          },
+        })),
+      );
     } catch (error) {
       this.logger.error(`No se envió el resumen semanal: ${String(error)}`);
       return 0;

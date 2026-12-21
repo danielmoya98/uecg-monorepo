@@ -165,6 +165,16 @@ export type TeacherSubstitution = Prisma.TeacherSubstitutionModel
  */
 export type Holiday = Prisma.HolidayModel
 /**
+ * Model SchoolEvent
+ * Evento del colegio en el calendario (entrega de boletines, hora cívica...).
+ */
+export type SchoolEvent = Prisma.SchoolEventModel
+/**
+ * Model EventReminderSettings
+ * Recordatorio del día anterior: ajustes del colegio (una sola fila).
+ */
+export type EventReminderSettings = Prisma.EventReminderSettingsModel
+/**
  * Model Trimester
  * 
  */

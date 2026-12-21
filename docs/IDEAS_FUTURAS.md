@@ -98,7 +98,7 @@ Ver [bocetos de conceptos](ideas/kuntur/conceptos.svg).
 | Lectura sin conexión (horario, calendario y notas en caché) | 5 | Complementa el offline-first de la Fase 5 |
 | Widget de pantalla de inicio ("Próxima clase: Física, aula 3") | 6 | APIs distintas en Android e iOS |
 | ✅ Justificación de faltas desde la app (texto) | 4 | ✅ Con certificado adjunto: ver 6.3 |
-| Recordatorio push el día antes de cada evento del calendario | 3 | Con `api/src/queues` |
+| ✅ Recordatorio push el día antes de cada evento del calendario | 3 | Hecho el 2026-12-20: a las 18:00, con eventos del colegio, feriados, descansos, suspensiones y cierres de trimestre. Los eventos se anotan en Años Lectivos → «Eventos»; hora y encendido en Configuración → «Fichas RUDE y asistencia». Código: `api/src/school-events` |
 | Modo oscuro y tamaño de letra accesible | 3 | ✅ Modo oscuro hecho. Pensado para tutores mayores |
 | Racha de asistencia ("15 días seguidos") | 3 | Alimenta los Momentos clave |
 | ✅ Resumen semanal para tutores ("Ana: 0 faltas, 2 notas nuevas") | 4 | Hecho el 2026-12-20: viernes a las 18:00. Dirección cambia el día y la hora en Configuración → «Fichas RUDE y asistencia»; cada tutor lo apaga en su perfil de la app. Lleva solo cantidades. Código: `api/src/weekly-digest` |

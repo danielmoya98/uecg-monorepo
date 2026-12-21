@@ -83,6 +83,24 @@ export interface HolidayPayload {
   isRecurring?: boolean
 }
 
+/** Evento del colegio: se recuerda el día anterior a quienes corresponde. */
+export type SchoolEventAudience = 'ALL' | 'FAMILIES' | 'TEACHERS'
+
+export interface SchoolEventPayload {
+  academicYearId: string
+  name: string
+  /** YYYY-MM-DD */
+  date: string
+  /** HH:mm */
+  time?: string
+  audience: SchoolEventAudience
+}
+
+export interface SchoolEvent extends Omit<SchoolEventPayload, 'time'> {
+  id: string
+  time: string | null
+}
+
 // ── Temporadas del calendario (descanso pedagógico, horario de invierno, suspensiones) ──
 export type CalendarSeasonType = 'PEDAGOGICAL_BREAK' | 'WINTER_SCHEDULE' | 'CLASS_SUSPENSION'
 export type ShiftValue = 'MANANA' | 'TARDE' | 'NOCHE'

@@ -76,6 +76,8 @@ export const ModelName = {
   AttendanceJustification: 'AttendanceJustification',
   TeacherSubstitution: 'TeacherSubstitution',
   Holiday: 'Holiday',
+  SchoolEvent: 'SchoolEvent',
+  EventReminderSettings: 'EventReminderSettings',
   Trimester: 'Trimester',
   Grade: 'Grade',
   GradeChangeRequest: 'GradeChangeRequest',
@@ -612,6 +614,30 @@ export const HolidayScalarFieldEnum = {
 } as const
 
 export type HolidayScalarFieldEnum = (typeof HolidayScalarFieldEnum)[keyof typeof HolidayScalarFieldEnum]
+
+
+export const SchoolEventScalarFieldEnum = {
+  id: 'id',
+  academicYearId: 'academicYearId',
+  name: 'name',
+  date: 'date',
+  time: 'time',
+  audience: 'audience',
+  createdAt: 'createdAt'
+} as const
+
+export type SchoolEventScalarFieldEnum = (typeof SchoolEventScalarFieldEnum)[keyof typeof SchoolEventScalarFieldEnum]
+
+
+export const EventReminderSettingsScalarFieldEnum = {
+  id: 'id',
+  enabled: 'enabled',
+  time: 'time',
+  lastSentOn: 'lastSentOn',
+  updatedAt: 'updatedAt'
+} as const
+
+export type EventReminderSettingsScalarFieldEnum = (typeof EventReminderSettingsScalarFieldEnum)[keyof typeof EventReminderSettingsScalarFieldEnum]
 
 
 export const TrimesterScalarFieldEnum = {

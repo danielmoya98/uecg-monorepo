@@ -9,6 +9,7 @@ import {
 import AcademicYearDrawer from './academic-year-drawer'
 import TrimestersDrawer from './trimesters-drawer'
 import HolidaysDrawer from './holidays-drawer'
+import SchoolEventsDrawer from './school-events-drawer'
 import CalendarSeasonsDrawer from './calendar-seasons-drawer'
 import { useAcademicYearsData } from '../hooks/use-academic-years-data'
 import { useAcademicYearsDrawers } from '../hooks/use-academic-years-drawers'
@@ -47,6 +48,7 @@ export default function AcademicYearsPage() {
   const { saved: yearSaved, done: yearSavedDone } = useSaveAndClose(isDrawerOpen, closeForm)
 
   const [holidaysYear, setHolidaysYear] = useState<AcademicYearData | null>(null)
+  const [eventsYear, setEventsYear] = useState<AcademicYearData | null>(null)
   const [seasonsYear, setSeasonsYear] = useState<AcademicYearData | null>(null)
   const { can } = useRouteContext({ from: '/_authenticated' })
   const canManageSeasons = can('manage:all', 'CalendarSeason')
@@ -79,6 +81,7 @@ export default function AcademicYearsPage() {
           onDelete={(y) => openForm('delete', y)}
           onOpenTrimesters={openTrimesters}
           onOpenHolidays={setHolidaysYear}
+          onOpenEvents={canManageSeasons ? setEventsYear : undefined}
           onOpenSeasons={setSeasonsYear}
           onStatusChange={async (id, status) => {
             // Activar o cerrar una gestión afecta a todo el colegio y no vuelve a planificación.
@@ -170,6 +173,7 @@ export default function AcademicYearsPage() {
         onClose={() => setHolidaysYear(null)}
         academicYear={holidaysYear}
       />
+      <SchoolEventsDrawer onClose={() => setEventsYear(null)} academicYear={eventsYear} />
       <CalendarSeasonsDrawer
         isOpen={!!seasonsYear}
         onClose={() => setSeasonsYear(null)}

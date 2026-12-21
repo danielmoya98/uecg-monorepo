@@ -14,6 +14,7 @@ import {
 import { Tabs } from '@/shared/ui'
 import { DailyDigestPanel } from './daily-digest-panel';
 import { WeeklyDigestPanel } from './weekly-digest-panel';
+import { EventReminderPanel } from './event-reminder-panel';
 
 const SETTINGS_TABS = [
   { id: 'identity', label: 'Identidad & Dirección', icon: Building2 },
@@ -125,6 +126,7 @@ export default function SettingsPage() {
           />
           <DailyDigestPanel />
           <WeeklyDigestPanel />
+          <EventReminderPanel />
         </div>
       )}
     </div>

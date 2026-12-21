@@ -40,7 +40,7 @@ describe("Texto del resumen semanal", () => {
 describe("Envío del resumen semanal", () => {
   let row: any;
   let prisma: any;
-  let createNotification: jest.Mock;
+  let createInBatches: jest.Mock;
   let service: WeeklyDigestService;
   const at = (iso: string) => jest.setSystemTime(new Date(iso));
   const audit = (gradeId: string, from: string | null, to: string) => ({
@@ -117,20 +117,22 @@ describe("Envío del resumen semanal", () => {
         ]),
       },
     };
-    createNotification = jest.fn().mockResolvedValue({});
-    service = new WeeklyDigestService(prisma, { createNotification } as any);
+    createInBatches = jest.fn((n: unknown[]) => Promise.resolve(n.length));
+    service = new WeeklyDigestService(prisma, { createInBatches } as any);
   });
   afterEach(() => jest.useRealTimers());
 
   it("cuenta días (no periodos) y solo las notas que recién se ven", async () => {
     expect(await service.sendWhenDue()).toBe(1);
-    expect(createNotification).toHaveBeenCalledWith(
-      "u1",
-      expect.objectContaining({
-        category: "ACADEMIC",
-        message: "Ana: 1 falta, 2 notas nuevas.",
-      }),
-    );
+    expect(createInBatches.mock.calls[0][0]).toMatchObject([
+      {
+        userId: "u1",
+        dto: {
+          category: "ACADEMIC",
+          message: "Ana: 1 falta, 2 notas nuevas.",
+        },
+      },
+    ]);
     expect(prisma.user.findMany.mock.calls[0][0].where).toMatchObject({
       status: "ACTIVE",
       role: { name: "PADRE" },

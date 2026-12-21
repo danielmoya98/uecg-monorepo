@@ -422,6 +422,8 @@ export const ModelName = {
   AttendanceJustification: 'AttendanceJustification',
   TeacherSubstitution: 'TeacherSubstitution',
   Holiday: 'Holiday',
+  SchoolEvent: 'SchoolEvent',
+  EventReminderSettings: 'EventReminderSettings',
   Trimester: 'Trimester',
   Grade: 'Grade',
   GradeChangeRequest: 'GradeChangeRequest',
@@ -467,7 +469,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "role" | "permission" | "permissionGrant" | "rolePermission" | "user" | "userSession" | "institution" | "academicYear" | "subject" | "classroom" | "teacherAssignment" | "classPeriod" | "scheduleSlot" | "student" | "carnetIssue" | "enrollment" | "guardian" | "studentGuardian" | "rudeRecord" | "physicalSpace" | "dataUpdateRequest" | "attendanceRecord" | "attendanceJustification" | "teacherSubstitution" | "holiday" | "trimester" | "grade" | "gradeChangeRequest" | "gradeAudit" | "continuousAssessmentItem" | "continuousAssessmentScore" | "gradeSubmissionExtension" | "auditLog" | "auditChange" | "temporaryPickupPass" | "studentDeparture" | "hallwayCheckLog" | "disciplinaryRecord" | "parentCitation" | "annualSubjectSummary" | "notification" | "noticeBroadcast" | "dailyDigestSettings" | "weeklyDigestSettings" | "weeklyDigestOptOut" | "alertSettings" | "alertFollowUp" | "storedFile" | "websitePhoto" | "keyMomentSeen" | "gradeExtensionRequest" | "calendarSeason" | "calendarSeasonPeriod" | "calendarSeasonChange" | "websiteSection"
+    modelProps: "role" | "permission" | "permissionGrant" | "rolePermission" | "user" | "userSession" | "institution" | "academicYear" | "subject" | "classroom" | "teacherAssignment" | "classPeriod" | "scheduleSlot" | "student" | "carnetIssue" | "enrollment" | "guardian" | "studentGuardian" | "rudeRecord" | "physicalSpace" | "dataUpdateRequest" | "attendanceRecord" | "attendanceJustification" | "teacherSubstitution" | "holiday" | "schoolEvent" | "eventReminderSettings" | "trimester" | "grade" | "gradeChangeRequest" | "gradeAudit" | "continuousAssessmentItem" | "continuousAssessmentScore" | "gradeSubmissionExtension" | "auditLog" | "auditChange" | "temporaryPickupPass" | "studentDeparture" | "hallwayCheckLog" | "disciplinaryRecord" | "parentCitation" | "annualSubjectSummary" | "notification" | "noticeBroadcast" | "dailyDigestSettings" | "weeklyDigestSettings" | "weeklyDigestOptOut" | "alertSettings" | "alertFollowUp" | "storedFile" | "websitePhoto" | "keyMomentSeen" | "gradeExtensionRequest" | "calendarSeason" | "calendarSeasonPeriod" | "calendarSeasonChange" | "websiteSection"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -2318,6 +2320,154 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         count: {
           args: Prisma.HolidayCountArgs<ExtArgs>
           result: runtime.Types.Utils.Optional<Prisma.HolidayCountAggregateOutputType> | number
+        }
+      }
+    }
+    SchoolEvent: {
+      payload: Prisma.$SchoolEventPayload<ExtArgs>
+      fields: Prisma.SchoolEventFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.SchoolEventFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SchoolEventPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.SchoolEventFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SchoolEventPayload>
+        }
+        findFirst: {
+          args: Prisma.SchoolEventFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SchoolEventPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.SchoolEventFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SchoolEventPayload>
+        }
+        findMany: {
+          args: Prisma.SchoolEventFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SchoolEventPayload>[]
+        }
+        create: {
+          args: Prisma.SchoolEventCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SchoolEventPayload>
+        }
+        createMany: {
+          args: Prisma.SchoolEventCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.SchoolEventCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SchoolEventPayload>[]
+        }
+        delete: {
+          args: Prisma.SchoolEventDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SchoolEventPayload>
+        }
+        update: {
+          args: Prisma.SchoolEventUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SchoolEventPayload>
+        }
+        deleteMany: {
+          args: Prisma.SchoolEventDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.SchoolEventUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.SchoolEventUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SchoolEventPayload>[]
+        }
+        upsert: {
+          args: Prisma.SchoolEventUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SchoolEventPayload>
+        }
+        aggregate: {
+          args: Prisma.SchoolEventAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateSchoolEvent>
+        }
+        groupBy: {
+          args: Prisma.SchoolEventGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.SchoolEventGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.SchoolEventCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.SchoolEventCountAggregateOutputType> | number
+        }
+      }
+    }
+    EventReminderSettings: {
+      payload: Prisma.$EventReminderSettingsPayload<ExtArgs>
+      fields: Prisma.EventReminderSettingsFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.EventReminderSettingsFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EventReminderSettingsPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.EventReminderSettingsFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EventReminderSettingsPayload>
+        }
+        findFirst: {
+          args: Prisma.EventReminderSettingsFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EventReminderSettingsPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.EventReminderSettingsFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EventReminderSettingsPayload>
+        }
+        findMany: {
+          args: Prisma.EventReminderSettingsFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EventReminderSettingsPayload>[]
+        }
+        create: {
+          args: Prisma.EventReminderSettingsCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EventReminderSettingsPayload>
+        }
+        createMany: {
+          args: Prisma.EventReminderSettingsCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.EventReminderSettingsCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EventReminderSettingsPayload>[]
+        }
+        delete: {
+          args: Prisma.EventReminderSettingsDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EventReminderSettingsPayload>
+        }
+        update: {
+          args: Prisma.EventReminderSettingsUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EventReminderSettingsPayload>
+        }
+        deleteMany: {
+          args: Prisma.EventReminderSettingsDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.EventReminderSettingsUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.EventReminderSettingsUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EventReminderSettingsPayload>[]
+        }
+        upsert: {
+          args: Prisma.EventReminderSettingsUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EventReminderSettingsPayload>
+        }
+        aggregate: {
+          args: Prisma.EventReminderSettingsAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateEventReminderSettings>
+        }
+        groupBy: {
+          args: Prisma.EventReminderSettingsGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.EventReminderSettingsGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.EventReminderSettingsCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.EventReminderSettingsCountAggregateOutputType> | number
         }
       }
     }
@@ -5070,6 +5220,30 @@ export const HolidayScalarFieldEnum = {
 export type HolidayScalarFieldEnum = (typeof HolidayScalarFieldEnum)[keyof typeof HolidayScalarFieldEnum]
 
 
+export const SchoolEventScalarFieldEnum = {
+  id: 'id',
+  academicYearId: 'academicYearId',
+  name: 'name',
+  date: 'date',
+  time: 'time',
+  audience: 'audience',
+  createdAt: 'createdAt'
+} as const
+
+export type SchoolEventScalarFieldEnum = (typeof SchoolEventScalarFieldEnum)[keyof typeof SchoolEventScalarFieldEnum]
+
+
+export const EventReminderSettingsScalarFieldEnum = {
+  id: 'id',
+  enabled: 'enabled',
+  time: 'time',
+  lastSentOn: 'lastSentOn',
+  updatedAt: 'updatedAt'
+} as const
+
+export type EventReminderSettingsScalarFieldEnum = (typeof EventReminderSettingsScalarFieldEnum)[keyof typeof EventReminderSettingsScalarFieldEnum]
+
+
 export const TrimesterScalarFieldEnum = {
   id: 'id',
   academicYearId: 'academicYearId',
@@ -5974,6 +6148,20 @@ export type ListEnumSubstitutionStatusFieldRefInput<$PrismaModel> = FieldRefInpu
 
 
 /**
+ * Reference to a field of type 'SchoolEventAudience'
+ */
+export type EnumSchoolEventAudienceFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'SchoolEventAudience'>
+    
+
+
+/**
+ * Reference to a field of type 'SchoolEventAudience[]'
+ */
+export type ListEnumSchoolEventAudienceFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'SchoolEventAudience[]'>
+    
+
+
+/**
  * Reference to a field of type 'TrimesterName'
  */
 export type EnumTrimesterNameFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'TrimesterName'>
@@ -6400,6 +6588,8 @@ export type GlobalOmitConfig = {
   attendanceJustification?: Prisma.AttendanceJustificationOmit
   teacherSubstitution?: Prisma.TeacherSubstitutionOmit
   holiday?: Prisma.HolidayOmit
+  schoolEvent?: Prisma.SchoolEventOmit
+  eventReminderSettings?: Prisma.EventReminderSettingsOmit
   trimester?: Prisma.TrimesterOmit
   grade?: Prisma.GradeOmit
   gradeChangeRequest?: Prisma.GradeChangeRequestOmit

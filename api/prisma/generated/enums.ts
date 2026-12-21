@@ -233,6 +233,15 @@ export const SubstitutionStatus = {
 export type SubstitutionStatus = (typeof SubstitutionStatus)[keyof typeof SubstitutionStatus]
 
 
+export const SchoolEventAudience = {
+  ALL: 'ALL',
+  FAMILIES: 'FAMILIES',
+  TEACHERS: 'TEACHERS'
+} as const
+
+export type SchoolEventAudience = (typeof SchoolEventAudience)[keyof typeof SchoolEventAudience]
+
+
 export const TrimesterName = {
   PRIMER_TRIMESTRE: 'PRIMER_TRIMESTRE',
   SEGUNDO_TRIMESTRE: 'SEGUNDO_TRIMESTRE',
