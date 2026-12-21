@@ -1,4 +1,5 @@
 import type { StudentGradeRowData, GradeInput } from '../types/grades.types'
+import { passingGap } from '../utils/passing-gap'
 
 interface GradeRowProps {
   studentData: StudentGradeRowData
@@ -38,6 +39,7 @@ export const GradeRow = ({
     finalPreview = Math.min(Number(scores.recovery), 51)
   }
   const isFailingFinal = typeof finalPreview === 'number' && finalPreview < 51
+  const gap = passingGap(typeof finalPreview === 'number' ? finalPreview : null, studentData.otherTrimesters)
 
   const handleInputChange = (field: keyof GradeInput, value: string, max: number) => {
     if (!isTrimesterOpen) return
@@ -144,6 +146,13 @@ export const GradeRow = ({
         }`}
       >
         {finalPreview}
+      </td>
+      <td className="p-2 border-l border-uecg-line w-40 text-caption leading-tight">
+        {gap.trimester && (
+          <p className={gap.trimester.ok ? 'text-uecg-gray' : 'font-black text-red-700'}>{gap.trimester.text}</p>
+        )}
+        {gap.year && <p className={gap.year.ok ? 'text-uecg-gray' : 'font-bold text-uecg-dark'}>{gap.year.text}</p>}
+        {!gap.trimester && !gap.year && <span className="text-gray-300">-</span>}
       </td>
     </tr>
   )

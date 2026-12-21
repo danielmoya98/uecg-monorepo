@@ -535,6 +535,12 @@ export class GradesService {
 
     await this.verifyAssignmentOwnership(assignment, user, 'read');
 
+    const otherTrimesters = await this.prisma.trimester.findMany({
+      where: { academicYearId: assignment.classroom.academicYearId, id: { not: trimesterId } },
+      select: { id: true, order: true },
+      orderBy: { order: 'asc' },
+    });
+
     const enrollments = await this.prisma.enrollment.findMany({
       where: {
         classroomId: assignment.classroomId,
@@ -552,7 +558,7 @@ export class GradesService {
           },
         },
         grades: {
-          where: { teacherAssignmentId, trimesterId },
+          where: { teacherAssignmentId },
         },
       },
       orderBy: [
@@ -564,7 +570,12 @@ export class GradesService {
     return enrollments.map((e) => ({
       enrollmentId: e.id,
       student: e.student,
-      grade: e.grades.length > 0 ? e.grades[0] : null,
+      grade: e.grades.find((g) => g.trimesterId === trimesterId) ?? null,
+      // Para saber cuánto falta en el año: la nota definitiva de los otros trimestres.
+      otherTrimesters: otherTrimesters.map((t) => ({
+        order: t.order,
+        finalScore: e.grades.find((g) => g.trimesterId === t.id)?.finalScore ?? null,
+      })),
     }));
   }
 

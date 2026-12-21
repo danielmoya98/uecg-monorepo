@@ -19,6 +19,7 @@ describe('GradesService', () => {
   const mockPrisma = {
     trimester: {
       findUnique: jest.fn(),
+      findMany: jest.fn(),
     },
     enrollment: {
       findUnique: jest.fn(),
@@ -136,6 +137,28 @@ describe('GradesService', () => {
       await expect(
         (service as any).verifyAssignmentOwnership(assignment, docenteUser),
       ).rejects.toThrow(ForbiddenException);
+    });
+  });
+
+  describe('getGradesByAssignment (planilla)', () => {
+    it('entrega la nota del trimestre y la definitiva de los otros dos', async () => {
+      prisma.teacherAssignment.findUnique.mockResolvedValue({
+        id: 'a1', teacherId: 't1', classroomId: 'c1', classroom: { academicYearId: 'y1' },
+      });
+      prisma.trimester.findMany.mockResolvedValue([{ id: 'T1', order: 1 }, { id: 'T3', order: 3 }]);
+      prisma.enrollment.findMany.mockResolvedValue([
+        { id: 'e1', student: {}, grades: [{ trimesterId: 'T1', finalScore: 40 }, { trimesterId: 'T2', finalScore: 60 }] },
+        { id: 'e2', student: {}, grades: [] },
+      ]);
+
+      const rows = await service.getGradesByAssignment('a1', 'T2', { userId: 't1', permissions: [] } as any);
+
+      expect(rows[0].grade).toMatchObject({ trimesterId: 'T2' });
+      expect(rows[0].otherTrimesters).toEqual([{ order: 1, finalScore: 40 }, { order: 3, finalScore: null }]);
+      expect(rows[1]).toMatchObject({
+        grade: null,
+        otherTrimesters: [{ order: 1, finalScore: null }, { order: 3, finalScore: null }],
+      });
     });
   });
 

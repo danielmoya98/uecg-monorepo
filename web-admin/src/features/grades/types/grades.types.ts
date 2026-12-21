@@ -26,6 +26,8 @@ export interface StudentGradeRowData {
   enrollmentId: string
   student: Student
   grade: Grade | null
+  /** Nota definitiva de la materia en los otros trimestres; `null` si aún no tiene. */
+  otherTrimesters?: { order: number; finalScore: number | null }[]
 }
 
 export interface GradeInput {
