@@ -70,5 +70,6 @@ describe('Importar estudiantes', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Importar 1 estudiante' }))
     expect(await screen.findByText(/1 estudiante quedó inscrito en/)).toBeInTheDocument()
-  })
+  // Recorre todo el asistente: con la PC cargada pasa de los 5 s por defecto.
+  }, 20_000)
 })

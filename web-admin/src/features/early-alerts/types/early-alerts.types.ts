@@ -39,3 +39,16 @@ export interface EarlyAlertsResponse {
   sources: { grades: boolean; attendance: boolean; conduct: boolean }
   alerts: StudentAlert[]
 }
+
+/** Un estudiante en riesgo en una materia del docente. */
+export interface SubjectRisk extends Pick<StudentAlert, 'enrollmentId' | 'fullName' | 'classroom' | 'level' | 'reasons'> {
+  assignmentId: string
+  subject: string
+  /** Nota de los trimestres 1, 2 y 3; `null` si aún no tiene. */
+  scores: (number | null)[]
+}
+
+export interface TeacherRiskResponse {
+  rules: AlertRules
+  students: SubjectRisk[]
+}

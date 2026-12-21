@@ -15,6 +15,6 @@ export const Route = createFileRoute('/_authenticated/grades')({
       throw redirect({ to: '/dashboard' })
     }
   },
-  validateSearch: listSearch('panel'),
+  validateSearch: listSearch('panel', 'classroom', 'assignment'),
   gcTime: 0,
 })
