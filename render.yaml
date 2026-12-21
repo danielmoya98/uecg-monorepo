@@ -13,7 +13,7 @@ services:
     # Aplica las migraciones pendientes y arranca la API compilada.
     startCommand: npx prisma migrate deploy && npm run start:prod
     healthCheckPath: /api/v1
-    autoDeploy: false
+    autoDeployTrigger: commit
     envVars:
       - key: NODE_VERSION
         value: "24"
