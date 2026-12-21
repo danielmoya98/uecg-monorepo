@@ -368,6 +368,7 @@ model AcademicYear {
   calendarSeasons       CalendarSeason[]
   calendarSeasonChanges CalendarSeasonChange[]
   scheduleSlots         ScheduleSlot[]
+  schoolEvents          SchoolEvent[]
 
   @@map("academic_years")
 }
@@ -1050,6 +1051,38 @@ model Holiday {
   @@unique([date, academicYearId])
   @@index([date])
   @@map("holidays")
+}
+
+enum SchoolEventAudience {
+  ALL // Todo el colegio
+  FAMILIES // Tutores y estudiantes
+  TEACHERS // Docentes y Dirección
+}
+
+/// Evento del colegio en el calendario (entrega de boletines, hora cívica...).
+model SchoolEvent {
+  id             String              @id @default(uuid())
+  academicYearId String              @map("academic_year_id")
+  academicYear   AcademicYear        @relation(fields: [academicYearId], references: [id], onDelete: Cascade)
+  name           String              @db.VarChar(100)
+  date           DateTime            @db.Date
+  time           String?             @db.VarChar(5) // "18:00", hora de Bolivia
+  audience       SchoolEventAudience @default(ALL)
+  createdAt      DateTime            @default(now()) @map("created_at")
+
+  @@index([academicYearId, date])
+  @@map("school_events")
+}
+
+/// Recordatorio del día anterior: ajustes del colegio (una sola fila).
+model EventReminderSettings {
+  id         String    @id @default("default")
+  enabled    Boolean   @default(true)
+  time       String    @default("18:00") @db.VarChar(5) // Hora de Bolivia
+  lastSentOn DateTime? @map("last_sent_on") @db.Date
+  updatedAt  DateTime  @updatedAt @map("updated_at")
+
+  @@map("event_reminder_settings")
 }
 
 // ==========================================

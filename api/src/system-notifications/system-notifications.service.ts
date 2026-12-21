@@ -159,6 +159,22 @@ export class SystemNotificationsService {
     return notification;
   }
 
+  /**
+   * Muchos avisos, cada uno con su texto: salen por lotes para no saturar la base ni
+   * Firebase, y uno que falla no detiene al resto. Devuelve cuántos salieron.
+   */
+  async createInBatches(notices: { userId: string; dto: CreateSystemNotificationDto }[], batch = 20) {
+    let sent = 0;
+    for (let i = 0; i < notices.length; i += batch) {
+      const results = await Promise.allSettled(
+        notices.slice(i, i + batch).map(({ userId, dto }) => this.createNotification(userId, dto)),
+      );
+      sent += results.filter((r) => r.status === 'fulfilled').length;
+    }
+    if (sent < notices.length) this.logger.warn(`${notices.length - sent} de ${notices.length} avisos no salieron`);
+    return sent;
+  }
+
   /** Push FCM a las sesiones móviles del usuario. Un fallo nunca tumba la notificación. */
   private async pushToUser(
     userId: string,

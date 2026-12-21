@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import { m } from 'framer-motion'
-import { CalendarCheck, CalendarDays, CalendarX, Plus, Edit, Settings2, CalendarOff, CalendarRange, Power, PowerOff, RefreshCcw, Trash2 } from 'lucide-react'
+import { CalendarCheck, CalendarDays, CalendarHeart, CalendarX, Plus, Edit, Settings2, CalendarOff, CalendarRange, Power, PowerOff, RefreshCcw, Trash2 } from 'lucide-react'
 
 import { SwissSearchInput, SwissTableContainer, SwissEmptyState, Spinner, Skeleton, RowActions } from '@/shared/ui'
 import { GRADING_MODE_LABEL, type AcademicYearData } from '../types/academic-years.types'
@@ -101,6 +101,7 @@ export interface AcademicYearsTableProps {
   onEdit: (year: AcademicYearData) => void
   onOpenTrimesters: (year: AcademicYearData) => void
   onOpenHolidays?: (year: AcademicYearData) => void
+  onOpenEvents?: (year: AcademicYearData) => void
   onOpenSeasons?: (year: AcademicYearData) => void
   onDelete: (year: AcademicYearData) => void
   onStatusChange: (id: string, status: 'ACTIVE' | 'CLOSED') => void
@@ -116,6 +117,7 @@ export const AcademicYearsTable = ({
   onEdit,
   onOpenTrimesters,
   onOpenHolidays,
+  onOpenEvents,
   onOpenSeasons,
   onDelete,
   onStatusChange,
@@ -186,6 +188,7 @@ export const AcademicYearsTable = ({
                             attrs: { id: 'btn-open-trimesters', 'data-tour': 'btn-open-trimesters' },
                           },
                           ...(onOpenHolidays ? [{ label: 'Feriados', icon: <CalendarOff />, onSelect: () => onOpenHolidays(y) }] : []),
+                          ...(onOpenEvents ? [{ label: 'Eventos', icon: <CalendarHeart />, onSelect: () => onOpenEvents(y) }] : []),
                           ...(onOpenSeasons ? [{ label: 'Temporadas y días lectivos', icon: <CalendarRange />, onSelect: () => onOpenSeasons(y) }] : []),
                           ...(y.status === 'PLANNING'
                             ? [{ label: 'Activar gestión', icon: <Power />, separatorBefore: true, onSelect: () => onStatusChange(y.id, 'ACTIVE') }]
