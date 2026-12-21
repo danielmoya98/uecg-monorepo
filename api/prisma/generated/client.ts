@@ -255,6 +255,16 @@ export type NoticeBroadcast = Prisma.NoticeBroadcastModel
  */
 export type DailyDigestSettings = Prisma.DailyDigestSettingsModel
 /**
+ * Model WeeklyDigestSettings
+ * Resumen semanal para tutores: ajustes del colegio (una sola fila).
+ */
+export type WeeklyDigestSettings = Prisma.WeeklyDigestSettingsModel
+/**
+ * Model WeeklyDigestOptOut
+ * Tutores que apagaron el resumen semanal desde la app.
+ */
+export type WeeklyDigestOptOut = Prisma.WeeklyDigestOptOutModel
+/**
  * Model AlertSettings
  * Reglas de las alertas tempranas (una sola fila). Sin fila rigen las de `alert-rules.ts`.
  */

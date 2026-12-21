@@ -233,6 +233,7 @@ model User {
   gradeExtensionRequests GradeExtensionRequest[] @relation("TeacherExtensionRequests")
   resolvedExtensionRequests GradeExtensionRequest[] @relation("ResolvedExtensionRequests")
   keyMomentsSeen KeyMomentSeen[]
+  weeklyDigestOptOut WeeklyDigestOptOut?
   uploadedFiles  StoredFile[]
   @@index([status, roleId])
   @@index([institutionId, status])
@@ -1613,6 +1614,27 @@ model DailyDigestSettings {
   updatedAt  DateTime  @updatedAt @map("updated_at")
 
   @@map("daily_digest_settings")
+}
+
+/// Resumen semanal para tutores: ajustes del colegio (una sola fila).
+model WeeklyDigestSettings {
+  id         String    @id @default("default")
+  enabled    Boolean   @default(true)
+  weekday    Int       @default(5) // 5 viernes, 6 sábado, 0 domingo
+  time       String    @default("18:00") @db.VarChar(5) // Hora de Bolivia
+  lastSentAt DateTime? @map("last_sent_at")
+  updatedAt  DateTime  @updatedAt @map("updated_at")
+
+  @@map("weekly_digest_settings")
+}
+
+/// Tutores que apagaron el resumen semanal desde la app.
+model WeeklyDigestOptOut {
+  userId    String   @id @map("user_id")
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@map("weekly_digest_opt_outs")
 }
 
 /// Reglas de las alertas tempranas (una sola fila). Sin fila rigen las de `alert-rules.ts`.

@@ -5,6 +5,7 @@ import type {
   CampaignSettingsPayload,
   AttendanceSettingsPayload,
   DailyDigestSettings,
+  WeeklyDigestSettings,
 } from '../types/institutions.types';
 
 export const InstitutionsService = {
@@ -96,6 +97,12 @@ export const DailyDigestService = {
   get: async (): Promise<DailyDigestSettings> => (await api.get('/daily-digest')).data,
   update: async ({ enabled, time }: Partial<DailyDigestSettings>): Promise<DailyDigestSettings> =>
     (await api.patch('/daily-digest', { enabled, time })).data,
+};
+/** Resumen semanal por push para los tutores. */
+export const WeeklyDigestService = {
+  get: async (): Promise<WeeklyDigestSettings> => (await api.get('/weekly-digest')).data,
+  update: async ({ enabled, weekday, time }: Partial<WeeklyDigestSettings>): Promise<WeeklyDigestSettings> =>
+    (await api.patch('/weekly-digest', { enabled, weekday, time })).data,
 };
 
 export type { InstitutionPayload, CampaignSettingsPayload, AttendanceSettingsPayload };

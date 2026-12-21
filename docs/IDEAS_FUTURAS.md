@@ -101,7 +101,7 @@ Ver [bocetos de conceptos](ideas/kuntur/conceptos.svg).
 | Recordatorio push el día antes de cada evento del calendario | 3 | Con `api/src/queues` |
 | Modo oscuro y tamaño de letra accesible | 3 | ✅ Modo oscuro hecho. Pensado para tutores mayores |
 | Racha de asistencia ("15 días seguidos") | 3 | Alimenta los Momentos clave |
-| Resumen semanal para tutores ("Ana: 0 faltas, 2 notas nuevas") | 4 | Un push por semana, desactivable |
+| ✅ Resumen semanal para tutores ("Ana: 0 faltas, 2 notas nuevas") | 4 | Hecho el 2026-12-20: viernes a las 18:00. Dirección cambia el día y la hora en Configuración → «Fichas RUDE y asistencia»; cada tutor lo apaga en su perfil de la app. Lleva solo cantidades. Código: `api/src/weekly-digest` |
 
 ---
 
@@ -352,7 +352,7 @@ dashboards de `web-admin/src/features/dashboard` y las vistas de `mobile/lib/fea
 | Secretaría | Lista de espera de inscripciones cuando el curso llega al cupo | 4 |
 | Portero | Validar QR sin conexión (lista firmada que se descarga al iniciar el turno) | 5 |
 | Portero | Registro de visitantes (nombre, CI, a quién visita, hora de entrada y salida) | 3 |
-| Padre | Autorizaciones y cuaderno (6.1), resumen semanal (sección 2) | — |
+| Padre | Autorizaciones y cuaderno (6.1), ✅ resumen semanal (sección 2) | — |
 | Estudiante | Agenda de exámenes y actividades con recordatorios | 3 |
 | Estudiante | Momentos clave (1.1) | — |
 

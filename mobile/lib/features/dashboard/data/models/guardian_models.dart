@@ -188,3 +188,32 @@ class InstitutionContactModel {
     );
   }
 }
+
+/// Aviso semanal con las faltas y notas nuevas de los hijos.
+class WeeklyDigestModel {
+  const WeeklyDigestModel({
+    required this.enabled,
+    required this.schoolEnabled,
+    required this.weekday,
+    required this.time,
+  });
+
+  /// Lo que eligió el tutor.
+  final bool enabled;
+
+  /// El colegio puede apagarlo para todos.
+  final bool schoolEnabled;
+
+  /// 5 viernes, 6 sábado, 0 domingo.
+  final int weekday;
+  final String time;
+
+  String get schedule => 'los ${switch (weekday) { 6 => 'sábados', 0 => 'domingos', _ => 'viernes' }} a las $time';
+
+  factory WeeklyDigestModel.fromJson(Map<String, dynamic> json) => WeeklyDigestModel(
+        enabled: json['enabled'] == true,
+        schoolEnabled: json['schoolEnabled'] == true,
+        weekday: (json['weekday'] as num?)?.toInt() ?? 5,
+        time: json['time']?.toString() ?? '18:00',
+      );
+}

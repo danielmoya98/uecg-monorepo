@@ -56,6 +56,17 @@ export interface DailyDigestSettings {
   noClasses: string | null;
 }
 
+/** Resumen semanal para tutores. */
+export interface WeeklyDigestSettings {
+  enabled: boolean;
+  /** 5 viernes, 6 sábado, 0 domingo. */
+  weekday: number;
+  time: string;
+  /** Cuentas de tutores que lo reciben y las que lo apagaron en la app. */
+  recipients: number;
+  optedOut: number;
+}
+
 export interface AttendanceSettingsPayload {
   enableQrAttendance: boolean;
   enableBiometricAttendance: boolean;

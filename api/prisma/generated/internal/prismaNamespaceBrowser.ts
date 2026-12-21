@@ -94,6 +94,8 @@ export const ModelName = {
   Notification: 'Notification',
   NoticeBroadcast: 'NoticeBroadcast',
   DailyDigestSettings: 'DailyDigestSettings',
+  WeeklyDigestSettings: 'WeeklyDigestSettings',
+  WeeklyDigestOptOut: 'WeeklyDigestOptOut',
   AlertSettings: 'AlertSettings',
   AlertFollowUp: 'AlertFollowUp',
   StoredFile: 'StoredFile',
@@ -925,6 +927,26 @@ export const DailyDigestSettingsScalarFieldEnum = {
 } as const
 
 export type DailyDigestSettingsScalarFieldEnum = (typeof DailyDigestSettingsScalarFieldEnum)[keyof typeof DailyDigestSettingsScalarFieldEnum]
+
+
+export const WeeklyDigestSettingsScalarFieldEnum = {
+  id: 'id',
+  enabled: 'enabled',
+  weekday: 'weekday',
+  time: 'time',
+  lastSentAt: 'lastSentAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type WeeklyDigestSettingsScalarFieldEnum = (typeof WeeklyDigestSettingsScalarFieldEnum)[keyof typeof WeeklyDigestSettingsScalarFieldEnum]
+
+
+export const WeeklyDigestOptOutScalarFieldEnum = {
+  userId: 'userId',
+  createdAt: 'createdAt'
+} as const
+
+export type WeeklyDigestOptOutScalarFieldEnum = (typeof WeeklyDigestOptOutScalarFieldEnum)[keyof typeof WeeklyDigestOptOutScalarFieldEnum]
 
 
 export const AlertSettingsScalarFieldEnum = {

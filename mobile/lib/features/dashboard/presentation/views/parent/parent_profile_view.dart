@@ -13,6 +13,7 @@ import 'package:uecg_app/features/auth/presentation/widgets/connected_devices_mo
 import 'package:uecg_app/features/auth/presentation/widgets/pin_setup_modal.dart';
 import 'package:uecg_app/features/dashboard/presentation/providers/guardian_providers.dart';
 import 'package:uecg_app/features/dashboard/presentation/utils/grade_insights.dart';
+import 'package:uecg_app/features/dashboard/presentation/widgets/weekly_digest_card.dart';
 
 /// Perfil del tutor: datos reales (`/guardians/me`), hijos vinculados y seguridad.
 class ParentProfileView extends ConsumerWidget {
@@ -80,6 +81,7 @@ class ParentProfileView extends ConsumerWidget {
       onRefresh: () async {
         ref.invalidate(guardianProfileProvider);
         ref.invalidate(institutionContactProvider);
+        ref.invalidate(weeklyDigestProvider);
         await ref.read(authProvider.notifier).refreshProfile();
       },
       child: ListView(
@@ -178,6 +180,7 @@ class ParentProfileView extends ConsumerWidget {
                 ],
               ),
             ),
+          const WeeklyDigestCard(),
           SwissCard(
             label: 'APARIENCIA',
             content: const ThemeModeSelector(),
