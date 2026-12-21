@@ -129,6 +129,7 @@ export interface TodaySummary {
   noActiveYear?: boolean
   nonSchoolDay?: boolean
   reason?: string
+  /** Clases del día: los periodos seguidos de la misma materia cuentan como una. */
   periods?: {
     total: number
     ended: number

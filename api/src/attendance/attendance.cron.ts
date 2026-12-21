@@ -4,6 +4,7 @@ import type { Cache } from 'cache-manager';
 import { Cron } from '@nestjs/schedule';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { PrismaService } from '../prisma/prisma.service';
+import { ATTENDANCE_GRACE_MINUTES, TAKEN_BY_TEACHER, blockPeriodName, groupBlocks } from './class-blocks';
 import { CalendarSeasonsService } from '../calendar-seasons/calendar-seasons.service';
 import {
   AttendanceStatus,
@@ -23,7 +24,7 @@ export class AttendanceCronService {
     @Inject(CACHE_MANAGER) private cache: Cache,
   ) {}
 
-  /** Un aviso por curso, periodo y día: sin esto el docente recibía el mismo push cada 15 min. */
+  /** Un aviso por clase y día: sin esto el docente recibía el mismo push cada 15 min. */
   private static readonly ALERT_TTL_MS = 24 * 60 * 60 * 1000;
 
   private async firstAlertToday(key: string): Promise<boolean> {
@@ -50,7 +51,8 @@ export class AttendanceCronService {
   /**
    * ⏰ Cron Vigilante: Monitorea cada 15 minutos en horario escolar (Lunes a Viernes 07:00 - 20:45,
    * para cubrir los periodos finales del turno tarde).
-   * Detecta periodos de clase que concluyeron hace más de 15 minutos sin registro de asistencia.
+   * Detecta clases que concluyeron hace más de 15 minutos sin registro de asistencia. Los periodos
+   * seguidos de la misma materia son una sola clase: se avisa una vez, cuando termina el último.
    * Usa las horas del horario de invierno cuando hay una temporada vigente.
    */
   @Cron('*/15 7-20 * * 1-5')
@@ -104,6 +106,7 @@ export class AttendanceCronService {
     const scheduledSlots = await this.prisma.scheduleSlot.findMany({
       where: {
         dayOfWeek: dayOfWeek,
+        classPeriod: { isBreak: false, isActive: true },
         // Solo el horario de la gestión del trimestre abierto (no el de gestiones cerradas).
         academicYearId: activeTrimester.academicYearId,
       },
@@ -119,26 +122,32 @@ export class AttendanceCronService {
       },
     });
 
-    for (const slot of scheduledSlots) {
-      if (slot.classPeriod.isBreak) continue;
+    const periods = await this.prisma.classPeriod.findMany({
+      where: { isBreak: false, isActive: true },
+      select: { id: true, shift: true },
+      orderBy: { order: 'asc' },
+    });
 
+    for (const block of groupBlocks(scheduledSlots, periods)) {
+      const [slot] = block;
+      const periodName = blockPeriodName(block);
       if (day.closure(slot.classPeriod.shift)) continue;
-      const effectiveEndTime = day.time(slot.classPeriod).endTime;
+      const effectiveEndTime = day.time(block[block.length - 1].classPeriod).endTime;
 
       const [endH, endM] = effectiveEndTime.split(':').map(Number);
       const slotEndTotalMins = endH * 60 + endM;
 
       // Umbral: Debe haber finalizado hace más de 15 minutos
-      const gracePeriodMinutes = 15;
-      if (currentTotalMins < slotEndTotalMins + gracePeriodMinutes) {
+      if (currentTotalMins < slotEndTotalMins + ATTENDANCE_GRACE_MINUTES) {
         continue;
       }
 
-      // 4. Verificar si ya existe asistencia registrada para este curso y periodo hoy
+      // 4. Verificar si ya existe asistencia registrada hoy en algún periodo de la clase
       const existingAttendance = await this.prisma.attendanceRecord.findFirst({
         where: {
-          classPeriodId: slot.classPeriodId,
+          classPeriodId: { in: block.map((s) => s.classPeriodId) },
           date: dateOnly,
+          ...TAKEN_BY_TEACHER,
           enrollment: { classroomId: slot.classroomId },
         },
       });
@@ -163,8 +172,8 @@ export class AttendanceCronService {
           : slot.teacherAssignment.teacher;
 
         this.logger.warn(
-          `[CRON ALERTA ASISTENCIA] Periodo sin registrar: ${slot.classroom.grade} ${slot.classroom.section} - ` +
-            `${slot.teacherAssignment.subject.name} (${slot.classPeriod.name} concluido a las ${effectiveEndTime}). ` +
+          `[CRON ALERTA ASISTENCIA] Clase sin registrar: ${slot.classroom.grade} ${slot.classroom.section} - ` +
+            `${slot.teacherAssignment.subject.name} (${periodName} concluido a las ${effectiveEndTime}). ` +
             `Responsable: ${responsibleTeacher.fullName} ${activeSub ? '(SUPLENTE)' : '(TITULAR)'}`,
         );
 
@@ -172,7 +181,7 @@ export class AttendanceCronService {
           classroomId: slot.classroomId,
           classroomName: `${slot.classroom.grade} ${slot.classroom.section}`,
           classPeriodId: slot.classPeriodId,
-          periodName: slot.classPeriod.name,
+          periodName,
           subjectName: slot.teacherAssignment.subject.name,
           effectiveEndTime,
           responsibleTeacherId: responsibleTeacher.id,

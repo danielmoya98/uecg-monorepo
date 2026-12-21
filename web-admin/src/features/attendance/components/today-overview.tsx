@@ -137,7 +137,7 @@ export const TodayOverview = ({ onOpenClassroom }: TodayOverviewProps) => {
         <Kpi label="Fugas" value={s.escapes} hint="presente y luego ausente" tone="bad" icon={DoorOpen} />
         <Kpi label="Faltas parciales" value={s.partialAbsence} hint="ausentes en algún periodo" tone="warn" icon={AlertTriangle} />
         <Kpi label="Justificados" value={s.justified} hint="con licencia" tone="neutral" icon={Users} />
-        <Kpi label="Periodos registrados" value={`${p.registered}/${p.total}`} hint={`${p.ended} ya terminaron`} tone="neutral" icon={CheckCircle} />
+        <Kpi label="Clases registradas" value={`${p.registered}/${p.total}`} hint={`de hoy · ${p.ended} ya terminaron`} tone="neutral" icon={CheckCircle} />
         <Kpi
           label="Sin registrar"
           value={p.unregisteredCount}
@@ -148,9 +148,9 @@ export const TodayOverview = ({ onOpenClassroom }: TodayOverviewProps) => {
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <Panel title="Periodos sin registrar" count={p.unregisteredCount}>
+        <Panel title="Clases sin registrar" count={p.unregisteredCount}>
           {unregistered.length === 0 ? (
-            <Empty>Todos los periodos terminados tienen asistencia.</Empty>
+            <Empty>Todas las clases terminadas tienen asistencia.</Empty>
           ) : (
             <ul className="divide-y divide-uecg-line max-h-[360px] overflow-y-auto custom-scrollbar">
               {unregistered.map((u) => (

@@ -360,7 +360,8 @@ export class AttendanceService {
     const teachingPeriods = await this.prisma.classPeriod.findMany({
       where: { isActive: true, isBreak: false },
       select: { id: true },
-      orderBy: { order: 'asc' },
+      // Por turno: `order` se repite en mañana y tarde, y mezclados cortaban los bloques.
+      orderBy: [{ shift: 'asc' }, { order: 'asc' }],
     });
     const periodIndex = new Map(teachingPeriods.map((cp, i) => [cp.id, i]));
 

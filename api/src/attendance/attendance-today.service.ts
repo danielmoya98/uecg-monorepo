@@ -1,10 +1,10 @@
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { AttendanceStatus } from '../../prisma/generated/client';
+import { ATTENDANCE_GRACE_MINUTES, TAKEN_BY_TEACHER, blockPeriodName, groupBlocks } from './class-blocks';
 import { classifyDay } from './day-status';
 import { CalendarSeasonsService } from '../calendar-seasons/calendar-seasons.service';
 
-const GRACE_MINUTES = 15; // mismo umbral que el cron "periodo sin registrar"
 const MAX_LIST = 50;
 
 export interface TodayPeriodAlert {
@@ -98,7 +98,7 @@ export class AttendanceTodayService {
       return { date: iso, nonSchoolDay: true, reason: closure.name, season: closure };
     }
 
-    const [slots, enrollments, records] = await Promise.all([
+    const [slots, periods, enrollments, records] = await Promise.all([
       this.prisma.scheduleSlot.findMany({
         where: {
           dayOfWeek,
@@ -116,6 +116,11 @@ export class AttendanceTodayService {
           },
         },
       }),
+      this.prisma.classPeriod.findMany({
+        where: { isBreak: false, isActive: true },
+        select: { id: true, shift: true },
+        orderBy: { order: 'asc' },
+      }),
       this.prisma.enrollment.findMany({
         where: { status: 'INSCRITO', academicYearId: activeYear.id },
         select: {
@@ -132,16 +137,19 @@ export class AttendanceTodayService {
           enrollmentId: true,
           classPeriodId: true,
           status: true,
+          method: true,
           classPeriod: { select: { order: true, name: true } },
         },
       }),
     ]);
 
-    // ── Periodos del día: terminados / sin registrar ─────────────────────
-    // Un periodo cuenta como registrado si ALGÚN alumno del curso tiene registro.
+    // ── Clases del día: terminadas / sin registrar ───────────────────────
+    // Los periodos seguidos de la misma materia son una sola clase, y cuenta como
+    // registrada si se pasó lista a ALGÚN alumno en alguno de ellos.
     const enrollmentClassroom = new Map(enrollments.map((e) => [e.id, e.classroomId]));
     const registeredSlot = new Set<string>();
     for (const r of records) {
+      if (r.method === TAKEN_BY_TEACHER.method.not || r.status === TAKEN_BY_TEACHER.status.not) continue;
       const cid = enrollmentClassroom.get(r.enrollmentId);
       if (cid) registeredSlot.add(`${cid}|${r.classPeriodId}`);
     }
@@ -154,13 +162,15 @@ export class AttendanceTodayService {
     let periodsInProgress = 0;
     const unregistered: TodayPeriodAlert[] = [];
 
-    for (const slot of slots) {
+    const blocks = groupBlocks(slots, periods);
+    for (const block of blocks) {
+      const [slot] = block;
       if (day.closure(slot.classPeriod.shift)) continue; // suspensión solo de ese turno
       // Horario de invierno: horas propias de la temporada vigente para ese turno.
-      const times = day.time(slot.classPeriod);
-      const start = this.toMinutes(times.startTime);
-      const end = this.toMinutes(times.endTime);
-      const isRegistered = registeredSlot.has(`${slot.classroomId}|${slot.classPeriodId}`);
+      const { endTime } = day.time(block[block.length - 1].classPeriod);
+      const start = this.toMinutes(day.time(slot.classPeriod).startTime);
+      const end = this.toMinutes(endTime);
+      const isRegistered = block.some((s) => registeredSlot.has(`${s.classroomId}|${s.classPeriodId}`));
 
       if (nowMinutes >= start && nowMinutes < end) periodsInProgress++;
       if (nowMinutes < end) {
@@ -170,14 +180,14 @@ export class AttendanceTodayService {
       periodsEnded++;
       if (isRegistered) {
         periodsRegistered++;
-      } else if (nowMinutes >= end + GRACE_MINUTES) {
+      } else if (nowMinutes >= end + ATTENDANCE_GRACE_MINUTES) {
         unregistered.push({
           classroomId: slot.classroomId,
           classroom: classroomLabel(slot.classroom),
-          period: slot.classPeriod.name,
+          period: blockPeriodName(block),
           subject: slot.teacherAssignment?.subject?.name ?? 'Materia',
           teacher: slot.teacherAssignment?.teacher?.fullName ?? 'Docente',
-          endTime: times.endTime,
+          endTime,
         });
       }
     }
@@ -272,7 +282,7 @@ export class AttendanceTodayService {
     return {
       date: iso,
       periods: {
-        total: slots.length,
+        total: blocks.length,
         ended: periodsEnded,
         inProgress: periodsInProgress,
         registered: periodsRegistered,
