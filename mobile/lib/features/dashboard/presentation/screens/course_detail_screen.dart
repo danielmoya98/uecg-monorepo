@@ -17,6 +17,7 @@ import 'package:uecg_app/features/dashboard/presentation/widgets/attendance_widg
 import 'package:uecg_app/features/dashboard/presentation/widgets/report_incident_sheet.dart';
 import 'package:uecg_app/features/dashboard/presentation/widgets/grade_change_request_sheet.dart';
 import 'package:uecg_app/features/dashboard/presentation/screens/continuous_assessment_screen.dart';
+import 'package:uecg_app/features/dashboard/presentation/screens/course_agenda_screen.dart';
 import 'package:uecg_app/features/dashboard/presentation/screens/student_observations_screen.dart';
 
 /// Planilla de notas trimestrales de una materia (SER, SABER, HACER, AUTO).
@@ -291,8 +292,24 @@ class _CourseDetailScreenState extends ConsumerState<CourseDetailScreen> {
                       ),
                     Reveal(index: 1, child: _SummaryTile(rows: effective)),
                     const SizedBox(height: 12),
+                    _CourseEntry(
+                      key: const Key('agenda-entry'),
+                      icon: Icons.event_note_outlined,
+                      title: 'EXÁMENES Y TAREAS',
+                      subtitle: 'Anota las fechas: el curso las ve en su agenda y recibe un recordatorio.',
+                      onTap: () => Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                          builder: (_) => CourseAgendaScreen(assignmentId: course.id, courseLabel: '${course.displayName} · ${course.subjectName}'),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 12),
                     if (notebook) ...[
-                      _ContinuousEntry(
+                      _CourseEntry(
+                        key: const Key('continuous-entry'),
+                        icon: Icons.assignment_outlined,
+                        title: 'ACTIVIDADES',
+                        subtitle: 'Crea tareas y valoraciones y registra quién entregó; la planilla se calcula sola.',
                         onTap: () => Navigator.of(context).push(
                           MaterialPageRoute(
                             builder: (_) => ContinuousAssessmentScreen(course: course, trimester: trimester),
@@ -442,10 +459,13 @@ class _CourseDetailScreenState extends ConsumerState<CourseDetailScreen> {
   }
 }
 
-/// Resumen del curso: calificados, promedio y estudiantes en riesgo.
-class _ContinuousEntry extends StatelessWidget {
-  const _ContinuousEntry({required this.onTap});
+/// Acceso a otra pantalla del curso.
+class _CourseEntry extends StatelessWidget {
+  const _CourseEntry({super.key, required this.icon, required this.title, required this.subtitle, required this.onTap});
 
+  final IconData icon;
+  final String title;
+  final String subtitle;
   final VoidCallback onTap;
 
   @override
@@ -455,22 +475,21 @@ class _ContinuousEntry extends StatelessWidget {
       color: AppTheme.surfaceTint,
       borderRadius: BorderRadius.circular(AppTheme.radiusMd),
       child: InkWell(
-        key: const Key('continuous-entry'),
         borderRadius: BorderRadius.circular(AppTheme.radiusMd),
         onTap: onTap,
         child: Padding(
           padding: const EdgeInsets.all(14),
           child: Row(
             children: [
-              Icon(Icons.assignment_outlined, color: AppTheme.swissBlue),
+              Icon(icon, color: AppTheme.swissBlue),
               const SizedBox(width: 12),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('ACTIVIDADES', style: textTheme.labelSmall?.copyWith(color: AppTheme.swissBlue)),
+                    Text(title, style: textTheme.labelSmall?.copyWith(color: AppTheme.swissBlue)),
                     const SizedBox(height: 2),
-                    Text('Crea tareas y valoraciones y registra quién entregó; la planilla se calcula sola.',
+                    Text(subtitle,
                         style: textTheme.bodyLarge?.copyWith(fontSize: 12)),
                   ],
                 ),
@@ -484,6 +503,7 @@ class _ContinuousEntry extends StatelessWidget {
   }
 }
 
+/// Resumen del curso: calificados, promedio y estudiantes en riesgo.
 class _SummaryTile extends StatelessWidget {
   const _SummaryTile({required this.rows});
 

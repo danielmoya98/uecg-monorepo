@@ -100,6 +100,7 @@ export const ModelName = {
   WeeklyDigestOptOut: 'WeeklyDigestOptOut',
   AlertSettings: 'AlertSettings',
   AlertFollowUp: 'AlertFollowUp',
+  AgendaItem: 'AgendaItem',
   StudentObservation: 'StudentObservation',
   StoredFile: 'StoredFile',
   WebsitePhoto: 'WebsitePhoto',
@@ -995,6 +996,20 @@ export const AlertFollowUpScalarFieldEnum = {
 } as const
 
 export type AlertFollowUpScalarFieldEnum = (typeof AlertFollowUpScalarFieldEnum)[keyof typeof AlertFollowUpScalarFieldEnum]
+
+
+export const AgendaItemScalarFieldEnum = {
+  id: 'id',
+  teacherAssignmentId: 'teacherAssignmentId',
+  kind: 'kind',
+  title: 'title',
+  notes: 'notes',
+  date: 'date',
+  createdById: 'createdById',
+  createdAt: 'createdAt'
+} as const
+
+export type AgendaItemScalarFieldEnum = (typeof AgendaItemScalarFieldEnum)[keyof typeof AgendaItemScalarFieldEnum]
 
 
 export const StudentObservationScalarFieldEnum = {

@@ -446,6 +446,7 @@ export const ModelName = {
   WeeklyDigestOptOut: 'WeeklyDigestOptOut',
   AlertSettings: 'AlertSettings',
   AlertFollowUp: 'AlertFollowUp',
+  AgendaItem: 'AgendaItem',
   StudentObservation: 'StudentObservation',
   StoredFile: 'StoredFile',
   WebsitePhoto: 'WebsitePhoto',
@@ -470,7 +471,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "role" | "permission" | "permissionGrant" | "rolePermission" | "user" | "userSession" | "institution" | "academicYear" | "subject" | "classroom" | "teacherAssignment" | "classPeriod" | "scheduleSlot" | "student" | "carnetIssue" | "enrollment" | "guardian" | "studentGuardian" | "rudeRecord" | "physicalSpace" | "dataUpdateRequest" | "attendanceRecord" | "attendanceJustification" | "teacherSubstitution" | "holiday" | "schoolEvent" | "eventReminderSettings" | "trimester" | "grade" | "gradeChangeRequest" | "gradeAudit" | "continuousAssessmentItem" | "continuousAssessmentScore" | "gradeSubmissionExtension" | "auditLog" | "auditChange" | "temporaryPickupPass" | "studentDeparture" | "hallwayCheckLog" | "disciplinaryRecord" | "parentCitation" | "annualSubjectSummary" | "notification" | "noticeBroadcast" | "dailyDigestSettings" | "weeklyDigestSettings" | "weeklyDigestOptOut" | "alertSettings" | "alertFollowUp" | "studentObservation" | "storedFile" | "websitePhoto" | "keyMomentSeen" | "gradeExtensionRequest" | "calendarSeason" | "calendarSeasonPeriod" | "calendarSeasonChange" | "websiteSection"
+    modelProps: "role" | "permission" | "permissionGrant" | "rolePermission" | "user" | "userSession" | "institution" | "academicYear" | "subject" | "classroom" | "teacherAssignment" | "classPeriod" | "scheduleSlot" | "student" | "carnetIssue" | "enrollment" | "guardian" | "studentGuardian" | "rudeRecord" | "physicalSpace" | "dataUpdateRequest" | "attendanceRecord" | "attendanceJustification" | "teacherSubstitution" | "holiday" | "schoolEvent" | "eventReminderSettings" | "trimester" | "grade" | "gradeChangeRequest" | "gradeAudit" | "continuousAssessmentItem" | "continuousAssessmentScore" | "gradeSubmissionExtension" | "auditLog" | "auditChange" | "temporaryPickupPass" | "studentDeparture" | "hallwayCheckLog" | "disciplinaryRecord" | "parentCitation" | "annualSubjectSummary" | "notification" | "noticeBroadcast" | "dailyDigestSettings" | "weeklyDigestSettings" | "weeklyDigestOptOut" | "alertSettings" | "alertFollowUp" | "agendaItem" | "studentObservation" | "storedFile" | "websitePhoto" | "keyMomentSeen" | "gradeExtensionRequest" | "calendarSeason" | "calendarSeasonPeriod" | "calendarSeasonChange" | "websiteSection"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -4100,6 +4101,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    AgendaItem: {
+      payload: Prisma.$AgendaItemPayload<ExtArgs>
+      fields: Prisma.AgendaItemFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.AgendaItemFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AgendaItemPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.AgendaItemFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AgendaItemPayload>
+        }
+        findFirst: {
+          args: Prisma.AgendaItemFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AgendaItemPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.AgendaItemFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AgendaItemPayload>
+        }
+        findMany: {
+          args: Prisma.AgendaItemFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AgendaItemPayload>[]
+        }
+        create: {
+          args: Prisma.AgendaItemCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AgendaItemPayload>
+        }
+        createMany: {
+          args: Prisma.AgendaItemCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.AgendaItemCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AgendaItemPayload>[]
+        }
+        delete: {
+          args: Prisma.AgendaItemDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AgendaItemPayload>
+        }
+        update: {
+          args: Prisma.AgendaItemUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AgendaItemPayload>
+        }
+        deleteMany: {
+          args: Prisma.AgendaItemDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.AgendaItemUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.AgendaItemUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AgendaItemPayload>[]
+        }
+        upsert: {
+          args: Prisma.AgendaItemUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AgendaItemPayload>
+        }
+        aggregate: {
+          args: Prisma.AgendaItemAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateAgendaItem>
+        }
+        groupBy: {
+          args: Prisma.AgendaItemGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AgendaItemGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.AgendaItemCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AgendaItemCountAggregateOutputType> | number
+        }
+      }
+    }
     StudentObservation: {
       payload: Prisma.$StudentObservationPayload<ExtArgs>
       fields: Prisma.StudentObservationFieldRefs
@@ -5675,6 +5750,20 @@ export const AlertFollowUpScalarFieldEnum = {
 export type AlertFollowUpScalarFieldEnum = (typeof AlertFollowUpScalarFieldEnum)[keyof typeof AlertFollowUpScalarFieldEnum]
 
 
+export const AgendaItemScalarFieldEnum = {
+  id: 'id',
+  teacherAssignmentId: 'teacherAssignmentId',
+  kind: 'kind',
+  title: 'title',
+  notes: 'notes',
+  date: 'date',
+  createdById: 'createdById',
+  createdAt: 'createdAt'
+} as const
+
+export type AgendaItemScalarFieldEnum = (typeof AgendaItemScalarFieldEnum)[keyof typeof AgendaItemScalarFieldEnum]
+
+
 export const StudentObservationScalarFieldEnum = {
   id: 'id',
   enrollmentId: 'enrollmentId',
@@ -6701,6 +6790,7 @@ export type GlobalOmitConfig = {
   weeklyDigestOptOut?: Prisma.WeeklyDigestOptOutOmit
   alertSettings?: Prisma.AlertSettingsOmit
   alertFollowUp?: Prisma.AlertFollowUpOmit
+  agendaItem?: Prisma.AgendaItemOmit
   studentObservation?: Prisma.StudentObservationOmit
   storedFile?: Prisma.StoredFileOmit
   websitePhoto?: Prisma.WebsitePhotoOmit

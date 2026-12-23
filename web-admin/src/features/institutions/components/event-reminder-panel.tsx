@@ -16,7 +16,7 @@ export function EventReminderPanel() {
       </h2>
       <SwissSwitch
         label="Aviso el día anterior"
-        description="Avisa en la app y en el panel los eventos, feriados, descansos, suspensiones y cierres de trimestre del día siguiente. Los eventos se anotan en Años Lectivos → «Eventos»."
+        description="Avisa en la app y en el panel los eventos, feriados, descansos, suspensiones y cierres de trimestre del día siguiente, y a cada familia los exámenes y entregas de su curso. Los eventos se anotan en Años Lectivos → «Eventos»."
         checked={settings?.enabled ?? false}
         saving={isSubmitting}
         disabled={!settings}
@@ -49,10 +49,10 @@ export function EventReminderPanel() {
                   <p className="mt-1 whitespace-pre-line text-caption leading-relaxed text-uecg-text">{settings.preview.message}</p>
                 </>
               ) : (
-                <p className="text-caption text-uecg-gray">Mañana no hay nada en el calendario: hoy no se envía.</p>
+                <p className="text-caption text-uecg-gray">Mañana no hay nada en el calendario del colegio.</p>
               )}
             </div>
-            <p className="mt-2 text-caption leading-relaxed text-uecg-gray">Cada persona recibe solo lo que le corresponde.</p>
+            <p className="mt-2 text-caption leading-relaxed text-uecg-gray">Cada persona recibe solo lo que le corresponde. Los exámenes y entregas se suman al aviso de cada familia.</p>
           </div>
         </div>
       )}

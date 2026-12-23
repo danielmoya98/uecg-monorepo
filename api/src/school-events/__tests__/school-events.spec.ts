@@ -49,6 +49,8 @@ describe("Recordatorio de la víspera", () => {
       },
       schoolEvent: { findMany: jest.fn().mockResolvedValue([]) },
       holiday: { findMany: jest.fn().mockResolvedValue([]) },
+      agendaItem: { findMany: jest.fn().mockResolvedValue([]) },
+      continuousAssessmentItem: { findMany: jest.fn().mockResolvedValue([]) },
       calendarSeason: { findMany: jest.fn().mockResolvedValue([]) },
       trimester: { findFirst: jest.fn().mockResolvedValue(null) },
       user: {
@@ -107,6 +109,61 @@ describe("Recordatorio de la víspera", () => {
       title: "Mañana no hay clases",
       message: "Jueves 4 de junio: Corpus Christi.",
     });
+  });
+
+  it("a cada familia, los exámenes y entregas de su curso", async () => {
+    const course = (classroomId: string, name: string) => ({
+      classroomId,
+      subject: { name },
+    });
+    prisma.agendaItem.findMany.mockResolvedValue([
+      {
+        kind: "EXAM",
+        title: "Fracciones",
+        teacherAssignment: course("c1", "Matemática"),
+      },
+    ]);
+    prisma.continuousAssessmentItem.findMany.mockResolvedValue([
+      {
+        title: "Maqueta",
+        teacherAssignment: course("c2", "Ciencias"),
+        scores: [{ enrollmentId: "e3" }],
+      },
+    ]);
+    const enrolled = (id: string, classroomId: string) => ({
+      enrollments: [{ id, classroomId }],
+    });
+    prisma.user.findMany.mockResolvedValue([
+      {
+        id: "alumno",
+        role: { name: "ESTUDIANTE" },
+        student: enrolled("e1", "c1"),
+      },
+      {
+        id: "entrego",
+        role: { name: "ESTUDIANTE" },
+        student: enrolled("e3", "c2"),
+      },
+      {
+        id: "madre",
+        role: { name: "PADRE" },
+        guardian: {
+          students: [
+            { student: { names: "Ana Luz", ...enrolled("e1", "c1") } },
+            { student: { names: "Beto", ...enrolled("e2", "c2") } },
+          ],
+        },
+      },
+      { id: "docente", role: { name: "DOCENTE" } },
+    ]);
+    expect(await service.sendWhenDue()).toBe(2);
+    expect(sentTo("alumno")).toMatchObject({
+      title: "Mañana: Examen de Matemática",
+      message: "Jueves 4 de junio: Fracciones.",
+    });
+    expect(sentTo("madre").message).toBe(
+      "• Ana: Examen de Matemática (Fracciones)\n• Beto: Entrega de Ciencias (Maqueta)",
+    );
   });
 
   it("un feriado en fin de semana o dentro de un descanso no se avisa", async () => {

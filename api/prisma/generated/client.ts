@@ -285,6 +285,11 @@ export type AlertSettings = Prisma.AlertSettingsModel
  */
 export type AlertFollowUp = Prisma.AlertFollowUpModel
 /**
+ * Model AgendaItem
+ * Examen o tarea que el docente anota para un curso. La ven sus estudiantes y tutores.
+ */
+export type AgendaItem = Prisma.AgendaItemModel
+/**
  * Model StudentObservation
  * Observación de un docente o del asesor sobre un estudiante. La ven su autor, el asesor del
  * curso y Dirección; nunca la familia ni el estudiante. No cuenta en Regencia ni en alertas.

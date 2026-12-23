@@ -21,6 +21,8 @@ import 'package:uecg_app/features/dashboard/presentation/providers/grades_provid
 import 'package:uecg_app/features/dashboard/presentation/providers/student_attendance_provider.dart';
 import 'package:uecg_app/features/dashboard/presentation/utils/grade_insights.dart';
 import 'package:uecg_app/features/dashboard/presentation/utils/time_utils.dart';
+import 'package:uecg_app/features/dashboard/presentation/providers/agenda_provider.dart';
+import 'package:uecg_app/features/dashboard/presentation/widgets/agenda_card.dart';
 import 'package:uecg_app/features/dashboard/presentation/widgets/attendance_widgets.dart';
 import 'package:uecg_app/features/notifications/presentation/providers/notifications_provider.dart';
 import 'package:uecg_app/features/timetables/presentation/providers/timetables_provider.dart';
@@ -39,6 +41,7 @@ class StudentHomeView extends ConsumerWidget {
 
   Future<void> _refreshAll(WidgetRef ref) async {
     ref.invalidate(currentSeasonsProvider);
+    ref.invalidate(agendaProvider(null));
     await Future.wait([
       ref.read(studentGradesProvider.notifier).refresh(),
       ref.read(todayScheduleProvider.notifier).refresh(),
@@ -78,6 +81,7 @@ class StudentHomeView extends ConsumerWidget {
             orElse: () => const SizedBox(height: 20),
           ),
           _TodayCard(onSeeAll: () => onNavigate?.call(2)),
+          if (user?['readOnly'] != true) const AgendaCard(),
           _PerformanceCard(onSeeAll: () => onNavigate?.call(1)),
           const _AttendanceCard(),
           GoToSchoolCard(todaySlots: ref.watch(todayScheduleProvider).value ?? const []),

@@ -53,7 +53,7 @@ Al terminar cada fase se hace un resumen y se decide si se continúa. Con la tar
 
 | # | Tarea | Dificultad | Sección | Estado |
 |---|---|---|---|---|
-| 5 | Agenda de exámenes y actividades con recordatorio | 3 | 8 y 9.4 | Pendiente |
+| 5 | Agenda de exámenes y actividades con recordatorio | 3 | 8 y 9.4 | ✅ Hecha (2026-12-23) |
 | 6 | Boletín visual: evolución de notas por trimestre | 4 | 2 | Pendiente |
 | 7 | Racha de asistencia | 3 | 2 | Pendiente |
 | 8 | Horario, calendario y notas sin conexión | 5 | 2 | Pendiente |
@@ -341,7 +341,7 @@ Aplicado el 2026-12-20.
 |---|---|---|
 | Encuestas rápidas a familias (sí/no, elegir horario de reunión) | 4 | Reutiliza el motor del cuaderno (6.1) |
 | Reserva de citas con docentes (horarios de atención) | 5 | |
-| Calendario de exámenes con recordatorio | 3 | |
+| ✅ Calendario de exámenes con recordatorio | 3 | Hecho el 2026-12-23: es la agenda de 9.4 |
 | Modo emergencia: alerta masiva + "mi hijo/a está conmigo" | 6 | Para simulacros y evacuaciones; enlaza con la Fase 4 |
 | Préstamo de biblioteca y materiales con el QR del carnet | 5 | Ya mencionado en la Fase 4 |
 | App en quechua o aymara (i18n) | 5 | Hay que traducir con personas, no a máquina |
@@ -457,7 +457,7 @@ dashboards de `web-admin/src/features/dashboard` y las vistas de `mobile/lib/fea
 | Portero | Validar QR sin conexión (lista firmada que se descarga al iniciar el turno) | 5 |
 | Portero | Registro de visitantes (nombre, CI, a quién visita, hora de entrada y salida) | 3 |
 | Padre | Autorizaciones y cuaderno (6.1), ✅ resumen semanal (sección 2) | — |
-| Estudiante | Agenda de exámenes y actividades con recordatorios | 3 |
+| Estudiante | ✅ Agenda de exámenes y actividades con recordatorios (hecha el 2026-12-23). El docente anota en «Exámenes y tareas» (panel y app); la familia la ve en el inicio de la app, junto a eventos y feriados. El recordatorio va en el aviso de la víspera | 3 |
 | Estudiante | Momentos clave (1.1) | — |
 
 ---

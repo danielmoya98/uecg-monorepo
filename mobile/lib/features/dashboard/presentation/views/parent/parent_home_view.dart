@@ -15,6 +15,8 @@ import 'package:uecg_app/features/dashboard/presentation/providers/grades_provid
 import 'package:uecg_app/features/dashboard/presentation/providers/guardian_providers.dart';
 import 'package:uecg_app/features/dashboard/presentation/utils/grade_insights.dart';
 import 'package:uecg_app/features/dashboard/presentation/utils/time_utils.dart';
+import 'package:uecg_app/features/dashboard/presentation/providers/agenda_provider.dart';
+import 'package:uecg_app/features/dashboard/presentation/widgets/agenda_card.dart';
 import 'package:uecg_app/features/dashboard/presentation/widgets/attendance_widgets.dart';
 import 'package:uecg_app/features/dashboard/presentation/widgets/child_gate.dart';
 import 'package:uecg_app/features/notifications/presentation/providers/notifications_provider.dart';
@@ -74,6 +76,7 @@ class ParentHomeView extends ConsumerWidget {
             ref.invalidate(childScheduleProvider(child.id));
             ref.invalidate(parentCitationsProvider);
             ref.invalidate(currentSeasonsProvider);
+            ref.invalidate(agendaProvider(child.id));
             await Future.wait([
               ref.read(parentGradesProvider(child.id).notifier).refresh(),
               ref.read(notificationsProvider.notifier).refresh(),
@@ -229,6 +232,7 @@ class ParentHomeView extends ConsumerWidget {
               ),
               const SizedBox(height: 20),
               GoToSchoolCard(todaySlots: schedule.value ?? const [], forChild: true),
+              if (child.enrolled) AgendaCard(childId: child.id, childName: child.firstName),
               SwissCard(
                 index: 3,
                 label: 'CLASES DE HOY · ${child.firstName.toUpperCase()}',

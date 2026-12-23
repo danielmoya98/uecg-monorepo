@@ -1,0 +1,51 @@
+import 'package:dio/dio.dart';
+import 'package:uecg_app/core/network/api_client.dart';
+import 'package:uecg_app/core/network/api_error.dart';
+import '../models/agenda_models.dart';
+
+/// Agenda de exámenes, tareas y eventos.
+class AgendaRepository {
+  final Dio _dio;
+
+  AgendaRepository({Dio? dio}) : _dio = dio ?? ApiClient.dio;
+
+  Future<T> _run<T>(Future<T> Function() request, String fallback) async {
+    try {
+      return await request();
+    } on DioException catch (e) {
+      throw Exception(apiErrorMessage(e, fallback));
+    }
+  }
+
+  /// Del estudiante en sesión, o de un hijo si hay [childId].
+  Future<List<AgendaEntry>> upcoming(String? childId) => _run(
+        () async => AgendaEntry.listFrom(
+          unwrapApiData((await _dio.get(childId == null ? '/agenda/mine' : '/agenda/student/$childId')).data),
+        ),
+        'No se pudo cargar la agenda',
+      );
+
+  Future<AssignmentAgenda> forAssignment(String assignmentId) => _run(() async {
+        final data = unwrapApiData((await _dio.get('/agenda/assignments/$assignmentId')).data);
+        return AssignmentAgenda.fromJson(data is Map ? Map<String, dynamic>.from(data) : const {});
+      }, 'No se pudo cargar la agenda');
+
+  Future<void> create(
+    String assignmentId, {
+    required AgendaKind kind,
+    required String title,
+    required DateTime date,
+    String notes = '',
+  }) =>
+      _run(
+        () => _dio.post('/agenda/assignments/$assignmentId', data: {
+          'kind': kind == AgendaKind.exam ? 'EXAM' : 'TASK',
+          'title': title.trim(),
+          'date': '${date.year}-${date.month.toString().padLeft(2, '0')}-${date.day.toString().padLeft(2, '0')}',
+          if (notes.trim().isNotEmpty) 'notes': notes.trim(),
+        }),
+        'No se pudo anotar',
+      );
+
+  Future<void> remove(String id) => _run(() => _dio.delete('/agenda/$id'), 'No se pudo quitar');
+}
