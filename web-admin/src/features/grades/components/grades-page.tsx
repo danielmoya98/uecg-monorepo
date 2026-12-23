@@ -1,9 +1,10 @@
 import { useState } from 'react'
 import { useNavigate, useSearch } from '@tanstack/react-router'
-import { BookOpen, Save, FileSpreadsheet, NotebookPen, ShieldCheck, Calculator } from 'lucide-react'
+import { BookOpen, CalendarClock, Save, FileSpreadsheet, NotebookPen, ShieldCheck, Calculator } from 'lucide-react'
 import { SwissKbd, Skeleton, Button, Tabs } from '@/shared/ui'
 import { useHotkey, modKeyLabel } from '@/shared/hooks/use-hotkey'
 
+import { AgendaDrawer } from '@/features/agenda'
 import { ObservationsDrawer, type ObservationTarget } from '@/features/student-observations'
 
 // Hooks SRP
@@ -85,6 +86,7 @@ export default function GradesPage() {
   const openPanel = (next?: 'requests' | 'extensions') =>
     void navigate({ to: '.', search: next ? { panel: next } : {}, replace: !next, resetScroll: false } as never)
   const [observed, setObserved] = useState<ObservationTarget | null>(null)
+  const [isAgendaOpen, setIsAgendaOpen] = useState(false)
   const [isRequestExtensionOpen, setIsRequestExtensionOpen] = useState(false)
 
   // Inyectamos todo el cerebro de operaciones
@@ -217,6 +219,23 @@ export default function GradesPage() {
         setSelectedAssignment={workspace.setSelectedAssignment}
         assignmentsOptions={workspace.assignmentsOptions}
       />
+
+      {workspace.selectedAssignment && (
+        <div className="flex justify-end">
+          <Button variant="secondary" onClick={() => setIsAgendaOpen(true)} leftIcon={<CalendarClock className="w-4 h-4" />}>
+            Exámenes y tareas
+          </Button>
+          <AgendaDrawer
+            isOpen={isAgendaOpen}
+            onClose={() => setIsAgendaOpen(false)}
+            assignmentId={workspace.selectedAssignment}
+            label={[
+              workspace.classroomsOptions.find((c) => c.value === workspace.selectedClassroom)?.label,
+              workspace.assignmentsOptions.find((a) => a.value === workspace.selectedAssignment)?.label,
+            ].filter(Boolean).join(' · ')}
+          />
+        </div>
+      )}
 
       {/* AVISOS DE ESTADO Y PRÓRROGA */}
       {workspace.selectedTrimester && (

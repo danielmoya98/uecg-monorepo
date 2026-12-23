@@ -12,7 +12,11 @@ import {
   todayInBolivia,
 } from "../calendar-seasons/calendar-seasons.service";
 import { holidayOn } from "../calendar-seasons/holidays";
-import { activeMemberWhere } from "../common/account-standing";
+import { dueOn } from "../agenda/agenda-due";
+import {
+  activeMemberWhere,
+  CURRENT_ENROLLMENT,
+} from "../common/account-standing";
 import { minutesSince } from "../common/bolivia-time";
 import { PrismaService } from "../prisma/prisma.service";
 import { SystemNotificationsService } from "../system-notifications/system-notifications.service";
@@ -44,7 +48,15 @@ const SHIFTS: Record<Shift, string> = {
   NOCHE: "turno noche",
 };
 
-/** Avisa la víspera lo que trae el calendario: eventos, feriados, descansos y cierres de trimestre. */
+const ENROLLED = {
+  where: CURRENT_ENROLLMENT,
+  select: { id: true, classroomId: true },
+};
+
+/**
+ * Avisa la víspera lo que trae el calendario (eventos, feriados, descansos y cierres de
+ * trimestre) y, a cada familia, los exámenes y entregas de su curso. Todo en un solo aviso.
+ */
 @Injectable()
 export class EventRemindersService {
   private readonly logger = new Logger(EventRemindersService.name);
@@ -120,8 +132,9 @@ export class EventRemindersService {
 
   /** Un aviso por persona, con lo que le toca según su rol. */
   private async notices() {
-    const { date, items } = await this.tomorrow();
-    if (items.length === 0) return [];
+    const { date, items, yearId } = await this.tomorrow();
+    const due = yearId ? await dueOn(this.prisma, yearId, date) : [];
+    if (items.length === 0 && due.length === 0) return [];
     // Egresados y tutores sin hijos inscritos ya no reciben avisos nuevos.
     const users = await this.prisma.user.findMany({
       where: {
@@ -134,13 +147,48 @@ export class EventRemindersService {
           })),
         ],
       },
-      select: { id: true, role: { select: { name: true } } },
+      select: {
+        id: true,
+        role: { select: { name: true } },
+        student: { select: { enrollments: ENROLLED } },
+        guardian: {
+          select: {
+            students: {
+              select: {
+                student: { select: { names: true, enrollments: ENROLLED } },
+              },
+            },
+          },
+        },
+      },
     });
-    return users.flatMap(({ id, role }) => {
-      const text = reminderMessage(
-        date,
-        items.filter((i) => isFor(i.audience, role.name)),
-      );
+    const dueFor = (
+      enrollments: { id: string; classroomId: string }[] = [],
+      names?: string,
+    ): ReminderItem[] =>
+      due
+        .filter((d) =>
+          enrollments.some(
+            (e) => e.classroomId === d.classroomId && !d.done.has(e.id),
+          ),
+        )
+        .map((d) => {
+          const short = names ? `${names.split(" ")[0]}: ${d.label}` : d.label;
+          return {
+            audience: "FAMILIES",
+            title: `Mañana: ${short}`,
+            short,
+            info: d.title,
+          };
+        });
+    return users.flatMap(({ id, role, student, guardian }) => {
+      const text = reminderMessage(date, [
+        ...items.filter((i) => isFor(i.audience, role.name)),
+        ...dueFor(student?.enrollments),
+        ...(guardian?.students ?? []).flatMap(({ student: child }) =>
+          dueFor(child.enrollments, child.names),
+        ),
+      ]);
       if (!text) return [];
       return [
         {
@@ -156,7 +204,11 @@ export class EventRemindersService {
     });
   }
 
-  private async tomorrow(): Promise<{ date: Date; items: ReminderItem[] }> {
+  private async tomorrow(): Promise<{
+    date: Date;
+    items: ReminderItem[];
+    yearId?: string;
+  }> {
     const date = new Date(fromIso(todayInBolivia()).getTime() + DAY_MS);
     const year = await this.prisma.academicYear.findFirst({
       where: { status: "ACTIVE" },
@@ -223,6 +275,6 @@ export class EventRemindersService {
         short: e.name,
         info: e.time,
       });
-    return { date, items };
+    return { date, items, yearId: year.id };
   }
 }

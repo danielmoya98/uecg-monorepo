@@ -142,6 +142,8 @@ const RULES: Rule[] = [
   ['PUT', /\/early-alerts\/rules$/, 'SECRETARÍA', 'ALERT_RULES', 'Cambió las reglas de las alertas tempranas'],
   ['POST', /\/early-alerts\/[^/]+\/follow-ups$/, 'SECRETARÍA', 'ALERT_FOLLOW_UP', 'Anotó el seguimiento de una alerta'],
   ['POST', /\/my-classroom\/students\/[^/]+\/notes$/, 'SECRETARÍA', 'ADVISOR_NOTE', 'Dejó una nota como asesor de curso'],
+  ['POST', /\/agenda\/assignments\/[^/]+$/, 'CALIFICACIONES', 'AGENDA_CREATE', 'Anotó un examen o tarea en la agenda'],
+  ['DELETE', /\/agenda\/[^/]+$/, 'CALIFICACIONES', 'AGENDA_DELETE', 'Quitó un examen o tarea de la agenda'],
   ['POST', /\/student-observations\/[^/]+$/, 'SECRETARÍA', 'OBSERVATION_CREATE', 'Anotó una observación de un estudiante'],
   ['PATCH', /\/student-observations\/[^/]+$/, 'SECRETARÍA', 'OBSERVATION_UPDATE', 'Corrigió su observación de un estudiante'],
   ['DELETE', /\/student-observations\/[^/]+$/, 'SECRETARÍA', 'OBSERVATION_DELETE', 'Borró su observación de un estudiante'],

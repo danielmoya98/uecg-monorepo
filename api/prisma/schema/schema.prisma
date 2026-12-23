@@ -226,6 +226,7 @@ model User {
   revokedGrants       PermissionGrant[] @relation("GrantRevoker")
   noticeBroadcasts    NoticeBroadcast[]
   alertFollowUps      AlertFollowUp[]   @relation("AlertFollowUpAuthor")
+  agendaItems         AgendaItem[]
   studentObservations StudentObservation[]
   calendarSeasonsCreated CalendarSeason[]       @relation("CalendarSeasonCreatedBy")
   calendarSeasonsUpdated CalendarSeason[]       @relation("CalendarSeasonUpdatedBy")
@@ -458,6 +459,7 @@ model TeacherAssignment {
   annualSubjectSummaries    AnnualSubjectSummary[]
 
   gradeExtensionRequests GradeExtensionRequest[]
+  agendaItems            AgendaItem[]
   @@unique([classroomId, subjectId])
   @@index([teacherId])
   @@map("teacher_assignments")
@@ -1696,6 +1698,24 @@ model AlertFollowUp {
 
   @@index([enrollmentId, createdAt])
   @@map("alert_follow_ups")
+}
+
+/// Examen o tarea que el docente anota para un curso. La ven sus estudiantes y tutores.
+model AgendaItem {
+  id                  String            @id @default(uuid())
+  teacherAssignmentId String            @map("teacher_assignment_id")
+  teacherAssignment   TeacherAssignment @relation(fields: [teacherAssignmentId], references: [id], onDelete: Cascade)
+  kind                String            @db.VarChar(10) // EXAM | TASK
+  title               String            @db.VarChar(100)
+  notes               String?           @db.VarChar(300)
+  date                DateTime          @db.Date
+  createdById         String            @map("created_by_id")
+  createdBy           User              @relation(fields: [createdById], references: [id])
+  createdAt           DateTime          @default(now()) @map("created_at")
+
+  @@index([teacherAssignmentId, date])
+  @@index([date])
+  @@map("agenda_items")
 }
 
 /// Observación de un docente o del asesor sobre un estudiante. La ven su autor, el asesor del
