@@ -31,6 +31,7 @@ import { Route as AuthenticatedNoticesRouteImport } from './app/router/_authenti
 import { Route as AuthenticatedMyClassroomRouteImport } from './app/router/_authenticated/my-classroom'
 import { Route as AuthenticatedIdentityRouteImport } from './app/router/_authenticated/identity'
 import { Route as AuthenticatedGradesRouteImport } from './app/router/_authenticated/grades'
+import { Route as AuthenticatedGradeComparisonRouteImport } from './app/router/_authenticated/grade-comparison'
 import { Route as AuthenticatedEnrollmentsRouteImport } from './app/router/_authenticated/enrollments'
 import { Route as AuthenticatedEarlyAlertsRouteImport } from './app/router/_authenticated/early-alerts'
 import { Route as AuthenticatedDisciplineRouteImport } from './app/router/_authenticated/discipline'
@@ -203,6 +204,16 @@ const AuthenticatedGradesRoute = AuthenticatedGradesRouteImport.update({
 } as any).lazy(() =>
   import('./app/router/_authenticated/grades.lazy').then((d) => d.Route),
 )
+const AuthenticatedGradeComparisonRoute =
+  AuthenticatedGradeComparisonRouteImport.update({
+    id: '/grade-comparison',
+    path: '/grade-comparison',
+    getParentRoute: () => AuthenticatedRoute,
+  } as any).lazy(() =>
+    import('./app/router/_authenticated/grade-comparison.lazy').then(
+      (d) => d.Route,
+    ),
+  )
 const AuthenticatedEnrollmentsRoute =
   AuthenticatedEnrollmentsRouteImport.update({
     id: '/enrollments',
@@ -347,6 +358,7 @@ export interface FileRoutesByFullPath {
   '/discipline': typeof AuthenticatedDisciplineRoute
   '/early-alerts': typeof AuthenticatedEarlyAlertsRoute
   '/enrollments': typeof AuthenticatedEnrollmentsRouteWithChildren
+  '/grade-comparison': typeof AuthenticatedGradeComparisonRoute
   '/grades': typeof AuthenticatedGradesRoute
   '/identity': typeof AuthenticatedIdentityRoute
   '/my-classroom': typeof AuthenticatedMyClassroomRoute
@@ -384,6 +396,7 @@ export interface FileRoutesByTo {
   '/data-updates': typeof AuthenticatedDataUpdatesRoute
   '/discipline': typeof AuthenticatedDisciplineRoute
   '/early-alerts': typeof AuthenticatedEarlyAlertsRoute
+  '/grade-comparison': typeof AuthenticatedGradeComparisonRoute
   '/grades': typeof AuthenticatedGradesRoute
   '/identity': typeof AuthenticatedIdentityRoute
   '/my-classroom': typeof AuthenticatedMyClassroomRoute
@@ -423,6 +436,7 @@ export interface FileRoutesById {
   '/_authenticated/discipline': typeof AuthenticatedDisciplineRoute
   '/_authenticated/early-alerts': typeof AuthenticatedEarlyAlertsRoute
   '/_authenticated/enrollments': typeof AuthenticatedEnrollmentsRouteWithChildren
+  '/_authenticated/grade-comparison': typeof AuthenticatedGradeComparisonRoute
   '/_authenticated/grades': typeof AuthenticatedGradesRoute
   '/_authenticated/identity': typeof AuthenticatedIdentityRoute
   '/_authenticated/my-classroom': typeof AuthenticatedMyClassroomRoute
@@ -463,6 +477,7 @@ export interface FileRouteTypes {
     | '/discipline'
     | '/early-alerts'
     | '/enrollments'
+    | '/grade-comparison'
     | '/grades'
     | '/identity'
     | '/my-classroom'
@@ -500,6 +515,7 @@ export interface FileRouteTypes {
     | '/data-updates'
     | '/discipline'
     | '/early-alerts'
+    | '/grade-comparison'
     | '/grades'
     | '/identity'
     | '/my-classroom'
@@ -538,6 +554,7 @@ export interface FileRouteTypes {
     | '/_authenticated/discipline'
     | '/_authenticated/early-alerts'
     | '/_authenticated/enrollments'
+    | '/_authenticated/grade-comparison'
     | '/_authenticated/grades'
     | '/_authenticated/identity'
     | '/_authenticated/my-classroom'
@@ -726,6 +743,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedGradesRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
+    '/_authenticated/grade-comparison': {
+      id: '/_authenticated/grade-comparison'
+      path: '/grade-comparison'
+      fullPath: '/grade-comparison'
+      preLoaderRoute: typeof AuthenticatedGradeComparisonRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
     '/_authenticated/enrollments': {
       id: '/_authenticated/enrollments'
       path: '/enrollments'
@@ -877,6 +901,7 @@ interface AuthenticatedRouteChildren {
   AuthenticatedDisciplineRoute: typeof AuthenticatedDisciplineRoute
   AuthenticatedEarlyAlertsRoute: typeof AuthenticatedEarlyAlertsRoute
   AuthenticatedEnrollmentsRoute: typeof AuthenticatedEnrollmentsRouteWithChildren
+  AuthenticatedGradeComparisonRoute: typeof AuthenticatedGradeComparisonRoute
   AuthenticatedGradesRoute: typeof AuthenticatedGradesRoute
   AuthenticatedIdentityRoute: typeof AuthenticatedIdentityRoute
   AuthenticatedMyClassroomRoute: typeof AuthenticatedMyClassroomRoute
@@ -908,6 +933,7 @@ const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
   AuthenticatedDisciplineRoute: AuthenticatedDisciplineRoute,
   AuthenticatedEarlyAlertsRoute: AuthenticatedEarlyAlertsRoute,
   AuthenticatedEnrollmentsRoute: AuthenticatedEnrollmentsRouteWithChildren,
+  AuthenticatedGradeComparisonRoute: AuthenticatedGradeComparisonRoute,
   AuthenticatedGradesRoute: AuthenticatedGradesRoute,
   AuthenticatedIdentityRoute: AuthenticatedIdentityRoute,
   AuthenticatedMyClassroomRoute: AuthenticatedMyClassroomRoute,
