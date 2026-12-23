@@ -1,4 +1,12 @@
-import { classifyDay } from './day-status';
+import { attendanceStreak, classifyDay } from './day-status';
+
+describe('attendanceStreak', () => {
+  it('la falta la corta y conserva la mejor', () =>
+    expect(attendanceStreak(['PRESENT', 'LATE', 'PRESENT', 'ABSENT', 'PRESENT'])).toEqual({ current: 1, best: 3 }));
+  it('la licencia y el día incompleto ni suman ni cortan', () =>
+    expect(attendanceStreak(['PRESENT', 'EXCUSED', 'PARTIAL', 'ESCAPE', 'PRESENT'])).toEqual({ current: 2, best: 2 }));
+  it('sin días no hay racha', () => expect(attendanceStreak([])).toEqual({ current: 0, best: 0 }));
+});
 
 const r = (status: string, order: number) => ({ status, order });
 

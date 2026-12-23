@@ -81,6 +81,7 @@ function setup(opts: { blocks?: any[]; enrollmentClassroom?: string; existing?: 
     config as never,
     cache as never,
     {} as never,
+    {} as never,
   );
   jest.spyOn(service, 'getDailySchedule').mockResolvedValue(opts.blocks ?? [lenguaje, matematica]);
   return { service, prisma, identity, events, config };

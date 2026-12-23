@@ -4,6 +4,7 @@ import type {
   SchoolGrade,
 } from "../../prisma/generated/client";
 import { nextGrade } from "../annual-closure/closure-rollover.service";
+import { attendanceStreak } from "../attendance/day-status";
 import type { AuthenticatedUser } from "../auth/interfaces/authenticated-user.interface";
 import { EarlyAlertsService } from "../early-alerts/early-alerts.service";
 import { PrismaService } from "../prisma/prisma.service";
@@ -244,12 +245,7 @@ export class KeyMomentsService {
     if (rate >= GOOD_ATTENDANCE)
       stats.push({ label: "Asistencia", value: `${rate} %` });
 
-    let streak = 0;
-    let run = 0;
-    for (const d of days) {
-      run = d.status === "ABSENT" ? 0 : run + 1;
-      streak = Math.max(streak, run);
-    }
+    const streak = attendanceStreak(days.map((d) => d.status)).best;
     if (streak >= GOOD_STREAK)
       stats.push({ label: "Seguidos sin faltar", value: `${streak} días` });
 

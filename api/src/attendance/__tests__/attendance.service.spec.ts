@@ -7,6 +7,7 @@ import { InstitutionConfigService } from '../../institutions/institution-config.
 import { CACHE_MANAGER } from '@nestjs/cache-manager';
 import { BadRequestException, ForbiddenException, NotFoundException } from '@nestjs/common';
 import { AttendanceStatus, AttendanceMethod } from '../../../prisma/generated/client';
+import { EarlyAlertsService } from '../../early-alerts/early-alerts.service';
 import { SystemPermissions } from '../../auth/constants/permissions.constant';
 import {
   CalendarSeasonsService,
@@ -93,6 +94,8 @@ describe('AttendanceService', () => {
   const noSeasons = (date: string | Date) =>
     new DaySeasons(typeof date === 'string' ? date : date.toISOString().slice(0, 10), []);
 
+  const mockEarlyAlerts = { attendanceDays: jest.fn() };
+
   const mockCacheManager = {
     get: jest.fn(),
     set: jest.fn(),
@@ -109,6 +112,7 @@ describe('AttendanceService', () => {
         { provide: InstitutionConfigService, useValue: mockInstitutionConfig },
         { provide: CACHE_MANAGER, useValue: mockCacheManager },
         { provide: CalendarSeasonsService, useValue: mockSeasons },
+        { provide: EarlyAlertsService, useValue: mockEarlyAlerts },
       ],
     }).compile();
 
@@ -659,5 +663,20 @@ describe('AttendanceService', () => {
       );
       expect(created.date.toISOString()).toBe('2028-06-06T00:00:00.000Z');
     });
+  });
+
+  it('la racha es de toda la gestión y solo acompaña al mes en curso', async () => {
+    (mockPrisma as any).academicYear = {
+      findFirst: jest.fn().mockResolvedValue({ id: 'y1', startDate: new Date('2026-02-01') }),
+    };
+    mockPrisma.enrollment.findFirst.mockResolvedValue({ id: 'e1' });
+    mockPrisma.attendanceRecord.findMany.mockResolvedValue([]);
+    mockEarlyAlerts.attendanceDays.mockResolvedValue(
+      new Map([['e1', ['PRESENT', 'PRESENT', 'ABSENT', 'LATE'].map((status) => ({ day: '', status }))]]),
+    );
+    expect((await service.getAttendanceSummaryForStudent('s1')).streak).toEqual({ current: 1, best: 2 });
+    expect(mockEarlyAlerts.attendanceDays).toHaveBeenCalledWith({ id: 'e1' }, new Date('2026-01-31'));
+    expect((await service.getAttendanceSummaryForStudent('s1', '2020-03')).streak).toBeNull();
+    expect(mockEarlyAlerts.attendanceDays).toHaveBeenCalledTimes(1);
   });
 });

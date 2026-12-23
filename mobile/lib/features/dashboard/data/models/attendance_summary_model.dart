@@ -60,6 +60,11 @@ class AttendanceSummaryModel {
   final double? attendanceRate; // 0-100, null si no hay registros
   final List<AttendanceIncidentModel> recentIncidents;
 
+  /// Días de clase seguidos sin faltar, y la mejor racha de la gestión.
+  /// Cero en meses anteriores o con una API que no la envía.
+  final int streak;
+  final int bestStreak;
+
   const AttendanceSummaryModel({
     required this.month,
     required this.present,
@@ -72,6 +77,8 @@ class AttendanceSummaryModel {
     required this.daysWithLate,
     required this.attendanceRate,
     required this.recentIncidents,
+    this.streak = 0,
+    this.bestStreak = 0,
   });
 
   bool get hasRecords => total > 0;
@@ -83,6 +90,7 @@ class AttendanceSummaryModel {
     final days = json['days'] is Map
         ? Map<String, dynamic>.from(json['days'] as Map)
         : <String, dynamic>{};
+    final streak = json['streak'] is Map ? json['streak'] as Map : const {};
     final rawIncidents = json['recentIncidents'] is List
         ? json['recentIncidents'] as List<dynamic>
         : const <dynamic>[];
@@ -102,6 +110,8 @@ class AttendanceSummaryModel {
           .whereType<Map>()
           .map((e) => AttendanceIncidentModel.fromJson(Map<String, dynamic>.from(e)))
           .toList(),
+      streak: _asInt(streak['current']),
+      bestStreak: _asInt(streak['best']),
     );
   }
 }

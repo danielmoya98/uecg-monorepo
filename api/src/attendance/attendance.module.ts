@@ -11,10 +11,11 @@ import { JustificationDocumentsService } from './justification-documents.service
 import { AttendanceTodayService } from './attendance-today.service';
 
 import { InstitutionsModule } from '../institutions/institutions.module';
+import { EarlyAlertsModule } from '../early-alerts/early-alerts.module';
 import { CalendarSeasonsModule } from '../calendar-seasons/calendar-seasons.module';
 
 @Module({
-  imports: [PrismaModule, IdentityModule, FirebaseModule, InstitutionsModule, SystemNotificationsModule, CalendarSeasonsModule],
+  imports: [PrismaModule, IdentityModule, FirebaseModule, InstitutionsModule, SystemNotificationsModule, CalendarSeasonsModule, EarlyAlertsModule],
   controllers: [AttendanceController],
   providers: [
     AttendanceService,

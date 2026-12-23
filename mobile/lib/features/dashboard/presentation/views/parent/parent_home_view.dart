@@ -230,6 +230,8 @@ class ParentHomeView extends ConsumerWidget {
                   ],
                 ),
               ),
+              if (attendance.value != null)
+                AttendanceStreakLine(summary: attendance.value!, margin: const EdgeInsets.only(top: 12)),
               const SizedBox(height: 20),
               GoToSchoolCard(todaySlots: schedule.value ?? const [], forChild: true),
               if (child.enrolled) AgendaCard(childId: child.id, childName: child.firstName),
