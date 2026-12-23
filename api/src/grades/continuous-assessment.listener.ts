@@ -18,6 +18,8 @@ export interface ActivityCreatedEvent {
   subjectName: string;
   title: string;
   dueDate: Date | null;
+  /** Copiadas junto con esta: todas van en un solo aviso. */
+  others?: number;
 }
 
 export interface NotDeliveredEvent {
@@ -59,12 +61,17 @@ export class ContinuousAssessmentListener {
         select: { id: true },
       });
       const due = e.dueDate ? ` — entrega el ${shortDate(new Date(e.dueDate))}` : '';
+      const many = !!e.others;
+      const title = many ? `${e.others! + 1} actividades nuevas de ${e.subjectName}` : `Nueva actividad de ${e.subjectName}`;
+      const message = many
+        ? `${e.title} y ${e.others} más. Revisa las fechas de entrega en «Mis actividades».`
+        : `${e.title}${due}.`;
       await Promise.allSettled(
         students.map((u) =>
           this.notifications.createNotification(u.id, {
             type: 'INFO',
-            title: `Nueva actividad de ${e.subjectName}`,
-            message: `${e.title}${due}.`,
+            title,
+            message,
             metadata: { type: 'CONTINUOUS_ACTIVITY_CREATED', itemId: e.itemId },
           } as any),
         ),

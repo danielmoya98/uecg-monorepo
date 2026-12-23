@@ -166,6 +166,24 @@ export interface CreateContinuousItemPayload {
   dueDate?: string
 }
 
+/** Otro curso donde el docente da la misma materia. */
+export interface CopyTarget {
+  id: string
+  classroom: { level: string; grade: string; section: string; shift: string }
+  /** Por qué no se puede copiar ahí (trimestre cerrado, suplencia); `null` si se puede. */
+  blocked: string | null
+  items: { title: string; dimension: AssessmentDimension; activityDate: string }[]
+}
+
+export interface CopyContinuousItemsPayload {
+  teacherAssignmentId: string
+  trimesterId: string
+  targets: {
+    teacherAssignmentId: string
+    items: { itemId: string; activityDate: string; dueDate?: string }[]
+  }[]
+}
+
 export interface RecordContinuousScoresPayload {
   scores: Array<{
     enrollmentId: string

@@ -1,8 +1,9 @@
 import { useState } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
-import { Plus, CheckCheck, Trash2, Edit3, AlertCircle, FileSpreadsheet, CalendarClock, Megaphone, ClipboardCheck } from 'lucide-react'
+import { Copy, Plus, CheckCheck, Trash2, Edit3, AlertCircle, FileSpreadsheet, CalendarClock, Megaphone, ClipboardCheck } from 'lucide-react'
 import { toast } from 'sonner'
 import { GradesService } from '../api/grades.service'
+import { CopyItemsDrawer } from './copy-items-drawer'
 import { CreateContinuousItemDrawer } from './create-continuous-item-drawer'
 import { RecordContinuousScoresModal } from './record-continuous-scores-modal'
 import type { AssessmentDimension, ContinuousAssessmentItem, ContinuousSummaryResponse } from '../types/grades.types'
@@ -40,6 +41,7 @@ export const ContinuousAssessmentTab = ({
   const queryClient = useQueryClient()
   const [selectedDimension, setSelectedDimension] = useState<AssessmentDimension | 'TODAS'>('TODAS')
   const [isCreateOpen, setIsCreateOpen] = useState(false)
+  const [isCopyOpen, setIsCopyOpen] = useState(false)
   const [selectedItemForGrading, setSelectedItemForGrading] = useState<ContinuousAssessmentItem | null>(null)
 
   // 1. Query: Continuous items
@@ -86,6 +88,13 @@ export const ContinuousAssessmentTab = ({
         teacherAssignmentId={teacherAssignmentId}
         trimesterId={trimesterId}
         defaultDimension={selectedDimension === 'TODAS' ? 'SABER' : selectedDimension}
+      />
+
+      <CopyItemsDrawer
+        isOpen={isCopyOpen}
+        onClose={() => setIsCopyOpen(false)}
+        teacherAssignmentId={teacherAssignmentId}
+        trimesterId={trimesterId}
       />
 
       {/* Grade Activity Modal */}
@@ -136,7 +145,13 @@ export const ContinuousAssessmentTab = ({
         </div>
 
         {/* Buttons */}
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
+          {isEditable && items.length > 0 && (
+            <Button variant="secondary" onClick={() => setIsCopyOpen(true)}>
+              <Copy className="w-4 h-4" aria-hidden="true" />
+              Copiar a otro curso
+            </Button>
+          )}
           {isEditable && (
             <Button variant="secondary"
               onClick={() => setIsCreateOpen(true)}

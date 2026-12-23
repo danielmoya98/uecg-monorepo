@@ -114,6 +114,7 @@ const RULES: Rule[] = [
 
   // ── Calificaciones ────────────────────────────────────
   ['POST', /\/grades\/continuous\/items$/, 'CALIFICACIONES', 'CA_ITEM_CREATE', 'Creó una actividad de evaluación continua'],
+  ['POST', /\/grades\/continuous\/items\/copy$/, 'CALIFICACIONES', 'CA_ITEM_COPY', 'Copió actividades a otros cursos'],
   ['DELETE', /\/grades\/continuous\/items\//, 'CALIFICACIONES', 'CA_ITEM_DELETE', 'Eliminó una actividad de evaluación continua'],
   ['PUT', /\/grades\/continuous\/items\/[^/]+\/scores$/, 'CALIFICACIONES', 'CA_SCORES', 'Registró notas de una actividad continua'],
   ['POST', /\/grades\/continuous\/sync$/, 'CALIFICACIONES', 'CA_SYNC', 'Sincronizó la evaluación continua al trimestre'],

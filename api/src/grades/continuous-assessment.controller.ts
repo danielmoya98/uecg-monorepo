@@ -19,6 +19,7 @@ import { PermissionsGuard } from '../auth/guards/permissions.guard';
 import { RequirePermissions } from '../auth/decorators/permissions.decorator';
 import { SystemPermissions } from '../auth/constants/permissions.constant';
 import { ContinuousAssessmentService } from './continuous-assessment.service';
+import { CopyContinuousItemsDto } from './dto/copy-continuous-items.dto';
 import { CreateContinuousItemDto } from './dto/create-continuous-item.dto';
 import { RecordContinuousScoresDto } from './dto/record-continuous-scores.dto';
 
@@ -40,6 +41,31 @@ export class ContinuousAssessmentController {
   @ApiOperation({ summary: 'Crea una nueva tarea, examen o práctica evaluativa continua' })
   createItem(@Body() dto: CreateContinuousItemDto, @Req() req: any) {
     return this.continuousService.createItem(dto, req.user);
+  }
+
+  @Get('copy-targets/assignment/:assignmentId/trimester/:trimesterId')
+  @RequirePermissions(
+    SystemPermissions.UPDATE_OWN_GRADE,
+    SystemPermissions.MANAGE_ALL,
+  )
+  @ApiOperation({ summary: 'Cursos a los que se pueden copiar las actividades' })
+  copyTargets(
+    @Param('assignmentId', ParseUUIDPipe) assignmentId: string,
+    @Param('trimesterId', ParseUUIDPipe) trimesterId: string,
+    @Req() req: any,
+  ) {
+    return this.continuousService.copyTargets(assignmentId, trimesterId, req.user);
+  }
+
+  @Post('items/copy')
+  @RequirePermissions(
+    SystemPermissions.UPDATE_OWN_GRADE,
+    SystemPermissions.MANAGE_ALL,
+  )
+  @HttpCode(HttpStatus.CREATED)
+  @ApiOperation({ summary: 'Copia actividades, sin notas, a otros cursos de la misma materia' })
+  copyItems(@Body() dto: CopyContinuousItemsDto, @Req() req: any) {
+    return this.continuousService.copyItems(dto, req.user);
   }
 
   @Get('my-activities')

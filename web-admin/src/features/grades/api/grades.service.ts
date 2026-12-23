@@ -7,6 +7,8 @@ import type {
   ChangeRequestPayload,
   ContinuousAssessmentItem,
   ContinuousAssessmentScore,
+  CopyContinuousItemsPayload,
+  CopyTarget,
   CreateContinuousItemPayload,
   RecordContinuousScoresPayload,
   ContinuousSummaryResponse,
@@ -281,6 +283,16 @@ export const GradesService = {
       activityDate: (activityDate ?? new Date().toLocaleDateString('en-CA')).slice(0, 10),
       ...(dueDate ? { dueDate: dueDate.slice(0, 10) } : {}),
     })
+    return unwrap(response.data)
+  },
+
+  getCopyTargets: async (teacherAssignmentId: string, trimesterId: string): Promise<CopyTarget[]> => {
+    const response = await api.get(`/grades/continuous/copy-targets/assignment/${teacherAssignmentId}/trimester/${trimesterId}`)
+    return unwrap(response.data)
+  },
+
+  copyContinuousItems: async (payload: CopyContinuousItemsPayload): Promise<{ copied: number; skipped: number }> => {
+    const response = await api.post('/grades/continuous/items/copy', payload)
     return unwrap(response.data)
   },
 
