@@ -1,5 +1,6 @@
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import '../network/offline_cache.dart';
 
 /// Sesión, perfil, PIN y cuentas recordadas: solo en el almacenamiento cifrado del
 /// sistema (Keystore / Keychain), con una copia en memoria para leerlos al instante.
@@ -22,6 +23,7 @@ class SecureStorageService {
   static const _quickPinKey = 'uecg_quick_pin_hash';
   static const _pinAttemptsKey = 'uecg_quick_pin_attempts';
   static const _cachedUserKey = 'uecg_cached_user_profile';
+  static const _offlineKey = 'uecg_offline_copies';
   static const _biometricKey = 'uecg_biometric_unlock';
   static const _accountsKey = 'uecg_remembered_accounts';
   static const _onboardingSeenKey = 'uecg_onboarding_seen';
@@ -61,6 +63,9 @@ class SecureStorageService {
 
   static Future<void> saveToken(String token) => _write(_tokenKey, token);
 
+  /// Token en memoria, sin esperar al almacenamiento (null si aún no se leyó).
+  static String? get currentToken => _memCache[_tokenKey];
+
   static Future<String?> getToken() => _read(_tokenKey);
 
   static Future<void> saveRefreshToken(String token) => _write(_refreshTokenKey, token);
@@ -71,7 +76,9 @@ class SecureStorageService {
     _memCache.remove(_tokenKey);
     _memCache.remove(_refreshTokenKey);
     _memCache.remove(_cachedUserKey);
+    OfflineCache.forget();
     try {
+      await _secureStorage.delete(key: _offlineKey);
       await _secureStorage.delete(key: _tokenKey);
       await _secureStorage.delete(key: _refreshTokenKey);
       await _secureStorage.delete(key: _cachedUserKey);
@@ -189,6 +196,24 @@ class SecureStorageService {
   static Future<String?> getCachedUser() => _read(_cachedUserKey);
 
   // ==========================================
+  // COPIAS PARA CONSULTAR SIN CONEXIÓN (ver OfflineCache)
+  // ==========================================
+
+  static Future<void> saveOfflineCopies(String packed) async {
+    try {
+      await _secureStorage.write(key: _offlineKey, value: packed);
+    } catch (_) {}
+  }
+
+  static Future<String?> getOfflineCopies() async {
+    try {
+      return await _secureStorage.read(key: _offlineKey);
+    } catch (_) {
+      return null;
+    }
+  }
+
+  // ==========================================
   // CUENTAS RECORDADAS (sobreviven al cierre de sesión)
   // ==========================================
 
@@ -221,6 +246,7 @@ class SecureStorageService {
 
   static Future<void> clearAll() async {
     _memCache.clear();
+    OfflineCache.forget();
     _prefs?.clear();
     try {
       await _secureStorage.deleteAll();

@@ -56,7 +56,7 @@ Al terminar cada fase se hace un resumen y se decide si se continúa. Con la tar
 | 5 | Agenda de exámenes y actividades con recordatorio | 3 | 8 y 9.4 | ✅ Hecha (2026-12-23) |
 | 6 | Boletín visual: evolución de notas por trimestre | 4 | 2 | ✅ Hecha (2026-12-23) |
 | 7 | Racha de asistencia | 3 | 2 | ✅ Hecha (2026-12-23) |
-| 8 | Horario, calendario y notas sin conexión | 5 | 2 | Pendiente |
+| 8 | Horario, calendario y notas sin conexión | 5 | 2 | ✅ Hecha (2026-12-23) |
 
 ### Fase 3: Comunicación con las familias
 
@@ -149,7 +149,7 @@ Ver [bocetos de conceptos](ideas/kuntur/conceptos.svg).
 | Idea | Dificultad | Nota |
 |---|---|---|
 | ✅ Boletín visual (evolución de notas por trimestre) | 4 | Hecho el 2026-12-23 en la app, desde las notas del estudiante y del tutor. Informativo; el oficial sigue siendo el del SIE |
-| Lectura sin conexión (horario, calendario y notas en caché) | 5 | Complementa el offline-first de la Fase 5 |
+| ✅ Lectura sin conexión (horario, calendario y notas en caché) | 5 | Hecha el 2026-12-23: última copia cifrada por cuenta, con su fecha; se borra al cerrar sesión |
 | Widget de pantalla de inicio ("Próxima clase: Física, aula 3") | 6 | APIs distintas en Android e iOS |
 | ✅ Justificación de faltas desde la app (texto) | 4 | ✅ Con certificado adjunto: ver 6.3 |
 | ✅ Recordatorio push el día antes de cada evento del calendario | 3 | Hecho el 2026-12-20: a las 18:00, con eventos del colegio, feriados, descansos, suspensiones y cierres de trimestre. Los eventos se anotan en Años Lectivos → «Eventos»; hora y encendido en Configuración → «Fichas RUDE y asistencia». Código: `api/src/school-events` |
