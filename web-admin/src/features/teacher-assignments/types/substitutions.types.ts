@@ -47,6 +47,35 @@ export interface CreateSubstitutionPayload {
   reason?: string;
 }
 
+export interface SubstituteConflict {
+  /** 1 = lunes … 7 = domingo. */
+  dayOfWeek: number;
+  periodName: string;
+  /** Su propia clase, otra suplencia que ya cubre, o un día en que lo suplen a él. */
+  reason: 'OWN' | 'COVERING' | 'ABSENT';
+  subject: string | null;
+  classroom: { grade: string; section: string; level: string } | null;
+}
+
+export interface SubstituteCandidate {
+  id: string;
+  fullName: string;
+  /** Periodos por cubrir en los que no puede; 0 = libre en todos. */
+  busyLessons: number;
+  conflicts: SubstituteConflict[];
+  sameSubject: boolean;
+  sameClassroom: boolean;
+  atSchool: boolean;
+  maxLoad: number;
+}
+
+/** Docentes del que mejor puede suplir al que menos. */
+export interface SubstituteSuggestions {
+  lessonDays: number;
+  lessonCount: number;
+  candidates: SubstituteCandidate[];
+}
+
 export interface QuerySubstitutionsParams {
   status?: SubstitutionStatus;
   teacherId?: string;

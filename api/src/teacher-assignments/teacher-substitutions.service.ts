@@ -14,7 +14,7 @@ import { QuerySubstitutionsDto } from './dto/query-substitutions.dto';
 import { SubstitutionStatus } from '../../prisma/generated/client';
 
 /** Roles que pueden dictar clases (y por tanto suplir). */
-const TEACHING_ROLES = ['DOCENTE', 'PROFESOR'];
+export const TEACHING_ROLES = ['DOCENTE', 'PROFESOR'];
 
 export interface SubstitutionEvent {
   substitutionId: string;

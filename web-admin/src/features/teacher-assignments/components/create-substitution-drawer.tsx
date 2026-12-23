@@ -3,9 +3,10 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { CalendarClock, UserCheck2, Trash2, PlusCircle } from 'lucide-react';
 import { toast } from 'sonner';
 import { DrawerShell } from '@/shared/ui/drawer-shell';
+import { SubstitutePicker } from './substitute-picker';
 import { TeacherSubstitutionsService } from '../api/substitutions.service';
 import type { TeacherAssignment } from '../types/teacher-assignments.types';
-import { Spinner, Button, DateField, IconButton, SwissFormSelect } from '@/shared/ui'
+import { Spinner, Button, DateField, IconButton } from '@/shared/ui'
 import type { ApiError } from '@/shared/api/api-error'
 import { apiErrorMessage } from '@/shared/api/api-error'
 
@@ -15,18 +16,10 @@ const formatDay = (iso: string) => {
   return `${d}/${m}/${y}`
 }
 
-export interface TeacherUserItem {
-  id: string;
-  fullName: string;
-  email?: string;
-  role?: string;
-}
-
 interface CreateSubstitutionDrawerProps {
   isOpen: boolean;
   onClose: () => void;
   assignment: TeacherAssignment | null;
-  teachers: TeacherUserItem[];
   onSuccess?: () => void;
 }
 
@@ -34,7 +27,6 @@ export const CreateSubstitutionDrawer = ({
   isOpen,
   onClose,
   assignment,
-  teachers,
   onSuccess,
 }: CreateSubstitutionDrawerProps) => {
   const queryClient = useQueryClient();
@@ -87,9 +79,6 @@ export const CreateSubstitutionDrawer = ({
 
   if (!isOpen || !assignment) return null;
 
-  // Filtrar para que el docente titular no aparezca como suplente de sí mismo
-  const availableSubstitutes = teachers.filter((t) => t.id !== assignment.teacher.id);
-
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
 
@@ -135,27 +124,6 @@ export const CreateSubstitutionDrawer = ({
               Asignar Nuevo Suplente
             </h3>
 
-            {/* Docente Suplente */}
-            <div className="flex flex-col gap-1.5">
-              <label htmlFor="substituteTeacherSelect" className="text-micro font-black uppercase tracking-widest text-uecg-gray">
-                Docente Suplente:
-              </label>
-              <SwissFormSelect
-                id="substituteTeacherSelect"
-                value={substituteTeacherId}
-                onChange={(e) => setSubstituteTeacherId(e.target.value)}
-                disabled={createMutation.isPending}
-                className="uecg-field w-full font-bold uppercase"
-              >
-                <option value="">-- SELECCIONE PROFESOR SUPLENTE --</option>
-                {availableSubstitutes.map((teacher) => (
-                  <option key={teacher.id} value={teacher.id}>
-                    {teacher.fullName}
-                  </option>
-                ))}
-              </SwissFormSelect>
-            </div>
-
             {/* Fechas de Inicio y Fin */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div className="flex flex-col gap-1.5">
@@ -184,6 +152,15 @@ export const CreateSubstitutionDrawer = ({
                 />
               </div>
             </div>
+
+            <SubstitutePicker
+              teacherAssignmentId={assignment.id}
+              startDate={startDate}
+              endDate={endDate}
+              value={substituteTeacherId}
+              onChange={setSubstituteTeacherId}
+              disabled={createMutation.isPending}
+            />
 
             {/* Motivo */}
             <div className="flex flex-col gap-1.5">

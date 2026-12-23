@@ -3,6 +3,7 @@ import type {
   TeacherSubstitution,
   CreateSubstitutionPayload,
   QuerySubstitutionsParams,
+  SubstituteSuggestions,
 } from '../types/substitutions.types';
 
 export const TeacherSubstitutionsService = {
@@ -15,6 +16,13 @@ export const TeacherSubstitutionsService = {
     const qs = query.toString();
     const endpoint = `/teacher-substitutions${qs ? `?${qs}` : ''}`;
     const response = await api.get(endpoint);
+    return response.data;
+  },
+
+  getSuggestions: async (
+    params: Pick<CreateSubstitutionPayload, 'teacherAssignmentId' | 'startDate' | 'endDate'>,
+  ): Promise<SubstituteSuggestions> => {
+    const response = await api.get(`/teacher-substitutions/suggestions?${new URLSearchParams(params)}`);
     return response.data;
   },
 

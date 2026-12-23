@@ -19,6 +19,8 @@ import { RequirePermissions } from '../auth/decorators/permissions.decorator';
 import { SystemPermissions } from '../auth/constants/permissions.constant';
 import { TeacherSubstitutionsService } from './teacher-substitutions.service';
 import { CreateSubstitutionDto } from './dto/create-substitution.dto';
+import { SubstituteSuggestionsDto } from './dto/substitute-suggestions.dto';
+import { SubstituteSuggestionsService } from './substitute-suggestions.service';
 import { QuerySubstitutionsDto } from './dto/query-substitutions.dto';
 
 @ApiTags('Suplencias y Relevos Docentes')
@@ -28,6 +30,7 @@ import { QuerySubstitutionsDto } from './dto/query-substitutions.dto';
 export class TeacherSubstitutionsController {
   constructor(
     private readonly substitutionsService: TeacherSubstitutionsService,
+    private readonly suggestions: SubstituteSuggestionsService,
   ) {}
 
   @Post()
@@ -50,6 +53,15 @@ export class TeacherSubstitutionsController {
   })
   findAll(@Query() query: QuerySubstitutionsDto) {
     return this.substitutionsService.findAll(query);
+  }
+
+  @Get('suggestions')
+  @RequirePermissions(SystemPermissions.MANAGE_ALL_TEACHER_ASSIGNMENT)
+  @ApiOperation({
+    summary: 'Docentes ordenados según puedan cubrir esas clases, por el horario',
+  })
+  suggest(@Query() query: SubstituteSuggestionsDto) {
+    return this.suggestions.suggest(query);
   }
 
   @Get('mine')
