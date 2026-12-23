@@ -4,6 +4,8 @@ import { BookOpen, Save, FileSpreadsheet, NotebookPen, ShieldCheck, Calculator }
 import { SwissKbd, Skeleton, Button, Tabs } from '@/shared/ui'
 import { useHotkey, modKeyLabel } from '@/shared/hooks/use-hotkey'
 
+import { ObservationsDrawer, type ObservationTarget } from '@/features/student-observations'
+
 // Hooks SRP
 import { useGradesWorkspace } from '../hooks/use-grades-workspace'
 
@@ -82,6 +84,7 @@ export default function GradesPage() {
   const navigate = useNavigate()
   const openPanel = (next?: 'requests' | 'extensions') =>
     void navigate({ to: '.', search: next ? { panel: next } : {}, replace: !next, resetScroll: false } as never)
+  const [observed, setObserved] = useState<ObservationTarget | null>(null)
   const [isRequestExtensionOpen, setIsRequestExtensionOpen] = useState(false)
 
   // Inyectamos todo el cerebro de operaciones
@@ -130,6 +133,7 @@ export default function GradesPage() {
 
   return (
     <div className="flex flex-col gap-6 w-full pb-20 relative animate-in fade-in duration-300 min-h-[calc(100vh-140px)]">
+      <ObservationsDrawer target={observed} onClose={() => setObserved(null)} />
       {workspace.canManageGrades && (
         <>
           <ChangeRequestsDrawer
@@ -317,6 +321,11 @@ export default function GradesPage() {
                       <GradeRow
                         key={studentData.enrollmentId}
                         studentData={studentData}
+                        onOpenObservations={
+                          workspace.seesObservations
+                            ? (fullName) => setObserved({ enrollmentId: studentData.enrollmentId, fullName })
+                            : undefined
+                        }
                         isTrimesterOpen={workspace.canEdit}
                         dimensionsLocked={workspace.isNotebookMode}
                         scores={

@@ -16,7 +16,7 @@ export const HISTORY_KINDS: { id: HistoryKind; label: string; icon: LucideIcon }
 const ENTITIES: Record<string, string> = {
   Student: 'Datos del estudiante', Guardian: 'Datos del tutor', StudentGuardian: 'Vínculo con el tutor', Enrollment: 'Inscripción',
   RudeRecord: 'Ficha RUDE', Grade: 'Nota', AttendanceRecord: 'Asistencia', DisciplinaryRecord: 'Falta en Regencia',
-  ParentCitation: 'Citación', User: 'Cuenta',
+  ParentCitation: 'Citación', User: 'Cuenta', StudentObservation: 'Observación de seguimiento',
 }
 
 const FIELDS: Record<string, string> = {
@@ -48,6 +48,8 @@ const FIELDS: Record<string, string> = {
   sanction: 'Medida', sanctionStatus: 'Estado de la medida', witnesses: 'Testigos', reason: 'Motivo', scheduledDate: 'Fecha citada',
   parentConfirmedAt: 'Confirmada por el tutor', parentResponseNotes: 'Respuesta del tutor', attendanceMinutes: 'Acta de la reunión',
   attendedAt: 'Fecha de asistencia',
+  // Observaciones de seguimiento
+  kind: 'Tipo', text: 'Texto',
   // Ficha RUDE
   department: 'Departamento', province: 'Provincia', municipality: 'Municipio', locality: 'Localidad', zone: 'Zona', street: 'Calle',
   houseNumber: 'Número de casa', nativeLanguage: 'Idioma materno', frequentLanguages: 'Idiomas frecuentes',

@@ -538,10 +538,11 @@ export class ClosureRolloverService {
           { continuousAssessmentScores: { some: {} } },
           { annualSubjectSummaries: { some: {} } },
           { updateRequests: { some: {} } },
+          { observations: { some: {} } },
         ],
       },
     });
-    if (used) throw new ConflictException(`${used} inscripción(es) de ${next.year} ya tienen notas, asistencia o solicitudes.`);
+    if (used) throw new ConflictException(`${used} inscripción(es) de ${next.year} ya tienen notas, asistencia, solicitudes u observaciones.`);
 
     const [, removed] = await this.prisma.$transaction([
       this.prisma.enrollment.updateMany({ where: { academicYearId: year.id }, data: { promotedClassroomId: null } }),

@@ -53,6 +53,7 @@ describe('Mi curso (asesor)', () => {
         alert: null,
         notes: [],
       },
+      '/student-observations/e1': { scope: 'ALL', canWrite: true, isAdvisor: true, subjects: [], items: [] },
     }
     vi.mocked(api.get).mockImplementation(async (url: string) => ({ data: responses[url] }))
   })
@@ -68,9 +69,11 @@ describe('Mi curso (asesor)', () => {
     expect(await within(drawer).findByText('Docente Uno')).toBeInTheDocument()
     expect(within(drawer).getByText('Sin faltas registradas en esta gestión.')).toBeInTheDocument()
 
+    expect(await within(drawer).findByRole('button', { name: 'Nueva observación' })).toBeInTheDocument()
+
     const save = within(drawer).getByRole('button', { name: 'Guardar nota' })
     expect(save).toBeDisabled()
-    fireEvent.change(within(drawer).getByLabelText('Agregar una nota'), { target: { value: ' Conversé con Ana ' } })
+    fireEvent.change(within(drawer).getByLabelText('Nota para Dirección'), { target: { value: ' Conversé con Ana ' } })
     fireEvent.click(save)
     await waitFor(() => expect(api.post).toHaveBeenCalledWith('/my-classroom/students/e1/notes', { note: 'Conversé con Ana' }))
   })

@@ -226,6 +226,7 @@ model User {
   revokedGrants       PermissionGrant[] @relation("GrantRevoker")
   noticeBroadcasts    NoticeBroadcast[]
   alertFollowUps      AlertFollowUp[]   @relation("AlertFollowUpAuthor")
+  studentObservations StudentObservation[]
   calendarSeasonsCreated CalendarSeason[]       @relation("CalendarSeasonCreatedBy")
   calendarSeasonsUpdated CalendarSeason[]       @relation("CalendarSeasonUpdatedBy")
   calendarSeasonChanges  CalendarSeasonChange[]
@@ -386,6 +387,7 @@ model Subject {
 
   assignments TeacherAssignment[]
   annualSubjectSummaries AnnualSubjectSummary[]
+  studentObservations StudentObservation[]
 
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")
@@ -706,6 +708,7 @@ model Enrollment {
 
   annualSubjectSummaries AnnualSubjectSummary[]
   alertFollowUps         AlertFollowUp[]
+  observations           StudentObservation[]
 
   @@unique([studentId, academicYearId])
 }
@@ -1693,6 +1696,28 @@ model AlertFollowUp {
 
   @@index([enrollmentId, createdAt])
   @@map("alert_follow_ups")
+}
+
+/// Observación de un docente o del asesor sobre un estudiante. La ven su autor, el asesor del
+/// curso y Dirección; nunca la familia ni el estudiante. No cuenta en Regencia ni en alertas.
+model StudentObservation {
+  id           String     @id @default(uuid())
+  enrollmentId String     @map("enrollment_id")
+  enrollment   Enrollment @relation(fields: [enrollmentId], references: [id], onDelete: Cascade)
+  authorId     String     @map("author_id")
+  author       User       @relation(fields: [authorId], references: [id])
+  /// Sin materia: la escribió el asesor como tal.
+  subjectId    String?    @map("subject_id")
+  subject      Subject?   @relation(fields: [subjectId], references: [id], onDelete: SetNull)
+  kind         String     @db.VarChar(20) // ACADEMIC | ATTITUDE | SUPPORT | FAMILY
+  text         String     @db.VarChar(500)
+  /// El autor la corrige o borra durante 24 horas desde aquí; después queda fija.
+  createdAt    DateTime   @default(now()) @map("created_at")
+  editedAt     DateTime?  @map("edited_at")
+
+  @@index([enrollmentId, createdAt])
+  @@index([authorId])
+  @@map("student_observations")
 }
 
 /// Archivo privado. Los bytes van cifrados en una carpeta local o en Neon (`FILES_DRIVER`);

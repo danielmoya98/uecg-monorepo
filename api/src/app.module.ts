@@ -34,6 +34,7 @@ import { AnnualClosureModule } from './annual-closure/annual-closure.module';
 import { SystemNotificationsModule } from './system-notifications/system-notifications.module';
 import { CalendarSeasonsModule } from './calendar-seasons/calendar-seasons.module';
 import { WebsiteModule } from './website/website.module';
+import { StudentObservationsModule } from './student-observations/student-observations.module';
 import { EarlyAlertsModule } from './early-alerts/early-alerts.module';
 import { DailyDigestModule } from './daily-digest/daily-digest.module';
 import { WeeklyDigestModule } from './weekly-digest/weekly-digest.module';
@@ -79,6 +80,7 @@ import { FilesModule } from './files/files.module';
     CalendarSeasonsModule,
     WebsiteModule,
     EarlyAlertsModule,
+    StudentObservationsModule,
     TeacherComplianceModule,
     GradeComparisonModule,
     DailyDigestModule,

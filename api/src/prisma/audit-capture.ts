@@ -70,6 +70,8 @@ const MODELS: Record<string, ModelConfig> = {
     masked: ['justification'],
   },
   disciplinaryRecord: { entity: 'DisciplinaryRecord', ignore: ['reportedById'] },
+  // Privada: consta quién y cuándo, nunca lo que dice.
+  studentObservation: { entity: 'StudentObservation', ignore: ['authorId', 'subjectId', 'editedAt'], masked: ['kind', 'text'], logCreate: true },
   parentCitation: { entity: 'ParentCitation', ignore: ['issuedById', 'disciplinaryRecordId', 'citationNumber'] },
   user: {
     entity: 'User',

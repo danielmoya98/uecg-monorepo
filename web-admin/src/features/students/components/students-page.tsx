@@ -26,6 +26,7 @@ import StudentCarnetDrawer from "./StudentCarnetDrawer";
 import GuardianLinksDrawer from "./GuardianLinksDrawer";
 import AnnualReportDrawer from "./AnnualReportDrawer";
 import { HistoryDrawer, type HistoryTarget } from "@/features/audit";
+import { ObservationsDrawer, canSeeObservations, type ObservationTarget } from "@/features/student-observations";
 import type { StudentRow } from '../types/student-row'
 import { classroomLabel } from '@/features/discipline/lib/classroom-label'
 import { GENDER_OPTIONS, levelLabel, optionLabel, SHIFT_OPTIONS, STATUS_OPTIONS } from '../lib/student-filter-options'
@@ -69,6 +70,10 @@ export default function StudentsPage() {
     const id = row.studentId ?? row.student?.id;
     if (id) setHistoryTarget({ type: "student", id, name: row.studentName });
   };
+  const [observed, setObserved] = useState<ObservationTarget | null>(null);
+  const openObservations = canSeeObservations(can)
+    ? (row: StudentRow) => setObserved({ enrollmentId: row.id, fullName: row.studentName })
+    : undefined;
   const [annualTarget, setAnnualTarget] = useState<StudentRow | null>(null);
   const canManageGuardianLinks = can("manage:all", "GuardianLink") || can("manage:all", "all");
   const canReadAnnualReport =
@@ -253,6 +258,7 @@ export default function StudentsPage() {
           onOpenGuardians={canManageGuardianLinks ? setGuardiansTarget : undefined}
           onOpenAnnualReport={canReadAnnualReport ? setAnnualTarget : undefined}
           onOpenHistory={can("read:all", "Audit") ? openHistory : undefined}
+          onOpenObservations={openObservations}
           onDownloadBulletin={handleDownloadBulletin}
           capabilities={capabilities}
         />
@@ -268,6 +274,7 @@ export default function StudentsPage() {
           onOpenGuardians={canManageGuardianLinks ? setGuardiansTarget : undefined}
           onOpenAnnualReport={canReadAnnualReport ? setAnnualTarget : undefined}
           onOpenHistory={can("read:all", "Audit") ? openHistory : undefined}
+          onOpenObservations={openObservations}
           onDownloadBulletin={handleDownloadBulletin}
           capabilities={capabilities}
         />
@@ -328,6 +335,7 @@ export default function StudentsPage() {
         enrollment={guardiansTarget}
       />
       <HistoryDrawer target={historyTarget} onClose={() => setHistoryTarget(null)} />
+      <ObservationsDrawer target={observed} onClose={() => setObserved(null)} />
 
     </div>
   );

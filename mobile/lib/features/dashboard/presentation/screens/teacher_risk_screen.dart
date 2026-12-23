@@ -9,6 +9,7 @@ import '../../data/models/subject_risk_model.dart';
 import '../providers/teacher_courses_provider.dart';
 import '../utils/passing_gap.dart';
 import '../widgets/attendance_widgets.dart';
+import 'student_observations_screen.dart';
 
 /// Quiénes van mal en las materias del docente y por qué. Cada uno abre su planilla.
 class TeacherRiskScreen extends ConsumerWidget {
@@ -121,6 +122,16 @@ class _RiskTile extends ConsumerWidget {
                     const SizedBox(height: 6),
                     for (final line in [...risk.reasons, if (year != null) year.text])
                       Text(line, style: textTheme.bodyLarge?.copyWith(fontSize: 13)),
+                    TextButton.icon(
+                      style: TextButton.styleFrom(padding: EdgeInsets.zero),
+                      onPressed: () => openStudentObservations(
+                        context,
+                        enrollmentId: risk.enrollmentId,
+                        fullName: risk.fullName,
+                      ),
+                      icon: const Icon(Icons.rate_review_outlined, size: 18),
+                      label: const Text('Observaciones'),
+                    ),
                   ],
                 ),
               ),

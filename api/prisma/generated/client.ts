@@ -285,6 +285,12 @@ export type AlertSettings = Prisma.AlertSettingsModel
  */
 export type AlertFollowUp = Prisma.AlertFollowUpModel
 /**
+ * Model StudentObservation
+ * Observación de un docente o del asesor sobre un estudiante. La ven su autor, el asesor del
+ * curso y Dirección; nunca la familia ni el estudiante. No cuenta en Regencia ni en alertas.
+ */
+export type StudentObservation = Prisma.StudentObservationModel
+/**
  * Model StoredFile
  * Archivo privado. Los bytes van cifrados en una carpeta local o en Neon (`FILES_DRIVER`);
  * aquí solo están sus datos. Nunca fotos del rostro de estudiantes ni familiares.

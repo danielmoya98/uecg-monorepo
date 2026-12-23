@@ -7,6 +7,7 @@ import '../providers/director_provider.dart';
 import '../utils/date_labels.dart';
 import '../widgets/follow_up_note_form.dart';
 import 'advised_course_screen.dart' show AlertPill;
+import 'student_observations_screen.dart';
 
 /// Una alerta temprana: por qué está, el seguimiento y la nota de Dirección.
 class DirectorAlertScreen extends ConsumerWidget {
@@ -56,6 +57,17 @@ class DirectorAlertScreen extends ConsumerWidget {
                     if (r.details.isNotEmpty) Text(r.details, style: small),
                   ],
                 ],
+              ),
+            ),
+            SwissCard(
+              label: 'OBSERVACIONES',
+              icon: Icons.rate_review_outlined,
+              content: SizedBox(
+                width: double.infinity,
+                child: OutlinedButton(
+                  onPressed: () => openStudentObservations(context, enrollmentId: item.enrollmentId, fullName: item.fullName),
+                  child: const Text('VER OBSERVACIONES'),
+                ),
               ),
             ),
             SwissCard(

@@ -45,7 +45,7 @@ Al terminar cada fase se hace un resumen y se decide si se continúa. Con la tar
 | # | Tarea | Dificultad | Sección | Estado |
 |---|---|---|---|---|
 | 1 | ✅ Panel comparativo de notas por curso y materia | 5 | 3 | Hecho el 2026-12-23 |
-| 2 | Observaciones de seguimiento por estudiante | 4 | 9.3.2 | Pendiente |
+| 2 | Observaciones de seguimiento por estudiante | 4 | 9.3.2 | ✅ Hecha (2026-12-23) |
 | 3 | Copiar actividades evaluativas a otro paralelo (solo sirve en gestiones con cuaderno pedagógico) | 3 | 9.3.1 | Pendiente |
 | 4 | Sugerir suplentes con hora libre cuando falta un docente | 6 | 9.2 | Pendiente |
 
@@ -392,7 +392,7 @@ dashboards de `web-admin/src/features/dashboard` y las vistas de `mobile/lib/fea
 | Plan de desarrollo curricular (PDC) por semana, en texto | 6 | Requisito del Ministerio; con plantillas y copia entre paralelos |
 | Copiar actividades evaluativas a otro paralelo de la misma materia | 3 | Aplazada el 2026-12-21, con diseño: ver 9.3.1 |
 | Banco de actividades reutilizables de un año para otro | 4 | |
-| Observaciones de seguimiento por estudiante (registro anecdótico) | 4 | Aplazada el 2026-12-21, con diseño: ver 9.3.2 |
+| ✅ Observaciones de seguimiento por estudiante (registro anecdótico) | 4 | Hecha el 2026-12-23: ver 9.3.2 |
 | ✅ **"¿Cuánto le falta para aprobar?"** por estudiante y trimestre | 3 | Hecho el 2026-12-20: en la planilla de notas del panel y de la app, los puntos que faltan para 51 en el trimestre y en el promedio anual, con el mismo redondeo que el cierre de gestión |
 | ✅ **Estudiantes en riesgo de sus cursos** | 3 | Hecho el 2026-12-21: «Estudiantes en Riesgo» en el panel y en la app, solo con las notas y faltas de las materias del docente; usa los límites de Alertas Tempranas |
 | Horario de atención a padres con reservas | 5 | |
@@ -415,7 +415,14 @@ dashboards de `web-admin/src/features/dashboard` y las vistas de `mobile/lib/fea
 * **Trabajo:** un endpoint en `api/src/grades/continuous-assessment.service.ts` (junto a `createItem`) y un cajón en `continuous-assessment-tab.tsx`. No necesita migración. En la app se puede dejar para después.
 * **Se relaciona con:** el banco de actividades de un año para otro (4), que usaría la misma copia.
 
-#### 9.3.2 Observaciones de seguimiento por estudiante (dificultad 4; aplazada el 2026-12-21)
+#### 9.3.2 Observaciones de seguimiento por estudiante (dificultad 4; ✅ hecha el 2026-12-23)
+> **Cómo quedó:**
+> * **Panel:** botón «Observaciones» en Estudiantes en Riesgo, la planilla de notas y Estudiantes; sección propia en el cajón de «Mi Curso» y en el de Alertas Tempranas.
+> * **App:** pantalla «Observaciones» desde Estudiantes en Riesgo, la planilla (⋮), Mi Curso y las alertas del director.
+> * **API:** `/student-observations` (tabla `student_observations`, migración `20261228000000_student_observations`).
+> * **Decidido:** los demás docentes no las ven; se conservan entre gestiones para Dirección y el asesor actual. Dirección solo lee. El asesor también escribe, con o sin materia. No es configurable.
+> * **Auditoría:** consta quién y cuándo, nunca el tipo ni el texto (tampoco en los datos de la petición).
+
 **Para qué:** que el docente anote qué observó o qué hizo con un estudiante. Completa «Estudiantes en Riesgo»: se ve quién va mal y queda escrito qué se intentó.
 
 * **Uso:** desde «Estudiantes en Riesgo», la planilla o «Mi Curso» → estudiante → «Observaciones» → escribir y guardar. En el panel y en la app.
@@ -436,10 +443,6 @@ dashboards de `web-admin/src/features/dashboard` y las vistas de `mobile/lib/fea
   - Sin fotos ni archivos.
 * **Qué ya existe:** `AlertFollowUp` guarda las notas de Dirección y del asesor ante una alerta. **Conviene una tabla propia:** esas notas van atadas a una alerta y deciden si está atendida; mezclar ambas cambiaría ese cálculo.
 * **Privacidad:** el texto puede tocar temas de salud o familia de un menor. En Auditoría debe constar el cambio, no el contenido, y el formulario debe pedir que se escriban solo hechos observados.
-* **Por decidir antes de empezar:**
-  1. ¿Los demás docentes del curso ven las observaciones, o solo el autor, el asesor y Dirección? (Propuesto: lo segundo.)
-  2. ¿Se conservan al pasar de gestión? (Propuesto: sí, visibles para Dirección y el nuevo asesor.)
-* **Trabajo:** migración, un módulo nuevo en la API, una sección en el cajón del estudiante del panel y una pantalla corta en la app.
 
 ### 9.4 Otros roles (en corto)
 
