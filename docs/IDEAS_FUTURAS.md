@@ -92,7 +92,7 @@ Al terminar cada fase se hace un resumen y se decide si se continúa. Con la tar
 | 21 | Letra más grande: ajuste de tamaño en la app | 3 | — | ✅ Hecha (2026-12-23) |
 | 22 | Landing y código: animaciones, línea de tiempo y mejoras internas | 4 | 4 y 5 | ✅ Hecha (2026-12-23) |
 | 23 | Encuestas rápidas a las familias | 4 | 8 | ✅ Hecha (2026-12-23) |
-| 24 | Portería valida carnets sin internet | 5 | 9.4 | Pendiente |
+| 24 | Portería valida carnets sin internet | 5 | 9.4 | ✅ Hecha (2026-12-23) |
 | 25 | Tareas en línea: el estudiante entrega desde la app | 6 | 8 | Pendiente |
 | 26 | Widget «Próxima clase» en la pantalla del celular | 6 | 2 | Pendiente |
 | 27 | App en quechua o aymara (necesita una persona que traduzca) | 5 | 8 | Pendiente |
@@ -483,7 +483,7 @@ dashboards de `web-admin/src/features/dashboard` y las vistas de `mobile/lib/fea
 |---|---|---|
 | Secretaría | Constancias de inscripción en PDF con un QR que las valida | 5 |
 | Secretaría | Lista de espera de inscripciones cuando el curso llega al cupo | 4 |
-| Portero | Validar QR sin conexión (lista firmada que se descarga al iniciar el turno) | 5 |
+| Portero | ✅ Validar QR sin conexión: la app guarda, cifradas, las huellas SHA-256 de los carnets vigentes (`GET /departures/offline-cards`) y las renueva cada media hora. Solo reconoce carnets: pases y salidas siguen necesitando internet | 5 |
 | Portero | ✅ Registro de visitantes (nombre, CI, a quién visita, hora de entrada y salida). Sin fotos; el C.I. es opcional y se guarda cifrado | 3 |
 | Padre | Autorizaciones y cuaderno (6.1), ✅ resumen semanal (sección 2) | — |
 | Estudiante | ✅ Agenda de exámenes y actividades con recordatorios (hecha el 2026-12-23). El docente anota en «Exámenes y tareas» (panel y app); la familia la ve en el inicio de la app, junto a eventos y feriados. El recordatorio va en el aviso de la víspera | 3 |

@@ -23,7 +23,8 @@ bool isNetworkError(DioException e) =>
 
 typedef _Copy = ({DateTime at, Object? body});
 
-/// Última copia de lo que se puede consultar sin conexión: horario, agenda, calendario y notas.
+/// Última copia de lo que se puede consultar sin conexión: horario, agenda, calendario, notas
+/// y, en portería, los carnets vigentes.
 ///
 /// Se guarda sola con cada respuesta correcta y se usa solo si falla la red; un error del
 /// servidor se muestra tal cual. Va en el almacenamiento cifrado, pertenece a una cuenta y
@@ -33,7 +34,7 @@ class OfflineCache {
 
   static final _cacheable = RegExp(
     r'^/(timetables/(my-schedule|today)|calendar-seasons/current|agenda/(mine|student/[^/]+)'
-    r'|guardians/(me|holidays)|grades/(my-grades|student/[^/]+))$',
+    r'|guardians/(me|holidays)|grades/(my-grades|student/[^/]+)|departures/offline-cards)$',
   );
 
   /// Solo valen el mismo día: son «lo de hoy».
@@ -148,6 +149,9 @@ class OfflineCache {
     if (copy == null || (_sameDay.contains(path) && !DateUtils.isSameDay(copy.at, DateTime.now()))) return null;
     return copy;
   }
+
+  /// La copia guardada de [path] y su fecha, sin pedir nada a la red.
+  static Future<({DateTime at, Object? body})?> copyOf(String path) => _find(path);
 
   /// Con sesión abierta y sin una copia reciente de [path].
   static Future<bool> needsCopy(String path, Duration maxAge) async {

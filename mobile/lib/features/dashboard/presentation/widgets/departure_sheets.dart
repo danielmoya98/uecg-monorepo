@@ -3,7 +3,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/network/api_error.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../data/models/departure_models.dart';
+import '../../data/repositories/portero_repository.dart';
 import '../providers/portero_provider.dart';
+import 'offline_card_sheet.dart';
 import 'portero_widgets.dart';
 
 /// Abre una hoja inferior con el marco del portero.
@@ -149,7 +151,7 @@ class _DepartureSheetState extends ConsumerState<DepartureSheet> {
       mainAxisSize: MainAxisSize.min,
       children: [
         const SheetHandle(),
-        _StudentHeader(student: student),
+        ScannedStudentHeader(student: student),
         const SizedBox(height: 16),
         if (r.isTemporaryPass) ...[
           _passBanner(r),
@@ -268,8 +270,8 @@ class _DepartureSheetState extends ConsumerState<DepartureSheet> {
   }
 }
 
-class _StudentHeader extends StatelessWidget {
-  const _StudentHeader({required this.student});
+class ScannedStudentHeader extends StatelessWidget {
+  const ScannedStudentHeader({super.key, required this.student});
 
   final ScannedStudent student;
 
@@ -478,6 +480,9 @@ class _HallwayCheckSheetState extends ConsumerState<HallwayCheckSheet> {
   String? _error;
   HallwayCheckResult? _result;
 
+  /// Sin internet: al menos se reconoce el carnet.
+  OfflineScanResult? _offline;
+
   @override
   void dispose() {
     _reasonCtrl.dispose();
@@ -500,6 +505,13 @@ class _HallwayCheckSheetState extends ConsumerState<HallwayCheckSheet> {
         _checking = false;
         _result = result;
       });
+    } on NoConnection {
+      final offline = await ref.read(porteroRepositoryProvider).checkOffline(widget.qrToken);
+      if (!mounted) return;
+      setState(() {
+        _checking = false;
+        _offline = offline;
+      });
     } catch (e) {
       if (!mounted) return;
       setState(() {
@@ -513,7 +525,11 @@ class _HallwayCheckSheetState extends ConsumerState<HallwayCheckSheet> {
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
     final result = _result;
+    final offline = _offline;
 
+    if (offline != null) {
+      return OfflineCardSheet(result: offline, footer: 'Sin internet no se sabe qué clase tiene ahora ni se registra el control.');
+    }
     if (result != null) {
       final noClass = result.expectedSubject.toLowerCase().startsWith('sin asignatura');
       return Column(
@@ -522,7 +538,7 @@ class _HallwayCheckSheetState extends ConsumerState<HallwayCheckSheet> {
         mainAxisSize: MainAxisSize.min,
         children: [
           const SheetHandle(),
-          _StudentHeader(student: result.student),
+          ScannedStudentHeader(student: result.student),
           const SizedBox(height: 16),
           if (result.hasHallwayPass)
             PorteroBanner(

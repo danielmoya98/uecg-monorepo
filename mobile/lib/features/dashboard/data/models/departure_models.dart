@@ -26,6 +26,33 @@ enum DepartureType {
       DepartureType.values.firstWhere((t) => t.apiValue == value?.toString(), orElse: () => DepartureType.tutorPickup);
 }
 
+/// Qué se sabe de un código escaneado sin internet, según la última lista guardada.
+enum OfflineScanStatus {
+  valid,
+
+  /// No está en la lista: falso, anulado o emitido después de guardarla.
+  unknown,
+
+  /// Pase temporal: cambia durante el día, solo se verifica con internet.
+  temporaryPass,
+
+  /// Este celular todavía no guardó ninguna lista.
+  noList,
+}
+
+class OfflineScanResult {
+  const OfflineScanResult(this.status, {this.student, this.listAt});
+
+  final OfflineScanStatus status;
+  final ScannedStudent? student;
+
+  /// Cuándo se guardó la lista.
+  final DateTime? listAt;
+
+  /// Un carnet anulado después de guardar la lista se vería vigente.
+  bool isOld(DateTime now) => listAt != null && now.difference(listAt!) > const Duration(hours: 24);
+}
+
 /// Datos del estudiante que devuelve un escaneo.
 class ScannedStudent {
   const ScannedStudent({

@@ -1,7 +1,10 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../data/models/departure_models.dart';
 import '../../data/models/visitor_models.dart';
 import '../../data/repositories/portero_repository.dart';
+import 'attendance_provider.dart' show isOfflineProvider;
 
 final porteroRepositoryProvider = Provider<PorteroRepository>((ref) => PorteroRepository());
 
@@ -16,6 +19,17 @@ final porteroSummaryProvider = FutureProvider.autoDispose<PorteroDailySummary>(
 final porteroRecentProvider = FutureProvider.autoDispose<List<DepartureRecord>>((ref) async {
   final page = await ref.read(porteroRepositoryProvider).history(limit: 5);
   return page.items;
+});
+
+/// Mantiene al día la lista de carnets para usar sin internet; su valor es la fecha de la lista.
+/// Se renueva cada media hora y al volver la conexión, mientras la app de portería está abierta.
+final offlineCardsProvider = FutureProvider.autoDispose<DateTime?>((ref) {
+  final timer = Timer(const Duration(minutes: 30), ref.invalidateSelf);
+  ref.onDispose(timer.cancel);
+  ref.listen(isOfflineProvider, (before, offline) {
+    if (before == true && !offline) ref.invalidateSelf();
+  });
+  return ref.read(porteroRepositoryProvider).refreshOfflineCards();
 });
 
 /// Visitantes de hoy.
