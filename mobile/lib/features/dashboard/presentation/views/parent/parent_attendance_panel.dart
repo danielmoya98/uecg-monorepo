@@ -166,15 +166,10 @@ class _JustificationTile extends ConsumerWidget {
                 const SizedBox(height: 3),
                 Text(item.reason, style: textTheme.bodyLarge?.copyWith(fontSize: 12.5)),
                 if (item.hasDocument)
-                  TextButton.icon(
-                    style: TextButton.styleFrom(padding: EdgeInsets.zero),
-                    onPressed: () => showDocument(
-                      context,
-                      title: 'Certificado',
-                      load: () => ref.read(guardianRepositoryProvider).getJustificationDocument(childId, item.id),
-                    ),
-                    icon: const Icon(Icons.description_outlined, size: 18),
-                    label: const Text('VER CERTIFICADO'),
+                  DocumentButton(
+                    label: 'VER CERTIFICADO',
+                    title: 'Certificado',
+                    load: () => ref.read(guardianRepositoryProvider).getJustificationDocument(childId, item.id),
                   ),
               ],
             ),

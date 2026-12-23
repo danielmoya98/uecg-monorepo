@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:uecg_app/core/documents/document_viewer.dart';
 import 'package:uecg_app/core/network/api_error.dart';
 import 'package:uecg_app/core/theme/app_theme.dart';
 import 'package:uecg_app/core/widgets/app_state_views.dart';
@@ -54,13 +55,13 @@ class GradeChangeRequestsScreen extends ConsumerWidget {
   }
 }
 
-class _RequestCard extends StatelessWidget {
+class _RequestCard extends ConsumerWidget {
   const _RequestCard({required this.item});
 
   final GradeChangeRequestModel item;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final textTheme = Theme.of(context).textTheme;
     final (label, color, soft) = switch (item.status) {
       'APPROVED' => ('APROBADA', AppTheme.success, AppTheme.successSoft),
@@ -91,6 +92,12 @@ class _RequestCard extends StatelessWidget {
           Text(changes.join('   '), style: textTheme.titleMedium?.copyWith(fontSize: 13, color: AppTheme.swissBlue, fontWeight: FontWeight.w700)),
           const SizedBox(height: 6),
           Text('Motivo: ${item.reason}', style: textTheme.bodyLarge?.copyWith(fontSize: 12)),
+          if (item.hasDocument)
+            DocumentButton(
+              label: 'VER RESPALDO',
+              title: 'Respaldo',
+              load: () => ref.read(continuousRepositoryProvider).changeRequestDocument(item.id),
+            ),
           if (item.rejectionReason != null && item.rejectionReason!.isNotEmpty)
             Padding(
               padding: const EdgeInsets.only(top: 6),

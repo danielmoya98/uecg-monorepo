@@ -128,6 +128,7 @@ const RULES: Rule[] = [
   ['PATCH', /\/grades\/extension-requests\/[^/]+\/approve$/, 'CALIFICACIONES', 'GRADE_EXTENSION_REQUEST_APPROVE', 'Aprobó una solicitud de prórroga'],
   ['PATCH', /\/grades\/extension-requests\/[^/]+\/reject$/, 'CALIFICACIONES', 'GRADE_EXTENSION_REQUEST_REJECT', 'Rechazó una solicitud de prórroga'],
   ['POST', /\/grades\/change-requests$/, 'CALIFICACIONES', 'GRADE_CHANGE_REQUEST', 'Solicitó una rectificación de nota'],
+  ['DELETE', /\/grades\/change-requests\/[^/]+\/document$/, 'CALIFICACIONES', 'GRADE_CHANGE_DOCUMENT_DELETE', 'Eliminó el respaldo de un cambio de nota'],
   ['PATCH', /\/grades\/change-requests\/[^/]+\/resolve$/, 'CALIFICACIONES', 'GRADE_CHANGE_RESOLVE', 'Resolvió una rectificación de nota'],
   ['PUT|PATCH|POST', /\/grades(\/bulk)?$/, 'CALIFICACIONES', 'GRADE_SAVE', 'Registró calificaciones'],
 
@@ -179,6 +180,7 @@ const RULES: Rule[] = [
   ['POST', /\/discipline\/records$/, 'DISCIPLINA', 'DISCIPLINE_RECORD', 'Registró una falta disciplinaria'],
   ['PATCH', /\/discipline\/records\/[^/]+\/sanction$/, 'DISCIPLINA', 'DISCIPLINE_SANCTION', 'Actualizó el estado de una sanción'],
   ['POST', /\/discipline\/citations$/, 'DISCIPLINA', 'CITATION_CREATE', 'Emitió una citación a padres'],
+  ['DELETE', /\/discipline\/citations\/[^/]+\/document$/, 'DISCIPLINA', 'CITATION_DOCUMENT_DELETE', 'Eliminó el documento de una citación'],
   ['PATCH', /\/discipline\/citations\/[^/]+\/confirm$/, 'DISCIPLINA', 'CITATION_CONFIRM', 'Confirmó una citación'],
   ['PATCH', /\/discipline\/citations\/[^/]+\/resolve$/, 'DISCIPLINA', 'CITATION_RESOLVE', 'Resolvió una citación'],
 

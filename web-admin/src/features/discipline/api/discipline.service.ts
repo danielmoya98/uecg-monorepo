@@ -61,11 +61,25 @@ export const DisciplineService = {
   },
 
   createCitation: async (
-    payload: CreateParentCitationPayload
+    payload: CreateParentCitationPayload,
+    document?: File | null
   ): Promise<ParentCitation> => {
-    const response = await api.post('/discipline/citations', payload);
+    let body: CreateParentCitationPayload | FormData = payload;
+    if (document) {
+      body = new FormData();
+      for (const [key, value] of Object.entries(payload)) if (value !== undefined) body.append(key, value);
+      body.append('file', document);
+    }
+    const response = await api.post('/discipline/citations', body, document ? { headers: { 'Content-Type': 'multipart/form-data' } } : undefined);
     const data = response.data;
     return data?.data || data;
+  },
+
+  getCitationDocument: async (id: string): Promise<Blob> =>
+    (await api.get(`/discipline/citations/${id}/document`, { responseType: 'blob' })).data,
+
+  removeCitationDocument: async (id: string) => {
+    await api.delete(`/discipline/citations/${id}/document`);
   },
 
   resolveCitation: async (

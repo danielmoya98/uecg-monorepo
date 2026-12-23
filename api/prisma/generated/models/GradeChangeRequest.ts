@@ -57,6 +57,7 @@ export type GradeChangeRequestMinAggregateOutputType = {
   resolvedAt: Date | null
   rejectionReason: string | null
   createdAt: Date | null
+  documentFileId: string | null
 }
 
 export type GradeChangeRequestMaxAggregateOutputType = {
@@ -74,6 +75,7 @@ export type GradeChangeRequestMaxAggregateOutputType = {
   resolvedAt: Date | null
   rejectionReason: string | null
   createdAt: Date | null
+  documentFileId: string | null
 }
 
 export type GradeChangeRequestCountAggregateOutputType = {
@@ -91,6 +93,7 @@ export type GradeChangeRequestCountAggregateOutputType = {
   resolvedAt: number
   rejectionReason: number
   createdAt: number
+  documentFileId: number
   _all: number
 }
 
@@ -126,6 +129,7 @@ export type GradeChangeRequestMinAggregateInputType = {
   resolvedAt?: true
   rejectionReason?: true
   createdAt?: true
+  documentFileId?: true
 }
 
 export type GradeChangeRequestMaxAggregateInputType = {
@@ -143,6 +147,7 @@ export type GradeChangeRequestMaxAggregateInputType = {
   resolvedAt?: true
   rejectionReason?: true
   createdAt?: true
+  documentFileId?: true
 }
 
 export type GradeChangeRequestCountAggregateInputType = {
@@ -160,6 +165,7 @@ export type GradeChangeRequestCountAggregateInputType = {
   resolvedAt?: true
   rejectionReason?: true
   createdAt?: true
+  documentFileId?: true
   _all?: true
 }
 
@@ -264,6 +270,7 @@ export type GradeChangeRequestGroupByOutputType = {
   resolvedAt: Date | null
   rejectionReason: string | null
   createdAt: Date
+  documentFileId: string | null
   _count: GradeChangeRequestCountAggregateOutputType | null
   _avg: GradeChangeRequestAvgAggregateOutputType | null
   _sum: GradeChangeRequestSumAggregateOutputType | null
@@ -304,6 +311,8 @@ export type GradeChangeRequestWhereInput = {
   resolvedAt?: Prisma.DateTimeNullableFilter<"GradeChangeRequest"> | Date | string | null
   rejectionReason?: Prisma.StringNullableFilter<"GradeChangeRequest"> | string | null
   createdAt?: Prisma.DateTimeFilter<"GradeChangeRequest"> | Date | string
+  documentFileId?: Prisma.StringNullableFilter<"GradeChangeRequest"> | string | null
+  documentFile?: Prisma.XOR<Prisma.StoredFileNullableScalarRelationFilter, Prisma.StoredFileWhereInput> | null
   grade?: Prisma.XOR<Prisma.GradeScalarRelationFilter, Prisma.GradeWhereInput>
 }
 
@@ -322,11 +331,14 @@ export type GradeChangeRequestOrderByWithRelationInput = {
   resolvedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   rejectionReason?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
+  documentFileId?: Prisma.SortOrderInput | Prisma.SortOrder
+  documentFile?: Prisma.StoredFileOrderByWithRelationInput
   grade?: Prisma.GradeOrderByWithRelationInput
 }
 
 export type GradeChangeRequestWhereUniqueInput = Prisma.AtLeast<{
   id?: string
+  documentFileId?: string
   AND?: Prisma.GradeChangeRequestWhereInput | Prisma.GradeChangeRequestWhereInput[]
   OR?: Prisma.GradeChangeRequestWhereInput[]
   NOT?: Prisma.GradeChangeRequestWhereInput | Prisma.GradeChangeRequestWhereInput[]
@@ -343,8 +355,9 @@ export type GradeChangeRequestWhereUniqueInput = Prisma.AtLeast<{
   resolvedAt?: Prisma.DateTimeNullableFilter<"GradeChangeRequest"> | Date | string | null
   rejectionReason?: Prisma.StringNullableFilter<"GradeChangeRequest"> | string | null
   createdAt?: Prisma.DateTimeFilter<"GradeChangeRequest"> | Date | string
+  documentFile?: Prisma.XOR<Prisma.StoredFileNullableScalarRelationFilter, Prisma.StoredFileWhereInput> | null
   grade?: Prisma.XOR<Prisma.GradeScalarRelationFilter, Prisma.GradeWhereInput>
-}, "id">
+}, "id" | "documentFileId">
 
 export type GradeChangeRequestOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
@@ -361,6 +374,7 @@ export type GradeChangeRequestOrderByWithAggregationInput = {
   resolvedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   rejectionReason?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
+  documentFileId?: Prisma.SortOrderInput | Prisma.SortOrder
   _count?: Prisma.GradeChangeRequestCountOrderByAggregateInput
   _avg?: Prisma.GradeChangeRequestAvgOrderByAggregateInput
   _max?: Prisma.GradeChangeRequestMaxOrderByAggregateInput
@@ -386,6 +400,7 @@ export type GradeChangeRequestScalarWhereWithAggregatesInput = {
   resolvedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"GradeChangeRequest"> | Date | string | null
   rejectionReason?: Prisma.StringNullableWithAggregatesFilter<"GradeChangeRequest"> | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"GradeChangeRequest"> | Date | string
+  documentFileId?: Prisma.StringNullableWithAggregatesFilter<"GradeChangeRequest"> | string | null
 }
 
 export type GradeChangeRequestCreateInput = {
@@ -402,6 +417,7 @@ export type GradeChangeRequestCreateInput = {
   resolvedAt?: Date | string | null
   rejectionReason?: string | null
   createdAt?: Date | string
+  documentFile?: Prisma.StoredFileCreateNestedOneWithoutGradeChangeInput
   grade: Prisma.GradeCreateNestedOneWithoutGradeChangeRequestsInput
 }
 
@@ -420,6 +436,7 @@ export type GradeChangeRequestUncheckedCreateInput = {
   resolvedAt?: Date | string | null
   rejectionReason?: string | null
   createdAt?: Date | string
+  documentFileId?: string | null
 }
 
 export type GradeChangeRequestUpdateInput = {
@@ -436,6 +453,7 @@ export type GradeChangeRequestUpdateInput = {
   resolvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   rejectionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  documentFile?: Prisma.StoredFileUpdateOneWithoutGradeChangeNestedInput
   grade?: Prisma.GradeUpdateOneRequiredWithoutGradeChangeRequestsNestedInput
 }
 
@@ -454,6 +472,7 @@ export type GradeChangeRequestUncheckedUpdateInput = {
   resolvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   rejectionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  documentFileId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type GradeChangeRequestCreateManyInput = {
@@ -471,6 +490,7 @@ export type GradeChangeRequestCreateManyInput = {
   resolvedAt?: Date | string | null
   rejectionReason?: string | null
   createdAt?: Date | string
+  documentFileId?: string | null
 }
 
 export type GradeChangeRequestUpdateManyMutationInput = {
@@ -504,6 +524,7 @@ export type GradeChangeRequestUncheckedUpdateManyInput = {
   resolvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   rejectionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  documentFileId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type GradeChangeRequestListRelationFilter = {
@@ -531,6 +552,7 @@ export type GradeChangeRequestCountOrderByAggregateInput = {
   resolvedAt?: Prisma.SortOrder
   rejectionReason?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
+  documentFileId?: Prisma.SortOrder
 }
 
 export type GradeChangeRequestAvgOrderByAggregateInput = {
@@ -556,6 +578,7 @@ export type GradeChangeRequestMaxOrderByAggregateInput = {
   resolvedAt?: Prisma.SortOrder
   rejectionReason?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
+  documentFileId?: Prisma.SortOrder
 }
 
 export type GradeChangeRequestMinOrderByAggregateInput = {
@@ -573,6 +596,7 @@ export type GradeChangeRequestMinOrderByAggregateInput = {
   resolvedAt?: Prisma.SortOrder
   rejectionReason?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
+  documentFileId?: Prisma.SortOrder
 }
 
 export type GradeChangeRequestSumOrderByAggregateInput = {
@@ -581,6 +605,11 @@ export type GradeChangeRequestSumOrderByAggregateInput = {
   proposedHacer?: Prisma.SortOrder
   proposedAuto?: Prisma.SortOrder
   proposedRecovery?: Prisma.SortOrder
+}
+
+export type GradeChangeRequestNullableScalarRelationFilter = {
+  is?: Prisma.GradeChangeRequestWhereInput | null
+  isNot?: Prisma.GradeChangeRequestWhereInput | null
 }
 
 export type GradeChangeRequestCreateNestedManyWithoutGradeInput = {
@@ -625,6 +654,38 @@ export type GradeChangeRequestUncheckedUpdateManyWithoutGradeNestedInput = {
   deleteMany?: Prisma.GradeChangeRequestScalarWhereInput | Prisma.GradeChangeRequestScalarWhereInput[]
 }
 
+export type GradeChangeRequestCreateNestedOneWithoutDocumentFileInput = {
+  create?: Prisma.XOR<Prisma.GradeChangeRequestCreateWithoutDocumentFileInput, Prisma.GradeChangeRequestUncheckedCreateWithoutDocumentFileInput>
+  connectOrCreate?: Prisma.GradeChangeRequestCreateOrConnectWithoutDocumentFileInput
+  connect?: Prisma.GradeChangeRequestWhereUniqueInput
+}
+
+export type GradeChangeRequestUncheckedCreateNestedOneWithoutDocumentFileInput = {
+  create?: Prisma.XOR<Prisma.GradeChangeRequestCreateWithoutDocumentFileInput, Prisma.GradeChangeRequestUncheckedCreateWithoutDocumentFileInput>
+  connectOrCreate?: Prisma.GradeChangeRequestCreateOrConnectWithoutDocumentFileInput
+  connect?: Prisma.GradeChangeRequestWhereUniqueInput
+}
+
+export type GradeChangeRequestUpdateOneWithoutDocumentFileNestedInput = {
+  create?: Prisma.XOR<Prisma.GradeChangeRequestCreateWithoutDocumentFileInput, Prisma.GradeChangeRequestUncheckedCreateWithoutDocumentFileInput>
+  connectOrCreate?: Prisma.GradeChangeRequestCreateOrConnectWithoutDocumentFileInput
+  upsert?: Prisma.GradeChangeRequestUpsertWithoutDocumentFileInput
+  disconnect?: Prisma.GradeChangeRequestWhereInput | boolean
+  delete?: Prisma.GradeChangeRequestWhereInput | boolean
+  connect?: Prisma.GradeChangeRequestWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.GradeChangeRequestUpdateToOneWithWhereWithoutDocumentFileInput, Prisma.GradeChangeRequestUpdateWithoutDocumentFileInput>, Prisma.GradeChangeRequestUncheckedUpdateWithoutDocumentFileInput>
+}
+
+export type GradeChangeRequestUncheckedUpdateOneWithoutDocumentFileNestedInput = {
+  create?: Prisma.XOR<Prisma.GradeChangeRequestCreateWithoutDocumentFileInput, Prisma.GradeChangeRequestUncheckedCreateWithoutDocumentFileInput>
+  connectOrCreate?: Prisma.GradeChangeRequestCreateOrConnectWithoutDocumentFileInput
+  upsert?: Prisma.GradeChangeRequestUpsertWithoutDocumentFileInput
+  disconnect?: Prisma.GradeChangeRequestWhereInput | boolean
+  delete?: Prisma.GradeChangeRequestWhereInput | boolean
+  connect?: Prisma.GradeChangeRequestWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.GradeChangeRequestUpdateToOneWithWhereWithoutDocumentFileInput, Prisma.GradeChangeRequestUpdateWithoutDocumentFileInput>, Prisma.GradeChangeRequestUncheckedUpdateWithoutDocumentFileInput>
+}
+
 export type GradeChangeRequestCreateWithoutGradeInput = {
   id?: string
   requestedById: string
@@ -639,6 +700,7 @@ export type GradeChangeRequestCreateWithoutGradeInput = {
   resolvedAt?: Date | string | null
   rejectionReason?: string | null
   createdAt?: Date | string
+  documentFile?: Prisma.StoredFileCreateNestedOneWithoutGradeChangeInput
 }
 
 export type GradeChangeRequestUncheckedCreateWithoutGradeInput = {
@@ -655,6 +717,7 @@ export type GradeChangeRequestUncheckedCreateWithoutGradeInput = {
   resolvedAt?: Date | string | null
   rejectionReason?: string | null
   createdAt?: Date | string
+  documentFileId?: string | null
 }
 
 export type GradeChangeRequestCreateOrConnectWithoutGradeInput = {
@@ -701,6 +764,91 @@ export type GradeChangeRequestScalarWhereInput = {
   resolvedAt?: Prisma.DateTimeNullableFilter<"GradeChangeRequest"> | Date | string | null
   rejectionReason?: Prisma.StringNullableFilter<"GradeChangeRequest"> | string | null
   createdAt?: Prisma.DateTimeFilter<"GradeChangeRequest"> | Date | string
+  documentFileId?: Prisma.StringNullableFilter<"GradeChangeRequest"> | string | null
+}
+
+export type GradeChangeRequestCreateWithoutDocumentFileInput = {
+  id?: string
+  requestedById: string
+  approvedById?: string | null
+  reason: string
+  proposedSer?: number | null
+  proposedSaber?: number | null
+  proposedHacer?: number | null
+  proposedAuto?: number | null
+  proposedRecovery?: number | null
+  status?: $Enums.UpdateRequestStatus
+  resolvedAt?: Date | string | null
+  rejectionReason?: string | null
+  createdAt?: Date | string
+  grade: Prisma.GradeCreateNestedOneWithoutGradeChangeRequestsInput
+}
+
+export type GradeChangeRequestUncheckedCreateWithoutDocumentFileInput = {
+  id?: string
+  gradeId: string
+  requestedById: string
+  approvedById?: string | null
+  reason: string
+  proposedSer?: number | null
+  proposedSaber?: number | null
+  proposedHacer?: number | null
+  proposedAuto?: number | null
+  proposedRecovery?: number | null
+  status?: $Enums.UpdateRequestStatus
+  resolvedAt?: Date | string | null
+  rejectionReason?: string | null
+  createdAt?: Date | string
+}
+
+export type GradeChangeRequestCreateOrConnectWithoutDocumentFileInput = {
+  where: Prisma.GradeChangeRequestWhereUniqueInput
+  create: Prisma.XOR<Prisma.GradeChangeRequestCreateWithoutDocumentFileInput, Prisma.GradeChangeRequestUncheckedCreateWithoutDocumentFileInput>
+}
+
+export type GradeChangeRequestUpsertWithoutDocumentFileInput = {
+  update: Prisma.XOR<Prisma.GradeChangeRequestUpdateWithoutDocumentFileInput, Prisma.GradeChangeRequestUncheckedUpdateWithoutDocumentFileInput>
+  create: Prisma.XOR<Prisma.GradeChangeRequestCreateWithoutDocumentFileInput, Prisma.GradeChangeRequestUncheckedCreateWithoutDocumentFileInput>
+  where?: Prisma.GradeChangeRequestWhereInput
+}
+
+export type GradeChangeRequestUpdateToOneWithWhereWithoutDocumentFileInput = {
+  where?: Prisma.GradeChangeRequestWhereInput
+  data: Prisma.XOR<Prisma.GradeChangeRequestUpdateWithoutDocumentFileInput, Prisma.GradeChangeRequestUncheckedUpdateWithoutDocumentFileInput>
+}
+
+export type GradeChangeRequestUpdateWithoutDocumentFileInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  requestedById?: Prisma.StringFieldUpdateOperationsInput | string
+  approvedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reason?: Prisma.StringFieldUpdateOperationsInput | string
+  proposedSer?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  proposedSaber?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  proposedHacer?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  proposedAuto?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  proposedRecovery?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  status?: Prisma.EnumUpdateRequestStatusFieldUpdateOperationsInput | $Enums.UpdateRequestStatus
+  resolvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  rejectionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  grade?: Prisma.GradeUpdateOneRequiredWithoutGradeChangeRequestsNestedInput
+}
+
+export type GradeChangeRequestUncheckedUpdateWithoutDocumentFileInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  gradeId?: Prisma.StringFieldUpdateOperationsInput | string
+  requestedById?: Prisma.StringFieldUpdateOperationsInput | string
+  approvedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reason?: Prisma.StringFieldUpdateOperationsInput | string
+  proposedSer?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  proposedSaber?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  proposedHacer?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  proposedAuto?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  proposedRecovery?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  status?: Prisma.EnumUpdateRequestStatusFieldUpdateOperationsInput | $Enums.UpdateRequestStatus
+  resolvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  rejectionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type GradeChangeRequestCreateManyGradeInput = {
@@ -717,6 +865,7 @@ export type GradeChangeRequestCreateManyGradeInput = {
   resolvedAt?: Date | string | null
   rejectionReason?: string | null
   createdAt?: Date | string
+  documentFileId?: string | null
 }
 
 export type GradeChangeRequestUpdateWithoutGradeInput = {
@@ -733,6 +882,7 @@ export type GradeChangeRequestUpdateWithoutGradeInput = {
   resolvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   rejectionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  documentFile?: Prisma.StoredFileUpdateOneWithoutGradeChangeNestedInput
 }
 
 export type GradeChangeRequestUncheckedUpdateWithoutGradeInput = {
@@ -749,6 +899,7 @@ export type GradeChangeRequestUncheckedUpdateWithoutGradeInput = {
   resolvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   rejectionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  documentFileId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type GradeChangeRequestUncheckedUpdateManyWithoutGradeInput = {
@@ -765,6 +916,7 @@ export type GradeChangeRequestUncheckedUpdateManyWithoutGradeInput = {
   resolvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   rejectionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  documentFileId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 
@@ -784,6 +936,8 @@ export type GradeChangeRequestSelect<ExtArgs extends runtime.Types.Extensions.In
   resolvedAt?: boolean
   rejectionReason?: boolean
   createdAt?: boolean
+  documentFileId?: boolean
+  documentFile?: boolean | Prisma.GradeChangeRequest$documentFileArgs<ExtArgs>
   grade?: boolean | Prisma.GradeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["gradeChangeRequest"]>
 
@@ -802,6 +956,8 @@ export type GradeChangeRequestSelectCreateManyAndReturn<ExtArgs extends runtime.
   resolvedAt?: boolean
   rejectionReason?: boolean
   createdAt?: boolean
+  documentFileId?: boolean
+  documentFile?: boolean | Prisma.GradeChangeRequest$documentFileArgs<ExtArgs>
   grade?: boolean | Prisma.GradeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["gradeChangeRequest"]>
 
@@ -820,6 +976,8 @@ export type GradeChangeRequestSelectUpdateManyAndReturn<ExtArgs extends runtime.
   resolvedAt?: boolean
   rejectionReason?: boolean
   createdAt?: boolean
+  documentFileId?: boolean
+  documentFile?: boolean | Prisma.GradeChangeRequest$documentFileArgs<ExtArgs>
   grade?: boolean | Prisma.GradeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["gradeChangeRequest"]>
 
@@ -838,22 +996,27 @@ export type GradeChangeRequestSelectScalar = {
   resolvedAt?: boolean
   rejectionReason?: boolean
   createdAt?: boolean
+  documentFileId?: boolean
 }
 
-export type GradeChangeRequestOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "gradeId" | "requestedById" | "approvedById" | "reason" | "proposedSer" | "proposedSaber" | "proposedHacer" | "proposedAuto" | "proposedRecovery" | "status" | "resolvedAt" | "rejectionReason" | "createdAt", ExtArgs["result"]["gradeChangeRequest"]>
+export type GradeChangeRequestOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "gradeId" | "requestedById" | "approvedById" | "reason" | "proposedSer" | "proposedSaber" | "proposedHacer" | "proposedAuto" | "proposedRecovery" | "status" | "resolvedAt" | "rejectionReason" | "createdAt" | "documentFileId", ExtArgs["result"]["gradeChangeRequest"]>
 export type GradeChangeRequestInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  documentFile?: boolean | Prisma.GradeChangeRequest$documentFileArgs<ExtArgs>
   grade?: boolean | Prisma.GradeDefaultArgs<ExtArgs>
 }
 export type GradeChangeRequestIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  documentFile?: boolean | Prisma.GradeChangeRequest$documentFileArgs<ExtArgs>
   grade?: boolean | Prisma.GradeDefaultArgs<ExtArgs>
 }
 export type GradeChangeRequestIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  documentFile?: boolean | Prisma.GradeChangeRequest$documentFileArgs<ExtArgs>
   grade?: boolean | Prisma.GradeDefaultArgs<ExtArgs>
 }
 
 export type $GradeChangeRequestPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "GradeChangeRequest"
   objects: {
+    documentFile: Prisma.$StoredFilePayload<ExtArgs> | null
     grade: Prisma.$GradePayload<ExtArgs>
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
@@ -871,6 +1034,10 @@ export type $GradeChangeRequestPayload<ExtArgs extends runtime.Types.Extensions.
     resolvedAt: Date | null
     rejectionReason: string | null
     createdAt: Date
+    /**
+     * Respaldo del docente (opcional). La familia no lo ve.
+     */
+    documentFileId: string | null
   }, ExtArgs["result"]["gradeChangeRequest"]>
   composites: {}
 }
@@ -1265,6 +1432,7 @@ readonly fields: GradeChangeRequestFieldRefs;
  */
 export interface Prisma__GradeChangeRequestClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
+  documentFile<T extends Prisma.GradeChangeRequest$documentFileArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.GradeChangeRequest$documentFileArgs<ExtArgs>>): Prisma.Prisma__StoredFileClient<runtime.Types.Result.GetResult<Prisma.$StoredFilePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   grade<T extends Prisma.GradeDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.GradeDefaultArgs<ExtArgs>>): Prisma.Prisma__GradeClient<runtime.Types.Result.GetResult<Prisma.$GradePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
@@ -1309,6 +1477,7 @@ export interface GradeChangeRequestFieldRefs {
   readonly resolvedAt: Prisma.FieldRef<"GradeChangeRequest", 'DateTime'>
   readonly rejectionReason: Prisma.FieldRef<"GradeChangeRequest", 'String'>
   readonly createdAt: Prisma.FieldRef<"GradeChangeRequest", 'DateTime'>
+  readonly documentFileId: Prisma.FieldRef<"GradeChangeRequest", 'String'>
 }
     
 
@@ -1707,6 +1876,25 @@ export type GradeChangeRequestDeleteManyArgs<ExtArgs extends runtime.Types.Exten
    * Limit how many GradeChangeRequests to delete.
    */
   limit?: number
+}
+
+/**
+ * GradeChangeRequest.documentFile
+ */
+export type GradeChangeRequest$documentFileArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the StoredFile
+   */
+  select?: Prisma.StoredFileSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the StoredFile
+   */
+  omit?: Prisma.StoredFileOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.StoredFileInclude<ExtArgs> | null
+  where?: Prisma.StoredFileWhereInput
 }
 
 /**

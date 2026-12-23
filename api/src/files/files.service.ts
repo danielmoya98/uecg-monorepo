@@ -13,7 +13,11 @@ import { type CleanDocument, cleanDocument } from "./document";
 import { FileStorage } from "./storage/file-storage";
 
 /** De qué módulo es el archivo. */
-export type FileKind = "JUSTIFICATION" | "WEBSITE";
+export type FileKind =
+  | "JUSTIFICATION"
+  | "CITATION"
+  | "GRADE_CHANGE"
+  | "WEBSITE";
 
 const DAY = 86_400_000;
 
@@ -107,11 +111,13 @@ export class FilesService {
             justification: null,
             createdAt: unattached,
           },
+          { kind: "CITATION", citation: null, createdAt: unattached },
+          { kind: "GRADE_CHANGE", gradeChange: null, createdAt: unattached },
           { kind: "WEBSITE", websitePhoto: null, createdAt: unattached },
           ...(days > 0
             ? [
                 {
-                  kind: "JUSTIFICATION",
+                  kind: { not: "WEBSITE" },
                   createdAt: { lt: new Date(Date.now() - days * DAY) },
                 },
               ]

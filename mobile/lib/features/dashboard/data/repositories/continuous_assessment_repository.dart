@@ -1,4 +1,7 @@
+import 'dart:typed_data';
+
 import 'package:dio/dio.dart';
+import 'package:uecg_app/core/documents/document_viewer.dart';
 import 'package:uecg_app/core/network/api_client.dart';
 import 'package:uecg_app/core/network/api_error.dart';
 import '../models/continuous_models.dart';
@@ -107,17 +110,31 @@ class ContinuousAssessmentRepository {
     int? saber,
     int? hacer,
     int? auto,
+    Uint8List? document,
   }) =>
       _guard('No se pudo enviar la solicitud de cambio', () async {
-        await _dio.post('/grades/change-requests', data: {
+        final fields = {
           'gradeId': gradeId,
           'reason': reason.trim(),
           if (ser != null) 'proposedSer': ser,
           if (saber != null) 'proposedSaber': saber,
           if (hacer != null) 'proposedHacer': hacer,
           if (auto != null) 'proposedAuto': auto,
-        });
+        };
+        await _dio.post(
+          '/grades/change-requests',
+          data: document == null
+              ? fields
+              : FormData.fromMap({
+                  ...fields,
+                  // La API reconoce el tipo por el contenido; el nombre no importa.
+                  'file': MultipartFile.fromBytes(document, filename: 'respaldo'),
+                }),
+        );
       });
+
+  /// Respaldo que el docente adjuntó a su solicitud.
+  Future<Uint8List> changeRequestDocument(String id) => fetchDocument(_dio, '/grades/change-requests/$id/document');
 
   Future<List<GradeChangeRequestModel>> myChangeRequests() =>
       _guard('No se pudieron cargar tus solicitudes de cambio', () async {

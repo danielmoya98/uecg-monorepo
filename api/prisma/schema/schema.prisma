@@ -1241,6 +1241,10 @@ model GradeChangeRequest {
   rejectionReason String?             @map("rejection_reason") @db.Text
   createdAt       DateTime            @default(now()) @map("created_at")
 
+  /// Respaldo del docente (opcional). La familia no lo ve.
+  documentFileId String?     @unique @map("document_file_id")
+  documentFile   StoredFile? @relation(fields: [documentFileId], references: [id], onDelete: SetNull)
+
   grade Grade @relation(fields: [gradeId], references: [id])
 
   @@index([gradeId, status])
@@ -1589,6 +1593,10 @@ model ParentCitation {
   createdAt            DateTime       @default(now()) @map("created_at")
   updatedAt            DateTime       @updatedAt @map("updated_at")
 
+  /// Documento que se adjuntó al citar (opcional). El tutor lo abre desde la app.
+  documentFileId String?     @unique @map("document_file_id")
+  documentFile   StoredFile? @relation(fields: [documentFileId], references: [id], onDelete: SetNull)
+
   student            Student             @relation(fields: [studentId], references: [id], onDelete: Cascade)
   guardian           Guardian?           @relation(fields: [guardianId], references: [id])
   issuedBy           User                @relation("IssuedCitations", fields: [issuedById], references: [id])
@@ -1807,7 +1815,7 @@ model StudentObservation {
 /// Excepción a «privado»: las de WEBSITE se muestran en la landing.
 model StoredFile {
   id           String   @id @default(uuid())
-  kind         String   @db.VarChar(30) // JUSTIFICATION | WEBSITE
+  kind         String   @db.VarChar(30) // JUSTIFICATION | CITATION | GRADE_CHANGE | WEBSITE
   storageKey   String   @unique @map("storage_key")
   contentType  String   @map("content_type") @db.VarChar(60)
   size         Int
@@ -1816,6 +1824,8 @@ model StoredFile {
   createdAt    DateTime @default(now()) @map("created_at")
 
   justification AttendanceJustification?
+  citation      ParentCitation?
+  gradeChange   GradeChangeRequest?
   websitePhoto  WebsitePhoto?
 
   @@index([kind, createdAt])

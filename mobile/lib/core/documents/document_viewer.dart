@@ -115,3 +115,20 @@ class _Failure extends StatelessWidget {
     );
   }
 }
+
+/// Botón de una tarjeta para abrir su documento adjunto.
+class DocumentButton extends StatelessWidget {
+  const DocumentButton({super.key, required this.label, required this.title, required this.load});
+
+  final String label;
+  final String title;
+  final Future<Uint8List> Function() load;
+
+  @override
+  Widget build(BuildContext context) => TextButton.icon(
+        style: TextButton.styleFrom(padding: EdgeInsets.zero),
+        onPressed: () => showDocument(context, title: title, load: load),
+        icon: const Icon(Icons.description_outlined, size: 18),
+        label: Text(label),
+      );
+}

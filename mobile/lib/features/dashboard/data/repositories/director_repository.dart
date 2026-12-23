@@ -43,9 +43,13 @@ class DirectorRepository {
     return list..sort((a, b) => (a.createdAt ?? epoch).compareTo(b.createdAt ?? epoch));
   }
 
-  /// Certificado adjunto a una justificación.
-  Future<Uint8List> justificationDocument(String id) =>
-      fetchDocument(_dio, '/attendance/justifications/$id/document');
+  /// Certificado de una justificación o respaldo de un cambio de nota.
+  Future<Uint8List> document(PendingRequest r) => fetchDocument(
+        _dio,
+        r.kind == RequestKind.gradeChange
+            ? '/grades/change-requests/${r.id}/document'
+            : '/attendance/justifications/${r.id}/document',
+      );
 
   /// [note] es el motivo del rechazo; [until], el plazo que se concede en una prórroga.
   Future<void> resolve(PendingRequest r, {required bool approve, String note = '', DateTime? until}) {

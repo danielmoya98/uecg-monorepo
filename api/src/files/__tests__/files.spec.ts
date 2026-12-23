@@ -163,12 +163,12 @@ describe("FilesService en la carpeta local", () => {
     delete process.env.FILES_RETENTION_DAYS;
     await files.cleanUp();
     const rules = () => prisma.storedFile.findMany.mock.lastCall[0].where.OR;
-    expect(rules()).toHaveLength(2);
+    expect(rules()).toHaveLength(4);
     process.env.FILES_RETENTION_DAYS = "365";
     await files.cleanUp();
-    expect(rules()).toHaveLength(3);
+    expect(rules()).toHaveLength(5);
     // Las fotos de la landing no vencen.
-    expect(rules()[2].kind).toBe("JUSTIFICATION");
+    expect(rules()[4].kind).toEqual({ not: "WEBSITE" });
     delete process.env.FILES_RETENTION_DAYS;
   });
 

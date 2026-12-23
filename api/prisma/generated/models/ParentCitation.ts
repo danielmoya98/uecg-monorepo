@@ -43,6 +43,7 @@ export type ParentCitationMinAggregateOutputType = {
   attendedAt: Date | null
   createdAt: Date | null
   updatedAt: Date | null
+  documentFileId: string | null
 }
 
 export type ParentCitationMaxAggregateOutputType = {
@@ -64,6 +65,7 @@ export type ParentCitationMaxAggregateOutputType = {
   attendedAt: Date | null
   createdAt: Date | null
   updatedAt: Date | null
+  documentFileId: string | null
 }
 
 export type ParentCitationCountAggregateOutputType = {
@@ -85,6 +87,7 @@ export type ParentCitationCountAggregateOutputType = {
   attendedAt: number
   createdAt: number
   updatedAt: number
+  documentFileId: number
   _all: number
 }
 
@@ -108,6 +111,7 @@ export type ParentCitationMinAggregateInputType = {
   attendedAt?: true
   createdAt?: true
   updatedAt?: true
+  documentFileId?: true
 }
 
 export type ParentCitationMaxAggregateInputType = {
@@ -129,6 +133,7 @@ export type ParentCitationMaxAggregateInputType = {
   attendedAt?: true
   createdAt?: true
   updatedAt?: true
+  documentFileId?: true
 }
 
 export type ParentCitationCountAggregateInputType = {
@@ -150,6 +155,7 @@ export type ParentCitationCountAggregateInputType = {
   attendedAt?: true
   createdAt?: true
   updatedAt?: true
+  documentFileId?: true
   _all?: true
 }
 
@@ -244,6 +250,7 @@ export type ParentCitationGroupByOutputType = {
   attendedAt: Date | null
   createdAt: Date
   updatedAt: Date
+  documentFileId: string | null
   _count: ParentCitationCountAggregateOutputType | null
   _min: ParentCitationMinAggregateOutputType | null
   _max: ParentCitationMaxAggregateOutputType | null
@@ -286,6 +293,8 @@ export type ParentCitationWhereInput = {
   attendedAt?: Prisma.DateTimeNullableFilter<"ParentCitation"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"ParentCitation"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"ParentCitation"> | Date | string
+  documentFileId?: Prisma.StringNullableFilter<"ParentCitation"> | string | null
+  documentFile?: Prisma.XOR<Prisma.StoredFileNullableScalarRelationFilter, Prisma.StoredFileWhereInput> | null
   student?: Prisma.XOR<Prisma.StudentScalarRelationFilter, Prisma.StudentWhereInput>
   guardian?: Prisma.XOR<Prisma.GuardianNullableScalarRelationFilter, Prisma.GuardianWhereInput> | null
   issuedBy?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
@@ -311,6 +320,8 @@ export type ParentCitationOrderByWithRelationInput = {
   attendedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  documentFileId?: Prisma.SortOrderInput | Prisma.SortOrder
+  documentFile?: Prisma.StoredFileOrderByWithRelationInput
   student?: Prisma.StudentOrderByWithRelationInput
   guardian?: Prisma.GuardianOrderByWithRelationInput
   issuedBy?: Prisma.UserOrderByWithRelationInput
@@ -320,6 +331,7 @@ export type ParentCitationOrderByWithRelationInput = {
 export type ParentCitationWhereUniqueInput = Prisma.AtLeast<{
   id?: string
   citationNumber?: string
+  documentFileId?: string
   AND?: Prisma.ParentCitationWhereInput | Prisma.ParentCitationWhereInput[]
   OR?: Prisma.ParentCitationWhereInput[]
   NOT?: Prisma.ParentCitationWhereInput | Prisma.ParentCitationWhereInput[]
@@ -339,11 +351,12 @@ export type ParentCitationWhereUniqueInput = Prisma.AtLeast<{
   attendedAt?: Prisma.DateTimeNullableFilter<"ParentCitation"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"ParentCitation"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"ParentCitation"> | Date | string
+  documentFile?: Prisma.XOR<Prisma.StoredFileNullableScalarRelationFilter, Prisma.StoredFileWhereInput> | null
   student?: Prisma.XOR<Prisma.StudentScalarRelationFilter, Prisma.StudentWhereInput>
   guardian?: Prisma.XOR<Prisma.GuardianNullableScalarRelationFilter, Prisma.GuardianWhereInput> | null
   issuedBy?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
   disciplinaryRecord?: Prisma.XOR<Prisma.DisciplinaryRecordNullableScalarRelationFilter, Prisma.DisciplinaryRecordWhereInput> | null
-}, "id" | "citationNumber">
+}, "id" | "citationNumber" | "documentFileId">
 
 export type ParentCitationOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
@@ -364,6 +377,7 @@ export type ParentCitationOrderByWithAggregationInput = {
   attendedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  documentFileId?: Prisma.SortOrderInput | Prisma.SortOrder
   _count?: Prisma.ParentCitationCountOrderByAggregateInput
   _max?: Prisma.ParentCitationMaxOrderByAggregateInput
   _min?: Prisma.ParentCitationMinOrderByAggregateInput
@@ -391,6 +405,7 @@ export type ParentCitationScalarWhereWithAggregatesInput = {
   attendedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"ParentCitation"> | Date | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"ParentCitation"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"ParentCitation"> | Date | string
+  documentFileId?: Prisma.StringNullableWithAggregatesFilter<"ParentCitation"> | string | null
 }
 
 export type ParentCitationCreateInput = {
@@ -408,6 +423,7 @@ export type ParentCitationCreateInput = {
   attendedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  documentFile?: Prisma.StoredFileCreateNestedOneWithoutCitationInput
   student: Prisma.StudentCreateNestedOneWithoutCitationsInput
   guardian?: Prisma.GuardianCreateNestedOneWithoutCitationsInput
   issuedBy: Prisma.UserCreateNestedOneWithoutIssuedCitationsInput
@@ -433,6 +449,7 @@ export type ParentCitationUncheckedCreateInput = {
   attendedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  documentFileId?: string | null
 }
 
 export type ParentCitationUpdateInput = {
@@ -450,6 +467,7 @@ export type ParentCitationUpdateInput = {
   attendedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  documentFile?: Prisma.StoredFileUpdateOneWithoutCitationNestedInput
   student?: Prisma.StudentUpdateOneRequiredWithoutCitationsNestedInput
   guardian?: Prisma.GuardianUpdateOneWithoutCitationsNestedInput
   issuedBy?: Prisma.UserUpdateOneRequiredWithoutIssuedCitationsNestedInput
@@ -475,6 +493,7 @@ export type ParentCitationUncheckedUpdateInput = {
   attendedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  documentFileId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type ParentCitationCreateManyInput = {
@@ -496,6 +515,7 @@ export type ParentCitationCreateManyInput = {
   attendedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  documentFileId?: string | null
 }
 
 export type ParentCitationUpdateManyMutationInput = {
@@ -534,6 +554,7 @@ export type ParentCitationUncheckedUpdateManyInput = {
   attendedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  documentFileId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type ParentCitationListRelationFilter = {
@@ -565,6 +586,7 @@ export type ParentCitationCountOrderByAggregateInput = {
   attendedAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  documentFileId?: Prisma.SortOrder
 }
 
 export type ParentCitationMaxOrderByAggregateInput = {
@@ -586,6 +608,7 @@ export type ParentCitationMaxOrderByAggregateInput = {
   attendedAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  documentFileId?: Prisma.SortOrder
 }
 
 export type ParentCitationMinOrderByAggregateInput = {
@@ -607,6 +630,12 @@ export type ParentCitationMinOrderByAggregateInput = {
   attendedAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  documentFileId?: Prisma.SortOrder
+}
+
+export type ParentCitationNullableScalarRelationFilter = {
+  is?: Prisma.ParentCitationWhereInput | null
+  isNot?: Prisma.ParentCitationWhereInput | null
 }
 
 export type ParentCitationCreateNestedManyWithoutIssuedByInput = {
@@ -785,6 +814,38 @@ export type EnumCitationStatusFieldUpdateOperationsInput = {
   set?: $Enums.CitationStatus
 }
 
+export type ParentCitationCreateNestedOneWithoutDocumentFileInput = {
+  create?: Prisma.XOR<Prisma.ParentCitationCreateWithoutDocumentFileInput, Prisma.ParentCitationUncheckedCreateWithoutDocumentFileInput>
+  connectOrCreate?: Prisma.ParentCitationCreateOrConnectWithoutDocumentFileInput
+  connect?: Prisma.ParentCitationWhereUniqueInput
+}
+
+export type ParentCitationUncheckedCreateNestedOneWithoutDocumentFileInput = {
+  create?: Prisma.XOR<Prisma.ParentCitationCreateWithoutDocumentFileInput, Prisma.ParentCitationUncheckedCreateWithoutDocumentFileInput>
+  connectOrCreate?: Prisma.ParentCitationCreateOrConnectWithoutDocumentFileInput
+  connect?: Prisma.ParentCitationWhereUniqueInput
+}
+
+export type ParentCitationUpdateOneWithoutDocumentFileNestedInput = {
+  create?: Prisma.XOR<Prisma.ParentCitationCreateWithoutDocumentFileInput, Prisma.ParentCitationUncheckedCreateWithoutDocumentFileInput>
+  connectOrCreate?: Prisma.ParentCitationCreateOrConnectWithoutDocumentFileInput
+  upsert?: Prisma.ParentCitationUpsertWithoutDocumentFileInput
+  disconnect?: Prisma.ParentCitationWhereInput | boolean
+  delete?: Prisma.ParentCitationWhereInput | boolean
+  connect?: Prisma.ParentCitationWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.ParentCitationUpdateToOneWithWhereWithoutDocumentFileInput, Prisma.ParentCitationUpdateWithoutDocumentFileInput>, Prisma.ParentCitationUncheckedUpdateWithoutDocumentFileInput>
+}
+
+export type ParentCitationUncheckedUpdateOneWithoutDocumentFileNestedInput = {
+  create?: Prisma.XOR<Prisma.ParentCitationCreateWithoutDocumentFileInput, Prisma.ParentCitationUncheckedCreateWithoutDocumentFileInput>
+  connectOrCreate?: Prisma.ParentCitationCreateOrConnectWithoutDocumentFileInput
+  upsert?: Prisma.ParentCitationUpsertWithoutDocumentFileInput
+  disconnect?: Prisma.ParentCitationWhereInput | boolean
+  delete?: Prisma.ParentCitationWhereInput | boolean
+  connect?: Prisma.ParentCitationWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.ParentCitationUpdateToOneWithWhereWithoutDocumentFileInput, Prisma.ParentCitationUpdateWithoutDocumentFileInput>, Prisma.ParentCitationUncheckedUpdateWithoutDocumentFileInput>
+}
+
 export type ParentCitationCreateWithoutIssuedByInput = {
   id?: string
   citationNumber: string
@@ -800,6 +861,7 @@ export type ParentCitationCreateWithoutIssuedByInput = {
   attendedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  documentFile?: Prisma.StoredFileCreateNestedOneWithoutCitationInput
   student: Prisma.StudentCreateNestedOneWithoutCitationsInput
   guardian?: Prisma.GuardianCreateNestedOneWithoutCitationsInput
   disciplinaryRecord?: Prisma.DisciplinaryRecordCreateNestedOneWithoutCitationsInput
@@ -823,6 +885,7 @@ export type ParentCitationUncheckedCreateWithoutIssuedByInput = {
   attendedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  documentFileId?: string | null
 }
 
 export type ParentCitationCreateOrConnectWithoutIssuedByInput = {
@@ -873,6 +936,7 @@ export type ParentCitationScalarWhereInput = {
   attendedAt?: Prisma.DateTimeNullableFilter<"ParentCitation"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"ParentCitation"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"ParentCitation"> | Date | string
+  documentFileId?: Prisma.StringNullableFilter<"ParentCitation"> | string | null
 }
 
 export type ParentCitationCreateWithoutStudentInput = {
@@ -890,6 +954,7 @@ export type ParentCitationCreateWithoutStudentInput = {
   attendedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  documentFile?: Prisma.StoredFileCreateNestedOneWithoutCitationInput
   guardian?: Prisma.GuardianCreateNestedOneWithoutCitationsInput
   issuedBy: Prisma.UserCreateNestedOneWithoutIssuedCitationsInput
   disciplinaryRecord?: Prisma.DisciplinaryRecordCreateNestedOneWithoutCitationsInput
@@ -913,6 +978,7 @@ export type ParentCitationUncheckedCreateWithoutStudentInput = {
   attendedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  documentFileId?: string | null
 }
 
 export type ParentCitationCreateOrConnectWithoutStudentInput = {
@@ -956,6 +1022,7 @@ export type ParentCitationCreateWithoutGuardianInput = {
   attendedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  documentFile?: Prisma.StoredFileCreateNestedOneWithoutCitationInput
   student: Prisma.StudentCreateNestedOneWithoutCitationsInput
   issuedBy: Prisma.UserCreateNestedOneWithoutIssuedCitationsInput
   disciplinaryRecord?: Prisma.DisciplinaryRecordCreateNestedOneWithoutCitationsInput
@@ -979,6 +1046,7 @@ export type ParentCitationUncheckedCreateWithoutGuardianInput = {
   attendedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  documentFileId?: string | null
 }
 
 export type ParentCitationCreateOrConnectWithoutGuardianInput = {
@@ -1022,6 +1090,7 @@ export type ParentCitationCreateWithoutDisciplinaryRecordInput = {
   attendedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  documentFile?: Prisma.StoredFileCreateNestedOneWithoutCitationInput
   student: Prisma.StudentCreateNestedOneWithoutCitationsInput
   guardian?: Prisma.GuardianCreateNestedOneWithoutCitationsInput
   issuedBy: Prisma.UserCreateNestedOneWithoutIssuedCitationsInput
@@ -1045,6 +1114,7 @@ export type ParentCitationUncheckedCreateWithoutDisciplinaryRecordInput = {
   attendedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  documentFileId?: string | null
 }
 
 export type ParentCitationCreateOrConnectWithoutDisciplinaryRecordInput = {
@@ -1073,6 +1143,106 @@ export type ParentCitationUpdateManyWithWhereWithoutDisciplinaryRecordInput = {
   data: Prisma.XOR<Prisma.ParentCitationUpdateManyMutationInput, Prisma.ParentCitationUncheckedUpdateManyWithoutDisciplinaryRecordInput>
 }
 
+export type ParentCitationCreateWithoutDocumentFileInput = {
+  id?: string
+  citationNumber: string
+  reason?: $Enums.CitationReason
+  title: string
+  description: string
+  scheduledDate: Date | string
+  location?: string
+  status?: $Enums.CitationStatus
+  parentConfirmedAt?: Date | string | null
+  parentResponseNotes?: string | null
+  attendanceMinutes?: string | null
+  attendedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  student: Prisma.StudentCreateNestedOneWithoutCitationsInput
+  guardian?: Prisma.GuardianCreateNestedOneWithoutCitationsInput
+  issuedBy: Prisma.UserCreateNestedOneWithoutIssuedCitationsInput
+  disciplinaryRecord?: Prisma.DisciplinaryRecordCreateNestedOneWithoutCitationsInput
+}
+
+export type ParentCitationUncheckedCreateWithoutDocumentFileInput = {
+  id?: string
+  citationNumber: string
+  studentId: string
+  guardianId?: string | null
+  issuedById: string
+  disciplinaryRecordId?: string | null
+  reason?: $Enums.CitationReason
+  title: string
+  description: string
+  scheduledDate: Date | string
+  location?: string
+  status?: $Enums.CitationStatus
+  parentConfirmedAt?: Date | string | null
+  parentResponseNotes?: string | null
+  attendanceMinutes?: string | null
+  attendedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type ParentCitationCreateOrConnectWithoutDocumentFileInput = {
+  where: Prisma.ParentCitationWhereUniqueInput
+  create: Prisma.XOR<Prisma.ParentCitationCreateWithoutDocumentFileInput, Prisma.ParentCitationUncheckedCreateWithoutDocumentFileInput>
+}
+
+export type ParentCitationUpsertWithoutDocumentFileInput = {
+  update: Prisma.XOR<Prisma.ParentCitationUpdateWithoutDocumentFileInput, Prisma.ParentCitationUncheckedUpdateWithoutDocumentFileInput>
+  create: Prisma.XOR<Prisma.ParentCitationCreateWithoutDocumentFileInput, Prisma.ParentCitationUncheckedCreateWithoutDocumentFileInput>
+  where?: Prisma.ParentCitationWhereInput
+}
+
+export type ParentCitationUpdateToOneWithWhereWithoutDocumentFileInput = {
+  where?: Prisma.ParentCitationWhereInput
+  data: Prisma.XOR<Prisma.ParentCitationUpdateWithoutDocumentFileInput, Prisma.ParentCitationUncheckedUpdateWithoutDocumentFileInput>
+}
+
+export type ParentCitationUpdateWithoutDocumentFileInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  citationNumber?: Prisma.StringFieldUpdateOperationsInput | string
+  reason?: Prisma.EnumCitationReasonFieldUpdateOperationsInput | $Enums.CitationReason
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.StringFieldUpdateOperationsInput | string
+  scheduledDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  location?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumCitationStatusFieldUpdateOperationsInput | $Enums.CitationStatus
+  parentConfirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  parentResponseNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  attendanceMinutes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  attendedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  student?: Prisma.StudentUpdateOneRequiredWithoutCitationsNestedInput
+  guardian?: Prisma.GuardianUpdateOneWithoutCitationsNestedInput
+  issuedBy?: Prisma.UserUpdateOneRequiredWithoutIssuedCitationsNestedInput
+  disciplinaryRecord?: Prisma.DisciplinaryRecordUpdateOneWithoutCitationsNestedInput
+}
+
+export type ParentCitationUncheckedUpdateWithoutDocumentFileInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  citationNumber?: Prisma.StringFieldUpdateOperationsInput | string
+  studentId?: Prisma.StringFieldUpdateOperationsInput | string
+  guardianId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  issuedById?: Prisma.StringFieldUpdateOperationsInput | string
+  disciplinaryRecordId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reason?: Prisma.EnumCitationReasonFieldUpdateOperationsInput | $Enums.CitationReason
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.StringFieldUpdateOperationsInput | string
+  scheduledDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  location?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumCitationStatusFieldUpdateOperationsInput | $Enums.CitationStatus
+  parentConfirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  parentResponseNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  attendanceMinutes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  attendedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
 export type ParentCitationCreateManyIssuedByInput = {
   id?: string
   citationNumber: string
@@ -1091,6 +1261,7 @@ export type ParentCitationCreateManyIssuedByInput = {
   attendedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  documentFileId?: string | null
 }
 
 export type ParentCitationUpdateWithoutIssuedByInput = {
@@ -1108,6 +1279,7 @@ export type ParentCitationUpdateWithoutIssuedByInput = {
   attendedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  documentFile?: Prisma.StoredFileUpdateOneWithoutCitationNestedInput
   student?: Prisma.StudentUpdateOneRequiredWithoutCitationsNestedInput
   guardian?: Prisma.GuardianUpdateOneWithoutCitationsNestedInput
   disciplinaryRecord?: Prisma.DisciplinaryRecordUpdateOneWithoutCitationsNestedInput
@@ -1131,6 +1303,7 @@ export type ParentCitationUncheckedUpdateWithoutIssuedByInput = {
   attendedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  documentFileId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type ParentCitationUncheckedUpdateManyWithoutIssuedByInput = {
@@ -1151,6 +1324,7 @@ export type ParentCitationUncheckedUpdateManyWithoutIssuedByInput = {
   attendedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  documentFileId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type ParentCitationCreateManyStudentInput = {
@@ -1171,6 +1345,7 @@ export type ParentCitationCreateManyStudentInput = {
   attendedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  documentFileId?: string | null
 }
 
 export type ParentCitationUpdateWithoutStudentInput = {
@@ -1188,6 +1363,7 @@ export type ParentCitationUpdateWithoutStudentInput = {
   attendedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  documentFile?: Prisma.StoredFileUpdateOneWithoutCitationNestedInput
   guardian?: Prisma.GuardianUpdateOneWithoutCitationsNestedInput
   issuedBy?: Prisma.UserUpdateOneRequiredWithoutIssuedCitationsNestedInput
   disciplinaryRecord?: Prisma.DisciplinaryRecordUpdateOneWithoutCitationsNestedInput
@@ -1211,6 +1387,7 @@ export type ParentCitationUncheckedUpdateWithoutStudentInput = {
   attendedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  documentFileId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type ParentCitationUncheckedUpdateManyWithoutStudentInput = {
@@ -1231,6 +1408,7 @@ export type ParentCitationUncheckedUpdateManyWithoutStudentInput = {
   attendedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  documentFileId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type ParentCitationCreateManyGuardianInput = {
@@ -1251,6 +1429,7 @@ export type ParentCitationCreateManyGuardianInput = {
   attendedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  documentFileId?: string | null
 }
 
 export type ParentCitationUpdateWithoutGuardianInput = {
@@ -1268,6 +1447,7 @@ export type ParentCitationUpdateWithoutGuardianInput = {
   attendedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  documentFile?: Prisma.StoredFileUpdateOneWithoutCitationNestedInput
   student?: Prisma.StudentUpdateOneRequiredWithoutCitationsNestedInput
   issuedBy?: Prisma.UserUpdateOneRequiredWithoutIssuedCitationsNestedInput
   disciplinaryRecord?: Prisma.DisciplinaryRecordUpdateOneWithoutCitationsNestedInput
@@ -1291,6 +1471,7 @@ export type ParentCitationUncheckedUpdateWithoutGuardianInput = {
   attendedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  documentFileId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type ParentCitationUncheckedUpdateManyWithoutGuardianInput = {
@@ -1311,6 +1492,7 @@ export type ParentCitationUncheckedUpdateManyWithoutGuardianInput = {
   attendedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  documentFileId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type ParentCitationCreateManyDisciplinaryRecordInput = {
@@ -1331,6 +1513,7 @@ export type ParentCitationCreateManyDisciplinaryRecordInput = {
   attendedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  documentFileId?: string | null
 }
 
 export type ParentCitationUpdateWithoutDisciplinaryRecordInput = {
@@ -1348,6 +1531,7 @@ export type ParentCitationUpdateWithoutDisciplinaryRecordInput = {
   attendedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  documentFile?: Prisma.StoredFileUpdateOneWithoutCitationNestedInput
   student?: Prisma.StudentUpdateOneRequiredWithoutCitationsNestedInput
   guardian?: Prisma.GuardianUpdateOneWithoutCitationsNestedInput
   issuedBy?: Prisma.UserUpdateOneRequiredWithoutIssuedCitationsNestedInput
@@ -1371,6 +1555,7 @@ export type ParentCitationUncheckedUpdateWithoutDisciplinaryRecordInput = {
   attendedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  documentFileId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type ParentCitationUncheckedUpdateManyWithoutDisciplinaryRecordInput = {
@@ -1391,6 +1576,7 @@ export type ParentCitationUncheckedUpdateManyWithoutDisciplinaryRecordInput = {
   attendedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  documentFileId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 
@@ -1414,6 +1600,8 @@ export type ParentCitationSelect<ExtArgs extends runtime.Types.Extensions.Intern
   attendedAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  documentFileId?: boolean
+  documentFile?: boolean | Prisma.ParentCitation$documentFileArgs<ExtArgs>
   student?: boolean | Prisma.StudentDefaultArgs<ExtArgs>
   guardian?: boolean | Prisma.ParentCitation$guardianArgs<ExtArgs>
   issuedBy?: boolean | Prisma.UserDefaultArgs<ExtArgs>
@@ -1439,6 +1627,8 @@ export type ParentCitationSelectCreateManyAndReturn<ExtArgs extends runtime.Type
   attendedAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  documentFileId?: boolean
+  documentFile?: boolean | Prisma.ParentCitation$documentFileArgs<ExtArgs>
   student?: boolean | Prisma.StudentDefaultArgs<ExtArgs>
   guardian?: boolean | Prisma.ParentCitation$guardianArgs<ExtArgs>
   issuedBy?: boolean | Prisma.UserDefaultArgs<ExtArgs>
@@ -1464,6 +1654,8 @@ export type ParentCitationSelectUpdateManyAndReturn<ExtArgs extends runtime.Type
   attendedAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  documentFileId?: boolean
+  documentFile?: boolean | Prisma.ParentCitation$documentFileArgs<ExtArgs>
   student?: boolean | Prisma.StudentDefaultArgs<ExtArgs>
   guardian?: boolean | Prisma.ParentCitation$guardianArgs<ExtArgs>
   issuedBy?: boolean | Prisma.UserDefaultArgs<ExtArgs>
@@ -1489,22 +1681,26 @@ export type ParentCitationSelectScalar = {
   attendedAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  documentFileId?: boolean
 }
 
-export type ParentCitationOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "citationNumber" | "studentId" | "guardianId" | "issuedById" | "disciplinaryRecordId" | "reason" | "title" | "description" | "scheduledDate" | "location" | "status" | "parentConfirmedAt" | "parentResponseNotes" | "attendanceMinutes" | "attendedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["parentCitation"]>
+export type ParentCitationOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "citationNumber" | "studentId" | "guardianId" | "issuedById" | "disciplinaryRecordId" | "reason" | "title" | "description" | "scheduledDate" | "location" | "status" | "parentConfirmedAt" | "parentResponseNotes" | "attendanceMinutes" | "attendedAt" | "createdAt" | "updatedAt" | "documentFileId", ExtArgs["result"]["parentCitation"]>
 export type ParentCitationInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  documentFile?: boolean | Prisma.ParentCitation$documentFileArgs<ExtArgs>
   student?: boolean | Prisma.StudentDefaultArgs<ExtArgs>
   guardian?: boolean | Prisma.ParentCitation$guardianArgs<ExtArgs>
   issuedBy?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   disciplinaryRecord?: boolean | Prisma.ParentCitation$disciplinaryRecordArgs<ExtArgs>
 }
 export type ParentCitationIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  documentFile?: boolean | Prisma.ParentCitation$documentFileArgs<ExtArgs>
   student?: boolean | Prisma.StudentDefaultArgs<ExtArgs>
   guardian?: boolean | Prisma.ParentCitation$guardianArgs<ExtArgs>
   issuedBy?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   disciplinaryRecord?: boolean | Prisma.ParentCitation$disciplinaryRecordArgs<ExtArgs>
 }
 export type ParentCitationIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  documentFile?: boolean | Prisma.ParentCitation$documentFileArgs<ExtArgs>
   student?: boolean | Prisma.StudentDefaultArgs<ExtArgs>
   guardian?: boolean | Prisma.ParentCitation$guardianArgs<ExtArgs>
   issuedBy?: boolean | Prisma.UserDefaultArgs<ExtArgs>
@@ -1514,6 +1710,7 @@ export type ParentCitationIncludeUpdateManyAndReturn<ExtArgs extends runtime.Typ
 export type $ParentCitationPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "ParentCitation"
   objects: {
+    documentFile: Prisma.$StoredFilePayload<ExtArgs> | null
     student: Prisma.$StudentPayload<ExtArgs>
     guardian: Prisma.$GuardianPayload<ExtArgs> | null
     issuedBy: Prisma.$UserPayload<ExtArgs>
@@ -1538,6 +1735,10 @@ export type $ParentCitationPayload<ExtArgs extends runtime.Types.Extensions.Inte
     attendedAt: Date | null
     createdAt: Date
     updatedAt: Date
+    /**
+     * Documento que se adjuntó al citar (opcional). El tutor lo abre desde la app.
+     */
+    documentFileId: string | null
   }, ExtArgs["result"]["parentCitation"]>
   composites: {}
 }
@@ -1932,6 +2133,7 @@ readonly fields: ParentCitationFieldRefs;
  */
 export interface Prisma__ParentCitationClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
+  documentFile<T extends Prisma.ParentCitation$documentFileArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ParentCitation$documentFileArgs<ExtArgs>>): Prisma.Prisma__StoredFileClient<runtime.Types.Result.GetResult<Prisma.$StoredFilePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   student<T extends Prisma.StudentDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.StudentDefaultArgs<ExtArgs>>): Prisma.Prisma__StudentClient<runtime.Types.Result.GetResult<Prisma.$StudentPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   guardian<T extends Prisma.ParentCitation$guardianArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ParentCitation$guardianArgs<ExtArgs>>): Prisma.Prisma__GuardianClient<runtime.Types.Result.GetResult<Prisma.$GuardianPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   issuedBy<T extends Prisma.UserDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.UserDefaultArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
@@ -1983,6 +2185,7 @@ export interface ParentCitationFieldRefs {
   readonly attendedAt: Prisma.FieldRef<"ParentCitation", 'DateTime'>
   readonly createdAt: Prisma.FieldRef<"ParentCitation", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"ParentCitation", 'DateTime'>
+  readonly documentFileId: Prisma.FieldRef<"ParentCitation", 'String'>
 }
     
 
@@ -2381,6 +2584,25 @@ export type ParentCitationDeleteManyArgs<ExtArgs extends runtime.Types.Extension
    * Limit how many ParentCitations to delete.
    */
   limit?: number
+}
+
+/**
+ * ParentCitation.documentFile
+ */
+export type ParentCitation$documentFileArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the StoredFile
+   */
+  select?: Prisma.StoredFileSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the StoredFile
+   */
+  omit?: Prisma.StoredFileOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.StoredFileInclude<ExtArgs> | null
+  where?: Prisma.StoredFileWhereInput
 }
 
 /**

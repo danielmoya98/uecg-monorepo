@@ -1,5 +1,6 @@
 import { Global, Logger, Module } from "@nestjs/common";
 import { PrismaModule } from "../prisma/prisma.module";
+import { DocumentsService } from "./documents.service";
 import { FilesService } from "./files.service";
 import { FileStorage } from "./storage/file-storage";
 import { LocalStorage } from "./storage/local-storage";
@@ -38,8 +39,9 @@ export function createStorage(
   imports: [PrismaModule],
   providers: [
     FilesService,
+    DocumentsService,
     { provide: FileStorage, useFactory: () => createStorage(process.env) },
   ],
-  exports: [FilesService],
+  exports: [FilesService, DocumentsService],
 })
 export class FilesModule {}

@@ -304,6 +304,7 @@ class GradeChangeRequestModel {
     required this.proposed,
     this.rejectionReason,
     this.resolvedAt,
+    this.hasDocument = false,
   });
 
   final String id;
@@ -317,6 +318,7 @@ class GradeChangeRequestModel {
   final Map<String, int?> proposed;
   final String? rejectionReason;
   final DateTime? resolvedAt;
+  final bool hasDocument;
 
   factory GradeChangeRequestModel.fromJson(Map<String, dynamic> j) {
     Map<String, int?> m(dynamic v) =>
@@ -333,6 +335,7 @@ class GradeChangeRequestModel {
       proposed: m(j['proposed']),
       rejectionReason: j['rejectionReason']?.toString(),
       resolvedAt: DateTime.tryParse('${j['resolvedAt'] ?? ''}')?.toLocal(),
+      hasDocument: j['documentFileId'] != null,
     );
   }
 }

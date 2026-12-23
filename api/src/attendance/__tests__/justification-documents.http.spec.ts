@@ -5,6 +5,7 @@ import { Test } from '@nestjs/testing';
 import { PermissionsGuard } from '../../auth/guards/permissions.guard';
 import { AllExceptionsFilter } from '../../common/filters/http-exception.filter';
 import { ResponseInterceptor } from '../../common/interceptors/response.interceptor';
+import { DocumentsService } from '../../files/documents.service';
 import { FilesService } from '../../files/files.service';
 import { GuardiansController } from '../../guardians/guardians.controller';
 import { GuardiansService } from '../../guardians/guardians.service';
@@ -30,6 +31,7 @@ describe('Certificado de la justificación', () => {
       controllers: [GuardiansController],
       providers: [
         JustificationDocumentsService,
+        DocumentsService,
         { provide: GuardiansService, useValue: guardians },
         { provide: PrismaService, useValue: prisma },
         { provide: FilesService, useValue: files },

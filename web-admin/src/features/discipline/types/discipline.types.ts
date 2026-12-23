@@ -84,6 +84,7 @@ export interface ParentCitation {
   parentResponseNotes?: string | null;
   attendanceMinutes?: string | null;
   attendedAt?: string | null;
+  documentFileId?: string | null;
   createdAt: string;
 }
 

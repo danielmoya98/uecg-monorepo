@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:uecg_app/core/documents/document_viewer.dart';
 import 'package:uecg_app/core/network/api_error.dart';
 import 'package:uecg_app/core/theme/app_theme.dart';
 import 'package:uecg_app/core/widgets/app_state_views.dart';
@@ -197,6 +198,12 @@ class _CitationCardState extends ConsumerState<CitationCard> {
               Expanded(child: Text(c.location, style: textTheme.bodyLarge?.copyWith(fontSize: 12.5))),
             ],
           ),
+          if (c.hasDocument)
+            DocumentButton(
+              label: 'VER DOCUMENTO',
+              title: 'Documento de la citación',
+              load: () => ref.read(disciplineMobileRepositoryProvider).citationDocument(c.id),
+            ),
           if (c.needsConfirmation) ...[
             const SizedBox(height: 14),
             SizedBox(
