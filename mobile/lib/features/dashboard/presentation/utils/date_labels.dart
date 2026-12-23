@@ -15,6 +15,10 @@ String dayLabel(DateTime d, {DateTime? now}) {
   return '${week[d.weekday - 1]} ${d.day} ${TimeUtils.shortMonths[d.month - 1]}';
 }
 
+/// «Hoy, 18:05» o «lun 15 mar, 18:05».
+String dayTimeLabel(DateTime d) =>
+    '${dayLabel(d)}, ${d.hour.toString().padLeft(2, '0')}:${d.minute.toString().padLeft(2, '0')}';
+
 /// «20 DIC 2026, 18:05».
 String momentLabel(DateTime? d) => d == null
     ? ''

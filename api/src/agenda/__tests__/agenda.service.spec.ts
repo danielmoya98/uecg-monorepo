@@ -42,7 +42,7 @@ describe("Agenda de exámenes y tareas", () => {
         findUnique: jest.fn().mockResolvedValue({
           teacherAssignment: { id: "a", teacherId: "t1" },
         }),
-        deleteMany: jest.fn(),
+        deleteMany: jest.fn().mockResolvedValue({ count: 1 }),
       },
       continuousAssessmentItem: rows(),
       schoolEvent: rows(),
@@ -119,6 +119,36 @@ describe("Agenda de exámenes y tareas", () => {
     expect(prisma.agendaItem.deleteMany).not.toHaveBeenCalled();
   });
 
+  it("una tarea en línea lleva hora límite de Bolivia; un examen no", async () => {
+    const task = { ...exam, kind: "TASK" as const, submitTime: "18:30" };
+    await service.create("a", { ...task, acceptsLate: true }, teacher);
+    await jest.advanceTimersByTimeAsync(0);
+    expect(prisma.agendaItem.create.mock.calls[0][0].data).toMatchObject({
+      submitBy: new Date("2027-03-15T22:30:00Z"),
+      acceptsLate: true,
+    });
+    expect(createInBatches.mock.calls[0][0][0].dto.message).toContain(
+      "por la app hasta el lunes 15 de marzo, 18:30",
+    );
+    await expect(
+      service.create("a", { ...exam, submitTime: "18:30" }, teacher),
+    ).rejects.toThrow("Solo las tareas");
+    await expect(
+      service.create(
+        "a",
+        { ...task, date: "2027-03-01", submitTime: "10:59" },
+        teacher,
+      ),
+    ).rejects.toThrow("ya pasó");
+  });
+
+  it("no se quita una tarea que ya tiene entregas", async () => {
+    prisma.agendaItem.deleteMany.mockResolvedValue({ count: 0 });
+    await expect(service.remove("i1", teacher)).rejects.toThrow(
+      "entregaron esta tarea",
+    );
+  });
+
   it("con suplente, el titular ve pero no anota", async () => {
     prisma.teacherSubstitution.findFirst.mockResolvedValue({
       substituteTeacherId: "t2",
@@ -141,6 +171,7 @@ describe("Agenda de exámenes y tareas", () => {
         notes: "Regla",
         date: d("2027-03-15"),
         teacherAssignment: course,
+        submissions: [],
       },
     ]);
     prisma.continuousAssessmentItem.findMany.mockResolvedValue([

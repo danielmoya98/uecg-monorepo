@@ -289,6 +289,8 @@ export class AuditInterceptor implements NestInterceptor {
       'smtp',
       // Privadas entre el autor, el asesor y Dirección: la auditoría no guarda qué dicen.
       ...(route.includes('/student-observations/') ? ['kind', 'text'] : []),
+      // Lo que escribe el estudiante y lo que le comenta su docente queda entre ellos y la familia.
+      ...(route.includes('/homework/') ? ['text', 'feedback'] : []),
       // Se guarda cifrado: que la auditoría no lo deje a la vista.
       ...(route.includes('/visitors') ? ['ci'] : []),
       // Encuesta anónima: ni siquiera un intento fallido deja ver qué eligió.

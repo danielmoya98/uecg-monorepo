@@ -26,7 +26,12 @@ export async function dueOn(
   const [agenda, activities] = await Promise.all([
     prisma.agendaItem.findMany({
       where: { date, teacherAssignment },
-      select: { kind: true, title: true, teacherAssignment: COURSE },
+      select: {
+        kind: true,
+        title: true,
+        teacherAssignment: COURSE,
+        submissions: { select: { enrollmentId: true } },
+      },
       orderBy: [{ kind: "asc" }, { createdAt: "asc" }],
     }),
     prisma.continuousAssessmentItem.findMany({
@@ -44,7 +49,7 @@ export async function dueOn(
       classroomId: i.teacherAssignment.classroomId,
       label: agendaLabel(i.kind, i.teacherAssignment.subject.name),
       title: i.title,
-      done: new Set<string>(),
+      done: new Set(i.submissions.map((s) => s.enrollmentId)),
     })),
     ...activities.map((i) => ({
       classroomId: i.teacherAssignment.classroomId,

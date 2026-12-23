@@ -8,7 +8,11 @@ import 'package:uecg_app/core/widgets/skeleton.dart';
 import '../../data/models/agenda_models.dart';
 import '../providers/agenda_provider.dart';
 import '../utils/date_labels.dart';
+import '../../data/models/homework_models.dart';
+import '../providers/homework_provider.dart';
 import '../widgets/agenda_card.dart';
+import '../widgets/homework_widgets.dart';
+import 'homework_review_screen.dart';
 
 /// Exámenes y tareas que el docente anota en una materia.
 class CourseAgendaScreen extends ConsumerWidget {
@@ -40,7 +44,10 @@ class CourseAgendaScreen extends ConsumerWidget {
     } catch (error) {
       message = apiErrorMessage(error, 'No se pudo quitar.');
     }
-    if (context.mounted) ref.invalidate(assignmentAgendaProvider(assignmentId));
+    if (context.mounted) {
+      ref.invalidate(assignmentAgendaProvider(assignmentId));
+      ref.invalidate(courseHomeworkProvider(assignmentId));
+    }
     messenger.showSnackBar(SnackBar(content: Text(message)));
   }
 
@@ -57,7 +64,10 @@ class CourseAgendaScreen extends ConsumerWidget {
       ),
       body: RefreshIndicator(
         color: AppTheme.swissBlue,
-        onRefresh: () => ref.refresh(provider.future),
+        onRefresh: () {
+          ref.invalidate(courseHomeworkProvider(assignmentId));
+          return ref.refresh(provider.future);
+        },
         // Sin lista perezosa: al desplazar no se pierde lo que se está escribiendo.
         child: SingleChildScrollView(
           physics: const AlwaysScrollableScrollPhysics(),
@@ -86,6 +96,7 @@ class CourseAgendaScreen extends ConsumerWidget {
                         _AgendaForm(assignmentId: assignmentId, isNotebookMode: agenda.isNotebookMode),
                         const SizedBox(height: 24),
                       ],
+                      _OnlineHomeworkSection(assignmentId: assignmentId),
                       Text('LO QUE VIENE', style: textTheme.labelSmall),
                       const SizedBox(height: 8),
                       if (agenda.items.isEmpty) Text('Todavía no hay nada anotado.', style: small),
@@ -120,6 +131,63 @@ class CourseAgendaScreen extends ConsumerWidget {
   }
 }
 
+/// Tareas que se entregan por la app, también las que ya vencieron.
+class _OnlineHomeworkSection extends ConsumerWidget {
+  const _OnlineHomeworkSection({required this.assignmentId});
+
+  final String assignmentId;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final textTheme = Theme.of(context).textTheme;
+    final small = textTheme.bodyLarge?.copyWith(fontSize: 12.5, color: AppTheme.slateGray);
+    final state = ref.watch(courseHomeworkProvider(assignmentId));
+    final items = state.value ?? const <CourseHomework>[];
+    if (state.hasError) {
+      return Padding(
+        padding: const EdgeInsets.only(bottom: 16),
+        child: AppErrorState(
+          message: apiErrorMessage(state.error!, 'No se pudieron cargar las entregas.'),
+          onRetry: () => ref.invalidate(courseHomeworkProvider(assignmentId)),
+        ),
+      );
+    }
+    if (items.isEmpty) return const SizedBox.shrink();
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text('ENTREGAS POR LA APP', style: textTheme.labelSmall),
+        const SizedBox(height: 8),
+        for (final h in items)
+          HomeworkBox(
+            onTap: () async {
+              await Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => HomeworkReviewScreen(id: h.id)));
+              if (context.mounted) ref.invalidate(courseHomeworkProvider(assignmentId));
+            },
+            child: Row(
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(h.title, style: textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700, fontSize: 14.5)),
+                      Text('Hasta: ${dayTimeLabel(h.submitBy)}', style: small),
+                      Text('Entregaron ${h.submitted} de ${h.students}', style: small?.copyWith(color: AppTheme.inkBlack)),
+                      if (h.toReview > 0)
+                        Text('${h.toReview} por revisar', style: small?.copyWith(fontWeight: FontWeight.w700, color: AppTheme.warning)),
+                    ],
+                  ),
+                ),
+                Icon(Icons.chevron_right_rounded, color: AppTheme.slateGray),
+              ],
+            ),
+          ),
+        const SizedBox(height: 16),
+      ],
+    );
+  }
+}
+
 class _AgendaForm extends ConsumerStatefulWidget {
   const _AgendaForm({required this.assignmentId, required this.isNotebookMode});
 
@@ -135,6 +203,9 @@ class _AgendaFormState extends ConsumerState<_AgendaForm> {
   final _notes = TextEditingController();
   AgendaKind _kind = AgendaKind.exam;
   DateTime? _date;
+  bool _online = false;
+  bool _acceptsLate = false;
+  TimeOfDay _time = const TimeOfDay(hour: 20, minute: 0);
   bool _sending = false;
   String? _error;
 
@@ -158,6 +229,13 @@ class _AgendaFormState extends ConsumerState<_AgendaForm> {
     if (picked != null && mounted) setState(() => _date = picked);
   }
 
+  String get _timeText => '${_time.hour.toString().padLeft(2, '0')}:${_time.minute.toString().padLeft(2, '0')}';
+
+  Future<void> _pickTime() async {
+    final picked = await showTimePicker(context: context, initialTime: _time, helpText: 'HORA LÍMITE');
+    if (picked != null && mounted) setState(() => _time = picked);
+  }
+
   Future<void> _save() async {
     final date = _date;
     if (_title.text.trim().length < 3 || date == null) {
@@ -172,7 +250,15 @@ class _AgendaFormState extends ConsumerState<_AgendaForm> {
     try {
       await ref
           .read(agendaRepositoryProvider)
-          .create(widget.assignmentId, kind: _kind, title: _title.text, date: date, notes: _notes.text);
+          .create(
+            widget.assignmentId,
+            kind: _kind,
+            title: _title.text,
+            date: date,
+            notes: _notes.text,
+            submitTime: _kind == AgendaKind.task && _online ? _timeText : null,
+            acceptsLate: _acceptsLate,
+          );
       if (!mounted) return;
       HapticFeedback.mediumImpact();
       _title.clear();
@@ -180,6 +266,7 @@ class _AgendaFormState extends ConsumerState<_AgendaForm> {
       FocusScope.of(context).unfocus();
       setState(() => _date = null);
       ref.invalidate(assignmentAgendaProvider(widget.assignmentId));
+      ref.invalidate(courseHomeworkProvider(widget.assignmentId));
       messenger.showSnackBar(const SnackBar(content: Text('Anotado. Se avisó al curso.')));
     } catch (e) {
       if (mounted) setState(() => _error = apiErrorMessage(e, 'No se pudo anotar.'));
@@ -215,6 +302,31 @@ class _AgendaFormState extends ConsumerState<_AgendaForm> {
           icon: const Icon(Icons.event_outlined, size: 18),
           label: Text(_date == null ? 'ELEGIR FECHA' : dayLabel(_date!).toUpperCase()),
         ),
+        if (_kind == AgendaKind.task) ...[
+          SwitchListTile.adaptive(
+            contentPadding: EdgeInsets.zero,
+            value: _online,
+            activeThumbColor: AppTheme.swissBlue,
+            onChanged: _sending ? null : (v) => setState(() => _online = v),
+            title: const Text('Se entrega por la app'),
+            subtitle: const Text('Un texto o un documento. La nota la pones tú, como siempre.'),
+          ),
+          if (_online) ...[
+            OutlinedButton.icon(
+              onPressed: _sending ? null : _pickTime,
+              icon: const Icon(Icons.schedule_rounded, size: 18),
+              label: Text('HORA LÍMITE: $_timeText'),
+            ),
+            SwitchListTile.adaptive(
+              contentPadding: EdgeInsets.zero,
+              value: _acceptsLate,
+              activeThumbColor: AppTheme.swissBlue,
+              onChanged: _sending ? null : (v) => setState(() => _acceptsLate = v),
+              title: const Text('Recibir también después'),
+              subtitle: const Text('Quedan marcadas «Con retraso».'),
+            ),
+          ],
+        ],
         if (widget.isNotebookMode && _kind == AgendaKind.task) ...[
           const SizedBox(height: 8),
           Text(

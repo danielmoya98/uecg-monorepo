@@ -110,6 +110,7 @@ export const ModelName = {
   AlertSettings: 'AlertSettings',
   AlertFollowUp: 'AlertFollowUp',
   AgendaItem: 'AgendaItem',
+  HomeworkSubmission: 'HomeworkSubmission',
   StudentObservation: 'StudentObservation',
   StoredFile: 'StoredFile',
   WebsitePhoto: 'WebsitePhoto',
@@ -1119,10 +1120,26 @@ export const AgendaItemScalarFieldEnum = {
   notes: 'notes',
   date: 'date',
   createdById: 'createdById',
-  createdAt: 'createdAt'
+  createdAt: 'createdAt',
+  submitBy: 'submitBy',
+  acceptsLate: 'acceptsLate'
 } as const
 
 export type AgendaItemScalarFieldEnum = (typeof AgendaItemScalarFieldEnum)[keyof typeof AgendaItemScalarFieldEnum]
+
+
+export const HomeworkSubmissionScalarFieldEnum = {
+  id: 'id',
+  agendaItemId: 'agendaItemId',
+  enrollmentId: 'enrollmentId',
+  text: 'text',
+  fileId: 'fileId',
+  submittedAt: 'submittedAt',
+  feedback: 'feedback',
+  feedbackAt: 'feedbackAt'
+} as const
+
+export type HomeworkSubmissionScalarFieldEnum = (typeof HomeworkSubmissionScalarFieldEnum)[keyof typeof HomeworkSubmissionScalarFieldEnum]
 
 
 export const StudentObservationScalarFieldEnum = {

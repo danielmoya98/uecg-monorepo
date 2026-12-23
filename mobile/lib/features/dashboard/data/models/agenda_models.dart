@@ -30,6 +30,10 @@ class AgendaEntry {
   final String? notes;
   final String? time;
 
+  /// Tarea que se entrega por la app: hasta cuándo, y si el estudiante ya la entregó.
+  final DateTime? submitBy;
+  final bool submitted;
+
   const AgendaEntry({
     required this.id,
     required this.date,
@@ -38,6 +42,8 @@ class AgendaEntry {
     this.subject,
     this.notes,
     this.time,
+    this.submitBy,
+    this.submitted = false,
   });
 
   static AgendaEntry? tryParse(Object? raw) {
@@ -52,6 +58,8 @@ class AgendaEntry {
       subject: raw['subject']?.toString(),
       notes: raw['notes']?.toString(),
       time: raw['time']?.toString(),
+      submitBy: DateTime.tryParse(raw['submitBy']?.toString() ?? '')?.toLocal(),
+      submitted: raw['submitted'] == true,
     );
   }
 

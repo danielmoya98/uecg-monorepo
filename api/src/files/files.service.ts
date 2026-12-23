@@ -17,6 +17,7 @@ export type FileKind =
   | "JUSTIFICATION"
   | "CITATION"
   | "GRADE_CHANGE"
+  | "HOMEWORK"
   | "WEBSITE";
 
 const DAY = 86_400_000;
@@ -113,6 +114,7 @@ export class FilesService {
           },
           { kind: "CITATION", citation: null, createdAt: unattached },
           { kind: "GRADE_CHANGE", gradeChange: null, createdAt: unattached },
+          { kind: "HOMEWORK", homework: null, createdAt: unattached },
           { kind: "WEBSITE", websitePhoto: null, createdAt: unattached },
           ...(days > 0
             ? [

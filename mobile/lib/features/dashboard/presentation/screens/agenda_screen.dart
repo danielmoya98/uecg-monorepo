@@ -9,6 +9,7 @@ import '../providers/agenda_provider.dart';
 import '../utils/date_labels.dart';
 import '../widgets/agenda_card.dart';
 import '../widgets/offline_strip.dart';
+import 'homework_screen.dart';
 
 /// Toda la agenda, día por día: del estudiante en sesión o de un hijo.
 class AgendaScreen extends ConsumerWidget {
@@ -25,6 +26,15 @@ class AgendaScreen extends ConsumerWidget {
       appBar: AppBar(
         elevation: 0,
         title: Text(childName == null ? 'AGENDA' : 'AGENDA · ${childName!.toUpperCase()}', style: textTheme.labelSmall),
+        actions: [
+          IconButton(
+            tooltip: 'Tareas para entregar por la app',
+            icon: const Icon(Icons.assignment_turned_in_outlined),
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(builder: (_) => HomeworkScreen(childId: childId, childName: childName)),
+            ),
+          ),
+        ],
         bottom: const PreferredSize(preferredSize: Size.fromHeight(1), child: Divider(height: 1)),
       ),
       body: Column(
@@ -81,7 +91,7 @@ class AgendaScreen extends ConsumerWidget {
                           borderRadius: BorderRadius.circular(AppTheme.radiusMd),
                           border: Border.all(color: AppTheme.lineGray),
                         ),
-                        child: AgendaTile(entry: entry, showNotes: true),
+                        child: AgendaTile(entry: entry, showNotes: true, onTap: openHomework(context, entry, childId)),
                       ),
                     ],
                   );

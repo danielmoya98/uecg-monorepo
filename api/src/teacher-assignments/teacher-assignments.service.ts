@@ -375,6 +375,16 @@ export class TeacherAssignmentsService {
         );
       }
 
+      // Al borrar la asignación se irían también las tareas y lo que entregaron.
+      const submissionsCount = await tx.homeworkSubmission.count({
+        where: { agendaItem: { teacherAssignmentId: id } },
+      });
+      if (submissionsCount > 0) {
+        throw new ConflictException(
+          'Operación bloqueada: hay estudiantes que ya entregaron tareas de esta materia. Utilice la función de reasignar docente.',
+        );
+      }
+
       // 🛡️ Protección de Integridad (Horarios)
       const schedulesCount = await tx.scheduleSlot.count({
         where: { teacherAssignmentId: id },

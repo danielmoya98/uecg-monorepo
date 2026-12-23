@@ -40,6 +40,8 @@ class AgendaRepository {
     required String title,
     required DateTime date,
     String notes = '',
+    String? submitTime,
+    bool acceptsLate = false,
   }) =>
       _run(
         () => _dio.post('/agenda/assignments/$assignmentId', data: {
@@ -47,6 +49,7 @@ class AgendaRepository {
           'title': title.trim(),
           'date': '${date.year}-${date.month.toString().padLeft(2, '0')}-${date.day.toString().padLeft(2, '0')}',
           if (notes.trim().isNotEmpty) 'notes': notes.trim(),
+          if (submitTime != null) ...{'submitTime': submitTime, 'acceptsLate': acceptsLate},
         }),
         'No se pudo anotar',
       );

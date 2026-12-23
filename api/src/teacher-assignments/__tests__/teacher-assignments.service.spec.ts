@@ -39,6 +39,7 @@ describe('TeacherAssignmentsService - Pruebas Unitarias', () => {
     grade: {
       count: jest.fn(),
     },
+    homeworkSubmission: { count: jest.fn().mockResolvedValue(0) },
     $transaction: jest.fn((callback) => callback(mockPrisma)),
   };
 
@@ -208,6 +209,17 @@ describe('TeacherAssignmentsService - Pruebas Unitarias', () => {
       mockPrisma.grade.count.mockResolvedValue(5);
 
       await expect(service.remove('assign-1')).rejects.toThrow(ConflictException);
+    });
+
+    it('debe bloquear eliminación si hay tareas entregadas', async () => {
+      mockPrisma.teacherAssignment.findUnique.mockResolvedValue({
+        id: 'assign-1',
+        classroom: { academicYear: { status: 'ACTIVE' } },
+      });
+      mockPrisma.grade.count.mockResolvedValue(0);
+      mockPrisma.homeworkSubmission.count.mockResolvedValueOnce(3);
+
+      await expect(service.remove('assign-1')).rejects.toThrow('entregaron tareas');
     });
 
     it('debe bloquear eliminación si la materia está distribuida en horarios', async () => {
