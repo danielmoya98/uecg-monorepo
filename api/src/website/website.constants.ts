@@ -5,6 +5,7 @@
  */
 export const WEBSITE_SECTIONS = [
   'contact',
+  'history',
   'notices',
   'activities',
   'achievements',
@@ -65,6 +66,7 @@ export const WEBSITE_AVATARS = [
 export const WEBSITE_AVATAR_IDS: string[] = WEBSITE_AVATARS.map((a) => a.id);
 
 export const WEBSITE_LIMITS = {
+  history: 12,
   notices: 12,
   activities: 12,
   achievements: 12,
@@ -81,6 +83,14 @@ export const WEBSITE_LIMITS = {
 // Contenido provisional (igual al de landing/src/data/site.ts).
 export const WEBSITE_DEFAULTS: Record<WebsiteSectionKey, unknown> = {
   contact: { whatsapp: '59170000000', days: 'Lunes a viernes', hours: '8:00 a 12:00' },
+  history: {
+    // Los hitos reales los carga Dirección desde el panel.
+    items: [
+      { year: '2022', title: 'Abrimos las puertas', text: 'Empezamos a enseñar primaria y secundaria en Molle Molle.' },
+      { year: '2025', title: 'Primeros logros', text: 'Nuestros estudiantes llegan a la etapa distrital de la Olimpiada Científica.' },
+      { year: '2026', title: 'El colegio en el celular', text: 'Asistencia, notas y avisos llegan a cada familia desde la app.' },
+    ],
+  },
   notices: {
     items: [
       {

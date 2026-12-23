@@ -33,6 +33,7 @@ import { DisciplineModule } from './discipline/discipline.module';
 import { AnnualClosureModule } from './annual-closure/annual-closure.module';
 import { SystemNotificationsModule } from './system-notifications/system-notifications.module';
 import { CalendarSeasonsModule } from './calendar-seasons/calendar-seasons.module';
+import { HealthModule } from './health/health.module';
 import { WebsiteModule } from './website/website.module';
 import { AgendaModule } from './agenda/agenda.module';
 import { DistrictIndicatorsModule } from './district-indicators/district-indicators.module';
@@ -84,6 +85,7 @@ import { FilesModule } from './files/files.module';
     AnnualClosureModule,
     CalendarSeasonsModule,
     WebsiteModule,
+    HealthModule,
     EarlyAlertsModule,
     StudentObservationsModule,
     AgendaModule,

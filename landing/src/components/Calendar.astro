@@ -46,6 +46,8 @@ const pct = (m: number) => ((m - 1) / 12) * 100;
             {s.to - s.from >= 1.5 && calendar.spans.findIndex((x) => x.label === s.label) === i && <span class="hidden lg:inline">{s.label}</span>}
           </div>
         ))}
+        <!-- Tapa que se corre al aparecer: el año se descubre de enero a diciembre. -->
+        <div class="absolute inset-0 bg-tint opacity-0" data-uncover></div>
       </div>
       <!-- Fechas clave, bajo la barra. -->
       <div class="relative mt-2 h-3">

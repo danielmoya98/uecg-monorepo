@@ -73,6 +73,10 @@ void certify('UECG · CERTIFICACIÓN DE LOS 21 MÓDULOS', async (qa) => {
   await qa.accepts('Sitio web: guarda la sección Inscripciones y la landing la recibe', () => put('/website/admissions', {
     year: YEAR + 1, opens: `${YEAR + 1}-01-11`, closes: `${YEAR + 1}-01-29`, requirements: [{ title: 'Nuevos', text: 'Certificado de nacimiento' }], steps: [],
   }), async () => (await get('/public/website', null)).data.admissions.requirements[0].title === 'Nuevos');
+  const milestone = (year: string, title: string) => ({ year, title, text: 'Hito de prueba' });
+  await qa.accepts('Sitio web: la línea de tiempo se publica ordenada por año', () => put('/website/history', { items: [milestone('2026', 'Después'), milestone('2022', 'Antes')] }),
+    async () => (await get('/public/website', null)).data.history.items[0].title === 'Antes');
+  await qa.accepts('Estado del sistema: base de datos y colas responden', () => get('/health', null), (d) => d.status === 'UP');
 
   // ── 5 ──
   qa.section('[5/21] Perfil y sesiones');
@@ -269,4 +273,11 @@ void certify('UECG · CERTIFICACIÓN DE LOS 21 MÓDULOS', async (qa) => {
   await qa.accepts('Con todo cerrado, cierra la gestión', () => patch(`/academic-years/${s.year.id}`, { status: 'CLOSED' }), async () => (await prisma.academicYear.findUniqueOrThrow({ where: { id: s.year.id } })).status === 'CLOSED');
   await qa.rejects('Gestión cerrada: no admite inscripciones', 400, () => post('/enrollments', studentForm(s.courseB.id, 'Tarde')), /cerrada/);
   await qa.rejects('Gestión cerrada: no se cambian notas', 403, () => save(grade(s, s.good.id, 2, { scoreSer: 1 })), /cerrado/);
+
+  // Al final, porque apaga el Redis de la prueba.
+  await qa.stopRedis();
+  await qa.accepts('Si Redis se cae, el sistema sigue: se ingresa y se consulta', async () => {
+    const director2 = await qa.session('direccion@qa.test');
+    return get('/enrollments', director2);
+  }, async () => (await get('/health', null)).data.status === 'DEGRADED');
 });

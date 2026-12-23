@@ -141,18 +141,22 @@ export class Qa {
   }
 
   async stop() {
-    await this.app?.close().catch(() => undefined);
+    // Con Redis apagado, las colas esperan sin límite a despedirse: se les da unos segundos.
+    await Promise.race([
+      this.app?.close().catch(() => undefined),
+      new Promise((resolve) => setTimeout(resolve, 5000)),
+    ]);
     if (this.dbCreated) await this.admin(`DROP DATABASE IF EXISTS ${this.dbName} WITH (FORCE)`);
-    if (this.redis?.pid && this.redis.exitCode === null) {
-      // La conexión de la caché no se cierra con la API: al apagar Redis se corta, y es lo esperado.
-      process.on('uncaughtException', (e: NodeJS.ErrnoException) => {
-        if (!['ECONNRESET', 'ECONNREFUSED', 'EPIPE'].includes(e.code ?? '')) throw e;
-      });
-      const exited = new Promise((resolve) => this.redis?.once('exit', resolve));
-      this.redis.kill();
-      await exited;
-    }
+    await this.stopRedis();
     fs.rmSync(this.tmp, { recursive: true, force: true });
+  }
+
+  /** Apaga el Redis de la prueba (también sirve para comprobar que la API sigue sin él). */
+  async stopRedis() {
+    if (!this.redis?.pid || this.redis.exitCode !== null || this.redis.signalCode) return;
+    const exited = new Promise((resolve) => this.redis?.once("exit", resolve));
+    this.redis.kill();
+    await exited;
   }
 
   private async admin(sql: string) {

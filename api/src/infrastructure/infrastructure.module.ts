@@ -6,7 +6,6 @@ import { CacheModule } from '@nestjs/cache-manager';
 import { BullModule } from '@nestjs/bullmq';
 import { ScheduleModule } from '@nestjs/schedule';
 import { EventEmitterModule } from '@nestjs/event-emitter';
-import { redisStore } from 'cache-manager-redis-yet';
 
 import { PrismaModule } from '../prisma/prisma.module';
 import { FirebaseModule } from '../firebase/firebase.module';
@@ -71,27 +70,9 @@ function getRedisConfig(configService: ConfigService) {
     PrismaModule,
     FirebaseModule,
 
-    // 6. Caché con Redis (Usando DB 0)
-    CacheModule.registerAsync({
-      isGlobal: true,
-      imports: [ConfigModule],
-      inject: [ConfigService],
-      useFactory: async (configService: ConfigService) => {
-        const { host, port, password, tls } = getRedisConfig(configService);
-        return {
-          store: await redisStore({
-            socket: {
-              host,
-              port,
-              tls,
-            },
-            password,
-            database: 0, // 🔥 DB 0 para Caché
-            ttl: 60000,
-          }),
-        };
-      },
-    }),
+    // 6. Caché en la memoria de la API (hay una sola instancia). Redis queda solo para las colas:
+    // así un corte de Redis no afecta el ingreso ni los permisos.
+    CacheModule.register({ isGlobal: true, ttl: 60000 }),
 
     // 7. Colas Asíncronas con BullMQ (Usando DB 0 / prefijo y Auto-limpieza)
     BullModule.forRootAsync({

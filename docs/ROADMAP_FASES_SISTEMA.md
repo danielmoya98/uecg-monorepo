@@ -100,7 +100,7 @@ flowchart LR
 
 #### ✅ Hecho (2026-12-23): certificaciones de QA con pedidos reales
 * **Antes:** los dos scripts escribían cada resultado a mano como `true`; siempre salían aprobados.
-* **Ahora:** `npm run qa:certify:21-modules` (21 módulos, 93 casos) y `npm run qa:certify:director` (42 casos), o los dos con `npm run test:e2e`, levantan la API completa y le hacen pedidos HTTP reales con la sesión de cada rol. Cada caso compara el código y el motivo de la respuesta, o lo que quedó en la base.
+* **Ahora:** `npm run qa:certify:21-modules` (21 módulos, 96 casos) y `npm run qa:certify:director` (42 casos), o los dos con `npm run test:e2e`, levantan la API completa y le hacen pedidos HTTP reales con la sesión de cada rol. Cada caso compara el código y el motivo de la respuesta, o lo que quedó en la base.
 * **Dónde corren:** en una base temporal (`uecg_qa_…`) del PostgreSQL local, creada con todas las migraciones y borrada al terminar, con un Redis propio. Nunca usan tu base, se niegan a correr contra un servidor remoto y no envían avisos. Necesitan `redis-server` instalado. El arnés está en `api/scripts/qa/harness.ts`.
 * **Casos de la tabla 5.4 del documento de grado, con la respuesta real del sistema:**
 

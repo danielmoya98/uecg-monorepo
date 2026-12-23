@@ -33,6 +33,7 @@ import {
   WebsiteAdmissionsDto,
   WebsiteCalendarDto,
   WebsiteContactDto,
+  WebsiteHistoryDto,
   WebsiteNoticesDto,
   WebsitePhotosDto,
   WebsiteTestimonialsDto,
@@ -62,6 +63,12 @@ export class WebsiteController {
   @ApiOperation({ summary: 'WhatsApp y horario de atención' })
   contact(@Body() dto: WebsiteContactDto, @Req() req: any) {
     return this.website.save('contact', dto, req.user.userId);
+  }
+
+  @Put('history')
+  @ApiOperation({ summary: 'Línea de tiempo del colegio' })
+  history(@Body() dto: WebsiteHistoryDto, @Req() req: any) {
+    return this.website.save('history', dto, req.user.userId);
   }
 
   @Put('notices')

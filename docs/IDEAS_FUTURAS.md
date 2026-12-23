@@ -90,7 +90,7 @@ Al terminar cada fase se hace un resumen y se decide si se continúa. Con la tar
 | # | Tarea | Dificultad | Sección | Estado |
 |---|---|---|---|---|
 | 21 | Letra más grande: ajuste de tamaño en la app | 3 | — | ✅ Hecha (2026-12-23) |
-| 22 | Landing y código: animaciones, línea de tiempo y mejoras internas | 4 | 4 y 5 | Pendiente |
+| 22 | Landing y código: animaciones, línea de tiempo y mejoras internas | 4 | 4 y 5 | ✅ Hecha (2026-12-23) |
 | 23 | Encuestas rápidas a las familias | 4 | 8 | Pendiente |
 | 24 | Portería valida carnets sin internet | 5 | 9.4 | Pendiente |
 | 25 | Tareas en línea: el estudiante entrega desde la app | 6 | 8 | Pendiente |
@@ -202,9 +202,9 @@ Ver [bocetos de conceptos](ideas/kuntur/conceptos.svg).
 | Idea | Dificultad | Nota |
 |---|---|---|
 | ✅ Fotos propias desde el panel, sin rostros | 4 | Ver 6.3 |
-| Animaciones al hacer scroll (View Transitions + CSS) | 3 | Sin JS pesado |
+| Animaciones al hacer scroll | 3 | ✅ Hecha (2026-12-23), con GSAP: línea de tiempo que se dibuja, barra del año que se descubre y sección actual marcada en el menú |
 | Contadores ("+800 estudiantes", años de historia) | 2 | Números fijos o calculados al compilar |
-| Línea de tiempo histórica del colegio | 3 | |
+| Línea de tiempo histórica del colegio | 3 | ✅ Hecha (2026-12-23): se edita en Sitio web → Historia |
 | Sección de preinscripción informativa (requisitos, fechas, botón de WhatsApp) | 2 | ✅ Hecha (2026-12-23) |
 | Mapa o recorrido interactivo ampliado | 5 | Partiendo de `SchoolMap.astro` |
 | Lighthouse alto + SEO local (schema.org `School`) | 3 | ✅ Hecha (2026-12-23). Lighthouse sin medir hasta que esté publicada |
@@ -240,7 +240,7 @@ Ver [bocetos de conceptos](ideas/kuntur/conceptos.svg).
 | Errores con códigos de dominio (`GRADE_PERIOD_CLOSED`, …) | 3 | Mensajes iguales en web y mobile |
 | Tests e2e de los flujos críticos (cierre anual, notas, ABAC) | 5 | ✅ Hecha (2026-12-23): `npm run test:e2e` |
 | Caché Redis para dashboards y reportes | 4 | |
-| Healthcheck y logs estructurados (pino) | 2 | Útil al desplegar |
+| Healthcheck y logs estructurados | 2 | ✅ Hecha (2026-12-23): `GET /api/v1/health` revisa base y colas; en producción los logs salen en JSON, sin paquetes nuevos |
 
 ---
 
@@ -512,7 +512,7 @@ La dirección da a **una persona puntual** permiso para una tarea, **por un tiem
 
 ### 10.2 Estado actual del código (revisado el 2026-12-17)
 **A favor:**
-* `api/src/auth/strategies` (JWT) **calcula los permisos en cada petición** a partir del rol, con caché en Redis (`rolePermissionsCacheKey`). Si ahí se suman los permisos delegados, se aplican y se quitan **al instante**, sin volver a iniciar sesión.
+* `api/src/auth/strategies` (JWT) **calcula los permisos en cada petición** a partir del rol, con caché en memoria (`rolePermissionsCacheKey`). Si ahí se suman los permisos delegados, se aplican y se quitan **al instante**, sin volver a iniciar sesión.
 * `api/src/auth/guards/permissions.guard.ts` decide **por permiso, no por rol**: no hay que cambiarlo.
 * Varios services ya filtran por permiso (`read:all` frente a `read:own`): asistencia, cursos, disciplina, inscripciones, notas y asignaciones docentes.
 

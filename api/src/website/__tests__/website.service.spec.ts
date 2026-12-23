@@ -8,6 +8,7 @@ import { WEBSITE_DEFAULTS, WEBSITE_PHOTO_IDS } from '../website.constants';
 import {
   WebsiteActivitiesDto,
   WebsiteAdmissionsDto,
+  WebsiteHistoryDto,
   WebsiteContactDto,
   WebsiteNoticesDto,
   WebsiteTestimonialsDto,
@@ -42,7 +43,7 @@ describe('WebsiteService', () => {
     const content = await service.content();
     expect(content.contact).toEqual({ whatsapp: '59171234567', days: 'Lunes a viernes', hours: '8:00 a 12:00' });
     expect(content.notices).toBe(WEBSITE_DEFAULTS.notices);
-    expect(Object.keys(content)).toEqual(['contact', 'notices', 'activities', 'achievements', 'testimonials', 'calendar', 'admissions', 'photos', 'uploadedPhotos']);
+    expect(Object.keys(content)).toEqual(['contact', 'history', 'notices', 'activities', 'achievements', 'testimonials', 'calendar', 'admissions', 'photos', 'uploadedPhotos']);
   });
 
   it('una foto eliminada desaparece de donde se usaba, sin reeditar las secciones', async () => {
@@ -68,6 +69,15 @@ describe('WebsiteService', () => {
     ).rejects.toThrow('cerrar antes de empezar');
     expect(await validate(plainToInstance(WebsiteAdmissionsDto, WEBSITE_DEFAULTS.admissions))).toEqual([]);
     expect(await validate(plainToInstance(WebsiteAdmissionsDto, { ...base, opens: 'pronto' }))).toHaveLength(1);
+  });
+
+  it('historia: ordena los hitos por año y rechaza un año incompleto', async () => {
+    const m = (year: string, title: string) => ({ year, title, text: 'x' });
+    await service.save('history', { items: [m('2026', 'C'), m('2022', 'A'), m('2026', 'D')] }, 'u1');
+    const saved = prisma.websiteSection.upsert.mock.calls[0][0].create.data;
+    expect(saved.items.map((i: any) => i.title)).toEqual(['A', 'C', 'D']);
+    expect(await validate(plainToInstance(WebsiteHistoryDto, WEBSITE_DEFAULTS.history))).toEqual([]);
+    expect(await validate(plainToInstance(WebsiteHistoryDto, { items: [m('22', 'A')] }))).toHaveLength(1);
   });
 
   it('no guarda una sección con una foto que no existe', async () => {

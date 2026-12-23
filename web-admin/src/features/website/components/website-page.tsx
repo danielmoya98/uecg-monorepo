@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from 'react'
-import { Award, CalendarDays, ClipboardList, ExternalLink, Globe, Images, Megaphone, MessageCircle, Quote, RotateCcw, Save, Shapes } from 'lucide-react'
+import { Award, CalendarDays, ClipboardList, ExternalLink, Globe, History, Images, Megaphone, MessageCircle, Quote, RotateCcw, Save, Shapes } from 'lucide-react'
 import { PageHeader } from '@/shared/ui/page-header'
 import { Button, DateField, SwissEmptyState, Tabs, confirm, SkeletonDetail } from '@/shared/ui'
 import { useResetWebsiteSection, useSaveWebsiteSection, useWebsite } from '../hooks/use-website'
@@ -15,6 +15,7 @@ import type {
   WebsiteAdmissionItem,
   WebsiteCalendarDate,
   WebsiteContact,
+  WebsiteMilestone,
   WebsiteNotice,
   WebsiteSectionKey,
   WebsiteSectionMeta,
@@ -27,6 +28,7 @@ const TABS: { value: WebsiteSectionKey; label: string; icon: ReactNode; hint: st
   { value: 'notices', label: 'Comunicados', icon: <Megaphone className="h-4 w-4" />, hint: 'Noticias públicas del colegio. La landing muestra cuatro: la más reciente con foto, destacada, y las tres siguientes. Los avisos personales a cada familia se siguen enviando desde «Avisos y Comunicados».' },
   { value: 'activities', label: 'Actividades', icon: <Shapes className="h-4 w-4" />, hint: 'Tarjetas de «Más allá del aula». Cada una abre un visor con sus fotos.' },
   { value: 'achievements', label: 'Logros', icon: <Award className="h-4 w-4" />, hint: 'Lista «Lo que llevamos logrado», debajo de las actividades.' },
+  { value: 'history', label: 'Historia', icon: <History className="h-4 w-4" />, hint: 'Línea de tiempo del colegio: fundación, ampliaciones y momentos importantes. Se ordena sola por año. Sin hitos, la sección no aparece.' },
   { value: 'testimonials', label: 'Testimonios', icon: <Quote className="h-4 w-4" />, hint: 'El primero sale destacado. Usa solo el nombre de pila y pide permiso a cada familia.' },
   { value: 'calendar', label: 'Calendario', icon: <CalendarDays className="h-4 w-4" />, hint: 'Fechas clave de la gestión que se muestran en la sección «Gestión».' },
   { value: 'admissions', label: 'Inscripciones', icon: <ClipboardList className="h-4 w-4" />, hint: 'Requisitos, fechas y pasos para las familias nuevas. Es informativa: la página no recibe datos ni inscribe a nadie. Sin fechas dice «por confirmar».' },
@@ -51,6 +53,11 @@ const ACTIVITY_FIELDS: FieldDef<WebsiteActivity>[] = [
 const ACHIEVEMENT_FIELDS: FieldDef<WebsiteAchievement>[] = [
   { name: 'year', label: 'Año', kind: 'text', max: 4, placeholder: '2026' },
   { name: 'text', label: 'Logro', kind: 'textarea', max: 300, wide: true },
+]
+const HISTORY_FIELDS: FieldDef<WebsiteMilestone>[] = [
+  { name: 'title', label: 'Título', kind: 'text', max: 80, placeholder: 'Ej. Abrimos las puertas' },
+  { name: 'year', label: 'Año', kind: 'text', max: 4, placeholder: '2022' },
+  { name: 'text', label: 'Qué pasó', kind: 'textarea', max: 300, wide: true },
 ]
 const TESTIMONIAL_FIELDS: FieldDef<WebsiteTestimonial>[] = [
   { name: 'quote', label: 'Testimonio', kind: 'textarea', max: 400, wide: true },
@@ -149,6 +156,14 @@ function SectionEditor({ section, admin }: { section: WebsiteSectionKey; admin: 
           empty={() => ({ year: String(new Date().getFullYear()), text: '' })} titleOf={(a) => `${a.year} · ${a.text}`}
         />
       )
+    case 'history':
+      return (
+        <ListSection
+          section="history" meta={meta.history} initial={sections.history.items} wrap={(items) => ({ items })}
+          fields={HISTORY_FIELDS} limit={limits.history} noun="hito" catalogs={catalogs}
+          empty={() => ({ year: '', title: '', text: '' })} titleOf={(m) => `${m.year} · ${m.title}`}
+        />
+      )
     case 'testimonials':
       return (
         <ListSection
@@ -226,7 +241,7 @@ function ErrorLine({ error }: { error: string | null }) {
 
 // ── Secciones con lista ──
 
-type ListKey = 'notices' | 'activities' | 'achievements' | 'testimonials'
+type ListKey = 'history' | 'notices' | 'activities' | 'achievements' | 'testimonials'
 
 interface ListSectionProps<K extends ListKey, T> {
   section: K
