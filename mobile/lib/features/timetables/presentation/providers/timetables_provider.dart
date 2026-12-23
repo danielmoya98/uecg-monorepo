@@ -21,18 +21,18 @@ class MyScheduleNotifier extends StateNotifier<AsyncValue<List<ScheduleSlotModel
     state = const AsyncValue.loading();
     try {
       final slots = await _repository.getMySchedule();
-      state = AsyncValue.data(slots);
+      if (mounted) state = AsyncValue.data(slots);
     } catch (e, stackTrace) {
-      state = AsyncValue.error(e, stackTrace);
+      if (mounted) state = AsyncValue.error(e, stackTrace);
     }
   }
 
   Future<void> refresh() async {
     try {
       final slots = await _repository.getMySchedule();
-      state = AsyncValue.data(slots);
+      if (mounted) state = AsyncValue.data(slots);
     } catch (e, stackTrace) {
-      state = AsyncValue.error(e, stackTrace);
+      if (mounted) state = AsyncValue.error(e, stackTrace);
     }
   }
 }
@@ -57,18 +57,18 @@ class TodayScheduleNotifier extends StateNotifier<AsyncValue<List<ScheduleSlotMo
     state = const AsyncValue.loading();
     try {
       final slots = await _repository.getTodaySchedule();
-      state = AsyncValue.data(slots);
+      if (mounted) state = AsyncValue.data(slots);
     } catch (e, stackTrace) {
-      state = AsyncValue.error(e, stackTrace);
+      if (mounted) state = AsyncValue.error(e, stackTrace);
     }
   }
 
   Future<void> refresh() async {
     try {
       final slots = await _repository.getTodaySchedule();
-      state = AsyncValue.data(slots);
+      if (mounted) state = AsyncValue.data(slots);
     } catch (e, stackTrace) {
-      state = AsyncValue.error(e, stackTrace);
+      if (mounted) state = AsyncValue.error(e, stackTrace);
     }
   }
 }

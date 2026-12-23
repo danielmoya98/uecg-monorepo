@@ -1,9 +1,9 @@
+import 'package:uecg_app/features/dashboard/presentation/widgets/offline_strip.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/motion/app_motion.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/swiss_bottom_nav_bar.dart';
-import '../../../auth/presentation/providers/auth_provider.dart';
 import '../../../notifications/presentation/widgets/notification_bell.dart';
 import '../providers/teacher_courses_provider.dart';
 import '../providers/teacher_grades_provider.dart';
@@ -49,7 +49,6 @@ class _TeacherDashboardState extends ConsumerState<TeacherDashboard> {
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
-    final isOffline = ref.watch(authProvider.select((s) => s.isOffline));
     final pending = ref.watch(pendingGradesProvider);
 
     final views = <Widget>[
@@ -114,13 +113,7 @@ class _TeacherDashboardState extends ConsumerState<TeacherDashboard> {
             curve: AppMotion.enter,
             child: Column(
               children: [
-                if (isOffline)
-                  banner(
-                    icon: Icons.cloud_off_rounded,
-                    text: 'Sin conexión · tus cambios se guardan en el dispositivo',
-                    color: AppTheme.warning,
-                    soft: AppTheme.warningSoft,
-                  ),
+                const OfflineStrip(note: 'Tus cambios se guardan en el dispositivo.'),
                 if (pending.count > 0)
                   banner(
                     icon: pending.syncing ? Icons.sync_rounded : Icons.sync_problem_rounded,
@@ -134,7 +127,6 @@ class _TeacherDashboardState extends ConsumerState<TeacherDashboard> {
                         ? null
                         : () => showPendingGradesSheet(context, onSync: _sync),
                   ),
-                if (!isOffline && pending.count == 0) const SizedBox(width: double.infinity),
               ],
             ),
           ),

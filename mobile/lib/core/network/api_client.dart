@@ -2,6 +2,7 @@ import 'dart:io' show Platform;
 import 'package:flutter/foundation.dart';
 import 'package:dio/dio.dart';
 import '../services/secure_storage_service.dart';
+import 'offline_cache.dart';
 
 class ApiClient {
   /// URL de la API. La plataforma corre en un PC de la red local:
@@ -95,6 +96,8 @@ class ApiClient {
 
                 // También aislada: con `dio`, un fallo aquí esperaría a esta misma cola.
                 final retryResponse = await refreshDio.fetch(options);
+                // Lo resuelto aquí no pasa por los demás interceptores.
+                await OfflineCache.save(retryResponse);
                 return handler.resolve(retryResponse);
               } on DioException catch (e) {
                 // Solo si la API rechazó la sesión: sin red, o si falla la petición
@@ -110,6 +113,20 @@ class ApiClient {
           }
 
           return handler.next(error);
+        },
+      ),
+    );
+
+    // Después de renovar la sesión: aquí solo llegan los fallos definitivos.
+    dio.interceptors.add(
+      InterceptorsWrapper(
+        onResponse: (response, handler) async {
+          await OfflineCache.save(response);
+          handler.next(response);
+        },
+        onError: (error, handler) async {
+          final copy = isNetworkError(error) ? await OfflineCache.answer(error.requestOptions) : null;
+          copy == null ? handler.next(error) : handler.resolve(copy);
         },
       ),
     );

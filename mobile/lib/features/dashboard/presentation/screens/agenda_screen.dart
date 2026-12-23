@@ -7,6 +7,7 @@ import 'package:uecg_app/core/widgets/skeleton.dart';
 import '../providers/agenda_provider.dart';
 import '../utils/date_labels.dart';
 import '../widgets/agenda_card.dart';
+import '../widgets/offline_strip.dart';
 
 /// Toda la agenda, día por día: del estudiante en sesión o de un hijo.
 class AgendaScreen extends ConsumerWidget {
@@ -25,7 +26,10 @@ class AgendaScreen extends ConsumerWidget {
         title: Text(childName == null ? 'AGENDA' : 'AGENDA · ${childName!.toUpperCase()}', style: textTheme.labelSmall),
         bottom: const PreferredSize(preferredSize: Size.fromHeight(1), child: Divider(height: 1)),
       ),
-      body: RefreshIndicator(
+      body: Column(
+        children: [
+          const OfflineStrip(),
+          Expanded(child: RefreshIndicator(
         color: AppTheme.swissBlue,
         onRefresh: () => ref.refresh(provider.future),
         child: ref.watch(provider).when(
@@ -83,6 +87,8 @@ class AgendaScreen extends ConsumerWidget {
                 },
               ),
             ),
+      )),
+        ],
       ),
     );
   }

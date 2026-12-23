@@ -1,4 +1,6 @@
 import 'package:uecg_app/core/widgets/person_avatar.dart';
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -21,7 +23,8 @@ class ChildSwitcher extends ConsumerWidget {
     final textTheme = Theme.of(context).textTheme;
 
     return Container(
-      height: 64,
+      // Crece con la letra del celular: nombre y curso van en dos líneas.
+      height: 20 + math.max(44, MediaQuery.textScalerOf(context).scale(36)),
       color: AppTheme.pureWhite,
       child: ListView.separated(
         scrollDirection: Axis.horizontal,

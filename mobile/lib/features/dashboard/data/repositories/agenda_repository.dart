@@ -19,9 +19,13 @@ class AgendaRepository {
 
   /// Del estudiante en sesión, o de un hijo si hay [childId].
   Future<List<AgendaEntry>> upcoming(String? childId) => _run(
-        () async => AgendaEntry.listFrom(
-          unwrapApiData((await _dio.get(childId == null ? '/agenda/mine' : '/agenda/student/$childId')).data),
-        ),
+        () async {
+          final response = await _dio.get(childId == null ? '/agenda/mine' : '/agenda/student/$childId');
+          final now = DateTime.now();
+          final today = DateTime(now.year, now.month, now.day);
+          // Una copia sin conexión puede traer días que ya pasaron.
+          return AgendaEntry.listFrom(unwrapApiData(response.data)).where((e) => !e.date.isBefore(today)).toList();
+        },
         'No se pudo cargar la agenda',
       );
 

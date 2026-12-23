@@ -22,18 +22,18 @@ class StudentGradesNotifier extends StateNotifier<AsyncValue<GradesReportModel>>
     state = const AsyncValue.loading();
     try {
       final report = await _repository.getMyGrades();
-      state = AsyncValue.data(report);
+      if (mounted) state = AsyncValue.data(report);
     } catch (e, stackTrace) {
-      state = AsyncValue.error(e, stackTrace);
+      if (mounted) state = AsyncValue.error(e, stackTrace);
     }
   }
 
   Future<void> refresh() async {
     try {
       final report = await _repository.getMyGrades();
-      state = AsyncValue.data(report);
+      if (mounted) state = AsyncValue.data(report);
     } catch (e, stackTrace) {
-      state = AsyncValue.error(e, stackTrace);
+      if (mounted) state = AsyncValue.error(e, stackTrace);
     }
   }
 }
@@ -61,18 +61,18 @@ class ParentGradesNotifier extends StateNotifier<AsyncValue<GradesReportModel>> 
     state = const AsyncValue.loading();
     try {
       final report = await _repository.getStudentGradesForGuardian(studentId);
-      state = AsyncValue.data(report);
+      if (mounted) state = AsyncValue.data(report);
     } catch (e, stackTrace) {
-      state = AsyncValue.error(e, stackTrace);
+      if (mounted) state = AsyncValue.error(e, stackTrace);
     }
   }
 
   Future<void> refresh() async {
     try {
       final report = await _repository.getStudentGradesForGuardian(studentId);
-      state = AsyncValue.data(report);
+      if (mounted) state = AsyncValue.data(report);
     } catch (e, stackTrace) {
-      state = AsyncValue.error(e, stackTrace);
+      if (mounted) state = AsyncValue.error(e, stackTrace);
     }
   }
 }

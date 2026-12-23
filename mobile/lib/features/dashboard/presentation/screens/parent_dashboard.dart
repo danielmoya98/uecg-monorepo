@@ -1,9 +1,9 @@
+import 'package:uecg_app/features/dashboard/presentation/widgets/offline_strip.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/motion/app_motion.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/swiss_bottom_nav_bar.dart';
-import '../../../auth/presentation/providers/auth_provider.dart';
 import '../../../notifications/presentation/widgets/notification_bell.dart';
 import '../widgets/child_switcher.dart';
 // Vistas del rol tutor
@@ -36,7 +36,6 @@ class _ParentDashboardState extends ConsumerState<ParentDashboard> {
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
-    final isOffline = ref.watch(authProvider.select((s) => s.isOffline));
 
     final views = <Widget>[
       ParentHomeView(onNavigate: _goTo),
@@ -76,30 +75,7 @@ class _ParentDashboardState extends ConsumerState<ParentDashboard> {
       ),
       body: Column(
         children: [
-          // Aviso de conexión: aparece solo cuando se usan datos en caché.
-          AnimatedSize(
-            duration: AppMotion.scaled(context, AppMotion.base),
-            curve: AppMotion.enter,
-            child: isOffline
-                ? Container(
-                    width: double.infinity,
-                    color: AppTheme.warningSoft,
-                    padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 8),
-                    child: Row(
-                      children: [
-                        Icon(Icons.cloud_off_rounded, size: 16, color: AppTheme.warning),
-                        const SizedBox(width: 8),
-                        Expanded(
-                          child: Text(
-                            'Sin conexión · mostrando datos guardados',
-                            style: textTheme.bodyLarge?.copyWith(fontSize: 12, color: AppTheme.warning),
-                          ),
-                        ),
-                      ],
-                    ),
-                  )
-                : const SizedBox(width: double.infinity),
-          ),
+          const OfflineStrip(),
           // Selector global de hijo (oculto en el perfil).
           if (_currentIndex != 4) const ChildSwitcher(),
           const Divider(height: 1),
