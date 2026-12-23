@@ -30,6 +30,7 @@ import {
   UploadWebsitePhotoDto,
   WebsiteAchievementsDto,
   WebsiteActivitiesDto,
+  WebsiteAdmissionsDto,
   WebsiteCalendarDto,
   WebsiteContactDto,
   WebsiteNoticesDto,
@@ -91,6 +92,12 @@ export class WebsiteController {
   @ApiOperation({ summary: 'Fechas clave de la gestión' })
   calendar(@Body() dto: WebsiteCalendarDto, @Req() req: any) {
     return this.website.save('calendar', dto, req.user.userId);
+  }
+
+  @Put('admissions')
+  @ApiOperation({ summary: 'Requisitos, fechas y pasos de inscripción (solo informa)' })
+  admissions(@Body() dto: WebsiteAdmissionsDto, @Req() req: any) {
+    return this.website.save('admissions', dto, req.user.userId);
   }
 
   @Put('photos')

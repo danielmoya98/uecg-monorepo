@@ -159,6 +159,7 @@ export const nav = [
   { href: '#vida-escolar', label: 'Vida escolar' },
   { href: '#comunicados', label: 'Comunicados' },
   { href: '#calendario', label: 'Calendario' },
+  { href: '#inscripciones', label: 'Inscripciones' },
   { href: '#contacto', label: 'Contacto' },
 ];
 
@@ -213,5 +214,23 @@ export const calendar = {
     { date: '2026-07-06', title: 'Descanso de invierno', text: 'Dos semanas, según disponga el Ministerio.' },
     { date: '2026-08-06', title: 'Desfile cívico', text: 'Aniversario patrio, con todo el colegio.' },
     { date: '2026-12-04', title: 'Clausura de la gestión', text: 'Entrega de boletines finales.' },
+  ],
+};
+
+// Contenido inicial de «Inscripciones» (se edita en el panel). Sin fechas dice «por confirmar».
+// Los documentos son los que ya pide Secretaría al inscribir.
+export const admissions = {
+  year: 2027,
+  opens: null as string | null,
+  closes: null as string | null,
+  requirements: [
+    { title: 'Entra por primera vez', text: 'Certificado de nacimiento (original y fotocopia)\nC.I. del estudiante (original y fotocopia)\nC.I. de la madre, el padre o el tutor (fotocopia)\nCarnet de vacunas (fotocopia)' },
+    { title: 'Viene de otro colegio', text: 'C.I. del estudiante\nC.I. de la madre, el padre o el tutor\nLibreta escolar de la gestión anterior\nFormulario RUDE\nCertificado de no adeudo, si viene de un colegio privado' },
+    { title: 'Viene de otro país', text: 'C.I. de extranjero o pasaporte\nCertificado de nacimiento legalizado o apostillado\nDocumentos académicos legalizados' },
+  ],
+  steps: [
+    { title: 'Consulta el cupo', text: 'Escribe a Dirección por WhatsApp con el nivel y el grado que buscas.' },
+    { title: 'Reúne los documentos', text: 'Son los de la lista, según el caso de tu hijo o hija.' },
+    { title: 'Inscribe en el colegio', text: 'Ven con los documentos en horario de atención. La inscripción se hace en persona.' },
   ],
 };

@@ -13,6 +13,7 @@ const ADMIN: WebsiteAdmin = {
     achievements: { items: [{ year: '2025', text: 'Olimpiada' }] },
     testimonials: { items: [] },
     calendar: { year: 2026, dates: [] },
+    admissions: { year: 2027, opens: null, closes: null, requirements: [{ title: 'Viene de otro colegio', text: 'Libreta' }], steps: [] },
     photos: { aerea: 'p1' },
   },
   meta: {
@@ -22,13 +23,14 @@ const ADMIN: WebsiteAdmin = {
     achievements: { customized: false, updatedAt: null, updatedBy: null },
     testimonials: { customized: false, updatedAt: null, updatedBy: null },
     calendar: { customized: false, updatedAt: null, updatedBy: null },
+    admissions: { customized: false, updatedAt: null, updatedBy: null },
     photos: { customized: false, updatedAt: null, updatedBy: null },
   },
   photos: [{ id: 'reunion', label: 'Reunión con familias' }, { id: 'deportes', label: 'Deportes 1' }],
   uploadedPhotos: [{ id: 'p1', label: 'Fachada', width: 1600, height: 900 }, { id: 'p2', label: 'Patio', width: 1600, height: 900 }],
   spots: [{ id: 'aerea', label: 'Foto ancha del colegio' }],
   avatars: [{ id: 'woman', label: 'Mamá' }],
-  limits: { notices: 12, activities: 12, achievements: 12, testimonials: 6, calendarDates: 20, activityPhotos: 8, uploadedPhotos: 60 },
+  limits: { notices: 12, activities: 12, achievements: 12, testimonials: 6, calendarDates: 20, admissionRequirements: 6, admissionSteps: 6, activityPhotos: 8, uploadedPhotos: 60 },
 }
 
 vi.mock('../hooks/use-website', () => ({
@@ -72,6 +74,19 @@ describe('WebsitePage', () => {
     fireEvent.change(field, { target: { value: 'Olimpiada científica, etapa distrital' } })
     fireEvent.click(screen.getByRole('button', { name: /Publicar cambios/ }))
     expect(mutate).toHaveBeenCalledWith({ items: [{ year: '2025', text: 'Olimpiada científica, etapa distrital' }] })
+  })
+
+  it('inscripciones: guarda las fechas y rechaza un cierre anterior al inicio', () => {
+    render(<WebsitePage />)
+    fireEvent.mouseDown(screen.getByRole('tab', { name: /Inscripciones/ }))
+    fireEvent.change(screen.getByLabelText('Empiezan (opcional)'), { target: { value: '2027-01-11' } })
+    fireEvent.change(screen.getByLabelText('Terminan (opcional)'), { target: { value: '2027-01-04' } })
+    fireEvent.click(screen.getByRole('button', { name: /Publicar cambios/ }))
+    expect(mutate).not.toHaveBeenCalled()
+    expect(screen.getByRole('alert').textContent).toContain('cerrar antes de empezar')
+    fireEvent.change(screen.getByLabelText('Terminan (opcional)'), { target: { value: '2027-01-29' } })
+    fireEvent.click(screen.getByRole('button', { name: /Publicar cambios/ }))
+    expect(mutate).toHaveBeenCalledWith(expect.objectContaining({ opens: '2027-01-11', closes: '2027-01-29', steps: [] }))
   })
 
   it('el WhatsApp con «+» no se publica', () => {

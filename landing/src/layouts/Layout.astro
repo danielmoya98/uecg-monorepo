@@ -1,15 +1,50 @@
 ---
 import '../styles/global.css';
+import { Font, getImage } from 'astro:assets';
+import { getContent } from '../data/content';
+import { school } from '../data/site';
+import { photo } from '../lib/photos';
 
 interface Props {
   title: string;
   description?: string;
+  /** `false`: Google no la muestra (página de error). */
+  index?: boolean;
 }
 
 const {
   title,
   description = 'Unidad Educativa Ernesto Che Guevara, Sucre. Primaria y secundaria en turno mañana, con asistencia, notas y avisos en la app del colegio.',
+  index = true,
 } = Astro.props;
+
+// Google y las vistas previas de WhatsApp y Facebook piden direcciones completas: solo con PUBLIC_SITE_URL.
+const url = index && Astro.site && new URL(Astro.url.pathname, Astro.site).href;
+const { contact, photos: spots } = await getContent();
+const cover = Astro.site && (await photo(spots.aerea));
+const image = cover && new URL((await getImage({ src: cover.image.src, width: 1200, height: 630, fit: 'cover', format: 'jpg' })).src, Astro.site).href;
+
+// Ficha del colegio para Google (schema.org).
+const ficha = {
+  '@context': 'https://schema.org',
+  '@type': 'School',
+  name: school.name,
+  alternateName: school.short,
+  description,
+  foundingDate: String(school.founded),
+  address: {
+    '@type': 'PostalAddress',
+    streetAddress: `${school.address.street}, ${school.address.area}`,
+    addressLocality: 'Sucre',
+    addressRegion: 'Chuquisaca',
+    addressCountry: 'BO',
+  },
+  geo: { '@type': 'GeoCoordinates', latitude: school.coords.lat, longitude: school.coords.lng },
+  // El número de muestra no se publica como teléfono del colegio.
+  ...(contact.whatsapp !== school.whatsapp && { telephone: `+${contact.whatsapp}` }),
+  ...(url && { url }),
+  ...(image && { image }),
+};
 ---
 
 <!doctype html>
@@ -22,11 +57,18 @@ const {
     <meta property="og:type" content="website" />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
+    <meta property="og:locale" content="es_BO" />
+    <meta property="og:site_name" content={school.name} />
+    {!index && <meta name="robots" content="noindex" />}
+    {url && <link rel="canonical" href={url} />}
+    {url && <meta property="og:url" content={url} />}
+    {image && <meta property="og:image" content={image} />}
+    <meta name="twitter:card" content={image ? 'summary_large_image' : 'summary'} />
+    <script is:inline type="application/ld+json" set:html={JSON.stringify(ficha).replace(/</g, '\\u003c')} />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600;700;900&display=swap" rel="stylesheet" />
+    <!-- La letra sale de la propia página (se descarga al compilar): no espera a Google Fonts. -->
+    <Font cssVariable="--font-jost" preload />
 
     <title>{title}</title>
     <!-- Marca que hay JS antes de pintar: así lo animado no parpadea. -->

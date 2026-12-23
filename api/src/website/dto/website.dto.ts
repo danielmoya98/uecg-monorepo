@@ -215,6 +215,54 @@ export class WebsiteCalendarDto {
   dates: WebsiteCalendarDateDto[];
 }
 
+// ── Inscripciones ──
+
+export class WebsiteAdmissionItemDto {
+  @ApiProperty({ example: 'Viene de otro colegio' })
+  @IsString()
+  @IsNotEmpty({ message: 'Cada requisito y cada paso necesita un título.' })
+  @MaxLength(80)
+  title: string;
+
+  @ApiProperty({ description: 'En los requisitos, un documento por línea' })
+  @IsString()
+  @IsNotEmpty({ message: 'Cada requisito y cada paso necesita su texto.' })
+  @MaxLength(600)
+  text: string;
+}
+
+export class WebsiteAdmissionsDto {
+  @ApiProperty({ example: 2027 })
+  @IsInt()
+  @Min(2020)
+  @Max(2100)
+  year: number;
+
+  @ApiPropertyOptional({ nullable: true, example: '2027-01-11', description: 'Vacía = por confirmar' })
+  @IsOptional()
+  @IsDateString({}, { message: 'La fecha de inicio de inscripciones no es válida.' })
+  opens?: string | null;
+
+  @ApiPropertyOptional({ nullable: true, example: '2027-01-29' })
+  @IsOptional()
+  @IsDateString({}, { message: 'La fecha de cierre de inscripciones no es válida.' })
+  closes?: string | null;
+
+  @ApiProperty({ type: [WebsiteAdmissionItemDto] })
+  @IsArray()
+  @ArrayMaxSize(WEBSITE_LIMITS.admissionRequirements)
+  @ValidateNested({ each: true })
+  @Type(() => WebsiteAdmissionItemDto)
+  requirements: WebsiteAdmissionItemDto[];
+
+  @ApiProperty({ type: [WebsiteAdmissionItemDto] })
+  @IsArray()
+  @ArrayMaxSize(WEBSITE_LIMITS.admissionSteps)
+  @ValidateNested({ each: true })
+  @Type(() => WebsiteAdmissionItemDto)
+  steps: WebsiteAdmissionItemDto[];
+}
+
 // ── Fotos ──
 
 /** Foto de cada lugar fijo de la landing (WEBSITE_SPOTS). */
