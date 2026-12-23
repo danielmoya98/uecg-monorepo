@@ -29,6 +29,7 @@ class _PorteroDashboardState extends ConsumerState<PorteroDashboard> {
     if (index == 0) {
       ref.invalidate(porteroSummaryProvider);
       ref.invalidate(porteroRecentProvider);
+      ref.invalidate(visitorsProvider);
     } else if (index == 2) {
       ref.invalidate(porteroHistoryProvider);
     }

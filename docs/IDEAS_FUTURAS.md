@@ -71,10 +71,10 @@ Al terminar cada fase se hace un resumen y se decide si se continúa. Con la tar
 
 | # | Tarea | Dificultad | Sección | Estado |
 |---|---|---|---|---|
-| 13 | Constancia de inscripción en PDF, con QR que la valida | 5 | 9.4 | Pendiente |
-| 14 | Registro de visitantes en portería | 3 | 9.4 | Pendiente |
+| 13 | Constancia de inscripción en PDF, con QR que la valida | 5 | 9.4 | No se hace (decidido el 2026-12-23) |
+| 14 | Registro de visitantes en portería | 3 | 9.4 | ✅ Hecha (2026-12-23) |
 | 15 | Indicadores para la Distrital | 5 | 9.2 | Pendiente |
-| 16 | Respaldos programados de la base de datos | 5 | 9.1 | Pendiente |
+| 16 | Respaldos programados de la base de datos | 5 | 9.1 | No se hace (decidido el 2026-12-23) |
 
 ### Fase 5: Cierre
 
@@ -461,7 +461,7 @@ dashboards de `web-admin/src/features/dashboard` y las vistas de `mobile/lib/fea
 | Secretaría | Constancias de inscripción en PDF con un QR que las valida | 5 |
 | Secretaría | Lista de espera de inscripciones cuando el curso llega al cupo | 4 |
 | Portero | Validar QR sin conexión (lista firmada que se descarga al iniciar el turno) | 5 |
-| Portero | Registro de visitantes (nombre, CI, a quién visita, hora de entrada y salida) | 3 |
+| Portero | ✅ Registro de visitantes (nombre, CI, a quién visita, hora de entrada y salida). Sin fotos; el C.I. es opcional y se guarda cifrado | 3 |
 | Padre | Autorizaciones y cuaderno (6.1), ✅ resumen semanal (sección 2) | — |
 | Estudiante | ✅ Agenda de exámenes y actividades con recordatorios (hecha el 2026-12-23). El docente anota en «Exámenes y tareas» (panel y app); la familia la ve en el inicio de la app, junto a eventos y feriados. El recordatorio va en el aviso de la víspera | 3 |
 | Estudiante | Momentos clave (1.1) | — |

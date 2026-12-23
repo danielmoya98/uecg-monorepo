@@ -12,6 +12,7 @@ import '../../../../../core/widgets/swiss_header.dart';
 import '../../../../auth/presentation/providers/auth_provider.dart';
 import '../../../data/models/departure_models.dart';
 import '../../providers/portero_provider.dart';
+import '../../screens/visitors_screen.dart';
 import '../../utils/time_utils.dart';
 import '../../widgets/departure_sheets.dart';
 import '../../widgets/portero_widgets.dart';
@@ -43,6 +44,7 @@ class PorteroHomeView extends ConsumerWidget {
       onRefresh: () async {
         ref.invalidate(porteroSummaryProvider);
         ref.invalidate(porteroRecentProvider);
+        ref.invalidate(visitorsProvider);
         await ref.read(porteroSummaryProvider.future).catchError((_) => _emptySummary);
       },
       child: ListView(
@@ -63,6 +65,8 @@ class PorteroHomeView extends ConsumerWidget {
               onHallway: () => _openScanner(ref, PorteroScanMode.hallway),
             ),
           ),
+          const SizedBox(height: 16),
+          const _VisitorsButton(),
           const SizedBox(height: 24),
           summary.when(
             loading: () => const Column(children: [SkeletonCard(lines: 2), SkeletonCard(lines: 3)]),
@@ -100,6 +104,57 @@ class PorteroHomeView extends ConsumerWidget {
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// Acceso a los visitantes, con cuántos siguen adentro.
+class _VisitorsButton extends ConsumerWidget {
+  const _VisitorsButton();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final textTheme = Theme.of(context).textTheme;
+    final inside = ref.watch(visitorsProvider).value?.where((v) => v.isInside).length;
+    return Material(
+      color: AppTheme.pureWhite,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(AppTheme.radiusMd),
+        side: BorderSide(color: AppTheme.lineGray),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        key: const Key('portero-visitors'),
+        onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const VisitorsScreen())),
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Row(
+            children: [
+              Icon(Icons.badge_outlined, color: AppTheme.swissBlue),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('VISITANTES', style: textTheme.labelSmall?.copyWith(color: AppTheme.inkBlack)),
+                    const SizedBox(height: 2),
+                    Text(
+                      switch (inside) {
+                        null => 'Registrar ingresos y salidas',
+                        0 => 'Nadie adentro ahora',
+                        1 => '1 persona adentro ahora',
+                        _ => '$inside personas adentro ahora',
+                      },
+                      style: textTheme.bodyLarge?.copyWith(fontSize: 12.5),
+                    ),
+                  ],
+                ),
+              ),
+              Icon(Icons.chevron_right_rounded, color: AppTheme.slateGray),
+            ],
+          ),
+        ),
       ),
     );
   }

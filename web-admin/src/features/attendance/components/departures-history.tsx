@@ -6,6 +6,7 @@ import {
   Calendar,
   CheckCircle2,
   Compass,
+  DoorOpen,
   FileBadge,
   History,
   LogOut,
@@ -18,6 +19,8 @@ import {
 import { Badge, Button, Spinner, SwissEmptyState, SwissPagination, Tabs, prompt, type BadgeTone, DateField, SwissTableContainer } from '@/shared/ui'
 import { boliviaToday } from '@/shared/utils/bolivia-date'
 import { DeparturesService } from '../api/departures.service'
+import { VisitorsService } from '../api/visitors.service'
+import { VisitorsTable } from './visitors-table'
 import type { DayPass, DepartureType, PassStatus } from '../types/departures.types'
 import { AnimatedNumber } from '@/shared/ui/animated-number'
 import { apiErrorMessage } from '@/shared/api/api-error'
@@ -25,10 +28,10 @@ import { apiErrorMessage } from '@/shared/api/api-error'
 const timeOf = (iso?: string | null) =>
   iso ? new Date(iso).toLocaleTimeString('es-BO', { hour: '2-digit', minute: '2-digit', timeZone: 'America/La_Paz' }) : '—'
 
-type Section = 'departures' | 'passes' | 'hallway'
+type Section = 'departures' | 'visitors' | 'passes' | 'hallway'
 
 /**
- * Centro de Portería para Dirección: salidas del día, pases temporales vigentes
+ * Centro de Portería para Dirección: salidas del día, visitantes, pases temporales vigentes
  * (con anulación) y controles de pasillo. Los datos los registra el portero en la app.
  */
 export const DeparturesHistory = () => {
@@ -43,10 +46,16 @@ export const DeparturesHistory = () => {
     queryFn: () => DeparturesService.getSummary(date),
   })
 
+  const visitors = useQuery({
+    queryKey: ['porteria', 'visitors', date],
+    queryFn: () => VisitorsService.list(date),
+  })
+
   const refreshAll = () => qc.invalidateQueries({ queryKey: ['porteria'] })
 
   const sections: { id: Section; label: string; icon: typeof History; badge?: number; hidden?: boolean }[] = [
     { id: 'departures', label: 'Salidas', icon: LogOut, badge: summary.data?.total },
+    { id: 'visitors', label: 'Visitantes', icon: DoorOpen, badge: visitors.data?.total },
     { id: 'passes', label: 'Pases del día', icon: Ticket, badge: summary.data?.activeTemporaryPasses, hidden: !canManagePasses },
     { id: 'hallway', label: 'Controles de pasillo', icon: Compass, badge: summary.data?.hallwayChecks },
   ]
@@ -62,7 +71,7 @@ export const DeparturesHistory = () => {
           <div>
             <h2 className="text-sm font-black uppercase tracking-wider text-uecg-dark">Portería</h2>
             <p className="text-caption font-bold text-uecg-gray tracking-wide">
-              Salidas, pases temporales y controles de pasillo registrados desde la app del portero.
+              Salidas, visitantes, pases temporales y controles de pasillo que registra el portero en la app.
             </p>
           </div>
         </div>
@@ -113,6 +122,9 @@ export const DeparturesHistory = () => {
         />
         <div className="p-0">
           {section === 'departures' && <DeparturesTable date={date} />}
+          {section === 'visitors' && (
+            <VisitorsTable date={date} isToday={date === boliviaToday()} canRecord={canManagePasses || can('create:any', 'Departure')} />
+          )}
           {section === 'passes' && canManagePasses && <PassesTable date={date} />}
           {section === 'hallway' && <HallwayTable date={date} />}
         </div>

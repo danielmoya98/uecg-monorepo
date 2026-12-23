@@ -46,7 +46,7 @@ describe('Módulo Asistencia - Pruebas Unitarias y de Humo', () => {
       expect(screen.getByText(/Gestión de Asistencia/i)).toBeInTheDocument()
       expect(screen.getByRole('tab', { name: /^Hoy$/i })).toBeInTheDocument()
       expect(screen.getByRole('tab', { name: /Justificaciones/i })).toBeInTheDocument()
-      expect(screen.getByRole('tab', { name: /Salidas/i })).toBeInTheDocument()
+      expect(screen.getByRole('tab', { name: /Portería/i })).toBeInTheDocument()
     })
 
     it('muestra cuántas solicitudes de tutores esperan revisión', async () => {

@@ -223,6 +223,11 @@ export type TemporaryPickupPass = Prisma.TemporaryPickupPassModel
  */
 export type StudentDeparture = Prisma.StudentDepartureModel
 /**
+ * Model Visitor
+ * Visitante que registró portería.
+ */
+export type Visitor = Prisma.VisitorModel
+/**
  * Model HallwayCheckLog
  * 
  */
