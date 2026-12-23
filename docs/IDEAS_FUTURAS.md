@@ -93,7 +93,7 @@ Al terminar cada fase se hace un resumen y se decide si se continúa. Con la tar
 | 22 | Landing y código: animaciones, línea de tiempo y mejoras internas | 4 | 4 y 5 | ✅ Hecha (2026-12-23) |
 | 23 | Encuestas rápidas a las familias | 4 | 8 | ✅ Hecha (2026-12-23) |
 | 24 | Portería valida carnets sin internet | 5 | 9.4 | ✅ Hecha (2026-12-23) |
-| 25 | Tareas en línea: el estudiante entrega desde la app | 6 | 8 | Pendiente |
+| 25 | Tareas en línea: el estudiante entrega desde la app | 6 | 8 | ✅ Hecha (2026-12-23) |
 | 26 | Widget «Próxima clase» en la pantalla del celular | 6 | 2 | Pendiente |
 | 27 | App en quechua o aymara (necesita una persona que traduzca) | 5 | 8 | Pendiente |
 
@@ -374,7 +374,7 @@ Aplicado el 2026-12-20.
 | Modo emergencia: alerta masiva + "mi hijo/a está conmigo" | 6 | Para simulacros y evacuaciones; enlaza con la Fase 4 |
 | Préstamo de biblioteca y materiales con el QR del carnet | 5 | Ya mencionado en la Fase 4 |
 | App en quechua o aymara (i18n) | 5 | Hay que traducir con personas, no a máquina |
-| Tareas con entrega en texto (con archivos después de 6.3) | 6 | |
+| ✅ Tareas con entrega en texto o documento | 6 | Hecha el 2026-12-23: se crean desde «Exámenes y tareas»; hora límite y entregas tardías por tarea; el docente comenta y la nota se registra aparte |
 
 ---
 

@@ -5,16 +5,18 @@ import { toast } from 'sonner'
 import { apiErrorMessage } from '@/shared/api/api-error'
 import { useUnsavedChanges } from '@/shared/hooks/use-unsaved-changes'
 import {
-  Badge, Button, confirm, DateField, DrawerBody, DrawerShell, IconButton, Skeleton, SwissEmptyState, SwissFormSelect, SwissTextarea,
+  Badge, Button, confirm, DateField, DrawerBody, DrawerShell, IconButton, Skeleton, SwissEmptyState, SwissFormSelect, SwissSwitch, SwissTextarea,
 } from '@/shared/ui'
 import { AgendaService } from '../api/agenda.service'
+import { formatMoment } from '../lib/format'
 import type { AgendaItem, AgendaKind } from '../types/agenda.types'
+import { HomeworkReview } from './homework-review'
 
 const KINDS: { value: AgendaKind; label: string }[] = [
   { value: 'EXAM', label: 'Examen' },
   { value: 'TASK', label: 'Tarea' },
 ]
-const EMPTY = { kind: 'EXAM' as AgendaKind, title: '', notes: '', date: '' }
+const EMPTY = { kind: 'EXAM' as AgendaKind, title: '', notes: '', date: '', online: false, submitTime: '20:00', acceptsLate: false }
 
 const formatDate = (iso: string) =>
   new Date(`${iso}T00:00:00`).toLocaleDateString('es-BO', { weekday: 'long', day: 'numeric', month: 'long' })
@@ -50,8 +52,12 @@ function AssignmentAgendaPanel({ assignmentId }: { assignmentId: string }) {
   const queryClient = useQueryClient()
   const queryKey = ['agenda', assignmentId]
   const [form, setForm] = useState(EMPTY)
+  const [reviewing, setReviewing] = useState<string | null>(null)
   const { data, isError, refetch } = useQuery({ queryKey, queryFn: () => AgendaService.list(assignmentId) })
-  const refresh = () => queryClient.invalidateQueries({ queryKey })
+  const homework = useQuery({ queryKey: ['homework', assignmentId], queryFn: () => AgendaService.homework(assignmentId) })
+  const refresh = () =>
+    Promise.all([queryClient.invalidateQueries({ queryKey }), queryClient.invalidateQueries({ queryKey: ['homework', assignmentId] })])
+  const isOnline = form.kind === 'TASK' && form.online
 
   const create = useMutation({
     mutationFn: () =>
@@ -60,6 +66,7 @@ function AssignmentAgendaPanel({ assignmentId }: { assignmentId: string }) {
         title: form.title.trim(),
         date: form.date,
         ...(form.notes.trim() && { notes: form.notes.trim() }),
+        ...(isOnline && { submitTime: form.submitTime, acceptsLate: form.acceptsLate }),
       }),
     onSuccess: () => {
       toast.success('Anotado. Se avisó al curso.')
@@ -91,7 +98,9 @@ function AssignmentAgendaPanel({ assignmentId }: { assignmentId: string }) {
   if (isError) return <SwissEmptyState variant="error" action={{ label: 'Reintentar', onClick: () => void refetch() }} />
   if (!data) return <Skeleton className="h-64" />
 
-  const canSubmit = form.title.trim().length >= 3 && !!form.date
+  if (reviewing) return <HomeworkReview id={reviewing} onBack={() => { setReviewing(null); void refresh() }} />
+
+  const canSubmit = form.title.trim().length >= 3 && !!form.date && (!isOnline || !!form.submitTime)
   return (
     <>
       {data.canWrite ? (
@@ -145,6 +154,38 @@ function AssignmentAgendaPanel({ assignmentId }: { assignmentId: string }) {
               onChange={(e) => setForm({ ...form, notes: e.target.value })}
             />
           </div>
+          {form.kind === 'TASK' && (
+            <SwissSwitch
+              label="Se entrega por la app"
+              description="El estudiante envía un texto o un documento. La nota la pones tú, como siempre."
+              onText="Sí"
+              offText="No"
+              checked={form.online}
+              onChange={(online) => setForm({ ...form, online })}
+            />
+          )}
+          {isOnline && (
+            <div className="flex flex-col gap-4 border-l-2 border-uecg-blue pl-4">
+              <div>
+                <label htmlFor="agenda-submit-time" className="label-swiss block">Hora límite de ese día</label>
+                <input
+                  id="agenda-submit-time"
+                  type="time"
+                  className="uecg-field w-32"
+                  value={form.submitTime}
+                  onChange={(e) => setForm({ ...form, submitTime: e.target.value })}
+                />
+              </div>
+              <SwissSwitch
+                label="Recibir también después"
+                description="Quedan marcadas «Con retraso»."
+                onText="Sí"
+                offText="No"
+                checked={form.acceptsLate}
+                onChange={(acceptsLate) => setForm({ ...form, acceptsLate })}
+              />
+            </div>
+          )}
           {data.isNotebookMode && form.kind === 'TASK' && (
             <p className="text-caption text-uecg-gray">
               Si la tarea lleva nota, créala en el Cuaderno Pedagógico: aparece sola en la agenda.
@@ -156,6 +197,35 @@ function AssignmentAgendaPanel({ assignmentId }: { assignmentId: string }) {
         </form>
       ) : (
         <p className="border border-uecg-line p-3 text-caption text-uecg-gray">Solo lectura: ahora no puedes anotar en esta materia.</p>
+      )}
+
+      {homework.isError && (
+        <p role="alert" className="border border-uecg-line p-3 text-caption text-uecg-danger">
+          No se pudieron cargar las entregas.{' '}
+          <button type="button" className="cursor-pointer font-bold underline" onClick={() => void homework.refetch()}>Reintentar</button>
+        </p>
+      )}
+      {!!homework.data?.length && (
+        <section aria-labelledby="agenda-homework">
+          <h3 id="agenda-homework" className="label-swiss">Entregas por la app ({homework.data.length})</h3>
+          <ul className="flex flex-col gap-2">
+            {homework.data.map((h) => (
+              <li key={h.id} className="flex items-center justify-between gap-3 border border-uecg-line p-3">
+                <div className="min-w-0">
+                  <p className="break-words text-xs font-bold text-uecg-text">{h.title}</p>
+                  <p className="text-caption text-uecg-gray">Hasta el {formatMoment(h.submitBy)}</p>
+                  <p className="text-caption tabular-nums text-uecg-text">
+                    Entregaron {h.submitted} de {h.students}
+                    {h.toReview > 0 && <span className="font-bold text-uecg-warning"> · {h.toReview} por revisar</span>}
+                  </p>
+                </div>
+                <Button variant="secondary" size="sm" className="shrink-0" aria-label={`Ver entregas de ${h.title}`} onClick={() => setReviewing(h.id)}>
+                  Ver entregas
+                </Button>
+              </li>
+            ))}
+          </ul>
+        </section>
       )}
 
       <section aria-labelledby="agenda-upcoming">
@@ -170,6 +240,7 @@ function AssignmentAgendaPanel({ assignmentId }: { assignmentId: string }) {
                   <Badge tone={item.kind === 'EXAM' ? 'warning' : 'info'}>{item.kind === 'EXAM' ? 'Examen' : 'Tarea'}</Badge>
                   <p className="mt-1 break-words text-xs font-bold text-uecg-text">{item.title}</p>
                   <p className="text-caption text-uecg-gray first-letter:uppercase">{formatDate(item.date)}</p>
+                  {item.submitBy && <p className="text-caption text-uecg-gray">Por la app, hasta el {formatMoment(item.submitBy)}</p>}
                   {item.notes && <p className="mt-1 whitespace-pre-line break-words text-caption text-uecg-text">{item.notes}</p>}
                 </div>
                 {data.canWrite && (

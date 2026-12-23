@@ -1,6 +1,7 @@
 import { ApiProperty, ApiPropertyOptional } from "@nestjs/swagger";
 import { Transform } from "class-transformer";
 import {
+  IsBoolean,
   IsIn,
   IsOptional,
   IsString,
@@ -36,4 +37,46 @@ export class CreateAgendaItemDto {
   @ApiProperty({ example: "2027-03-15" })
   @Matches(/^\d{4}-\d{2}-\d{2}$/, { message: "Elige la fecha." })
   date: string;
+
+  @ApiPropertyOptional({
+    example: "18:00",
+    description:
+      "Hora límite para entregarla por la app. Sin esto, se entrega en clase.",
+  })
+  @IsOptional()
+  @Matches(/^([01]\d|2[0-3]):[0-5]\d$/, { message: "Elige la hora límite." })
+  submitTime?: string;
+
+  @ApiPropertyOptional({
+    description: "Recibe entregas después de la hora límite",
+  })
+  @IsOptional()
+  @IsBoolean()
+  acceptsLate?: boolean;
+}
+
+export class SubmitHomeworkDto {
+  @ApiPropertyOptional()
+  @IsOptional()
+  @Transform(trim)
+  @IsString()
+  @MaxLength(4000, { message: "El texto admite hasta 4000 letras." })
+  text?: string;
+
+  @ApiPropertyOptional({ description: "Quita el documento entregado antes" })
+  @IsOptional()
+  // En un formulario con archivo llega como texto.
+  @Transform(
+    ({ value }: { value: unknown }) => value === true || value === "true",
+  )
+  @IsBoolean()
+  removeDocument?: boolean;
+}
+
+export class HomeworkFeedbackDto {
+  @ApiProperty({ example: "Buen trabajo. Revisa el ejercicio 3." })
+  @Transform(trim)
+  @IsString()
+  @Length(1, 500, { message: "Escribe el comentario (hasta 500 letras)." })
+  feedback: string;
 }

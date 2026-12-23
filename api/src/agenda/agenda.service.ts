@@ -1,5 +1,6 @@
 import {
   BadRequestException,
+  ConflictException,
   ForbiddenException,
   Injectable,
   Logger,
@@ -32,6 +33,9 @@ export interface AgendaEntry {
   subject: string | null;
   notes: string | null;
   time: string | null;
+  /** Tarea que se entrega por la app: hasta cuándo, y si ya la entregó. */
+  submitBy?: Date | null;
+  submitted?: boolean;
 }
 
 /** Exámenes y tareas que anota el docente, y la agenda que ven el estudiante y su familia. */
@@ -61,7 +65,14 @@ export class AgendaService {
           teacherAssignmentId,
           date: { gte: fromIso(todayInBolivia()) },
         },
-        select: { id: true, kind: true, title: true, notes: true, date: true },
+        select: {
+          id: true,
+          kind: true,
+          title: true,
+          notes: true,
+          date: true,
+          submitBy: true,
+        },
         orderBy: [{ date: "asc" }, { createdAt: "asc" }],
       }),
     ]);
@@ -84,7 +95,14 @@ export class AgendaService {
     const year = assignment.classroom.academicYear;
     if (year.status !== "ACTIVE")
       throw new BadRequestException("Solo se anota en la gestión activa.");
+    if (dto.submitTime && dto.kind !== "TASK")
+      throw new BadRequestException("Solo las tareas se entregan por la app.");
     const date = await this.classDay(dto.date, year);
+    const submitBy = dto.submitTime
+      ? new Date(`${dto.date}T${dto.submitTime}:00-04:00`)
+      : null;
+    if (submitBy && submitBy <= new Date())
+      throw new BadRequestException("La hora límite ya pasó.");
 
     const item = await this.prisma.agendaItem.create({
       data: {
@@ -94,6 +112,8 @@ export class AgendaService {
         notes: dto.notes || null,
         date,
         createdById: user.userId,
+        submitBy,
+        acceptsLate: !!submitBy && !!dto.acceptsLate,
       },
       select: { id: true },
     });
@@ -111,7 +131,14 @@ export class AgendaService {
     });
     if (!item) throw new NotFoundException("Ya no está en la agenda.");
     await assertGradeAccess(this.prisma, item.teacherAssignment, user, "write");
-    await this.prisma.agendaItem.deleteMany({ where: { id } });
+    // Lo que los estudiantes ya entregaron no se borra desde aquí.
+    const { count } = await this.prisma.agendaItem.deleteMany({
+      where: { id, submissions: { none: {} } },
+    });
+    if (!count)
+      throw new ConflictException(
+        "Ya hay estudiantes que entregaron esta tarea: no se puede quitar.",
+      );
     return { id };
   }
 
@@ -170,7 +197,7 @@ export class AgendaService {
       classroomId,
       subject,
     }: { classroomId: string; subject: { name: string } },
-    { kind, title }: CreateAgendaItemDto,
+    { kind, title, submitTime }: CreateAgendaItemDto,
     date: Date,
   ) {
     const enrolled = {
@@ -196,7 +223,9 @@ export class AgendaService {
           type: "INFO" as const,
           category: "ACADEMIC" as const,
           title: agendaLabel(kind, subject.name),
-          message: `${title}: ${dayLabel(date)}.`,
+          message: submitTime
+            ? `${title}: se entrega por la app hasta el ${dayLabel(date)}, ${submitTime}.`
+            : `${title}: ${dayLabel(date)}.`,
           metadata: { type: "AGENDA_ITEM" },
         },
       })),
@@ -252,7 +281,13 @@ export class AgendaService {
     const [agenda, activities, events, holidays] = await Promise.all([
       this.prisma.agendaItem.findMany({
         where: { teacherAssignment, date: { gte: today } },
-        include: { teacherAssignment: subject },
+        include: {
+          teacherAssignment: subject,
+          submissions: {
+            where: { enrollmentId: enrollment.id },
+            select: { id: true },
+          },
+        },
       }),
       this.prisma.continuousAssessmentItem.findMany({
         where: {
@@ -298,6 +333,8 @@ export class AgendaService {
         entry(i.kind as "EXAM" | "TASK", i, {
           subject: i.teacherAssignment.subject.name,
           notes: i.notes,
+          submitBy: i.submitBy,
+          submitted: i.submissions.length > 0,
         }),
       ),
       ...activities.map((i) =>

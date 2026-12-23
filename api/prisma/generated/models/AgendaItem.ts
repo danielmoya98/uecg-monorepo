@@ -33,6 +33,8 @@ export type AgendaItemMinAggregateOutputType = {
   date: Date | null
   createdById: string | null
   createdAt: Date | null
+  submitBy: Date | null
+  acceptsLate: boolean | null
 }
 
 export type AgendaItemMaxAggregateOutputType = {
@@ -44,6 +46,8 @@ export type AgendaItemMaxAggregateOutputType = {
   date: Date | null
   createdById: string | null
   createdAt: Date | null
+  submitBy: Date | null
+  acceptsLate: boolean | null
 }
 
 export type AgendaItemCountAggregateOutputType = {
@@ -55,6 +59,8 @@ export type AgendaItemCountAggregateOutputType = {
   date: number
   createdById: number
   createdAt: number
+  submitBy: number
+  acceptsLate: number
   _all: number
 }
 
@@ -68,6 +74,8 @@ export type AgendaItemMinAggregateInputType = {
   date?: true
   createdById?: true
   createdAt?: true
+  submitBy?: true
+  acceptsLate?: true
 }
 
 export type AgendaItemMaxAggregateInputType = {
@@ -79,6 +87,8 @@ export type AgendaItemMaxAggregateInputType = {
   date?: true
   createdById?: true
   createdAt?: true
+  submitBy?: true
+  acceptsLate?: true
 }
 
 export type AgendaItemCountAggregateInputType = {
@@ -90,6 +100,8 @@ export type AgendaItemCountAggregateInputType = {
   date?: true
   createdById?: true
   createdAt?: true
+  submitBy?: true
+  acceptsLate?: true
   _all?: true
 }
 
@@ -174,6 +186,8 @@ export type AgendaItemGroupByOutputType = {
   date: Date
   createdById: string
   createdAt: Date
+  submitBy: Date | null
+  acceptsLate: boolean
   _count: AgendaItemCountAggregateOutputType | null
   _min: AgendaItemMinAggregateOutputType | null
   _max: AgendaItemMaxAggregateOutputType | null
@@ -206,8 +220,11 @@ export type AgendaItemWhereInput = {
   date?: Prisma.DateTimeFilter<"AgendaItem"> | Date | string
   createdById?: Prisma.StringFilter<"AgendaItem"> | string
   createdAt?: Prisma.DateTimeFilter<"AgendaItem"> | Date | string
+  submitBy?: Prisma.DateTimeNullableFilter<"AgendaItem"> | Date | string | null
+  acceptsLate?: Prisma.BoolFilter<"AgendaItem"> | boolean
   teacherAssignment?: Prisma.XOR<Prisma.TeacherAssignmentScalarRelationFilter, Prisma.TeacherAssignmentWhereInput>
   createdBy?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
+  submissions?: Prisma.HomeworkSubmissionListRelationFilter
 }
 
 export type AgendaItemOrderByWithRelationInput = {
@@ -219,8 +236,11 @@ export type AgendaItemOrderByWithRelationInput = {
   date?: Prisma.SortOrder
   createdById?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
+  submitBy?: Prisma.SortOrderInput | Prisma.SortOrder
+  acceptsLate?: Prisma.SortOrder
   teacherAssignment?: Prisma.TeacherAssignmentOrderByWithRelationInput
   createdBy?: Prisma.UserOrderByWithRelationInput
+  submissions?: Prisma.HomeworkSubmissionOrderByRelationAggregateInput
 }
 
 export type AgendaItemWhereUniqueInput = Prisma.AtLeast<{
@@ -235,8 +255,11 @@ export type AgendaItemWhereUniqueInput = Prisma.AtLeast<{
   date?: Prisma.DateTimeFilter<"AgendaItem"> | Date | string
   createdById?: Prisma.StringFilter<"AgendaItem"> | string
   createdAt?: Prisma.DateTimeFilter<"AgendaItem"> | Date | string
+  submitBy?: Prisma.DateTimeNullableFilter<"AgendaItem"> | Date | string | null
+  acceptsLate?: Prisma.BoolFilter<"AgendaItem"> | boolean
   teacherAssignment?: Prisma.XOR<Prisma.TeacherAssignmentScalarRelationFilter, Prisma.TeacherAssignmentWhereInput>
   createdBy?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
+  submissions?: Prisma.HomeworkSubmissionListRelationFilter
 }, "id">
 
 export type AgendaItemOrderByWithAggregationInput = {
@@ -248,6 +271,8 @@ export type AgendaItemOrderByWithAggregationInput = {
   date?: Prisma.SortOrder
   createdById?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
+  submitBy?: Prisma.SortOrderInput | Prisma.SortOrder
+  acceptsLate?: Prisma.SortOrder
   _count?: Prisma.AgendaItemCountOrderByAggregateInput
   _max?: Prisma.AgendaItemMaxOrderByAggregateInput
   _min?: Prisma.AgendaItemMinOrderByAggregateInput
@@ -265,6 +290,8 @@ export type AgendaItemScalarWhereWithAggregatesInput = {
   date?: Prisma.DateTimeWithAggregatesFilter<"AgendaItem"> | Date | string
   createdById?: Prisma.StringWithAggregatesFilter<"AgendaItem"> | string
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"AgendaItem"> | Date | string
+  submitBy?: Prisma.DateTimeNullableWithAggregatesFilter<"AgendaItem"> | Date | string | null
+  acceptsLate?: Prisma.BoolWithAggregatesFilter<"AgendaItem"> | boolean
 }
 
 export type AgendaItemCreateInput = {
@@ -274,8 +301,11 @@ export type AgendaItemCreateInput = {
   notes?: string | null
   date: Date | string
   createdAt?: Date | string
+  submitBy?: Date | string | null
+  acceptsLate?: boolean
   teacherAssignment: Prisma.TeacherAssignmentCreateNestedOneWithoutAgendaItemsInput
   createdBy: Prisma.UserCreateNestedOneWithoutAgendaItemsInput
+  submissions?: Prisma.HomeworkSubmissionCreateNestedManyWithoutAgendaItemInput
 }
 
 export type AgendaItemUncheckedCreateInput = {
@@ -287,6 +317,9 @@ export type AgendaItemUncheckedCreateInput = {
   date: Date | string
   createdById: string
   createdAt?: Date | string
+  submitBy?: Date | string | null
+  acceptsLate?: boolean
+  submissions?: Prisma.HomeworkSubmissionUncheckedCreateNestedManyWithoutAgendaItemInput
 }
 
 export type AgendaItemUpdateInput = {
@@ -296,8 +329,11 @@ export type AgendaItemUpdateInput = {
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   date?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  submitBy?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  acceptsLate?: Prisma.BoolFieldUpdateOperationsInput | boolean
   teacherAssignment?: Prisma.TeacherAssignmentUpdateOneRequiredWithoutAgendaItemsNestedInput
   createdBy?: Prisma.UserUpdateOneRequiredWithoutAgendaItemsNestedInput
+  submissions?: Prisma.HomeworkSubmissionUpdateManyWithoutAgendaItemNestedInput
 }
 
 export type AgendaItemUncheckedUpdateInput = {
@@ -309,6 +345,9 @@ export type AgendaItemUncheckedUpdateInput = {
   date?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdById?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  submitBy?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  acceptsLate?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  submissions?: Prisma.HomeworkSubmissionUncheckedUpdateManyWithoutAgendaItemNestedInput
 }
 
 export type AgendaItemCreateManyInput = {
@@ -320,6 +359,8 @@ export type AgendaItemCreateManyInput = {
   date: Date | string
   createdById: string
   createdAt?: Date | string
+  submitBy?: Date | string | null
+  acceptsLate?: boolean
 }
 
 export type AgendaItemUpdateManyMutationInput = {
@@ -329,6 +370,8 @@ export type AgendaItemUpdateManyMutationInput = {
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   date?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  submitBy?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  acceptsLate?: Prisma.BoolFieldUpdateOperationsInput | boolean
 }
 
 export type AgendaItemUncheckedUpdateManyInput = {
@@ -340,6 +383,8 @@ export type AgendaItemUncheckedUpdateManyInput = {
   date?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdById?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  submitBy?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  acceptsLate?: Prisma.BoolFieldUpdateOperationsInput | boolean
 }
 
 export type AgendaItemListRelationFilter = {
@@ -361,6 +406,8 @@ export type AgendaItemCountOrderByAggregateInput = {
   date?: Prisma.SortOrder
   createdById?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
+  submitBy?: Prisma.SortOrder
+  acceptsLate?: Prisma.SortOrder
 }
 
 export type AgendaItemMaxOrderByAggregateInput = {
@@ -372,6 +419,8 @@ export type AgendaItemMaxOrderByAggregateInput = {
   date?: Prisma.SortOrder
   createdById?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
+  submitBy?: Prisma.SortOrder
+  acceptsLate?: Prisma.SortOrder
 }
 
 export type AgendaItemMinOrderByAggregateInput = {
@@ -383,6 +432,13 @@ export type AgendaItemMinOrderByAggregateInput = {
   date?: Prisma.SortOrder
   createdById?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
+  submitBy?: Prisma.SortOrder
+  acceptsLate?: Prisma.SortOrder
+}
+
+export type AgendaItemScalarRelationFilter = {
+  is?: Prisma.AgendaItemWhereInput
+  isNot?: Prisma.AgendaItemWhereInput
 }
 
 export type AgendaItemCreateNestedManyWithoutCreatedByInput = {
@@ -469,6 +525,20 @@ export type AgendaItemUncheckedUpdateManyWithoutTeacherAssignmentNestedInput = {
   deleteMany?: Prisma.AgendaItemScalarWhereInput | Prisma.AgendaItemScalarWhereInput[]
 }
 
+export type AgendaItemCreateNestedOneWithoutSubmissionsInput = {
+  create?: Prisma.XOR<Prisma.AgendaItemCreateWithoutSubmissionsInput, Prisma.AgendaItemUncheckedCreateWithoutSubmissionsInput>
+  connectOrCreate?: Prisma.AgendaItemCreateOrConnectWithoutSubmissionsInput
+  connect?: Prisma.AgendaItemWhereUniqueInput
+}
+
+export type AgendaItemUpdateOneRequiredWithoutSubmissionsNestedInput = {
+  create?: Prisma.XOR<Prisma.AgendaItemCreateWithoutSubmissionsInput, Prisma.AgendaItemUncheckedCreateWithoutSubmissionsInput>
+  connectOrCreate?: Prisma.AgendaItemCreateOrConnectWithoutSubmissionsInput
+  upsert?: Prisma.AgendaItemUpsertWithoutSubmissionsInput
+  connect?: Prisma.AgendaItemWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.AgendaItemUpdateToOneWithWhereWithoutSubmissionsInput, Prisma.AgendaItemUpdateWithoutSubmissionsInput>, Prisma.AgendaItemUncheckedUpdateWithoutSubmissionsInput>
+}
+
 export type AgendaItemCreateWithoutCreatedByInput = {
   id?: string
   kind: string
@@ -476,7 +546,10 @@ export type AgendaItemCreateWithoutCreatedByInput = {
   notes?: string | null
   date: Date | string
   createdAt?: Date | string
+  submitBy?: Date | string | null
+  acceptsLate?: boolean
   teacherAssignment: Prisma.TeacherAssignmentCreateNestedOneWithoutAgendaItemsInput
+  submissions?: Prisma.HomeworkSubmissionCreateNestedManyWithoutAgendaItemInput
 }
 
 export type AgendaItemUncheckedCreateWithoutCreatedByInput = {
@@ -487,6 +560,9 @@ export type AgendaItemUncheckedCreateWithoutCreatedByInput = {
   notes?: string | null
   date: Date | string
   createdAt?: Date | string
+  submitBy?: Date | string | null
+  acceptsLate?: boolean
+  submissions?: Prisma.HomeworkSubmissionUncheckedCreateNestedManyWithoutAgendaItemInput
 }
 
 export type AgendaItemCreateOrConnectWithoutCreatedByInput = {
@@ -527,6 +603,8 @@ export type AgendaItemScalarWhereInput = {
   date?: Prisma.DateTimeFilter<"AgendaItem"> | Date | string
   createdById?: Prisma.StringFilter<"AgendaItem"> | string
   createdAt?: Prisma.DateTimeFilter<"AgendaItem"> | Date | string
+  submitBy?: Prisma.DateTimeNullableFilter<"AgendaItem"> | Date | string | null
+  acceptsLate?: Prisma.BoolFilter<"AgendaItem"> | boolean
 }
 
 export type AgendaItemCreateWithoutTeacherAssignmentInput = {
@@ -536,7 +614,10 @@ export type AgendaItemCreateWithoutTeacherAssignmentInput = {
   notes?: string | null
   date: Date | string
   createdAt?: Date | string
+  submitBy?: Date | string | null
+  acceptsLate?: boolean
   createdBy: Prisma.UserCreateNestedOneWithoutAgendaItemsInput
+  submissions?: Prisma.HomeworkSubmissionCreateNestedManyWithoutAgendaItemInput
 }
 
 export type AgendaItemUncheckedCreateWithoutTeacherAssignmentInput = {
@@ -547,6 +628,9 @@ export type AgendaItemUncheckedCreateWithoutTeacherAssignmentInput = {
   date: Date | string
   createdById: string
   createdAt?: Date | string
+  submitBy?: Date | string | null
+  acceptsLate?: boolean
+  submissions?: Prisma.HomeworkSubmissionUncheckedCreateNestedManyWithoutAgendaItemInput
 }
 
 export type AgendaItemCreateOrConnectWithoutTeacherAssignmentInput = {
@@ -575,6 +659,74 @@ export type AgendaItemUpdateManyWithWhereWithoutTeacherAssignmentInput = {
   data: Prisma.XOR<Prisma.AgendaItemUpdateManyMutationInput, Prisma.AgendaItemUncheckedUpdateManyWithoutTeacherAssignmentInput>
 }
 
+export type AgendaItemCreateWithoutSubmissionsInput = {
+  id?: string
+  kind: string
+  title: string
+  notes?: string | null
+  date: Date | string
+  createdAt?: Date | string
+  submitBy?: Date | string | null
+  acceptsLate?: boolean
+  teacherAssignment: Prisma.TeacherAssignmentCreateNestedOneWithoutAgendaItemsInput
+  createdBy: Prisma.UserCreateNestedOneWithoutAgendaItemsInput
+}
+
+export type AgendaItemUncheckedCreateWithoutSubmissionsInput = {
+  id?: string
+  teacherAssignmentId: string
+  kind: string
+  title: string
+  notes?: string | null
+  date: Date | string
+  createdById: string
+  createdAt?: Date | string
+  submitBy?: Date | string | null
+  acceptsLate?: boolean
+}
+
+export type AgendaItemCreateOrConnectWithoutSubmissionsInput = {
+  where: Prisma.AgendaItemWhereUniqueInput
+  create: Prisma.XOR<Prisma.AgendaItemCreateWithoutSubmissionsInput, Prisma.AgendaItemUncheckedCreateWithoutSubmissionsInput>
+}
+
+export type AgendaItemUpsertWithoutSubmissionsInput = {
+  update: Prisma.XOR<Prisma.AgendaItemUpdateWithoutSubmissionsInput, Prisma.AgendaItemUncheckedUpdateWithoutSubmissionsInput>
+  create: Prisma.XOR<Prisma.AgendaItemCreateWithoutSubmissionsInput, Prisma.AgendaItemUncheckedCreateWithoutSubmissionsInput>
+  where?: Prisma.AgendaItemWhereInput
+}
+
+export type AgendaItemUpdateToOneWithWhereWithoutSubmissionsInput = {
+  where?: Prisma.AgendaItemWhereInput
+  data: Prisma.XOR<Prisma.AgendaItemUpdateWithoutSubmissionsInput, Prisma.AgendaItemUncheckedUpdateWithoutSubmissionsInput>
+}
+
+export type AgendaItemUpdateWithoutSubmissionsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  kind?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  date?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  submitBy?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  acceptsLate?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  teacherAssignment?: Prisma.TeacherAssignmentUpdateOneRequiredWithoutAgendaItemsNestedInput
+  createdBy?: Prisma.UserUpdateOneRequiredWithoutAgendaItemsNestedInput
+}
+
+export type AgendaItemUncheckedUpdateWithoutSubmissionsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  teacherAssignmentId?: Prisma.StringFieldUpdateOperationsInput | string
+  kind?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  date?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  createdById?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  submitBy?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  acceptsLate?: Prisma.BoolFieldUpdateOperationsInput | boolean
+}
+
 export type AgendaItemCreateManyCreatedByInput = {
   id?: string
   teacherAssignmentId: string
@@ -583,6 +735,8 @@ export type AgendaItemCreateManyCreatedByInput = {
   notes?: string | null
   date: Date | string
   createdAt?: Date | string
+  submitBy?: Date | string | null
+  acceptsLate?: boolean
 }
 
 export type AgendaItemUpdateWithoutCreatedByInput = {
@@ -592,7 +746,10 @@ export type AgendaItemUpdateWithoutCreatedByInput = {
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   date?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  submitBy?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  acceptsLate?: Prisma.BoolFieldUpdateOperationsInput | boolean
   teacherAssignment?: Prisma.TeacherAssignmentUpdateOneRequiredWithoutAgendaItemsNestedInput
+  submissions?: Prisma.HomeworkSubmissionUpdateManyWithoutAgendaItemNestedInput
 }
 
 export type AgendaItemUncheckedUpdateWithoutCreatedByInput = {
@@ -603,6 +760,9 @@ export type AgendaItemUncheckedUpdateWithoutCreatedByInput = {
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   date?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  submitBy?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  acceptsLate?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  submissions?: Prisma.HomeworkSubmissionUncheckedUpdateManyWithoutAgendaItemNestedInput
 }
 
 export type AgendaItemUncheckedUpdateManyWithoutCreatedByInput = {
@@ -613,6 +773,8 @@ export type AgendaItemUncheckedUpdateManyWithoutCreatedByInput = {
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   date?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  submitBy?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  acceptsLate?: Prisma.BoolFieldUpdateOperationsInput | boolean
 }
 
 export type AgendaItemCreateManyTeacherAssignmentInput = {
@@ -623,6 +785,8 @@ export type AgendaItemCreateManyTeacherAssignmentInput = {
   date: Date | string
   createdById: string
   createdAt?: Date | string
+  submitBy?: Date | string | null
+  acceptsLate?: boolean
 }
 
 export type AgendaItemUpdateWithoutTeacherAssignmentInput = {
@@ -632,7 +796,10 @@ export type AgendaItemUpdateWithoutTeacherAssignmentInput = {
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   date?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  submitBy?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  acceptsLate?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdBy?: Prisma.UserUpdateOneRequiredWithoutAgendaItemsNestedInput
+  submissions?: Prisma.HomeworkSubmissionUpdateManyWithoutAgendaItemNestedInput
 }
 
 export type AgendaItemUncheckedUpdateWithoutTeacherAssignmentInput = {
@@ -643,6 +810,9 @@ export type AgendaItemUncheckedUpdateWithoutTeacherAssignmentInput = {
   date?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdById?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  submitBy?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  acceptsLate?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  submissions?: Prisma.HomeworkSubmissionUncheckedUpdateManyWithoutAgendaItemNestedInput
 }
 
 export type AgendaItemUncheckedUpdateManyWithoutTeacherAssignmentInput = {
@@ -653,8 +823,39 @@ export type AgendaItemUncheckedUpdateManyWithoutTeacherAssignmentInput = {
   date?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdById?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  submitBy?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  acceptsLate?: Prisma.BoolFieldUpdateOperationsInput | boolean
 }
 
+
+/**
+ * Count Type AgendaItemCountOutputType
+ */
+
+export type AgendaItemCountOutputType = {
+  submissions: number
+}
+
+export type AgendaItemCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  submissions?: boolean | AgendaItemCountOutputTypeCountSubmissionsArgs
+}
+
+/**
+ * AgendaItemCountOutputType without action
+ */
+export type AgendaItemCountOutputTypeDefaultArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the AgendaItemCountOutputType
+   */
+  select?: Prisma.AgendaItemCountOutputTypeSelect<ExtArgs> | null
+}
+
+/**
+ * AgendaItemCountOutputType without action
+ */
+export type AgendaItemCountOutputTypeCountSubmissionsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.HomeworkSubmissionWhereInput
+}
 
 
 export type AgendaItemSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -666,8 +867,12 @@ export type AgendaItemSelect<ExtArgs extends runtime.Types.Extensions.InternalAr
   date?: boolean
   createdById?: boolean
   createdAt?: boolean
+  submitBy?: boolean
+  acceptsLate?: boolean
   teacherAssignment?: boolean | Prisma.TeacherAssignmentDefaultArgs<ExtArgs>
   createdBy?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  submissions?: boolean | Prisma.AgendaItem$submissionsArgs<ExtArgs>
+  _count?: boolean | Prisma.AgendaItemCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["agendaItem"]>
 
 export type AgendaItemSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -679,6 +884,8 @@ export type AgendaItemSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Ex
   date?: boolean
   createdById?: boolean
   createdAt?: boolean
+  submitBy?: boolean
+  acceptsLate?: boolean
   teacherAssignment?: boolean | Prisma.TeacherAssignmentDefaultArgs<ExtArgs>
   createdBy?: boolean | Prisma.UserDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["agendaItem"]>
@@ -692,6 +899,8 @@ export type AgendaItemSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Ex
   date?: boolean
   createdById?: boolean
   createdAt?: boolean
+  submitBy?: boolean
+  acceptsLate?: boolean
   teacherAssignment?: boolean | Prisma.TeacherAssignmentDefaultArgs<ExtArgs>
   createdBy?: boolean | Prisma.UserDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["agendaItem"]>
@@ -705,12 +914,16 @@ export type AgendaItemSelectScalar = {
   date?: boolean
   createdById?: boolean
   createdAt?: boolean
+  submitBy?: boolean
+  acceptsLate?: boolean
 }
 
-export type AgendaItemOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "teacherAssignmentId" | "kind" | "title" | "notes" | "date" | "createdById" | "createdAt", ExtArgs["result"]["agendaItem"]>
+export type AgendaItemOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "teacherAssignmentId" | "kind" | "title" | "notes" | "date" | "createdById" | "createdAt" | "submitBy" | "acceptsLate", ExtArgs["result"]["agendaItem"]>
 export type AgendaItemInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   teacherAssignment?: boolean | Prisma.TeacherAssignmentDefaultArgs<ExtArgs>
   createdBy?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  submissions?: boolean | Prisma.AgendaItem$submissionsArgs<ExtArgs>
+  _count?: boolean | Prisma.AgendaItemCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type AgendaItemIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   teacherAssignment?: boolean | Prisma.TeacherAssignmentDefaultArgs<ExtArgs>
@@ -726,6 +939,7 @@ export type $AgendaItemPayload<ExtArgs extends runtime.Types.Extensions.Internal
   objects: {
     teacherAssignment: Prisma.$TeacherAssignmentPayload<ExtArgs>
     createdBy: Prisma.$UserPayload<ExtArgs>
+    submissions: Prisma.$HomeworkSubmissionPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -736,6 +950,11 @@ export type $AgendaItemPayload<ExtArgs extends runtime.Types.Extensions.Internal
     date: Date
     createdById: string
     createdAt: Date
+    /**
+     * Hasta cuándo se entrega por la app; sin esto, se entrega en clase. Solo tareas.
+     */
+    submitBy: Date | null
+    acceptsLate: boolean
   }, ExtArgs["result"]["agendaItem"]>
   composites: {}
 }
@@ -1132,6 +1351,7 @@ export interface Prisma__AgendaItemClient<T, Null = never, ExtArgs extends runti
   readonly [Symbol.toStringTag]: "PrismaPromise"
   teacherAssignment<T extends Prisma.TeacherAssignmentDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.TeacherAssignmentDefaultArgs<ExtArgs>>): Prisma.Prisma__TeacherAssignmentClient<runtime.Types.Result.GetResult<Prisma.$TeacherAssignmentPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   createdBy<T extends Prisma.UserDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.UserDefaultArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+  submissions<T extends Prisma.AgendaItem$submissionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.AgendaItem$submissionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$HomeworkSubmissionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1169,6 +1389,8 @@ export interface AgendaItemFieldRefs {
   readonly date: Prisma.FieldRef<"AgendaItem", 'DateTime'>
   readonly createdById: Prisma.FieldRef<"AgendaItem", 'String'>
   readonly createdAt: Prisma.FieldRef<"AgendaItem", 'DateTime'>
+  readonly submitBy: Prisma.FieldRef<"AgendaItem", 'DateTime'>
+  readonly acceptsLate: Prisma.FieldRef<"AgendaItem", 'Boolean'>
 }
     
 
@@ -1567,6 +1789,30 @@ export type AgendaItemDeleteManyArgs<ExtArgs extends runtime.Types.Extensions.In
    * Limit how many AgendaItems to delete.
    */
   limit?: number
+}
+
+/**
+ * AgendaItem.submissions
+ */
+export type AgendaItem$submissionsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the HomeworkSubmission
+   */
+  select?: Prisma.HomeworkSubmissionSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the HomeworkSubmission
+   */
+  omit?: Prisma.HomeworkSubmissionOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.HomeworkSubmissionInclude<ExtArgs> | null
+  where?: Prisma.HomeworkSubmissionWhereInput
+  orderBy?: Prisma.HomeworkSubmissionOrderByWithRelationInput | Prisma.HomeworkSubmissionOrderByWithRelationInput[]
+  cursor?: Prisma.HomeworkSubmissionWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.HomeworkSubmissionScalarFieldEnum | Prisma.HomeworkSubmissionScalarFieldEnum[]
 }
 
 /**

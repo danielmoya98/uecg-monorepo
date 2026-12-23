@@ -313,6 +313,12 @@ export type AlertFollowUp = Prisma.AlertFollowUpModel
  */
 export type AgendaItem = Prisma.AgendaItemModel
 /**
+ * Model HomeworkSubmission
+ * Lo que un estudiante entregó por la app: un texto, un documento o ambos. Lo ven él, sus tutores
+ * y quien dicta la materia. No lleva nota: el docente la registra donde siempre.
+ */
+export type HomeworkSubmission = Prisma.HomeworkSubmissionModel
+/**
  * Model StudentObservation
  * Observación de un docente o del asesor sobre un estudiante. La ven su autor, el asesor del
  * curso y Dirección; nunca la familia ni el estudiante. No cuenta en Regencia ni en alertas.

@@ -4,10 +4,12 @@ import { PrismaModule } from "../prisma/prisma.module";
 import { SystemNotificationsModule } from "../system-notifications/system-notifications.module";
 import { AgendaController } from "./agenda.controller";
 import { AgendaService } from "./agenda.service";
+import { HomeworkController } from "./homework.controller";
+import { HomeworkService } from "./homework.service";
 
 @Module({
   imports: [PrismaModule, CalendarSeasonsModule, SystemNotificationsModule],
-  controllers: [AgendaController],
-  providers: [AgendaService],
+  controllers: [AgendaController, HomeworkController],
+  providers: [AgendaService, HomeworkService],
 })
 export class AgendaModule {}

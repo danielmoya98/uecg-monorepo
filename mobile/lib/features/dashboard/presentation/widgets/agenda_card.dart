@@ -8,6 +8,7 @@ import 'package:uecg_app/core/widgets/swiss_card.dart';
 import '../../data/models/agenda_models.dart';
 import '../providers/agenda_provider.dart';
 import '../screens/agenda_screen.dart';
+import '../screens/homework_screen.dart';
 import '../utils/date_labels.dart';
 import 'attendance_widgets.dart';
 
@@ -24,13 +25,12 @@ class AgendaCard extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final state = ref.watch(agendaProvider(childId));
-    final items = state.value ?? const <AgendaEntry>[];
     return SwissCard(
       index: index,
       label: childName == null ? 'AGENDA' : 'AGENDA · ${childName!.toUpperCase()}',
       icon: Icons.event_note_outlined,
       accent: AppAccent.orange,
-      actionText: items.isEmpty ? null : 'VER AGENDA COMPLETA',
+      actionText: 'VER AGENDA COMPLETA',
       onAction: () => Navigator.of(context).push(
         MaterialPageRoute<void>(builder: (_) => AgendaScreen(childId: childId, childName: childName)),
       ),
@@ -46,7 +46,7 @@ class AgendaCard extends ConsumerWidget {
                 children: [
                   for (final (i, e) in items.take(_visible).indexed) ...[
                     if (i > 0) const Divider(height: 20),
-                    AgendaTile(entry: e, day: dayLabel(e.date)),
+                    AgendaTile(entry: e, day: dayLabel(e.date), onTap: openHomework(context, e, childId)),
                   ],
                 ],
               ),
@@ -55,14 +55,22 @@ class AgendaCard extends ConsumerWidget {
   }
 }
 
+/// Al tocar una tarea en línea se abre para entregarla o ver cómo va; lo demás no abre nada.
+VoidCallback? openHomework(BuildContext context, AgendaEntry entry, String? childId) => entry.submitBy == null
+    ? null
+    : () => Navigator.of(context).push(
+          MaterialPageRoute<void>(builder: (_) => HomeworkDetailScreen(id: entry.id, childId: childId)),
+        );
+
 /// Una línea de la agenda. [day] solo si el día no está ya en un título.
 class AgendaTile extends StatelessWidget {
-  const AgendaTile({super.key, required this.entry, this.day, this.showNotes = false, this.trailing});
+  const AgendaTile({super.key, required this.entry, this.day, this.showNotes = false, this.trailing, this.onTap});
 
   final AgendaEntry entry;
   final String? day;
   final bool showNotes;
   final Widget? trailing;
+  final VoidCallback? onTap;
 
   static (IconData, Color) style(AgendaKind kind) => switch (kind) {
         AgendaKind.exam => (Icons.quiz_outlined, AppTheme.danger),
@@ -78,7 +86,8 @@ class AgendaTile extends StatelessWidget {
     final (icon, color) = style(entry.kind);
     final what = entry.subject == null ? entry.kind.label : '${entry.kind.label} de ${entry.subject}';
     final notes = entry.notes?.trim() ?? '';
-    return Row(
+    final submitBy = entry.submitBy;
+    final row = Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Icon(icon, size: 20, color: color),
@@ -91,6 +100,17 @@ class AgendaTile extends StatelessWidget {
                 Text(day!, style: small?.copyWith(fontWeight: FontWeight.w700, color: AppTheme.inkBlack)),
               Text(entry.title, style: textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700, fontSize: 14.5)),
               Text([what, if (entry.time != null) entry.time!].join(' · '), style: small),
+              if (submitBy != null) ...[
+                Text('Por la app, hasta: ${dayTimeLabel(submitBy)}', style: small),
+                if (onTap != null)
+                  Text(
+                    entry.submitted ? 'Entregada' : 'Sin entregar',
+                    style: small?.copyWith(
+                      fontWeight: FontWeight.w700,
+                      color: entry.submitted ? AppTheme.success : AppTheme.swissBlue,
+                    ),
+                  ),
+              ],
               if (showNotes && notes.isNotEmpty) ...[
                 const SizedBox(height: 4),
                 Text(notes, style: textTheme.bodyLarge?.copyWith(fontSize: 13)),
@@ -98,8 +118,9 @@ class AgendaTile extends StatelessWidget {
             ],
           ),
         ),
-        if (trailing != null) trailing!,
+        if (trailing != null) trailing! else if (onTap != null) Icon(Icons.chevron_right_rounded, color: AppTheme.slateGray),
       ],
     );
+    return onTap == null ? row : InkWell(onTap: onTap, child: row);
   }
 }

@@ -153,6 +153,7 @@ describe("Recordatorio de la víspera", () => {
         kind: "EXAM",
         title: "Fracciones",
         teacherAssignment: course("c1", "Matemática"),
+        submissions: [],
       },
     ]);
     prisma.continuousAssessmentItem.findMany.mockResolvedValue([

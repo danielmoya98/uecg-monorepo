@@ -719,6 +719,7 @@ model Enrollment {
   annualSubjectSummaries AnnualSubjectSummary[]
   alertFollowUps         AlertFollowUp[]
   observations           StudentObservation[]
+  homeworkSubmissions    HomeworkSubmission[]
 
   @@unique([studentId, academicYearId])
 }
@@ -1863,10 +1864,36 @@ model AgendaItem {
   createdById         String            @map("created_by_id")
   createdBy           User              @relation(fields: [createdById], references: [id])
   createdAt           DateTime          @default(now()) @map("created_at")
+  /// Hasta cuándo se entrega por la app; sin esto, se entrega en clase. Solo tareas.
+  submitBy            DateTime?         @map("submit_by")
+  acceptsLate         Boolean           @default(false) @map("accepts_late")
+
+  submissions HomeworkSubmission[]
 
   @@index([teacherAssignmentId, date])
   @@index([date])
   @@map("agenda_items")
+}
+
+/// Lo que un estudiante entregó por la app: un texto, un documento o ambos. Lo ven él, sus tutores
+/// y quien dicta la materia. No lleva nota: el docente la registra donde siempre.
+model HomeworkSubmission {
+  id           String      @id @default(uuid())
+  agendaItemId String      @map("agenda_item_id")
+  agendaItem   AgendaItem  @relation(fields: [agendaItemId], references: [id], onDelete: Cascade)
+  enrollmentId String      @map("enrollment_id")
+  enrollment   Enrollment  @relation(fields: [enrollmentId], references: [id], onDelete: Cascade)
+  text         String?     @db.VarChar(4000)
+  fileId       String?     @unique @map("file_id")
+  file         StoredFile? @relation(fields: [fileId], references: [id], onDelete: SetNull)
+  /// Última vez que entregó o cambió la entrega.
+  submittedAt  DateTime    @map("submitted_at")
+  feedback     String?     @db.VarChar(500)
+  feedbackAt   DateTime?   @map("feedback_at")
+
+  @@unique([agendaItemId, enrollmentId])
+  @@index([enrollmentId])
+  @@map("homework_submissions")
 }
 
 /// Observación de un docente o del asesor sobre un estudiante. La ven su autor, el asesor del
@@ -1896,7 +1923,7 @@ model StudentObservation {
 /// Excepción a «privado»: las de WEBSITE se muestran en la landing.
 model StoredFile {
   id           String   @id @default(uuid())
-  kind         String   @db.VarChar(30) // JUSTIFICATION | CITATION | GRADE_CHANGE | WEBSITE
+  kind         String   @db.VarChar(30) // JUSTIFICATION | CITATION | GRADE_CHANGE | HOMEWORK | WEBSITE
   storageKey   String   @unique @map("storage_key")
   contentType  String   @map("content_type") @db.VarChar(60)
   size         Int
@@ -1907,6 +1934,7 @@ model StoredFile {
   justification AttendanceJustification?
   citation      ParentCitation?
   gradeChange   GradeChangeRequest?
+  homework      HomeworkSubmission?
   websitePhoto  WebsitePhoto?
 
   @@index([kind, createdAt])

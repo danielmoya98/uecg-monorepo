@@ -456,6 +456,7 @@ export const ModelName = {
   AlertSettings: 'AlertSettings',
   AlertFollowUp: 'AlertFollowUp',
   AgendaItem: 'AgendaItem',
+  HomeworkSubmission: 'HomeworkSubmission',
   StudentObservation: 'StudentObservation',
   StoredFile: 'StoredFile',
   WebsitePhoto: 'WebsitePhoto',
@@ -480,7 +481,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "role" | "permission" | "permissionGrant" | "rolePermission" | "user" | "userSession" | "institution" | "academicYear" | "subject" | "classroom" | "teacherAssignment" | "classPeriod" | "scheduleSlot" | "student" | "carnetIssue" | "enrollment" | "guardian" | "studentGuardian" | "rudeRecord" | "physicalSpace" | "dataUpdateRequest" | "attendanceRecord" | "attendanceJustification" | "teacherSubstitution" | "holiday" | "schoolEvent" | "parentMeeting" | "parentMeetingClassroom" | "parentMeetingReply" | "survey" | "surveyClassroom" | "surveyOption" | "surveyReply" | "eventReminderSettings" | "trimester" | "grade" | "gradeChangeRequest" | "gradeAudit" | "continuousAssessmentItem" | "continuousAssessmentScore" | "gradeSubmissionExtension" | "auditLog" | "auditChange" | "temporaryPickupPass" | "studentDeparture" | "visitor" | "hallwayCheckLog" | "disciplinaryRecord" | "parentCitation" | "annualSubjectSummary" | "notification" | "noticeBroadcast" | "dailyDigestSettings" | "weeklyDigestSettings" | "whatsappTemplate" | "weeklyDigestOptOut" | "alertSettings" | "alertFollowUp" | "agendaItem" | "studentObservation" | "storedFile" | "websitePhoto" | "keyMomentSeen" | "gradeExtensionRequest" | "calendarSeason" | "calendarSeasonPeriod" | "calendarSeasonChange" | "websiteSection"
+    modelProps: "role" | "permission" | "permissionGrant" | "rolePermission" | "user" | "userSession" | "institution" | "academicYear" | "subject" | "classroom" | "teacherAssignment" | "classPeriod" | "scheduleSlot" | "student" | "carnetIssue" | "enrollment" | "guardian" | "studentGuardian" | "rudeRecord" | "physicalSpace" | "dataUpdateRequest" | "attendanceRecord" | "attendanceJustification" | "teacherSubstitution" | "holiday" | "schoolEvent" | "parentMeeting" | "parentMeetingClassroom" | "parentMeetingReply" | "survey" | "surveyClassroom" | "surveyOption" | "surveyReply" | "eventReminderSettings" | "trimester" | "grade" | "gradeChangeRequest" | "gradeAudit" | "continuousAssessmentItem" | "continuousAssessmentScore" | "gradeSubmissionExtension" | "auditLog" | "auditChange" | "temporaryPickupPass" | "studentDeparture" | "visitor" | "hallwayCheckLog" | "disciplinaryRecord" | "parentCitation" | "annualSubjectSummary" | "notification" | "noticeBroadcast" | "dailyDigestSettings" | "weeklyDigestSettings" | "whatsappTemplate" | "weeklyDigestOptOut" | "alertSettings" | "alertFollowUp" | "agendaItem" | "homeworkSubmission" | "studentObservation" | "storedFile" | "websitePhoto" | "keyMomentSeen" | "gradeExtensionRequest" | "calendarSeason" | "calendarSeasonPeriod" | "calendarSeasonChange" | "websiteSection"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -4850,6 +4851,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    HomeworkSubmission: {
+      payload: Prisma.$HomeworkSubmissionPayload<ExtArgs>
+      fields: Prisma.HomeworkSubmissionFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.HomeworkSubmissionFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$HomeworkSubmissionPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.HomeworkSubmissionFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$HomeworkSubmissionPayload>
+        }
+        findFirst: {
+          args: Prisma.HomeworkSubmissionFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$HomeworkSubmissionPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.HomeworkSubmissionFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$HomeworkSubmissionPayload>
+        }
+        findMany: {
+          args: Prisma.HomeworkSubmissionFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$HomeworkSubmissionPayload>[]
+        }
+        create: {
+          args: Prisma.HomeworkSubmissionCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$HomeworkSubmissionPayload>
+        }
+        createMany: {
+          args: Prisma.HomeworkSubmissionCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.HomeworkSubmissionCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$HomeworkSubmissionPayload>[]
+        }
+        delete: {
+          args: Prisma.HomeworkSubmissionDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$HomeworkSubmissionPayload>
+        }
+        update: {
+          args: Prisma.HomeworkSubmissionUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$HomeworkSubmissionPayload>
+        }
+        deleteMany: {
+          args: Prisma.HomeworkSubmissionDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.HomeworkSubmissionUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.HomeworkSubmissionUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$HomeworkSubmissionPayload>[]
+        }
+        upsert: {
+          args: Prisma.HomeworkSubmissionUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$HomeworkSubmissionPayload>
+        }
+        aggregate: {
+          args: Prisma.HomeworkSubmissionAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateHomeworkSubmission>
+        }
+        groupBy: {
+          args: Prisma.HomeworkSubmissionGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.HomeworkSubmissionGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.HomeworkSubmissionCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.HomeworkSubmissionCountAggregateOutputType> | number
+        }
+      }
+    }
     StudentObservation: {
       payload: Prisma.$StudentObservationPayload<ExtArgs>
       fields: Prisma.StudentObservationFieldRefs
@@ -6537,10 +6612,26 @@ export const AgendaItemScalarFieldEnum = {
   notes: 'notes',
   date: 'date',
   createdById: 'createdById',
-  createdAt: 'createdAt'
+  createdAt: 'createdAt',
+  submitBy: 'submitBy',
+  acceptsLate: 'acceptsLate'
 } as const
 
 export type AgendaItemScalarFieldEnum = (typeof AgendaItemScalarFieldEnum)[keyof typeof AgendaItemScalarFieldEnum]
+
+
+export const HomeworkSubmissionScalarFieldEnum = {
+  id: 'id',
+  agendaItemId: 'agendaItemId',
+  enrollmentId: 'enrollmentId',
+  text: 'text',
+  fileId: 'fileId',
+  submittedAt: 'submittedAt',
+  feedback: 'feedback',
+  feedbackAt: 'feedbackAt'
+} as const
+
+export type HomeworkSubmissionScalarFieldEnum = (typeof HomeworkSubmissionScalarFieldEnum)[keyof typeof HomeworkSubmissionScalarFieldEnum]
 
 
 export const StudentObservationScalarFieldEnum = {
@@ -7579,6 +7670,7 @@ export type GlobalOmitConfig = {
   alertSettings?: Prisma.AlertSettingsOmit
   alertFollowUp?: Prisma.AlertFollowUpOmit
   agendaItem?: Prisma.AgendaItemOmit
+  homeworkSubmission?: Prisma.HomeworkSubmissionOmit
   studentObservation?: Prisma.StudentObservationOmit
   storedFile?: Prisma.StoredFileOmit
   websitePhoto?: Prisma.WebsitePhotoOmit
