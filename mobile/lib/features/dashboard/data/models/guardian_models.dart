@@ -1,3 +1,4 @@
+import 'package:uecg_app/core/i18n/app_language.dart';
 export 'student_discipline_model.dart';
 
 /// Hijo vinculado al tutor (`GET /guardians/me`).
@@ -119,11 +120,11 @@ class JustificationRequestModel {
   String get statusLabel {
     switch (status) {
       case 'APPROVED':
-        return 'APROBADA';
+        return tr('APROBADA');
       case 'REJECTED':
-        return 'RECHAZADA';
+        return tr('RECHAZADA');
       default:
-        return 'EN REVISIÓN';
+        return tr('EN REVISIÓN');
     }
   }
 
@@ -208,7 +209,11 @@ class WeeklyDigestModel {
   final int weekday;
   final String time;
 
-  String get schedule => 'los ${switch (weekday) { 6 => 'sábados', 0 => 'domingos', _ => 'viernes' }} a las $time';
+  String get schedule => switch (weekday) {
+        6 => tr('los sábados a las {hora}', {'hora': time}),
+        0 => tr('los domingos a las {hora}', {'hora': time}),
+        _ => tr('los viernes a las {hora}', {'hora': time}),
+      };
 
   factory WeeklyDigestModel.fromJson(Map<String, dynamic> json) => WeeklyDigestModel(
         enabled: json['enabled'] == true,

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:uecg_app/core/i18n/app_language.dart';
 import 'package:uecg_app/core/network/api_error.dart';
 import 'package:uecg_app/core/theme/app_theme.dart';
 import 'package:uecg_app/core/widgets/app_state_views.dart';
@@ -27,21 +28,21 @@ class AgendaCard extends ConsumerWidget {
     final state = ref.watch(agendaProvider(childId));
     return SwissCard(
       index: index,
-      label: childName == null ? 'AGENDA' : 'AGENDA · ${childName!.toUpperCase()}',
+      label: childName == null ? tr('AGENDA') : tr('AGENDA · {nombre}', {'nombre': childName!.toUpperCase()}),
       icon: Icons.event_note_outlined,
       accent: AppAccent.orange,
-      actionText: 'VER AGENDA COMPLETA',
+      actionText: tr('VER AGENDA COMPLETA'),
       onAction: () => Navigator.of(context).push(
         MaterialPageRoute<void>(builder: (_) => AgendaScreen(childId: childId, childName: childName)),
       ),
       content: state.when(
         loading: () => const SkeletonBox(height: 60),
         error: (error, _) => AppErrorState(
-          message: apiErrorMessage(error, 'No se pudo cargar la agenda.'),
+          message: apiErrorMessage(error, tr('No se pudo cargar la agenda.')),
           onRetry: () => ref.invalidate(agendaProvider(childId)),
         ),
         data: (items) => items.isEmpty
-            ? const EmptyLine(icon: Icons.event_available_outlined, text: 'No hay exámenes ni tareas anotados.')
+            ? EmptyLine(icon: Icons.event_available_outlined, text: tr('No hay exámenes ni tareas anotados.'))
             : Column(
                 children: [
                   for (final (i, e) in items.take(_visible).indexed) ...[
@@ -84,7 +85,7 @@ class AgendaTile extends StatelessWidget {
     final textTheme = Theme.of(context).textTheme;
     final small = textTheme.bodyLarge?.copyWith(fontSize: 12.5, color: AppTheme.slateGray);
     final (icon, color) = style(entry.kind);
-    final what = entry.subject == null ? entry.kind.label : '${entry.kind.label} de ${entry.subject}';
+    final what = entry.subject == null ? tr(entry.kind.label) : tr('{tipo} de {materia}', {'tipo': tr(entry.kind.label), 'materia': entry.subject});
     final notes = entry.notes?.trim() ?? '';
     final submitBy = entry.submitBy;
     final row = Row(
@@ -101,10 +102,10 @@ class AgendaTile extends StatelessWidget {
               Text(entry.title, style: textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700, fontSize: 14.5)),
               Text([what, if (entry.time != null) entry.time!].join(' · '), style: small),
               if (submitBy != null) ...[
-                Text('Por la app, hasta: ${dayTimeLabel(submitBy)}', style: small),
+                Text(tr('Por la app, hasta: {fecha}', {'fecha': dayTimeLabel(submitBy)}), style: small),
                 if (onTap != null)
                   Text(
-                    entry.submitted ? 'Entregada' : 'Sin entregar',
+                    entry.submitted ? tr('Entregada') : tr('Sin entregar'),
                     style: small?.copyWith(
                       fontWeight: FontWeight.w700,
                       color: entry.submitted ? AppTheme.success : AppTheme.swissBlue,

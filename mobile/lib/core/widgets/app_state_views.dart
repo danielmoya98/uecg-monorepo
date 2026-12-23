@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:uecg_app/core/i18n/app_language.dart';
 import '../theme/app_theme.dart';
 import 'kuntur.dart';
 import 'reveal.dart';
@@ -98,7 +99,7 @@ class AppErrorState extends StatelessWidget {
               OutlinedButton.icon(
                 onPressed: onRetry,
                 icon: const Icon(Icons.refresh_rounded, size: 18),
-                label: const Text('REINTENTAR'),
+                label: Text(tr('REINTENTAR')),
                 style: OutlinedButton.styleFrom(
                   foregroundColor: AppTheme.danger,
                   side: BorderSide(color: AppTheme.danger),
@@ -128,7 +129,7 @@ class SupportNote extends StatelessWidget {
             const SizedBox(width: 12),
             Expanded(
               child: Text(
-                'Este resultado no es el final del camino. Conversen con los docentes: el colegio acompaña la próxima gestión.',
+                tr('Este resultado no es el final del camino. Conversen con los docentes: el colegio acompaña la próxima gestión.'),
                 style: Theme.of(context).textTheme.bodyLarge?.copyWith(fontSize: 13, height: 1.4, color: AppTheme.inkBlack),
               ),
             ),

@@ -1,4 +1,5 @@
 import 'package:uecg_app/features/dashboard/presentation/widgets/substitution_tag.dart';
+import 'package:uecg_app/core/i18n/app_language.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -17,6 +18,7 @@ import 'package:uecg_app/features/timetables/presentation/providers/timetables_p
 class StudentScheduleView extends ConsumerWidget {
   const StudentScheduleView({super.key});
 
+  @translatable
   static const _days = [
     (id: 1, label: 'LUN'),
     (id: 2, label: 'MAR'),
@@ -46,7 +48,7 @@ class StudentScheduleView extends ConsumerWidget {
     final monday = _weekStart(now);
     final saturday = monday.add(const Duration(days: 5));
     final weekLabel =
-        '${monday.day} ${TimeUtils.shortMonths[monday.month - 1]} – ${saturday.day} ${TimeUtils.shortMonths[saturday.month - 1]}';
+        '${monday.day} ${TimeUtils.shortMonth(monday.month)} – ${saturday.day} ${TimeUtils.shortMonth(saturday.month)}';
     final isTodaySelected = now.weekday == selectedDay;
 
     return RefreshIndicator(
@@ -206,7 +208,7 @@ class _DaySelector extends StatelessWidget {
                     return Semantics(
                       button: true,
                       selected: selected,
-                      label: '${day.label} ${date.day}',
+                      label: '${tr(day.label)} ${date.day}',
                       child: InkWell(
                         borderRadius: BorderRadius.circular(AppTheme.radiusMd - 4),
                         onTap: () => onSelected(day.id),
@@ -219,7 +221,7 @@ class _DaySelector extends StatelessWidget {
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: [
                               Text(
-                                day.label,
+                                tr(day.label),
                                 style: textTheme.labelSmall?.copyWith(
                                   fontSize: 9.5,
                                   letterSpacing: 1,
@@ -367,14 +369,14 @@ class _ClassCard extends StatelessWidget {
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                   decoration: BoxDecoration(color: AppTheme.swissBlue, borderRadius: BorderRadius.circular(8)),
-                  child: Text('AHORA',
+                  child: Text(tr('AHORA'),
                       style: textTheme.labelSmall?.copyWith(fontSize: 8, letterSpacing: 1.2, color: AppTheme.onBlue)),
                 ),
             ],
           ),
           if (slot.teacherName != null && slot.teacherName!.isNotEmpty) ...[
             const SizedBox(height: 4),
-            Text('Prof. ${slot.teacherName}', style: textTheme.bodyLarge?.copyWith(fontSize: 13)),
+            Text(tr('Prof. {docente}', {'docente': slot.teacherName}), style: textTheme.bodyLarge?.copyWith(fontSize: 13)),
           ],
           const SizedBox(height: 10),
           Row(
@@ -408,7 +410,7 @@ class _BreakCard extends StatelessWidget {
         children: [
           Icon(Icons.local_cafe_outlined, size: 18, color: AppTheme.slateGray),
           const SizedBox(width: 10),
-          Text('RECREO', style: textTheme.labelSmall?.copyWith(fontSize: 10, color: AppTheme.slateGray)),
+          Text(tr('RECREO'), style: textTheme.labelSmall?.copyWith(fontSize: 10, color: AppTheme.slateGray)),
         ],
       ),
     );
@@ -521,7 +523,7 @@ class ScheduleWeekGrid extends StatelessWidget {
                     padding: const EdgeInsets.only(bottom: 8),
                     alignment: Alignment.center,
                     child: Text(
-                      d.label,
+                      tr(d.label),
                       style: textTheme.labelSmall?.copyWith(
                         fontSize: 10.5,
                         color: d.id == todayWeekday ? AppTheme.swissBlue : AppTheme.slateGray,
@@ -588,7 +590,7 @@ class _GridCell extends StatelessWidget {
               ),
               alignment: Alignment.centerLeft,
               child: Text(
-                isBreak ? 'RECREO' : s.subjectName,
+                isBreak ? tr('RECREO') : s.subjectName,
                 maxLines: 3,
                 overflow: TextOverflow.ellipsis,
                 style: textTheme.bodyLarge?.copyWith(

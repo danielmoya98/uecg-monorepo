@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:uecg_app/core/i18n/app_language.dart';
 import 'package:uecg_app/core/motion/app_motion.dart';
 import 'package:uecg_app/core/theme/app_theme.dart';
 import 'package:uecg_app/core/widgets/animated_counter.dart';
@@ -33,7 +34,7 @@ class AttendanceMonthSelector extends StatelessWidget {
       child: Row(
         children: [
           IconButton(
-            tooltip: 'Mes anterior',
+            tooltip: tr('Mes anterior'),
             visualDensity: VisualDensity.compact,
             onPressed: canGoBack ? onBack : null,
             icon: const Icon(Icons.chevron_left_rounded),
@@ -55,7 +56,7 @@ class AttendanceMonthSelector extends StatelessWidget {
             ),
           ),
           IconButton(
-            tooltip: 'Mes siguiente',
+            tooltip: tr('Mes siguiente'),
             visualDensity: VisualDensity.compact,
             onPressed: canGoForward ? onForward : null,
             icon: const Icon(Icons.chevron_right_rounded),
@@ -80,18 +81,18 @@ class AttendanceStreakLine extends StatelessWidget {
     final best = summary.bestStreak;
     if (best == 0) return const SizedBox.shrink();
     final textTheme = Theme.of(context).textTheme;
-    String days(int n) => n == 1 ? '1 día' : '$n días';
+    String days(int n) => n == 1 ? tr('1 día') : tr('{cantidad} días', {'cantidad': n});
     final title = current == 0
-        ? 'Mejor racha del año: ${days(best)}'
+        ? tr('Mejor racha del año: {dias}', {'dias': days(best)})
         : current == 1
-            ? '1 día sin faltar'
-            : '$current días seguidos sin faltar';
+            ? tr('1 día sin faltar')
+            : tr('{dias} días seguidos sin faltar', {'dias': current});
     final detail = current == 0
         ? null
         : best > current
-            ? 'Mejor racha del año: ${days(best)}'
+            ? tr('Mejor racha del año: {dias}', {'dias': days(best)})
             : current > 1
-                ? 'Es la mejor racha del año'
+                ? tr('Es la mejor racha del año')
                 : null;
     return Container(
       width: double.infinity,
@@ -148,14 +149,22 @@ class AttendanceSummaryBody extends StatelessWidget {
           EmptyLine(
             icon: Icons.event_available_outlined,
             text: isCurrent
-                ? 'Aún no hay registros de asistencia este mes.'
-                : 'No hay registros de asistencia en este mes.',
+                ? tr('Aún no hay registros de asistencia este mes.')
+                : tr('No hay registros de asistencia en este mes.'),
           ),
         ],
       );
     }
     final rate = summary.attendanceRate ?? 0;
-    final when = isCurrent ? 'este mes' : 'en este mes';
+    final days = summary.daysWithAbsence;
+    final absences = switch ((days, isCurrent)) {
+      (0, true) => tr('Sin días con falta este mes. ¡Sigue así!'),
+      (0, false) => tr('Sin días con falta en este mes.'),
+      (1, true) => tr('1 día con falta este mes.'),
+      (1, false) => tr('1 día con falta en este mes.'),
+      (_, true) => tr('{dias} días con falta este mes.', {'dias': days}),
+      (_, false) => tr('{dias} días con falta en este mes.', {'dias': days}),
+    };
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -180,10 +189,10 @@ class AttendanceSummaryBody extends StatelessWidget {
                 spacing: 8,
                 runSpacing: 8,
                 children: [
-                  CountChip(label: 'PRESENTES', value: summary.present, color: AppTheme.success, soft: AppTheme.successSoft),
-                  CountChip(label: 'ATRASOS', value: summary.late, color: AppTheme.warning, soft: AppTheme.warningSoft),
-                  CountChip(label: 'FALTAS', value: summary.absent, color: AppTheme.danger, soft: AppTheme.dangerSoft),
-                  CountChip(label: 'LICENCIAS', value: summary.excused, color: AppTheme.swissBlue, soft: AppTheme.surfaceTint),
+                  CountChip(label: tr('PRESENTES'), value: summary.present, color: AppTheme.success, soft: AppTheme.successSoft),
+                  CountChip(label: tr('ATRASOS'), value: summary.late, color: AppTheme.warning, soft: AppTheme.warningSoft),
+                  CountChip(label: tr('FALTAS'), value: summary.absent, color: AppTheme.danger, soft: AppTheme.dangerSoft),
+                  CountChip(label: tr('LICENCIAS'), value: summary.excused, color: AppTheme.swissBlue, soft: AppTheme.surfaceTint),
                 ],
               ),
             ),
@@ -191,9 +200,7 @@ class AttendanceSummaryBody extends StatelessWidget {
         ),
         const SizedBox(height: 14),
         Text(
-          summary.daysWithAbsence == 0
-              ? 'Sin días con falta $when.${isCurrent ? ' ¡Sigue así!' : ''}'
-              : '${summary.daysWithAbsence} ${summary.daysWithAbsence == 1 ? 'día' : 'días'} con falta $when.',
+          absences,
           style: textTheme.bodyLarge?.copyWith(fontSize: 13),
         ),
         if (summary.recentIncidents.isNotEmpty) ...[
@@ -265,7 +272,7 @@ class IncidentRow extends StatelessWidget {
     final date = incident.parsedDate;
     final dateLabel = date == null
         ? incident.date
-        : '${date.day} ${TimeUtils.shortMonths[date.month - 1]}';
+        : '${date.day} ${TimeUtils.shortMonth(date.month)}';
 
     return Padding(
       padding: const EdgeInsets.only(bottom: 10),
@@ -275,24 +282,32 @@ class IncidentRow extends StatelessWidget {
           const SizedBox(width: 10),
           Expanded(
             child: Text(
-              '$dateLabel · ${incident.periodName ?? 'Periodo'}',
+              '$dateLabel · ${incident.periodName ?? tr('Periodo')}',
               style: textTheme.bodyLarge?.copyWith(fontSize: 13, color: AppTheme.inkBlack),
             ),
           ),
-          Text(incident.statusLabel, style: textTheme.labelSmall?.copyWith(fontSize: 10, color: _color)),
-          if (_canJustify)
-            Padding(
-              padding: const EdgeInsets.only(left: 6),
-              child: InkWell(
-                borderRadius: BorderRadius.circular(8),
-                onTap: () => onJustify!(incident),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
-                  child: Text('JUSTIFICAR',
-                      style: textTheme.labelSmall?.copyWith(fontSize: 9.5, color: AppTheme.swissBlue)),
-                ),
-              ),
+          const SizedBox(width: 6),
+          // Con letra grande o textos largos, el estado y el botón quedan uno debajo del otro.
+          Flexible(
+            child: Wrap(
+              alignment: WrapAlignment.end,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              spacing: 6,
+              children: [
+                Text(incident.statusLabel, style: textTheme.labelSmall?.copyWith(fontSize: 10, color: _color)),
+                if (_canJustify)
+                  InkWell(
+                    borderRadius: BorderRadius.circular(8),
+                    onTap: () => onJustify!(incident),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+                      child: Text(tr('JUSTIFICAR'),
+                          style: textTheme.labelSmall?.copyWith(fontSize: 9.5, color: AppTheme.swissBlue)),
+                    ),
+                  ),
+              ],
             ),
+          ),
         ],
       ),
     );

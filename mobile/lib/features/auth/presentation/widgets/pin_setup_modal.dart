@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:uecg_app/core/i18n/app_language.dart';
 import '../../../../core/services/biometric_service.dart';
 import '../../../../core/services/secure_storage_service.dart';
 import '../../../../core/theme/app_theme.dart';
@@ -48,8 +49,8 @@ class _PinSetupModalState extends ConsumerState<PinSetupModal> {
   Future<void> _toggleBiometric(bool on) async {
     setState(() => _errorMsg = null);
     final service = ref.read(biometricServiceProvider);
-    if (on && !await service.authenticate('Confirma tu huella para activarla', cancelLabel: 'Cancelar')) {
-      if (mounted) setState(() => _errorMsg = 'No se pudo confirmar tu huella. No se activó.');
+    if (on && !await service.authenticate(tr('Confirma tu huella para activarla'), cancelLabel: tr('Cancelar'))) {
+      if (mounted) setState(() => _errorMsg = tr('No se pudo confirmar tu huella. No se activó.'));
       return;
     }
     try {
@@ -57,7 +58,7 @@ class _PinSetupModalState extends ConsumerState<PinSetupModal> {
       if (_hasExistingPin) await SecureStorageService.setBiometricUnlock(on);
       if (mounted) setState(() => _biometric = on);
     } catch (_) {
-      if (mounted) setState(() => _errorMsg = 'Este equipo no permitió activar la huella.');
+      if (mounted) setState(() => _errorMsg = tr('Este equipo no permitió activar la huella.'));
     }
   }
 
@@ -66,12 +67,12 @@ class _PinSetupModalState extends ConsumerState<PinSetupModal> {
     final confirmPin = _confirmPinCtrl.text.trim();
 
     if (pin.length != 4 || !RegExp(r'^[0-9]{4}$').hasMatch(pin)) {
-      setState(() => _errorMsg = 'El PIN debe ser exactamente de 4 dígitos');
+      setState(() => _errorMsg = tr('El PIN debe ser exactamente de 4 dígitos'));
       return;
     }
 
     if (pin != confirmPin) {
-      setState(() => _errorMsg = 'Los PINs ingresados no coinciden');
+      setState(() => _errorMsg = tr('Los PINs ingresados no coinciden'));
       return;
     }
 
@@ -79,14 +80,14 @@ class _PinSetupModalState extends ConsumerState<PinSetupModal> {
       await ref.read(authProvider.notifier).setQuickPin(pin);
       if (_biometric) await SecureStorageService.setBiometricUnlock(true);
     } catch (_) {
-      setState(() => _errorMsg = 'Este equipo no permitió guardar el PIN de forma segura.');
+      setState(() => _errorMsg = tr('Este equipo no permitió guardar el PIN de forma segura.'));
       return;
     }
 
     if (mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('✅ PIN de acceso rápido configurado correctamente'),
+          content: Text(tr('✅ PIN de acceso rápido configurado correctamente')),
           backgroundColor: AppTheme.swissBlue,
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.zero),
         ),
@@ -100,7 +101,7 @@ class _PinSetupModalState extends ConsumerState<PinSetupModal> {
     if (mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('PIN de acceso rápido desactivado'),
+          content: Text(tr('PIN de acceso rápido desactivado')),
           backgroundColor: AppTheme.slateGray,
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.zero),
         ),
@@ -140,7 +141,7 @@ class _PinSetupModalState extends ConsumerState<PinSetupModal> {
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     Text(
-                      'PIN DE ACCESO RÁPIDO',
+                      tr('PIN DE ACCESO RÁPIDO'),
                       style: TextStyle(
                         fontSize: 13,
                         fontWeight: FontWeight.w900,
@@ -151,8 +152,8 @@ class _PinSetupModalState extends ConsumerState<PinSetupModal> {
                     if (_hasExistingPin)
                       TextButton(
                         onPressed: _removePin,
-                        child: const Text(
-                          'DESACTIVAR',
+                        child: Text(
+                          tr('DESACTIVAR'),
                           style: TextStyle(
                             fontSize: 10,
                             fontWeight: FontWeight.bold,
@@ -164,7 +165,7 @@ class _PinSetupModalState extends ConsumerState<PinSetupModal> {
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  'Al abrir la app, o al volver después de 2 minutos, se pedirá este código en lugar de tu contraseña. Funciona sin internet. Tras 5 intentos fallidos se cierra la sesión.',
+                  tr('Al abrir la app, o al volver después de 2 minutos, se pedirá este código en lugar de tu contraseña. Funciona sin internet. Tras 5 intentos fallidos se cierra la sesión.'),
                   style: TextStyle(fontSize: 11, color: AppTheme.slateGray),
                 ),
                 Divider(color: AppTheme.lineGray, height: 24),
@@ -194,7 +195,7 @@ class _PinSetupModalState extends ConsumerState<PinSetupModal> {
                     letterSpacing: 8,
                   ),
                   decoration: InputDecoration(
-                    labelText: 'NUEVO PIN (4 DÍGITOS)',
+                    labelText: tr('NUEVO PIN (4 DÍGITOS)'),
                     counterText: '',
                     contentPadding:
                         EdgeInsets.symmetric(horizontal: 16, vertical: 12),
@@ -223,7 +224,7 @@ class _PinSetupModalState extends ConsumerState<PinSetupModal> {
                     letterSpacing: 8,
                   ),
                   decoration: InputDecoration(
-                    labelText: 'CONFIRMAR PIN',
+                    labelText: tr('CONFIRMAR PIN'),
                     counterText: '',
                     contentPadding:
                         EdgeInsets.symmetric(horizontal: 16, vertical: 12),
@@ -247,10 +248,10 @@ class _PinSetupModalState extends ConsumerState<PinSetupModal> {
                       key: const Key('pin-biometric-switch'),
                       contentPadding: EdgeInsets.zero,
                       secondary: Icon(Icons.fingerprint_rounded, color: AppTheme.swissBlue),
-                      title: const Text('Abrir también con mi huella',
+                      title: Text(tr('Abrir también con mi huella'),
                           style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700)),
                       subtitle: Text(
-                        'Funciona con cualquier huella registrada en este celular. Si lo compartes, usa solo el PIN.',
+                        tr('Funciona con cualquier huella registrada en este celular. Si lo compartes, usa solo el PIN.'),
                         style: TextStyle(fontSize: 12, color: AppTheme.slateGray),
                       ),
                       value: _biometric,
@@ -271,7 +272,7 @@ class _PinSetupModalState extends ConsumerState<PinSetupModal> {
                     ),
                     onPressed: _savePin,
                     child: Text(
-                      _hasExistingPin ? 'ACTUALIZAR PIN' : 'GUARDAR PIN',
+                      _hasExistingPin ? tr('ACTUALIZAR PIN') : tr('GUARDAR PIN'),
                       style: const TextStyle(
                         fontSize: 11,
                         fontWeight: FontWeight.w900,

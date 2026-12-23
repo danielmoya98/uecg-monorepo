@@ -1,4 +1,5 @@
 import '../../data/models/grade_model.dart';
+import 'package:uecg_app/core/i18n/app_language.dart';
 
 /// Valoración cualitativa oficial (Reglamento de Evaluación, art. 50).
 /// Debe coincidir con api/src/common/helpers/qualitative-scale.ts.
@@ -82,8 +83,10 @@ class SubjectTrend {
     final from = _lastTwo?.$1;
     final points = change;
     if (from == null || points == null) return null;
-    if (points == 0) return 'Se mantuvo desde el ${from + 1}° trim.';
-    return '${points > 0 ? 'Subió' : 'Bajó'} ${points.abs()} desde el ${from + 1}° trim.';
+    if (points == 0) return tr('Se mantuvo desde el {trimestre}° trim.', {'trimestre': from + 1});
+    return points > 0
+        ? tr('Subió {puntos} desde el {trimestre}° trim.', {'puntos': points.abs(), 'trimestre': from + 1})
+        : tr('Bajó {puntos} desde el {trimestre}° trim.', {'puntos': points.abs(), 'trimestre': from + 1});
   }
 }
 

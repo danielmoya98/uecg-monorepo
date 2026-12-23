@@ -4,6 +4,7 @@ import 'package:uecg_app/features/dashboard/presentation/widgets/substitution_ta
 import 'package:uecg_app/features/school_route/presentation/widgets/go_to_school_card.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:uecg_app/core/i18n/app_language.dart';
 import 'package:uecg_app/core/theme/app_theme.dart';
 import 'package:uecg_app/core/widgets/animated_counter.dart';
 import 'package:uecg_app/core/widgets/reveal.dart';
@@ -95,36 +96,36 @@ class ParentHomeView extends ConsumerWidget {
             children: [
               SwissHeader(
                 greeting: TimeUtils.greeting(),
-                title: firstName.isEmpty ? 'TUTOR' : firstName.toUpperCase(),
+                title: firstName.isEmpty ? tr('TUTOR') : firstName.toUpperCase(),
                 avatar: PersonKind.ofGuardian(gender: ref.watch(authProvider.select((s) => s.user?['gender']))?.toString()),
               ),
               const SizedBox(height: 16),
               ReadOnlyBanner.fromUser(ref.watch(authProvider.select((s) => s.user))),
               if (!child.enrolled && ref.watch(authProvider.select((s) => s.user?['readOnly'])) != true)
-                ReadOnlyBanner(message: '${child.firstName} ya no está inscrito en la gestión vigente: puedes ver sus notas y boletines anteriores.'),
+                ReadOnlyBanner(message: tr('{nombre} ya no está inscrito en la gestión vigente: puedes ver sus notas y boletines anteriores.', {'nombre': child.firstName})),
               const SeasonBanner(),
               if (pendingMeetings > 0)
                 _PendingBanner(
                   icon: Icons.groups_outlined,
                   text: pendingMeetings == 1
-                      ? 'Hay una reunión de padres. Confirma si asistirás.'
-                      : 'Hay $pendingMeetings reuniones de padres. Confirma si asistirás.',
+                      ? tr('Hay una reunión de padres. Confirma si asistirás.')
+                      : tr('Hay {cantidad} reuniones de padres. Confirma si asistirás.', {'cantidad': pendingMeetings}),
                   onTap: () => onNavigate?.call(3),
                 ),
               if (pendingSurveys > 0)
                 _PendingBanner(
                   icon: Icons.how_to_vote_outlined,
                   text: pendingSurveys == 1
-                      ? 'El colegio te hace una pregunta. Responde la encuesta.'
-                      : 'Hay $pendingSurveys encuestas del colegio por responder.',
+                      ? tr('El colegio te hace una pregunta. Responde la encuesta.')
+                      : tr('Hay {cantidad} encuestas del colegio por responder.', {'cantidad': pendingSurveys}),
                   onTap: () => onNavigate?.call(3),
                 ),
               if (pendingCitations > 0)
                 _PendingBanner(
                   icon: Icons.mark_email_unread_outlined,
                   text: pendingCitations == 1
-                      ? 'Tienes 1 citación pendiente de confirmar.'
-                      : 'Tienes $pendingCitations citaciones pendientes de confirmar.',
+                      ? tr('Tienes 1 citación pendiente de confirmar.')
+                      : tr('Tienes {cantidad} citaciones pendientes de confirmar.', {'cantidad': pendingCitations}),
                   onTap: () => onNavigate?.call(3),
                 ),
               if (absences >= _absenceAlertThreshold) ...[
@@ -147,7 +148,7 @@ class ParentHomeView extends ConsumerWidget {
                           const SizedBox(width: 12),
                           Expanded(
                             child: Text(
-                              '${child.firstName} acumula $absences faltas sin justificar este mes. Toca para justificarlas.',
+                              tr('{nombre} acumula {cantidad} faltas sin justificar este mes. Toca para justificarlas.', {'nombre': child.firstName, 'cantidad': absences}),
                               style: textTheme.bodyLarge?.copyWith(fontSize: 13, color: AppTheme.danger, fontWeight: FontWeight.w600),
                             ),
                           ),
@@ -169,7 +170,7 @@ class ParentHomeView extends ConsumerWidget {
                   children: [
                     Expanded(
                       child: _StatTile(
-                        label: 'PROMEDIO',
+                        label: tr('PROMEDIO'),
                         loading: grades.isLoading,
                         onTap: () => onNavigate?.call(1),
                         value: average == null
@@ -183,7 +184,7 @@ class ParentHomeView extends ConsumerWidget {
                     const SizedBox(width: 12),
                     Expanded(
                       child: _StatTile(
-                        label: 'ASISTENCIA',
+                        label: tr('ASISTENCIA'),
                         loading: attendance.isLoading,
                         onTap: () {
                           ref.read(parentFollowUpTabProvider.notifier).state = 1;
@@ -205,7 +206,7 @@ class ParentHomeView extends ConsumerWidget {
                   children: [
                     Expanded(
                       child: _StatTile(
-                        label: 'SANCIONES ACTIVAS',
+                        label: tr('SANCIONES ACTIVAS'),
                         loading: discipline.isLoading,
                         onTap: () {
                           ref.read(parentFollowUpTabProvider.notifier).state = 2;
@@ -220,7 +221,7 @@ class ParentHomeView extends ConsumerWidget {
                     const SizedBox(width: 12),
                     Expanded(
                       child: _StatTile(
-                        label: 'CITACIONES',
+                        label: tr('CITACIONES'),
                         loading: citations.isLoading,
                         onTap: () => onNavigate?.call(3),
                         value: AnimatedCounter(value: pendingCitations, decimals: 0),
@@ -237,15 +238,15 @@ class ParentHomeView extends ConsumerWidget {
               if (child.enrolled) AgendaCard(childId: child.id, childName: child.firstName),
               SwissCard(
                 index: 3,
-                label: 'CLASES DE HOY · ${child.firstName.toUpperCase()}',
-                actionText: 'VER HORARIO',
+                label: tr('CLASES DE HOY · {nombre}', {'nombre': child.firstName.toUpperCase()}),
+                actionText: tr('VER HORARIO'),
                 onAction: () {
                   ref.read(parentFollowUpTabProvider.notifier).state = 3;
                   onNavigate?.call(1);
                 },
                 content: schedule.when(
                   loading: () => const SkeletonBox(height: 60),
-                  error: (_, __) => Text('No se pudo cargar el horario.', style: textTheme.bodyLarge),
+                  error: (_, __) => Text(tr('No se pudo cargar el horario.'), style: textTheme.bodyLarge),
                   data: (slots) => _TodayList(slots: slots),
                 ),
               ),
@@ -316,9 +317,9 @@ class _TodayList extends StatelessWidget {
       ..sort((a, b) => (TimeUtils.toMinutes(a.startTime) ?? 0).compareTo(TimeUtils.toMinutes(b.startTime) ?? 0));
 
     if (items.isEmpty) {
-      return const EmptyLine(
+      return EmptyLine(
         icon: Icons.event_available_outlined,
-        text: 'No hay clases programadas para hoy.',
+        text: tr('No hay clases programadas para hoy.'),
       );
     }
 
@@ -349,7 +350,7 @@ class _TodayList extends StatelessWidget {
                   ),
                 ),
                 if (TimeUtils.isNow(s.startTime, s.endTime))
-                  StatusPill(text: 'AHORA', color: AppTheme.swissBlue, soft: AppTheme.surfaceTint),
+                  StatusPill(text: tr('AHORA'), color: AppTheme.swissBlue, soft: AppTheme.surfaceTint),
               ],
             ),
           ),
@@ -366,12 +367,13 @@ class _NextClass {
   final int dayOffset; // 0 = hoy
   final bool inProgress;
 
+  @translatable
   static const _days = ['', 'LUNES', 'MARTES', 'MIÉRCOLES', 'JUEVES', 'VIERNES', 'SÁBADO', 'DOMINGO'];
 
   String get dayLabel {
-    if (dayOffset == 0) return 'HOY';
-    if (dayOffset == 1) return 'MAÑANA';
-    return _days[slot.dayOfWeek.clamp(1, 7).toInt()];
+    if (dayOffset == 0) return tr('HOY');
+    if (dayOffset == 1) return tr('MAÑANA');
+    return tr(_days[slot.dayOfWeek.clamp(1, 7).toInt()]);
   }
 
   static _NextClass? find(List<ScheduleSlotModel> slots, [DateTime? now]) {
@@ -422,7 +424,7 @@ class _NextClassCard extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  next.inProgress ? 'CLASE EN CURSO' : 'PRÓXIMA CLASE · ${next.dayLabel}',
+                  next.inProgress ? tr('CLASE EN CURSO') : tr('PRÓXIMA CLASE · {dia}', {'dia': next.dayLabel}),
                   style: textTheme.labelSmall?.copyWith(fontSize: 9.5, color: AppTheme.onBlue.withValues(alpha: 0.75)),
                 ),
                 const SizedBox(height: 6),
@@ -435,7 +437,7 @@ class _NextClassCard extends StatelessWidget {
                 const SizedBox(height: 2),
                 Text(
                   [
-                    if ((slot.teacherName ?? '').isNotEmpty) 'Prof. ${slot.teacherName}',
+                    if ((slot.teacherName ?? '').isNotEmpty) tr('Prof. {docente}', {'docente': slot.teacherName}),
                     slot.locationName,
                   ].join(' · '),
                   maxLines: 1,

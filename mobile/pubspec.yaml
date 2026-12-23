@@ -65,6 +65,7 @@ dev_dependencies:
 
   build_runner: ^2.4.11
   riverpod_generator: ^4.0.9
+  analyzer: ^14.4.0 # tool/translations.dart
 
   # The "flutter_lints" package below contains a set of recommended lints to
   # encourage good coding practices. The lint set provided by the package is
@@ -82,3 +83,4 @@ flutter:
   assets:
     - assets/
     - assets/avatars/
+    - assets/i18n/

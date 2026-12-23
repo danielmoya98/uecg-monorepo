@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:uecg_app/core/i18n/app_language.dart';
 import 'package:uecg_app/core/theme/app_theme.dart';
 import 'package:uecg_app/core/widgets/swiss_card.dart';
 import '../providers/guardian_providers.dart';
@@ -38,7 +39,7 @@ class _WeeklyDigestCardState extends ConsumerState<WeeklyDigestCard> {
     final textTheme = Theme.of(context).textTheme;
 
     return SwissCard(
-      label: 'AVISOS',
+      label: tr('AVISOS'),
       content: MergeSemantics(
         child: Row(
           children: [
@@ -46,10 +47,10 @@ class _WeeklyDigestCardState extends ConsumerState<WeeklyDigestCard> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('Resumen semanal', style: textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
+                  Text(tr('Resumen semanal'), style: textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
                   const SizedBox(height: 3),
                   Text(
-                    'Faltas y notas nuevas de tus hijos, ${digest.schedule}.',
+                    tr('Faltas y notas nuevas de tus hijos, {horario}.', {'horario': digest.schedule}),
                     style: textTheme.bodyLarge?.copyWith(fontSize: 12.5),
                   ),
                 ],

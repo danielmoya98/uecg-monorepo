@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_animate/flutter_animate.dart';
+import 'package:uecg_app/core/i18n/app_language.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/theme/swiss_background.dart';
 
@@ -24,9 +25,9 @@ class RequestAccessScreen extends ConsumerWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('NUEVO INGRESO', style: textTheme.labelSmall).animate().fade().slideY(begin: 0.2),
+              Text(tr('NUEVO INGRESO'), style: textTheme.labelSmall).animate().fade().slideY(begin: 0.2),
               const SizedBox(height: 8),
-              Text('SOLICITAR\nACCESO', style: textTheme.displayLarge).animate().fade(delay: 100.ms).slideY(begin: 0.2),
+              Text(tr('SOLICITAR\nACCESO'), style: textTheme.displayLarge).animate().fade(delay: 100.ms).slideY(begin: 0.2),
               const SizedBox(height: 24),
 
               // 🔥 Acento Suizo
@@ -38,22 +39,22 @@ class RequestAccessScreen extends ConsumerWidget {
               const SizedBox(height: 48),
 
               Text(
-                'Complete los datos. La administración validará su identidad antes de otorgar las credenciales.',
+                tr('Complete los datos. La administración validará su identidad antes de otorgar las credenciales.'),
                 style: textTheme.bodyLarge,
               ).animate().fade(delay: 200.ms),
               const SizedBox(height: 32),
 
-              _buildSwissTextField(context, 'NOMBRES Y APELLIDOS', false)
+              _buildSwissTextField(context, tr('NOMBRES Y APELLIDOS'), false)
                   .animate()
                   .fade(delay: 300.ms)
                   .slideX(begin: 0.05),
               const SizedBox(height: 24),
-              _buildSwissTextField(context, 'CÉDULA DE IDENTIDAD', false)
+              _buildSwissTextField(context, tr('CÉDULA DE IDENTIDAD'), false)
                   .animate()
                   .fade(delay: 400.ms)
                   .slideX(begin: 0.05),
               const SizedBox(height: 24),
-              _buildSwissTextField(context, 'CORREO ELECTRÓNICO (OPCIONAL)', false)
+              _buildSwissTextField(context, tr('CORREO ELECTRÓNICO (OPCIONAL)'), false)
                   .animate()
                   .fade(delay: 500.ms)
                   .slideX(begin: 0.05),
@@ -71,7 +72,7 @@ class RequestAccessScreen extends ConsumerWidget {
                     Navigator.pop(context);
                   },
                   child:
-                      const Text('ENVIAR SOLICITUD', style: TextStyle(letterSpacing: 1.5, fontWeight: FontWeight.bold)),
+                      Text(tr('ENVIAR SOLICITUD'), style: TextStyle(letterSpacing: 1.5, fontWeight: FontWeight.bold)),
                 ),
               ).animate().fade(delay: 600.ms).scaleXY(begin: 0.95),
             ],

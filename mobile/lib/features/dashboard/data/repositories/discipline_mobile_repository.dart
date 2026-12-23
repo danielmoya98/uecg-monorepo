@@ -1,3 +1,4 @@
+import 'package:uecg_app/core/i18n/app_language.dart';
 import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
@@ -95,10 +96,10 @@ class DisciplineMobileRepository {
           .toList();
     } on DioException catch (e) {
       final message =
-          apiErrorMessage(e, 'Error al obtener citaciones');
+          apiErrorMessage(e, tr('Error al obtener citaciones'));
       throw Exception(message);
     } catch (e) {
-      throw Exception('Error al cargar citaciones: $e');
+      throw Exception('${tr('Error al cargar citaciones')}: $e');
     }
   }
 
@@ -121,10 +122,10 @@ class DisciplineMobileRepository {
 
       return ParentCitationModel.fromJson(map);
     } on DioException catch (e) {
-      final message = apiErrorMessage(e, 'Error al confirmar asistencia a la citación');
+      final message = apiErrorMessage(e, tr('Error al confirmar asistencia a la citación'));
       throw Exception(message);
     } catch (e) {
-      throw Exception('Error al confirmar citación: $e');
+      throw Exception('${tr('Error al confirmar citación')}: $e');
     }
   }
 }

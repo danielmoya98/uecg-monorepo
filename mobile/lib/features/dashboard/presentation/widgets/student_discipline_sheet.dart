@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:uecg_app/core/i18n/app_language.dart';
 import '../../../../core/network/api_error.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/app_state_views.dart';
@@ -54,7 +55,7 @@ class StudentDisciplineSheet extends ConsumerWidget {
                 padding: const EdgeInsets.fromLTRB(24, 18, 24, 12),
                 child: Align(
                   alignment: Alignment.centerLeft,
-                  child: Text('CONDUCTA Y DISCIPLINA', style: textTheme.labelSmall),
+                  child: Text(tr('CONDUCTA Y DISCIPLINA'), style: textTheme.labelSmall),
                 ),
               ),
               const Divider(height: 1),
@@ -73,7 +74,7 @@ class StudentDisciplineSheet extends ConsumerWidget {
                       padding: const EdgeInsets.all(24),
                       children: [
                         AppErrorState(
-                          message: apiErrorMessage(error, 'No se pudo cargar tu conducta.'),
+                          message: apiErrorMessage(error, tr('No se pudo cargar tu conducta.')),
                           onRetry: () => ref.read(studentDisciplineProvider.notifier).load(),
                         ),
                       ],
@@ -84,10 +85,10 @@ class StudentDisciplineSheet extends ConsumerWidget {
                       padding: const EdgeInsets.fromLTRB(24, 20, 24, 40),
                       children: [
                         if (data.isClean)
-                          const AppEmptyState(
+                          AppEmptyState(
                             pose: KunturPose.greet,
-                            title: 'Conducta ejemplar',
-                            message: 'No tienes registros disciplinarios. ¡Sigue así!',
+                            title: tr('Conducta ejemplar'),
+                            message: tr('No tienes registros disciplinarios. ¡Sigue así!'),
                           )
                         else ...[
                           Reveal(child: DisciplineSummary(data: data)),
@@ -155,10 +156,10 @@ class DisciplineSummary extends StatelessWidget {
       ),
       child: Row(
         children: [
-          cell('LEVES', data.leve, AppTheme.swissBlue),
-          cell('GRAVES', data.grave, AppTheme.warning),
-          cell('MUY GRAVES', data.muyGrave, AppTheme.danger),
-          cell('SANCIONES\nACTIVAS', data.activeSanctions, AppTheme.inkBlack),
+          cell(tr('LEVES'), data.leve, AppTheme.swissBlue),
+          cell(tr('GRAVES'), data.grave, AppTheme.warning),
+          cell(tr('MUY GRAVES'), data.muyGrave, AppTheme.danger),
+          cell(tr('SANCIONES\nACTIVAS'), data.activeSanctions, AppTheme.inkBlack),
         ],
       ),
     );
@@ -176,7 +177,7 @@ class DisciplineRecordTile extends StatelessWidget {
     final date = record.incidentDate;
     final dateText = date == null
         ? ''
-        : '${date.day} ${TimeUtils.shortMonths[date.month - 1]} ${date.year}';
+        : '${date.day} ${TimeUtils.shortMonth(date.month)} ${date.year}';
 
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
@@ -190,18 +191,23 @@ class DisciplineRecordTile extends StatelessWidget {
         children: [
           Row(
             children: [
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                decoration: BoxDecoration(
-                  color: _faultSoft(record.faultType),
-                  borderRadius: BorderRadius.circular(20),
-                ),
-                child: Text(
-                  record.faultLabel.toUpperCase(),
-                  style: textTheme.labelSmall?.copyWith(fontSize: 9.5, color: _faultColor(record.faultType)),
+              Expanded(
+                child: Align(
+                  alignment: Alignment.centerLeft,
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                    decoration: BoxDecoration(
+                      color: _faultSoft(record.faultType),
+                      borderRadius: BorderRadius.circular(20),
+                    ),
+                    child: Text(
+                      record.faultLabel.toUpperCase(),
+                      style: textTheme.labelSmall?.copyWith(fontSize: 9.5, color: _faultColor(record.faultType)),
+                    ),
+                  ),
                 ),
               ),
-              const Spacer(),
+              const SizedBox(width: 8),
               Text(dateText, style: textTheme.bodyLarge?.copyWith(fontSize: 12)),
             ],
           ),

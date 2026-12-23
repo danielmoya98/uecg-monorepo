@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
+import 'package:uecg_app/core/i18n/app_language.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../core/services/secure_storage_service.dart';
@@ -23,6 +24,7 @@ class OnboardingPage {
 }
 
 /// Textos del recorrido: lo que de verdad hace la app para cada rol.
+@translatable
 const onboardingPages = <OnboardingPage>[
   OnboardingPage(
     tag: 'App oficial · U.E. Colegio Che Guevara',
@@ -126,15 +128,21 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                     const SizedBox(height: 16),
                     Row(
                       children: [
-                        AnimatedOpacity(
-                          opacity: last ? 0 : 1,
-                          duration: const Duration(milliseconds: 200),
-                          child: TextButton(
-                            onPressed: last ? null : _finish,
-                            style: TextButton.styleFrom(foregroundColor: AppTheme.onBlue),
-                            child: Text(
-                              'SALTAR',
-                              style: textTheme.labelSmall?.copyWith(color: AppTheme.onBlue, letterSpacing: 2),
+                        ConstrainedBox(
+                          constraints: const BoxConstraints(maxWidth: 120),
+                          child: AnimatedOpacity(
+                            opacity: last ? 0 : 1,
+                            duration: const Duration(milliseconds: 200),
+                            child: TextButton(
+                              onPressed: last ? null : _finish,
+                              style: TextButton.styleFrom(foregroundColor: AppTheme.onBlue),
+                              child: FittedBox(
+                                fit: BoxFit.scaleDown,
+                                child: Text(
+                                  tr('SALTAR'),
+                                  style: textTheme.labelSmall?.copyWith(color: AppTheme.onBlue, letterSpacing: 2),
+                                ),
+                              ),
                             ),
                           ),
                         ),
@@ -146,7 +154,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                               constraints: const BoxConstraints(maxWidth: 220),
                               child: PosterPill(
                                 key: const Key('onboarding-next'),
-                                label: last ? 'Empezar' : 'Siguiente',
+                                label: last ? tr('Empezar') : tr('Siguiente'),
                                 icon: last ? Icons.school_rounded : Icons.east_rounded,
                                 onPressed: last
                                     ? _finish
@@ -187,14 +195,15 @@ class _PosterPage extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           const SizedBox(height: 20),
-          PosterTag(page.tag).animate(key: ValueKey('tag$index')).fade(duration: 300.ms),
+          PosterTag(tr(page.tag)).animate(key: ValueKey('tag$index')).fade(duration: 300.ms),
           const SizedBox(height: 10),
           Expanded(
             child: LayoutBuilder(
               builder: (context, c) {
                 // El titular se mide con el alto que queda: en celulares bajos
                 // se achica en vez de empujar la bajada fuera de la pantalla.
-                final lines = page.lines.length;
+                final headline = trLines(page.lines);
+                final lines = headline.length;
                 final head = math.min(c.maxWidth * 0.24, c.maxHeight * 0.55 / (lines * 0.92));
                 // Las figuras ocupan el espacio que deja el titular, sin taparlo
                 // (solo se cruzan con él en pantallas muy bajas).
@@ -205,7 +214,7 @@ class _PosterPage extends StatelessWidget {
                   children: [
                     Align(
                       alignment: Alignment.topLeft,
-                      child: PosterHeadline(page.lines, size: head)
+                      child: PosterHeadline(headline, size: head)
                           .animate(key: ValueKey('head$index'))
                           .fade(duration: 350.ms)
                           .slideY(begin: 0.08, curve: Curves.easeOutCubic),
@@ -231,7 +240,7 @@ class _PosterPage extends StatelessWidget {
             constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * 0.28),
             child: SingleChildScrollView(
               child: Text(
-                page.body,
+                tr(page.body),
                 style: textTheme.bodyLarge?.copyWith(color: AppTheme.onBlue.withValues(alpha: 0.9), height: 1.45),
               ).animate(key: ValueKey('body$index')).fade(delay: 150.ms, duration: 350.ms),
             ),

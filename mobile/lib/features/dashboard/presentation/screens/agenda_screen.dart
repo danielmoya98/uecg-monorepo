@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:uecg_app/core/i18n/app_language.dart';
 import 'package:uecg_app/core/network/api_error.dart';
 import 'package:uecg_app/core/theme/app_theme.dart';
 import 'package:uecg_app/core/widgets/app_state_views.dart';
@@ -25,10 +26,10 @@ class AgendaScreen extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(
         elevation: 0,
-        title: Text(childName == null ? 'AGENDA' : 'AGENDA · ${childName!.toUpperCase()}', style: textTheme.labelSmall),
+        title: Text(childName == null ? tr('AGENDA') : tr('AGENDA · {nombre}', {'nombre': childName!.toUpperCase()}), style: textTheme.labelSmall),
         actions: [
           IconButton(
-            tooltip: 'Tareas para entregar por la app',
+            tooltip: tr('Tareas para entregar por la app'),
             icon: const Icon(Icons.assignment_turned_in_outlined),
             onPressed: () => Navigator.of(context).push(
               MaterialPageRoute<void>(builder: (_) => HomeworkScreen(childId: childId, childName: childName)),
@@ -53,7 +54,7 @@ class AgendaScreen extends ConsumerWidget {
                 padding: const EdgeInsets.all(24),
                 children: [
                   AppErrorState(
-                    message: apiErrorMessage(error, 'No se pudo cargar la agenda.'),
+                    message: apiErrorMessage(error, tr('No se pudo cargar la agenda.')),
                     onRetry: () => ref.invalidate(provider),
                   ),
                 ],
@@ -64,10 +65,10 @@ class AgendaScreen extends ConsumerWidget {
                 itemCount: items.isEmpty ? 1 : items.length,
                 itemBuilder: (context, i) {
                   if (items.isEmpty) {
-                    return const AppEmptyState(
+                    return AppEmptyState(
                       pose: KunturPose.rest,
-                      title: 'Nada por ahora',
-                      message: 'Aquí aparecerán los exámenes y tareas que anoten los docentes.',
+                      title: tr('Nada por ahora'),
+                      message: tr('Aquí aparecerán los exámenes y tareas que anoten los docentes.'),
                     );
                   }
                   final entry = items[i];

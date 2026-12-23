@@ -9,11 +9,13 @@ import 'parent_attendance_panel.dart';
 import 'parent_discipline_panel.dart';
 import 'parent_grades_panel.dart';
 import 'parent_schedule_panel.dart';
+import 'package:uecg_app/core/i18n/app_language.dart';
 
 /// Seguimiento académico del hijo: notas, asistencia, conducta y horario.
 class ParentFollowUpView extends ConsumerWidget {
   const ParentFollowUpView({super.key});
 
+  @translatable
   static const _labels = ['NOTAS', 'ASISTENCIA', 'CONDUCTA', 'HORARIO'];
 
   @override
@@ -60,7 +62,7 @@ class ParentFollowUpView extends ConsumerWidget {
                               borderRadius: BorderRadius.circular(AppTheme.radiusSm),
                             ),
                             child: Text(
-                              _labels[i],
+                              tr(_labels[i]),
                               style: textTheme.labelSmall?.copyWith(
                                 fontSize: 9.5,
                                 color: i == tab ? AppTheme.onBlue : AppTheme.slateGray,

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:uecg_app/core/i18n/app_language.dart';
 import 'package:uecg_app/core/theme/app_theme.dart';
 
 /// Línea de promedios de 0 a 100 con la marca de aprobación. Un trimestre sin
@@ -16,8 +17,8 @@ class AverageLineChart extends StatelessWidget {
     final scaler = MediaQuery.textScalerOf(context).clamp(maxScaleFactor: 1.6);
     return Semantics(
       label: [
-        for (final (i, label) in labels.indexed) '$label ${values[i]?.toStringAsFixed(1) ?? 'sin notas'}',
-        'Mínimo para aprobar: $threshold',
+        for (final (i, label) in labels.indexed) '$label ${values[i]?.toStringAsFixed(1) ?? tr('sin notas')}',
+        tr('Mínimo para aprobar: {minimo}', {'minimo': threshold}),
       ].join('. '),
       child: SizedBox(
         height: 190,

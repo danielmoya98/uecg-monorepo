@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:uecg_app/core/i18n/app_language.dart';
 import 'package:uecg_app/core/network/api_error.dart';
 import 'package:uecg_app/core/theme/app_theme.dart';
 import 'package:uecg_app/core/widgets/app_state_views.dart';
@@ -28,8 +29,8 @@ class StudentActivitiesEntry extends ConsumerWidget {
     final pending = data.items.where((i) => i.status == ContinuousScoreStatus.pending).length;
     final missed = data.items.where((i) => i.status == ContinuousScoreStatus.notDelivered).length;
     final summary = [
-      if (pending > 0) '$pending pendiente${pending == 1 ? '' : 's'}',
-      if (missed > 0) '$missed sin entregar',
+      if (pending > 0) pending == 1 ? tr('1 pendiente') : tr('{cantidad} pendientes', {'cantidad': pending}),
+      if (missed > 0) tr('{cantidad} sin entregar', {'cantidad': missed}),
     ];
     return Padding(
       padding: const EdgeInsets.only(bottom: 16),
@@ -52,11 +53,11 @@ class StudentActivitiesEntry extends ConsumerWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(childId == null ? 'MIS ACTIVIDADES' : 'ACTIVIDADES',
+                      Text(childId == null ? tr('MIS ACTIVIDADES') : tr('ACTIVIDADES'),
                           style: textTheme.labelSmall?.copyWith(color: AppTheme.swissBlue)),
                       const SizedBox(height: 2),
                       Text(
-                        summary.isEmpty ? 'Tareas y valoraciones del trimestre' : summary.join(' · '),
+                        summary.isEmpty ? tr('Tareas y valoraciones del trimestre') : summary.join(' · '),
                         style: textTheme.bodyLarge?.copyWith(
                           fontSize: 12.5,
                           color: missed > 0 ? AppTheme.danger : null,
@@ -92,7 +93,7 @@ class StudentActivitiesScreen extends ConsumerWidget {
         surfaceTintColor: Colors.transparent,
         elevation: 0,
         iconTheme: IconThemeData(color: AppTheme.inkBlack),
-        title: Text(childId == null ? 'MIS ACTIVIDADES' : 'ACTIVIDADES', style: textTheme.labelSmall),
+        title: Text(childId == null ? tr('MIS ACTIVIDADES') : tr('ACTIVIDADES'), style: textTheme.labelSmall),
       ),
       body: RefreshIndicator(
         color: AppTheme.swissBlue,
@@ -110,7 +111,7 @@ class StudentActivitiesScreen extends ConsumerWidget {
             padding: const EdgeInsets.all(24),
             children: [
               AppErrorState(
-                message: apiErrorMessage(e, 'No se pudieron cargar las actividades'),
+                message: apiErrorMessage(e, tr('No se pudieron cargar las actividades')),
                 onRetry: () => ref.invalidate(provider),
               ),
             ],
@@ -125,23 +126,23 @@ class StudentActivitiesScreen extends ConsumerWidget {
               padding: const EdgeInsets.fromLTRB(24, 16, 24, 32),
               children: [
                 Text(
-                  'Las entregas se registran en clase. "No entregó" cuenta como 0 en la nota.',
+                  tr('Las entregas se registran en clase. "No entregó" cuenta como 0 en la nota.'),
                   style: textTheme.bodyLarge?.copyWith(fontSize: 12),
                 ),
                 const SizedBox(height: 16),
                 if (data.items.isEmpty)
-                  const AppEmptyState(
+                  AppEmptyState(
                     pose: KunturPose.rest,
-                    title: 'Sin actividades',
-                    message: 'Aquí aparecerán las tareas que asignen los docentes.',
+                    title: tr('Sin actividades'),
+                    message: tr('Aquí aparecerán las tareas que asignen los docentes.'),
                   ),
                 if (pending.isNotEmpty) ...[
-                  _Section('POR ENTREGAR · ${pending.length}'),
+                  _Section(tr('POR ENTREGAR · {cantidad}', {'cantidad': pending.length})),
                   for (final a in pending) _ActivityCard(activity: a),
                   const SizedBox(height: 8),
                 ],
                 if (done.isNotEmpty) ...[
-                  _Section('REGISTRADAS · ${done.length}'),
+                  _Section(tr('REGISTRADAS · {cantidad}', {'cantidad': done.length})),
                   for (final a in done) _ActivityCard(activity: a),
                 ],
               ],
@@ -184,11 +185,11 @@ class _ActivityCard extends StatelessWidget {
     final a = activity;
     final overdue = a.isOverdue();
     final (String text, Color color, Color soft) = switch (a.status) {
-      ContinuousScoreStatus.delivered => ('ENTREGÓ', AppTheme.success, AppTheme.successSoft),
-      ContinuousScoreStatus.notDelivered => ('NO ENTREGÓ', AppTheme.danger, AppTheme.dangerSoft),
-      ContinuousScoreStatus.exempt => ('EXENTO', AppTheme.slateGray, AppTheme.surfaceTint),
+      ContinuousScoreStatus.delivered => (tr('ENTREGÓ'), AppTheme.success, AppTheme.successSoft),
+      ContinuousScoreStatus.notDelivered => (tr('NO ENTREGÓ'), AppTheme.danger, AppTheme.dangerSoft),
+      ContinuousScoreStatus.exempt => (tr('EXENTO'), AppTheme.slateGray, AppTheme.surfaceTint),
       ContinuousScoreStatus.pending =>
-        overdue ? ('VENCIDA', AppTheme.danger, AppTheme.dangerSoft) : ('PENDIENTE', AppTheme.warning, AppTheme.warningSoft),
+        overdue ? (tr('VENCIDA'), AppTheme.danger, AppTheme.dangerSoft) : (tr('PENDIENTE'), AppTheme.warning, AppTheme.warningSoft),
     };
     return Container(
       key: Key('activity-${a.id}'),
@@ -231,8 +232,8 @@ class _ActivityCard extends StatelessWidget {
               Expanded(
                 child: Text(
                   a.dueDate != null
-                      ? 'Entrega: ${_date(a.dueDate!)}'
-                      : (a.activityDate != null ? 'Fecha: ${_date(a.activityDate!)}' : ''),
+                      ? tr('Entrega: {fecha}', {'fecha': _date(a.dueDate!)})
+                      : (a.activityDate != null ? tr('Fecha: {fecha}', {'fecha': _date(a.activityDate!)}) : ''),
                   style: textTheme.bodyLarge?.copyWith(fontSize: 12, color: overdue ? AppTheme.danger : null),
                 ),
               ),
@@ -246,7 +247,7 @@ class _ActivityCard extends StatelessWidget {
           ),
           if (a.notes != null && a.notes!.trim().isNotEmpty) ...[
             const SizedBox(height: 6),
-            Text('Docente: ${a.notes}', style: textTheme.bodyLarge?.copyWith(fontSize: 12, fontStyle: FontStyle.italic)),
+            Text(tr('Docente: {comentario}', {'comentario': a.notes}), style: textTheme.bodyLarge?.copyWith(fontSize: 12, fontStyle: FontStyle.italic)),
           ],
         ],
       ),

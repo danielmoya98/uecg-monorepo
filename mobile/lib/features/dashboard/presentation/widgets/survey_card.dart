@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:uecg_app/core/i18n/app_language.dart';
 import 'package:uecg_app/core/network/api_error.dart';
 import 'package:uecg_app/core/theme/app_theme.dart';
 import '../../data/models/survey_model.dart';
@@ -28,9 +29,9 @@ class _SurveyCardState extends ConsumerState<SurveyCard> {
     final messenger = ScaffoldMessenger.of(context);
     try {
       await ref.read(surveysRepositoryProvider).reply(widget.survey.id, chosen);
-      messenger.showSnackBar(const SnackBar(content: Text('Gracias, tu respuesta se envió.')));
+      messenger.showSnackBar(SnackBar(content: Text(tr('Gracias, tu respuesta se envió.'))));
     } catch (e) {
-      messenger.showSnackBar(SnackBar(content: Text(apiErrorMessage(e, 'No se pudo enviar tu respuesta.'))));
+      messenger.showSnackBar(SnackBar(content: Text(apiErrorMessage(e, tr('No se pudo enviar tu respuesta.')))));
     } finally {
       // También si falló: pudo cerrarse mientras tanto o haberse enviado sin que llegara la confirmación.
       if (mounted) {
@@ -57,20 +58,20 @@ class _SurveyCardState extends ConsumerState<SurveyCard> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           s.answered
-              ? StatusPill(text: 'RESPONDIDA', color: AppTheme.success, soft: AppTheme.successSoft)
-              : StatusPill(text: 'SIN RESPONDER', color: AppTheme.warning, soft: AppTheme.warningSoft),
+              ? StatusPill(text: tr('RESPONDIDA'), color: AppTheme.success, soft: AppTheme.successSoft)
+              : StatusPill(text: tr('SIN RESPONDER'), color: AppTheme.warning, soft: AppTheme.warningSoft),
           const SizedBox(height: 8),
           Text(s.question, style: textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
           const SizedBox(height: 4),
-          Text('Hasta: ${dayLabel(s.closesOn)}', style: small),
+          Text(tr('Hasta: {fecha}', {'fecha': dayLabel(s.closesOn)}), style: small),
           if (s.answered) ...[
             const SizedBox(height: 4),
-            Text('Ya respondiste. El colegio no ve qué elegiste.', style: small),
+            Text(tr('Ya respondiste. El colegio no ve qué elegiste.'), style: small),
           ] else ...[
             const SizedBox(height: 10),
             for (final o in s.options) _option(o, textTheme),
             const SizedBox(height: 6),
-            Text('Es anónima: el colegio ve cuántos eligieron cada opción, no quién. No podrás cambiarla.', style: small),
+            Text(tr('Es anónima: el colegio ve cuántos eligieron cada opción, no quién. No podrás cambiarla.'), style: small),
             const SizedBox(height: 12),
             SizedBox(
               width: double.infinity,
@@ -78,7 +79,7 @@ class _SurveyCardState extends ConsumerState<SurveyCard> {
                 onPressed: _saving || _chosen == null ? null : _send,
                 child: _saving
                     ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
-                    : const Text('ENVIAR RESPUESTA'),
+                    : Text(tr('ENVIAR RESPUESTA')),
               ),
             ),
           ],

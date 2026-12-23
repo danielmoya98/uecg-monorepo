@@ -1,6 +1,7 @@
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
+import 'package:uecg_app/core/i18n/app_language.dart';
 import 'package:uecg_app/core/documents/document_viewer.dart';
 import 'package:uecg_app/core/theme/app_theme.dart';
 import '../../data/models/homework_models.dart';
@@ -15,14 +16,14 @@ class HomeworkTag extends StatelessWidget {
     final s = h.submission;
     if (s != null) {
       return s.late
-          ? HomeworkTag('Entregada con retraso', color: AppTheme.warning, soft: AppTheme.warningSoft)
-          : HomeworkTag('Entregada', color: AppTheme.success, soft: AppTheme.successSoft);
+          ? HomeworkTag(tr('Entregada con retraso'), color: AppTheme.warning, soft: AppTheme.warningSoft)
+          : HomeworkTag(tr('Entregada'), color: AppTheme.success, soft: AppTheme.successSoft);
     }
     final today = now ?? DateTime.now();
-    if (today.isBefore(h.submitBy)) return HomeworkTag('Por entregar', color: AppTheme.swissBlue, soft: AppTheme.surfaceTint);
+    if (today.isBefore(h.submitBy)) return HomeworkTag(tr('Por entregar'), color: AppTheme.swissBlue, soft: AppTheme.surfaceTint);
     return h.acceptsLate
-        ? HomeworkTag('Atrasada: aún puede entregarse', color: AppTheme.warning, soft: AppTheme.warningSoft)
-        : HomeworkTag('No entregada', color: AppTheme.danger, soft: AppTheme.dangerSoft);
+        ? HomeworkTag(tr('Atrasada: aún puede entregarse'), color: AppTheme.warning, soft: AppTheme.warningSoft)
+        : HomeworkTag(tr('No entregada'), color: AppTheme.danger, soft: AppTheme.dangerSoft);
   }
 
   final String text;
@@ -78,15 +79,15 @@ class SubmissionView extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('Entregó: ${dayTimeLabel(s.submittedAt)}', style: small),
+        Text(tr('Entregó: {fecha}', {'fecha': dayTimeLabel(s.submittedAt)}), style: small),
         if (s.text != null) ...[
           const SizedBox(height: 8),
           SelectableText(s.text!, style: body?.copyWith(fontSize: 14)),
         ],
-        if (s.hasDocument) DocumentButton(label: 'VER ARCHIVO', title: openTitle, load: load),
+        if (s.hasDocument) DocumentButton(label: tr('VER ARCHIVO'), title: openTitle, load: load),
         if (s.text == null && !s.hasDocument) ...[
           const SizedBox(height: 8),
-          Text('El archivo fue eliminado.', style: small),
+          Text(tr('El archivo fue eliminado.'), style: small),
         ],
         if (s.feedback != null) ...[
           const SizedBox(height: 10),
@@ -97,12 +98,12 @@ class SubmissionView extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('Comentario del docente', style: small?.copyWith(fontWeight: FontWeight.w700)),
+                Text(tr('Comentario del docente'), style: small?.copyWith(fontWeight: FontWeight.w700)),
                 const SizedBox(height: 4),
                 Text(s.feedback!, style: body?.copyWith(fontSize: 13.5)),
                 if (!s.reviewed) ...[
                   const SizedBox(height: 4),
-                  Text('La entrega cambió después de este comentario.', style: small),
+                  Text(tr('La entrega cambió después de este comentario.'), style: small),
                 ],
               ],
             ),

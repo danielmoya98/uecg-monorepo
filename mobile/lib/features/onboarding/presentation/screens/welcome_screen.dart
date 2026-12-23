@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:uecg_app/core/i18n/app_language.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../core/theme/app_theme.dart';
@@ -43,7 +44,7 @@ class WelcomeScreen extends StatelessWidget {
                             colorFilter: const ColorFilter.mode(AppTheme.onBlue, BlendMode.srcIn),
                           ),
                           const SizedBox(width: 10),
-                          const Expanded(child: PosterTag('U.E. Colegio\nChe Guevara')),
+                          Expanded(child: PosterTag(tr('U.E. Colegio\nChe Guevara'))),
                         ],
                       ),
                       SizedBox(height: viewport.maxHeight > 700 ? 36 : 20),
@@ -52,7 +53,7 @@ class WelcomeScreen extends StatelessWidget {
                         child: Stack(
                           clipBehavior: Clip.none,
                           children: [
-                            PosterHeadline(const ['APRENDER', 'ES MEJOR', 'JUNTOS.'], size: head)
+                            PosterHeadline(trLines(['APRENDER', 'ES MEJOR', 'JUNTOS.']), size: head)
                                 .animate()
                                 .fade(duration: 400.ms)
                                 .slideY(begin: 0.08, curve: Curves.easeOutCubic),
@@ -68,22 +69,23 @@ class WelcomeScreen extends StatelessWidget {
                       ),
                       const SizedBox(height: 20),
                       Text(
-                        'Notas, asistencia, salidas y avisos del colegio. Entra con tu cuenta; si eres estudiante o '
-                        'padre de familia y aún no la tienes, créala con tu C.I.',
+                        tr('Notas, asistencia, salidas y avisos del colegio. Entra con tu cuenta; si eres estudiante o '
+                            'padre de familia y aún no la tienes, créala con tu C.I.'),
                         style:
                             textTheme.bodyLarge?.copyWith(color: AppTheme.onBlue.withValues(alpha: 0.9), height: 1.45),
                       ).animate().fade(delay: 200.ms, duration: 400.ms),
                       const SizedBox(height: 24),
+                      const LanguageSelector(padding: EdgeInsets.only(bottom: 16)),
                       PosterPill(
                         key: const Key('welcome-login'),
-                        label: 'Iniciar sesión',
+                        label: tr('Iniciar sesión'),
                         icon: Icons.login_rounded,
                         onPressed: () => context.push('/login'),
                       ).animate().fade(delay: 250.ms).slideY(begin: 0.3, curve: Curves.easeOutCubic),
                       const SizedBox(height: 12),
                       PosterPill(
                         key: const Key('welcome-register'),
-                        label: 'Crear mi cuenta',
+                        label: tr('Crear mi cuenta'),
                         icon: Icons.person_add_alt_1_rounded,
                         style: PosterPillStyle.outline,
                         onPressed: () => context.push('/register'),

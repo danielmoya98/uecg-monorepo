@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:uecg_app/core/i18n/app_language.dart';
 
 import '../../../../core/theme/app_theme.dart';
 import '../../data/remembered_accounts.dart';
@@ -110,7 +111,7 @@ class _AccountTile extends StatelessWidget {
             ),
           ),
           IconButton(
-            tooltip: 'Olvidar la cuenta de ${account.name}',
+            tooltip: tr('Olvidar la cuenta de {nombre}', {'nombre': account.name}),
             onPressed: onForget,
             icon: Icon(Icons.close_rounded, size: 20, color: AppTheme.slateGray),
           ),

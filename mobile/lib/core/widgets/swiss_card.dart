@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../theme/app_theme.dart';
 import 'reveal.dart';
 import 'person_avatar.dart';
+import 'package:uecg_app/core/i18n/app_language.dart';
 
 /// Tarjeta base de la app: línea suiza (acento + micro-etiqueta) con esquinas
 /// suaves y sombra ligera. Entra con la coreografía escalonada compartida.
@@ -50,7 +51,8 @@ class SwissCard extends StatelessWidget {
 
   (IconData?, AppAccent) _style() {
     if (icon != null) return (icon, accent ?? AppAccent.indigo);
-    final l = label.toUpperCase();
+    // Se busca en español aunque la etiqueta ya venga traducida.
+    final l = AppTexts.sourceOf(label).toUpperCase();
     for (final (keys, ic, ac) in _sections) {
       if (keys.any(l.contains)) return (ic, accent ?? ac);
     }

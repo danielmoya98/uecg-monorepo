@@ -1,4 +1,5 @@
 import 'package:dio/dio.dart';
+import 'package:uecg_app/core/i18n/app_language.dart';
 import 'package:uecg_app/core/network/api_client.dart';
 import 'package:uecg_app/core/network/api_error.dart';
 import '../models/annual_report_model.dart';
@@ -16,9 +17,9 @@ class GradesRepository {
       final data = unwrapApiData(response.data);
       return GradesReportModel.fromJson(Map<String, dynamic>.from(data as Map));
     } on DioException catch (e) {
-      throw Exception(apiErrorMessage(e, 'Error al obtener calificaciones'));
+      throw Exception(apiErrorMessage(e, tr('Error al obtener calificaciones')));
     } catch (e) {
-      throw Exception('Error inesperado al cargar calificaciones: $e');
+      throw Exception('${tr('Error inesperado al cargar calificaciones')}: $e');
     }
   }
 
@@ -29,9 +30,9 @@ class GradesRepository {
       final data = response.data['data'] ?? response.data;
       return GradesReportModel.fromJson(data as Map<String, dynamic>);
     } on DioException catch (e) {
-      throw Exception(apiErrorMessage(e, 'Error al obtener calificaciones del alumno'));
+      throw Exception(apiErrorMessage(e, tr('Error al obtener calificaciones del alumno')));
     } catch (e) {
-      throw Exception('Error inesperado al cargar calificaciones del alumno: $e');
+      throw Exception('${tr('Error inesperado al cargar calificaciones del alumno')}: $e');
     }
   }
 
@@ -48,7 +49,7 @@ class GradesRepository {
       final data = unwrapApiData(response.data);
       return AnnualReportModel.fromJson(Map<String, dynamic>.from(data as Map));
     } on DioException catch (e) {
-      throw Exception(apiErrorMessage(e, 'No se pudo cargar el boletín anual'));
+      throw Exception(apiErrorMessage(e, tr('No se pudo cargar el boletín anual')));
     }
   }
 }

@@ -1,3 +1,6 @@
+import 'package:uecg_app/core/i18n/app_language.dart';
+
+@translatable
 enum AgendaKind {
   exam('Examen'),
   task('Tarea'),

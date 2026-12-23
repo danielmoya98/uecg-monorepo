@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:uecg_app/core/i18n/app_language.dart';
 import 'package:uecg_app/core/theme/app_theme.dart';
 import '../../data/models/grade_model.dart';
 import '../utils/grade_insights.dart';
@@ -38,12 +39,12 @@ class VisualReportEntry extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('BOLETÍN VISUAL', style: textTheme.labelSmall?.copyWith(color: AppTheme.swissBlue)),
+                      Text(tr('BOLETÍN VISUAL'), style: textTheme.labelSmall?.copyWith(color: AppTheme.swissBlue)),
                       const SizedBox(height: 2),
                       Text(
                         up + down == 0
-                            ? 'Cómo van las notas trimestre a trimestre'
-                            : '$up ${up == 1 ? 'materia subió' : 'materias subieron'} · $down ${down == 1 ? 'bajó' : 'bajaron'}',
+                            ? tr('Cómo van las notas trimestre a trimestre')
+                            : '${up == 1 ? tr('1 materia subió') : tr('{cantidad} materias subieron', {'cantidad': up})} · ${down == 1 ? tr('1 bajó') : tr('{cantidad} bajaron', {'cantidad': down})}',
                         style: textTheme.bodyLarge?.copyWith(fontSize: 12.5),
                       ),
                     ],
@@ -77,7 +78,7 @@ class VisualReportScreen extends StatelessWidget {
     final partial = [
       for (final s in snapshots)
         if (s.scores.isNotEmpty && s.scores.length < s.totalSubjects)
-          '${s.trimester.order}° trim.: ${s.scores.length} de ${s.totalSubjects} materias',
+          tr('{trimestre}° trim.: {cantidad} de {total} materias', {'trimestre': s.trimester.order, 'cantidad': s.scores.length, 'total': s.totalSubjects}),
     ];
 
     SubjectTrend? best;
@@ -91,7 +92,7 @@ class VisualReportScreen extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(
         elevation: 0,
-        title: Text('BOLETÍN VISUAL', style: textTheme.labelSmall),
+        title: Text(tr('BOLETÍN VISUAL'), style: textTheme.labelSmall),
         bottom: const PreferredSize(preferredSize: Size.fromHeight(1), child: Divider(height: 1)),
       ),
       body: ListView(
@@ -100,7 +101,7 @@ class VisualReportScreen extends StatelessWidget {
           Text(toTitleCase(report.studentFullName), style: textTheme.headlineMedium?.copyWith(fontSize: 20)),
           const SizedBox(height: 4),
           Text(
-            [report.classroomLabel, if (report.academicYearName.isNotEmpty) 'Gestión ${report.academicYearName}'].join(' · '),
+            [report.classroomLabel, if (report.academicYearName.isNotEmpty) tr('Gestión {gestion}', {'gestion': report.academicYearName})].join(' · '),
             style: small,
           ),
           const SizedBox(height: 16),
@@ -108,16 +109,16 @@ class VisualReportScreen extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('PROMEDIO GENERAL', style: textTheme.labelSmall),
+                Text(tr('PROMEDIO GENERAL'), style: textTheme.labelSmall),
                 const SizedBox(height: 12),
                 AverageLineChart(
-                  labels: [for (final s in snapshots) '${s.trimester.order}° TRIM.'],
+                  labels: [for (final s in snapshots) tr('{trimestre}° TRIM.', {'trimestre': s.trimester.order})],
                   values: [for (final s in snapshots) s.average],
                   threshold: GradeInsights.passingScore,
                 ),
                 if (partial.isNotEmpty) ...[
                   const SizedBox(height: 10),
-                  Text('Promedio con notas que faltan. ${partial.join(' · ')}.', style: small),
+                  Text(tr('Promedio con notas que faltan. {detalle}.', {'detalle': partial.join(' · ')}), style: small),
                 ],
               ],
             ),
@@ -128,7 +129,7 @@ class VisualReportScreen extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('LO QUE MÁS CAMBIÓ', style: textTheme.labelSmall),
+                  Text(tr('LO QUE MÁS CAMBIÓ'), style: textTheme.labelSmall),
                   for (final t in [best, worst].nonNulls)
                     Padding(
                       padding: const EdgeInsets.only(top: 12),
@@ -146,14 +147,14 @@ class VisualReportScreen extends StatelessWidget {
             ),
           ],
           const SizedBox(height: 20),
-          Text('POR MATERIA', style: textTheme.labelSmall),
+          Text(tr('POR MATERIA'), style: textTheme.labelSmall),
           const SizedBox(height: 12),
           for (final t in trends)
             Padding(padding: const EdgeInsets.only(bottom: 10), child: _SubjectCard(t)),
           const SizedBox(height: 6),
           Text(
-            'La marca de cada barra es el mínimo para aprobar: ${GradeInsights.passingScore}. Solo se muestran notas '
-            'publicadas. Es informativo: el boletín oficial es el del SIE.',
+            tr('La marca de cada barra es el mínimo para aprobar: {minimo}. Solo se muestran notas '
+                'publicadas. Es informativo: el boletín oficial es el del SIE.', {'minimo': GradeInsights.passingScore}),
             style: small,
           ),
         ],
@@ -248,7 +249,11 @@ class _ScoreCell extends StatelessWidget {
     final value = score;
     final failing = value != null && value < GradeInsights.passingScore;
     return Semantics(
-      label: '$order° trimestre: ${value == null ? 'sin nota' : '$value${failing ? ', reprobado' : ''}'}',
+      label: value == null
+          ? tr('{trimestre}° trimestre: sin nota', {'trimestre': order})
+          : failing
+              ? tr('{trimestre}° trimestre: {nota}, reprobado', {'trimestre': order, 'nota': value})
+              : tr('{trimestre}° trimestre: {nota}', {'trimestre': order, 'nota': value}),
       excludeSemantics: true,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

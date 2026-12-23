@@ -2,6 +2,7 @@ import 'package:uecg_app/core/widgets/person_avatar.dart';
 import 'package:uecg_app/core/theme/text_size_provider.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:uecg_app/core/i18n/app_language.dart';
 import 'package:go_router/go_router.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:uecg_app/core/theme/app_theme.dart';
@@ -34,7 +35,7 @@ class ParentProfileView extends ConsumerWidget {
       final ok = await launchUrl(uri);
       if (!ok) throw Exception('no-launch');
     } catch (_) {
-      messenger.showSnackBar(const SnackBar(content: Text('No se pudo abrir la aplicación.')));
+      messenger.showSnackBar(SnackBar(content: Text(tr('No se pudo abrir la aplicación.'))));
     }
   }
 
@@ -43,14 +44,14 @@ class ParentProfileView extends ConsumerWidget {
       context: context,
       builder: (dialogContext) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppTheme.radiusMd)),
-        title: const Text('¿Cerrar sesión?'),
-        content: const Text('Tendrás que volver a ingresar con tus credenciales.'),
+        title: Text(tr('¿Cerrar sesión?')),
+        content: Text(tr('Tendrás que volver a ingresar con tus credenciales.')),
         actions: [
-          TextButton(onPressed: () => Navigator.of(dialogContext).pop(false), child: const Text('CANCELAR')),
+          TextButton(onPressed: () => Navigator.of(dialogContext).pop(false), child: Text(tr('CANCELAR'))),
           TextButton(
             style: TextButton.styleFrom(foregroundColor: AppTheme.danger),
             onPressed: () => Navigator.of(dialogContext).pop(true),
-            child: const Text('CERRAR SESIÓN'),
+            child: Text(tr('CERRAR SESIÓN')),
           ),
         ],
       ),
@@ -70,7 +71,7 @@ class ParentProfileView extends ConsumerWidget {
     final guardianName = (profile?.fullName.isNotEmpty ?? false)
         ? profile!.fullName
         : (user?['fullName'] ?? '').toString();
-    final displayName = guardianName.trim().isEmpty ? 'Tutor UECG' : toTitleCase(guardianName);
+    final displayName = guardianName.trim().isEmpty ? tr('Tutor UECG') : toTitleCase(guardianName);
     final email = (user?['email'] ?? '').toString().trim();
     final phone = (user?['phone'] ?? '').toString().trim();
     final children = profile?.children ?? const [];
@@ -98,7 +99,7 @@ class ParentProfileView extends ConsumerWidget {
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                   decoration: BoxDecoration(color: AppTheme.swissBlue, borderRadius: BorderRadius.circular(20)),
-                  child: Text('TUTOR', style: textTheme.labelSmall?.copyWith(fontSize: 10, color: AppTheme.onBlue)),
+                  child: Text(tr('TUTOR'), style: textTheme.labelSmall?.copyWith(fontSize: 10, color: AppTheme.onBlue)),
                 ),
               ],
             ),
@@ -106,20 +107,20 @@ class ParentProfileView extends ConsumerWidget {
           const SizedBox(height: 28),
           SwissCard(
             index: 1,
-            label: 'DATOS DE CONTACTO',
+            label: tr('DATOS DE CONTACTO'),
             content: Column(
               children: [
-                _InfoRow(label: 'NOMBRE COMPLETO', value: displayName),
-                _InfoRow(label: 'CORREO', value: email.isEmpty ? 'No registrado' : email, muted: email.isEmpty),
-                _InfoRow(label: 'TELÉFONO', value: phone.isEmpty ? 'No registrado' : phone, muted: phone.isEmpty),
+                _InfoRow(label: tr('NOMBRE COMPLETO'), value: displayName),
+                _InfoRow(label: tr('CORREO'), value: email.isEmpty ? tr('No registrado') : email, muted: email.isEmpty),
+                _InfoRow(label: tr('TELÉFONO'), value: phone.isEmpty ? tr('No registrado') : phone, muted: phone.isEmpty),
               ],
             ),
           ),
           SwissCard(
             index: 2,
-            label: 'ESTUDIANTES VINCULADOS',
+            label: tr('ESTUDIANTES VINCULADOS'),
             content: children.isEmpty
-                ? Text('Aún no tienes estudiantes vinculados.', style: textTheme.bodyLarge)
+                ? Text(tr('Aún no tienes estudiantes vinculados.'), style: textTheme.bodyLarge)
                 : Column(
                     children: [
                       for (var i = 0; i < children.length; i++) ...[
@@ -151,7 +152,7 @@ class ParentProfileView extends ConsumerWidget {
           if (institution != null && institution.hasContact)
             SwissCard(
               index: 3,
-              label: 'UNIDAD EDUCATIVA',
+              label: tr('UNIDAD EDUCATIVA'),
               content: Column(
                 children: [
                   Align(
@@ -165,7 +166,7 @@ class ParentProfileView extends ConsumerWidget {
                   if (institution.phone != null)
                     _ActionTile(
                       icon: Icons.call_outlined,
-                      title: 'LLAMAR',
+                      title: tr('LLAMAR'),
                       subtitle: institution.phone!,
                       onTap: () => _open(context, Uri(scheme: 'tel', path: institution.phone!.replaceAll(' ', ''))),
                     ),
@@ -173,7 +174,7 @@ class ParentProfileView extends ConsumerWidget {
                   if (institution.email != null)
                     _ActionTile(
                       icon: Icons.mail_outline_rounded,
-                      title: 'ESCRIBIR',
+                      title: tr('ESCRIBIR'),
                       subtitle: institution.email!,
                       onTap: () => _open(context, Uri(scheme: 'mailto', path: institution.email!)),
                     ),
@@ -182,25 +183,25 @@ class ParentProfileView extends ConsumerWidget {
             ),
           const WeeklyDigestCard(),
           SwissCard(
-            label: 'APARIENCIA',
+            label: tr('APARIENCIA'),
             content: const AppearanceSettings(),
           ),
           SwissCard(
             index: 4,
-            label: 'SEGURIDAD Y ACCESO',
+            label: tr('SEGURIDAD Y ACCESO'),
             content: Column(
               children: [
                 _ActionTile(
                   icon: Icons.devices_outlined,
-                  title: 'DISPOSITIVOS CONECTADOS',
-                  subtitle: 'Ver sesiones activas y cerrar remotas',
+                  title: tr('DISPOSITIVOS CONECTADOS'),
+                  subtitle: tr('Ver sesiones activas y cerrar remotas'),
                   onTap: () => _sheet(context, const ConnectedDevicesModal()),
                 ),
                 const Divider(height: 24),
                 _ActionTile(
                   icon: Icons.pin_outlined,
-                  title: 'PIN Y HUELLA',
-                  subtitle: 'Acceso veloz y modo sin internet',
+                  title: tr('PIN Y HUELLA'),
+                  subtitle: tr('Acceso veloz y modo sin internet'),
                   onTap: () => _sheet(context, const PinSetupModal()),
                 ),
               ],
@@ -220,7 +221,7 @@ class ParentProfileView extends ConsumerWidget {
                   padding: const EdgeInsets.symmetric(vertical: 16),
                 ),
                 onPressed: () => _confirmLogout(context, ref),
-                label: const Text('CERRAR SESIÓN', style: TextStyle(fontWeight: FontWeight.bold, letterSpacing: 1.5)),
+                label: Text(tr('CERRAR SESIÓN'), style: TextStyle(fontWeight: FontWeight.bold, letterSpacing: 1.5)),
               ),
             ),
           ),

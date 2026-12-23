@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 import '../../../../core/network/api_client.dart';
 import '../../../../core/network/api_error.dart';
+import 'package:uecg_app/core/i18n/app_language.dart';
 
 class DeparturesMobileRepository {
   DeparturesMobileRepository({Dio? dio}) : _dio = dio ?? ApiClient.dio;
@@ -49,7 +50,7 @@ class DeparturesMobileRepository {
       );
       return (response.data['data'] ?? response.data) as Map<String, dynamic>;
     } on DioException catch (e) {
-      throw Exception(apiErrorMessage(e, 'Error al crear el pase temporal'));
+      throw Exception(apiErrorMessage(e, tr('Error al crear el pase temporal')));
     }
   }
 
@@ -62,7 +63,7 @@ class DeparturesMobileRepository {
       final data = response.data['data'] ?? response.data;
       return data is List ? data : [];
     } on DioException catch (e) {
-      throw Exception(apiErrorMessage(e, 'Error al obtener pases temporales'));
+      throw Exception(apiErrorMessage(e, tr('Error al obtener pases temporales')));
     }
   }
 
@@ -70,7 +71,7 @@ class DeparturesMobileRepository {
     try {
       await _dio.patch('/departures/temporary-passes/$passId/cancel');
     } on DioException catch (e) {
-      throw Exception(apiErrorMessage(e, 'Error al cancelar el pase'));
+      throw Exception(apiErrorMessage(e, tr('Error al cancelar el pase')));
     }
   }
 }

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:uecg_app/core/i18n/app_language.dart';
 import '../../../../core/network/api_error.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/app_state_views.dart';
@@ -69,7 +70,7 @@ class _NotificationsSheetState extends ConsumerState<NotificationsSheet> {
                 child: Row(
                   children: [
                     Expanded(
-                      child: Text('NOTIFICACIONES', style: textTheme.labelSmall),
+                      child: Text(tr('NOTIFICACIONES'), style: textTheme.labelSmall),
                     ),
                     if (unread > 0)
                       TextButton(
@@ -78,7 +79,7 @@ class _NotificationsSheetState extends ConsumerState<NotificationsSheet> {
                           ref.read(notificationsProvider.notifier).markAllAsRead();
                         },
                         child: Text(
-                          'MARCAR TODAS',
+                          tr('MARCAR TODAS'),
                           style: textTheme.labelSmall?.copyWith(fontSize: 10),
                         ),
                       ),
@@ -110,12 +111,12 @@ class _NotificationsSheetState extends ConsumerState<NotificationsSheet> {
                     if (feed.items.isEmpty) {
                       return ListView(
                         padding: const EdgeInsets.all(24),
-                        children: const [
+                        children: [
                           AppEmptyState(
                             pose: KunturPose.rest,
-                            title: 'SIN NOTIFICACIONES',
+                            title: tr('SIN NOTIFICACIONES'),
                             message:
-                                'Aquí aparecerán los avisos del colegio sobre tus notas, asistencia y comunicados.',
+                                tr('Aquí aparecerán los avisos del colegio sobre tus notas, asistencia y comunicados.'),
                           ),
                         ],
                       );
@@ -191,10 +192,10 @@ class _NotificationTile extends ConsumerWidget {
   static String _relativeTime(DateTime? date) {
     if (date == null) return '';
     final diff = DateTime.now().difference(date);
-    if (diff.inMinutes < 1) return 'Ahora';
-    if (diff.inMinutes < 60) return 'Hace ${diff.inMinutes} min';
-    if (diff.inHours < 24) return 'Hace ${diff.inHours} h';
-    if (diff.inDays < 7) return 'Hace ${diff.inDays} d';
+    if (diff.inMinutes < 1) return tr('Ahora');
+    if (diff.inMinutes < 60) return tr('Hace {minutos} min', {'minutos': diff.inMinutes});
+    if (diff.inHours < 24) return tr('Hace {horas} h', {'horas': diff.inHours});
+    if (diff.inDays < 7) return tr('Hace {dias} d', {'dias': diff.inDays});
     return '${date.day.toString().padLeft(2, '0')}/${date.month.toString().padLeft(2, '0')}/${date.year}';
   }
 

@@ -4,6 +4,7 @@ import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'core/i18n/app_language.dart';
 import 'core/theme/app_theme.dart';
 import 'core/theme/text_size_provider.dart';
 import 'core/theme/theme_mode_provider.dart';
@@ -32,7 +33,8 @@ void main() async {
     debugPrint('⚠️ Error en PushNotificationService.initializeApp(): $e');
   }
 
-  // Tema y tamaño de letra elegidos (se leen antes de dibujar para no parpadear).
+  // Idioma, tema y tamaño de letra elegidos (se leen antes de dibujar para no parpadear).
+  await LanguageNotifier.load();
   await ThemeModeNotifier.load();
   await TextSizeNotifier.load();
 
@@ -135,7 +137,9 @@ class _UECGAppState extends ConsumerState<UECGApp> {
       scaffoldMessengerKey: rootMessengerKey,
       routerConfig: AppRouter.router,
       builder: (context, child) => AppThemeScope(
-        child: AppTextSizeScope(child: PinLockGate(child: child ?? const SizedBox.shrink())),
+        child: AppLanguageScope(
+          child: AppTextSizeScope(child: PinLockGate(child: child ?? const SizedBox.shrink())),
+        ),
       ),
     );
   }

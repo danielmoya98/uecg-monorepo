@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
+import 'package:uecg_app/core/i18n/app_language.dart';
 import 'package:go_router/go_router.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/theme/swiss_background.dart';
@@ -9,6 +10,7 @@ import '../../../../core/theme/swiss_background.dart';
 class ForgotPasswordScreen extends StatelessWidget {
   const ForgotPasswordScreen({super.key});
 
+  @translatable
   static const steps = [
     'Acércate a Dirección (o Secretaría) del colegio con tu carnet de identidad.',
     'Restablecen tu contraseña y te entregan una clave temporal.',
@@ -32,9 +34,9 @@ class ForgotPasswordScreen extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('SEGURIDAD', style: textTheme.labelSmall).animate().fade().slideY(begin: 0.2),
+              Text(tr('SEGURIDAD'), style: textTheme.labelSmall).animate().fade().slideY(begin: 0.2),
               const SizedBox(height: 8),
-              Text('RECUPERAR\nACCESO', style: textTheme.displayLarge).animate().fade(delay: 100.ms).slideY(begin: 0.2),
+              Text(tr('RECUPERAR\nACCESO'), style: textTheme.displayLarge).animate().fade(delay: 100.ms).slideY(begin: 0.2),
               const SizedBox(height: 24),
               Container(width: 64, height: 4, color: AppTheme.swissBlue)
                   .animate()
@@ -42,7 +44,7 @@ class ForgotPasswordScreen extends StatelessWidget {
                   .scaleX(alignment: Alignment.centerLeft, duration: 600.ms, curve: Curves.easeOutExpo),
               const SizedBox(height: 40),
               Text(
-                'Por seguridad, la contraseña la restablece Dirección del colegio. No se envían códigos por correo.',
+                tr('Por seguridad, la contraseña la restablece Dirección del colegio. No se envían códigos por correo.'),
                 style: textTheme.bodyLarge,
               ).animate().fade(delay: 200.ms),
               const SizedBox(height: 24),
@@ -63,7 +65,7 @@ class ForgotPasswordScreen extends StatelessWidget {
                         ),
                       ),
                       const SizedBox(width: 12),
-                      Expanded(child: Text(steps[i], style: textTheme.bodyMedium)),
+                      Expanded(child: Text(tr(steps[i]), style: textTheme.bodyMedium)),
                     ],
                   ),
                 ).animate().fade(delay: (250 + i * 80).ms).slideX(begin: 0.05),
@@ -78,7 +80,7 @@ class ForgotPasswordScreen extends StatelessWidget {
                     padding: const EdgeInsets.symmetric(vertical: 20),
                   ),
                   onPressed: () => context.canPop() ? context.pop() : context.go('/login'),
-                  child: const Text('VOLVER AL INICIO DE SESIÓN'),
+                  child: Text(tr('VOLVER AL INICIO DE SESIÓN')),
                 ),
               ).animate().fade(delay: 500.ms),
             ],

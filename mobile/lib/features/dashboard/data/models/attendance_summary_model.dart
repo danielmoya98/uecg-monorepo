@@ -1,3 +1,4 @@
+import 'package:uecg_app/core/i18n/app_language.dart';
 int _asInt(dynamic value) {
   if (value is int) return value;
   if (value is num) return value.toInt();
@@ -23,11 +24,11 @@ class AttendanceIncidentModel {
   String get statusLabel {
     switch (status) {
       case 'ABSENT':
-        return 'Falta';
+        return tr('Falta');
       case 'LATE':
-        return 'Atraso';
+        return tr('Atraso');
       case 'EXCUSED':
-        return 'Licencia';
+        return tr('Licencia');
       default:
         return status;
     }

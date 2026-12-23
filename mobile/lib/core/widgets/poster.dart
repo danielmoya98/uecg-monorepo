@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:uecg_app/core/i18n/app_language.dart';
 
 import '../theme/app_theme.dart';
 import 'kuntur.dart';
@@ -186,15 +187,19 @@ class PosterPill extends StatelessWidget {
                   const SizedBox(width: 14),
                   Expanded(
                     child: ExcludeSemantics(
-                      child: Text(
-                        label.toUpperCase(),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          color: fg,
-                          fontWeight: FontWeight.w800,
-                          letterSpacing: 1.4,
-                          fontSize: 13,
+                      // Un texto largo se achica en vez de cortarse: es la acción de la pantalla.
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: Alignment.centerLeft,
+                        child: Text(
+                          label.toUpperCase(),
+                          maxLines: 1,
+                          style: TextStyle(
+                            color: fg,
+                            fontWeight: FontWeight.w800,
+                            letterSpacing: 1.4,
+                            fontSize: 13,
+                          ),
                         ),
                       ),
                     ),
@@ -239,7 +244,7 @@ class PosterBackButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Semantics(
         button: true,
-        label: 'Volver',
+        label: tr('Volver'),
         child: Material(
           color: AppTheme.onBlue.withValues(alpha: 0.14),
           shape: const CircleBorder(),

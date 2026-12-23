@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:uecg_app/core/i18n/app_language.dart';
 import '../../../../core/motion/app_motion.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../providers/notifications_provider.dart';
@@ -17,8 +18,8 @@ class NotificationBell extends ConsumerWidget {
 
     return IconButton(
       tooltip: unread > 0
-          ? 'Notificaciones ($unread sin leer)'
-          : 'Notificaciones',
+          ? tr('Notificaciones ({cantidad} sin leer)', {'cantidad': unread})
+          : tr('Notificaciones'),
       onPressed: () => showNotificationsSheet(context),
       icon: Stack(
         clipBehavior: Clip.none,

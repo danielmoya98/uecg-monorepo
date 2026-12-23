@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:uecg_app/core/i18n/app_language.dart';
 import 'package:uecg_app/core/network/api_error.dart';
 import 'package:uecg_app/core/widgets/app_state_views.dart';
 import 'package:uecg_app/core/widgets/skeleton.dart';
@@ -29,18 +30,18 @@ class ChildGate extends ConsumerWidget {
         padding: const EdgeInsets.all(24),
         children: [
           AppErrorState(
-            message: apiErrorMessage(error, 'No se pudo cargar tu perfil.'),
+            message: apiErrorMessage(error, tr('No se pudo cargar tu perfil.')),
             onRetry: () => ref.invalidate(guardianProfileProvider),
           ),
         ],
       ),
       data: (_) => ListView(
         padding: const EdgeInsets.all(24),
-        children: const [
+        children: [
           AppEmptyState(
             icon: Icons.family_restroom_outlined,
-            title: 'SIN ESTUDIANTES VINCULADOS',
-            message: 'Aún no tienes estudiantes vinculados a tu perfil. Acércate a secretaría.',
+            title: tr('SIN ESTUDIANTES VINCULADOS'),
+            message: tr('Aún no tienes estudiantes vinculados a tu perfil. Acércate a secretaría.'),
           ),
         ],
       ),
