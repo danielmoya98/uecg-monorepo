@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'core/theme/app_theme.dart';
+import 'core/theme/text_size_provider.dart';
 import 'core/theme/theme_mode_provider.dart';
 import 'core/routes/app_router.dart';
 import 'core/services/push_notification_service.dart';
@@ -29,8 +30,9 @@ void main() async {
     debugPrint('⚠️ Error en PushNotificationService.initializeApp(): $e');
   }
 
-  // Tema elegido por el usuario (se lee antes de dibujar para no parpadear).
+  // Tema y tamaño de letra elegidos (se leen antes de dibujar para no parpadear).
   await ThemeModeNotifier.load();
+  await TextSizeNotifier.load();
 
   // 3. Correr la app
   runApp(const ProviderScope(child: UECGApp()));
@@ -122,7 +124,7 @@ class _UECGAppState extends ConsumerState<UECGApp> {
       scaffoldMessengerKey: rootMessengerKey,
       routerConfig: AppRouter.router,
       builder: (context, child) => AppThemeScope(
-        child: PinLockGate(child: child ?? const SizedBox.shrink()),
+        child: AppTextSizeScope(child: PinLockGate(child: child ?? const SizedBox.shrink())),
       ),
     );
   }

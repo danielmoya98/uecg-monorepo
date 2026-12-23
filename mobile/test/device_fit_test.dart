@@ -31,6 +31,7 @@ import 'support/fake_adapter.dart';
 const _devices = <String, (Size, double)>{
   'chico 320x568': (Size(320, 568), 1.0),
   'chico 320x568 texto 1.3': (Size(320, 568), 1.3),
+  'chico 320x568 texto 1.7': (Size(320, 568), 1.7),
   'angosto 360x640 texto 2.0': (Size(360, 640), 2.0),
   'horizontal 780x360': (Size(780, 360), 1.0),
   'tablet 800x1280': (Size(800, 1280), 1.0),

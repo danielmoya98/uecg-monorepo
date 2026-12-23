@@ -1,5 +1,5 @@
 import 'package:uecg_app/core/widgets/person_avatar.dart';
-import 'package:uecg_app/core/theme/theme_mode_provider.dart';
+import 'package:uecg_app/core/theme/text_size_provider.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -183,7 +183,7 @@ class ParentProfileView extends ConsumerWidget {
           const WeeklyDigestCard(),
           SwissCard(
             label: 'APARIENCIA',
-            content: const ThemeModeSelector(),
+            content: const AppearanceSettings(),
           ),
           SwissCard(
             index: 4,

@@ -62,7 +62,7 @@ Al terminar cada fase se hace un resumen y se decide si se continúa. Con la tar
 
 | # | Tarea | Dificultad | Sección | Estado |
 |---|---|---|---|---|
-| 9 | Cuaderno de comunicados con autorizaciones (antes, Dirección confirma que el reglamento lo permite) | 6 | 6.1 | Pendiente |
+| 9 | Cuaderno de comunicados con autorizaciones (antes, Dirección confirma que el reglamento lo permite) | 6 | 6.1 | No se hace (decidido el 2026-12-23) |
 | 10 | Reuniones de padres con confirmación de asistencia | 5 | 9.2 | ✅ Hecha (2026-12-23) |
 | 11 | Plantillas de mensajes para WhatsApp manual | 3 | 3 | ✅ Hecha (2026-12-23) |
 | 12 | Documentos adjuntos en citaciones y cambios de nota | 3 | 6.3 | ✅ Hecha (2026-12-23) |
@@ -84,6 +84,18 @@ Al terminar cada fase se hace un resumen y se decide si se continúa. Con la tar
 | 18 | Las demás poses de Kuntur | 5 | 1.2 | ✅ Hecha (2026-12-23) |
 | 19 | Doble factor para Super Admin y Director | 5 | 9.1 | Pendiente |
 | 20 | Certificaciones de QA y pruebas de los flujos críticos | 5 | 5.2 y `ROADMAP_FASES_SISTEMA.md` | ✅ Hecha (2026-12-23) |
+
+### Ampliación pedida por el usuario (2026-12-23)
+
+| # | Tarea | Dificultad | Sección | Estado |
+|---|---|---|---|---|
+| 21 | Letra más grande: ajuste de tamaño en la app | 3 | — | ✅ Hecha (2026-12-23) |
+| 22 | Landing y código: animaciones, línea de tiempo y mejoras internas | 4 | 4 y 5 | Pendiente |
+| 23 | Encuestas rápidas a las familias | 4 | 8 | Pendiente |
+| 24 | Portería valida carnets sin internet | 5 | 9.4 | Pendiente |
+| 25 | Tareas en línea: el estudiante entrega desde la app | 6 | 8 | Pendiente |
+| 26 | Widget «Próxima clase» en la pantalla del celular | 6 | 2 | Pendiente |
+| 27 | App en quechua o aymara (necesita una persona que traduzca) | 5 | 8 | Pendiente |
 
 **Fuera del plan:** todo lo demás de este documento. Queda como registro y no se retoma salvo pedido expreso.
 
