@@ -227,7 +227,6 @@ export const TeacherAssignmentsPage = () => {
             setAssignmentForSubstitution(null)
           }}
           assignment={assignmentForSubstitution}
-          teachers={teachers}
         />
       )}
     </div>

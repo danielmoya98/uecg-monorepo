@@ -47,7 +47,7 @@ Al terminar cada fase se hace un resumen y se decide si se continúa. Con la tar
 | 1 | ✅ Panel comparativo de notas por curso y materia | 5 | 3 | Hecho el 2026-12-23 |
 | 2 | Observaciones de seguimiento por estudiante | 4 | 9.3.2 | ✅ Hecha (2026-12-23) |
 | 3 | Copiar actividades evaluativas a otro paralelo (solo sirve en gestiones con cuaderno pedagógico) | 3 | 9.3.1 | ✅ Hecha (2026-12-23) |
-| 4 | Sugerir suplentes con hora libre cuando falta un docente | 6 | 9.2 | Pendiente |
+| 4 | Sugerir suplentes con hora libre cuando falta un docente | 6 | 9.2 | ✅ Hecha (2026-12-23) |
 
 ### Fase 2: Estudiantes y familias (app)
 
@@ -377,7 +377,7 @@ dashboards de `web-admin/src/features/dashboard` y las vistas de `mobile/lib/fea
 | ✅ **App móvil del director**: resumen del día y aprobación de pendientes (cambios de nota, prórrogas, justificaciones) | 6 | Hecho el 2026-12-20: también muestra las alertas tempranas y permite anotar el seguimiento. Inscripciones, datos de familias y citaciones se resuelven en el panel web |
 | ✅ Resumen diario por push: asistencia del día, docentes sin registrar asistencia, citaciones | 4 | Hecho el 2026-12-20: de lunes a viernes con clases, a las 14:30. Hora y encendido en Configuración → «Fichas RUDE y asistencia». El aviso lleva solo cantidades. Código: `api/src/daily-digest` |
 | ✅ Cumplimiento docente: quién no tomó asistencia hoy, quién está atrasado con las notas del trimestre | 4 | Hecho el 2026-12-20, en «Cumplimiento Docente» (solo Dirección). Revisa 14 días de asistencia (una toma por bloque de periodos seguidos de la misma materia) y las notas publicadas del trimestre. No cuenta feriados, suspensiones ni los días en que nadie del turno tomó asistencia; durante una suplencia responde el suplente. Código: `api/src/teacher-compliance` |
-| Suplencias: docente ausente → sugerir suplentes con hora libre en ese bloque | 6 | Ampliando lo que ya existe en "mis suplencias" del docente |
+| ✅ Suplencias: docente ausente → sugerir suplentes con hora libre en ese bloque | 6 | Hecho el 2026-12-23, en el cajón «Relevo Temporal y Suplencias» de Asignaciones (solo Dirección). Ordena por horas libres, misma materia, mismo curso, si ya tiene clases ese día y carga. Solo sugiere: Dirección elige |
 | Fichas de acompañamiento pedagógico (visita al aula, solo texto) | 5 | Historial por docente |
 | Indicadores para la Distrital: matrícula por sexo y nivel, aprobación, abandono | 5 | Exportable |
 | **Delegación temporal de permisos** a un docente o un padre puntual, con vencimiento | 5-6 | ✅ Hecha (2026-12-19). Ver sección 10 |
