@@ -1,4 +1,5 @@
 import { BadRequestException, ForbiddenException } from '@nestjs/common';
+import { createHash } from 'crypto';
 import { IdentityService } from '../identity.service';
 
 jest.mock('qrcode', () => ({ toDataURL: jest.fn(async (t: string) => `data:qr:${t}`) }));
@@ -88,6 +89,23 @@ describe('IdentityService · ciclo de vida del carnet', () => {
       await expect(service.validateQrToken(token)).rejects.toBeInstanceOf(ForbiddenException);
       await expect(service.validateQrToken(token)).rejects.toThrow(/inscripción vigente/);
     });
+  });
+
+  it('la lista sin conexión lleva la huella del código vigente, sin datos para fabricarlo', async () => {
+    const { service, prisma } = buildService({ id: STUDENT_ID });
+    prisma.student.findMany = jest.fn().mockResolvedValue([
+      {
+        id: STUDENT_ID, qrTokenVersion: 3, names: 'Ana', lastNamePaterno: 'Mamani', lastNameMaterno: null,
+        enrollments: [{ classroom: { grade: 'PRIMERO', section: 'A', level: 'SECUNDARIA' } }],
+      },
+    ]);
+    const { cards } = await service.offlineCards();
+    const print = (token: string) => createHash('sha256').update(token).digest('hex').slice(0, 32);
+    expect(cards).toEqual([
+      { code: print(service.generateSignedToken(STUDENT_ID, 3)), name: 'Mamani Ana', classroom: 'PRIMERO "A" - SECUNDARIA' },
+    ]);
+    expect(JSON.stringify(cards)).not.toContain(STUDENT_ID);
+    expect(prisma.student.findMany.mock.calls[0][0].where.hasActiveQr).toBe(true);
   });
 
   describe('emisión y reposición', () => {

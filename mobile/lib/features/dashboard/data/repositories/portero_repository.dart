@@ -1,8 +1,23 @@
+import 'dart:async';
+import 'dart:convert';
+
+import 'package:crypto/crypto.dart';
 import 'package:dio/dio.dart';
 import 'package:uecg_app/core/network/api_client.dart';
 import 'package:uecg_app/core/network/api_error.dart';
+import 'package:uecg_app/core/network/offline_cache.dart';
 import '../models/departure_models.dart';
 import '../models/visitor_models.dart';
+
+/// No se llegó al servidor. Se muestra como cualquier otro error.
+class NoConnection implements Exception {
+  const NoConnection(this.message);
+
+  final String message;
+
+  @override
+  String toString() => message;
+}
 
 /// Acceso a los endpoints de portería (`/departures/*`) del rol PORTERO.
 class PorteroRepository {
@@ -17,7 +32,8 @@ class PorteroRepository {
     try {
       return await run();
     } on DioException catch (e) {
-      throw Exception(apiErrorMessage(e, fallback));
+      final message = apiErrorMessage(e, fallback);
+      throw isNetworkError(e) ? NoConnection(message) : Exception(message);
     }
   }
 
@@ -28,9 +44,49 @@ class PorteroRepository {
 
   /// Verifica un QR (carnet del alumno o pase temporal) y devuelve las reglas de retiro.
   Future<DepartureScanResult> verifyScan(String qrToken) => _guard('No se pudo verificar el código QR', () async {
-        final response = await _dio.post('/departures/verify-scan', data: {'qrToken': qrToken.trim()});
+        // Con la lista guardada no se hace esperar a la fila: verificar no cambia nada en el servidor.
+        final hasList = await OfflineCache.copyOf(_cardsPath) != null;
+        final request = _dio.post('/departures/verify-scan', data: {'qrToken': qrToken.trim()});
+        final response = hasList
+            ? await request.timeout(_scanWait, onTimeout: () => throw const NoConnection('Sin conexión con el servidor.'))
+            : await request;
         return DepartureScanResult.fromJson(_object(response.data));
       });
+
+  static const _cardsPath = '/departures/offline-cards';
+  static const _scanWait = Duration(seconds: 6);
+  static const _cardsMaxAge = Duration(minutes: 25);
+
+  /// Actualiza la lista de carnets si hace falta y devuelve la fecha de la que queda guardada.
+  Future<DateTime?> refreshOfflineCards() async {
+    if (await OfflineCache.needsCopy(_cardsPath, _cardsMaxAge)) {
+      try {
+        await _dio.get(_cardsPath);
+      } on DioException {
+        // Sin red sigue valiendo la anterior; su fecha queda a la vista.
+      }
+    }
+    return (await OfflineCache.copyOf(_cardsPath))?.at;
+  }
+
+  /// Reconoce un carnet sin internet. La lista no trae los códigos, solo su huella SHA-256.
+  Future<OfflineScanResult> checkOffline(String qrToken) async {
+    final code = qrToken.trim();
+    if (code.startsWith('temp_pass_')) return const OfflineScanResult(OfflineScanStatus.temporaryPass);
+    final copy = await OfflineCache.copyOf(_cardsPath);
+    final cards = copy == null ? null : _object(copy.body)['cards'];
+    if (cards is! List) return const OfflineScanResult(OfflineScanStatus.noList);
+    final print = sha256.convert(utf8.encode(code)).toString().substring(0, 32);
+    for (final card in cards.whereType<Map>()) {
+      if (card['code'] != print) continue;
+      return OfflineScanResult(
+        OfflineScanStatus.valid,
+        student: ScannedStudent.fromJson({'fullName': card['name'], 'classroom': card['classroom']}),
+        listAt: copy!.at,
+      );
+    }
+    return OfflineScanResult(OfflineScanStatus.unknown, listAt: copy!.at);
+  }
 
   Future<DepartureReceipt> recordDeparture({
     required String studentId,

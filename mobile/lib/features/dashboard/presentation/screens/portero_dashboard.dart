@@ -26,6 +26,7 @@ class _PorteroDashboardState extends ConsumerState<PorteroDashboard> {
 
   void _goTo(int index) {
     setState(() => _currentIndex = index);
+    ref.invalidate(offlineCardsProvider);
     if (index == 0) {
       ref.invalidate(porteroSummaryProvider);
       ref.invalidate(porteroRecentProvider);
@@ -39,6 +40,8 @@ class _PorteroDashboardState extends ConsumerState<PorteroDashboard> {
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
     final isOffline = ref.watch(authProvider.select((s) => s.isOffline));
+    // Mantiene la lista al día aunque no se abra el escáner.
+    ref.watch(offlineCardsProvider);
 
     final views = <Widget>[
       PorteroHomeView(onNavigate: _goTo),
@@ -85,7 +88,7 @@ class _PorteroDashboardState extends ConsumerState<PorteroDashboard> {
                         const SizedBox(width: 8),
                         Expanded(
                           child: Text(
-                            'Sin conexión · no se pueden registrar salidas',
+                            'Sin conexión · se reconocen carnets, pero no se registran salidas',
                             style: textTheme.bodyLarge?.copyWith(fontSize: 12, color: AppTheme.warning),
                           ),
                         ),

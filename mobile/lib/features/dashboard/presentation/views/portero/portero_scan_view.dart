@@ -6,8 +6,10 @@ import '../../../../../core/network/api_error.dart';
 import '../../../../../core/theme/app_theme.dart';
 import '../../../../../core/utils/platform_support.dart';
 import '../../../../../core/widgets/qr_camera_view.dart';
+import '../../../data/repositories/portero_repository.dart';
 import '../../providers/portero_provider.dart';
 import '../../widgets/departure_sheets.dart';
+import '../../widgets/offline_card_sheet.dart';
 
 /// Escáner del portero: salida por portería o control de pasillo.
 ///
@@ -106,6 +108,10 @@ class _PorteroScanViewState extends ConsumerState<PorteroScanView> with WidgetsB
         // El comprobante dentro de la hoja ya confirma la salida y a quién se avisó.
         await showPorteroSheet<bool>(context, DepartureSheet(result: result));
       }
+    } on NoConnection {
+      final result = await ref.read(porteroRepositoryProvider).checkOffline(code);
+      if (!mounted) return;
+      await showPorteroSheet<void>(context, OfflineCardSheet(result: result));
     } catch (e) {
       _snack(apiErrorMessage(e, 'No se pudo verificar el código'), error: true);
     } finally {
@@ -130,6 +136,7 @@ class _PorteroScanViewState extends ConsumerState<PorteroScanView> with WidgetsB
     final textTheme = Theme.of(context).textTheme;
     final mode = ref.watch(porteroScanModeProvider);
     final camera = _camera;
+    final listAt = ref.watch(offlineCardsProvider).value;
 
     // En pantallas bajas (celular chico, horizontal, letra ampliada) la cámara
     // conserva un alto usable y la vista se desplaza en vez de desbordarse.
@@ -215,6 +222,14 @@ class _PorteroScanViewState extends ConsumerState<PorteroScanView> with WidgetsB
                 textAlign: TextAlign.center,
                 style: textTheme.bodyLarge?.copyWith(fontSize: 13),
               ),
+              if (listAt != null) ...[
+                const SizedBox(height: 4),
+                Text(
+                  'Carnets guardados para usar sin internet: ${listLabel(listAt)}',
+                  textAlign: TextAlign.center,
+                  style: textTheme.bodyLarge?.copyWith(fontSize: 11.5, color: AppTheme.slateGray),
+                ),
+              ],
               const SizedBox(height: 10),
               TextButton.icon(
                 key: const Key('portero-manual-entry'),

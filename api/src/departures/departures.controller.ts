@@ -45,6 +45,18 @@ export class DeparturesController {
     return this.departuresService.verifyDepartureScan(dto.qrToken);
   }
 
+  // 1b. Carnets vigentes para reconocerlos sin internet
+  @Get('offline-cards')
+  @RequirePermissions(
+    SystemPermissions.CREATE_ANY_DEPARTURE,
+    SystemPermissions.MANAGE_ALL_DEPARTURE,
+    SystemPermissions.MANAGE_ALL,
+  )
+  @ApiOperation({ summary: 'Huellas de los carnets vigentes, para que portería los reconozca sin conexión' })
+  offlineCards() {
+    return this.departuresService.offlineCards();
+  }
+
   // 2. Registrar Salida Escolar con Notificación Cruzada Inmediata
   @Post('record')
   @RequirePermissions(

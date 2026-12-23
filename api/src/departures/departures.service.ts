@@ -53,6 +53,11 @@ export class DeparturesService {
     return this.verifyStudentCarnetForDeparture(trimmed);
   }
 
+  /** Lista que el celular del portero guarda para cuando no haya internet. */
+  offlineCards() {
+    return this.identityService.offlineCards();
+  }
+
   private async verifyTemporaryPass(qrToken: string) {
     const pass = await this.prisma.temporaryPickupPass.findUnique({
       where: { qrToken },

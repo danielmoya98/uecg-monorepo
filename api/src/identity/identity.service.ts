@@ -412,6 +412,57 @@ export class IdentityService {
     return studentId;
   }
 
+  /**
+   * Carnets vigentes, para reconocerlos en portería sin internet (mismas reglas que `validateQrToken`).
+   *
+   * De cada código va solo su huella SHA-256: con ella el celular reconoce el carnet, pero no puede
+   * fabricarlo. No se agrega el id del estudiante: con él, la firma (corta) se podría adivinar probando.
+   */
+  async offlineCards() {
+    const students = await this.prisma.student.findMany({
+      where: {
+        hasActiveQr: true,
+        enrollments: {
+          some: {
+            status: { in: [...CARNET_VALID_ENROLLMENT_STATUSES] },
+            academicYear: { status: 'ACTIVE' },
+          },
+        },
+      },
+      select: {
+        id: true,
+        qrTokenVersion: true,
+        names: true,
+        lastNamePaterno: true,
+        lastNameMaterno: true,
+        enrollments: {
+          where: {
+            status: { in: [...CARNET_VALID_ENROLLMENT_STATUSES] },
+            academicYear: { status: 'ACTIVE' },
+          },
+          take: 1,
+          select: { classroom: { select: { grade: true, section: true, level: true } } },
+        },
+      },
+    });
+    const cards = students
+      .map((s) => {
+        const c = s.enrollments[0]?.classroom;
+        return {
+          code: crypto
+            .createHash('sha256')
+            .update(this.generateSignedToken(s.id, s.qrTokenVersion))
+            .digest('hex')
+            .slice(0, 32),
+          name: [s.lastNamePaterno, s.lastNameMaterno, s.names].filter(Boolean).join(' '),
+          classroom: c ? `${c.grade} "${c.section}" - ${c.level}` : 'Sin Aula',
+        };
+      })
+      // Por huella: que el orden no diga nada.
+      .sort((a, b) => (a.code < b.code ? -1 : 1));
+    return { cards };
+  }
+
   downloadZip(fileName: string, res: Response) {
     sendExportZip(fileName, CARNETS_ZIP_PREFIX, res);
   }
