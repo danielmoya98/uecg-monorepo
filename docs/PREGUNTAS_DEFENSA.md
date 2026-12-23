@@ -257,7 +257,7 @@ El token FCM se guarda por sesión (`UserSession`, con expiración y revocación
 - Datos de demo completos (una gestión entera) para pruebas de punta a punta.
 
 **69. ⚠️ ¿Los scripts de certificación QA prueban de verdad?**
-No: `qa-certify-21-modules.ts` y `qa-certify-director-modules.ts` escriben los resultados a mano. Ya está identificado (`TODO(qa-certify)`) y como evidencia real se usan las pruebas de integración de arriba. Plan: reescribirlos con llamadas reales (403 rol protegido, 400 paralelo con estudiantes, 409 choque de horario, 200 búsqueda por CI, 400 sobrecupo) o eliminarlos. **Mejor decirlo tú antes de que lo encuentren.**
+Sí. `npm run qa:certify:21-modules` (93 casos) y `npm run qa:certify:director` (42 casos) levantan la API completa sobre una base temporal y le hacen pedidos reales con la sesión de cada rol: 400 al borrar un rol fundacional, 409 al borrar un paralelo con estudiantes, 409 por choque de horario, 200 en la búsqueda por C.I. y 400 en el curso lleno, con cinco inscripciones a la vez por el último cupo. Las primeras versiones escribían los resultados a mano; se reescribieron. **Prueba de que comprueban de verdad:** encontraron un error real (un correo registrado con mayúsculas no podía ingresar).
 
 **70. ¿Qué encontró la auditoría de integración?**
 `docs/AUDITORIA_INTEGRACION.md` cruzó 165 endpoints contra las llamadas de los clientes: móvil sin desajustes; en el panel algunas rutas no coincidían (evaluación continua, prórrogas, Pre-SIE) y el módulo de salidas no exigía permisos. Lo de permisos y roles se corrigió (permisos de salidas, rol Portero, roles plantilla, sincronización no destructiva). Lección: hace falta una prueba de contrato automática.
