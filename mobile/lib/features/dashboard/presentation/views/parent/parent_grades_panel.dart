@@ -4,6 +4,7 @@ import '../../screens/visual_report_screen.dart';
 import '../../widgets/annual_report_sheet.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:uecg_app/core/i18n/app_language.dart';
 import 'package:uecg_app/core/network/api_error.dart';
 import 'package:uecg_app/core/theme/app_theme.dart';
 import 'package:uecg_app/core/widgets/animated_counter.dart';
@@ -43,7 +44,7 @@ class _ParentGradesPanelState extends ConsumerState<ParentGradesPanel> {
         padding: const EdgeInsets.all(24),
         children: [
           AppErrorState(
-            message: apiErrorMessage(error, 'No se pudieron cargar las notas.'),
+            message: apiErrorMessage(error, tr('No se pudieron cargar las notas.')),
             onRetry: () => ref.read(parentGradesProvider(widget.childId).notifier).loadGrades(),
           ),
         ],
@@ -55,11 +56,11 @@ class _ParentGradesPanelState extends ConsumerState<ParentGradesPanel> {
   Widget _content(BuildContext context, GradesReportModel report) {
     final textTheme = Theme.of(context).textTheme;
     if (report.trimesters.isEmpty) {
-      return ListView(padding: const EdgeInsets.all(24), children: const [
+      return ListView(padding: const EdgeInsets.all(24), children: [
         AppEmptyState(
           pose: KunturPose.think,
-          title: 'SIN TRIMESTRES',
-          message: 'La gestión aún no tiene trimestres configurados.',
+          title: tr('SIN TRIMESTRES'),
+          message: tr('La gestión aún no tiene trimestres configurados.'),
         ),
       ]);
     }
@@ -102,7 +103,7 @@ class _ParentGradesPanelState extends ConsumerState<ParentGradesPanel> {
                   Padding(
                     padding: const EdgeInsets.only(right: 8),
                     child: ChoiceChip(
-                      label: Text(i == ordered.length ? 'ANUAL' : '${ordered[i].order}° TRIM.'),
+                      label: Text(i == ordered.length ? tr('ANUAL') : tr('{trimestre}° TRIM.', {'trimestre': ordered[i].order})),
                       selected: i == index,
                       showCheckmark: false,
                       selectedColor: AppTheme.swissBlue,
@@ -152,25 +153,25 @@ class _ParentGradesPanelState extends ConsumerState<ParentGradesPanel> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        isAnnual ? 'PROMEDIO ANUAL' : 'PROMEDIO · ${trimester!.displayName.toUpperCase()}',
+                        isAnnual ? tr('PROMEDIO ANUAL') : tr('PROMEDIO · {trimestre}', {'trimestre': trimester!.displayName.toUpperCase()}),
                         style: textTheme.labelSmall?.copyWith(fontSize: 10),
                       ),
                       const SizedBox(height: 6),
                       Text(
                         average == null
-                            ? 'Aún sin notas publicadas'
-                            : (passing ? 'Aprobando · mínimo ${GradeInsights.passingScore}' : 'Bajo el mínimo de ${GradeInsights.passingScore}'),
+                            ? tr('Aún sin notas publicadas')
+                            : (passing ? tr('Aprobando · mínimo {minimo}', {'minimo': GradeInsights.passingScore}) : tr('Bajo el mínimo de {minimo}', {'minimo': GradeInsights.passingScore})),
                         style: textTheme.bodyLarge?.copyWith(fontSize: 13),
                       ),
                       const SizedBox(height: 4),
                       Text(
-                        '${graded.length} de ${rows.length} materias calificadas',
+                        tr('{cantidad} de {total} materias calificadas', {'cantidad': graded.length, 'total': rows.length}),
                         style: textTheme.bodyLarge?.copyWith(fontSize: 12, color: AppTheme.slateGray),
                       ),
                       if (atRisk > 0) ...[
                         const SizedBox(height: 8),
                         StatusPill(
-                          text: atRisk == 1 ? '1 MATERIA EN RIESGO' : '$atRisk MATERIAS EN RIESGO',
+                          text: atRisk == 1 ? tr('1 MATERIA EN RIESGO') : tr('{cantidad} MATERIAS EN RIESGO', {'cantidad': atRisk}),
                           color: AppTheme.danger,
                           soft: AppTheme.dangerSoft,
                         ),
@@ -204,13 +205,13 @@ class _ParentGradesPanelState extends ConsumerState<ParentGradesPanel> {
           if (report.promotionStatus == 'RETENIDO') const SupportNote(),
         ],
         const SizedBox(height: 20),
-        Text(isAnnual ? 'NOTA ANUAL POR MATERIA' : 'DETALLE POR MATERIA', style: textTheme.labelSmall),
+        Text(isAnnual ? tr('NOTA ANUAL POR MATERIA') : tr('DETALLE POR MATERIA'), style: textTheme.labelSmall),
         const SizedBox(height: 12),
         if (rows.isEmpty)
-          const AppEmptyState(
+          AppEmptyState(
             icon: Icons.menu_book_outlined,
-            title: 'SIN MATERIAS',
-            message: 'No hay materias registradas en este curso.',
+            title: tr('SIN MATERIAS'),
+            message: tr('No hay materias registradas en este curso.'),
           ),
         for (var i = 0; i < rows.length; i++)
           Reveal(index: (i + 3).clamp(0, 9).toInt(), child: _SubjectRow(row: rows[i])),
@@ -247,10 +248,15 @@ class _SubjectRow extends StatelessWidget {
                 child: Text(row.name, style: textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
               ),
               if (score != null) ...[
-                StatusPill(
-                  text: '${QualitativeLevel.of(score)!.code} · ${passing ? 'APROBADA' : 'REPROBADA'}',
-                  color: passing ? AppTheme.success : AppTheme.danger,
-                  soft: passing ? AppTheme.successSoft : AppTheme.dangerSoft,
+                Flexible(
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: StatusPill(
+                      text: '${QualitativeLevel.of(score)!.code} · ${passing ? tr('APROBADA') : tr('REPROBADA')}',
+                      color: passing ? AppTheme.success : AppTheme.danger,
+                      soft: passing ? AppTheme.successSoft : AppTheme.dangerSoft,
+                    ),
+                  ),
                 ),
                 const SizedBox(width: 10),
               ],
@@ -263,7 +269,7 @@ class _SubjectRow extends StatelessWidget {
           if (row.teacher.trim().isNotEmpty)
             Padding(
               padding: const EdgeInsets.only(top: 2, bottom: 8),
-              child: Text('Prof. ${row.teacher}', style: textTheme.bodyLarge?.copyWith(fontSize: 12)),
+              child: Text(tr('Prof. {docente}', {'docente': row.teacher}), style: textTheme.bodyLarge?.copyWith(fontSize: 12)),
             )
           else
             const SizedBox(height: 8),

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:uecg_app/core/i18n/app_language.dart';
 import 'package:uecg_app/core/theme/app_theme.dart';
 import 'package:uecg_app/features/calendar/data/models/calendar_season_model.dart';
 import 'package:uecg_app/features/calendar/presentation/providers/calendar_provider.dart';
@@ -9,20 +10,26 @@ import 'package:uecg_app/features/calendar/presentation/providers/calendar_provi
 class SeasonBanner extends ConsumerWidget {
   const SeasonBanner({super.key});
 
+  @translatable
   static const _days = ['lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado', 'domingo'];
+  @translatable
   static const _months = [
     'enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio',
     'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre',
   ];
 
   /// "lunes 22 de junio"
-  static String _fmt(DateTime d) => '${_days[d.weekday - 1]} ${d.day} de ${_months[d.month - 1]}';
+  static String _fmt(DateTime d) => tr('{diaSemana} {dia} de {mes}', {
+        'diaSemana': tr(_days[d.weekday - 1]),
+        'dia': d.day,
+        'mes': tr(_months[d.month - 1]),
+      });
 
   static String describe(CalendarSeasonModel s, {required bool upcoming}) {
-    final until = s.endDate == null ? 'hasta nuevo aviso' : 'hasta el ${_fmt(s.endDate!)}';
-    if (upcoming) return 'Empieza el ${_fmt(s.startDate)} ($until).';
-    if (s.isWinter) return 'Rige $until. Revisa las nuevas horas de ingreso en el horario.';
-    return 'No hay clases $until.';
+    final until = s.endDate == null ? tr('hasta nuevo aviso') : tr('hasta el {fecha}', {'fecha': _fmt(s.endDate!)});
+    if (upcoming) return tr('Empieza el {fecha} ({plazo}).', {'fecha': _fmt(s.startDate), 'plazo': until});
+    if (s.isWinter) return tr('Rige {plazo}. Revisa las nuevas horas de ingreso en el horario.', {'plazo': until});
+    return tr('No hay clases {plazo}.', {'plazo': until});
   }
 
   @override

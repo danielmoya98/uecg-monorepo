@@ -2,6 +2,7 @@ import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:uecg_app/core/i18n/app_language.dart';
 import 'package:uecg_app/core/documents/document_attachment.dart';
 import 'package:uecg_app/core/network/api_error.dart';
 import 'package:uecg_app/core/theme/app_theme.dart';
@@ -58,7 +59,7 @@ class _JustificationRequestSheetState extends ConsumerState<JustificationRequest
     super.dispose();
   }
 
-  String _fmt(DateTime d) => '${d.day} ${TimeUtils.shortMonths[d.month - 1]} ${d.year}';
+  String _fmt(DateTime d) => '${d.day} ${TimeUtils.shortMonth(d.month)} ${d.year}';
 
   /// Primera fecha seleccionable: la falta más antigua aún en plazo.
   DateTime _firstDate(DateTime? earliest) {
@@ -107,12 +108,12 @@ class _JustificationRequestSheetState extends ConsumerState<JustificationRequest
       if (!mounted) return;
       navigator.pop();
       messenger.showSnackBar(
-        const SnackBar(content: Text('Solicitud enviada. Regencia la revisará.')),
+        SnackBar(content: Text(tr('Solicitud enviada. Regencia la revisará.'))),
       );
     } catch (e) {
       if (!mounted) return;
       setState(() => _submitting = false);
-      messenger.showSnackBar(SnackBar(content: Text(apiErrorMessage(e, 'No se pudo enviar la solicitud.'))));
+      messenger.showSnackBar(SnackBar(content: Text(apiErrorMessage(e, tr('No se pudo enviar la solicitud.')))));
     }
   }
 
@@ -146,10 +147,10 @@ class _JustificationRequestSheetState extends ConsumerState<JustificationRequest
                   ),
                 ),
                 const SizedBox(height: 18),
-                Text('SOLICITAR JUSTIFICACIÓN', style: textTheme.labelSmall),
+                Text(tr('SOLICITAR JUSTIFICACIÓN'), style: textTheme.labelSmall),
                 const SizedBox(height: 6),
                 Text(
-                  'Indica los días de ausencia y el motivo. Regencia revisará la solicitud.',
+                  tr('Indica los días de ausencia y el motivo. Regencia revisará la solicitud.'),
                   style: textTheme.bodyLarge?.copyWith(fontSize: 12.5),
                 ),
                 if (earliest != null) ...[
@@ -163,9 +164,9 @@ class _JustificationRequestSheetState extends ConsumerState<JustificationRequest
                     ),
                     child: Text(
                       outOfTime
-                          ? 'Esa falta ya está fuera del plazo de 5 días hábiles. '
-                              'Solo puedes justificar desde el ${_fmt(earliest)}; para fechas anteriores acude a Regencia.'
-                          : 'Plazo: 5 días hábiles después de la falta. Hoy puedes justificar desde el ${_fmt(earliest)}.',
+                          ? tr('Esa falta ya está fuera del plazo de 5 días hábiles. '
+                              'Solo puedes justificar desde el {fecha}; para fechas anteriores acude a Regencia.', {'fecha': _fmt(earliest)})
+                          : tr('Plazo: 5 días hábiles después de la falta. Hoy puedes justificar desde el {fecha}.', {'fecha': _fmt(earliest)}),
                       style: textTheme.bodyLarge?.copyWith(
                         fontSize: 12,
                         color: outOfTime ? AppTheme.danger : AppTheme.slateGray,
@@ -176,9 +177,9 @@ class _JustificationRequestSheetState extends ConsumerState<JustificationRequest
                 const SizedBox(height: 18),
                 Row(
                   children: [
-                    Expanded(child: _DateField(label: 'DESDE', value: _fmt(_start), onTap: () => _pick(isStart: true))),
+                    Expanded(child: _DateField(label: tr('DESDE'), value: _fmt(_start), onTap: () => _pick(isStart: true))),
                     const SizedBox(width: 12),
-                    Expanded(child: _DateField(label: 'HASTA', value: _fmt(_end), onTap: () => _pick(isStart: false))),
+                    Expanded(child: _DateField(label: tr('HASTA'), value: _fmt(_end), onTap: () => _pick(isStart: false))),
                   ],
                 ),
                 const SizedBox(height: 14),
@@ -187,12 +188,12 @@ class _JustificationRequestSheetState extends ConsumerState<JustificationRequest
                   maxLines: 3,
                   maxLength: 500,
                   textCapitalization: TextCapitalization.sentences,
-                  decoration: const InputDecoration(labelText: 'Motivo', alignLabelWithHint: true),
-                  validator: (v) => (v == null || v.trim().length < 5) ? 'Escribe al menos 5 caracteres.' : null,
+                  decoration: InputDecoration(labelText: tr('Motivo'), alignLabelWithHint: true),
+                  validator: (v) => (v == null || v.trim().length < 5) ? tr('Escribe al menos 5 caracteres.') : null,
                 ),
                 const SizedBox(height: 4),
                 DocumentAttachmentField(
-                  label: 'ADJUNTAR CERTIFICADO (OPCIONAL)',
+                  label: tr('ADJUNTAR CERTIFICADO (OPCIONAL)'),
                   value: _document,
                   enabled: !_submitting,
                   picker: widget.picker,
@@ -205,7 +206,7 @@ class _JustificationRequestSheetState extends ConsumerState<JustificationRequest
                     onPressed: _submitting || outOfTime ? null : _submit,
                     child: _submitting
                         ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
-                        : const Text('ENVIAR SOLICITUD'),
+                        : Text(tr('ENVIAR SOLICITUD')),
                   ),
                 ),
               ],

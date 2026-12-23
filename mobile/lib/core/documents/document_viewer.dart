@@ -2,6 +2,7 @@ import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
+import 'package:uecg_app/core/i18n/app_language.dart';
 import 'package:printing/printing.dart';
 import 'package:uecg_app/core/network/api_error.dart';
 import 'package:uecg_app/core/theme/app_theme.dart';
@@ -15,8 +16,8 @@ Future<Uint8List> fetchDocument(Dio dio, String path) async {
   } on DioException catch (e) {
     // Con respuesta en bytes, el mensaje de la API no llega como texto.
     throw Exception(e.response?.statusCode == 404
-        ? 'El archivo ya no está disponible.'
-        : apiErrorMessage(e, 'No se pudo abrir el documento.'));
+        ? tr('El archivo ya no está disponible.')
+        : apiErrorMessage(e, tr('No se pudo abrir el documento.')));
   }
 }
 
@@ -65,7 +66,7 @@ class _DocumentViewerState extends State<DocumentViewer> {
             final pages = snapshot.data ?? const <Uint8List>[];
             if (pages.isEmpty) {
               return _Failure(
-                message: apiErrorMessage(snapshot.error ?? '', 'No se pudo abrir el documento.'),
+                message: apiErrorMessage(snapshot.error ?? '', tr('No se pudo abrir el documento.')),
                 onRetry: () => setState(() {
                   _pages = _load();
                 }),
@@ -80,8 +81,8 @@ class _DocumentViewerState extends State<DocumentViewer> {
                 itemBuilder: (_, i) => Image.memory(
                   pages[i],
                   fit: BoxFit.contain,
-                  semanticLabel: pages.length == 1 ? widget.title : 'Página ${i + 1} de ${pages.length}',
-                  errorBuilder: (_, __, ___) => const Text('No se pudo mostrar esta página.'),
+                  semanticLabel: pages.length == 1 ? widget.title : tr('Página {numero} de {total}', {'numero': i + 1, 'total': pages.length}),
+                  errorBuilder: (_, __, ___) => Text(tr('No se pudo mostrar esta página.')),
                 ),
               ),
             );
@@ -108,7 +109,7 @@ class _Failure extends StatelessWidget {
           children: [
             Text(message, textAlign: TextAlign.center, style: Theme.of(context).textTheme.bodyLarge),
             const SizedBox(height: 16),
-            OutlinedButton(onPressed: onRetry, child: const Text('REINTENTAR')),
+            OutlinedButton(onPressed: onRetry, child: Text(tr('REINTENTAR'))),
           ],
         ),
       ),

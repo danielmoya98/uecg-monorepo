@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:uecg_app/core/i18n/app_language.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../core/theme/app_theme.dart';
@@ -23,22 +24,24 @@ class GoToSchoolCard extends ConsumerWidget {
 
   String _subtitle(TravelEstimate? eta, DateTime now) {
     final first = DeparturePlan.firstClassToday(todaySlots, now);
-    if (first == null) return 'Mira el camino desde donde estás';
+    if (first == null) return tr('Mira el camino desde donde estás');
     final (start, _) = first;
     if (eta == null) {
-      return '${forChild ? 'Entra' : 'Entras'} a las ${hhmm(start)} · abre para calcular el tiempo';
+      return forChild
+          ? tr('Entra a las {hora} · abre para calcular el tiempo', {'hora': hhmm(start)})
+          : tr('Entras a las {hora} · abre para calcular el tiempo', {'hora': hhmm(start)});
     }
     final plan = DeparturePlan.compute(slots: todaySlots, travelSeconds: eta.seconds, now: now)!;
-    final trip = '${(eta.seconds / 60).round()} min ${_modeText(eta.mode)}';
+    final trip = tr('{minutos} min {medio}', {'minutos': (eta.seconds / 60).round(), 'medio': _modeText(eta.mode)});
     return plan.status == DepartureStatus.leaveNow
-        ? '¡Hora de salir! Clase a las ${hhmm(start)} · $trip'
-        : 'Sal a las ${hhmm(plan.leaveAt)} · $trip';
+        ? tr('¡Hora de salir! Clase a las {hora} · {viaje}', {'hora': hhmm(start), 'viaje': trip})
+        : tr('Sal a las {hora} · {viaje}', {'hora': hhmm(plan.leaveAt), 'viaje': trip});
   }
 
   static String _modeText(TravelMode mode) => switch (mode) {
-        TravelMode.walking => 'a pie',
-        TravelMode.driving => 'en auto',
-        TravelMode.cycling => 'en bici',
+        TravelMode.walking => tr('a pie'),
+        TravelMode.driving => tr('en auto'),
+        TravelMode.cycling => tr('en bici'),
       };
 
   @override
@@ -85,7 +88,7 @@ class GoToSchoolCard extends ConsumerWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text('IR AL COLEGIO',
+                        Text(tr('IR AL COLEGIO'),
                             style: textTheme.labelSmall?.copyWith(color: Colors.white, fontSize: 11, letterSpacing: 1)),
                         const SizedBox(height: 3),
                         Text(

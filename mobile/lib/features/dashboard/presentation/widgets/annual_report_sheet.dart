@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:uecg_app/core/i18n/app_language.dart';
 import '../../../../core/network/api_error.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/app_state_views.dart';
@@ -36,9 +37,9 @@ class AnnualReportEntry extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('BOLETÍN ANUAL', style: textTheme.labelSmall?.copyWith(color: AppTheme.swissBlue)),
+                    Text(tr('BOLETÍN ANUAL'), style: textTheme.labelSmall?.copyWith(color: AppTheme.swissBlue)),
                     const SizedBox(height: 2),
-                    Text('Promedios finales y dictamen de promoción',
+                    Text(tr('Promedios finales y dictamen de promoción'),
                         style: textTheme.bodyLarge?.copyWith(fontSize: 12.5)),
                   ],
                 ),
@@ -88,7 +89,7 @@ class AnnualReportSheet extends ConsumerWidget {
           error: (e, _) => Padding(
             padding: const EdgeInsets.all(24),
             child: AppErrorState(
-              message: apiErrorMessage(e, 'No se pudo cargar el boletín anual'),
+              message: apiErrorMessage(e, tr('No se pudo cargar el boletín anual')),
               onRetry: () => ref.invalidate(provider),
             ),
           ),
@@ -105,11 +106,11 @@ class _ReportBody extends StatelessWidget {
   final AnnualReportModel report;
 
   static Map<String, (String, Color, Color, IconData)> get _promotion => {
-    'PROMOVIDO': ('PROMOVIDO', AppTheme.success, AppTheme.successSoft, Icons.verified_rounded),
-    'EGRESADO': ('EGRESADO', AppTheme.success, AppTheme.successSoft, Icons.school_rounded),
-    'RETENIDO': ('RETENIDO', AppTheme.danger, AppTheme.dangerSoft, Icons.report_outlined),
-    'RETIRADO': ('RETIRADO', AppTheme.slateGray, AppTheme.surfaceTint, Icons.logout_rounded),
-    'ABANDONO': ('ABANDONO', AppTheme.slateGray, AppTheme.surfaceTint, Icons.logout_rounded),
+    'PROMOVIDO': (tr('PROMOVIDO'), AppTheme.success, AppTheme.successSoft, Icons.verified_rounded),
+    'EGRESADO': (tr('EGRESADO'), AppTheme.success, AppTheme.successSoft, Icons.school_rounded),
+    'RETENIDO': (tr('RETENIDO'), AppTheme.danger, AppTheme.dangerSoft, Icons.report_outlined),
+    'RETIRADO': (tr('RETIRADO'), AppTheme.slateGray, AppTheme.surfaceTint, Icons.logout_rounded),
+    'ABANDONO': (tr('ABANDONO'), AppTheme.slateGray, AppTheme.surfaceTint, Icons.logout_rounded),
   };
 
   @override
@@ -131,30 +132,30 @@ class _ReportBody extends StatelessWidget {
             decoration: BoxDecoration(color: AppTheme.lineGray, borderRadius: BorderRadius.circular(2)),
           ),
         ),
-        Text('BOLETÍN ANUAL ${r.academicYear}', style: textTheme.labelSmall),
+        Text(tr('BOLETÍN ANUAL {gestion}', {'gestion': r.academicYear}), style: textTheme.labelSmall),
         const SizedBox(height: 6),
         Text(r.classroom, style: textTheme.headlineMedium?.copyWith(fontSize: 20)),
         const SizedBox(height: 16),
         if (r.isPending)
-          const AppEmptyState(
+          AppEmptyState(
             pose: KunturPose.think,
-            title: 'Boletín en preparación',
-            message: 'Se publica cuando Dirección realiza el cierre de la gestión. Mientras tanto, revisa las notas por trimestre.',
+            title: tr('Boletín en preparación'),
+            message: tr('Se publica cuando Dirección realiza el cierre de la gestión. Mientras tanto, revisa las notas por trimestre.'),
           )
         else ...[
           Row(
             children: [
               Expanded(
                 child: _Metric(
-                  label: 'PROMEDIO FINAL',
+                  label: tr('PROMEDIO FINAL'),
                   value: r.overallAverage?.toString() ?? '—',
                   tint: (r.overallAverage ?? 0) >= GradeInsights.passingScore ? AppTheme.swissBlue : AppTheme.danger,
                 ),
               ),
-              Expanded(child: _Metric(label: 'APROBADAS', value: '${r.approved}/${r.subjects.length}')),
+              Expanded(child: _Metric(label: tr('APROBADAS'), value: '${r.approved}/${r.subjects.length}')),
               Expanded(
                 child: _Metric(
-                  label: 'A 2DA INSTANCIA',
+                  label: tr('A 2DA INSTANCIA'),
                   value: '${r.inDecemberExam}',
                   tint: r.inDecemberExam > 0 ? AppTheme.warning : AppTheme.swissBlue,
                 ),
@@ -174,7 +175,7 @@ class _ReportBody extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text('DICTAMEN: ${promo.$1}', style: textTheme.labelSmall?.copyWith(color: promo.$2)),
+                        Text(tr('DICTAMEN: {dictamen}', {'dictamen': promo.$1}), style: textTheme.labelSmall?.copyWith(color: promo.$2)),
                         if (r.promotionNotes != null)
                           Text(r.promotionNotes!, style: textTheme.bodyLarge?.copyWith(fontSize: 12.5, color: promo.$2)),
                       ],
@@ -185,7 +186,7 @@ class _ReportBody extends StatelessWidget {
             ),
           if (r.promotionStatus == 'RETENIDO') const SupportNote(),
           const SizedBox(height: 16),
-          Text('POR MATERIA', style: textTheme.labelSmall?.copyWith(fontSize: 10, color: AppTheme.slateGray)),
+          Text(tr('POR MATERIA'), style: textTheme.labelSmall?.copyWith(fontSize: 10, color: AppTheme.slateGray)),
           const SizedBox(height: 8),
           for (final s in r.subjects) _SubjectLine(row: s),
         ],
@@ -244,7 +245,7 @@ class _SubjectLine extends StatelessWidget {
                 const SizedBox(height: 2),
                 Text(
                   'T1 ${n(row.t1)} · T2 ${n(row.t2)} · T3 ${n(row.t3)}'
-                  '${row.needsDecemberExam ? ' · 2da instancia ${n(row.decemberScore)}' : ''}',
+                  '${row.needsDecemberExam ? tr(' · 2da instancia {nota}', {'nota': n(row.decemberScore)}) : ''}',
                   style: textTheme.bodyLarge?.copyWith(fontSize: 11.5),
                 ),
               ],

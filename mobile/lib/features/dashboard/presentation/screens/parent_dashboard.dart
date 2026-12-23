@@ -1,6 +1,7 @@
 import 'package:uecg_app/features/dashboard/presentation/widgets/offline_strip.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:uecg_app/core/i18n/app_language.dart';
 import '../../../../core/motion/app_motion.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/swiss_bottom_nav_bar.dart';
@@ -23,6 +24,7 @@ class ParentDashboard extends ConsumerStatefulWidget {
 class _ParentDashboardState extends ConsumerState<ParentDashboard> {
   int _currentIndex = 0;
 
+  @translatable
   static const List<String> _titles = [
     'PANEL TUTOR',
     'SEGUIMIENTO',
@@ -62,7 +64,7 @@ class _ParentDashboardState extends ConsumerState<ParentDashboard> {
             ),
           ),
           child: Text(
-            _titles[_currentIndex],
+            tr(_titles[_currentIndex]),
             key: ValueKey(_currentIndex),
             style: textTheme.labelSmall,
           ),
@@ -99,11 +101,11 @@ class _ParentDashboardState extends ConsumerState<ParentDashboard> {
         currentIndex: _currentIndex,
         onTap: _goTo,
         items: [
-          SwissNavBarItem(icon: Icons.home_outlined, activeIcon: Icons.home_rounded, label: 'INICIO'),
-          SwissNavBarItem(icon: Icons.insights_outlined, activeIcon: Icons.insights_rounded, label: 'SEGUIM.'),
-          SwissNavBarItem(icon: Icons.qr_code_2_outlined, activeIcon: Icons.qr_code_2_rounded, label: 'SALIDAS'),
-          SwissNavBarItem(icon: Icons.mark_email_unread_outlined, activeIcon: Icons.mark_email_unread_rounded, label: 'AVISOS'),
-          SwissNavBarItem(icon: Icons.person_outline_rounded, activeIcon: Icons.person_rounded, label: 'PERFIL'),
+          SwissNavBarItem(icon: Icons.home_outlined, activeIcon: Icons.home_rounded, label: tr('INICIO')),
+          SwissNavBarItem(icon: Icons.insights_outlined, activeIcon: Icons.insights_rounded, label: tr('SEGUIM.')),
+          SwissNavBarItem(icon: Icons.qr_code_2_outlined, activeIcon: Icons.qr_code_2_rounded, label: tr('SALIDAS')),
+          SwissNavBarItem(icon: Icons.mark_email_unread_outlined, activeIcon: Icons.mark_email_unread_rounded, label: tr('AVISOS')),
+          SwissNavBarItem(icon: Icons.person_outline_rounded, activeIcon: Icons.person_rounded, label: tr('PERFIL')),
         ],
       ),
     );

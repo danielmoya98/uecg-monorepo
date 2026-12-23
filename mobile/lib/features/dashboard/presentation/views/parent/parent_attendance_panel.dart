@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:uecg_app/core/i18n/app_language.dart';
 import 'package:uecg_app/core/documents/document_viewer.dart';
 import 'package:uecg_app/core/motion/app_motion.dart';
 import 'package:uecg_app/core/network/api_error.dart';
@@ -75,7 +76,7 @@ class ParentAttendancePanel extends ConsumerWidget {
               child: state.when(
                 loading: () => const Column(children: [SkeletonBox(height: 96), SizedBox(height: 12), SkeletonBox(height: 14)]),
                 error: (error, _) => AppErrorState(
-                  message: apiErrorMessage(error, 'No se pudo cargar la asistencia.'),
+                  message: apiErrorMessage(error, tr('No se pudo cargar la asistencia.')),
                   onRetry: () => ref.invalidate(childAttendanceProvider((childId: childId, month: month))),
                 ),
                 data: (summary) => AttendanceSummaryBody(
@@ -95,12 +96,12 @@ class ParentAttendancePanel extends ConsumerWidget {
           const SizedBox(height: 28),
           Row(
             children: [
-              Expanded(child: Text('JUSTIFICACIONES', style: textTheme.labelSmall)),
+              Expanded(child: Text(tr('JUSTIFICACIONES'), style: textTheme.labelSmall)),
               if (enrolled)
                 TextButton.icon(
                   onPressed: () => showJustificationRequestSheet(context, childId),
                   icon: const Icon(Icons.add_rounded, size: 18),
-                  label: Text('SOLICITAR', style: textTheme.labelSmall?.copyWith(color: AppTheme.swissBlue)),
+                  label: Text(tr('SOLICITAR'), style: textTheme.labelSmall?.copyWith(color: AppTheme.swissBlue)),
                 ),
             ],
           ),
@@ -108,13 +109,13 @@ class ParentAttendancePanel extends ConsumerWidget {
           justifications.when(
             loading: () => const SkeletonCard(lines: 2),
             error: (error, _) => AppErrorState(
-              message: apiErrorMessage(error, 'No se pudieron cargar las justificaciones.'),
+              message: apiErrorMessage(error, tr('No se pudieron cargar las justificaciones.')),
               onRetry: () => ref.invalidate(childJustificationsProvider(childId)),
             ),
             data: (items) => items.isEmpty
-                ? const EmptyLine(
+                ? EmptyLine(
                     icon: Icons.description_outlined,
-                    text: 'No has enviado solicitudes de justificación.',
+                    text: tr('No has enviado solicitudes de justificación.'),
                   )
                 : Column(children: [for (final j in items) _JustificationTile(childId: childId, item: j)]),
           ),
@@ -134,7 +135,7 @@ class _JustificationTile extends ConsumerWidget {
     final s = item.startDate;
     final e = item.endDate;
     if (s == null) return '';
-    String f(DateTime d) => '${d.day} ${TimeUtils.shortMonths[d.month - 1]}';
+    String f(DateTime d) => '${d.day} ${TimeUtils.shortMonth(d.month)}';
     if (e == null || (e.year == s.year && e.month == s.month && e.day == s.day)) return f(s);
     return '${f(s)} – ${f(e)}';
   }
@@ -167,8 +168,8 @@ class _JustificationTile extends ConsumerWidget {
                 Text(item.reason, style: textTheme.bodyLarge?.copyWith(fontSize: 12.5)),
                 if (item.hasDocument)
                   DocumentButton(
-                    label: 'VER CERTIFICADO',
-                    title: 'Certificado',
+                    label: tr('VER CERTIFICADO'),
+                    title: tr('Certificado'),
                     load: () => ref.read(guardianRepositoryProvider).getJustificationDocument(childId, item.id),
                   ),
               ],

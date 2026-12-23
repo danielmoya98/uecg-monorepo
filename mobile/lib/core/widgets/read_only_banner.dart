@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:uecg_app/core/i18n/app_language.dart';
 import '../theme/app_theme.dart';
 
 /// Aviso de cuenta en solo lectura: egresados, estudiantes que no continuaron
@@ -14,7 +15,7 @@ class ReadOnlyBanner extends StatelessWidget {
     if (user?['readOnly'] != true) return const SizedBox.shrink();
     final reason = user?['readOnlyReason']?.toString();
     return ReadOnlyBanner(
-      message: (reason == null || reason.isEmpty) ? 'Tu cuenta es de solo consulta.' : reason,
+      message: (reason == null || reason.isEmpty) ? tr('Tu cuenta es de solo consulta.') : reason,
     );
   }
 

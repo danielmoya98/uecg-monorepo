@@ -1,3 +1,4 @@
+import 'package:uecg_app/core/i18n/app_language.dart';
 class ScheduleSlotModel {
   final String id;
   final int dayOfWeek;
@@ -33,14 +34,14 @@ class ScheduleSlotModel {
 
   /// Texto de la etiqueta de suplencia, o `null` si la clase es normal.
   String? get substitutionNote {
-    if (substituteFor != null && substituteFor!.isNotEmpty) return 'Suplencia: cubres a $substituteFor';
-    if (coveredBy != null && coveredBy!.isNotEmpty) return 'Suplencia: la dicta $coveredBy';
+    if (substituteFor != null && substituteFor!.isNotEmpty) return tr('Suplencia: cubres a {docente}', {'docente': substituteFor});
+    if (coveredBy != null && coveredBy!.isNotEmpty) return tr('Suplencia: la dicta {docente}', {'docente': coveredBy});
     return null;
   }
 
   String get timeRange => '$startTime - $endTime';
 
-  String get locationName => physicalSpaceName ?? 'Aula no asignada';
+  String get locationName => physicalSpaceName ?? tr('Aula no asignada');
 
   factory ScheduleSlotModel.fromJson(Map<String, dynamic> json) {
     final period = json['classPeriod'] as Map<String, dynamic>? ?? {};

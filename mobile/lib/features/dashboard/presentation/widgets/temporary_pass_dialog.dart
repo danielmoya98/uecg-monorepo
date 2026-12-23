@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:uecg_app/core/i18n/app_language.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../data/repositories/departures_mobile_repository.dart';
@@ -33,6 +34,7 @@ class _TemporaryPassDialogState extends State<TemporaryPassDialog> {
   bool _isLoading = false;
   Map<String, dynamic>? _createdPass;
 
+  @translatable
   final List<String> _relationshipOptions = [
     'Abuela/Abuelo',
     'Tío/Tía',
@@ -65,7 +67,7 @@ class _TemporaryPassDialogState extends State<TemporaryPassDialog> {
     if (!_formKey.currentState!.validate()) return;
     if (_selectedStudentId.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Seleccione un estudiante')),
+        SnackBar(content: Text(tr('Seleccione un estudiante'))),
       );
       return;
     }
@@ -141,7 +143,7 @@ class _TemporaryPassDialogState extends State<TemporaryPassDialog> {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(
-                'PASE TEMPORAL DE SALIDA',
+                tr('PASE TEMPORAL DE SALIDA'),
                 style: textTheme.labelSmall?.copyWith(
                   color: AppTheme.swissBlue,
                   fontWeight: FontWeight.bold,
@@ -157,14 +159,14 @@ class _TemporaryPassDialogState extends State<TemporaryPassDialog> {
           ),
           const SizedBox(height: 4),
           Text(
-            'Autorizar a un tercero (abuela, tío, transporte) para retirar a su hijo/a del colegio.',
+            tr('Autorizar a un tercero (abuela, tío, transporte) para retirar a su hijo/a del colegio.'),
             style: textTheme.bodySmall?.copyWith(color: AppTheme.slateGray),
           ),
           const SizedBox(height: 20),
 
           // Selector de Estudiante
           if (widget.students.length > 1) ...[
-            Text('ESTUDIANTE A RETIRAR', style: textTheme.labelSmall),
+            Text(tr('ESTUDIANTE A RETIRAR'), style: textTheme.labelSmall),
             const SizedBox(height: 6),
             DropdownButtonFormField<String>(
               initialValue: _selectedStudentId,
@@ -186,7 +188,7 @@ class _TemporaryPassDialogState extends State<TemporaryPassDialog> {
           ],
 
           // Datos del Tercero
-          Text('NOMBRES DEL TERCERO', style: textTheme.labelSmall),
+          Text(tr('NOMBRES DEL TERCERO'), style: textTheme.labelSmall),
           const SizedBox(height: 6),
           TextFormField(
             controller: _namesCtrl,
@@ -197,7 +199,7 @@ class _TemporaryPassDialogState extends State<TemporaryPassDialog> {
                   EdgeInsets.symmetric(horizontal: 12, vertical: 12),
             ),
             validator: (v) =>
-                v == null || v.trim().isEmpty ? 'Ingrese los nombres' : null,
+                v == null || v.trim().isEmpty ? tr('Ingrese los nombres') : null,
           ),
           const SizedBox(height: 14),
 
@@ -207,7 +209,7 @@ class _TemporaryPassDialogState extends State<TemporaryPassDialog> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('AP. PATERNO', style: textTheme.labelSmall),
+                    Text(tr('AP. PATERNO'), style: textTheme.labelSmall),
                     const SizedBox(height: 6),
                     TextFormField(
                       controller: _paternoCtrl,
@@ -219,7 +221,7 @@ class _TemporaryPassDialogState extends State<TemporaryPassDialog> {
                             horizontal: 12, vertical: 12),
                       ),
                       validator: (v) => v == null || v.trim().isEmpty
-                          ? 'Requerido'
+                          ? tr('Requerido')
                           : null,
                     ),
                   ],
@@ -230,12 +232,12 @@ class _TemporaryPassDialogState extends State<TemporaryPassDialog> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('AP. MATERNO', style: textTheme.labelSmall),
+                    Text(tr('AP. MATERNO'), style: textTheme.labelSmall),
                     const SizedBox(height: 6),
                     TextFormField(
                       controller: _maternoCtrl,
-                      decoration: const InputDecoration(
-                        hintText: 'Opcional',
+                      decoration: InputDecoration(
+                        hintText: tr('Opcional'),
                         border:
                             OutlineInputBorder(borderRadius: BorderRadius.zero),
                         contentPadding: EdgeInsets.symmetric(
@@ -255,7 +257,7 @@ class _TemporaryPassDialogState extends State<TemporaryPassDialog> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('CÉDULA DE IDENTIDAD (CI)', style: textTheme.labelSmall),
+                    Text(tr('CÉDULA DE IDENTIDAD (CI)'), style: textTheme.labelSmall),
                     const SizedBox(height: 6),
                     TextFormField(
                       controller: _ciCtrl,
@@ -268,7 +270,7 @@ class _TemporaryPassDialogState extends State<TemporaryPassDialog> {
                             horizontal: 12, vertical: 12),
                       ),
                       validator: (v) => v == null || v.trim().isEmpty
-                          ? 'Ingrese el CI'
+                          ? tr('Ingrese el CI')
                           : null,
                     ),
                   ],
@@ -279,7 +281,7 @@ class _TemporaryPassDialogState extends State<TemporaryPassDialog> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('TELÉFONO / CELULAR', style: textTheme.labelSmall),
+                    Text(tr('TELÉFONO / CELULAR'), style: textTheme.labelSmall),
                     const SizedBox(height: 6),
                     TextFormField(
                       controller: _phoneCtrl,
@@ -292,7 +294,7 @@ class _TemporaryPassDialogState extends State<TemporaryPassDialog> {
                             horizontal: 12, vertical: 12),
                       ),
                       validator: (v) => v == null || v.trim().isEmpty
-                          ? 'Ingrese el teléfono'
+                          ? tr('Ingrese el teléfono')
                           : null,
                     ),
                   ],
@@ -302,7 +304,7 @@ class _TemporaryPassDialogState extends State<TemporaryPassDialog> {
           ),
           const SizedBox(height: 14),
 
-          Text('PARENTESCO / RELACIÓN', style: textTheme.labelSmall),
+          Text(tr('PARENTESCO / RELACIÓN'), style: textTheme.labelSmall),
           const SizedBox(height: 6),
           DropdownButtonFormField<String>(
             initialValue: _relationship,
@@ -312,7 +314,7 @@ class _TemporaryPassDialogState extends State<TemporaryPassDialog> {
                   EdgeInsets.symmetric(horizontal: 12, vertical: 12),
             ),
             items: _relationshipOptions
-                .map((r) => DropdownMenuItem(value: r, child: Text(r)))
+                .map((r) => DropdownMenuItem(value: r, child: Text(tr(r))))
                 .toList(),
             onChanged: (val) {
               if (val != null) setState(() => _relationship = val);
@@ -320,13 +322,13 @@ class _TemporaryPassDialogState extends State<TemporaryPassDialog> {
           ),
           const SizedBox(height: 14),
 
-          Text('MOTIVO DEL RETIRO', style: textTheme.labelSmall),
+          Text(tr('MOTIVO DEL RETIRO'), style: textTheme.labelSmall),
           const SizedBox(height: 6),
           TextFormField(
             controller: _reasonCtrl,
             maxLines: 2,
-            decoration: const InputDecoration(
-              hintText: 'Ej. Cita médica, viaje familiar...',
+            decoration: InputDecoration(
+              hintText: tr('Ej. Cita médica, viaje familiar...'),
               border: OutlineInputBorder(borderRadius: BorderRadius.zero),
               contentPadding:
                   EdgeInsets.symmetric(horizontal: 12, vertical: 10),
@@ -355,8 +357,8 @@ class _TemporaryPassDialogState extends State<TemporaryPassDialog> {
                         strokeWidth: 2,
                       ),
                     )
-                  : const Text(
-                      'EMITIR PASE TEMPORAL CON QR',
+                  : Text(
+                      tr('EMITIR PASE TEMPORAL CON QR'),
                       style: TextStyle(
                         fontWeight: FontWeight.bold,
                         letterSpacing: 1,
@@ -394,7 +396,7 @@ class _TemporaryPassDialogState extends State<TemporaryPassDialog> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'PASE EMITIDO CON ÉXITO',
+                      tr('PASE EMITIDO CON ÉXITO'),
                       style: TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.bold,
@@ -402,7 +404,7 @@ class _TemporaryPassDialogState extends State<TemporaryPassDialog> {
                       ),
                     ),
                     Text(
-                      'Válido únicamente para el día de hoy hasta las 19:00.',
+                      tr('Válido únicamente para el día de hoy hasta las 19:00.'),
                       style: TextStyle(
                         fontSize: 10,
                         color: AppTheme.success,
@@ -430,7 +432,7 @@ class _TemporaryPassDialogState extends State<TemporaryPassDialog> {
         const SizedBox(height: 12),
 
         Text(
-          'AUTORIZADO: $guestNames'.toUpperCase(),
+          tr('AUTORIZADO: {nombre}', {'nombre': guestNames}).toUpperCase(),
           textAlign: TextAlign.center,
           style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
         ),
@@ -449,7 +451,7 @@ class _TemporaryPassDialogState extends State<TemporaryPassDialog> {
           padding: const EdgeInsets.all(10),
           color: AppTheme.warningSoft,
           child: Text(
-            'IMPORTANTE: La persona autorizada debe presentar este código QR y su cédula física de identidad en portería para concretar la salida del menor.',
+            tr('IMPORTANTE: La persona autorizada debe presentar este código QR y su cédula física de identidad en portería para concretar la salida del menor.'),
             textAlign: TextAlign.center,
             style: TextStyle(fontSize: 10, color: AppTheme.warning),
           ),
@@ -467,7 +469,7 @@ class _TemporaryPassDialogState extends State<TemporaryPassDialog> {
                   const RoundedRectangleBorder(borderRadius: BorderRadius.zero),
             ),
             onPressed: () => Navigator.of(context).pop(),
-            child: const Text('ENTENDIDO / FINALIZAR'),
+            child: Text(tr('ENTENDIDO / FINALIZAR')),
           ),
         ),
       ],

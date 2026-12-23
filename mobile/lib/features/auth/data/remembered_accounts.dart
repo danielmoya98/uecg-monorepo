@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import '../../../core/services/secure_storage_service.dart';
+import 'package:uecg_app/core/i18n/app_language.dart';
 
 /// Cuenta con la que ya se entró en este celular. No guarda nada secreto: la
 /// contraseña se escribe siempre.
@@ -35,11 +36,11 @@ class RememberedAccount {
   }
 
   String get roleLabel => switch (role.toUpperCase()) {
-        'DOCENTE' => 'Docente',
-        'PADRE' || 'TUTOR' => 'Familia',
-        'ESTUDIANTE' => 'Estudiante',
-        'PORTERO' => 'Portería',
-        _ => 'Personal',
+        'DOCENTE' => tr('Docente'),
+        'PADRE' || 'TUTOR' => tr('Familia'),
+        'ESTUDIANTE' => tr('Estudiante'),
+        'PORTERO' => tr('Portería'),
+        _ => tr('Personal'),
       };
 }
 

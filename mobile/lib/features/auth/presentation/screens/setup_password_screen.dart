@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:flutter_animate/flutter_animate.dart';
+import 'package:uecg_app/core/i18n/app_language.dart';
 import '../../../../core/routes/role_routes.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/theme/swiss_background.dart';
@@ -40,16 +41,16 @@ class _SetupPasswordScreenState extends ConsumerState<SetupPasswordScreen> {
   Future<void> _submit() async {
     final pass = _newCtrl.text;
     if (widget.setupToken.isEmpty) {
-      _snack('La sesión de configuración expiró. Ingrese nuevamente.');
+      _snack(tr('La sesión de configuración expiró. Ingrese nuevamente.'));
       context.go('/login');
       return;
     }
     if (pass.length < 6) {
-      _snack('La contraseña debe tener al menos 6 caracteres');
+      _snack(tr('La contraseña debe tener al menos 6 caracteres'));
       return;
     }
     if (pass != _confirmCtrl.text) {
-      _snack('Las contraseñas no coinciden');
+      _snack(tr('Las contraseñas no coinciden'));
       return;
     }
 
@@ -83,20 +84,20 @@ class _SetupPasswordScreenState extends ConsumerState<SetupPasswordScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('PRIMER INGRESO', style: textTheme.labelSmall).animate().fade().slideY(begin: 0.2),
+              Text(tr('PRIMER INGRESO'), style: textTheme.labelSmall).animate().fade().slideY(begin: 0.2),
               const SizedBox(height: 8),
-              Text('NUEVA\nCONTRASEÑA', style: textTheme.displayLarge).animate().fade(delay: 100.ms).slideY(begin: 0.2),
+              Text(tr('NUEVA\nCONTRASEÑA'), style: textTheme.displayLarge).animate().fade(delay: 100.ms).slideY(begin: 0.2),
               const SizedBox(height: 24),
               Container(width: 64, height: 4, color: AppTheme.swissBlue).animate().fade(delay: 150.ms),
               const SizedBox(height: 32),
               Text(
-                'Ingresaste con una contraseña temporal. Define una contraseña personal para continuar.',
+                tr('Ingresaste con una contraseña temporal. Define una contraseña personal para continuar.'),
                 style: textTheme.bodyLarge,
               ).animate().fade(delay: 200.ms),
               const SizedBox(height: 32),
-              _field('NUEVA CONTRASEÑA', _newCtrl),
+              _field(tr('NUEVA CONTRASEÑA'), _newCtrl),
               const SizedBox(height: 24),
-              _field('CONFIRMAR CONTRASEÑA', _confirmCtrl),
+              _field(tr('CONFIRMAR CONTRASEÑA'), _confirmCtrl),
               const SizedBox(height: 40),
               SizedBox(
                 width: double.infinity,
@@ -111,7 +112,7 @@ class _SetupPasswordScreenState extends ConsumerState<SetupPasswordScreen> {
                           height: 20,
                           width: 20,
                           child: CircularProgressIndicator(color: AppTheme.onBlue, strokeWidth: 2))
-                      : const Text('GUARDAR Y CONTINUAR',
+                      : Text(tr('GUARDAR Y CONTINUAR'),
                           style: TextStyle(letterSpacing: 1.5, fontWeight: FontWeight.bold)),
                 ),
               ).animate().fade(delay: 300.ms).scaleXY(begin: 0.95),
@@ -120,7 +121,7 @@ class _SetupPasswordScreenState extends ConsumerState<SetupPasswordScreen> {
                 alignment: Alignment.center,
                 child: TextButton(
                   onPressed: () => context.go('/login'),
-                  child: Text('CANCELAR', style: textTheme.labelSmall?.copyWith(color: AppTheme.swissBlue)),
+                  child: Text(tr('CANCELAR'), style: textTheme.labelSmall?.copyWith(color: AppTheme.swissBlue)),
                 ),
               ),
             ],

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:flutter_animate/flutter_animate.dart';
+import 'package:uecg_app/core/i18n/app_language.dart';
 import '../../../../core/routes/role_routes.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/poster.dart';
@@ -58,8 +59,8 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   Future<void> _handleLogin() async {
     final identifier = _otherAccount ? _identifierCtrl.text.trim() : _selected?.identifier ?? '';
     if (identifier.isEmpty || _passwordCtrl.text.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-        content: Text('Por favor, complete todos los campos', style: TextStyle(color: AppTheme.onBlue)),
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+        content: Text(tr('Por favor, complete todos los campos'), style: TextStyle(color: AppTheme.onBlue)),
         backgroundColor: AppTheme.night,
       ));
       return;
@@ -92,20 +93,21 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     final width = MediaQuery.sizeOf(context).width;
 
     return AuthPosterScaffold(
-      tag: 'Acceso',
-      lines: const ['HOLA', 'DE NUEVO.'],
+      tag: tr('Acceso'),
+      lines: trLines(['HOLA', 'DE NUEVO.']),
       headSize: width * 0.2,
       sheet: AutofillGroup(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text(_otherAccount ? 'Ingresa con tu cuenta del colegio' : 'Continuar como',
+            const LanguageSelector(padding: EdgeInsets.only(bottom: 20)),
+            Text(_otherAccount ? tr('Ingresa con tu cuenta del colegio') : tr('Continuar como'),
                 style: textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800)),
             const SizedBox(height: 4),
             Text(
               _otherAccount
-                  ? 'Docentes y personal: tu correo institucional. Familias y estudiantes: tu C.I.'
-                  : 'Toca tu cuenta y escribe solo tu contraseña.',
+                  ? tr('Docentes y personal: tu correo institucional. Familias y estudiantes: tu C.I.')
+                  : tr('Toca tu cuenta y escribe solo tu contraseña.'),
               style: textTheme.bodyMedium?.copyWith(color: AppTheme.slateGray),
             ),
             const SizedBox(height: 24),
@@ -124,7 +126,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
             else
               PosterField(
                 fieldKey: const Key('login-identifier'),
-                label: 'CORREO INSTITUCIONAL O C.I.',
+                label: tr('CORREO INSTITUCIONAL O C.I.'),
                 controller: _identifierCtrl,
                 icon: Icons.person_outline_rounded,
                 keyboardType: TextInputType.emailAddress,
@@ -138,7 +140,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                 key: ValueKey(_otherAccount ? 'other' : _selected?.identifier),
                 autofocus: !_otherAccount && _pickedByHand,
                 fieldKey: const Key('login-password'),
-                label: 'CONTRASEÑA',
+                label: tr('CONTRASEÑA'),
                 controller: _passwordCtrl,
                 icon: Icons.lock_outline_rounded,
                 obscure: _obscure,
@@ -146,7 +148,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                 onSubmitted: (_) => _isLoading ? null : _handleLogin(),
                 autofillHints: const [AutofillHints.password],
                 suffix: IconButton(
-                  tooltip: _obscure ? 'Mostrar contraseña' : 'Ocultar contraseña',
+                  tooltip: _obscure ? tr('Mostrar contraseña') : tr('Ocultar contraseña'),
                   icon: Icon(_obscure ? Icons.visibility_outlined : Icons.visibility_off_outlined,
                       color: AppTheme.slateGray),
                   onPressed: () => setState(() => _obscure = !_obscure),
@@ -156,14 +158,14 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                 alignment: Alignment.centerRight,
                 child: TextButton(
                   onPressed: () => context.push('/forgot-password'),
-                  child: Text('¿Olvidaste tu contraseña?',
+                  child: Text(tr('¿Olvidaste tu contraseña?'),
                       style: textTheme.bodyMedium?.copyWith(color: AppTheme.swissBlue, fontWeight: FontWeight.w700)),
                 ),
               ),
               const SizedBox(height: 8),
               PosterPill(
                 key: const Key('login-submit'),
-                label: 'Ingresar',
+                label: tr('Ingresar'),
                 icon: Icons.login_rounded,
                 style: PosterPillStyle.dark,
                 loading: _isLoading,
@@ -174,7 +176,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
               TextButton(
                 key: const Key('login-switch'),
                 onPressed: _isLoading ? null : () => _useOtherAccount(!_otherAccount),
-                child: Text(_otherAccount ? 'Ver mis cuentas guardadas' : 'Usar otra cuenta',
+                child: Text(_otherAccount ? tr('Ver mis cuentas guardadas') : tr('Usar otra cuenta'),
                     style: textTheme.bodyMedium?.copyWith(color: AppTheme.swissBlue, fontWeight: FontWeight.w700)),
               ),
             const SizedBox(height: 12),
@@ -187,7 +189,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                 shape: const StadiumBorder(),
               ),
               icon: Icon(Icons.qr_code_scanner_rounded, size: 20, color: AppTheme.swissBlue),
-              label: const Text('Soy estudiante: entrar con mi carnet QR',
+              label: Text(tr('Soy estudiante: entrar con mi carnet QR'),
                   style: TextStyle(fontWeight: FontWeight.w700, fontSize: 13)),
               onPressed: () => context.push('/student-qr-login'),
             ).animate().fade(delay: 280.ms),
@@ -197,10 +199,10 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
               alignment: WrapAlignment.center,
               crossAxisAlignment: WrapCrossAlignment.center,
               children: [
-                Text('¿Aún no tienes cuenta?', style: textTheme.bodyMedium?.copyWith(color: AppTheme.slateGray)),
+                Text(tr('¿Aún no tienes cuenta?'), style: textTheme.bodyMedium?.copyWith(color: AppTheme.slateGray)),
                 TextButton(
                   onPressed: () => context.pushReplacement('/register'),
-                  child: Text('Créala aquí',
+                  child: Text(tr('Créala aquí'),
                       style: textTheme.bodyMedium?.copyWith(color: AppTheme.swissBlue, fontWeight: FontWeight.w800)),
                 ),
               ],

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:uecg_app/core/i18n/app_language.dart';
 import 'package:uecg_app/core/network/api_error.dart';
 import 'package:uecg_app/core/theme/app_theme.dart';
 import 'package:uecg_app/core/widgets/app_state_views.dart';
@@ -32,18 +33,18 @@ class ParentSchedulePanel extends ConsumerWidget {
         physics: const AlwaysScrollableScrollPhysics(),
         padding: const EdgeInsets.fromLTRB(24, 16, 24, 32),
         children: [
-          Text('HORARIO SEMANAL', style: textTheme.labelSmall),
+          Text(tr('HORARIO SEMANAL'), style: textTheme.labelSmall),
           const SizedBox(height: 14),
           schedule.when(
             loading: () => const Column(children: [SkeletonCard(lines: 2), SkeletonCard(lines: 2)]),
             error: (error, _) => AppErrorState(
-              message: apiErrorMessage(error, 'No se pudo cargar el horario.'),
+              message: apiErrorMessage(error, tr('No se pudo cargar el horario.')),
               onRetry: () => ref.invalidate(childScheduleProvider(childId)),
             ),
             data: (slots) => ScheduleWeekGrid(slots: slots, todayWeekday: DateTime.now().weekday),
           ),
           const SizedBox(height: 28),
-          Text('PRÓXIMOS FERIADOS', style: textTheme.labelSmall),
+          Text(tr('PRÓXIMOS FERIADOS'), style: textTheme.labelSmall),
           const SizedBox(height: 12),
           holidays.when(
             loading: () => const SkeletonCard(lines: 2),
@@ -53,10 +54,10 @@ class ParentSchedulePanel extends ConsumerWidget {
               final start = DateTime(today.year, today.month, today.day);
               final upcoming = items.where((h) => !h.date.isBefore(start)).take(6).toList();
               if (upcoming.isEmpty) {
-                return const AppEmptyState(
+                return AppEmptyState(
                   pose: KunturPose.rest,
-                  title: 'SIN FERIADOS PRÓXIMOS',
-                  message: 'No hay días no lectivos registrados por delante.',
+                  title: tr('SIN FERIADOS PRÓXIMOS'),
+                  message: tr('No hay días no lectivos registrados por delante.'),
                 );
               }
               return Column(
@@ -84,7 +85,7 @@ class ParentSchedulePanel extends ConsumerWidget {
                                 children: [
                                   Text('${upcoming[i].date.day}',
                                       style: textTheme.displayLarge?.copyWith(fontSize: 20)),
-                                  Text(TimeUtils.shortMonths[upcoming[i].date.month - 1].toUpperCase(),
+                                  Text(TimeUtils.shortMonth(upcoming[i].date.month).toUpperCase(),
                                       style: textTheme.labelSmall?.copyWith(fontSize: 9)),
                                 ],
                               ),

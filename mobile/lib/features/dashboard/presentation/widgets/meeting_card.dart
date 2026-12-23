@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:uecg_app/core/i18n/app_language.dart';
 import 'package:uecg_app/core/network/api_error.dart';
 import 'package:uecg_app/core/theme/app_theme.dart';
 import '../../data/models/parent_meeting_model.dart';
@@ -32,10 +33,10 @@ class _MeetingCardState extends ConsumerState<MeetingCard> {
     try {
       await ref.read(parentMeetingsRepositoryProvider).reply(widget.meeting.id, attending: attending, comment: comment);
       messenger.showSnackBar(
-        SnackBar(content: Text(attending ? 'Confirmaste que asistirás.' : 'Avisaste que no podrás asistir.')),
+        SnackBar(content: Text(attending ? tr('Confirmaste que asistirás.') : tr('Avisaste que no podrás asistir.'))),
       );
     } catch (e) {
-      messenger.showSnackBar(SnackBar(content: Text(apiErrorMessage(e, 'No se pudo enviar tu respuesta.'))));
+      messenger.showSnackBar(SnackBar(content: Text(apiErrorMessage(e, tr('No se pudo enviar tu respuesta.')))));
     } finally {
       // También si falló: la reunión pudo cancelarse o empezar mientras tanto.
       if (mounted) {
@@ -52,10 +53,10 @@ class _MeetingCardState extends ConsumerState<MeetingCard> {
     final small = textTheme.bodyLarge?.copyWith(fontSize: 12.5);
     final topics = m.topics?.trim() ?? '';
     final (text, color, soft) = switch ((m.cancelled, m.attending)) {
-      (true, _) => ('CANCELADA', AppTheme.danger, AppTheme.dangerSoft),
-      (_, true) => ('ASISTIRÁS', AppTheme.success, AppTheme.successSoft),
-      (_, false) => ('NO PODRÁS IR', AppTheme.slateGray, AppTheme.surfaceTint),
-      _ => ('SIN RESPONDER', AppTheme.warning, AppTheme.warningSoft),
+      (true, _) => (tr('CANCELADA'), AppTheme.danger, AppTheme.dangerSoft),
+      (_, true) => (tr('ASISTIRÁS'), AppTheme.success, AppTheme.successSoft),
+      (_, false) => (tr('NO PODRÁS IR'), AppTheme.slateGray, AppTheme.surfaceTint),
+      _ => (tr('SIN RESPONDER'), AppTheme.warning, AppTheme.warningSoft),
     };
     Widget line(IconData icon, String text) => Padding(
           padding: const EdgeInsets.only(top: 4),
@@ -89,7 +90,7 @@ class _MeetingCardState extends ConsumerState<MeetingCard> {
           const SizedBox(height: 6),
           line(Icons.event_outlined, '${dayLabel(m.date)} · ${m.time}'),
           line(Icons.place_outlined, m.place),
-          line(Icons.people_outline_rounded, m.wholeSchool ? 'Todo el colegio' : 'Por ${m.children.join(' y ')}'),
+          line(Icons.people_outline_rounded, m.wholeSchool ? tr('Todo el colegio') : tr('Por {nombres}', {'nombres': m.children.join(' y ')})),
           if (m.canReply) ...[
             const SizedBox(height: 14),
             if (m.attending != true)
@@ -99,7 +100,7 @@ class _MeetingCardState extends ConsumerState<MeetingCard> {
                   onPressed: _saving ? null : () => _reply(true),
                   child: _saving
                       ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
-                      : const Text('ASISTIRÉ'),
+                      : Text(tr('ASISTIRÉ')),
                 ),
               ),
             if (m.attending != false)
@@ -107,7 +108,7 @@ class _MeetingCardState extends ConsumerState<MeetingCard> {
                 width: double.infinity,
                 child: TextButton(
                   onPressed: _saving ? null : () => _reply(false),
-                  child: Text(m.attending == null ? 'NO PODRÉ IR' : 'YA NO PODRÉ IR'),
+                  child: Text(m.attending == null ? tr('NO PODRÉ IR') : tr('YA NO PODRÉ IR')),
                 ),
               ),
           ],
@@ -137,16 +138,16 @@ class _ReasonDialogState extends State<_ReasonDialog> {
   @override
   Widget build(BuildContext context) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppTheme.radiusMd)),
-        title: const Text('¿No podrás ir?'),
+        title: Text(tr('¿No podrás ir?')),
         content: TextField(
           controller: _reason,
           maxLines: 3,
           maxLength: 200,
-          decoration: const InputDecoration(labelText: 'Motivo (opcional)'),
+          decoration: InputDecoration(labelText: tr('Motivo (opcional)')),
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(context), child: const Text('VOLVER')),
-          TextButton(onPressed: () => Navigator.pop(context, _reason.text.trim()), child: const Text('AVISAR')),
+          TextButton(onPressed: () => Navigator.pop(context), child: Text(tr('VOLVER'))),
+          TextButton(onPressed: () => Navigator.pop(context, _reason.text.trim()), child: Text(tr('AVISAR'))),
         ],
       );
 }

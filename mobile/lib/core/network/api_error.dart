@@ -1,4 +1,5 @@
 import 'package:dio/dio.dart';
+import 'package:uecg_app/core/i18n/app_language.dart';
 
 /// Extrae un mensaje legible de un error de la API UECG.
 ///
@@ -8,7 +9,7 @@ import 'package:dio/dio.dart';
 String apiErrorMessage(Object error, [String fallback = 'Ocurrió un error inesperado']) {
   if (error is DioException) {
     if (error.response?.statusCode == 429) {
-      return 'Demasiados intentos seguidos. Espera un minuto y vuelve a intentar.';
+      return tr('Demasiados intentos seguidos. Espera un minuto y vuelve a intentar.');
     }
     final data = error.response?.data;
     if (data is Map) {
@@ -26,7 +27,7 @@ String apiErrorMessage(Object error, [String fallback = 'Ocurrió un error inesp
       case DioExceptionType.receiveTimeout:
       case DioExceptionType.sendTimeout:
       case DioExceptionType.connectionError:
-        return 'Sin conexión con el servidor. Revisa tu internet.';
+        return tr('Sin conexión con el servidor. Revisa tu internet.');
       default:
         return fallback;
     }

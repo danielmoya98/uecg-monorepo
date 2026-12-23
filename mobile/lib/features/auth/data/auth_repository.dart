@@ -4,13 +4,14 @@ import '../../../core/network/api_client.dart';
 import '../../../core/network/api_error.dart';
 import '../../../core/services/secure_storage_service.dart';
 import '../../../core/services/push_notification_service.dart';
+import 'package:uecg_app/core/i18n/app_language.dart';
 
 /// El usuario ingresó con una contraseña temporal y debe definir una nueva.
 class PasswordSetupRequired implements Exception {
   final String setupToken;
   PasswordSetupRequired(this.setupToken);
   @override
-  String toString() => 'Debe cambiar su contraseña';
+  String toString() => tr('Debe cambiar su contraseña');
 }
 
 class AuthRepository {
@@ -73,10 +74,10 @@ class AuthRepository {
 
       return user;
     } on DioException catch (e) {
-      if (e.response?.statusCode == 401) throw Exception('Credenciales incorrectas');
+      if (e.response?.statusCode == 401) throw Exception(tr('Credenciales incorrectas'));
       final msg = _extractErrorMessage(e);
       if (msg != null) throw Exception(msg);
-      throw Exception('Error al conectar con el servidor');
+      throw Exception(tr('Error al conectar con el servidor'));
     }
   }
 
@@ -114,7 +115,7 @@ class AuthRepository {
     } on DioException catch (e) {
       final msg = _extractErrorMessage(e);
       if (msg != null) throw Exception(msg);
-      throw Exception('No se pudo actualizar la contraseña. Intente nuevamente.');
+      throw Exception(tr('No se pudo actualizar la contraseña. Intente nuevamente.'));
     }
   }
 
@@ -153,7 +154,7 @@ class AuthRepository {
     } on DioException catch (e) {
       final msg = _extractErrorMessage(e);
       if (msg != null) throw Exception(msg);
-      throw Exception('Error al validar carnet QR');
+      throw Exception(tr('Error al validar carnet QR'));
     }
   }
 
@@ -189,7 +190,7 @@ class AuthRepository {
     } on DioException catch (e) {
       final msg = _extractErrorMessage(e);
       if (msg != null) throw Exception(msg);
-      throw Exception('Error al registrar el tutor. Verifique sus datos.');
+      throw Exception(tr('Error al registrar el tutor. Verifique sus datos.'));
     } catch (e) {
       throw Exception(e.toString().replaceAll('Exception: ', ''));
     }
@@ -227,7 +228,7 @@ class AuthRepository {
     } on DioException catch (e) {
       final msg = _extractErrorMessage(e);
       if (msg != null) throw Exception(msg);
-      throw Exception('Error al registrar el estudiante. Verifique sus datos.');
+      throw Exception(tr('Error al registrar el estudiante. Verifique sus datos.'));
     } catch (e) {
       throw Exception(e.toString().replaceAll('Exception: ', ''));
     }
@@ -258,7 +259,7 @@ class AuthRepository {
       );
       return _isSuccess(response.data);
     } catch (e) {
-      throw Exception('El código QR ha expirado o no es válido');
+      throw Exception(tr('El código QR ha expirado o no es válido'));
     }
   }
 
@@ -307,7 +308,7 @@ class AuthRepository {
         final data = response.data['user'] ?? response.data['data'] ?? response.data;
         return data as Map<String, dynamic>;
       } catch (e) {
-        throw Exception('Error al obtener perfil de usuario');
+        throw Exception(tr('Error al obtener perfil de usuario'));
       }
     }
   }

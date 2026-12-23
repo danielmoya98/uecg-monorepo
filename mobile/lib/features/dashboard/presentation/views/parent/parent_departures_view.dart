@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:uecg_app/core/i18n/app_language.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 import 'package:uecg_app/core/network/api_error.dart';
 import 'package:uecg_app/core/theme/app_theme.dart';
@@ -41,18 +42,18 @@ class ParentDeparturesView extends ConsumerWidget {
               if (!child.enrolled)
                 ReadOnlyBanner(
                   message:
-                      '${child.firstName} no está inscrito en la gestión vigente: ya no se generan pases de retiro. '
-                      'Puedes ver su historial.',
+                      tr('{nombre} no está inscrito en la gestión vigente: ya no se generan pases de retiro. '
+                          'Puedes ver su historial.', {'nombre': child.firstName}),
                 )
               else
                 SwissCard(
                   index: 0,
-                  label: 'RETIRO SEGURO',
+                  label: tr('RETIRO SEGURO'),
                   content: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        '¿Alguien más recogerá a ${child.firstName}? Genera un pase digital con QR que portería validará con su carnet y C.I.',
+                        tr('¿Alguien más recogerá a {nombre}? Genera un pase digital con QR que portería validará con su carnet y C.I.', {'nombre': child.firstName}),
                         style: textTheme.bodyLarge?.copyWith(fontSize: 13),
                       ),
                       const SizedBox(height: 14),
@@ -60,7 +61,7 @@ class ParentDeparturesView extends ConsumerWidget {
                         width: double.infinity,
                         child: ElevatedButton.icon(
                           icon: const Icon(Icons.qr_code_2_rounded, size: 18),
-                          label: const Text('GENERAR PASE TEMPORAL'),
+                          label: Text(tr('GENERAR PASE TEMPORAL')),
                           onPressed: () => showDialog<void>(
                             context: context,
                             builder: (_) => TemporaryPassDialog(
@@ -79,23 +80,23 @@ class ParentDeparturesView extends ConsumerWidget {
               if (child.canToggleAutonomousDeparture)
                 SwissCard(
                   index: 1,
-                  label: 'RETIRO AUTÓNOMO',
+                  label: tr('RETIRO AUTÓNOMO'),
                   content: _AutonomousToggle(child: child),
                 ),
               const SizedBox(height: 8),
-              Text('PASES DE ${child.firstName.toUpperCase()}', style: textTheme.labelSmall),
+              Text(tr('PASES DE {nombre}', {'nombre': child.firstName.toUpperCase()}), style: textTheme.labelSmall),
               const SizedBox(height: 12),
               passes.when(
                 loading: () => const SkeletonCard(lines: 2),
                 error: (error, _) => AppErrorState(
-                  message: apiErrorMessage(error, 'No se pudieron cargar los pases.'),
+                  message: apiErrorMessage(error, tr('No se pudieron cargar los pases.')),
                   onRetry: () => ref.invalidate(childPassesProvider(child.id)),
                 ),
                 data: (items) => items.isEmpty
-                    ? const AppEmptyState(
+                    ? AppEmptyState(
                         pose: KunturPose.point,
-                        title: 'SIN PASES',
-                        message: 'No has generado pases temporales para este estudiante.',
+                        title: tr('SIN PASES'),
+                        message: tr('No has generado pases temporales para este estudiante.'),
                       )
                     : Column(
                         children: [
@@ -138,7 +139,7 @@ class _AutonomousToggleState extends ConsumerState<_AutonomousToggle> {
       ref.invalidate(guardianProfileProvider);
       HapticFeedback.mediumImpact();
     } catch (e) {
-      messenger.showSnackBar(SnackBar(content: Text(apiErrorMessage(e, 'No se pudo actualizar.'))));
+      messenger.showSnackBar(SnackBar(content: Text(apiErrorMessage(e, tr('No se pudo actualizar.')))));
     } finally {
       if (mounted) setState(() => _saving = false);
     }
@@ -153,12 +154,12 @@ class _AutonomousToggleState extends ConsumerState<_AutonomousToggle> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('Puede retirarse solo', style: textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
+              Text(tr('Puede retirarse solo'), style: textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
               const SizedBox(height: 3),
               Text(
                 widget.child.allowsAutonomousDeparture
-                    ? '${widget.child.firstName} puede salir del colegio sin acompañante.'
-                    : 'Solo podrá salir con una persona autorizada.',
+                    ? tr('{nombre} puede salir del colegio sin acompañante.', {'nombre': widget.child.firstName})
+                    : tr('Solo podrá salir con una persona autorizada.'),
                 style: textTheme.bodyLarge?.copyWith(fontSize: 12.5),
               ),
             ],
@@ -188,14 +189,14 @@ class _PassTile extends ConsumerWidget {
       context: context,
       builder: (dialogContext) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppTheme.radiusMd)),
-        title: const Text('¿Cancelar este pase?'),
-        content: const Text('La persona autorizada ya no podrá retirar al estudiante con este QR.'),
+        title: Text(tr('¿Cancelar este pase?')),
+        content: Text(tr('La persona autorizada ya no podrá retirar al estudiante con este QR.')),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('VOLVER')),
+          TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: Text(tr('VOLVER'))),
           TextButton(
             style: TextButton.styleFrom(foregroundColor: AppTheme.danger),
             onPressed: () => Navigator.pop(dialogContext, true),
-            child: const Text('CANCELAR PASE'),
+            child: Text(tr('CANCELAR PASE')),
           ),
         ],
       ),
@@ -205,7 +206,7 @@ class _PassTile extends ConsumerWidget {
       await ref.read(departuresRepositoryProvider).cancelTemporaryPass(pass['id'].toString());
       ref.invalidate(childPassesProvider(childId));
     } catch (e) {
-      messenger.showSnackBar(SnackBar(content: Text(apiErrorMessage(e, 'No se pudo cancelar el pase.'))));
+      messenger.showSnackBar(SnackBar(content: Text(apiErrorMessage(e, tr('No se pudo cancelar el pase.')))));
     }
   }
 
@@ -216,13 +217,13 @@ class _PassTile extends ConsumerWidget {
       context: context,
       builder: (_) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppTheme.radiusMd)),
-        title: Text(pass['authorizedPersonName']?.toString() ?? 'Pase de retiro'),
+        title: Text(pass['authorizedPersonName']?.toString() ?? tr('Pase de retiro')),
         content: SizedBox(
           width: 220,
           height: 220,
           child: QrImageView(data: token, padding: EdgeInsets.zero, errorCorrectionLevel: QrErrorCorrectLevel.H),
         ),
-        actions: [TextButton(onPressed: () => Navigator.pop(context), child: const Text('CERRAR'))],
+        actions: [TextButton(onPressed: () => Navigator.pop(context), child: Text(tr('CERRAR')))],
       ),
     );
   }
@@ -233,12 +234,12 @@ class _PassTile extends ConsumerWidget {
     final status = pass['status']?.toString() ?? 'ACTIVE';
     final isActive = status == 'ACTIVE';
     final valid = DateTime.tryParse(pass['validDate']?.toString() ?? '')?.toLocal();
-    final dateText = valid == null ? '' : '${valid.day} ${TimeUtils.shortMonths[valid.month - 1]} ${valid.year}';
+    final dateText = valid == null ? '' : '${valid.day} ${TimeUtils.shortMonth(valid.month)} ${valid.year}';
     final (label, color, soft) = switch (status) {
-      'ACTIVE' => ('ACTIVO', AppTheme.success, AppTheme.successSoft),
-      'USED' => ('USADO', AppTheme.swissBlue, AppTheme.surfaceTint),
-      'CANCELLED' => ('CANCELADO', AppTheme.danger, AppTheme.dangerSoft),
-      _ => ('VENCIDO', AppTheme.warning, AppTheme.warningSoft),
+      'ACTIVE' => (tr('ACTIVO'), AppTheme.success, AppTheme.successSoft),
+      'USED' => (tr('USADO'), AppTheme.swissBlue, AppTheme.surfaceTint),
+      'CANCELLED' => (tr('CANCELADO'), AppTheme.danger, AppTheme.dangerSoft),
+      _ => (tr('VENCIDO'), AppTheme.warning, AppTheme.warningSoft),
     };
 
     return Container(
@@ -255,7 +256,7 @@ class _PassTile extends ConsumerWidget {
             children: [
               Expanded(
                 child: Text(
-                  pass['authorizedPersonName']?.toString() ?? 'Persona autorizada',
+                  pass['authorizedPersonName']?.toString() ?? tr('Persona autorizada'),
                   style: textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
                 ),
               ),
@@ -274,14 +275,14 @@ class _PassTile extends ConsumerWidget {
                 TextButton.icon(
                   onPressed: () => _showQr(context),
                   icon: const Icon(Icons.qr_code_2_rounded, size: 18),
-                  label: const Text('VER QR'),
+                  label: Text(tr('VER QR')),
                 ),
                 const SizedBox(width: 8),
                 TextButton.icon(
                   style: TextButton.styleFrom(foregroundColor: AppTheme.danger),
                   onPressed: () => _cancel(context, ref),
                   icon: const Icon(Icons.block_rounded, size: 18),
-                  label: const Text('CANCELAR'),
+                  label: Text(tr('CANCELAR')),
                 ),
               ],
             ),

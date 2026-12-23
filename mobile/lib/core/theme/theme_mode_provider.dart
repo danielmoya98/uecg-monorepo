@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:uecg_app/core/i18n/app_language.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'app_theme.dart';
 
@@ -71,18 +72,22 @@ class _AppThemeScopeState extends State<AppThemeScope> {
         // Los widgets leen los colores de AppTheme directamente: hay que
         // reconstruirlos todos para que tomen la paleta nueva.
         WidgetsBinding.instance.addPostFrameCallback((_) {
-          if (!mounted) return;
-          void rebuild(Element e) {
-            e.markNeedsBuild();
-            e.visitChildren(rebuild);
-          }
-
-          (context as Element).visitChildren(rebuild);
+          if (mounted) rebuildAllChildren(context);
         });
       }
     }
     return widget.child;
   }
+}
+
+/// Reconstruye todo lo que hay debajo de [context], también los widgets constantes.
+void rebuildAllChildren(BuildContext context) {
+  void rebuild(Element e) {
+    e.markNeedsBuild();
+    e.visitChildren(rebuild);
+  }
+
+  (context as Element).visitChildren(rebuild);
 }
 
 /// Selector de tema para las pantallas de perfil.
@@ -104,10 +109,10 @@ class ThemeModeSelector extends ConsumerWidget {
               side: BorderSide(color: AppTheme.lineGray),
               visualDensity: VisualDensity.compact,
             ),
-            segments: const [
-              ButtonSegment(value: ThemeMode.system, icon: Icon(Icons.brightness_auto_outlined, size: 18), label: Text('Sistema')),
-              ButtonSegment(value: ThemeMode.light, icon: Icon(Icons.light_mode_outlined, size: 18), label: Text('Claro')),
-              ButtonSegment(value: ThemeMode.dark, icon: Icon(Icons.dark_mode_outlined, size: 18), label: Text('Oscuro')),
+            segments: [
+              ButtonSegment(value: ThemeMode.system, icon: Icon(Icons.brightness_auto_outlined, size: 18), label: Text(tr('Sistema'))),
+              ButtonSegment(value: ThemeMode.light, icon: Icon(Icons.light_mode_outlined, size: 18), label: Text(tr('Claro'))),
+              ButtonSegment(value: ThemeMode.dark, icon: Icon(Icons.dark_mode_outlined, size: 18), label: Text(tr('Oscuro'))),
             ],
             selected: {mode},
             onSelectionChanged: (v) {

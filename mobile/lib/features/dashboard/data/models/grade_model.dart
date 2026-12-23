@@ -1,3 +1,4 @@
+import 'package:uecg_app/core/i18n/app_language.dart';
 class TrimesterInfo {
   final String id;
   final String name;
@@ -14,19 +15,19 @@ class TrimesterInfo {
   String get displayName {
     switch (name) {
       case 'PRIMER_TRIMESTRE':
-        return '1er Trimestre';
+        return tr('1er Trimestre');
       case 'SEGUNDO_TRIMESTRE':
-        return '2do Trimestre';
+        return tr('2do Trimestre');
       case 'TERCER_TRIMESTRE':
-        return '3er Trimestre';
+        return tr('3er Trimestre');
       default:
         return name.replaceAll('_', ' ');
     }
   }
 
   String get statusLabel {
-    if (isOpen) return 'ABIERTO';
-    return 'CERRADO';
+    if (isOpen) return tr('ABIERTO');
+    return tr('CERRADO');
   }
 
   factory TrimesterInfo.fromJson(Map<String, dynamic> json) {
@@ -177,17 +178,17 @@ class GradesReportModel {
   String get promotionBadgeText {
     switch (promotionStatus) {
       case 'PROMOVIDO':
-        return 'PROMOVIDO AL SIGUIENTE CURSO';
+        return tr('PROMOVIDO AL SIGUIENTE CURSO');
       case 'RETENIDO':
-        return 'RETENIDO (REFORZAMIENTO REQUERIDO)';
+        return tr('RETENIDO (REFORZAMIENTO REQUERIDO)');
       case 'EGRESADO':
-        return 'BACHILLER EGRESADO';
+        return tr('BACHILLER EGRESADO');
       case 'RETIRADO':
-        return 'RETIRADO';
+        return tr('RETIRADO');
       case 'ABANDONO':
-        return 'ABANDONO';
+        return tr('ABANDONO');
       default:
-        return 'EN EVALUACIÓN ANUAL';
+        return tr('EN EVALUACIÓN ANUAL');
     }
   }
 

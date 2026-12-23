@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:uecg_app/core/i18n/app_language.dart';
 
 import '../../../core/motion/app_motion.dart';
 import '../../../core/theme/app_theme.dart';
@@ -182,7 +183,7 @@ class _KeyMomentScreenState extends State<KeyMomentScreen> with SingleTickerProv
                 textStyle: text.labelLarge?.copyWith(fontSize: 15, fontWeight: FontWeight.w700),
               ),
               onPressed: _next,
-              child: Text(_isLast ? 'Continuar' : 'Siguiente (${_index + 1} de ${widget.moments.length})'),
+              child: Text(_isLast ? tr('Continuar') : tr('Siguiente ({numero} de {total})', {'numero': _index + 1, 'total': widget.moments.length})),
             ),
           ),
         ),
@@ -194,7 +195,7 @@ class _KeyMomentScreenState extends State<KeyMomentScreen> with SingleTickerProv
               style: TextButton.styleFrom(foregroundColor: Colors.white, minimumSize: const Size(120, 48)),
               onPressed: () =>
                   AnnualReportSheet.show(context, childId: m.reportStudentId, yearId: m.reportYearId),
-              child: const Text('Ver boletín anual'),
+              child: Text(tr('Ver boletín anual')),
             ),
           ),
       ],

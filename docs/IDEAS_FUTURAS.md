@@ -95,7 +95,7 @@ Al terminar cada fase se hace un resumen y se decide si se continúa. Con la tar
 | 24 | Portería valida carnets sin internet | 5 | 9.4 | ✅ Hecha (2026-12-23) |
 | 25 | Tareas en línea: el estudiante entrega desde la app | 6 | 8 | ✅ Hecha (2026-12-23) |
 | 26 | Widget «Próxima clase» en la pantalla del celular | 6 | 2 | ✅ Hecha (2026-12-23) |
-| 27 | App en quechua o aymara (necesita una persona que traduzca) | 5 | 8 | Pendiente |
+| 27 | App en quechua (preparada; faltan las traducciones de una persona: `docs/traduccion/`) | 5 | 8 | ✅ Hecha (2026-12-23) |
 
 **Fuera del plan:** todo lo demás de este documento. Queda como registro y no se retoma salvo pedido expreso.
 
@@ -373,7 +373,7 @@ Aplicado el 2026-12-20.
 | ✅ Calendario de exámenes con recordatorio | 3 | Hecho el 2026-12-23: es la agenda de 9.4 |
 | Modo emergencia: alerta masiva + "mi hijo/a está conmigo" | 6 | Para simulacros y evacuaciones; enlaza con la Fase 4 |
 | Préstamo de biblioteca y materiales con el QR del carnet | 5 | Ya mencionado en la Fase 4 |
-| App en quechua o aymara (i18n) | 5 | Hay que traducir con personas, no a máquina |
+| ✅ App en quechua (i18n) | 5 | Preparada (2026-12-23): 661 textos de las familias listos para traducir en `docs/traduccion/quechua.csv`. El selector aparece cuando se carguen las traducciones revisadas por una persona |
 | ✅ Tareas con entrega en texto o documento | 6 | Hecha el 2026-12-23: se crean desde «Exámenes y tareas»; hora límite y entregas tardías por tarea; el docente comenta y la nota se registra aparte |
 
 ---

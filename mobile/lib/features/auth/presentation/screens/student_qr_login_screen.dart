@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:uecg_app/core/i18n/app_language.dart';
 import 'package:go_router/go_router.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 import '../../../../core/widgets/qr_camera_view.dart';
@@ -44,7 +45,7 @@ class _StudentQrLoginScreenState extends ConsumerState<StudentQrLoginScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-            error.isNotEmpty ? error : 'Carnet QR no válido o expirado',
+            error.isNotEmpty ? error : tr('Carnet QR no válido o expirado'),
             style: const TextStyle(color: AppTheme.onBlue),
           ),
           backgroundColor: Colors.red.shade800,
@@ -64,8 +65,8 @@ class _StudentQrLoginScreenState extends ConsumerState<StudentQrLoginScreen> {
       context: context,
       builder: (ctx) => AlertDialog(
         shape: const RoundedRectangleBorder(borderRadius: BorderRadius.zero),
-        title: const Text(
-          'INGRESAR TOKEN MANUAL',
+        title: Text(
+          tr('INGRESAR TOKEN MANUAL'),
           style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
         ),
         content: TextField(
@@ -78,7 +79,7 @@ class _StudentQrLoginScreenState extends ConsumerState<StudentQrLoginScreen> {
         actions: [
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(),
-            child: const Text('CANCELAR'),
+            child: Text(tr('CANCELAR')),
           ),
           ElevatedButton(
             style: ElevatedButton.styleFrom(
@@ -91,7 +92,7 @@ class _StudentQrLoginScreenState extends ConsumerState<StudentQrLoginScreen> {
               Navigator.of(ctx).pop();
               _processToken(val);
             },
-            child: const Text('INGRESAR'),
+            child: Text(tr('INGRESAR')),
           ),
         ],
       ),
@@ -109,7 +110,7 @@ class _StudentQrLoginScreenState extends ConsumerState<StudentQrLoginScreen> {
         elevation: 0,
         iconTheme: const IconThemeData(color: AppTheme.onBlue),
         title: Text(
-          'ACCESO CON CARNET QR',
+          tr('ACCESO CON CARNET QR'),
           style: textTheme.labelSmall?.copyWith(color: AppTheme.onBlue),
         ),
         actions: [
@@ -168,7 +169,7 @@ class _StudentQrLoginScreenState extends ConsumerState<StudentQrLoginScreen> {
               padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
               color: Colors.black87,
               child: _isProcessing
-                  ? const Row(
+                  ? Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
                         SizedBox(
@@ -181,7 +182,7 @@ class _StudentQrLoginScreenState extends ConsumerState<StudentQrLoginScreen> {
                         ),
                         SizedBox(width: 16),
                         Text(
-                          'VALIDANDO IDENTIDAD...',
+                          tr('VALIDANDO IDENTIDAD...'),
                           style: TextStyle(
                             color: AppTheme.onBlue,
                             fontWeight: FontWeight.bold,
@@ -194,8 +195,8 @@ class _StudentQrLoginScreenState extends ConsumerState<StudentQrLoginScreen> {
                   : Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        const Text(
-                          'APROXIME EL CARNET QR DEL ESTUDIANTE',
+                        Text(
+                          tr('APROXIME EL CARNET QR DEL ESTUDIANTE'),
                           textAlign: TextAlign.center,
                           style: TextStyle(
                             color: AppTheme.onBlue,
@@ -206,7 +207,7 @@ class _StudentQrLoginScreenState extends ConsumerState<StudentQrLoginScreen> {
                         ),
                         const SizedBox(height: 6),
                         Text(
-                          'Acceso instantáneo y seguro sin requerir contraseñas',
+                          tr('Acceso instantáneo y seguro sin requerir contraseñas'),
                           textAlign: TextAlign.center,
                           style: TextStyle(
                             color: Colors.white70,

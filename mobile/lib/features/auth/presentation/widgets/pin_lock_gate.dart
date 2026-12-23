@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:uecg_app/core/i18n/app_language.dart';
 
 import '../../../../core/routes/app_router.dart';
 import '../../../../core/services/biometric_service.dart';
@@ -143,7 +144,7 @@ class _PinLockScreenState extends ConsumerState<_PinLockScreen> {
       // Alguien registró otra huella en el celular: no se le abre la app sin el PIN.
       await SecureStorageService.setBiometricUnlock(false);
       if (mounted) {
-        setState(() => _error = 'Cambiaron las huellas de este celular. Usa tu PIN y vuelve a activarla en tu perfil.');
+        setState(() => _error = tr('Cambiaron las huellas de este celular. Usa tu PIN y vuelve a activarla en tu perfil.'));
       }
     } else if (enabled && await service.isAvailable()) {
       if (!mounted) return;
@@ -156,7 +157,7 @@ class _PinLockScreenState extends ConsumerState<_PinLockScreen> {
   Future<void> _askBiometric() async {
     if (_checking) return;
     setState(() => _checking = true);
-    final ok = await ref.read(biometricServiceProvider).authenticate('Confirma que eres tú para abrir la app');
+    final ok = await ref.read(biometricServiceProvider).authenticate(tr('Confirma que eres tú para abrir la app'));
     if (!mounted) return;
     if (ok) return _finish();
     setState(() => _checking = false);
@@ -199,7 +200,9 @@ class _PinLockScreenState extends ConsumerState<_PinLockScreen> {
     setState(() {
       _checking = false;
       final left = pinMaxAttempts - attempts;
-      _error = 'PIN incorrecto. Te queda${left == 1 ? '' : 'n'} $left intento${left == 1 ? '' : 's'}.';
+      _error = left == 1
+          ? tr('PIN incorrecto. Te queda 1 intento.')
+          : tr('PIN incorrecto. Te quedan {cantidad} intentos.', {'cantidad': left});
     });
     _focusPin();
   }
@@ -233,13 +236,13 @@ class _PinLockScreenState extends ConsumerState<_PinLockScreen> {
                   Icon(Icons.lock_outline_rounded, size: 40, color: AppTheme.swissBlue),
                   const SizedBox(height: 16),
                   Text(
-                    name.isEmpty ? 'Ingresa tu PIN' : 'Hola, $name',
+                    name.isEmpty ? tr('Ingresa tu PIN') : tr('Hola, {nombre}', {'nombre': name}),
                     textAlign: TextAlign.center,
                     style: textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800),
                   ),
                   const SizedBox(height: 6),
                   Text(
-                    _biometric ? 'Usa tu huella o escribe tu PIN de 4 dígitos.' : 'Escribe tu PIN de 4 dígitos para continuar.',
+                    _biometric ? tr('Usa tu huella o escribe tu PIN de 4 dígitos.') : tr('Escribe tu PIN de 4 dígitos para continuar.'),
                     textAlign: TextAlign.center,
                     style: textTheme.bodyMedium?.copyWith(color: AppTheme.slateGray),
                   ),
@@ -299,11 +302,11 @@ class _PinLockScreenState extends ConsumerState<_PinLockScreen> {
                       key: const Key('pin-lock-biometric'),
                       onPressed: _checking ? null : _askBiometric,
                       icon: const Icon(Icons.fingerprint_rounded),
-                      label: const Text('USAR MI HUELLA'),
+                      label: Text(tr('USAR MI HUELLA')),
                     ),
                   TextButton(
                     onPressed: _checking ? null : _signOut,
-                    child: const Text('USAR MI CONTRASEÑA'),
+                    child: Text(tr('USAR MI CONTRASEÑA')),
                   ),
                 ],
               ),

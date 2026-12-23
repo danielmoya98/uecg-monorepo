@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:uecg_app/core/i18n/app_language.dart';
 import 'package:uecg_app/core/network/api_error.dart';
 import 'package:uecg_app/core/theme/app_theme.dart';
 import 'package:uecg_app/core/widgets/app_state_views.dart';
@@ -29,14 +30,14 @@ class ParentDisciplinePanel extends ConsumerWidget {
           state.when(
             loading: () => const Column(children: [SkeletonCard(lines: 2), SkeletonCard(lines: 3)]),
             error: (error, _) => AppErrorState(
-              message: apiErrorMessage(error, 'No se pudo cargar la conducta.'),
+              message: apiErrorMessage(error, tr('No se pudo cargar la conducta.')),
               onRetry: () => ref.invalidate(childDisciplineProvider(childId)),
             ),
             data: (data) => data.isClean
-                ? const AppEmptyState(
+                ? AppEmptyState(
                     pose: KunturPose.greet,
-                    title: 'Conducta ejemplar',
-                    message: 'No hay registros disciplinarios.',
+                    title: tr('Conducta ejemplar'),
+                    message: tr('No hay registros disciplinarios.'),
                   )
                 : Column(
                     children: [

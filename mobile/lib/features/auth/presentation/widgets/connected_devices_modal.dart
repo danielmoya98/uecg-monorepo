@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:uecg_app/core/i18n/app_language.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../providers/auth_provider.dart';
 
@@ -39,7 +40,7 @@ class _ConnectedDevicesModalState
     if (success && mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('Sesión cerrada en el dispositivo remoto'),
+          content: Text(tr('Sesión cerrada en el dispositivo remoto')),
           backgroundColor: AppTheme.swissBlue,
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.zero),
         ),
@@ -54,7 +55,7 @@ class _ConnectedDevicesModalState
     if (success && mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('Se cerraron las demás sesiones activas'),
+          content: Text(tr('Se cerraron las demás sesiones activas')),
           backgroundColor: AppTheme.swissBlue,
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.zero),
         ),
@@ -79,7 +80,7 @@ class _ConnectedDevicesModalState
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(
-                'DISPOSITIVOS CONECTADOS',
+                tr('DISPOSITIVOS CONECTADOS'),
                 style: TextStyle(
                   fontSize: 13,
                   fontWeight: FontWeight.w900,
@@ -90,8 +91,8 @@ class _ConnectedDevicesModalState
               if (_sessions.length > 1)
                 TextButton(
                   onPressed: _revokeOtherSessions,
-                  child: const Text(
-                    'CERRAR OTROS',
+                  child: Text(
+                    tr('CERRAR OTROS'),
                     style: TextStyle(
                       fontSize: 10,
                       fontWeight: FontWeight.bold,
@@ -117,7 +118,7 @@ class _ConnectedDevicesModalState
               padding: EdgeInsets.symmetric(vertical: 16),
               child: Center(
                 child: Text(
-                  'No se encontraron sesiones registradas',
+                  tr('No se encontraron sesiones registradas'),
                   style: TextStyle(fontSize: 12, color: AppTheme.slateGray),
                 ),
               ),
@@ -135,8 +136,8 @@ class _ConnectedDevicesModalState
                 final deviceType = session['deviceType'] ?? 'UNKNOWN';
                 final isMobile = deviceType.toString().startsWith('MOBILE');
                 final name = session['deviceName'] ??
-                    (isMobile ? 'Aplicación Móvil' : 'Navegador Web');
-                final ip = session['ipAddress'] ?? 'Local';
+                    (isMobile ? tr('Aplicación Móvil') : tr('Navegador Web'));
+                final ip = session['ipAddress'] ?? tr('Local');
 
                 return Padding(
                   padding: const EdgeInsets.symmetric(vertical: 12),
@@ -179,7 +180,7 @@ class _ConnectedDevicesModalState
                                         horizontal: 4, vertical: 1),
                                     color: AppTheme.successSoft,
                                     child: Text(
-                                      'ESTE DISPOSITIVO',
+                                      tr('ESTE DISPOSITIVO'),
                                       style: TextStyle(
                                         fontSize: 8,
                                         fontWeight: FontWeight.w900,
@@ -192,7 +193,7 @@ class _ConnectedDevicesModalState
                             ),
                             const SizedBox(height: 2),
                             Text(
-                              'IP: $ip',
+                              tr('IP: {ip}', {'ip': ip}),
                               style: TextStyle(
                                 fontSize: 10,
                                 color: AppTheme.slateGray,
@@ -207,7 +208,7 @@ class _ConnectedDevicesModalState
                           icon: const Icon(Icons.logout_outlined,
                               size: 18, color: Colors.red),
                           onPressed: () => _revokeSession(session['id']),
-                          tooltip: 'Cerrar sesión',
+                          tooltip: tr('Cerrar sesión'),
                         ),
                     ],
                   ),

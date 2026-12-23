@@ -1,3 +1,4 @@
+import 'package:uecg_app/core/i18n/app_language.dart';
 /// Utilidades de hora para horarios escolares ("HH:mm").
 class TimeUtils {
   TimeUtils._();
@@ -29,17 +30,21 @@ class TimeUtils {
 
   static String greeting([DateTime? now]) {
     final hour = (now ?? DateTime.now()).hour;
-    if (hour < 12) return 'BUENOS DÍAS';
-    if (hour < 19) return 'BUENAS TARDES';
-    return 'BUENAS NOCHES';
+    if (hour < 12) return tr('BUENOS DÍAS');
+    if (hour < 19) return tr('BUENAS TARDES');
+    return tr('BUENAS NOCHES');
   }
 
-  static const List<String> monthNames = [
+  static String shortMonth(int month) => tr(_shortMonths[month - 1]);
+
+  @translatable
+  static const List<String> _monthNames = [
     'ENERO', 'FEBRERO', 'MARZO', 'ABRIL', 'MAYO', 'JUNIO',
     'JULIO', 'AGOSTO', 'SEPTIEMBRE', 'OCTUBRE', 'NOVIEMBRE', 'DICIEMBRE',
   ];
 
-  static const List<String> shortMonths = [
+  @translatable
+  static const List<String> _shortMonths = [
     'ene', 'feb', 'mar', 'abr', 'may', 'jun',
     'jul', 'ago', 'sep', 'oct', 'nov', 'dic',
   ];
@@ -50,6 +55,6 @@ class TimeUtils {
     if (parts.length < 2) return '';
     final m = int.tryParse(parts[1]);
     if (m == null || m < 1 || m > 12) return '';
-    return monthNames[m - 1];
+    return tr(_monthNames[m - 1]);
   }
 }

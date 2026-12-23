@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:uecg_app/core/i18n/app_language.dart';
 import 'package:uecg_app/core/motion/app_motion.dart';
 import 'package:uecg_app/core/theme/app_theme.dart';
 import '../../../auth/presentation/providers/auth_provider.dart';
@@ -20,8 +21,8 @@ class OfflineStrip extends ConsumerWidget {
     String two(int n) => n.toString().padLeft(2, '0');
     final text = [
       since == null
-          ? 'Sin conexión.'
-          : 'Sin conexión · última copia: ${dayLabel(since).toLowerCase()}, ${two(since.hour)}:${two(since.minute)}.',
+          ? tr('Sin conexión.')
+          : tr('Sin conexión · última copia: {fecha}, {hora}:{minuto}.', {'fecha': dayLabel(since).toLowerCase(), 'hora': two(since.hour), 'minuto': two(since.minute)}),
       if (note != null) note!,
     ].join(' ');
     return AnimatedSize(
@@ -47,7 +48,7 @@ class OfflineStrip extends ConsumerWidget {
                     ),
                   ),
                   IconButton(
-                    tooltip: 'Reintentar',
+                    tooltip: tr('Reintentar'),
                     icon: Icon(Icons.refresh_rounded, size: 20, color: AppTheme.warning),
                     onPressed: () => ref.read(offlineDataProvider.notifier).reload(),
                   ),

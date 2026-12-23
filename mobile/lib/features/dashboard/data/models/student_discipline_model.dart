@@ -1,3 +1,4 @@
+import 'package:uecg_app/core/i18n/app_language.dart';
 /// Falta registrada en el kárdex disciplinario del estudiante.
 class DisciplineRecordModel {
   final String id;
@@ -25,11 +26,11 @@ class DisciplineRecordModel {
   String get faultLabel {
     switch (faultType) {
       case 'LEVE':
-        return 'Leve';
+        return tr('Leve');
       case 'GRAVE':
-        return 'Grave';
+        return tr('Grave');
       case 'MUY_GRAVE':
-        return 'Muy grave';
+        return tr('Muy grave');
       default:
         return faultType;
     }
@@ -38,11 +39,11 @@ class DisciplineRecordModel {
   String get sanctionLabel {
     switch (sanctionStatus) {
       case 'FULFILLED':
-        return 'Sanción cumplida';
+        return tr('Sanción cumplida');
       case 'CANCELLED':
-        return 'Sanción anulada';
+        return tr('Sanción anulada');
       default:
-        return 'Sanción vigente';
+        return tr('Sanción vigente');
     }
   }
 

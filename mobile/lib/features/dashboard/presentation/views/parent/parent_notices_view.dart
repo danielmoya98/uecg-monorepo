@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:uecg_app/core/i18n/app_language.dart';
 import 'package:uecg_app/core/documents/document_viewer.dart';
 import 'package:uecg_app/core/network/api_error.dart';
 import 'package:uecg_app/core/theme/app_theme.dart';
@@ -44,26 +45,26 @@ class ParentNoticesView extends ConsumerWidget {
           // Son esporádicas: sin encuestas abiertas, la sección no ocupa lugar.
           if (surveys.hasError && !surveys.hasValue) ...[
             AppErrorState(
-              message: apiErrorMessage(surveys.error!, 'No se pudieron cargar las encuestas.'),
+              message: apiErrorMessage(surveys.error!, tr('No se pudieron cargar las encuestas.')),
               onRetry: () => ref.invalidate(surveysProvider),
             ),
             const SizedBox(height: 24),
           ] else if (surveys.value?.isNotEmpty ?? false) ...[
-            Text('ENCUESTAS', style: textTheme.labelSmall),
+            Text(tr('ENCUESTAS'), style: textTheme.labelSmall),
             const SizedBox(height: 12),
             for (final s in surveys.value!) SurveyCard(key: ValueKey(s.id), survey: s),
             const SizedBox(height: 12),
           ],
-          Text('REUNIONES DE PADRES', style: textTheme.labelSmall),
+          Text(tr('REUNIONES DE PADRES'), style: textTheme.labelSmall),
           const SizedBox(height: 12),
           meetings.when(
             loading: () => const SkeletonCard(lines: 3),
             error: (error, _) => AppErrorState(
-              message: apiErrorMessage(error, 'No se pudieron cargar las reuniones.'),
+              message: apiErrorMessage(error, tr('No se pudieron cargar las reuniones.')),
               onRetry: () => ref.invalidate(parentMeetingsProvider),
             ),
             data: (items) => items.isEmpty
-                ? const EmptyLine(icon: Icons.groups_outlined, text: 'No hay reuniones próximas.')
+                ? EmptyLine(icon: Icons.groups_outlined, text: tr('No hay reuniones próximas.'))
                 : Column(
                     children: [
                       for (final (i, m) in items.indexed)
@@ -72,18 +73,18 @@ class ParentNoticesView extends ConsumerWidget {
                   ),
           ),
           const SizedBox(height: 24),
-          Text('CITACIONES', style: textTheme.labelSmall),
+          Text(tr('CITACIONES'), style: textTheme.labelSmall),
           const SizedBox(height: 12),
           citations.when(
             loading: () => const SkeletonCard(lines: 3),
             error: (error, _) => AppErrorState(
-              message: apiErrorMessage(error, 'No se pudieron cargar las citaciones.'),
+              message: apiErrorMessage(error, tr('No se pudieron cargar las citaciones.')),
               onRetry: () => ref.invalidate(parentCitationsProvider),
             ),
             data: (items) => items.isEmpty
-                ? const EmptyLine(
+                ? EmptyLine(
                     icon: Icons.mark_email_read_outlined,
-                    text: 'No tienes citaciones de Regencia.',
+                    text: tr('No tienes citaciones de Regencia.'),
                   )
                 : Column(
                     children: [
@@ -95,10 +96,10 @@ class ParentNoticesView extends ConsumerWidget {
           const SizedBox(height: 24),
           Row(
             children: [
-              Expanded(child: Text('NOTIFICACIONES', style: textTheme.labelSmall)),
+              Expanded(child: Text(tr('NOTIFICACIONES'), style: textTheme.labelSmall)),
               TextButton(
                 onPressed: () => showNotificationsSheet(context),
-                child: Text('VER TODAS', style: textTheme.labelSmall?.copyWith(color: AppTheme.swissBlue)),
+                child: Text(tr('VER TODAS'), style: textTheme.labelSmall?.copyWith(color: AppTheme.swissBlue)),
               ),
             ],
           ),
@@ -106,11 +107,11 @@ class ParentNoticesView extends ConsumerWidget {
           notifications.when(
             loading: () => const SkeletonCard(lines: 2),
             error: (error, _) => AppErrorState(
-              message: apiErrorMessage(error, 'No se pudieron cargar las notificaciones.'),
+              message: apiErrorMessage(error, tr('No se pudieron cargar las notificaciones.')),
               onRetry: () => ref.read(notificationsProvider.notifier).refresh(),
             ),
             data: (feed) => feed.items.isEmpty
-                ? const EmptyLine(icon: Icons.notifications_none_rounded, text: 'No tienes notificaciones.')
+                ? EmptyLine(icon: Icons.notifications_none_rounded, text: tr('No tienes notificaciones.'))
                 : Column(
                     children: [
                       for (final item in feed.items.take(5)) _NoticeTile(item: item),
@@ -150,9 +151,9 @@ class _CitationCardState extends ConsumerState<CitationCard> {
     try {
       await ref.read(disciplineMobileRepositoryProvider).confirmCitation(widget.citation.id, notes: notes);
       ref.invalidate(parentCitationsProvider);
-      messenger.showSnackBar(const SnackBar(content: Text('Asistencia confirmada.')));
+      messenger.showSnackBar(SnackBar(content: Text(tr('Asistencia confirmada.'))));
     } catch (e) {
-      messenger.showSnackBar(SnackBar(content: Text(apiErrorMessage(e, 'No se pudo confirmar.'))));
+      messenger.showSnackBar(SnackBar(content: Text(apiErrorMessage(e, tr('No se pudo confirmar.')))));
     } finally {
       if (mounted) setState(() => _saving = false);
     }
@@ -165,7 +166,7 @@ class _CitationCardState extends ConsumerState<CitationCard> {
     final date = c.scheduledDateTime;
     final dateText = date == null
         ? ''
-        : '${date.day} ${TimeUtils.shortMonths[date.month - 1]} ${date.year} · ${date.hour.toString().padLeft(2, '0')}:${date.minute.toString().padLeft(2, '0')}';
+        : '${date.day} ${TimeUtils.shortMonth(date.month)} ${date.year} · ${date.hour.toString().padLeft(2, '0')}:${date.minute.toString().padLeft(2, '0')}';
     final (color, soft) = switch (c.status) {
       'CONFIRMED_BY_PARENT' || 'ATTENDED' => (AppTheme.success, AppTheme.successSoft),
       'UNATTENDED' || 'CANCELLED' => (AppTheme.danger, AppTheme.dangerSoft),
@@ -190,11 +191,11 @@ class _CitationCardState extends ConsumerState<CitationCard> {
           ),
           const SizedBox(height: 8),
           Text(
-            c.title.isNotEmpty ? c.title : 'Citación de Regencia',
+            c.title.isNotEmpty ? c.title : tr('Citación de Regencia'),
             style: textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
           ),
           const SizedBox(height: 2),
-          Text('Estudiante: ${c.studentName}', style: textTheme.bodyLarge?.copyWith(fontSize: 12.5)),
+          Text(tr('Estudiante: {nombre}', {'nombre': c.studentName}), style: textTheme.bodyLarge?.copyWith(fontSize: 12.5)),
           if (c.detailedReason.isNotEmpty) ...[
             const SizedBox(height: 8),
             Text(c.detailedReason, style: textTheme.bodyLarge?.copyWith(fontSize: 13)),
@@ -217,8 +218,8 @@ class _CitationCardState extends ConsumerState<CitationCard> {
           ),
           if (c.hasDocument)
             DocumentButton(
-              label: 'VER DOCUMENTO',
-              title: 'Documento de la citación',
+              label: tr('VER DOCUMENTO'),
+              title: tr('Documento de la citación'),
               load: () => ref.read(disciplineMobileRepositoryProvider).citationDocument(c.id),
             ),
           if (c.needsConfirmation) ...[
@@ -229,7 +230,7 @@ class _CitationCardState extends ConsumerState<CitationCard> {
                 onPressed: _saving ? null : _confirm,
                 child: _saving
                     ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
-                    : const Text('CONFIRMAR ASISTENCIA'),
+                    : Text(tr('CONFIRMAR ASISTENCIA')),
               ),
             ),
           ],
@@ -261,15 +262,15 @@ class _ConfirmCitationDialogState extends State<_ConfirmCitationDialog> {
   Widget build(BuildContext context) {
     return AlertDialog(
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppTheme.radiusMd)),
-      title: const Text('Confirmar asistencia'),
+      title: Text(tr('Confirmar asistencia')),
       content: TextField(
         controller: _notes,
         maxLines: 3,
-        decoration: const InputDecoration(labelText: 'Comentario (opcional)'),
+        decoration: InputDecoration(labelText: tr('Comentario (opcional)')),
       ),
       actions: [
-        TextButton(onPressed: () => Navigator.pop(context), child: const Text('CANCELAR')),
-        TextButton(onPressed: () => Navigator.pop(context, _notes.text.trim()), child: const Text('CONFIRMAR')),
+        TextButton(onPressed: () => Navigator.pop(context), child: Text(tr('CANCELAR'))),
+        TextButton(onPressed: () => Navigator.pop(context, _notes.text.trim()), child: Text(tr('CONFIRMAR'))),
       ],
     );
   }

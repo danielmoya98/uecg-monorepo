@@ -7,6 +7,7 @@ import 'package:uecg_app/core/network/api_error.dart';
 import '../models/attendance_summary_model.dart';
 import '../models/guardian_models.dart';
 import '../models/schedule_slot_model.dart';
+import 'package:uecg_app/core/i18n/app_language.dart';
 
 /// Datos del tutor y de sus hijos (`/guardians/...`, `/timetables/my-schedule`,
 /// `/departures/students/:id/autonomous-departure`).
@@ -29,7 +30,7 @@ class GuardianRepository {
     }
   }
 
-  Future<GuardianProfileModel> getProfile() => _guard('Error al obtener tu perfil', () async {
+  Future<GuardianProfileModel> getProfile() => _guard(tr('Error al obtener tu perfil'), () async {
         final response = await _dio.get('/guardians/me');
         return GuardianProfileModel.fromJson(
           Map<String, dynamic>.from(_data(response.data) as Map),
@@ -38,7 +39,7 @@ class GuardianRepository {
 
   /// Contacto de la institución; null si aún no está configurada.
   Future<InstitutionContactModel?> getInstitutionContact() =>
-      _guard('Error al obtener los datos de la institución', () async {
+      _guard(tr('Error al obtener los datos de la institución'), () async {
         final response = await _dio.get('/institutions/current');
         final data = _data(_data(response.data));
         if (data is! Map) return null;
@@ -46,7 +47,7 @@ class GuardianRepository {
       });
 
   Future<AttendanceSummaryModel> getAttendanceSummary(String childId, {String? month}) =>
-      _guard('Error al obtener la asistencia', () async {
+      _guard(tr('Error al obtener la asistencia'), () async {
         final response = await _dio.get(
           '/guardians/students/$childId/attendance-summary',
           queryParameters: {if (month != null) 'month': month},
@@ -57,7 +58,7 @@ class GuardianRepository {
       });
 
   Future<StudentDisciplineModel> getDiscipline(String childId) =>
-      _guard('Error al obtener la conducta', () async {
+      _guard(tr('Error al obtener la conducta'), () async {
         final response = await _dio.get('/guardians/students/$childId/discipline');
         return StudentDisciplineModel.fromJson(
           Map<String, dynamic>.from(unwrapApiData(response.data) as Map),
@@ -65,7 +66,7 @@ class GuardianRepository {
       });
 
   Future<List<JustificationRequestModel>> getJustifications(String childId) =>
-      _guard('Error al obtener las justificaciones', () async {
+      _guard(tr('Error al obtener las justificaciones'), () async {
         final response = await _dio.get('/guardians/students/$childId/justifications');
         final data = unwrapApiData(response.data);
         final list = data is List ? data : const <dynamic>[];
@@ -95,7 +96,7 @@ class GuardianRepository {
     required String reason,
     Uint8List? document,
   }) =>
-      _guard('No se pudo enviar la solicitud', () async {
+      _guard(tr('No se pudo enviar la solicitud'), () async {
         String fmt(DateTime d) =>
             '${d.year}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
         final fields = {'startDate': fmt(startDate), 'endDate': fmt(endDate), 'reason': reason};
@@ -116,17 +117,17 @@ class GuardianRepository {
       fetchDocument(_dio, '/guardians/students/$childId/justifications/$id/document');
 
   Future<WeeklyDigestModel> getWeeklyDigest() =>
-      _guard('Error al obtener el resumen semanal', () async {
+      _guard(tr('Error al obtener el resumen semanal'), () async {
         final response = await _dio.get('/weekly-digest/mine');
         return WeeklyDigestModel.fromJson(Map<String, dynamic>.from(unwrapApiData(response.data) as Map));
       });
 
   Future<void> setWeeklyDigest(bool enabled) => _guard(
-        'No se pudo guardar el cambio',
+        tr('No se pudo guardar el cambio'),
         () => _dio.patch('/weekly-digest/mine', data: {'enabled': enabled}),
       );
 
-  Future<List<HolidayModel>> getHolidays() => _guard('Error al obtener los feriados', () async {
+  Future<List<HolidayModel>> getHolidays() => _guard(tr('Error al obtener los feriados'), () async {
         final response = await _dio.get('/guardians/holidays');
         final data = unwrapApiData(response.data);
         final list = data is List ? data : const <dynamic>[];
@@ -139,7 +140,7 @@ class GuardianRepository {
 
   /// Horario del hijo: `GET /timetables/my-schedule` devuelve `children[]` para tutores.
   Future<List<ScheduleSlotModel>> getChildSchedule(String childId) =>
-      _guard('Error al obtener el horario', () async {
+      _guard(tr('Error al obtener el horario'), () async {
         final response = await _dio.get('/timetables/my-schedule');
         final data = unwrapApiData(response.data);
         if (data is! Map) return const <ScheduleSlotModel>[];
@@ -158,7 +159,7 @@ class GuardianRepository {
       });
 
   Future<bool> setAutonomousDeparture(String childId, bool allows) =>
-      _guard('No se pudo actualizar el retiro autónomo', () async {
+      _guard(tr('No se pudo actualizar el retiro autónomo'), () async {
         final response = await _dio.patch(
           '/departures/students/$childId/autonomous-departure',
           data: {'allowsAutonomousDeparture': allows},

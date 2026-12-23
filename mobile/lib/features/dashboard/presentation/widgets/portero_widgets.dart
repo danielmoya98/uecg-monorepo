@@ -18,7 +18,7 @@ class PorteroFormat {
     final isToday = day.year == today.year && day.month == today.month && day.day == today.day;
     final yesterday = today.subtract(const Duration(days: 1));
     final isYesterday = day.year == yesterday.year && day.month == yesterday.month && day.day == yesterday.day;
-    final date = '${day.day} ${TimeUtils.shortMonths[day.month - 1].toUpperCase()}';
+    final date = '${day.day} ${TimeUtils.shortMonth(day.month).toUpperCase()}';
     if (isToday) return 'HOY · $date';
     if (isYesterday) return 'AYER · $date';
     return '${_weekdays[day.weekday - 1]} $date';

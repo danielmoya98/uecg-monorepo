@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:uecg_app/core/i18n/app_language.dart';
 import 'package:go_router/go_router.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/person_avatar.dart';
@@ -65,8 +66,8 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
       builder: (context) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppTheme.radiusLg)),
         backgroundColor: AppTheme.pureWhite,
-        title: Text('CUENTA CREADA', style: Theme.of(context).textTheme.displayLarge),
-        content: Text('Validamos tus datos con la inscripción del colegio. Ya puedes usar la app.',
+        title: Text(tr('CUENTA CREADA'), style: Theme.of(context).textTheme.displayLarge),
+        content: Text(tr('Validamos tus datos con la inscripción del colegio. Ya puedes usar la app.'),
             style: Theme.of(context).textTheme.bodyLarge),
         actions: [
           ElevatedButton(
@@ -75,7 +76,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
               Navigator.pop(context);
               context.go(_selectedRoleIndex == 0 ? '/dashboard/student' : '/dashboard/parent');
             },
-            child: const Text('IR A MI PANEL'),
+            child: Text(tr('IR A MI PANEL')),
           ),
         ],
       ),
@@ -90,7 +91,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
       initialDate: current ?? DateTime(now.year - 12),
       firstDate: DateTime(now.year - 30),
       lastDate: DateTime(now.year - 3),
-      helpText: 'FECHA DE NACIMIENTO',
+      helpText: tr('FECHA DE NACIMIENTO'),
     );
     if (picked == null) return;
     String two(int n) => n.toString().padLeft(2, '0');
@@ -105,8 +106,8 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
     final width = MediaQuery.sizeOf(context).width;
 
     return AuthPosterScaffold(
-      tag: 'Nueva cuenta',
-      lines: const ['CREA TU', 'CUENTA.'],
+      tag: tr('Nueva cuenta'),
+      lines: trLines(['CREA TU', 'CUENTA.']),
       people: isStudent ? const [PersonKind.boy, PersonKind.girl] : const [PersonKind.woman, PersonKind.man],
       headSize: width * 0.2,
       sheet: Column(
@@ -118,22 +119,22 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
             decoration: BoxDecoration(color: AppTheme.surfaceTint, borderRadius: BorderRadius.circular(40)),
             child: Row(
               children: [
-                _buildRoleTab('Soy estudiante', 0, textTheme),
-                _buildRoleTab('Soy padre o tutor', 1, textTheme),
+                _buildRoleTab(tr('Soy estudiante'), 0, textTheme),
+                _buildRoleTab(tr('Soy padre o tutor'), 1, textTheme),
               ],
             ),
           ),
           const SizedBox(height: 16),
           Text(
             isStudent
-                ? 'Usa tu C.I. y tu fecha de nacimiento tal como figuran en tu inscripción.'
-                : 'Usa el C.I. que registraste al inscribir a tu hijo o hija.',
+                ? tr('Usa tu C.I. y tu fecha de nacimiento tal como figuran en tu inscripción.')
+                : tr('Usa el C.I. que registraste al inscribir a tu hijo o hija.'),
             style: textTheme.bodyMedium?.copyWith(color: AppTheme.slateGray),
           ),
           const SizedBox(height: 20),
           PosterField(
             fieldKey: const Key('register-ci'),
-            label: 'CARNET DE IDENTIDAD (C.I.)',
+            label: tr('CARNET DE IDENTIDAD (C.I.)'),
             controller: _ciCtrl,
             icon: Icons.badge_outlined,
             keyboardType: TextInputType.number,
@@ -143,9 +144,9 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
             const SizedBox(height: 16),
             PosterField(
               fieldKey: const Key('register-birthdate'),
-              label: 'FECHA DE NACIMIENTO',
+              label: tr('FECHA DE NACIMIENTO'),
               controller: _birthDateCtrl,
-              hint: 'Toca para elegir',
+              hint: tr('Toca para elegir'),
               icon: Icons.cake_outlined,
               readOnly: true,
               onTap: _pickBirthDate,
@@ -154,12 +155,12 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
           const SizedBox(height: 16),
           PosterField(
             fieldKey: const Key('register-password'),
-            label: 'CREA UNA CONTRASEÑA',
+            label: tr('CREA UNA CONTRASEÑA'),
             controller: _passwordCtrl,
             icon: Icons.lock_outline_rounded,
             obscure: _obscure,
             suffix: IconButton(
-              tooltip: _obscure ? 'Mostrar contraseña' : 'Ocultar contraseña',
+              tooltip: _obscure ? tr('Mostrar contraseña') : tr('Ocultar contraseña'),
               icon:
                   Icon(_obscure ? Icons.visibility_outlined : Icons.visibility_off_outlined, color: AppTheme.slateGray),
               onPressed: () => setState(() => _obscure = !_obscure),
@@ -172,7 +173,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
           const SizedBox(height: 24),
           PosterPill(
             key: const Key('register-submit'),
-            label: 'Crear mi cuenta',
+            label: tr('Crear mi cuenta'),
             icon: Icons.person_add_alt_1_rounded,
             style: PosterPillStyle.dark,
             loading: _isLoading,
@@ -189,7 +190,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                 const SizedBox(width: 10),
                 Expanded(
                   child: Text(
-                    'Docentes y personal del colegio no se registran aquí: su cuenta la crea Dirección.',
+                    tr('Docentes y personal del colegio no se registran aquí: su cuenta la crea Dirección.'),
                     style: textTheme.bodySmall?.copyWith(color: AppTheme.inkBlack),
                   ),
                 ),
@@ -202,11 +203,11 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
             alignment: WrapAlignment.center,
             crossAxisAlignment: WrapCrossAlignment.center,
             children: [
-              Text('¿Ya tienes cuenta?', style: textTheme.bodyMedium?.copyWith(color: AppTheme.slateGray)),
+              Text(tr('¿Ya tienes cuenta?'), style: textTheme.bodyMedium?.copyWith(color: AppTheme.slateGray)),
               TextButton(
                 onPressed: () => context.pushReplacement('/login'),
                 child: Text(
-                  'Inicia sesión',
+                  tr('Inicia sesión'),
                   style: textTheme.bodyMedium?.copyWith(color: AppTheme.swissBlue, fontWeight: FontWeight.w800),
                 ),
               ),
@@ -260,23 +261,23 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
     switch (score) {
       case 1:
         color = Colors.red.shade600;
-        label = 'DÉBIL';
+        label = tr('DÉBIL');
         break;
       case 2:
         color = Colors.amber.shade700;
-        label = 'ACEPTABLE';
+        label = tr('ACEPTABLE');
         break;
       case 3:
         color = Colors.blue.shade600;
-        label = 'BUENA';
+        label = tr('BUENA');
         break;
       case 4:
         color = Colors.green.shade600;
-        label = 'EXCELENTE';
+        label = tr('EXCELENTE');
         break;
       default:
         color = Colors.grey.shade400;
-        label = 'INSEGURA';
+        label = tr('INSEGURA');
     }
 
     return Column(
@@ -285,7 +286,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Text('SEGURIDAD: $label',
+            Text(tr('SEGURIDAD: {texto}', {'texto': label}),
                 style: TextStyle(fontSize: 9, fontWeight: FontWeight.w900, letterSpacing: 1.2, color: color)),
             Text('$score/4', style: TextStyle(fontSize: 9, fontWeight: FontWeight.bold, color: AppTheme.slateGray)),
           ],

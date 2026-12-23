@@ -2,6 +2,7 @@ import 'dart:typed_data';
 
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
+import 'package:uecg_app/core/i18n/app_language.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:uecg_app/core/theme/app_theme.dart';
 
@@ -9,7 +10,7 @@ import 'package:uecg_app/core/theme/app_theme.dart';
 const maxDocumentBytes = 5 * 1024 * 1024;
 
 /// Ley de protección a menores: nunca fotos de personas, solo documentos.
-const noFacesNotice = 'No subas fotos donde se vea el rostro de estudiantes o familiares.';
+String get noFacesNotice => tr('No subas fotos donde se vea el rostro de estudiantes o familiares.');
 
 bool isPdf(Uint8List bytes) => bytes.length > 4 && String.fromCharCodes(bytes, 0, 5) == '%PDF-';
 
@@ -24,7 +25,7 @@ Future<Uint8List?> pickDocument(DocumentSource source) async {
     final file = await FilePicker.pickFile(type: FileType.custom, allowedExtensions: const ['pdf']);
     if (file == null) return null;
     // Sin leerlo: un archivo enorme llenaría la memoria de un celular chico.
-    if ((await file.length() ?? 0) > maxDocumentBytes) throw Exception('El PDF no puede pesar más de 5 MB.');
+    if ((await file.length() ?? 0) > maxDocumentBytes) throw Exception(tr('El PDF no puede pesar más de 5 MB.'));
     return file.readAsBytes();
   }
   final photo = await ImagePicker().pickImage(
@@ -73,7 +74,7 @@ class _DocumentAttachmentFieldState extends State<DocumentAttachmentField> {
     try {
       final bytes = await widget.picker(source);
       if (!mounted || bytes == null) return;
-      if (bytes.length > maxDocumentBytes) throw Exception('El archivo no puede pesar más de 5 MB.');
+      if (bytes.length > maxDocumentBytes) throw Exception(tr('El archivo no puede pesar más de 5 MB.'));
       setState(() => _error = null);
       widget.onChanged(bytes);
     } catch (e) {
@@ -82,8 +83,8 @@ class _DocumentAttachmentFieldState extends State<DocumentAttachmentField> {
       setState(() => _error = text.contains('5 MB')
           ? text.replaceFirst('Exception: ', '')
           : source == DocumentSource.camera
-              ? 'No se pudo usar la cámara. Revisa el permiso en los ajustes del celular.'
-              : 'No se pudo abrir el archivo. Intenta con otro.');
+              ? tr('No se pudo usar la cámara. Revisa el permiso en los ajustes del celular.')
+              : tr('No se pudo abrir el archivo. Intenta con otro.'));
     }
   }
 
@@ -126,12 +127,12 @@ class _DocumentAttachmentFieldState extends State<DocumentAttachmentField> {
                 const SizedBox(width: 12),
                 Expanded(
                   child: Text(
-                    isPdf(value) ? 'PDF adjunto' : 'Foto adjunta',
+                    isPdf(value) ? tr('PDF adjunto') : tr('Foto adjunta'),
                     style: textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
                   ),
                 ),
                 IconButton(
-                  tooltip: 'Quitar el archivo',
+                  tooltip: tr('Quitar el archivo'),
                   onPressed: widget.enabled ? () => widget.onChanged(null) : null,
                   icon: const Icon(Icons.close_rounded),
                 ),
@@ -173,13 +174,13 @@ class _SourceSheet extends StatelessWidget {
                 borderRadius: BorderRadius.circular(AppTheme.radiusSm),
               ),
               child: Text(
-                'Solo el documento. $noFacesNotice',
+                tr('Solo el documento. {aviso}', {'aviso': noFacesNotice}),
                 style: textTheme.bodyLarge?.copyWith(fontSize: 13, color: AppTheme.inkBlack),
               ),
             ),
-            option(Icons.photo_camera_outlined, 'Tomar foto del documento', DocumentSource.camera),
-            option(Icons.photo_library_outlined, 'Elegir una foto', DocumentSource.gallery),
-            option(Icons.picture_as_pdf_outlined, 'Elegir un PDF', DocumentSource.pdf),
+            option(Icons.photo_camera_outlined, tr('Tomar foto del documento'), DocumentSource.camera),
+            option(Icons.photo_library_outlined, tr('Elegir una foto'), DocumentSource.gallery),
+            option(Icons.picture_as_pdf_outlined, tr('Elegir un PDF'), DocumentSource.pdf),
           ],
         ),
       ),

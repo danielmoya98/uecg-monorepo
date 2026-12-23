@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/legacy.dart';
+import 'package:uecg_app/core/i18n/app_language.dart';
 import '../../../auth/presentation/providers/current_user_provider.dart';
 import '../../data/models/attendance_summary_model.dart';
 import '../../data/models/guardian_models.dart';
@@ -15,7 +16,7 @@ final departuresRepositoryProvider =
 /// Perfil del tutor y sus hijos. Se recrea al cambiar de cuenta.
 final guardianProfileProvider = FutureProvider<GuardianProfileModel>((ref) async {
   final userId = ref.watch(currentUserIdProvider);
-  if (userId == null) throw Exception('Sesión no disponible');
+  if (userId == null) throw Exception(tr('Sesión no disponible'));
   return ref.watch(guardianRepositoryProvider).getProfile();
 });
 

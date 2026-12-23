@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:uecg_app/core/i18n/app_language.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'app_theme.dart';
 import 'theme_mode_provider.dart';
@@ -10,6 +11,7 @@ import 'theme_mode_provider.dart';
 const _prefsKey = 'uecg_text_size';
 
 /// Tamaño de letra de la app. Se suma al que la persona ya tenga en su celular.
+@translatable
 enum AppTextSize {
   normal('Normal', 1),
   large('Grande', 1.15),
@@ -94,7 +96,7 @@ class AppTextSizeScope extends ConsumerWidget {
   }
 }
 
-/// Tarjeta «Apariencia» de los perfiles: tema y tamaño de letra.
+/// Tarjeta «Apariencia» de los perfiles: idioma, tema y tamaño de letra.
 class AppearanceSettings extends ConsumerWidget {
   const AppearanceSettings({super.key});
 
@@ -103,10 +105,11 @@ class AppearanceSettings extends ConsumerWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
+        const LanguageSelector(padding: EdgeInsets.only(bottom: 16)),
         const ThemeModeSelector(),
         const SizedBox(height: 16),
         Text(
-          'Tamaño de letra',
+          tr('Tamaño de letra'),
           style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: AppTheme.inkBlack),
         ),
         const SizedBox(height: 8),
@@ -127,7 +130,7 @@ class AppearanceSettings extends ConsumerWidget {
               for (final size in AppTextSize.values)
                 ButtonSegment(
                   value: size,
-                  label: FittedBox(fit: BoxFit.scaleDown, child: Text(size.label, maxLines: 1)),
+                  label: FittedBox(fit: BoxFit.scaleDown, child: Text(tr(size.label), maxLines: 1)),
                 ),
             ],
             selected: {ref.watch(textSizeProvider)},
