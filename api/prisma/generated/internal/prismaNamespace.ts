@@ -423,6 +423,9 @@ export const ModelName = {
   TeacherSubstitution: 'TeacherSubstitution',
   Holiday: 'Holiday',
   SchoolEvent: 'SchoolEvent',
+  ParentMeeting: 'ParentMeeting',
+  ParentMeetingClassroom: 'ParentMeetingClassroom',
+  ParentMeetingReply: 'ParentMeetingReply',
   EventReminderSettings: 'EventReminderSettings',
   Trimester: 'Trimester',
   Grade: 'Grade',
@@ -471,7 +474,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "role" | "permission" | "permissionGrant" | "rolePermission" | "user" | "userSession" | "institution" | "academicYear" | "subject" | "classroom" | "teacherAssignment" | "classPeriod" | "scheduleSlot" | "student" | "carnetIssue" | "enrollment" | "guardian" | "studentGuardian" | "rudeRecord" | "physicalSpace" | "dataUpdateRequest" | "attendanceRecord" | "attendanceJustification" | "teacherSubstitution" | "holiday" | "schoolEvent" | "eventReminderSettings" | "trimester" | "grade" | "gradeChangeRequest" | "gradeAudit" | "continuousAssessmentItem" | "continuousAssessmentScore" | "gradeSubmissionExtension" | "auditLog" | "auditChange" | "temporaryPickupPass" | "studentDeparture" | "hallwayCheckLog" | "disciplinaryRecord" | "parentCitation" | "annualSubjectSummary" | "notification" | "noticeBroadcast" | "dailyDigestSettings" | "weeklyDigestSettings" | "weeklyDigestOptOut" | "alertSettings" | "alertFollowUp" | "agendaItem" | "studentObservation" | "storedFile" | "websitePhoto" | "keyMomentSeen" | "gradeExtensionRequest" | "calendarSeason" | "calendarSeasonPeriod" | "calendarSeasonChange" | "websiteSection"
+    modelProps: "role" | "permission" | "permissionGrant" | "rolePermission" | "user" | "userSession" | "institution" | "academicYear" | "subject" | "classroom" | "teacherAssignment" | "classPeriod" | "scheduleSlot" | "student" | "carnetIssue" | "enrollment" | "guardian" | "studentGuardian" | "rudeRecord" | "physicalSpace" | "dataUpdateRequest" | "attendanceRecord" | "attendanceJustification" | "teacherSubstitution" | "holiday" | "schoolEvent" | "parentMeeting" | "parentMeetingClassroom" | "parentMeetingReply" | "eventReminderSettings" | "trimester" | "grade" | "gradeChangeRequest" | "gradeAudit" | "continuousAssessmentItem" | "continuousAssessmentScore" | "gradeSubmissionExtension" | "auditLog" | "auditChange" | "temporaryPickupPass" | "studentDeparture" | "hallwayCheckLog" | "disciplinaryRecord" | "parentCitation" | "annualSubjectSummary" | "notification" | "noticeBroadcast" | "dailyDigestSettings" | "weeklyDigestSettings" | "weeklyDigestOptOut" | "alertSettings" | "alertFollowUp" | "agendaItem" | "studentObservation" | "storedFile" | "websitePhoto" | "keyMomentSeen" | "gradeExtensionRequest" | "calendarSeason" | "calendarSeasonPeriod" | "calendarSeasonChange" | "websiteSection"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -2396,6 +2399,228 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         count: {
           args: Prisma.SchoolEventCountArgs<ExtArgs>
           result: runtime.Types.Utils.Optional<Prisma.SchoolEventCountAggregateOutputType> | number
+        }
+      }
+    }
+    ParentMeeting: {
+      payload: Prisma.$ParentMeetingPayload<ExtArgs>
+      fields: Prisma.ParentMeetingFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.ParentMeetingFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ParentMeetingPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.ParentMeetingFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ParentMeetingPayload>
+        }
+        findFirst: {
+          args: Prisma.ParentMeetingFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ParentMeetingPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.ParentMeetingFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ParentMeetingPayload>
+        }
+        findMany: {
+          args: Prisma.ParentMeetingFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ParentMeetingPayload>[]
+        }
+        create: {
+          args: Prisma.ParentMeetingCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ParentMeetingPayload>
+        }
+        createMany: {
+          args: Prisma.ParentMeetingCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.ParentMeetingCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ParentMeetingPayload>[]
+        }
+        delete: {
+          args: Prisma.ParentMeetingDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ParentMeetingPayload>
+        }
+        update: {
+          args: Prisma.ParentMeetingUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ParentMeetingPayload>
+        }
+        deleteMany: {
+          args: Prisma.ParentMeetingDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.ParentMeetingUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.ParentMeetingUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ParentMeetingPayload>[]
+        }
+        upsert: {
+          args: Prisma.ParentMeetingUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ParentMeetingPayload>
+        }
+        aggregate: {
+          args: Prisma.ParentMeetingAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateParentMeeting>
+        }
+        groupBy: {
+          args: Prisma.ParentMeetingGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ParentMeetingGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.ParentMeetingCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ParentMeetingCountAggregateOutputType> | number
+        }
+      }
+    }
+    ParentMeetingClassroom: {
+      payload: Prisma.$ParentMeetingClassroomPayload<ExtArgs>
+      fields: Prisma.ParentMeetingClassroomFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.ParentMeetingClassroomFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ParentMeetingClassroomPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.ParentMeetingClassroomFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ParentMeetingClassroomPayload>
+        }
+        findFirst: {
+          args: Prisma.ParentMeetingClassroomFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ParentMeetingClassroomPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.ParentMeetingClassroomFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ParentMeetingClassroomPayload>
+        }
+        findMany: {
+          args: Prisma.ParentMeetingClassroomFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ParentMeetingClassroomPayload>[]
+        }
+        create: {
+          args: Prisma.ParentMeetingClassroomCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ParentMeetingClassroomPayload>
+        }
+        createMany: {
+          args: Prisma.ParentMeetingClassroomCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.ParentMeetingClassroomCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ParentMeetingClassroomPayload>[]
+        }
+        delete: {
+          args: Prisma.ParentMeetingClassroomDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ParentMeetingClassroomPayload>
+        }
+        update: {
+          args: Prisma.ParentMeetingClassroomUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ParentMeetingClassroomPayload>
+        }
+        deleteMany: {
+          args: Prisma.ParentMeetingClassroomDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.ParentMeetingClassroomUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.ParentMeetingClassroomUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ParentMeetingClassroomPayload>[]
+        }
+        upsert: {
+          args: Prisma.ParentMeetingClassroomUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ParentMeetingClassroomPayload>
+        }
+        aggregate: {
+          args: Prisma.ParentMeetingClassroomAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateParentMeetingClassroom>
+        }
+        groupBy: {
+          args: Prisma.ParentMeetingClassroomGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ParentMeetingClassroomGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.ParentMeetingClassroomCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ParentMeetingClassroomCountAggregateOutputType> | number
+        }
+      }
+    }
+    ParentMeetingReply: {
+      payload: Prisma.$ParentMeetingReplyPayload<ExtArgs>
+      fields: Prisma.ParentMeetingReplyFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.ParentMeetingReplyFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ParentMeetingReplyPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.ParentMeetingReplyFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ParentMeetingReplyPayload>
+        }
+        findFirst: {
+          args: Prisma.ParentMeetingReplyFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ParentMeetingReplyPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.ParentMeetingReplyFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ParentMeetingReplyPayload>
+        }
+        findMany: {
+          args: Prisma.ParentMeetingReplyFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ParentMeetingReplyPayload>[]
+        }
+        create: {
+          args: Prisma.ParentMeetingReplyCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ParentMeetingReplyPayload>
+        }
+        createMany: {
+          args: Prisma.ParentMeetingReplyCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.ParentMeetingReplyCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ParentMeetingReplyPayload>[]
+        }
+        delete: {
+          args: Prisma.ParentMeetingReplyDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ParentMeetingReplyPayload>
+        }
+        update: {
+          args: Prisma.ParentMeetingReplyUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ParentMeetingReplyPayload>
+        }
+        deleteMany: {
+          args: Prisma.ParentMeetingReplyDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.ParentMeetingReplyUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.ParentMeetingReplyUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ParentMeetingReplyPayload>[]
+        }
+        upsert: {
+          args: Prisma.ParentMeetingReplyUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ParentMeetingReplyPayload>
+        }
+        aggregate: {
+          args: Prisma.ParentMeetingReplyAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateParentMeetingReply>
+        }
+        groupBy: {
+          args: Prisma.ParentMeetingReplyGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ParentMeetingReplyGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.ParentMeetingReplyCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ParentMeetingReplyCountAggregateOutputType> | number
         }
       }
     }
@@ -5383,6 +5608,43 @@ export const SchoolEventScalarFieldEnum = {
 export type SchoolEventScalarFieldEnum = (typeof SchoolEventScalarFieldEnum)[keyof typeof SchoolEventScalarFieldEnum]
 
 
+export const ParentMeetingScalarFieldEnum = {
+  id: 'id',
+  academicYearId: 'academicYearId',
+  title: 'title',
+  topics: 'topics',
+  date: 'date',
+  time: 'time',
+  place: 'place',
+  byClassroom: 'byClassroom',
+  createdById: 'createdById',
+  createdAt: 'createdAt',
+  cancelledAt: 'cancelledAt'
+} as const
+
+export type ParentMeetingScalarFieldEnum = (typeof ParentMeetingScalarFieldEnum)[keyof typeof ParentMeetingScalarFieldEnum]
+
+
+export const ParentMeetingClassroomScalarFieldEnum = {
+  meetingId: 'meetingId',
+  classroomId: 'classroomId'
+} as const
+
+export type ParentMeetingClassroomScalarFieldEnum = (typeof ParentMeetingClassroomScalarFieldEnum)[keyof typeof ParentMeetingClassroomScalarFieldEnum]
+
+
+export const ParentMeetingReplyScalarFieldEnum = {
+  meetingId: 'meetingId',
+  guardianId: 'guardianId',
+  attending: 'attending',
+  comment: 'comment',
+  answeredAt: 'answeredAt',
+  attended: 'attended'
+} as const
+
+export type ParentMeetingReplyScalarFieldEnum = (typeof ParentMeetingReplyScalarFieldEnum)[keyof typeof ParentMeetingReplyScalarFieldEnum]
+
+
 export const EventReminderSettingsScalarFieldEnum = {
   id: 'id',
   enabled: 'enabled',
@@ -6767,6 +7029,9 @@ export type GlobalOmitConfig = {
   teacherSubstitution?: Prisma.TeacherSubstitutionOmit
   holiday?: Prisma.HolidayOmit
   schoolEvent?: Prisma.SchoolEventOmit
+  parentMeeting?: Prisma.ParentMeetingOmit
+  parentMeetingClassroom?: Prisma.ParentMeetingClassroomOmit
+  parentMeetingReply?: Prisma.ParentMeetingReplyOmit
   eventReminderSettings?: Prisma.EventReminderSettingsOmit
   trimester?: Prisma.TrimesterOmit
   grade?: Prisma.GradeOmit

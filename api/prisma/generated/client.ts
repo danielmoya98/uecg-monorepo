@@ -170,6 +170,21 @@ export type Holiday = Prisma.HolidayModel
  */
 export type SchoolEvent = Prisma.SchoolEventModel
 /**
+ * Model ParentMeeting
+ * Reunión de padres. Sin cursos elegidos, convoca a los tutores de todo el colegio.
+ */
+export type ParentMeeting = Prisma.ParentMeetingModel
+/**
+ * Model ParentMeetingClassroom
+ * 
+ */
+export type ParentMeetingClassroom = Prisma.ParentMeetingClassroomModel
+/**
+ * Model ParentMeetingReply
+ * Respuesta y asistencia de un tutor: una por reunión, aunque tenga varios hijos.
+ */
+export type ParentMeetingReply = Prisma.ParentMeetingReplyModel
+/**
  * Model EventReminderSettings
  * Recordatorio del día anterior: ajustes del colegio (una sola fila).
  */

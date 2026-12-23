@@ -203,7 +203,7 @@ export const PERMISSIONS_DICT: Record<string, PermissionInfo> = {
   'manage:all:Citation': {
     module: '⚖️ MÓDULO: DISCIPLINA',
     name: 'Administrar Citaciones',
-    desc: 'Emite citaciones y asienta las actas de compromiso.',
+    desc: 'Emite citaciones, asienta las actas de compromiso y convoca reuniones de padres.',
   },
   'read:all:AnnualClosure': {
     module: '📓 MÓDULO: GESTIÓN ACADÉMICA',

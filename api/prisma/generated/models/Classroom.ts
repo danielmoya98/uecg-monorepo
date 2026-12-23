@@ -269,6 +269,7 @@ export type ClassroomWhereInput = {
   subjectAssignments?: Prisma.TeacherAssignmentListRelationFilter
   scheduleSlots?: Prisma.ScheduleSlotListRelationFilter
   enrollments?: Prisma.EnrollmentListRelationFilter
+  meetings?: Prisma.ParentMeetingClassroomListRelationFilter
   baseRoom?: Prisma.XOR<Prisma.PhysicalSpaceNullableScalarRelationFilter, Prisma.PhysicalSpaceWhereInput> | null
 }
 
@@ -289,6 +290,7 @@ export type ClassroomOrderByWithRelationInput = {
   subjectAssignments?: Prisma.TeacherAssignmentOrderByRelationAggregateInput
   scheduleSlots?: Prisma.ScheduleSlotOrderByRelationAggregateInput
   enrollments?: Prisma.EnrollmentOrderByRelationAggregateInput
+  meetings?: Prisma.ParentMeetingClassroomOrderByRelationAggregateInput
   baseRoom?: Prisma.PhysicalSpaceOrderByWithRelationInput
 }
 
@@ -313,6 +315,7 @@ export type ClassroomWhereUniqueInput = Prisma.AtLeast<{
   subjectAssignments?: Prisma.TeacherAssignmentListRelationFilter
   scheduleSlots?: Prisma.ScheduleSlotListRelationFilter
   enrollments?: Prisma.EnrollmentListRelationFilter
+  meetings?: Prisma.ParentMeetingClassroomListRelationFilter
   baseRoom?: Prisma.XOR<Prisma.PhysicalSpaceNullableScalarRelationFilter, Prisma.PhysicalSpaceWhereInput> | null
 }, "id" | "academicYearId_level_grade_section_shift">
 
@@ -366,6 +369,7 @@ export type ClassroomCreateInput = {
   subjectAssignments?: Prisma.TeacherAssignmentCreateNestedManyWithoutClassroomInput
   scheduleSlots?: Prisma.ScheduleSlotCreateNestedManyWithoutClassroomInput
   enrollments?: Prisma.EnrollmentCreateNestedManyWithoutClassroomInput
+  meetings?: Prisma.ParentMeetingClassroomCreateNestedManyWithoutClassroomInput
   baseRoom?: Prisma.PhysicalSpaceCreateNestedOneWithoutBaseClassroomsInput
 }
 
@@ -384,6 +388,7 @@ export type ClassroomUncheckedCreateInput = {
   subjectAssignments?: Prisma.TeacherAssignmentUncheckedCreateNestedManyWithoutClassroomInput
   scheduleSlots?: Prisma.ScheduleSlotUncheckedCreateNestedManyWithoutClassroomInput
   enrollments?: Prisma.EnrollmentUncheckedCreateNestedManyWithoutClassroomInput
+  meetings?: Prisma.ParentMeetingClassroomUncheckedCreateNestedManyWithoutClassroomInput
 }
 
 export type ClassroomUpdateInput = {
@@ -400,6 +405,7 @@ export type ClassroomUpdateInput = {
   subjectAssignments?: Prisma.TeacherAssignmentUpdateManyWithoutClassroomNestedInput
   scheduleSlots?: Prisma.ScheduleSlotUpdateManyWithoutClassroomNestedInput
   enrollments?: Prisma.EnrollmentUpdateManyWithoutClassroomNestedInput
+  meetings?: Prisma.ParentMeetingClassroomUpdateManyWithoutClassroomNestedInput
   baseRoom?: Prisma.PhysicalSpaceUpdateOneWithoutBaseClassroomsNestedInput
 }
 
@@ -418,6 +424,7 @@ export type ClassroomUncheckedUpdateInput = {
   subjectAssignments?: Prisma.TeacherAssignmentUncheckedUpdateManyWithoutClassroomNestedInput
   scheduleSlots?: Prisma.ScheduleSlotUncheckedUpdateManyWithoutClassroomNestedInput
   enrollments?: Prisma.EnrollmentUncheckedUpdateManyWithoutClassroomNestedInput
+  meetings?: Prisma.ParentMeetingClassroomUncheckedUpdateManyWithoutClassroomNestedInput
 }
 
 export type ClassroomCreateManyInput = {
@@ -708,6 +715,20 @@ export type ClassroomUncheckedUpdateManyWithoutBaseRoomNestedInput = {
   deleteMany?: Prisma.ClassroomScalarWhereInput | Prisma.ClassroomScalarWhereInput[]
 }
 
+export type ClassroomCreateNestedOneWithoutMeetingsInput = {
+  create?: Prisma.XOR<Prisma.ClassroomCreateWithoutMeetingsInput, Prisma.ClassroomUncheckedCreateWithoutMeetingsInput>
+  connectOrCreate?: Prisma.ClassroomCreateOrConnectWithoutMeetingsInput
+  connect?: Prisma.ClassroomWhereUniqueInput
+}
+
+export type ClassroomUpdateOneRequiredWithoutMeetingsNestedInput = {
+  create?: Prisma.XOR<Prisma.ClassroomCreateWithoutMeetingsInput, Prisma.ClassroomUncheckedCreateWithoutMeetingsInput>
+  connectOrCreate?: Prisma.ClassroomCreateOrConnectWithoutMeetingsInput
+  upsert?: Prisma.ClassroomUpsertWithoutMeetingsInput
+  connect?: Prisma.ClassroomWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.ClassroomUpdateToOneWithWhereWithoutMeetingsInput, Prisma.ClassroomUpdateWithoutMeetingsInput>, Prisma.ClassroomUncheckedUpdateWithoutMeetingsInput>
+}
+
 export type ClassroomCreateWithoutAdvisorInput = {
   id?: string
   level: $Enums.EducationLevel
@@ -721,6 +742,7 @@ export type ClassroomCreateWithoutAdvisorInput = {
   subjectAssignments?: Prisma.TeacherAssignmentCreateNestedManyWithoutClassroomInput
   scheduleSlots?: Prisma.ScheduleSlotCreateNestedManyWithoutClassroomInput
   enrollments?: Prisma.EnrollmentCreateNestedManyWithoutClassroomInput
+  meetings?: Prisma.ParentMeetingClassroomCreateNestedManyWithoutClassroomInput
   baseRoom?: Prisma.PhysicalSpaceCreateNestedOneWithoutBaseClassroomsInput
 }
 
@@ -738,6 +760,7 @@ export type ClassroomUncheckedCreateWithoutAdvisorInput = {
   subjectAssignments?: Prisma.TeacherAssignmentUncheckedCreateNestedManyWithoutClassroomInput
   scheduleSlots?: Prisma.ScheduleSlotUncheckedCreateNestedManyWithoutClassroomInput
   enrollments?: Prisma.EnrollmentUncheckedCreateNestedManyWithoutClassroomInput
+  meetings?: Prisma.ParentMeetingClassroomUncheckedCreateNestedManyWithoutClassroomInput
 }
 
 export type ClassroomCreateOrConnectWithoutAdvisorInput = {
@@ -796,6 +819,7 @@ export type ClassroomCreateWithoutAcademicYearInput = {
   subjectAssignments?: Prisma.TeacherAssignmentCreateNestedManyWithoutClassroomInput
   scheduleSlots?: Prisma.ScheduleSlotCreateNestedManyWithoutClassroomInput
   enrollments?: Prisma.EnrollmentCreateNestedManyWithoutClassroomInput
+  meetings?: Prisma.ParentMeetingClassroomCreateNestedManyWithoutClassroomInput
   baseRoom?: Prisma.PhysicalSpaceCreateNestedOneWithoutBaseClassroomsInput
 }
 
@@ -813,6 +837,7 @@ export type ClassroomUncheckedCreateWithoutAcademicYearInput = {
   subjectAssignments?: Prisma.TeacherAssignmentUncheckedCreateNestedManyWithoutClassroomInput
   scheduleSlots?: Prisma.ScheduleSlotUncheckedCreateNestedManyWithoutClassroomInput
   enrollments?: Prisma.EnrollmentUncheckedCreateNestedManyWithoutClassroomInput
+  meetings?: Prisma.ParentMeetingClassroomUncheckedCreateNestedManyWithoutClassroomInput
 }
 
 export type ClassroomCreateOrConnectWithoutAcademicYearInput = {
@@ -854,6 +879,7 @@ export type ClassroomCreateWithoutSubjectAssignmentsInput = {
   advisor?: Prisma.UserCreateNestedOneWithoutClassroomsInput
   scheduleSlots?: Prisma.ScheduleSlotCreateNestedManyWithoutClassroomInput
   enrollments?: Prisma.EnrollmentCreateNestedManyWithoutClassroomInput
+  meetings?: Prisma.ParentMeetingClassroomCreateNestedManyWithoutClassroomInput
   baseRoom?: Prisma.PhysicalSpaceCreateNestedOneWithoutBaseClassroomsInput
 }
 
@@ -871,6 +897,7 @@ export type ClassroomUncheckedCreateWithoutSubjectAssignmentsInput = {
   baseRoomId?: string | null
   scheduleSlots?: Prisma.ScheduleSlotUncheckedCreateNestedManyWithoutClassroomInput
   enrollments?: Prisma.EnrollmentUncheckedCreateNestedManyWithoutClassroomInput
+  meetings?: Prisma.ParentMeetingClassroomUncheckedCreateNestedManyWithoutClassroomInput
 }
 
 export type ClassroomCreateOrConnectWithoutSubjectAssignmentsInput = {
@@ -902,6 +929,7 @@ export type ClassroomUpdateWithoutSubjectAssignmentsInput = {
   advisor?: Prisma.UserUpdateOneWithoutClassroomsNestedInput
   scheduleSlots?: Prisma.ScheduleSlotUpdateManyWithoutClassroomNestedInput
   enrollments?: Prisma.EnrollmentUpdateManyWithoutClassroomNestedInput
+  meetings?: Prisma.ParentMeetingClassroomUpdateManyWithoutClassroomNestedInput
   baseRoom?: Prisma.PhysicalSpaceUpdateOneWithoutBaseClassroomsNestedInput
 }
 
@@ -919,6 +947,7 @@ export type ClassroomUncheckedUpdateWithoutSubjectAssignmentsInput = {
   baseRoomId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   scheduleSlots?: Prisma.ScheduleSlotUncheckedUpdateManyWithoutClassroomNestedInput
   enrollments?: Prisma.EnrollmentUncheckedUpdateManyWithoutClassroomNestedInput
+  meetings?: Prisma.ParentMeetingClassroomUncheckedUpdateManyWithoutClassroomNestedInput
 }
 
 export type ClassroomCreateWithoutScheduleSlotsInput = {
@@ -934,6 +963,7 @@ export type ClassroomCreateWithoutScheduleSlotsInput = {
   advisor?: Prisma.UserCreateNestedOneWithoutClassroomsInput
   subjectAssignments?: Prisma.TeacherAssignmentCreateNestedManyWithoutClassroomInput
   enrollments?: Prisma.EnrollmentCreateNestedManyWithoutClassroomInput
+  meetings?: Prisma.ParentMeetingClassroomCreateNestedManyWithoutClassroomInput
   baseRoom?: Prisma.PhysicalSpaceCreateNestedOneWithoutBaseClassroomsInput
 }
 
@@ -951,6 +981,7 @@ export type ClassroomUncheckedCreateWithoutScheduleSlotsInput = {
   baseRoomId?: string | null
   subjectAssignments?: Prisma.TeacherAssignmentUncheckedCreateNestedManyWithoutClassroomInput
   enrollments?: Prisma.EnrollmentUncheckedCreateNestedManyWithoutClassroomInput
+  meetings?: Prisma.ParentMeetingClassroomUncheckedCreateNestedManyWithoutClassroomInput
 }
 
 export type ClassroomCreateOrConnectWithoutScheduleSlotsInput = {
@@ -982,6 +1013,7 @@ export type ClassroomUpdateWithoutScheduleSlotsInput = {
   advisor?: Prisma.UserUpdateOneWithoutClassroomsNestedInput
   subjectAssignments?: Prisma.TeacherAssignmentUpdateManyWithoutClassroomNestedInput
   enrollments?: Prisma.EnrollmentUpdateManyWithoutClassroomNestedInput
+  meetings?: Prisma.ParentMeetingClassroomUpdateManyWithoutClassroomNestedInput
   baseRoom?: Prisma.PhysicalSpaceUpdateOneWithoutBaseClassroomsNestedInput
 }
 
@@ -999,6 +1031,7 @@ export type ClassroomUncheckedUpdateWithoutScheduleSlotsInput = {
   baseRoomId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   subjectAssignments?: Prisma.TeacherAssignmentUncheckedUpdateManyWithoutClassroomNestedInput
   enrollments?: Prisma.EnrollmentUncheckedUpdateManyWithoutClassroomNestedInput
+  meetings?: Prisma.ParentMeetingClassroomUncheckedUpdateManyWithoutClassroomNestedInput
 }
 
 export type ClassroomCreateWithoutEnrollmentsInput = {
@@ -1014,6 +1047,7 @@ export type ClassroomCreateWithoutEnrollmentsInput = {
   advisor?: Prisma.UserCreateNestedOneWithoutClassroomsInput
   subjectAssignments?: Prisma.TeacherAssignmentCreateNestedManyWithoutClassroomInput
   scheduleSlots?: Prisma.ScheduleSlotCreateNestedManyWithoutClassroomInput
+  meetings?: Prisma.ParentMeetingClassroomCreateNestedManyWithoutClassroomInput
   baseRoom?: Prisma.PhysicalSpaceCreateNestedOneWithoutBaseClassroomsInput
 }
 
@@ -1031,6 +1065,7 @@ export type ClassroomUncheckedCreateWithoutEnrollmentsInput = {
   baseRoomId?: string | null
   subjectAssignments?: Prisma.TeacherAssignmentUncheckedCreateNestedManyWithoutClassroomInput
   scheduleSlots?: Prisma.ScheduleSlotUncheckedCreateNestedManyWithoutClassroomInput
+  meetings?: Prisma.ParentMeetingClassroomUncheckedCreateNestedManyWithoutClassroomInput
 }
 
 export type ClassroomCreateOrConnectWithoutEnrollmentsInput = {
@@ -1062,6 +1097,7 @@ export type ClassroomUpdateWithoutEnrollmentsInput = {
   advisor?: Prisma.UserUpdateOneWithoutClassroomsNestedInput
   subjectAssignments?: Prisma.TeacherAssignmentUpdateManyWithoutClassroomNestedInput
   scheduleSlots?: Prisma.ScheduleSlotUpdateManyWithoutClassroomNestedInput
+  meetings?: Prisma.ParentMeetingClassroomUpdateManyWithoutClassroomNestedInput
   baseRoom?: Prisma.PhysicalSpaceUpdateOneWithoutBaseClassroomsNestedInput
 }
 
@@ -1079,6 +1115,7 @@ export type ClassroomUncheckedUpdateWithoutEnrollmentsInput = {
   baseRoomId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   subjectAssignments?: Prisma.TeacherAssignmentUncheckedUpdateManyWithoutClassroomNestedInput
   scheduleSlots?: Prisma.ScheduleSlotUncheckedUpdateManyWithoutClassroomNestedInput
+  meetings?: Prisma.ParentMeetingClassroomUncheckedUpdateManyWithoutClassroomNestedInput
 }
 
 export type ClassroomCreateWithoutBaseRoomInput = {
@@ -1095,6 +1132,7 @@ export type ClassroomCreateWithoutBaseRoomInput = {
   subjectAssignments?: Prisma.TeacherAssignmentCreateNestedManyWithoutClassroomInput
   scheduleSlots?: Prisma.ScheduleSlotCreateNestedManyWithoutClassroomInput
   enrollments?: Prisma.EnrollmentCreateNestedManyWithoutClassroomInput
+  meetings?: Prisma.ParentMeetingClassroomCreateNestedManyWithoutClassroomInput
 }
 
 export type ClassroomUncheckedCreateWithoutBaseRoomInput = {
@@ -1111,6 +1149,7 @@ export type ClassroomUncheckedCreateWithoutBaseRoomInput = {
   subjectAssignments?: Prisma.TeacherAssignmentUncheckedCreateNestedManyWithoutClassroomInput
   scheduleSlots?: Prisma.ScheduleSlotUncheckedCreateNestedManyWithoutClassroomInput
   enrollments?: Prisma.EnrollmentUncheckedCreateNestedManyWithoutClassroomInput
+  meetings?: Prisma.ParentMeetingClassroomUncheckedCreateNestedManyWithoutClassroomInput
 }
 
 export type ClassroomCreateOrConnectWithoutBaseRoomInput = {
@@ -1139,6 +1178,90 @@ export type ClassroomUpdateManyWithWhereWithoutBaseRoomInput = {
   data: Prisma.XOR<Prisma.ClassroomUpdateManyMutationInput, Prisma.ClassroomUncheckedUpdateManyWithoutBaseRoomInput>
 }
 
+export type ClassroomCreateWithoutMeetingsInput = {
+  id?: string
+  level: $Enums.EducationLevel
+  shift: $Enums.Shift
+  grade: $Enums.SchoolGrade
+  section: string
+  capacity?: number
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  academicYear: Prisma.AcademicYearCreateNestedOneWithoutClassroomsInput
+  advisor?: Prisma.UserCreateNestedOneWithoutClassroomsInput
+  subjectAssignments?: Prisma.TeacherAssignmentCreateNestedManyWithoutClassroomInput
+  scheduleSlots?: Prisma.ScheduleSlotCreateNestedManyWithoutClassroomInput
+  enrollments?: Prisma.EnrollmentCreateNestedManyWithoutClassroomInput
+  baseRoom?: Prisma.PhysicalSpaceCreateNestedOneWithoutBaseClassroomsInput
+}
+
+export type ClassroomUncheckedCreateWithoutMeetingsInput = {
+  id?: string
+  academicYearId: string
+  level: $Enums.EducationLevel
+  shift: $Enums.Shift
+  grade: $Enums.SchoolGrade
+  section: string
+  capacity?: number
+  advisorId?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  baseRoomId?: string | null
+  subjectAssignments?: Prisma.TeacherAssignmentUncheckedCreateNestedManyWithoutClassroomInput
+  scheduleSlots?: Prisma.ScheduleSlotUncheckedCreateNestedManyWithoutClassroomInput
+  enrollments?: Prisma.EnrollmentUncheckedCreateNestedManyWithoutClassroomInput
+}
+
+export type ClassroomCreateOrConnectWithoutMeetingsInput = {
+  where: Prisma.ClassroomWhereUniqueInput
+  create: Prisma.XOR<Prisma.ClassroomCreateWithoutMeetingsInput, Prisma.ClassroomUncheckedCreateWithoutMeetingsInput>
+}
+
+export type ClassroomUpsertWithoutMeetingsInput = {
+  update: Prisma.XOR<Prisma.ClassroomUpdateWithoutMeetingsInput, Prisma.ClassroomUncheckedUpdateWithoutMeetingsInput>
+  create: Prisma.XOR<Prisma.ClassroomCreateWithoutMeetingsInput, Prisma.ClassroomUncheckedCreateWithoutMeetingsInput>
+  where?: Prisma.ClassroomWhereInput
+}
+
+export type ClassroomUpdateToOneWithWhereWithoutMeetingsInput = {
+  where?: Prisma.ClassroomWhereInput
+  data: Prisma.XOR<Prisma.ClassroomUpdateWithoutMeetingsInput, Prisma.ClassroomUncheckedUpdateWithoutMeetingsInput>
+}
+
+export type ClassroomUpdateWithoutMeetingsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  level?: Prisma.EnumEducationLevelFieldUpdateOperationsInput | $Enums.EducationLevel
+  shift?: Prisma.EnumShiftFieldUpdateOperationsInput | $Enums.Shift
+  grade?: Prisma.EnumSchoolGradeFieldUpdateOperationsInput | $Enums.SchoolGrade
+  section?: Prisma.StringFieldUpdateOperationsInput | string
+  capacity?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  academicYear?: Prisma.AcademicYearUpdateOneRequiredWithoutClassroomsNestedInput
+  advisor?: Prisma.UserUpdateOneWithoutClassroomsNestedInput
+  subjectAssignments?: Prisma.TeacherAssignmentUpdateManyWithoutClassroomNestedInput
+  scheduleSlots?: Prisma.ScheduleSlotUpdateManyWithoutClassroomNestedInput
+  enrollments?: Prisma.EnrollmentUpdateManyWithoutClassroomNestedInput
+  baseRoom?: Prisma.PhysicalSpaceUpdateOneWithoutBaseClassroomsNestedInput
+}
+
+export type ClassroomUncheckedUpdateWithoutMeetingsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  academicYearId?: Prisma.StringFieldUpdateOperationsInput | string
+  level?: Prisma.EnumEducationLevelFieldUpdateOperationsInput | $Enums.EducationLevel
+  shift?: Prisma.EnumShiftFieldUpdateOperationsInput | $Enums.Shift
+  grade?: Prisma.EnumSchoolGradeFieldUpdateOperationsInput | $Enums.SchoolGrade
+  section?: Prisma.StringFieldUpdateOperationsInput | string
+  capacity?: Prisma.IntFieldUpdateOperationsInput | number
+  advisorId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  baseRoomId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  subjectAssignments?: Prisma.TeacherAssignmentUncheckedUpdateManyWithoutClassroomNestedInput
+  scheduleSlots?: Prisma.ScheduleSlotUncheckedUpdateManyWithoutClassroomNestedInput
+  enrollments?: Prisma.EnrollmentUncheckedUpdateManyWithoutClassroomNestedInput
+}
+
 export type ClassroomCreateManyAdvisorInput = {
   id?: string
   academicYearId: string
@@ -1165,6 +1288,7 @@ export type ClassroomUpdateWithoutAdvisorInput = {
   subjectAssignments?: Prisma.TeacherAssignmentUpdateManyWithoutClassroomNestedInput
   scheduleSlots?: Prisma.ScheduleSlotUpdateManyWithoutClassroomNestedInput
   enrollments?: Prisma.EnrollmentUpdateManyWithoutClassroomNestedInput
+  meetings?: Prisma.ParentMeetingClassroomUpdateManyWithoutClassroomNestedInput
   baseRoom?: Prisma.PhysicalSpaceUpdateOneWithoutBaseClassroomsNestedInput
 }
 
@@ -1182,6 +1306,7 @@ export type ClassroomUncheckedUpdateWithoutAdvisorInput = {
   subjectAssignments?: Prisma.TeacherAssignmentUncheckedUpdateManyWithoutClassroomNestedInput
   scheduleSlots?: Prisma.ScheduleSlotUncheckedUpdateManyWithoutClassroomNestedInput
   enrollments?: Prisma.EnrollmentUncheckedUpdateManyWithoutClassroomNestedInput
+  meetings?: Prisma.ParentMeetingClassroomUncheckedUpdateManyWithoutClassroomNestedInput
 }
 
 export type ClassroomUncheckedUpdateManyWithoutAdvisorInput = {
@@ -1223,6 +1348,7 @@ export type ClassroomUpdateWithoutAcademicYearInput = {
   subjectAssignments?: Prisma.TeacherAssignmentUpdateManyWithoutClassroomNestedInput
   scheduleSlots?: Prisma.ScheduleSlotUpdateManyWithoutClassroomNestedInput
   enrollments?: Prisma.EnrollmentUpdateManyWithoutClassroomNestedInput
+  meetings?: Prisma.ParentMeetingClassroomUpdateManyWithoutClassroomNestedInput
   baseRoom?: Prisma.PhysicalSpaceUpdateOneWithoutBaseClassroomsNestedInput
 }
 
@@ -1240,6 +1366,7 @@ export type ClassroomUncheckedUpdateWithoutAcademicYearInput = {
   subjectAssignments?: Prisma.TeacherAssignmentUncheckedUpdateManyWithoutClassroomNestedInput
   scheduleSlots?: Prisma.ScheduleSlotUncheckedUpdateManyWithoutClassroomNestedInput
   enrollments?: Prisma.EnrollmentUncheckedUpdateManyWithoutClassroomNestedInput
+  meetings?: Prisma.ParentMeetingClassroomUncheckedUpdateManyWithoutClassroomNestedInput
 }
 
 export type ClassroomUncheckedUpdateManyWithoutAcademicYearInput = {
@@ -1282,6 +1409,7 @@ export type ClassroomUpdateWithoutBaseRoomInput = {
   subjectAssignments?: Prisma.TeacherAssignmentUpdateManyWithoutClassroomNestedInput
   scheduleSlots?: Prisma.ScheduleSlotUpdateManyWithoutClassroomNestedInput
   enrollments?: Prisma.EnrollmentUpdateManyWithoutClassroomNestedInput
+  meetings?: Prisma.ParentMeetingClassroomUpdateManyWithoutClassroomNestedInput
 }
 
 export type ClassroomUncheckedUpdateWithoutBaseRoomInput = {
@@ -1298,6 +1426,7 @@ export type ClassroomUncheckedUpdateWithoutBaseRoomInput = {
   subjectAssignments?: Prisma.TeacherAssignmentUncheckedUpdateManyWithoutClassroomNestedInput
   scheduleSlots?: Prisma.ScheduleSlotUncheckedUpdateManyWithoutClassroomNestedInput
   enrollments?: Prisma.EnrollmentUncheckedUpdateManyWithoutClassroomNestedInput
+  meetings?: Prisma.ParentMeetingClassroomUncheckedUpdateManyWithoutClassroomNestedInput
 }
 
 export type ClassroomUncheckedUpdateManyWithoutBaseRoomInput = {
@@ -1322,12 +1451,14 @@ export type ClassroomCountOutputType = {
   subjectAssignments: number
   scheduleSlots: number
   enrollments: number
+  meetings: number
 }
 
 export type ClassroomCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   subjectAssignments?: boolean | ClassroomCountOutputTypeCountSubjectAssignmentsArgs
   scheduleSlots?: boolean | ClassroomCountOutputTypeCountScheduleSlotsArgs
   enrollments?: boolean | ClassroomCountOutputTypeCountEnrollmentsArgs
+  meetings?: boolean | ClassroomCountOutputTypeCountMeetingsArgs
 }
 
 /**
@@ -1361,6 +1492,13 @@ export type ClassroomCountOutputTypeCountEnrollmentsArgs<ExtArgs extends runtime
   where?: Prisma.EnrollmentWhereInput
 }
 
+/**
+ * ClassroomCountOutputType without action
+ */
+export type ClassroomCountOutputTypeCountMeetingsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.ParentMeetingClassroomWhereInput
+}
+
 
 export type ClassroomSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -1379,6 +1517,7 @@ export type ClassroomSelect<ExtArgs extends runtime.Types.Extensions.InternalArg
   subjectAssignments?: boolean | Prisma.Classroom$subjectAssignmentsArgs<ExtArgs>
   scheduleSlots?: boolean | Prisma.Classroom$scheduleSlotsArgs<ExtArgs>
   enrollments?: boolean | Prisma.Classroom$enrollmentsArgs<ExtArgs>
+  meetings?: boolean | Prisma.Classroom$meetingsArgs<ExtArgs>
   baseRoom?: boolean | Prisma.Classroom$baseRoomArgs<ExtArgs>
   _count?: boolean | Prisma.ClassroomCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["classroom"]>
@@ -1438,6 +1577,7 @@ export type ClassroomInclude<ExtArgs extends runtime.Types.Extensions.InternalAr
   subjectAssignments?: boolean | Prisma.Classroom$subjectAssignmentsArgs<ExtArgs>
   scheduleSlots?: boolean | Prisma.Classroom$scheduleSlotsArgs<ExtArgs>
   enrollments?: boolean | Prisma.Classroom$enrollmentsArgs<ExtArgs>
+  meetings?: boolean | Prisma.Classroom$meetingsArgs<ExtArgs>
   baseRoom?: boolean | Prisma.Classroom$baseRoomArgs<ExtArgs>
   _count?: boolean | Prisma.ClassroomCountOutputTypeDefaultArgs<ExtArgs>
 }
@@ -1460,6 +1600,7 @@ export type $ClassroomPayload<ExtArgs extends runtime.Types.Extensions.InternalA
     subjectAssignments: Prisma.$TeacherAssignmentPayload<ExtArgs>[]
     scheduleSlots: Prisma.$ScheduleSlotPayload<ExtArgs>[]
     enrollments: Prisma.$EnrollmentPayload<ExtArgs>[]
+    meetings: Prisma.$ParentMeetingClassroomPayload<ExtArgs>[]
     baseRoom: Prisma.$PhysicalSpacePayload<ExtArgs> | null
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
@@ -1873,6 +2014,7 @@ export interface Prisma__ClassroomClient<T, Null = never, ExtArgs extends runtim
   subjectAssignments<T extends Prisma.Classroom$subjectAssignmentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Classroom$subjectAssignmentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$TeacherAssignmentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   scheduleSlots<T extends Prisma.Classroom$scheduleSlotsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Classroom$scheduleSlotsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ScheduleSlotPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   enrollments<T extends Prisma.Classroom$enrollmentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Classroom$enrollmentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$EnrollmentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  meetings<T extends Prisma.Classroom$meetingsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Classroom$meetingsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ParentMeetingClassroomPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   baseRoom<T extends Prisma.Classroom$baseRoomArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Classroom$baseRoomArgs<ExtArgs>>): Prisma.Prisma__PhysicalSpaceClient<runtime.Types.Result.GetResult<Prisma.$PhysicalSpacePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
@@ -2403,6 +2545,30 @@ export type Classroom$enrollmentsArgs<ExtArgs extends runtime.Types.Extensions.I
   take?: number
   skip?: number
   distinct?: Prisma.EnrollmentScalarFieldEnum | Prisma.EnrollmentScalarFieldEnum[]
+}
+
+/**
+ * Classroom.meetings
+ */
+export type Classroom$meetingsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ParentMeetingClassroom
+   */
+  select?: Prisma.ParentMeetingClassroomSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the ParentMeetingClassroom
+   */
+  omit?: Prisma.ParentMeetingClassroomOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ParentMeetingClassroomInclude<ExtArgs> | null
+  where?: Prisma.ParentMeetingClassroomWhereInput
+  orderBy?: Prisma.ParentMeetingClassroomOrderByWithRelationInput | Prisma.ParentMeetingClassroomOrderByWithRelationInput[]
+  cursor?: Prisma.ParentMeetingClassroomWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.ParentMeetingClassroomScalarFieldEnum | Prisma.ParentMeetingClassroomScalarFieldEnum[]
 }
 
 /**

@@ -50,6 +50,8 @@ describe("Recordatorio de la víspera", () => {
       schoolEvent: { findMany: jest.fn().mockResolvedValue([]) },
       holiday: { findMany: jest.fn().mockResolvedValue([]) },
       agendaItem: { findMany: jest.fn().mockResolvedValue([]) },
+      parentMeeting: { findMany: jest.fn().mockResolvedValue([]) },
+      guardian: { findMany: jest.fn().mockResolvedValue([]) },
       continuousAssessmentItem: { findMany: jest.fn().mockResolvedValue([]) },
       calendarSeason: { findMany: jest.fn().mockResolvedValue([]) },
       trimester: { findFirst: jest.fn().mockResolvedValue(null) },
@@ -108,6 +110,36 @@ describe("Recordatorio de la víspera", () => {
     expect(sentTo("portero")).toMatchObject({
       title: "Mañana no hay clases",
       message: "Jueves 4 de junio: Corpus Christi.",
+    });
+  });
+
+  it("recuerda la reunión de padres solo a los tutores convocados", async () => {
+    prisma.parentMeeting.findMany.mockResolvedValue([
+      {
+        id: "m",
+        academicYearId: "y",
+        title: "Entrega de notas",
+        time: "18:00",
+        place: "Salón",
+        byClassroom: false,
+        classrooms: [],
+        replies: [{ guardianId: "g2" }],
+      },
+    ]);
+    prisma.guardian.findMany.mockResolvedValue([{ id: "g1" }]);
+    const guardian = (id: string) => ({
+      id,
+      role: { name: "PADRE" },
+      guardian: { id, students: [] },
+    });
+    prisma.user.findMany.mockResolvedValue([guardian("g1"), guardian("g2")]);
+    expect(await service.sendWhenDue()).toBe(1);
+    expect(sentTo("g1")).toMatchObject({
+      title: "Mañana: reunión de padres, Entrega de notas",
+      message: "Jueves 4 de junio: 18:00, Salón.",
+    });
+    expect(prisma.guardian.findMany.mock.calls[0][0].where.id).toEqual({
+      notIn: ["g2"],
     });
   });
 

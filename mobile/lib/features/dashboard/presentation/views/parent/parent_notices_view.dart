@@ -6,13 +6,15 @@ import 'package:uecg_app/core/widgets/app_state_views.dart';
 import 'package:uecg_app/core/widgets/reveal.dart';
 import 'package:uecg_app/core/widgets/skeleton.dart';
 import 'package:uecg_app/features/dashboard/presentation/providers/discipline_provider.dart';
+import 'package:uecg_app/features/dashboard/presentation/providers/parent_meetings_provider.dart';
 import 'package:uecg_app/features/dashboard/presentation/utils/time_utils.dart';
 import 'package:uecg_app/features/dashboard/presentation/widgets/attendance_widgets.dart';
+import 'package:uecg_app/features/dashboard/presentation/widgets/meeting_card.dart';
 import 'package:uecg_app/features/notifications/data/models/notification_model.dart';
 import 'package:uecg_app/features/notifications/presentation/providers/notifications_provider.dart';
 import 'package:uecg_app/features/notifications/presentation/widgets/notifications_sheet.dart';
 
-/// Avisos: citaciones de Regencia (con confirmación) y notificaciones recientes.
+/// Avisos: reuniones de padres y citaciones de Regencia (con confirmación), y notificaciones recientes.
 class ParentNoticesView extends ConsumerWidget {
   const ParentNoticesView({super.key});
 
@@ -21,17 +23,37 @@ class ParentNoticesView extends ConsumerWidget {
     final textTheme = Theme.of(context).textTheme;
     final citations = ref.watch(parentCitationsProvider);
     final notifications = ref.watch(notificationsProvider);
+    final meetings = ref.watch(parentMeetingsProvider);
 
     return RefreshIndicator(
       color: AppTheme.swissBlue,
       onRefresh: () async {
         ref.invalidate(parentCitationsProvider);
+        ref.invalidate(parentMeetingsProvider);
         await ref.read(notificationsProvider.notifier).refresh();
       },
       child: ListView(
         physics: const AlwaysScrollableScrollPhysics(),
         padding: const EdgeInsets.fromLTRB(24, 16, 24, 32),
         children: [
+          Text('REUNIONES DE PADRES', style: textTheme.labelSmall),
+          const SizedBox(height: 12),
+          meetings.when(
+            loading: () => const SkeletonCard(lines: 3),
+            error: (error, _) => AppErrorState(
+              message: apiErrorMessage(error, 'No se pudieron cargar las reuniones.'),
+              onRetry: () => ref.invalidate(parentMeetingsProvider),
+            ),
+            data: (items) => items.isEmpty
+                ? const EmptyLine(icon: Icons.groups_outlined, text: 'No hay reuniones próximas.')
+                : Column(
+                    children: [
+                      for (final (i, m) in items.indexed)
+                        Reveal(key: ValueKey(m.id), index: i.clamp(0, 8).toInt(), child: MeetingCard(meeting: m)),
+                    ],
+                  ),
+          ),
+          const SizedBox(height: 24),
           Text('CITACIONES', style: textTheme.labelSmall),
           const SizedBox(height: 12),
           citations.when(

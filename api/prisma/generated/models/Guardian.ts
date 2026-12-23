@@ -265,6 +265,7 @@ export type GuardianWhereInput = {
   students?: Prisma.StudentGuardianListRelationFilter
   temporaryPasses?: Prisma.TemporaryPickupPassListRelationFilter
   citations?: Prisma.ParentCitationListRelationFilter
+  meetingReplies?: Prisma.ParentMeetingReplyListRelationFilter
   user?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
 }
 
@@ -287,6 +288,7 @@ export type GuardianOrderByWithRelationInput = {
   students?: Prisma.StudentGuardianOrderByRelationAggregateInput
   temporaryPasses?: Prisma.TemporaryPickupPassOrderByRelationAggregateInput
   citations?: Prisma.ParentCitationOrderByRelationAggregateInput
+  meetingReplies?: Prisma.ParentMeetingReplyOrderByRelationAggregateInput
   user?: Prisma.UserOrderByWithRelationInput
 }
 
@@ -312,6 +314,7 @@ export type GuardianWhereUniqueInput = Prisma.AtLeast<{
   students?: Prisma.StudentGuardianListRelationFilter
   temporaryPasses?: Prisma.TemporaryPickupPassListRelationFilter
   citations?: Prisma.ParentCitationListRelationFilter
+  meetingReplies?: Prisma.ParentMeetingReplyListRelationFilter
   user?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
 }, "id" | "ciHash">
 
@@ -376,6 +379,7 @@ export type GuardianCreateInput = {
   students?: Prisma.StudentGuardianCreateNestedManyWithoutGuardianInput
   temporaryPasses?: Prisma.TemporaryPickupPassCreateNestedManyWithoutRequestedByGuardianInput
   citations?: Prisma.ParentCitationCreateNestedManyWithoutGuardianInput
+  meetingReplies?: Prisma.ParentMeetingReplyCreateNestedManyWithoutGuardianInput
   user?: Prisma.UserCreateNestedOneWithoutGuardianInput
 }
 
@@ -398,6 +402,7 @@ export type GuardianUncheckedCreateInput = {
   students?: Prisma.StudentGuardianUncheckedCreateNestedManyWithoutGuardianInput
   temporaryPasses?: Prisma.TemporaryPickupPassUncheckedCreateNestedManyWithoutRequestedByGuardianInput
   citations?: Prisma.ParentCitationUncheckedCreateNestedManyWithoutGuardianInput
+  meetingReplies?: Prisma.ParentMeetingReplyUncheckedCreateNestedManyWithoutGuardianInput
   user?: Prisma.UserUncheckedCreateNestedOneWithoutGuardianInput
 }
 
@@ -420,6 +425,7 @@ export type GuardianUpdateInput = {
   students?: Prisma.StudentGuardianUpdateManyWithoutGuardianNestedInput
   temporaryPasses?: Prisma.TemporaryPickupPassUpdateManyWithoutRequestedByGuardianNestedInput
   citations?: Prisma.ParentCitationUpdateManyWithoutGuardianNestedInput
+  meetingReplies?: Prisma.ParentMeetingReplyUpdateManyWithoutGuardianNestedInput
   user?: Prisma.UserUpdateOneWithoutGuardianNestedInput
 }
 
@@ -442,6 +448,7 @@ export type GuardianUncheckedUpdateInput = {
   students?: Prisma.StudentGuardianUncheckedUpdateManyWithoutGuardianNestedInput
   temporaryPasses?: Prisma.TemporaryPickupPassUncheckedUpdateManyWithoutRequestedByGuardianNestedInput
   citations?: Prisma.ParentCitationUncheckedUpdateManyWithoutGuardianNestedInput
+  meetingReplies?: Prisma.ParentMeetingReplyUncheckedUpdateManyWithoutGuardianNestedInput
   user?: Prisma.UserUncheckedUpdateOneWithoutGuardianNestedInput
 }
 
@@ -593,6 +600,20 @@ export type GuardianUpdateOneRequiredWithoutStudentsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.GuardianUpdateToOneWithWhereWithoutStudentsInput, Prisma.GuardianUpdateWithoutStudentsInput>, Prisma.GuardianUncheckedUpdateWithoutStudentsInput>
 }
 
+export type GuardianCreateNestedOneWithoutMeetingRepliesInput = {
+  create?: Prisma.XOR<Prisma.GuardianCreateWithoutMeetingRepliesInput, Prisma.GuardianUncheckedCreateWithoutMeetingRepliesInput>
+  connectOrCreate?: Prisma.GuardianCreateOrConnectWithoutMeetingRepliesInput
+  connect?: Prisma.GuardianWhereUniqueInput
+}
+
+export type GuardianUpdateOneRequiredWithoutMeetingRepliesNestedInput = {
+  create?: Prisma.XOR<Prisma.GuardianCreateWithoutMeetingRepliesInput, Prisma.GuardianUncheckedCreateWithoutMeetingRepliesInput>
+  connectOrCreate?: Prisma.GuardianCreateOrConnectWithoutMeetingRepliesInput
+  upsert?: Prisma.GuardianUpsertWithoutMeetingRepliesInput
+  connect?: Prisma.GuardianWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.GuardianUpdateToOneWithWhereWithoutMeetingRepliesInput, Prisma.GuardianUpdateWithoutMeetingRepliesInput>, Prisma.GuardianUncheckedUpdateWithoutMeetingRepliesInput>
+}
+
 export type GuardianCreateNestedOneWithoutTemporaryPassesInput = {
   create?: Prisma.XOR<Prisma.GuardianCreateWithoutTemporaryPassesInput, Prisma.GuardianUncheckedCreateWithoutTemporaryPassesInput>
   connectOrCreate?: Prisma.GuardianCreateOrConnectWithoutTemporaryPassesInput
@@ -642,6 +663,7 @@ export type GuardianCreateWithoutUserInput = {
   students?: Prisma.StudentGuardianCreateNestedManyWithoutGuardianInput
   temporaryPasses?: Prisma.TemporaryPickupPassCreateNestedManyWithoutRequestedByGuardianInput
   citations?: Prisma.ParentCitationCreateNestedManyWithoutGuardianInput
+  meetingReplies?: Prisma.ParentMeetingReplyCreateNestedManyWithoutGuardianInput
 }
 
 export type GuardianUncheckedCreateWithoutUserInput = {
@@ -663,6 +685,7 @@ export type GuardianUncheckedCreateWithoutUserInput = {
   students?: Prisma.StudentGuardianUncheckedCreateNestedManyWithoutGuardianInput
   temporaryPasses?: Prisma.TemporaryPickupPassUncheckedCreateNestedManyWithoutRequestedByGuardianInput
   citations?: Prisma.ParentCitationUncheckedCreateNestedManyWithoutGuardianInput
+  meetingReplies?: Prisma.ParentMeetingReplyUncheckedCreateNestedManyWithoutGuardianInput
 }
 
 export type GuardianCreateOrConnectWithoutUserInput = {
@@ -700,6 +723,7 @@ export type GuardianUpdateWithoutUserInput = {
   students?: Prisma.StudentGuardianUpdateManyWithoutGuardianNestedInput
   temporaryPasses?: Prisma.TemporaryPickupPassUpdateManyWithoutRequestedByGuardianNestedInput
   citations?: Prisma.ParentCitationUpdateManyWithoutGuardianNestedInput
+  meetingReplies?: Prisma.ParentMeetingReplyUpdateManyWithoutGuardianNestedInput
 }
 
 export type GuardianUncheckedUpdateWithoutUserInput = {
@@ -721,6 +745,7 @@ export type GuardianUncheckedUpdateWithoutUserInput = {
   students?: Prisma.StudentGuardianUncheckedUpdateManyWithoutGuardianNestedInput
   temporaryPasses?: Prisma.TemporaryPickupPassUncheckedUpdateManyWithoutRequestedByGuardianNestedInput
   citations?: Prisma.ParentCitationUncheckedUpdateManyWithoutGuardianNestedInput
+  meetingReplies?: Prisma.ParentMeetingReplyUncheckedUpdateManyWithoutGuardianNestedInput
 }
 
 export type GuardianCreateWithoutStudentsInput = {
@@ -741,6 +766,7 @@ export type GuardianCreateWithoutStudentsInput = {
   ciHash?: string | null
   temporaryPasses?: Prisma.TemporaryPickupPassCreateNestedManyWithoutRequestedByGuardianInput
   citations?: Prisma.ParentCitationCreateNestedManyWithoutGuardianInput
+  meetingReplies?: Prisma.ParentMeetingReplyCreateNestedManyWithoutGuardianInput
   user?: Prisma.UserCreateNestedOneWithoutGuardianInput
 }
 
@@ -762,6 +788,7 @@ export type GuardianUncheckedCreateWithoutStudentsInput = {
   ciHash?: string | null
   temporaryPasses?: Prisma.TemporaryPickupPassUncheckedCreateNestedManyWithoutRequestedByGuardianInput
   citations?: Prisma.ParentCitationUncheckedCreateNestedManyWithoutGuardianInput
+  meetingReplies?: Prisma.ParentMeetingReplyUncheckedCreateNestedManyWithoutGuardianInput
   user?: Prisma.UserUncheckedCreateNestedOneWithoutGuardianInput
 }
 
@@ -799,6 +826,7 @@ export type GuardianUpdateWithoutStudentsInput = {
   ciHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   temporaryPasses?: Prisma.TemporaryPickupPassUpdateManyWithoutRequestedByGuardianNestedInput
   citations?: Prisma.ParentCitationUpdateManyWithoutGuardianNestedInput
+  meetingReplies?: Prisma.ParentMeetingReplyUpdateManyWithoutGuardianNestedInput
   user?: Prisma.UserUpdateOneWithoutGuardianNestedInput
 }
 
@@ -818,6 +846,111 @@ export type GuardianUncheckedUpdateWithoutStudentsInput = {
   institution?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   ci?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   ciHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  temporaryPasses?: Prisma.TemporaryPickupPassUncheckedUpdateManyWithoutRequestedByGuardianNestedInput
+  citations?: Prisma.ParentCitationUncheckedUpdateManyWithoutGuardianNestedInput
+  meetingReplies?: Prisma.ParentMeetingReplyUncheckedUpdateManyWithoutGuardianNestedInput
+  user?: Prisma.UserUncheckedUpdateOneWithoutGuardianNestedInput
+}
+
+export type GuardianCreateWithoutMeetingRepliesInput = {
+  id?: string
+  complement?: string | null
+  expedition?: string | null
+  lastNamePaterno?: string | null
+  lastNameMaterno?: string | null
+  names: string
+  occupation?: string | null
+  educationLevel?: string | null
+  phone?: string | null
+  language?: string | null
+  birthDate?: Date | string | null
+  jobTitle?: string | null
+  institution?: string | null
+  ci?: string | null
+  ciHash?: string | null
+  students?: Prisma.StudentGuardianCreateNestedManyWithoutGuardianInput
+  temporaryPasses?: Prisma.TemporaryPickupPassCreateNestedManyWithoutRequestedByGuardianInput
+  citations?: Prisma.ParentCitationCreateNestedManyWithoutGuardianInput
+  user?: Prisma.UserCreateNestedOneWithoutGuardianInput
+}
+
+export type GuardianUncheckedCreateWithoutMeetingRepliesInput = {
+  id?: string
+  complement?: string | null
+  expedition?: string | null
+  lastNamePaterno?: string | null
+  lastNameMaterno?: string | null
+  names: string
+  occupation?: string | null
+  educationLevel?: string | null
+  phone?: string | null
+  language?: string | null
+  birthDate?: Date | string | null
+  jobTitle?: string | null
+  institution?: string | null
+  ci?: string | null
+  ciHash?: string | null
+  students?: Prisma.StudentGuardianUncheckedCreateNestedManyWithoutGuardianInput
+  temporaryPasses?: Prisma.TemporaryPickupPassUncheckedCreateNestedManyWithoutRequestedByGuardianInput
+  citations?: Prisma.ParentCitationUncheckedCreateNestedManyWithoutGuardianInput
+  user?: Prisma.UserUncheckedCreateNestedOneWithoutGuardianInput
+}
+
+export type GuardianCreateOrConnectWithoutMeetingRepliesInput = {
+  where: Prisma.GuardianWhereUniqueInput
+  create: Prisma.XOR<Prisma.GuardianCreateWithoutMeetingRepliesInput, Prisma.GuardianUncheckedCreateWithoutMeetingRepliesInput>
+}
+
+export type GuardianUpsertWithoutMeetingRepliesInput = {
+  update: Prisma.XOR<Prisma.GuardianUpdateWithoutMeetingRepliesInput, Prisma.GuardianUncheckedUpdateWithoutMeetingRepliesInput>
+  create: Prisma.XOR<Prisma.GuardianCreateWithoutMeetingRepliesInput, Prisma.GuardianUncheckedCreateWithoutMeetingRepliesInput>
+  where?: Prisma.GuardianWhereInput
+}
+
+export type GuardianUpdateToOneWithWhereWithoutMeetingRepliesInput = {
+  where?: Prisma.GuardianWhereInput
+  data: Prisma.XOR<Prisma.GuardianUpdateWithoutMeetingRepliesInput, Prisma.GuardianUncheckedUpdateWithoutMeetingRepliesInput>
+}
+
+export type GuardianUpdateWithoutMeetingRepliesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  complement?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  expedition?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastNamePaterno?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastNameMaterno?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  names?: Prisma.StringFieldUpdateOperationsInput | string
+  occupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  educationLevel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  language?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  birthDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  jobTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  institution?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ci?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ciHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  students?: Prisma.StudentGuardianUpdateManyWithoutGuardianNestedInput
+  temporaryPasses?: Prisma.TemporaryPickupPassUpdateManyWithoutRequestedByGuardianNestedInput
+  citations?: Prisma.ParentCitationUpdateManyWithoutGuardianNestedInput
+  user?: Prisma.UserUpdateOneWithoutGuardianNestedInput
+}
+
+export type GuardianUncheckedUpdateWithoutMeetingRepliesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  complement?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  expedition?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastNamePaterno?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastNameMaterno?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  names?: Prisma.StringFieldUpdateOperationsInput | string
+  occupation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  educationLevel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  language?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  birthDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  jobTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  institution?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ci?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ciHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  students?: Prisma.StudentGuardianUncheckedUpdateManyWithoutGuardianNestedInput
   temporaryPasses?: Prisma.TemporaryPickupPassUncheckedUpdateManyWithoutRequestedByGuardianNestedInput
   citations?: Prisma.ParentCitationUncheckedUpdateManyWithoutGuardianNestedInput
   user?: Prisma.UserUncheckedUpdateOneWithoutGuardianNestedInput
@@ -841,6 +974,7 @@ export type GuardianCreateWithoutTemporaryPassesInput = {
   ciHash?: string | null
   students?: Prisma.StudentGuardianCreateNestedManyWithoutGuardianInput
   citations?: Prisma.ParentCitationCreateNestedManyWithoutGuardianInput
+  meetingReplies?: Prisma.ParentMeetingReplyCreateNestedManyWithoutGuardianInput
   user?: Prisma.UserCreateNestedOneWithoutGuardianInput
 }
 
@@ -862,6 +996,7 @@ export type GuardianUncheckedCreateWithoutTemporaryPassesInput = {
   ciHash?: string | null
   students?: Prisma.StudentGuardianUncheckedCreateNestedManyWithoutGuardianInput
   citations?: Prisma.ParentCitationUncheckedCreateNestedManyWithoutGuardianInput
+  meetingReplies?: Prisma.ParentMeetingReplyUncheckedCreateNestedManyWithoutGuardianInput
   user?: Prisma.UserUncheckedCreateNestedOneWithoutGuardianInput
 }
 
@@ -899,6 +1034,7 @@ export type GuardianUpdateWithoutTemporaryPassesInput = {
   ciHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   students?: Prisma.StudentGuardianUpdateManyWithoutGuardianNestedInput
   citations?: Prisma.ParentCitationUpdateManyWithoutGuardianNestedInput
+  meetingReplies?: Prisma.ParentMeetingReplyUpdateManyWithoutGuardianNestedInput
   user?: Prisma.UserUpdateOneWithoutGuardianNestedInput
 }
 
@@ -920,6 +1056,7 @@ export type GuardianUncheckedUpdateWithoutTemporaryPassesInput = {
   ciHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   students?: Prisma.StudentGuardianUncheckedUpdateManyWithoutGuardianNestedInput
   citations?: Prisma.ParentCitationUncheckedUpdateManyWithoutGuardianNestedInput
+  meetingReplies?: Prisma.ParentMeetingReplyUncheckedUpdateManyWithoutGuardianNestedInput
   user?: Prisma.UserUncheckedUpdateOneWithoutGuardianNestedInput
 }
 
@@ -941,6 +1078,7 @@ export type GuardianCreateWithoutCitationsInput = {
   ciHash?: string | null
   students?: Prisma.StudentGuardianCreateNestedManyWithoutGuardianInput
   temporaryPasses?: Prisma.TemporaryPickupPassCreateNestedManyWithoutRequestedByGuardianInput
+  meetingReplies?: Prisma.ParentMeetingReplyCreateNestedManyWithoutGuardianInput
   user?: Prisma.UserCreateNestedOneWithoutGuardianInput
 }
 
@@ -962,6 +1100,7 @@ export type GuardianUncheckedCreateWithoutCitationsInput = {
   ciHash?: string | null
   students?: Prisma.StudentGuardianUncheckedCreateNestedManyWithoutGuardianInput
   temporaryPasses?: Prisma.TemporaryPickupPassUncheckedCreateNestedManyWithoutRequestedByGuardianInput
+  meetingReplies?: Prisma.ParentMeetingReplyUncheckedCreateNestedManyWithoutGuardianInput
   user?: Prisma.UserUncheckedCreateNestedOneWithoutGuardianInput
 }
 
@@ -999,6 +1138,7 @@ export type GuardianUpdateWithoutCitationsInput = {
   ciHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   students?: Prisma.StudentGuardianUpdateManyWithoutGuardianNestedInput
   temporaryPasses?: Prisma.TemporaryPickupPassUpdateManyWithoutRequestedByGuardianNestedInput
+  meetingReplies?: Prisma.ParentMeetingReplyUpdateManyWithoutGuardianNestedInput
   user?: Prisma.UserUpdateOneWithoutGuardianNestedInput
 }
 
@@ -1020,6 +1160,7 @@ export type GuardianUncheckedUpdateWithoutCitationsInput = {
   ciHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   students?: Prisma.StudentGuardianUncheckedUpdateManyWithoutGuardianNestedInput
   temporaryPasses?: Prisma.TemporaryPickupPassUncheckedUpdateManyWithoutRequestedByGuardianNestedInput
+  meetingReplies?: Prisma.ParentMeetingReplyUncheckedUpdateManyWithoutGuardianNestedInput
   user?: Prisma.UserUncheckedUpdateOneWithoutGuardianNestedInput
 }
 
@@ -1032,12 +1173,14 @@ export type GuardianCountOutputType = {
   students: number
   temporaryPasses: number
   citations: number
+  meetingReplies: number
 }
 
 export type GuardianCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   students?: boolean | GuardianCountOutputTypeCountStudentsArgs
   temporaryPasses?: boolean | GuardianCountOutputTypeCountTemporaryPassesArgs
   citations?: boolean | GuardianCountOutputTypeCountCitationsArgs
+  meetingReplies?: boolean | GuardianCountOutputTypeCountMeetingRepliesArgs
 }
 
 /**
@@ -1071,6 +1214,13 @@ export type GuardianCountOutputTypeCountCitationsArgs<ExtArgs extends runtime.Ty
   where?: Prisma.ParentCitationWhereInput
 }
 
+/**
+ * GuardianCountOutputType without action
+ */
+export type GuardianCountOutputTypeCountMeetingRepliesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.ParentMeetingReplyWhereInput
+}
+
 
 export type GuardianSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -1091,6 +1241,7 @@ export type GuardianSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs
   students?: boolean | Prisma.Guardian$studentsArgs<ExtArgs>
   temporaryPasses?: boolean | Prisma.Guardian$temporaryPassesArgs<ExtArgs>
   citations?: boolean | Prisma.Guardian$citationsArgs<ExtArgs>
+  meetingReplies?: boolean | Prisma.Guardian$meetingRepliesArgs<ExtArgs>
   user?: boolean | Prisma.Guardian$userArgs<ExtArgs>
   _count?: boolean | Prisma.GuardianCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["guardian"]>
@@ -1154,6 +1305,7 @@ export type GuardianInclude<ExtArgs extends runtime.Types.Extensions.InternalArg
   students?: boolean | Prisma.Guardian$studentsArgs<ExtArgs>
   temporaryPasses?: boolean | Prisma.Guardian$temporaryPassesArgs<ExtArgs>
   citations?: boolean | Prisma.Guardian$citationsArgs<ExtArgs>
+  meetingReplies?: boolean | Prisma.Guardian$meetingRepliesArgs<ExtArgs>
   user?: boolean | Prisma.Guardian$userArgs<ExtArgs>
   _count?: boolean | Prisma.GuardianCountOutputTypeDefaultArgs<ExtArgs>
 }
@@ -1166,6 +1318,7 @@ export type $GuardianPayload<ExtArgs extends runtime.Types.Extensions.InternalAr
     students: Prisma.$StudentGuardianPayload<ExtArgs>[]
     temporaryPasses: Prisma.$TemporaryPickupPassPayload<ExtArgs>[]
     citations: Prisma.$ParentCitationPayload<ExtArgs>[]
+    meetingReplies: Prisma.$ParentMeetingReplyPayload<ExtArgs>[]
     user: Prisma.$UserPayload<ExtArgs> | null
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
@@ -1581,6 +1734,7 @@ export interface Prisma__GuardianClient<T, Null = never, ExtArgs extends runtime
   students<T extends Prisma.Guardian$studentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Guardian$studentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$StudentGuardianPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   temporaryPasses<T extends Prisma.Guardian$temporaryPassesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Guardian$temporaryPassesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$TemporaryPickupPassPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   citations<T extends Prisma.Guardian$citationsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Guardian$citationsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ParentCitationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  meetingReplies<T extends Prisma.Guardian$meetingRepliesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Guardian$meetingRepliesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ParentMeetingReplyPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   user<T extends Prisma.Guardian$userArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Guardian$userArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
@@ -2088,6 +2242,30 @@ export type Guardian$citationsArgs<ExtArgs extends runtime.Types.Extensions.Inte
   take?: number
   skip?: number
   distinct?: Prisma.ParentCitationScalarFieldEnum | Prisma.ParentCitationScalarFieldEnum[]
+}
+
+/**
+ * Guardian.meetingReplies
+ */
+export type Guardian$meetingRepliesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ParentMeetingReply
+   */
+  select?: Prisma.ParentMeetingReplySelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the ParentMeetingReply
+   */
+  omit?: Prisma.ParentMeetingReplyOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ParentMeetingReplyInclude<ExtArgs> | null
+  where?: Prisma.ParentMeetingReplyWhereInput
+  orderBy?: Prisma.ParentMeetingReplyOrderByWithRelationInput | Prisma.ParentMeetingReplyOrderByWithRelationInput[]
+  cursor?: Prisma.ParentMeetingReplyWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.ParentMeetingReplyScalarFieldEnum | Prisma.ParentMeetingReplyScalarFieldEnum[]
 }
 
 /**

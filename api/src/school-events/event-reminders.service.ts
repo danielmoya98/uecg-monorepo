@@ -18,6 +18,7 @@ import {
   CURRENT_ENROLLMENT,
 } from "../common/account-standing";
 import { minutesSince } from "../common/bolivia-time";
+import { invitedWhere } from "../parent-meetings/meeting-families";
 import { PrismaService } from "../prisma/prisma.service";
 import { SystemNotificationsService } from "../system-notifications/system-notifications.service";
 import {
@@ -134,7 +135,9 @@ export class EventRemindersService {
   private async notices() {
     const { date, items, yearId } = await this.tomorrow();
     const due = yearId ? await dueOn(this.prisma, yearId, date) : [];
-    if (items.length === 0 && due.length === 0) return [];
+    const meetings = yearId ? await this.meetingsOn(yearId, date) : [];
+    if (items.length === 0 && due.length === 0 && meetings.length === 0)
+      return [];
     // Egresados y tutores sin hijos inscritos ya no reciben avisos nuevos.
     const users = await this.prisma.user.findMany({
       where: {
@@ -153,6 +156,7 @@ export class EventRemindersService {
         student: { select: { enrollments: ENROLLED } },
         guardian: {
           select: {
+            id: true,
             students: {
               select: {
                 student: { select: { names: true, enrollments: ENROLLED } },
@@ -188,6 +192,10 @@ export class EventRemindersService {
         ...(guardian?.students ?? []).flatMap(({ student: child }) =>
           dueFor(child.enrollments, child.names),
         ),
+        ...(guardian
+          ? meetings.filter((m) => m.guardians.has(guardian.id))
+          : []
+        ).map((m) => m.item),
       ]);
       if (!text) return [];
       return [
@@ -202,6 +210,39 @@ export class EventRemindersService {
         },
       ];
     });
+  }
+
+  /** Reuniones de padres de ese día y a qué tutores recordarlas: no a quien avisó que no irá. */
+  private async meetingsOn(academicYearId: string, date: Date) {
+    const meetings = await this.prisma.parentMeeting.findMany({
+      where: { academicYearId, date, cancelledAt: null },
+      include: {
+        classrooms: { select: { classroomId: true } },
+        replies: { where: { attending: false }, select: { guardianId: true } },
+      },
+      orderBy: { time: "asc" },
+    });
+    return Promise.all(
+      meetings.map(async (m) => {
+        const declined = m.replies.map((r) => r.guardianId);
+        const invited = await this.prisma.guardian.findMany({
+          where: {
+            id: { notIn: declined },
+            students: {
+              some: { student: { enrollments: { some: invitedWhere(m) } } },
+            },
+          },
+          select: { id: true },
+        });
+        const item: ReminderItem = {
+          audience: "FAMILIES",
+          title: `Mañana: reunión de padres, ${m.title}`,
+          short: `Reunión de padres: ${m.title}`,
+          info: `${m.time}, ${m.place}`,
+        };
+        return { guardians: new Set(invited.map((g) => g.id)), item };
+      }),
+    );
   }
 
   private async tomorrow(): Promise<{
