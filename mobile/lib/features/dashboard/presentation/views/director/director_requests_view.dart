@@ -5,6 +5,7 @@ import 'package:uecg_app/core/network/api_error.dart';
 import 'package:uecg_app/core/theme/app_theme.dart';
 import 'package:uecg_app/core/widgets/app_state_views.dart';
 import 'package:uecg_app/core/widgets/skeleton.dart';
+import '../../../../../core/widgets/kuntur.dart';
 import '../../../data/models/director_models.dart';
 import '../../providers/director_provider.dart';
 import '../../utils/date_labels.dart';
@@ -46,7 +47,7 @@ class DirectorRequestsView extends ConsumerWidget {
               onRetry: () => ref.invalidate(provider),
             ),
             data: (_) => const AppEmptyState(
-              icon: Icons.check_circle_outline_rounded,
+              pose: KunturPose.rest,
               title: 'TODO AL DÍA',
               message: 'No hay solicitudes de este tipo por responder.',
             ),

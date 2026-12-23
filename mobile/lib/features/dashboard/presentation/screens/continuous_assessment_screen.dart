@@ -6,6 +6,7 @@ import 'package:uecg_app/core/network/api_error.dart';
 import 'package:uecg_app/core/theme/app_theme.dart';
 import 'package:uecg_app/core/widgets/app_state_views.dart';
 import 'package:uecg_app/core/widgets/skeleton.dart';
+import '../../../../core/widgets/kuntur.dart';
 import 'package:uecg_app/features/dashboard/data/models/continuous_models.dart';
 import 'package:uecg_app/features/dashboard/data/models/teacher_course_model.dart';
 import 'package:uecg_app/features/dashboard/data/models/teacher_grades_models.dart';
@@ -191,7 +192,7 @@ class _ActivitiesTab extends ConsumerWidget {
               ),
             if (board.items.isEmpty)
               const AppEmptyState(
-                icon: Icons.assignment_outlined,
+                pose: KunturPose.point,
                 title: 'Sin actividades',
                 message: 'Crea tareas o valoraciones por dimensión. La planilla del trimestre se calcula sola con el registro.',
               ),

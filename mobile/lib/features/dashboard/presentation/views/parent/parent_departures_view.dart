@@ -15,6 +15,7 @@ import 'package:uecg_app/features/dashboard/presentation/widgets/attendance_widg
 import 'package:uecg_app/features/dashboard/presentation/widgets/child_gate.dart';
 import 'package:uecg_app/features/dashboard/presentation/widgets/temporary_pass_dialog.dart';
 import 'package:uecg_app/core/widgets/read_only_banner.dart';
+import '../../../../../core/widgets/kuntur.dart';
 
 /// Salidas: pases temporales de retiro y retiro autónomo (secundaria).
 class ParentDeparturesView extends ConsumerWidget {
@@ -92,7 +93,7 @@ class ParentDeparturesView extends ConsumerWidget {
                 ),
                 data: (items) => items.isEmpty
                     ? const AppEmptyState(
-                        icon: Icons.badge_outlined,
+                        pose: KunturPose.point,
                         title: 'SIN PASES',
                         message: 'No has generado pases temporales para este estudiante.',
                       )

@@ -5,6 +5,7 @@ import 'package:uecg_app/core/theme/app_theme.dart';
 import 'package:uecg_app/core/widgets/app_state_views.dart';
 import 'package:uecg_app/core/widgets/person_avatar.dart';
 import 'package:uecg_app/core/widgets/skeleton.dart';
+import '../../../../core/widgets/kuntur.dart';
 import 'package:uecg_app/features/auth/presentation/providers/current_user_provider.dart';
 import 'package:uecg_app/features/dashboard/data/models/teacher_substitution_model.dart';
 import '../providers/teacher_requests_provider.dart';
@@ -53,7 +54,7 @@ class MySubstitutionsScreen extends ConsumerWidget {
                 padding: const EdgeInsets.all(24),
                 children: const [
                   AppEmptyState(
-                    icon: Icons.swap_horiz_rounded,
+                    pose: KunturPose.rest,
                     title: 'SIN SUPLENCIAS',
                     message: 'Cuando Dirección te asigne una suplencia, o alguien cubra tus clases, aparecerá aquí.',
                   ),

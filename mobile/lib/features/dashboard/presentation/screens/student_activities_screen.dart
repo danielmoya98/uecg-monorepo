@@ -4,6 +4,7 @@ import 'package:uecg_app/core/network/api_error.dart';
 import 'package:uecg_app/core/theme/app_theme.dart';
 import 'package:uecg_app/core/widgets/app_state_views.dart';
 import 'package:uecg_app/core/widgets/skeleton.dart';
+import '../../../../core/widgets/kuntur.dart';
 import 'package:uecg_app/features/dashboard/data/models/continuous_models.dart';
 import 'package:uecg_app/features/dashboard/presentation/providers/continuous_provider.dart';
 import 'package:uecg_app/features/dashboard/presentation/widgets/attendance_widgets.dart';
@@ -130,7 +131,7 @@ class StudentActivitiesScreen extends ConsumerWidget {
                 const SizedBox(height: 16),
                 if (data.items.isEmpty)
                   const AppEmptyState(
-                    icon: Icons.assignment_turned_in_outlined,
+                    pose: KunturPose.rest,
                     title: 'Sin actividades',
                     message: 'Aquí aparecerán las tareas que asignen los docentes.',
                   ),

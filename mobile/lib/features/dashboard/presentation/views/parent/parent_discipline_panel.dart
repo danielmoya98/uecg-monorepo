@@ -5,6 +5,7 @@ import 'package:uecg_app/core/theme/app_theme.dart';
 import 'package:uecg_app/core/widgets/app_state_views.dart';
 import 'package:uecg_app/core/widgets/reveal.dart';
 import 'package:uecg_app/core/widgets/skeleton.dart';
+import '../../../../../core/widgets/kuntur.dart';
 import 'package:uecg_app/features/dashboard/presentation/providers/guardian_providers.dart';
 import 'package:uecg_app/features/dashboard/presentation/widgets/student_discipline_sheet.dart';
 
@@ -33,7 +34,7 @@ class ParentDisciplinePanel extends ConsumerWidget {
             ),
             data: (data) => data.isClean
                 ? const AppEmptyState(
-                    icon: Icons.verified_outlined,
+                    pose: KunturPose.greet,
                     title: 'Conducta ejemplar',
                     message: 'No hay registros disciplinarios.',
                   )

@@ -5,6 +5,7 @@ import 'package:uecg_app/core/network/api_error.dart';
 import 'package:uecg_app/core/theme/app_theme.dart';
 import 'package:uecg_app/core/widgets/app_state_views.dart';
 import 'package:uecg_app/core/widgets/skeleton.dart';
+import '../../../../core/widgets/kuntur.dart';
 import '../../data/models/subject_risk_model.dart';
 import '../providers/teacher_courses_provider.dart';
 import '../utils/passing_gap.dart';
@@ -50,7 +51,7 @@ class TeacherRiskScreen extends ConsumerWidget {
             itemBuilder: (context, i) {
               if (risks.isEmpty) {
                 return const AppEmptyState(
-                  icon: Icons.check_circle_outline_rounded,
+                  pose: KunturPose.greet,
                   title: 'NADIE EN RIESGO',
                   message: 'Aquí aparecerán los estudiantes con notas bajas o que faltan seguido a tu clase.',
                 );

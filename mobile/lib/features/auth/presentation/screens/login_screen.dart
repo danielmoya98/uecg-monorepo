@@ -4,7 +4,6 @@ import 'package:go_router/go_router.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import '../../../../core/routes/role_routes.dart';
 import '../../../../core/theme/app_theme.dart';
-import '../../../../core/widgets/person_avatar.dart';
 import '../../../../core/widgets/poster.dart';
 import '../../data/remembered_accounts.dart';
 import '../providers/auth_provider.dart';
@@ -95,7 +94,6 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     return AuthPosterScaffold(
       tag: 'Acceso',
       lines: const ['HOLA', 'DE NUEVO.'],
-      people: const [PersonKind.teacher, PersonKind.girl],
       headSize: width * 0.2,
       sheet: AutofillGroup(
         child: Column(

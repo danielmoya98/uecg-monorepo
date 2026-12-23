@@ -9,6 +9,7 @@ import 'package:uecg_app/core/widgets/app_state_views.dart';
 import 'package:uecg_app/core/widgets/reveal.dart';
 import 'package:uecg_app/core/widgets/score_ring.dart';
 import 'package:uecg_app/core/widgets/skeleton.dart';
+import '../../../../../core/widgets/kuntur.dart';
 import 'package:uecg_app/features/dashboard/data/models/grade_model.dart';
 import 'package:uecg_app/features/dashboard/presentation/widgets/annual_report_sheet.dart';
 import 'package:uecg_app/features/dashboard/presentation/screens/student_activities_screen.dart';
@@ -69,7 +70,7 @@ class _StudentGradesViewState extends ConsumerState<StudentGradesView> {
         padding: const EdgeInsets.all(24),
         children: const [
           AppEmptyState(
-            icon: Icons.event_busy_outlined,
+            pose: KunturPose.think,
             title: 'SIN TRIMESTRES CONFIGURADOS',
             message: 'La gestión escolar aún no tiene trimestres habilitados.',
           ),
@@ -151,6 +152,7 @@ class _StudentGradesViewState extends ConsumerState<StudentGradesView> {
         const SizedBox(height: 20),
         if (isAnnualTab && report.promotionStatus != null) ...[
           Reveal(index: 2, child: _PromotionBanner(report: report)),
+          if (report.promotionStatus == 'RETENIDO') const SupportNote(),
           const SizedBox(height: 16),
         ],
         Reveal(

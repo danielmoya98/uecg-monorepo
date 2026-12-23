@@ -8,6 +8,7 @@ import 'package:uecg_app/core/theme/app_theme.dart';
 import 'package:uecg_app/core/widgets/app_state_views.dart';
 import 'package:uecg_app/core/widgets/reveal.dart';
 import 'package:uecg_app/core/widgets/skeleton.dart';
+import '../../../../../core/widgets/kuntur.dart';
 import 'package:uecg_app/features/dashboard/data/models/schedule_slot_model.dart';
 import 'package:uecg_app/features/dashboard/presentation/utils/time_utils.dart';
 import 'package:uecg_app/features/timetables/presentation/providers/timetables_provider.dart';
@@ -113,7 +114,7 @@ class StudentScheduleView extends ConsumerWidget {
                       key: ValueKey(selectedDay),
                       child: daySlots.isEmpty
                           ? const AppEmptyState(
-                              icon: Icons.event_available_outlined,
+                              pose: KunturPose.rest,
                               title: 'SIN CLASES ESTE DÍA',
                               message: 'No hay clases programadas para el día seleccionado.',
                             )
@@ -481,7 +482,7 @@ class ScheduleWeekGrid extends StatelessWidget {
   Widget build(BuildContext context) {
     if (slots.isEmpty) {
       return const AppEmptyState(
-        icon: Icons.event_available_outlined,
+        pose: KunturPose.think,
         title: 'SIN HORARIO',
         message: 'Aún no hay clases programadas para tu curso.',
       );

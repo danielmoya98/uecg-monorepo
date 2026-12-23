@@ -14,7 +14,7 @@
 | # | Idea | Área | Dificultad |
 |---|---|---|---|
 | 1 | ✅ Momentos clave con Kuntur (celebración a pantalla completa; hecho el 2026-12-20) | mobile + api | 6 |
-| 2 | Mascota Kuntur (✅ dibujada y animada en la app para celebrar; faltan las demás poses) | diseño | 5 (8 con arte profesional) |
+| 2 | ✅ Mascota Kuntur (todas las poses, en la app; hecho el 2026-12-23) | diseño | 5 (8 con arte profesional) |
 | 3 | Cuaderno de comunicados digital con autorizaciones firmadas | api + mobile + web | 6 |
 | 4 | ⚠️ Chat propio por curso | api + mobile + web | 8 |
 | 5 | ✅ Modo auditor: antes/después de cada dato (hecho el 2026-12-20; falta «revertir») | api + web | 6 |
@@ -81,7 +81,7 @@ Al terminar cada fase se hace un resumen y se decide si se continúa. Con la tar
 | # | Tarea | Dificultad | Sección | Estado |
 |---|---|---|---|---|
 | 17 | Landing: preinscripción informativa y posición en Google | 3 | 4 | Pendiente |
-| 18 | Las demás poses de Kuntur | 5 | 1.2 | Pendiente |
+| 18 | Las demás poses de Kuntur | 5 | 1.2 | ✅ Hecha (2026-12-23) |
 | 19 | Doble factor para Super Admin y Director | 5 | 9.1 | Pendiente |
 | 20 | Certificaciones de QA y pruebas de los flujos críticos | 5 | 5.2 y `ROADMAP_FASES_SISTEMA.md` | Pendiente |
 
@@ -101,7 +101,7 @@ Al terminar cada fase se hace un resumen y se decide si se continúa. Con la tar
 - Solo cuentan los últimos 30 días, y la subida de promedio se celebra desde 3 puntos y con promedio aprobado.
 - El docente se celebra si publicó **todas** sus notas del trimestre cerrado sin pedir prórroga.
 - Quien no promovió no ve ninguna pantalla: recibe la notificación normal del dictamen.
-- Kuntur está dibujado por código en Flutter (`mobile/lib/features/key_moments`), sin Rive ni paquetes nuevos.
+- Kuntur está dibujado por código en Flutter (`mobile/lib/core/widgets/kuntur.dart`), sin Rive ni paquetes nuevos.
 
 **Plan original:**
 
@@ -130,7 +130,18 @@ sola vez y nunca interrumpe una acción a medias.
 * **Animación (~3 s):** fondo con fundido → Kuntur entra desde abajo con un rebote, abre las alas y aparece el birrete → título y tarjetas en cascada (cada una ~80 ms después de la anterior) → confeti breve. "Ver mi resumen" abre el detalle; tocar fuera cierra.
 * **Boceto:** [pantalla "¡Promovido!"](ideas/kuntur/pantalla-promovido.svg)
 
-### 1.2 Kuntur, la mascota del colegio (dificultad 5; 8 con arte profesional)
+### 1.2 ✅ Kuntur, la mascota del colegio (dificultad 5; hecho el 2026-12-23)
+
+**Cómo quedó** (donde difiere del plan de abajo, vale esto):
+
+- Seis poses dibujadas por código en `mobile/lib/core/widgets/kuntur.dart`, sin Rive. El gesto se hace una vez y queda quieto.
+- **Saludar:** bienvenida, inicio de sesión y buenas noticias. **Descansar:** sin pendientes. **Señalar:** pantalla vacía que explica qué hacer.
+  **Pensar:** algo que aún no está listo. **Ánimo:** errores y dictamen «Retenido», con un mensaje de apoyo. **Celebrar:** solo Momentos clave.
+- Las pantallas vacías por falta de configuración (sin cursos, sin materias) conservan su ícono.
+- En la landing no aparece.
+
+**Plan original:**
+
 Elegido entre tres conceptos: Kuntur (cóndor andino), Jucu (oso andino) y Lucero (estrella).
 Ver [bocetos de conceptos](ideas/kuntur/conceptos.svg).
 

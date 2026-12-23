@@ -6,18 +6,19 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../core/services/secure_storage_service.dart';
 import '../../../../core/theme/app_theme.dart';
+import '../../../../core/widgets/kuntur.dart';
 import '../../../../core/widgets/person_avatar.dart';
 import '../../../../core/widgets/poster.dart';
 
 /// Una página del recorrido inicial: a quién le sirve la app y para qué.
 class OnboardingPage {
-  const OnboardingPage({required this.tag, required this.lines, required this.body, required this.people});
+  const OnboardingPage({required this.tag, required this.lines, required this.body, this.people = const []});
 
   final String tag;
   final List<String> lines;
   final String body;
 
-  /// Figuras 3D de la página (la primera, la más grande).
+  /// Figuras 3D de la página (la primera, la más grande). Sin ellas, saluda Kuntur.
   final List<PersonKind> people;
 }
 
@@ -27,7 +28,6 @@ const onboardingPages = <OnboardingPage>[
     tag: 'App oficial · U.E. Colegio Che Guevara',
     lines: ['TODO EL', 'COLEGIO', 'EN TU', 'CELULAR.'],
     body: 'Familias, estudiantes, docentes y portería en una sola app. Cada uno entra con su cuenta y ve solo lo suyo.',
-    people: [PersonKind.boy, PersonKind.teacher],
   ),
   OnboardingPage(
     tag: 'Para madres, padres y tutores',
@@ -212,7 +212,9 @@ class _PosterPage extends StatelessWidget {
                     ),
                     Align(
                       alignment: Alignment.bottomRight,
-                      child: PeopleCluster(people: page.people, size: figure)
+                      child: (page.people.isEmpty
+                              ? KunturFigure(pose: KunturPose.greet, size: figure * 1.15)
+                              : PeopleCluster(people: page.people, size: figure))
                           .animate(key: ValueKey('fig$index'))
                           .fade(delay: 120.ms, duration: 350.ms)
                           .scaleXY(begin: 0.85, curve: Curves.easeOutBack),

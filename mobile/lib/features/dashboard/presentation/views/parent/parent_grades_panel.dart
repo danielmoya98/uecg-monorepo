@@ -11,6 +11,7 @@ import 'package:uecg_app/core/widgets/app_state_views.dart';
 import 'package:uecg_app/core/widgets/reveal.dart';
 import 'package:uecg_app/core/widgets/score_ring.dart';
 import 'package:uecg_app/core/widgets/skeleton.dart';
+import '../../../../../core/widgets/kuntur.dart';
 import 'package:uecg_app/features/dashboard/data/models/grade_model.dart';
 import 'package:uecg_app/features/dashboard/presentation/providers/grades_provider.dart';
 import 'package:uecg_app/features/dashboard/presentation/utils/grade_insights.dart';
@@ -56,7 +57,7 @@ class _ParentGradesPanelState extends ConsumerState<ParentGradesPanel> {
     if (report.trimesters.isEmpty) {
       return ListView(padding: const EdgeInsets.all(24), children: const [
         AppEmptyState(
-          icon: Icons.menu_book_outlined,
+          pose: KunturPose.think,
           title: 'SIN TRIMESTRES',
           message: 'La gestión aún no tiene trimestres configurados.',
         ),
@@ -200,6 +201,7 @@ class _ParentGradesPanelState extends ConsumerState<ParentGradesPanel> {
               ),
             ),
           ),
+          if (report.promotionStatus == 'RETENIDO') const SupportNote(),
         ],
         const SizedBox(height: 20),
         Text(isAnnual ? 'NOTA ANUAL POR MATERIA' : 'DETALLE POR MATERIA', style: textTheme.labelSmall),

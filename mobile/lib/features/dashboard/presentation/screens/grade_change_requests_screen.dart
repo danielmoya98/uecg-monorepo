@@ -5,6 +5,7 @@ import 'package:uecg_app/core/network/api_error.dart';
 import 'package:uecg_app/core/theme/app_theme.dart';
 import 'package:uecg_app/core/widgets/app_state_views.dart';
 import 'package:uecg_app/core/widgets/skeleton.dart';
+import '../../../../core/widgets/kuntur.dart';
 import 'package:uecg_app/features/dashboard/data/models/continuous_models.dart';
 import 'package:uecg_app/features/dashboard/presentation/providers/continuous_provider.dart';
 import 'package:uecg_app/features/dashboard/presentation/widgets/attendance_widgets.dart';
@@ -36,7 +37,7 @@ class GradeChangeRequestsScreen extends ConsumerWidget {
           data: (items) => items.isEmpty
               ? ListView(padding: const EdgeInsets.all(24), children: const [
                   AppEmptyState(
-                    icon: Icons.edit_note_rounded,
+                    pose: KunturPose.point,
                     title: 'Sin solicitudes',
                     message: 'Cuando un trimestre está cerrado, pide el cambio desde la planilla del curso (ícono de lápiz junto al estudiante).',
                   ),

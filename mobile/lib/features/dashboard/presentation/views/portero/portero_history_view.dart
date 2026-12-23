@@ -4,6 +4,7 @@ import '../../../../../core/network/api_error.dart';
 import '../../../../../core/theme/app_theme.dart';
 import '../../../../../core/widgets/app_state_views.dart';
 import '../../../../../core/widgets/skeleton.dart';
+import '../../../../../core/widgets/kuntur.dart';
 import '../../../data/models/departure_models.dart';
 import '../../providers/portero_provider.dart';
 import '../../widgets/departure_sheets.dart';
@@ -190,7 +191,7 @@ class _PorteroHistoryViewState extends ConsumerState<PorteroHistoryView> {
                       padding: const EdgeInsets.all(24),
                       children: [
                         AppEmptyState(
-                          icon: Icons.door_front_door_outlined,
+                          pose: KunturPose.rest,
                           title: isToday ? 'Sin salidas hoy' : 'Sin salidas ese día',
                           message: 'Las salidas que registres aparecerán aquí con la hora y quién retiró.',
                         ),
@@ -310,7 +311,7 @@ class _HallwayList extends ConsumerWidget {
               padding: const EdgeInsets.all(24),
               children: const [
                 AppEmptyState(
-                  icon: Icons.manage_search_rounded,
+                  pose: KunturPose.point,
                   title: 'Sin controles de pasillo',
                   message: 'Los controles que hagas desde ESCANEAR › PASILLO aparecerán aquí.',
                 ),

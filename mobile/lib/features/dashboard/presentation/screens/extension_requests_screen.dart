@@ -5,6 +5,7 @@ import 'package:uecg_app/core/network/api_error.dart';
 import 'package:uecg_app/core/theme/app_theme.dart';
 import 'package:uecg_app/core/widgets/app_state_views.dart';
 import 'package:uecg_app/core/widgets/skeleton.dart';
+import '../../../../core/widgets/kuntur.dart';
 import 'package:uecg_app/features/dashboard/data/models/grade_extension_request_model.dart';
 import '../providers/teacher_courses_provider.dart';
 import '../providers/teacher_grades_provider.dart';
@@ -95,7 +96,7 @@ class ExtensionRequestsScreen extends ConsumerWidget {
                   padding: const EdgeInsets.all(24),
                   children: const [
                     AppEmptyState(
-                      icon: Icons.event_available_outlined,
+                      pose: KunturPose.rest,
                       title: 'SIN SOLICITUDES',
                       message:
                           'Si el trimestre cerró y necesitas más plazo para cargar notas, pide una prórroga a Dirección.',

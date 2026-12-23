@@ -1,17 +1,23 @@
 import 'package:flutter/material.dart';
 import '../theme/app_theme.dart';
+import 'kuntur.dart';
 import 'reveal.dart';
 
 /// Estado vacío amable y consistente.
 class AppEmptyState extends StatelessWidget {
   const AppEmptyState({
     super.key,
-    required this.icon,
+    this.icon,
+    this.pose,
     required this.title,
     this.message,
-  });
+  }) : assert(icon != null || pose != null);
 
-  final IconData icon;
+  final IconData? icon;
+
+  /// Kuntur en lugar del ícono: descansa si no hay pendientes, señala si falta hacer algo
+  /// y piensa si todavía no está listo.
+  final KunturPose? pose;
   final String title;
   final String? message;
 
@@ -29,7 +35,11 @@ class AppEmptyState extends StatelessWidget {
         ),
         child: Column(
           children: [
-            Icon(icon, size: 38, color: AppTheme.swissBlue.withValues(alpha: 0.55)),
+            if (pose != null)
+              // El título ya lo dice todo a un lector de pantalla.
+              ExcludeSemantics(child: KunturFigure(pose: pose!, size: 104))
+            else
+              Icon(icon, size: 38, color: AppTheme.swissBlue.withValues(alpha: 0.55)),
             const SizedBox(height: 14),
             Text(
               title,
@@ -72,7 +82,7 @@ class AppErrorState extends StatelessWidget {
         ),
         child: Column(
           children: [
-            Icon(Icons.cloud_off_rounded, size: 34, color: AppTheme.danger),
+            const ExcludeSemantics(child: KunturFigure(pose: KunturPose.encourage, size: 88)),
             const SizedBox(height: 12),
             Text(
               message,
@@ -103,4 +113,26 @@ class AppErrorState extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Apoyo a quien no promovió: nunca se celebra ni se dramatiza, se acompaña.
+class SupportNote extends StatelessWidget {
+  const SupportNote({super.key});
+
+  @override
+  Widget build(BuildContext context) => Padding(
+        padding: const EdgeInsets.only(top: 12),
+        child: Row(
+          children: [
+            const ExcludeSemantics(child: KunturFigure(pose: KunturPose.encourage, size: 64)),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Text(
+                'Este resultado no es el final del camino. Conversen con los docentes: el colegio acompaña la próxima gestión.',
+                style: Theme.of(context).textTheme.bodyLarge?.copyWith(fontSize: 13, height: 1.4, color: AppTheme.inkBlack),
+              ),
+            ),
+          ],
+        ),
+      );
 }

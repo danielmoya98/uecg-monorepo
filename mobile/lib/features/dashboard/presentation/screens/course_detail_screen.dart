@@ -8,6 +8,7 @@ import 'package:uecg_app/core/widgets/animated_counter.dart';
 import 'package:uecg_app/core/widgets/app_state_views.dart';
 import 'package:uecg_app/core/widgets/reveal.dart';
 import 'package:uecg_app/core/widgets/skeleton.dart';
+import '../../../../core/widgets/kuntur.dart';
 import 'package:uecg_app/features/dashboard/data/models/teacher_course_model.dart';
 import 'package:uecg_app/features/dashboard/data/models/teacher_grades_models.dart';
 import 'package:uecg_app/features/dashboard/presentation/providers/teacher_grades_provider.dart';
@@ -186,7 +187,7 @@ class _CourseDetailScreenState extends ConsumerState<CourseDetailScreen> {
             return const Padding(
               padding: EdgeInsets.all(24),
               child: AppEmptyState(
-                icon: Icons.event_busy_outlined,
+                pose: KunturPose.think,
                 title: 'SIN TRIMESTRES',
                 message: 'No hay una gestión activa con trimestres configurados.',
               ),

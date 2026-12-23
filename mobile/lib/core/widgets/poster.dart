@@ -3,6 +3,7 @@ import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
 import '../theme/app_theme.dart';
+import 'kuntur.dart';
 import 'person_avatar.dart';
 
 /// Piezas del estilo "afiche" de las pantallas de marca (onboarding, bienvenida,
@@ -363,13 +364,14 @@ class AuthPosterScaffold extends StatelessWidget {
     super.key,
     required this.tag,
     required this.lines,
-    required this.people,
+    this.people = const [],
     required this.sheet,
     this.headSize = 72,
   });
 
   final String tag;
   final List<String> lines;
+  /// Sin personas, saluda Kuntur.
   final List<PersonKind> people;
   final Widget sheet;
   final double headSize;
@@ -413,7 +415,9 @@ class AuthPosterScaffold extends StatelessWidget {
                                 .slideY(begin: 0.1, curve: Curves.easeOutCubic),
                           ),
                           const SizedBox(width: 8),
-                          PeopleCluster(people: people, size: figure)
+                          (people.isEmpty
+                                  ? KunturFigure(pose: KunturPose.greet, size: figure * 1.25)
+                                  : PeopleCluster(people: people, size: figure))
                               .animate()
                               .fade(delay: 120.ms, duration: 350.ms)
                               .scaleXY(begin: 0.85, curve: Curves.easeOutBack),

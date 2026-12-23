@@ -7,7 +7,7 @@ import '../../../core/motion/app_motion.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../dashboard/presentation/widgets/annual_report_sheet.dart';
 import '../data/key_moments_repository.dart';
-import 'kuntur.dart';
+import '../../../core/widgets/kuntur.dart';
 
 const _gold = Color(0xFFF5B301);
 const _soft = Color(0xFFC7CBF5);
