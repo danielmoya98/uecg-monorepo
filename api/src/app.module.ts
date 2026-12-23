@@ -35,6 +35,7 @@ import { SystemNotificationsModule } from './system-notifications/system-notific
 import { CalendarSeasonsModule } from './calendar-seasons/calendar-seasons.module';
 import { WebsiteModule } from './website/website.module';
 import { AgendaModule } from './agenda/agenda.module';
+import { DistrictIndicatorsModule } from './district-indicators/district-indicators.module';
 import { VisitorsModule } from './visitors/visitors.module';
 import { ParentMeetingsModule } from './parent-meetings/parent-meetings.module';
 import { WhatsappMessagesModule } from './whatsapp-messages/whatsapp-messages.module';
@@ -88,6 +89,7 @@ import { FilesModule } from './files/files.module';
     AgendaModule,
     ParentMeetingsModule,
     VisitorsModule,
+    DistrictIndicatorsModule,
     WhatsappMessagesModule,
     TeacherComplianceModule,
     GradeComparisonModule,

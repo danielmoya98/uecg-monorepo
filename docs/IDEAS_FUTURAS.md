@@ -73,7 +73,7 @@ Al terminar cada fase se hace un resumen y se decide si se continúa. Con la tar
 |---|---|---|---|---|
 | 13 | Constancia de inscripción en PDF, con QR que la valida | 5 | 9.4 | No se hace (decidido el 2026-12-23) |
 | 14 | Registro de visitantes en portería | 3 | 9.4 | ✅ Hecha (2026-12-23) |
-| 15 | Indicadores para la Distrital | 5 | 9.2 | Pendiente |
+| 15 | Indicadores para la Distrital | 5 | 9.2 | ✅ Hecha (2026-12-23) |
 | 16 | Respaldos programados de la base de datos | 5 | 9.1 | No se hace (decidido el 2026-12-23) |
 
 ### Fase 5: Cierre
@@ -385,7 +385,7 @@ dashboards de `web-admin/src/features/dashboard` y las vistas de `mobile/lib/fea
 | ✅ Cumplimiento docente: quién no tomó asistencia hoy, quién está atrasado con las notas del trimestre | 4 | Hecho el 2026-12-20, en «Cumplimiento Docente» (solo Dirección). Revisa 14 días de asistencia (una toma por bloque de periodos seguidos de la misma materia) y las notas publicadas del trimestre. No cuenta feriados, suspensiones ni los días en que nadie del turno tomó asistencia; durante una suplencia responde el suplente. Código: `api/src/teacher-compliance` |
 | ✅ Suplencias: docente ausente → sugerir suplentes con hora libre en ese bloque | 6 | Hecho el 2026-12-23, en el cajón «Relevo Temporal y Suplencias» de Asignaciones (solo Dirección). Ordena por horas libres, misma materia, mismo curso, si ya tiene clases ese día y carga. Solo sugiere: Dirección elige |
 | Fichas de acompañamiento pedagógico (visita al aula, solo texto) | 5 | Historial por docente |
-| Indicadores para la Distrital: matrícula por sexo y nivel, aprobación, abandono | 5 | Exportable |
+| ✅ Indicadores para la Distrital: matrícula por sexo, grado y nivel, aprobación, abandono | 5 | Hecha el 2026-12-23. Excel y PDF con firma; solo cantidades. El abandono sale del motivo de la baja y la aprobación, del dictamen de cierre |
 | **Delegación temporal de permisos** a un docente o un padre puntual, con vencimiento | 5-6 | ✅ Hecha (2026-12-19). Ver sección 10 |
 | ✅ Reuniones de padres con confirmación de asistencia | 5 | Hecha el 2026-12-23, sin depender del cuaderno (6.1): convoca Dirección o el asesor, el tutor confirma en la app y el panel marca quién asistió |
 
