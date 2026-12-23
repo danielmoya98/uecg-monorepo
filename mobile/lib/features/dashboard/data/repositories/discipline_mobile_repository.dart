@@ -1,4 +1,7 @@
+import 'dart:typed_data';
+
 import 'package:dio/dio.dart';
+import '../../../../core/documents/document_viewer.dart';
 import '../../../../core/network/api_client.dart';
 import '../../../../core/network/api_error.dart';
 
@@ -19,6 +22,9 @@ class ParentCitationModel {
   final String? meetingMinutes;
   final String? issuedByName;
 
+  /// Si Dirección o Regencia adjuntó un documento.
+  final bool hasDocument;
+
   ParentCitationModel({
     required this.id,
     required this.serialNumber,
@@ -35,6 +41,7 @@ class ParentCitationModel {
     this.parentNotes,
     this.meetingMinutes,
     this.issuedByName,
+    this.hasDocument = false,
   });
 
   factory ParentCitationModel.fromJson(Map<String, dynamic> json) {
@@ -63,6 +70,7 @@ class ParentCitationModel {
       parentNotes: (json['parentResponseNotes'] ?? json['parentNotes'])?.toString(),
       meetingMinutes: (json['attendanceMinutes'] ?? json['meetingMinutes'])?.toString(),
       issuedByName: issuedBy?['fullName']?.toString(),
+      hasDocument: json['documentFileId'] != null,
     );
   }
 }
@@ -93,6 +101,8 @@ class DisciplineMobileRepository {
       throw Exception('Error al cargar citaciones: $e');
     }
   }
+
+  Future<Uint8List> citationDocument(String id) => fetchDocument(_dio, '/discipline/citations/$id/document');
 
   /// Acusa recibo y confirma asistencia a la citación
   Future<ParentCitationModel> confirmCitation(

@@ -236,6 +236,8 @@ export type StoredFileWhereInput = {
   createdAt?: Prisma.DateTimeFilter<"StoredFile"> | Date | string
   uploadedBy?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
   justification?: Prisma.XOR<Prisma.AttendanceJustificationNullableScalarRelationFilter, Prisma.AttendanceJustificationWhereInput> | null
+  citation?: Prisma.XOR<Prisma.ParentCitationNullableScalarRelationFilter, Prisma.ParentCitationWhereInput> | null
+  gradeChange?: Prisma.XOR<Prisma.GradeChangeRequestNullableScalarRelationFilter, Prisma.GradeChangeRequestWhereInput> | null
   websitePhoto?: Prisma.XOR<Prisma.WebsitePhotoNullableScalarRelationFilter, Prisma.WebsitePhotoWhereInput> | null
 }
 
@@ -249,6 +251,8 @@ export type StoredFileOrderByWithRelationInput = {
   createdAt?: Prisma.SortOrder
   uploadedBy?: Prisma.UserOrderByWithRelationInput
   justification?: Prisma.AttendanceJustificationOrderByWithRelationInput
+  citation?: Prisma.ParentCitationOrderByWithRelationInput
+  gradeChange?: Prisma.GradeChangeRequestOrderByWithRelationInput
   websitePhoto?: Prisma.WebsitePhotoOrderByWithRelationInput
 }
 
@@ -265,6 +269,8 @@ export type StoredFileWhereUniqueInput = Prisma.AtLeast<{
   createdAt?: Prisma.DateTimeFilter<"StoredFile"> | Date | string
   uploadedBy?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
   justification?: Prisma.XOR<Prisma.AttendanceJustificationNullableScalarRelationFilter, Prisma.AttendanceJustificationWhereInput> | null
+  citation?: Prisma.XOR<Prisma.ParentCitationNullableScalarRelationFilter, Prisma.ParentCitationWhereInput> | null
+  gradeChange?: Prisma.XOR<Prisma.GradeChangeRequestNullableScalarRelationFilter, Prisma.GradeChangeRequestWhereInput> | null
   websitePhoto?: Prisma.XOR<Prisma.WebsitePhotoNullableScalarRelationFilter, Prisma.WebsitePhotoWhereInput> | null
 }, "id" | "storageKey">
 
@@ -305,6 +311,8 @@ export type StoredFileCreateInput = {
   createdAt?: Date | string
   uploadedBy?: Prisma.UserCreateNestedOneWithoutUploadedFilesInput
   justification?: Prisma.AttendanceJustificationCreateNestedOneWithoutDocumentFileInput
+  citation?: Prisma.ParentCitationCreateNestedOneWithoutDocumentFileInput
+  gradeChange?: Prisma.GradeChangeRequestCreateNestedOneWithoutDocumentFileInput
   websitePhoto?: Prisma.WebsitePhotoCreateNestedOneWithoutFileInput
 }
 
@@ -317,6 +325,8 @@ export type StoredFileUncheckedCreateInput = {
   uploadedById?: string | null
   createdAt?: Date | string
   justification?: Prisma.AttendanceJustificationUncheckedCreateNestedOneWithoutDocumentFileInput
+  citation?: Prisma.ParentCitationUncheckedCreateNestedOneWithoutDocumentFileInput
+  gradeChange?: Prisma.GradeChangeRequestUncheckedCreateNestedOneWithoutDocumentFileInput
   websitePhoto?: Prisma.WebsitePhotoUncheckedCreateNestedOneWithoutFileInput
 }
 
@@ -329,6 +339,8 @@ export type StoredFileUpdateInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   uploadedBy?: Prisma.UserUpdateOneWithoutUploadedFilesNestedInput
   justification?: Prisma.AttendanceJustificationUpdateOneWithoutDocumentFileNestedInput
+  citation?: Prisma.ParentCitationUpdateOneWithoutDocumentFileNestedInput
+  gradeChange?: Prisma.GradeChangeRequestUpdateOneWithoutDocumentFileNestedInput
   websitePhoto?: Prisma.WebsitePhotoUpdateOneWithoutFileNestedInput
 }
 
@@ -341,6 +353,8 @@ export type StoredFileUncheckedUpdateInput = {
   uploadedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   justification?: Prisma.AttendanceJustificationUncheckedUpdateOneWithoutDocumentFileNestedInput
+  citation?: Prisma.ParentCitationUncheckedUpdateOneWithoutDocumentFileNestedInput
+  gradeChange?: Prisma.GradeChangeRequestUncheckedUpdateOneWithoutDocumentFileNestedInput
   websitePhoto?: Prisma.WebsitePhotoUncheckedUpdateOneWithoutFileNestedInput
 }
 
@@ -489,6 +503,38 @@ export type StoredFileUpdateOneWithoutJustificationNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.StoredFileUpdateToOneWithWhereWithoutJustificationInput, Prisma.StoredFileUpdateWithoutJustificationInput>, Prisma.StoredFileUncheckedUpdateWithoutJustificationInput>
 }
 
+export type StoredFileCreateNestedOneWithoutGradeChangeInput = {
+  create?: Prisma.XOR<Prisma.StoredFileCreateWithoutGradeChangeInput, Prisma.StoredFileUncheckedCreateWithoutGradeChangeInput>
+  connectOrCreate?: Prisma.StoredFileCreateOrConnectWithoutGradeChangeInput
+  connect?: Prisma.StoredFileWhereUniqueInput
+}
+
+export type StoredFileUpdateOneWithoutGradeChangeNestedInput = {
+  create?: Prisma.XOR<Prisma.StoredFileCreateWithoutGradeChangeInput, Prisma.StoredFileUncheckedCreateWithoutGradeChangeInput>
+  connectOrCreate?: Prisma.StoredFileCreateOrConnectWithoutGradeChangeInput
+  upsert?: Prisma.StoredFileUpsertWithoutGradeChangeInput
+  disconnect?: Prisma.StoredFileWhereInput | boolean
+  delete?: Prisma.StoredFileWhereInput | boolean
+  connect?: Prisma.StoredFileWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.StoredFileUpdateToOneWithWhereWithoutGradeChangeInput, Prisma.StoredFileUpdateWithoutGradeChangeInput>, Prisma.StoredFileUncheckedUpdateWithoutGradeChangeInput>
+}
+
+export type StoredFileCreateNestedOneWithoutCitationInput = {
+  create?: Prisma.XOR<Prisma.StoredFileCreateWithoutCitationInput, Prisma.StoredFileUncheckedCreateWithoutCitationInput>
+  connectOrCreate?: Prisma.StoredFileCreateOrConnectWithoutCitationInput
+  connect?: Prisma.StoredFileWhereUniqueInput
+}
+
+export type StoredFileUpdateOneWithoutCitationNestedInput = {
+  create?: Prisma.XOR<Prisma.StoredFileCreateWithoutCitationInput, Prisma.StoredFileUncheckedCreateWithoutCitationInput>
+  connectOrCreate?: Prisma.StoredFileCreateOrConnectWithoutCitationInput
+  upsert?: Prisma.StoredFileUpsertWithoutCitationInput
+  disconnect?: Prisma.StoredFileWhereInput | boolean
+  delete?: Prisma.StoredFileWhereInput | boolean
+  connect?: Prisma.StoredFileWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.StoredFileUpdateToOneWithWhereWithoutCitationInput, Prisma.StoredFileUpdateWithoutCitationInput>, Prisma.StoredFileUncheckedUpdateWithoutCitationInput>
+}
+
 export type StoredFileCreateNestedOneWithoutWebsitePhotoInput = {
   create?: Prisma.XOR<Prisma.StoredFileCreateWithoutWebsitePhotoInput, Prisma.StoredFileUncheckedCreateWithoutWebsitePhotoInput>
   connectOrCreate?: Prisma.StoredFileCreateOrConnectWithoutWebsitePhotoInput
@@ -511,6 +557,8 @@ export type StoredFileCreateWithoutUploadedByInput = {
   size: number
   createdAt?: Date | string
   justification?: Prisma.AttendanceJustificationCreateNestedOneWithoutDocumentFileInput
+  citation?: Prisma.ParentCitationCreateNestedOneWithoutDocumentFileInput
+  gradeChange?: Prisma.GradeChangeRequestCreateNestedOneWithoutDocumentFileInput
   websitePhoto?: Prisma.WebsitePhotoCreateNestedOneWithoutFileInput
 }
 
@@ -522,6 +570,8 @@ export type StoredFileUncheckedCreateWithoutUploadedByInput = {
   size: number
   createdAt?: Date | string
   justification?: Prisma.AttendanceJustificationUncheckedCreateNestedOneWithoutDocumentFileInput
+  citation?: Prisma.ParentCitationUncheckedCreateNestedOneWithoutDocumentFileInput
+  gradeChange?: Prisma.GradeChangeRequestUncheckedCreateNestedOneWithoutDocumentFileInput
   websitePhoto?: Prisma.WebsitePhotoUncheckedCreateNestedOneWithoutFileInput
 }
 
@@ -572,6 +622,8 @@ export type StoredFileCreateWithoutJustificationInput = {
   size: number
   createdAt?: Date | string
   uploadedBy?: Prisma.UserCreateNestedOneWithoutUploadedFilesInput
+  citation?: Prisma.ParentCitationCreateNestedOneWithoutDocumentFileInput
+  gradeChange?: Prisma.GradeChangeRequestCreateNestedOneWithoutDocumentFileInput
   websitePhoto?: Prisma.WebsitePhotoCreateNestedOneWithoutFileInput
 }
 
@@ -583,6 +635,8 @@ export type StoredFileUncheckedCreateWithoutJustificationInput = {
   size: number
   uploadedById?: string | null
   createdAt?: Date | string
+  citation?: Prisma.ParentCitationUncheckedCreateNestedOneWithoutDocumentFileInput
+  gradeChange?: Prisma.GradeChangeRequestUncheckedCreateNestedOneWithoutDocumentFileInput
   websitePhoto?: Prisma.WebsitePhotoUncheckedCreateNestedOneWithoutFileInput
 }
 
@@ -610,6 +664,8 @@ export type StoredFileUpdateWithoutJustificationInput = {
   size?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   uploadedBy?: Prisma.UserUpdateOneWithoutUploadedFilesNestedInput
+  citation?: Prisma.ParentCitationUpdateOneWithoutDocumentFileNestedInput
+  gradeChange?: Prisma.GradeChangeRequestUpdateOneWithoutDocumentFileNestedInput
   websitePhoto?: Prisma.WebsitePhotoUpdateOneWithoutFileNestedInput
 }
 
@@ -621,6 +677,144 @@ export type StoredFileUncheckedUpdateWithoutJustificationInput = {
   size?: Prisma.IntFieldUpdateOperationsInput | number
   uploadedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  citation?: Prisma.ParentCitationUncheckedUpdateOneWithoutDocumentFileNestedInput
+  gradeChange?: Prisma.GradeChangeRequestUncheckedUpdateOneWithoutDocumentFileNestedInput
+  websitePhoto?: Prisma.WebsitePhotoUncheckedUpdateOneWithoutFileNestedInput
+}
+
+export type StoredFileCreateWithoutGradeChangeInput = {
+  id?: string
+  kind: string
+  storageKey: string
+  contentType: string
+  size: number
+  createdAt?: Date | string
+  uploadedBy?: Prisma.UserCreateNestedOneWithoutUploadedFilesInput
+  justification?: Prisma.AttendanceJustificationCreateNestedOneWithoutDocumentFileInput
+  citation?: Prisma.ParentCitationCreateNestedOneWithoutDocumentFileInput
+  websitePhoto?: Prisma.WebsitePhotoCreateNestedOneWithoutFileInput
+}
+
+export type StoredFileUncheckedCreateWithoutGradeChangeInput = {
+  id?: string
+  kind: string
+  storageKey: string
+  contentType: string
+  size: number
+  uploadedById?: string | null
+  createdAt?: Date | string
+  justification?: Prisma.AttendanceJustificationUncheckedCreateNestedOneWithoutDocumentFileInput
+  citation?: Prisma.ParentCitationUncheckedCreateNestedOneWithoutDocumentFileInput
+  websitePhoto?: Prisma.WebsitePhotoUncheckedCreateNestedOneWithoutFileInput
+}
+
+export type StoredFileCreateOrConnectWithoutGradeChangeInput = {
+  where: Prisma.StoredFileWhereUniqueInput
+  create: Prisma.XOR<Prisma.StoredFileCreateWithoutGradeChangeInput, Prisma.StoredFileUncheckedCreateWithoutGradeChangeInput>
+}
+
+export type StoredFileUpsertWithoutGradeChangeInput = {
+  update: Prisma.XOR<Prisma.StoredFileUpdateWithoutGradeChangeInput, Prisma.StoredFileUncheckedUpdateWithoutGradeChangeInput>
+  create: Prisma.XOR<Prisma.StoredFileCreateWithoutGradeChangeInput, Prisma.StoredFileUncheckedCreateWithoutGradeChangeInput>
+  where?: Prisma.StoredFileWhereInput
+}
+
+export type StoredFileUpdateToOneWithWhereWithoutGradeChangeInput = {
+  where?: Prisma.StoredFileWhereInput
+  data: Prisma.XOR<Prisma.StoredFileUpdateWithoutGradeChangeInput, Prisma.StoredFileUncheckedUpdateWithoutGradeChangeInput>
+}
+
+export type StoredFileUpdateWithoutGradeChangeInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  kind?: Prisma.StringFieldUpdateOperationsInput | string
+  storageKey?: Prisma.StringFieldUpdateOperationsInput | string
+  contentType?: Prisma.StringFieldUpdateOperationsInput | string
+  size?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  uploadedBy?: Prisma.UserUpdateOneWithoutUploadedFilesNestedInput
+  justification?: Prisma.AttendanceJustificationUpdateOneWithoutDocumentFileNestedInput
+  citation?: Prisma.ParentCitationUpdateOneWithoutDocumentFileNestedInput
+  websitePhoto?: Prisma.WebsitePhotoUpdateOneWithoutFileNestedInput
+}
+
+export type StoredFileUncheckedUpdateWithoutGradeChangeInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  kind?: Prisma.StringFieldUpdateOperationsInput | string
+  storageKey?: Prisma.StringFieldUpdateOperationsInput | string
+  contentType?: Prisma.StringFieldUpdateOperationsInput | string
+  size?: Prisma.IntFieldUpdateOperationsInput | number
+  uploadedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  justification?: Prisma.AttendanceJustificationUncheckedUpdateOneWithoutDocumentFileNestedInput
+  citation?: Prisma.ParentCitationUncheckedUpdateOneWithoutDocumentFileNestedInput
+  websitePhoto?: Prisma.WebsitePhotoUncheckedUpdateOneWithoutFileNestedInput
+}
+
+export type StoredFileCreateWithoutCitationInput = {
+  id?: string
+  kind: string
+  storageKey: string
+  contentType: string
+  size: number
+  createdAt?: Date | string
+  uploadedBy?: Prisma.UserCreateNestedOneWithoutUploadedFilesInput
+  justification?: Prisma.AttendanceJustificationCreateNestedOneWithoutDocumentFileInput
+  gradeChange?: Prisma.GradeChangeRequestCreateNestedOneWithoutDocumentFileInput
+  websitePhoto?: Prisma.WebsitePhotoCreateNestedOneWithoutFileInput
+}
+
+export type StoredFileUncheckedCreateWithoutCitationInput = {
+  id?: string
+  kind: string
+  storageKey: string
+  contentType: string
+  size: number
+  uploadedById?: string | null
+  createdAt?: Date | string
+  justification?: Prisma.AttendanceJustificationUncheckedCreateNestedOneWithoutDocumentFileInput
+  gradeChange?: Prisma.GradeChangeRequestUncheckedCreateNestedOneWithoutDocumentFileInput
+  websitePhoto?: Prisma.WebsitePhotoUncheckedCreateNestedOneWithoutFileInput
+}
+
+export type StoredFileCreateOrConnectWithoutCitationInput = {
+  where: Prisma.StoredFileWhereUniqueInput
+  create: Prisma.XOR<Prisma.StoredFileCreateWithoutCitationInput, Prisma.StoredFileUncheckedCreateWithoutCitationInput>
+}
+
+export type StoredFileUpsertWithoutCitationInput = {
+  update: Prisma.XOR<Prisma.StoredFileUpdateWithoutCitationInput, Prisma.StoredFileUncheckedUpdateWithoutCitationInput>
+  create: Prisma.XOR<Prisma.StoredFileCreateWithoutCitationInput, Prisma.StoredFileUncheckedCreateWithoutCitationInput>
+  where?: Prisma.StoredFileWhereInput
+}
+
+export type StoredFileUpdateToOneWithWhereWithoutCitationInput = {
+  where?: Prisma.StoredFileWhereInput
+  data: Prisma.XOR<Prisma.StoredFileUpdateWithoutCitationInput, Prisma.StoredFileUncheckedUpdateWithoutCitationInput>
+}
+
+export type StoredFileUpdateWithoutCitationInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  kind?: Prisma.StringFieldUpdateOperationsInput | string
+  storageKey?: Prisma.StringFieldUpdateOperationsInput | string
+  contentType?: Prisma.StringFieldUpdateOperationsInput | string
+  size?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  uploadedBy?: Prisma.UserUpdateOneWithoutUploadedFilesNestedInput
+  justification?: Prisma.AttendanceJustificationUpdateOneWithoutDocumentFileNestedInput
+  gradeChange?: Prisma.GradeChangeRequestUpdateOneWithoutDocumentFileNestedInput
+  websitePhoto?: Prisma.WebsitePhotoUpdateOneWithoutFileNestedInput
+}
+
+export type StoredFileUncheckedUpdateWithoutCitationInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  kind?: Prisma.StringFieldUpdateOperationsInput | string
+  storageKey?: Prisma.StringFieldUpdateOperationsInput | string
+  contentType?: Prisma.StringFieldUpdateOperationsInput | string
+  size?: Prisma.IntFieldUpdateOperationsInput | number
+  uploadedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  justification?: Prisma.AttendanceJustificationUncheckedUpdateOneWithoutDocumentFileNestedInput
+  gradeChange?: Prisma.GradeChangeRequestUncheckedUpdateOneWithoutDocumentFileNestedInput
   websitePhoto?: Prisma.WebsitePhotoUncheckedUpdateOneWithoutFileNestedInput
 }
 
@@ -633,6 +827,8 @@ export type StoredFileCreateWithoutWebsitePhotoInput = {
   createdAt?: Date | string
   uploadedBy?: Prisma.UserCreateNestedOneWithoutUploadedFilesInput
   justification?: Prisma.AttendanceJustificationCreateNestedOneWithoutDocumentFileInput
+  citation?: Prisma.ParentCitationCreateNestedOneWithoutDocumentFileInput
+  gradeChange?: Prisma.GradeChangeRequestCreateNestedOneWithoutDocumentFileInput
 }
 
 export type StoredFileUncheckedCreateWithoutWebsitePhotoInput = {
@@ -644,6 +840,8 @@ export type StoredFileUncheckedCreateWithoutWebsitePhotoInput = {
   uploadedById?: string | null
   createdAt?: Date | string
   justification?: Prisma.AttendanceJustificationUncheckedCreateNestedOneWithoutDocumentFileInput
+  citation?: Prisma.ParentCitationUncheckedCreateNestedOneWithoutDocumentFileInput
+  gradeChange?: Prisma.GradeChangeRequestUncheckedCreateNestedOneWithoutDocumentFileInput
 }
 
 export type StoredFileCreateOrConnectWithoutWebsitePhotoInput = {
@@ -671,6 +869,8 @@ export type StoredFileUpdateWithoutWebsitePhotoInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   uploadedBy?: Prisma.UserUpdateOneWithoutUploadedFilesNestedInput
   justification?: Prisma.AttendanceJustificationUpdateOneWithoutDocumentFileNestedInput
+  citation?: Prisma.ParentCitationUpdateOneWithoutDocumentFileNestedInput
+  gradeChange?: Prisma.GradeChangeRequestUpdateOneWithoutDocumentFileNestedInput
 }
 
 export type StoredFileUncheckedUpdateWithoutWebsitePhotoInput = {
@@ -682,6 +882,8 @@ export type StoredFileUncheckedUpdateWithoutWebsitePhotoInput = {
   uploadedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   justification?: Prisma.AttendanceJustificationUncheckedUpdateOneWithoutDocumentFileNestedInput
+  citation?: Prisma.ParentCitationUncheckedUpdateOneWithoutDocumentFileNestedInput
+  gradeChange?: Prisma.GradeChangeRequestUncheckedUpdateOneWithoutDocumentFileNestedInput
 }
 
 export type StoredFileCreateManyUploadedByInput = {
@@ -701,6 +903,8 @@ export type StoredFileUpdateWithoutUploadedByInput = {
   size?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   justification?: Prisma.AttendanceJustificationUpdateOneWithoutDocumentFileNestedInput
+  citation?: Prisma.ParentCitationUpdateOneWithoutDocumentFileNestedInput
+  gradeChange?: Prisma.GradeChangeRequestUpdateOneWithoutDocumentFileNestedInput
   websitePhoto?: Prisma.WebsitePhotoUpdateOneWithoutFileNestedInput
 }
 
@@ -712,6 +916,8 @@ export type StoredFileUncheckedUpdateWithoutUploadedByInput = {
   size?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   justification?: Prisma.AttendanceJustificationUncheckedUpdateOneWithoutDocumentFileNestedInput
+  citation?: Prisma.ParentCitationUncheckedUpdateOneWithoutDocumentFileNestedInput
+  gradeChange?: Prisma.GradeChangeRequestUncheckedUpdateOneWithoutDocumentFileNestedInput
   websitePhoto?: Prisma.WebsitePhotoUncheckedUpdateOneWithoutFileNestedInput
 }
 
@@ -736,6 +942,8 @@ export type StoredFileSelect<ExtArgs extends runtime.Types.Extensions.InternalAr
   createdAt?: boolean
   uploadedBy?: boolean | Prisma.StoredFile$uploadedByArgs<ExtArgs>
   justification?: boolean | Prisma.StoredFile$justificationArgs<ExtArgs>
+  citation?: boolean | Prisma.StoredFile$citationArgs<ExtArgs>
+  gradeChange?: boolean | Prisma.StoredFile$gradeChangeArgs<ExtArgs>
   websitePhoto?: boolean | Prisma.StoredFile$websitePhotoArgs<ExtArgs>
 }, ExtArgs["result"]["storedFile"]>
 
@@ -775,6 +983,8 @@ export type StoredFileOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs
 export type StoredFileInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   uploadedBy?: boolean | Prisma.StoredFile$uploadedByArgs<ExtArgs>
   justification?: boolean | Prisma.StoredFile$justificationArgs<ExtArgs>
+  citation?: boolean | Prisma.StoredFile$citationArgs<ExtArgs>
+  gradeChange?: boolean | Prisma.StoredFile$gradeChangeArgs<ExtArgs>
   websitePhoto?: boolean | Prisma.StoredFile$websitePhotoArgs<ExtArgs>
 }
 export type StoredFileIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -789,6 +999,8 @@ export type $StoredFilePayload<ExtArgs extends runtime.Types.Extensions.Internal
   objects: {
     uploadedBy: Prisma.$UserPayload<ExtArgs> | null
     justification: Prisma.$AttendanceJustificationPayload<ExtArgs> | null
+    citation: Prisma.$ParentCitationPayload<ExtArgs> | null
+    gradeChange: Prisma.$GradeChangeRequestPayload<ExtArgs> | null
     websitePhoto: Prisma.$WebsitePhotoPayload<ExtArgs> | null
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
@@ -1195,6 +1407,8 @@ export interface Prisma__StoredFileClient<T, Null = never, ExtArgs extends runti
   readonly [Symbol.toStringTag]: "PrismaPromise"
   uploadedBy<T extends Prisma.StoredFile$uploadedByArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.StoredFile$uploadedByArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   justification<T extends Prisma.StoredFile$justificationArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.StoredFile$justificationArgs<ExtArgs>>): Prisma.Prisma__AttendanceJustificationClient<runtime.Types.Result.GetResult<Prisma.$AttendanceJustificationPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  citation<T extends Prisma.StoredFile$citationArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.StoredFile$citationArgs<ExtArgs>>): Prisma.Prisma__ParentCitationClient<runtime.Types.Result.GetResult<Prisma.$ParentCitationPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  gradeChange<T extends Prisma.StoredFile$gradeChangeArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.StoredFile$gradeChangeArgs<ExtArgs>>): Prisma.Prisma__GradeChangeRequestClient<runtime.Types.Result.GetResult<Prisma.$GradeChangeRequestPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   websitePhoto<T extends Prisma.StoredFile$websitePhotoArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.StoredFile$websitePhotoArgs<ExtArgs>>): Prisma.Prisma__WebsitePhotoClient<runtime.Types.Result.GetResult<Prisma.$WebsitePhotoPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
@@ -1668,6 +1882,44 @@ export type StoredFile$justificationArgs<ExtArgs extends runtime.Types.Extension
    */
   include?: Prisma.AttendanceJustificationInclude<ExtArgs> | null
   where?: Prisma.AttendanceJustificationWhereInput
+}
+
+/**
+ * StoredFile.citation
+ */
+export type StoredFile$citationArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ParentCitation
+   */
+  select?: Prisma.ParentCitationSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the ParentCitation
+   */
+  omit?: Prisma.ParentCitationOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ParentCitationInclude<ExtArgs> | null
+  where?: Prisma.ParentCitationWhereInput
+}
+
+/**
+ * StoredFile.gradeChange
+ */
+export type StoredFile$gradeChangeArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the GradeChangeRequest
+   */
+  select?: Prisma.GradeChangeRequestSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the GradeChangeRequest
+   */
+  omit?: Prisma.GradeChangeRequestOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.GradeChangeRequestInclude<ExtArgs> | null
+  where?: Prisma.GradeChangeRequestWhereInput
 }
 
 /**

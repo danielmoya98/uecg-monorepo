@@ -11,8 +11,17 @@ import {
   Req,
   HttpCode,
   HttpStatus,
+  Delete,
+  ParseUUIDPipe,
+  Res,
+  UploadedFile,
+  UseInterceptors,
 } from '@nestjs/common';
-import { ApiTags, ApiOperation, ApiCookieAuth } from '@nestjs/swagger';
+import type { Response } from 'express';
+import { documentUpload } from '../files/document';
+import { type AuthRequest, DocumentsService } from '../files/documents.service';
+import { FilesService } from '../files/files.service';
+import { ApiTags, ApiOperation, ApiCookieAuth, ApiConsumes } from '@nestjs/swagger';
 import { AuthGuard } from '@nestjs/passport';
 import { PermissionsGuard } from '../auth/guards/permissions.guard';
 import { RequirePermissions } from '../auth/decorators/permissions.decorator';
@@ -32,7 +41,11 @@ import {
 @UseGuards(AuthGuard('jwt'), PermissionsGuard)
 @Controller('discipline')
 export class DisciplineController {
-  constructor(private readonly disciplineService: DisciplineService) {}
+  constructor(
+    private readonly disciplineService: DisciplineService,
+    private readonly files: FilesService,
+    private readonly documents: DocumentsService,
+  ) {}
 
   // ==========================================
   // KÁRDEX DISCIPLINARIO
@@ -96,10 +109,43 @@ export class DisciplineController {
 
   @Post('citations')
   @RequirePermissions(SystemPermissions.MANAGE_ALL_DISCIPLINE)
+  @UseInterceptors(documentUpload())
+  @ApiConsumes('application/json', 'multipart/form-data')
   @HttpCode(HttpStatus.CREATED)
   @ApiOperation({ summary: 'Emite una citación digital formal para los padres' })
-  createCitation(@Body() dto: CreateParentCitationDto, @Req() req: any) {
-    return this.disciplineService.createParentCitation(dto, req.user.userId);
+  createCitation(
+    @Body() dto: CreateParentCitationDto,
+    @Req() req: AuthRequest,
+    @UploadedFile() file?: Express.Multer.File,
+  ) {
+    const { userId } = req.user;
+    return this.disciplineService.createParentCitation(
+      dto,
+      userId,
+      file && (() => this.files.save('CITATION', file.buffer, userId)),
+    );
+  }
+
+  // Sin permiso en la ruta: también lo abre el tutor. Quién puede verlo se decide en el servicio.
+  @Get('citations/:id/document')
+  @ApiOperation({ summary: 'Abre el documento adjunto de una citación' })
+  async openCitationDocument(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Req() req: AuthRequest,
+    @Res() res: Response,
+  ) {
+    return this.documents.send(await this.disciplineService.citationDocumentId(id, req.user), req, res, {
+      category: 'DISCIPLINA',
+      action: 'CITATION_DOCUMENT_OPEN',
+      description: 'Abrió el documento de una citación',
+    });
+  }
+
+  @Delete('citations/:id/document')
+  @RequirePermissions(SystemPermissions.MANAGE_ALL_DISCIPLINE)
+  @ApiOperation({ summary: 'Elimina el documento adjunto; la citación se conserva' })
+  async removeCitationDocument(@Param('id', ParseUUIDPipe) id: string, @Req() req: AuthRequest) {
+    return this.documents.remove(await this.disciplineService.citationDocumentId(id, req.user));
   }
 
   @Get('citations')

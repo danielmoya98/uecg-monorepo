@@ -5780,7 +5780,8 @@ export const GradeChangeRequestScalarFieldEnum = {
   status: 'status',
   resolvedAt: 'resolvedAt',
   rejectionReason: 'rejectionReason',
-  createdAt: 'createdAt'
+  createdAt: 'createdAt',
+  documentFileId: 'documentFileId'
 } as const
 
 export type GradeChangeRequestScalarFieldEnum = (typeof GradeChangeRequestScalarFieldEnum)[keyof typeof GradeChangeRequestScalarFieldEnum]
@@ -5974,7 +5975,8 @@ export const ParentCitationScalarFieldEnum = {
   attendanceMinutes: 'attendanceMinutes',
   attendedAt: 'attendedAt',
   createdAt: 'createdAt',
-  updatedAt: 'updatedAt'
+  updatedAt: 'updatedAt',
+  documentFileId: 'documentFileId'
 } as const
 
 export type ParentCitationScalarFieldEnum = (typeof ParentCitationScalarFieldEnum)[keyof typeof ParentCitationScalarFieldEnum]

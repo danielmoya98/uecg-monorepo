@@ -248,6 +248,13 @@ export const GradesService = {
     return response.data.data !== undefined ? response.data.data : response.data
   },
 
+  getChangeRequestDocument: async (id: string): Promise<Blob> =>
+    (await api.get(`/grades/change-requests/${id}/document`, { responseType: 'blob' })).data,
+
+  removeChangeRequestDocument: async (id: string) => {
+    await api.delete(`/grades/change-requests/${id}/document`)
+  },
+
   resolveChangeRequest: async (
     requestId: string,
     status: 'APPROVED' | 'REJECTED',

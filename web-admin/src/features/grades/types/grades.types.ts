@@ -84,6 +84,7 @@ export interface ChangeRequest {
   proposedAuto?: number | null
   proposedRecovery?: number | null
   rejectionReason?: string | null
+  documentFileId?: string | null
   /** Quien pidió el cambio: el titular o, durante una suplencia, el suplente. */
   requestedBy?: { id: string; fullName: string | null }
   grade: {

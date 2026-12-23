@@ -117,7 +117,7 @@ class PendingRequest {
   final DateTime? start;
   final DateTime? end;
 
-  /// Justificación: si trae certificado.
+  /// Justificación o cambio de nota: si trae un documento adjunto.
   final bool hasDocument;
 
   const PendingRequest({
@@ -171,6 +171,7 @@ class PendingRequest {
           ],
           finalFrom: _score(grade['finalScore']),
           finalTo: _score(json['projectedFinal']),
+          hasDocument: json['documentFileId'] != null,
         );
       case RequestKind.extension:
         final assignment = _map(json['teacherAssignment']);

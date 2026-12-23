@@ -586,6 +586,8 @@ export class GradesService {
   async createChangeRequest(
     data: CreateChangeRequestDto,
     user: AuthenticatedUser,
+    /** Guarda el respaldo solo cuando la solicitud ya es válida. */
+    saveDocument?: () => Promise<{ id: string }>,
   ) {
     const grade = await this.prisma.grade.findUnique({
       where: { id: data.gradeId },
@@ -613,6 +615,7 @@ export class GradesService {
       );
     }
 
+    const document = await saveDocument?.();
     const createdRequest = await this.prisma.gradeChangeRequest.create({
       data: {
         gradeId: data.gradeId,
@@ -624,6 +627,7 @@ export class GradesService {
         proposedAuto: data.proposedAuto,
         proposedRecovery: data.proposedRecovery,
         status: 'PENDING',
+        documentFileId: document?.id,
       },
     });
 
@@ -640,6 +644,20 @@ export class GradesService {
     });
 
     return createdRequest;
+  }
+
+  /** Respaldo de una solicitud: lo ve quien la pidió y quien ve todas las notas. La familia, no. */
+  async changeRequestDocumentId(id: string, user: AuthenticatedUser) {
+    const all = [
+      SystemPermissions.MANAGE_ALL,
+      SystemPermissions.READ_ALL_GRADE,
+      SystemPermissions.MANAGE_ALL_GRADE_CHANGE,
+    ].some((p) => user.permissions.includes(p));
+    const request = await this.prisma.gradeChangeRequest.findFirst({
+      where: { id, ...(!all && { requestedById: user.userId }) },
+      select: { documentFileId: true },
+    });
+    return request?.documentFileId;
   }
 
   /** Solicitudes de cambio de nota del docente: pendientes primero, luego las resueltas más recientes. */
@@ -676,6 +694,7 @@ export class GradesService {
         id: r.id,
         status: r.status,
         reason: r.reason,
+        documentFileId: r.documentFileId,
         rejectionReason: r.rejectionReason,
         resolvedAt: r.resolvedAt,
         studentName: `${st.lastNamePaterno || ''} ${st.lastNameMaterno || ''} ${st.names}`.replace(/\s+/g, ' ').trim(),

@@ -34,7 +34,7 @@ import { PageHeader, PageHeaderButton } from '@/shared/ui/page-header';
 import { SwissEmptyState } from '@/shared/ui/swiss-empty-state';
 import { StudentPicker, type PickedStudent } from './student-picker'
 import { classroomLabel } from '../lib/classroom-label';
-import { Spinner, Button, DateField, Tabs, FilterChips, SwissSelect, SwissFormSelect, SwissTextarea, SelectBox, SwissBatchActionBar, confirm } from '@/shared/ui'
+import { Spinner, Button, DateField, Tabs, FilterChips, SwissSelect, SwissFormSelect, SwissTextarea, SelectBox, SwissBatchActionBar, confirm, DocumentButtons, DocumentField } from '@/shared/ui'
 import { logger } from '@/shared/utils/logger'
 import { asApiError, apiErrorMessage } from '@/shared/api/api-error'
 import { matchesWords } from '@/shared/lib/search'
@@ -188,6 +188,7 @@ export default function DisciplinePage() {
   const [citationLocation, setCitationLocation] = useState(
     'Regencia / Inspectoría General'
   );
+  const [citationDocument, setCitationDocument] = useState<File | null>(null);
   const [submittingCitation, setSubmittingCitation] = useState(false);
 
   // Formulario de Acta de Compromiso
@@ -336,6 +337,8 @@ export default function DisciplinePage() {
   };
 
   const openCitationDrawer = (record?: DisciplinaryRecord) => {
+    // Nunca arrastrar el documento de otro estudiante.
+    setCitationDocument(null);
     if (record) {
       setCitationStudent(pickedFromRecord(record));
       setCitationRecordId(record.id);
@@ -365,13 +368,14 @@ export default function DisciplinePage() {
         description: citationDetail.trim(),
         scheduledDate: new Date(citationDate).toISOString(),
         location: citationLocation.trim() || undefined,
-      });
+      }, citationDocument);
       setIsCitationDrawerOpen(false);
       setCitationStudent(null);
       setCitationRecordId(undefined);
       setCitationTitle('');
       setCitationDetail('');
       setCitationDate('');
+      setCitationDocument(null);
       list.set({ tab: 'citations' });
       await loadData();
     } catch (caught) {
@@ -866,6 +870,16 @@ export default function DisciplinePage() {
                           )}
                           <span>{closed ? 'Ver Acta' : 'Registrar Resultado'}</span>
                         </button>
+                        {c.documentFileId && (
+                          <DocumentButtons
+                            noun="documento"
+                            student={studentFullName(c.student)}
+                            load={() => DisciplineService.getCitationDocument(c.id)}
+                            remove={canManage ? () => DisciplineService.removeCitationDocument(c.id) : undefined}
+                            onRemoved={() => void loadData()}
+                            keeps="La citación se conserva. Los tutores ya no podrán abrirlo en la app."
+                          />
+                        )}
                         {!closed && canWriteWhatsapp(can) && new Date(c.scheduledDate) > new Date() && (
                           <button
                             onClick={() =>
@@ -1182,6 +1196,14 @@ export default function DisciplinePage() {
               className="uecg-field w-full"
               required
             />
+          </div>
+
+          <div>
+            <span className="block font-bold text-uecg-black uppercase text-caption mb-1">
+              Documento (opcional)
+            </span>
+            <DocumentField value={citationDocument} onChange={setCitationDocument} disabled={submittingCitation} />
+            <p className="mt-1 text-caption text-uecg-gray">Lo podrán abrir en la app los tutores del estudiante.</p>
           </div>
 
           <div className="p-3 bg-uecg-warning-soft border border-uecg-warning/25 text-caption text-uecg-warning flex items-start gap-2">

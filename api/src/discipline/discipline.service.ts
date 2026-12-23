@@ -284,6 +284,8 @@ export class DisciplineService {
   async createParentCitation(
     dto: CreateParentCitationDto,
     issuedById: string,
+    /** Guarda el adjunto solo cuando la citación ya es válida. */
+    saveDocument?: () => Promise<{ id: string }>,
   ) {
     // Se cita a los padres para una fecha por venir, no para una ya pasada.
     const scheduled = new Date(dto.scheduledDate);
@@ -319,6 +321,8 @@ export class DisciplineService {
       await this.assertRecordCanBeCited(dto.disciplinaryRecordId, dto.studentId);
     }
 
+    const document = await saveDocument?.();
+
     // Generar correlativo oficial CIT-YYYY-0001
     const year = new Date().getFullYear();
     const count = await this.prisma.parentCitation.count();
@@ -337,6 +341,7 @@ export class DisciplineService {
         scheduledDate: new Date(dto.scheduledDate),
         location: dto.location || 'Regencia / Inspectoría General',
         status: 'PENDING',
+        documentFileId: document?.id,
       },
       include: {
         student: {
@@ -662,6 +667,23 @@ export class DisciplineService {
       },
       records,
     };
+  }
+
+  /** Adjunto de una citación: lo ve Dirección, Regencia y cada tutor del estudiante. */
+  async citationDocumentId(id: string, user: { userId: string; permissions?: string[] }) {
+    const staff = [
+      SystemPermissions.MANAGE_ALL,
+      SystemPermissions.MANAGE_ALL_DISCIPLINE,
+      SystemPermissions.READ_ALL_DISCIPLINE,
+    ].some((p) => user.permissions?.includes(p));
+    const citation = await this.prisma.parentCitation.findFirst({
+      where: {
+        id,
+        ...(!staff && { student: { guardians: { some: { guardian: { user: { id: user.userId } } } } } }),
+      },
+      select: { documentFileId: true },
+    });
+    return citation?.documentFileId;
   }
 
   async getMyParentCitations(guardianUserId: string) {

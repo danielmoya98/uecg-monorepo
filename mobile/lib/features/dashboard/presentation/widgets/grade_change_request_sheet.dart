@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../../core/documents/document_attachment.dart';
 import '../../../../core/network/api_error.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../data/models/teacher_grades_models.dart';
@@ -17,9 +18,10 @@ Future<bool?> showGradeChangeRequestSheet(BuildContext context, {required GradeS
     );
 
 class GradeChangeRequestSheet extends ConsumerStatefulWidget {
-  const GradeChangeRequestSheet({super.key, required this.row});
+  const GradeChangeRequestSheet({super.key, required this.row, this.picker = pickDocument});
 
   final GradeSheetRow row;
+  final DocumentPicker picker;
 
   @override
   ConsumerState<GradeChangeRequestSheet> createState() => _GradeChangeRequestSheetState();
@@ -30,6 +32,7 @@ class _GradeChangeRequestSheetState extends ConsumerState<GradeChangeRequestShee
     for (final f in GradeField.values) f: TextEditingController(text: widget.row.scoreOf(f)?.toString() ?? ''),
   };
   final _reason = TextEditingController();
+  Uint8List? _document;
   bool _saving = false;
   String? _error;
 
@@ -73,6 +76,7 @@ class _GradeChangeRequestSheetState extends ConsumerState<GradeChangeRequestShee
             saber: proposed[GradeField.saber],
             hacer: proposed[GradeField.hacer],
             auto: proposed[GradeField.auto],
+            document: _document,
           );
       ref.invalidate(myGradeChangeRequestsProvider);
       if (mounted) Navigator.of(context).pop(true);
@@ -129,6 +133,14 @@ class _GradeChangeRequestSheetState extends ConsumerState<GradeChangeRequestShee
                 minLines: 2,
                 maxLines: 4,
                 decoration: const InputDecoration(labelText: 'Motivo', hintText: 'Ej. error al transcribir el examen del HACER'),
+              ),
+              const SizedBox(height: 4),
+              DocumentAttachmentField(
+                label: 'ADJUNTAR RESPALDO (OPCIONAL)',
+                value: _document,
+                enabled: !_saving,
+                picker: widget.picker,
+                onChanged: (bytes) => setState(() => _document = bytes),
               ),
               if (_error != null) ...[
                 const SizedBox(height: 10),

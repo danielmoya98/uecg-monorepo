@@ -7,7 +7,12 @@ import {
   IsOptional,
   IsNotEmpty,
 } from 'class-validator';
+import { Transform } from 'class-transformer';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+
+/** Con un archivo, el formulario llega como texto: «38» es el número 38. */
+const FormNumber = () =>
+  Transform(({ value }: { value: unknown }) => (typeof value === 'string' && value.trim() ? Number(value) : value));
 
 export class CreateChangeRequestDto {
   @ApiProperty({
@@ -34,6 +39,7 @@ export class CreateChangeRequestDto {
     example: 9,
   })
   @IsOptional()
+  @FormNumber()
   @IsInt({ message: 'La nota debe ser un número entero.' })
   @Min(0)
   @Max(10, { message: 'La nota no puede exceder los 10 puntos.' })
@@ -46,6 +52,7 @@ export class CreateChangeRequestDto {
     example: 38,
   })
   @IsOptional()
+  @FormNumber()
   @IsInt({ message: 'La nota debe ser un número entero.' })
   @Min(0)
   @Max(45, { message: 'La nota no puede exceder los 45 puntos.' })
@@ -58,6 +65,7 @@ export class CreateChangeRequestDto {
     example: 35,
   })
   @IsOptional()
+  @FormNumber()
   @IsInt({ message: 'La nota debe ser un número entero.' })
   @Min(0)
   @Max(40, { message: 'La nota no puede exceder los 40 puntos.' })
@@ -70,6 +78,7 @@ export class CreateChangeRequestDto {
     example: 4,
   })
   @IsOptional()
+  @FormNumber()
   @IsInt({ message: 'La nota debe ser un número entero.' })
   @Min(0)
   @Max(5, { message: 'La nota no puede exceder los 5 puntos.' })
@@ -83,6 +92,7 @@ export class CreateChangeRequestDto {
     example: 60,
   })
   @IsOptional()
+  @FormNumber()
   @IsInt({ message: 'La nota de recuperación debe ser un número entero.' })
   @Min(0)
   @Max(100, {

@@ -65,7 +65,7 @@ Al terminar cada fase se hace un resumen y se decide si se continúa. Con la tar
 | 9 | Cuaderno de comunicados con autorizaciones (antes, Dirección confirma que el reglamento lo permite) | 6 | 6.1 | Pendiente |
 | 10 | Reuniones de padres con confirmación de asistencia | 5 | 9.2 | ✅ Hecha (2026-12-23) |
 | 11 | Plantillas de mensajes para WhatsApp manual | 3 | 3 | ✅ Hecha (2026-12-23) |
-| 12 | Documentos adjuntos en citaciones y cambios de nota | 3 | 6.3 | Pendiente |
+| 12 | Documentos adjuntos en citaciones y cambios de nota | 3 | 6.3 | ✅ Hecha (2026-12-23) |
 
 ### Fase 4: Secretaría, portería y datos
 
@@ -285,6 +285,12 @@ Aplicado el 2026-12-20.
 * **Conservación:** `FILES_RETENTION_DAYS` borra los documentos que superen ese plazo (no las fotos de la landing). Vacío = no se borra nada; el plazo lo define el colegio.
 * **Código:** `api/src/files` (base) y `api/src/attendance/justification-documents.service.ts` (primer uso).
 
+**Citaciones y cambios de nota (2026-12-23):**
+* Un archivo por citación o solicitud, siempre opcional, con las mismas reglas que los certificados.
+* **Citación:** se adjunta al emitirla en el panel. Lo abren en la app los tutores vinculados al estudiante, y en el panel el personal con permiso de disciplina.
+* **Cambio de nota:** el docente lo adjunta en la app. Lo abren él y quien ve todas las notas o resuelve los cambios. La familia no lo ve.
+* Si se subió por error, se elimina desde el panel; la citación o la solicitud se conserva.
+
 **Fotos de la landing (2026-12-20):**
 * Se suben en el panel, en «Sitio Web → Fotos»: JPG, PNG o WebP, hasta 5 MB y 60 fotos. Antes de subir hay que confirmar que no se reconoce el rostro de estudiantes ni familiares.
 * Se eligen en los comunicados, en las actividades (con más fotos para el visor) y en nueve lugares fijos: foto ancha, Dirección, docentes, portería, niveles, recreo y aula.
@@ -295,7 +301,7 @@ Aplicado el 2026-12-20.
 
 **Pendiente:**
 1. Probar contra un bucket real de Neon. El adaptador solo se probó con un servidor S3 simulado.
-2. Adjuntos en cambio de nota y citaciones; después, evidencias de Regencia, documentos de inscripción, cartas de retiro, custodia y avisos en PDF.
+2. ✅ Adjuntos en cambio de nota y citaciones. Fuera del plan: evidencias de Regencia, documentos de inscripción, cartas de retiro, custodia y avisos en PDF.
 
 **Neon Object Storage, plan gratis:** 5 GB por proyecto y 5 GB al mes de transferencia **compartidos con la base de datos**; al pasarse, Neon suspende la base. Por eso se comprimen las fotos. La documentación no aclara si cifra los archivos al guardarlos: por eso los cifra la API.
 

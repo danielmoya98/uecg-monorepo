@@ -3,7 +3,7 @@ import { CheckCircle2, XCircle, User, BookOpenText } from 'lucide-react'
 import { toast } from 'sonner'
 import { DrawerShell } from '@/shared/ui/drawer-shell'
 import { GradesService } from '../api/grades.service'
-import { prompt, Spinner, Button, SkeletonList } from '@/shared/ui'
+import { prompt, DocumentButtons, Spinner, Button, SkeletonList } from '@/shared/ui'
 
 import type { ApiError } from '@/shared/api/api-error'
 import { apiErrorMessage } from '@/shared/api/api-error'
@@ -267,6 +267,16 @@ export default function ChangeRequestsDrawer({ isOpen, onClose }: ChangeRequests
                   <p className="text-uecg-text italic font-medium">
                     "{req.reason}"
                   </p>
+                  {req.documentFileId && (
+                    <DocumentButtons
+                      noun="respaldo"
+                      student={`${grade.enrollment.student.lastNamePaterno ?? ''} ${grade.enrollment.student.names}`.trim()}
+                      load={() => GradesService.getChangeRequestDocument(req.id)}
+                      remove={() => GradesService.removeChangeRequestDocument(req.id)}
+                      onRemoved={() => void queryClient.invalidateQueries({ queryKey: ['pending-grade-change-requests'] })}
+                      keeps="La solicitud se conserva, con su motivo y su estado."
+                    />
+                  )}
                 </div>
 
                 {/* Botones de Acción */}

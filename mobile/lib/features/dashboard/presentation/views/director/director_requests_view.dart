@@ -137,15 +137,10 @@ class _RequestCard extends ConsumerWidget {
           const SizedBox(height: 10),
           Text('«${r.reason}»', style: body),
           if (r.hasDocument)
-            TextButton.icon(
-              style: TextButton.styleFrom(padding: EdgeInsets.zero),
-              onPressed: () => showDocument(
-                context,
-                title: 'Certificado',
-                load: () => ref.read(directorRepositoryProvider).justificationDocument(r.id),
-              ),
-              icon: const Icon(Icons.description_outlined, size: 18),
-              label: const Text('VER CERTIFICADO'),
+            DocumentButton(
+              label: r.kind == RequestKind.gradeChange ? 'VER RESPALDO' : 'VER CERTIFICADO',
+              title: r.kind == RequestKind.gradeChange ? 'Respaldo' : 'Certificado',
+              load: () => ref.read(directorRepositoryProvider).document(r),
             ),
           const SizedBox(height: 6),
           Text(
