@@ -137,7 +137,7 @@ describe('EnrollmentsService · borrar inscripción', () => {
   it('no borra a quien ya cursa ni a quien tiene asistencia', async () => {
     await expect(withCounts('INSCRITO').service.remove(ENR)).rejects.toThrow(/Dar de baja/);
     await expect(withCounts('REVISION_SIE', { attendanceRecords: 3 }).service.remove(ENR)).rejects.toThrow(
-      /notas o asistencia/,
+      /notas, asistencia/,
     );
   });
 });

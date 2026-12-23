@@ -3,6 +3,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { GraduationCap } from 'lucide-react'
 import { toast } from 'sonner'
 import { classroomLabel } from '@/features/discipline/lib/classroom-label'
+import { StudentObservationsPanel } from '@/features/student-observations'
 import { apiErrorMessage } from '@/shared/api/api-error'
 import { useUnsavedChanges } from '@/shared/hooks/use-unsaved-changes'
 import {
@@ -56,6 +57,9 @@ function StudentDetail({ enrollmentId, onClose }: { enrollmentId: string; onClos
       ) : data ? (
         <>
           <Sections data={data} />
+          <Section title="Observaciones de docentes y asesor">
+            <StudentObservationsPanel enrollmentId={enrollmentId} />
+          </Section>
           <NoteForm enrollmentId={enrollmentId} onClose={onClose} />
         </>
       ) : (
@@ -187,7 +191,7 @@ function Sections({ data }: { data: CourseStudentDetail }) {
         )}
       </Section>
 
-      <Section title="Seguimiento">
+      <Section title="Seguimiento de alertas">
         {notes.length === 0 ? (
           <p className="text-caption text-uecg-gray">Todavía no hay notas.</p>
         ) : (
@@ -223,7 +227,7 @@ function NoteForm({ enrollmentId, onClose }: { enrollmentId: string; onClose: ()
   return (
     <>
       <div>
-        <label htmlFor="advisor-note" className="label-swiss">Agregar una nota</label>
+        <label htmlFor="advisor-note" className="label-swiss">Nota para Dirección</label>
         <SwissTextarea
           id="advisor-note"
           rows={3}

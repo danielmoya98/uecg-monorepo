@@ -30,6 +30,7 @@ const KIND_OF: Record<string, HistoryKind> = {
   AttendanceRecord: 'ATTENDANCE',
   DisciplinaryRecord: 'DISCIPLINE',
   ParentCitation: 'DISCIPLINE',
+  StudentObservation: 'DATA',
 };
 const FAULT_LABEL: Record<string, string> = { LEVE: 'leve', GRAVE: 'grave', MUY_GRAVE: 'muy grave' };
 const DEPARTURE_LABEL: Record<string, string> = {

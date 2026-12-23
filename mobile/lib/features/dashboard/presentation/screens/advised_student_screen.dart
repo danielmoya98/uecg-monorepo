@@ -9,6 +9,7 @@ import '../../data/models/advised_course_model.dart';
 import '../providers/course_advisor_provider.dart';
 import '../widgets/follow_up_note_form.dart';
 import 'advised_course_screen.dart';
+import 'student_observations_screen.dart';
 
 const _recentDays = 10;
 String _date(DateTime? d) =>
@@ -53,7 +54,7 @@ class AdvisedStudentScreen extends ConsumerWidget {
                     onRetry: () => ref.invalidate(provider),
                   ),
                 ],
-                data: (d) => _sections(textTheme, ref, d),
+                data: (d) => _sections(context, textTheme, ref, d),
               ),
             ],
           ),
@@ -62,7 +63,7 @@ class AdvisedStudentScreen extends ConsumerWidget {
     );
   }
 
-  List<Widget> _sections(TextTheme textTheme, WidgetRef ref, AdvisedStudentDetail d) {
+  List<Widget> _sections(BuildContext context, TextTheme textTheme, WidgetRef ref, AdvisedStudentDetail d) {
     final small = textTheme.bodyLarge?.copyWith(fontSize: 12.5, color: AppTheme.slateGray);
     final strong = textTheme.bodyLarge?.copyWith(fontSize: 14, fontWeight: FontWeight.w700, color: AppTheme.inkBlack);
     final alert = d.alert;
@@ -173,7 +174,18 @@ class AdvisedStudentScreen extends ConsumerWidget {
               ),
       ),
       SwissCard(
-        label: 'SEGUIMIENTO',
+        label: 'OBSERVACIONES',
+        icon: Icons.rate_review_outlined,
+        content: SizedBox(
+          width: double.infinity,
+          child: OutlinedButton(
+            onPressed: () => openStudentObservations(context, enrollmentId: enrollmentId, fullName: fullName),
+            child: const Text('VER OBSERVACIONES'),
+          ),
+        ),
+      ),
+      SwissCard(
+        label: 'SEGUIMIENTO DE ALERTAS',
         index: 4,
         content: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -186,7 +198,7 @@ class AdvisedStudentScreen extends ConsumerWidget {
             ],
             const SizedBox(height: 8),
             FollowUpNoteForm(
-              label: 'Agregar una nota',
+              label: 'Nota para Dirección',
               hint: 'La familia no la ve. Dirección la lee si el estudiante tiene una alerta, y no se puede borrar.',
               onSave: (note) async {
                 await ref.read(courseAdvisorRepositoryProvider).addNote(enrollmentId, note);

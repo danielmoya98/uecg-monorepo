@@ -12,6 +12,7 @@ import { GradesService } from '../api/grades.service'
 import type { GradeInput, BulkGradesPayload } from '../types/grades.types'
 import type { GradingMode } from '@/features/academic-years/types/academic-years.types'
 import { apiErrorMessage } from '@/shared/api/api-error'
+import { canSeeObservations } from '@/features/student-observations'
 import { useSaveFeedback } from '@/shared/hooks/use-save-feedback'
 
 
@@ -215,6 +216,7 @@ export const useGradesWorkspace = () => {
     isNotebookMode,
     hasAccess,
     canManageGrades,
+    seesObservations: canSeeObservations(can),
     selectedTrimester,
     setSelectedTrimester: guarded(setSelectedTrimester),
     selectedClassroom,

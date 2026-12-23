@@ -3,6 +3,7 @@ import { useQuery } from '@tanstack/react-query'
 import { useRouteContext } from '@tanstack/react-router'
 import { BellRing, CheckCircle2, Eye, SlidersHorizontal } from 'lucide-react'
 import { classroomCode, classroomLabel } from '@/features/discipline/lib/classroom-label'
+import { canSeeObservations } from '@/features/student-observations'
 import { useUrlFilters } from '@/shared/hooks/use-url-filters'
 import { matchesWords } from '@/shared/lib/search'
 import { sortRows } from '@/shared/lib/table-sort'
@@ -213,7 +214,11 @@ export function EarlyAlertsPage() {
         </table>
       </SwissTableContainer>
 
-      <AlertDrawer alert={alerts.find((a) => a.enrollmentId === openId) ?? null} onClose={() => setOpenId(null)} />
+      <AlertDrawer
+        alert={alerts.find((a) => a.enrollmentId === openId) ?? null}
+        seesObservations={canSeeObservations(can)}
+        onClose={() => setOpenId(null)}
+      />
       <RulesDrawer isOpen={rulesOpen} onClose={() => setRulesOpen(false)} rules={data?.rules} />
     </div>
   )

@@ -17,6 +17,7 @@ import 'package:uecg_app/features/dashboard/presentation/widgets/attendance_widg
 import 'package:uecg_app/features/dashboard/presentation/widgets/report_incident_sheet.dart';
 import 'package:uecg_app/features/dashboard/presentation/widgets/grade_change_request_sheet.dart';
 import 'package:uecg_app/features/dashboard/presentation/screens/continuous_assessment_screen.dart';
+import 'package:uecg_app/features/dashboard/presentation/screens/student_observations_screen.dart';
 
 /// Planilla de notas trimestrales de una materia (SER, SABER, HACER, AUTO).
 ///
@@ -581,13 +582,23 @@ class _StudentGradeCard extends StatelessWidget {
                 child: Text(row.fullName, maxLines: 2, overflow: TextOverflow.ellipsis, style: textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
               ),
               if (row.isLocked) Padding(padding: EdgeInsets.only(right: 8), child: Icon(Icons.lock_outline_rounded, size: 16, color: AppTheme.slateGray)),
-              if (row.studentId.isNotEmpty)
-                IconButton(
-                  tooltip: 'Reportar incidente',
-                  visualDensity: VisualDensity.compact,
-                  icon: Icon(Icons.flag_outlined, size: 18, color: AppTheme.slateGray),
-                  onPressed: () => showReportIncidentSheet(context, studentId: row.studentId, studentName: row.fullName),
-                ),
+              // Un solo botón: en celulares angostos el nombre necesita el espacio.
+              PopupMenuButton<VoidCallback>(
+                tooltip: 'Más acciones',
+                icon: Icon(Icons.more_vert_rounded, size: 20, color: AppTheme.slateGray),
+                onSelected: (action) => action(),
+                itemBuilder: (_) => [
+                  PopupMenuItem(
+                    value: () => openStudentObservations(context, enrollmentId: row.enrollmentId, fullName: row.fullName),
+                    child: const Text('Observaciones'),
+                  ),
+                  if (row.studentId.isNotEmpty)
+                    PopupMenuItem(
+                      value: () => showReportIncidentSheet(context, studentId: row.studentId, studentName: row.fullName),
+                      child: const Text('Reportar incidente'),
+                    ),
+                ],
+              ),
               if (onRequestChange != null)
                 IconButton(
                   key: Key('request-change-${row.enrollmentId}'),

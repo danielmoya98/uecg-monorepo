@@ -1,3 +1,5 @@
+import { NotebookPen } from 'lucide-react'
+import { IconButton } from '@/shared/ui'
 import type { StudentGradeRowData, GradeInput } from '../types/grades.types'
 import { passingGap } from '../utils/passing-gap'
 
@@ -8,6 +10,7 @@ interface GradeRowProps {
   onScoreChange: (field: keyof GradeInput, value: string) => void
   /** Cuaderno pedagógico: Ser/Saber/Hacer/Auto se calculan desde las actividades. */
   dimensionsLocked?: boolean
+  onOpenObservations?: (fullName: string) => void
 }
 
 export const GradeRow = ({
@@ -16,6 +19,7 @@ export const GradeRow = ({
   scores,
   onScoreChange,
   dimensionsLocked = false,
+  onOpenObservations,
 }: GradeRowProps) => {
   const canEditDimensions = isTrimesterOpen && !dimensionsLocked
   const studentName = `${studentData.student.lastNamePaterno} ${studentData.student.lastNameMaterno} ${studentData.student.names}`
@@ -66,7 +70,14 @@ export const GradeRow = ({
   return (
     <tr className="border-b border-uecg-line hover:bg-gray-50/50 transition-colors group">
       <td className="p-3 text-caption font-black uppercase tracking-tight text-uecg-dark">
-        {studentName}
+        <span className="flex items-center justify-between gap-2">
+          {studentName}
+          {onOpenObservations && (
+            <IconButton label={`Observaciones de ${studentName}`} size="sm" onClick={() => onOpenObservations(studentName)}>
+              <NotebookPen className="w-4 h-4" />
+            </IconButton>
+          )}
+        </span>
       </td>
       <td className="p-0 border-l border-uecg-line w-16 relative">
         <input

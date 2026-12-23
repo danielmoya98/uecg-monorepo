@@ -65,7 +65,7 @@ export class AuditInterceptor implements NestInterceptor {
     // SANITIZE PAYLOAD
     // ======================================================
 
-    const sanitizedBody = this.sanitizePayload(body);
+    const sanitizedBody = this.sanitizePayload(body, originalUrl);
 
     // Modo auditor: lo que la petición cambie en la base queda anotado aquí.
     const store = { changes: [] as ChangeDraft[] };
@@ -268,7 +268,7 @@ export class AuditInterceptor implements NestInterceptor {
   // PAYLOAD SANITIZATION
   // ======================================================
 
-  private sanitizePayload(body: any): any {
+  private sanitizePayload(body: any, route: string): any {
     if (!body) return null;
 
     const clone = {
@@ -287,6 +287,8 @@ export class AuditInterceptor implements NestInterceptor {
       'authorization',
       'cookie',
       'smtp',
+      // Privadas entre el autor, el asesor y Dirección: la auditoría no guarda qué dicen.
+      ...(route.includes('/student-observations/') ? ['kind', 'text'] : []),
     ];
 
     for (const key of Object.keys(clone)) {

@@ -4,6 +4,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { ArrowUpRight, BellRing } from 'lucide-react'
 import { toast } from 'sonner'
 import { classroomLabel } from '@/features/discipline/lib/classroom-label'
+import { StudentObservationsPanel } from '@/features/student-observations'
 import { apiErrorMessage } from '@/shared/api/api-error'
 import { useUnsavedChanges } from '@/shared/hooks/use-unsaved-changes'
 import { Badge, Button, DrawerActions, DrawerBody, DrawerShell, LevelBadge, SwissTextarea } from '@/shared/ui'
@@ -15,7 +16,13 @@ const MIN_NOTE = 5
 const when = (iso: string) => new Date(iso).toLocaleString('es-BO', { dateStyle: 'medium', timeStyle: 'short' })
 
 /** Por qué aparece el estudiante, qué se hizo antes y qué se hizo ahora. */
-export function AlertDrawer({ alert, onClose }: { alert: StudentAlert | null; onClose: () => void }) {
+interface Props {
+  alert: StudentAlert | null
+  seesObservations?: boolean
+  onClose: () => void
+}
+
+export function AlertDrawer({ alert, seesObservations = false, onClose }: Props) {
   return (
     <DrawerShell
       isOpen={!!alert}
@@ -25,12 +32,12 @@ export function AlertDrawer({ alert, onClose }: { alert: StudentAlert | null; on
       icon={<BellRing className="w-5 h-5" />}
       maxWidth="max-w-[480px]"
     >
-      {alert && <AlertDetail key={alert.enrollmentId} alert={alert} onClose={onClose} />}
+      {alert && <AlertDetail key={alert.enrollmentId} alert={alert} seesObservations={seesObservations} onClose={onClose} />}
     </DrawerShell>
   )
 }
 
-function AlertDetail({ alert, onClose }: { alert: StudentAlert; onClose: () => void }) {
+function AlertDetail({ alert, seesObservations, onClose }: Props & { alert: StudentAlert }) {
   const [note, setNote] = useState('')
   const queryClient = useQueryClient()
   const typed = note.trim()
@@ -87,6 +94,13 @@ function AlertDetail({ alert, onClose }: { alert: StudentAlert; onClose: () => v
           </ol>
         )}
       </section>
+
+      {seesObservations && (
+        <section aria-labelledby="alert-observations">
+          <h3 id="alert-observations" className="label-swiss">Observaciones de docentes</h3>
+          <StudentObservationsPanel enrollmentId={alert.enrollmentId} />
+        </section>
+      )}
 
       <div className="mt-auto">
         <label htmlFor="follow-up-note" className="label-swiss">Qué se hizo</label>

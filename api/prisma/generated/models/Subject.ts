@@ -224,6 +224,7 @@ export type SubjectWhereInput = {
   updatedAt?: Prisma.DateTimeFilter<"Subject"> | Date | string
   assignments?: Prisma.TeacherAssignmentListRelationFilter
   annualSubjectSummaries?: Prisma.AnnualSubjectSummaryListRelationFilter
+  studentObservations?: Prisma.StudentObservationListRelationFilter
 }
 
 export type SubjectOrderByWithRelationInput = {
@@ -239,6 +240,7 @@ export type SubjectOrderByWithRelationInput = {
   updatedAt?: Prisma.SortOrder
   assignments?: Prisma.TeacherAssignmentOrderByRelationAggregateInput
   annualSubjectSummaries?: Prisma.AnnualSubjectSummaryOrderByRelationAggregateInput
+  studentObservations?: Prisma.StudentObservationOrderByRelationAggregateInput
 }
 
 export type SubjectWhereUniqueInput = Prisma.AtLeast<{
@@ -258,6 +260,7 @@ export type SubjectWhereUniqueInput = Prisma.AtLeast<{
   updatedAt?: Prisma.DateTimeFilter<"Subject"> | Date | string
   assignments?: Prisma.TeacherAssignmentListRelationFilter
   annualSubjectSummaries?: Prisma.AnnualSubjectSummaryListRelationFilter
+  studentObservations?: Prisma.StudentObservationListRelationFilter
 }, "id" | "name_level">
 
 export type SubjectOrderByWithAggregationInput = {
@@ -305,6 +308,7 @@ export type SubjectCreateInput = {
   updatedAt?: Date | string
   assignments?: Prisma.TeacherAssignmentCreateNestedManyWithoutSubjectInput
   annualSubjectSummaries?: Prisma.AnnualSubjectSummaryCreateNestedManyWithoutSubjectInput
+  studentObservations?: Prisma.StudentObservationCreateNestedManyWithoutSubjectInput
 }
 
 export type SubjectUncheckedCreateInput = {
@@ -320,6 +324,7 @@ export type SubjectUncheckedCreateInput = {
   updatedAt?: Date | string
   assignments?: Prisma.TeacherAssignmentUncheckedCreateNestedManyWithoutSubjectInput
   annualSubjectSummaries?: Prisma.AnnualSubjectSummaryUncheckedCreateNestedManyWithoutSubjectInput
+  studentObservations?: Prisma.StudentObservationUncheckedCreateNestedManyWithoutSubjectInput
 }
 
 export type SubjectUpdateInput = {
@@ -335,6 +340,7 @@ export type SubjectUpdateInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   assignments?: Prisma.TeacherAssignmentUpdateManyWithoutSubjectNestedInput
   annualSubjectSummaries?: Prisma.AnnualSubjectSummaryUpdateManyWithoutSubjectNestedInput
+  studentObservations?: Prisma.StudentObservationUpdateManyWithoutSubjectNestedInput
 }
 
 export type SubjectUncheckedUpdateInput = {
@@ -350,6 +356,7 @@ export type SubjectUncheckedUpdateInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   assignments?: Prisma.TeacherAssignmentUncheckedUpdateManyWithoutSubjectNestedInput
   annualSubjectSummaries?: Prisma.AnnualSubjectSummaryUncheckedUpdateManyWithoutSubjectNestedInput
+  studentObservations?: Prisma.StudentObservationUncheckedUpdateManyWithoutSubjectNestedInput
 }
 
 export type SubjectCreateManyInput = {
@@ -440,6 +447,11 @@ export type SubjectScalarRelationFilter = {
   isNot?: Prisma.SubjectWhereInput
 }
 
+export type SubjectNullableScalarRelationFilter = {
+  is?: Prisma.SubjectWhereInput | null
+  isNot?: Prisma.SubjectWhereInput | null
+}
+
 export type EnumEducationLevelFieldUpdateOperationsInput = {
   set?: $Enums.EducationLevel
 }
@@ -476,6 +488,22 @@ export type SubjectUpdateOneRequiredWithoutAnnualSubjectSummariesNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.SubjectUpdateToOneWithWhereWithoutAnnualSubjectSummariesInput, Prisma.SubjectUpdateWithoutAnnualSubjectSummariesInput>, Prisma.SubjectUncheckedUpdateWithoutAnnualSubjectSummariesInput>
 }
 
+export type SubjectCreateNestedOneWithoutStudentObservationsInput = {
+  create?: Prisma.XOR<Prisma.SubjectCreateWithoutStudentObservationsInput, Prisma.SubjectUncheckedCreateWithoutStudentObservationsInput>
+  connectOrCreate?: Prisma.SubjectCreateOrConnectWithoutStudentObservationsInput
+  connect?: Prisma.SubjectWhereUniqueInput
+}
+
+export type SubjectUpdateOneWithoutStudentObservationsNestedInput = {
+  create?: Prisma.XOR<Prisma.SubjectCreateWithoutStudentObservationsInput, Prisma.SubjectUncheckedCreateWithoutStudentObservationsInput>
+  connectOrCreate?: Prisma.SubjectCreateOrConnectWithoutStudentObservationsInput
+  upsert?: Prisma.SubjectUpsertWithoutStudentObservationsInput
+  disconnect?: Prisma.SubjectWhereInput | boolean
+  delete?: Prisma.SubjectWhereInput | boolean
+  connect?: Prisma.SubjectWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.SubjectUpdateToOneWithWhereWithoutStudentObservationsInput, Prisma.SubjectUpdateWithoutStudentObservationsInput>, Prisma.SubjectUncheckedUpdateWithoutStudentObservationsInput>
+}
+
 export type SubjectCreateWithoutAssignmentsInput = {
   id?: string
   name: string
@@ -488,6 +516,7 @@ export type SubjectCreateWithoutAssignmentsInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   annualSubjectSummaries?: Prisma.AnnualSubjectSummaryCreateNestedManyWithoutSubjectInput
+  studentObservations?: Prisma.StudentObservationCreateNestedManyWithoutSubjectInput
 }
 
 export type SubjectUncheckedCreateWithoutAssignmentsInput = {
@@ -502,6 +531,7 @@ export type SubjectUncheckedCreateWithoutAssignmentsInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   annualSubjectSummaries?: Prisma.AnnualSubjectSummaryUncheckedCreateNestedManyWithoutSubjectInput
+  studentObservations?: Prisma.StudentObservationUncheckedCreateNestedManyWithoutSubjectInput
 }
 
 export type SubjectCreateOrConnectWithoutAssignmentsInput = {
@@ -532,6 +562,7 @@ export type SubjectUpdateWithoutAssignmentsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   annualSubjectSummaries?: Prisma.AnnualSubjectSummaryUpdateManyWithoutSubjectNestedInput
+  studentObservations?: Prisma.StudentObservationUpdateManyWithoutSubjectNestedInput
 }
 
 export type SubjectUncheckedUpdateWithoutAssignmentsInput = {
@@ -546,6 +577,7 @@ export type SubjectUncheckedUpdateWithoutAssignmentsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   annualSubjectSummaries?: Prisma.AnnualSubjectSummaryUncheckedUpdateManyWithoutSubjectNestedInput
+  studentObservations?: Prisma.StudentObservationUncheckedUpdateManyWithoutSubjectNestedInput
 }
 
 export type SubjectCreateWithoutAnnualSubjectSummariesInput = {
@@ -560,6 +592,7 @@ export type SubjectCreateWithoutAnnualSubjectSummariesInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   assignments?: Prisma.TeacherAssignmentCreateNestedManyWithoutSubjectInput
+  studentObservations?: Prisma.StudentObservationCreateNestedManyWithoutSubjectInput
 }
 
 export type SubjectUncheckedCreateWithoutAnnualSubjectSummariesInput = {
@@ -574,6 +607,7 @@ export type SubjectUncheckedCreateWithoutAnnualSubjectSummariesInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   assignments?: Prisma.TeacherAssignmentUncheckedCreateNestedManyWithoutSubjectInput
+  studentObservations?: Prisma.StudentObservationUncheckedCreateNestedManyWithoutSubjectInput
 }
 
 export type SubjectCreateOrConnectWithoutAnnualSubjectSummariesInput = {
@@ -604,6 +638,7 @@ export type SubjectUpdateWithoutAnnualSubjectSummariesInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   assignments?: Prisma.TeacherAssignmentUpdateManyWithoutSubjectNestedInput
+  studentObservations?: Prisma.StudentObservationUpdateManyWithoutSubjectNestedInput
 }
 
 export type SubjectUncheckedUpdateWithoutAnnualSubjectSummariesInput = {
@@ -618,6 +653,83 @@ export type SubjectUncheckedUpdateWithoutAnnualSubjectSummariesInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   assignments?: Prisma.TeacherAssignmentUncheckedUpdateManyWithoutSubjectNestedInput
+  studentObservations?: Prisma.StudentObservationUncheckedUpdateManyWithoutSubjectNestedInput
+}
+
+export type SubjectCreateWithoutStudentObservationsInput = {
+  id?: string
+  name: string
+  code?: string | null
+  level: $Enums.EducationLevel
+  area?: string | null
+  requiresSpecialSpace?: boolean
+  allowedSpaceType?: $Enums.SpaceType | null
+  isActive?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  assignments?: Prisma.TeacherAssignmentCreateNestedManyWithoutSubjectInput
+  annualSubjectSummaries?: Prisma.AnnualSubjectSummaryCreateNestedManyWithoutSubjectInput
+}
+
+export type SubjectUncheckedCreateWithoutStudentObservationsInput = {
+  id?: string
+  name: string
+  code?: string | null
+  level: $Enums.EducationLevel
+  area?: string | null
+  requiresSpecialSpace?: boolean
+  allowedSpaceType?: $Enums.SpaceType | null
+  isActive?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  assignments?: Prisma.TeacherAssignmentUncheckedCreateNestedManyWithoutSubjectInput
+  annualSubjectSummaries?: Prisma.AnnualSubjectSummaryUncheckedCreateNestedManyWithoutSubjectInput
+}
+
+export type SubjectCreateOrConnectWithoutStudentObservationsInput = {
+  where: Prisma.SubjectWhereUniqueInput
+  create: Prisma.XOR<Prisma.SubjectCreateWithoutStudentObservationsInput, Prisma.SubjectUncheckedCreateWithoutStudentObservationsInput>
+}
+
+export type SubjectUpsertWithoutStudentObservationsInput = {
+  update: Prisma.XOR<Prisma.SubjectUpdateWithoutStudentObservationsInput, Prisma.SubjectUncheckedUpdateWithoutStudentObservationsInput>
+  create: Prisma.XOR<Prisma.SubjectCreateWithoutStudentObservationsInput, Prisma.SubjectUncheckedCreateWithoutStudentObservationsInput>
+  where?: Prisma.SubjectWhereInput
+}
+
+export type SubjectUpdateToOneWithWhereWithoutStudentObservationsInput = {
+  where?: Prisma.SubjectWhereInput
+  data: Prisma.XOR<Prisma.SubjectUpdateWithoutStudentObservationsInput, Prisma.SubjectUncheckedUpdateWithoutStudentObservationsInput>
+}
+
+export type SubjectUpdateWithoutStudentObservationsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  code?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  level?: Prisma.EnumEducationLevelFieldUpdateOperationsInput | $Enums.EducationLevel
+  area?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  requiresSpecialSpace?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  allowedSpaceType?: Prisma.NullableEnumSpaceTypeFieldUpdateOperationsInput | $Enums.SpaceType | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  assignments?: Prisma.TeacherAssignmentUpdateManyWithoutSubjectNestedInput
+  annualSubjectSummaries?: Prisma.AnnualSubjectSummaryUpdateManyWithoutSubjectNestedInput
+}
+
+export type SubjectUncheckedUpdateWithoutStudentObservationsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  code?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  level?: Prisma.EnumEducationLevelFieldUpdateOperationsInput | $Enums.EducationLevel
+  area?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  requiresSpecialSpace?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  allowedSpaceType?: Prisma.NullableEnumSpaceTypeFieldUpdateOperationsInput | $Enums.SpaceType | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  assignments?: Prisma.TeacherAssignmentUncheckedUpdateManyWithoutSubjectNestedInput
+  annualSubjectSummaries?: Prisma.AnnualSubjectSummaryUncheckedUpdateManyWithoutSubjectNestedInput
 }
 
 
@@ -628,11 +740,13 @@ export type SubjectUncheckedUpdateWithoutAnnualSubjectSummariesInput = {
 export type SubjectCountOutputType = {
   assignments: number
   annualSubjectSummaries: number
+  studentObservations: number
 }
 
 export type SubjectCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   assignments?: boolean | SubjectCountOutputTypeCountAssignmentsArgs
   annualSubjectSummaries?: boolean | SubjectCountOutputTypeCountAnnualSubjectSummariesArgs
+  studentObservations?: boolean | SubjectCountOutputTypeCountStudentObservationsArgs
 }
 
 /**
@@ -659,6 +773,13 @@ export type SubjectCountOutputTypeCountAnnualSubjectSummariesArgs<ExtArgs extend
   where?: Prisma.AnnualSubjectSummaryWhereInput
 }
 
+/**
+ * SubjectCountOutputType without action
+ */
+export type SubjectCountOutputTypeCountStudentObservationsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.StudentObservationWhereInput
+}
+
 
 export type SubjectSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -673,6 +794,7 @@ export type SubjectSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   updatedAt?: boolean
   assignments?: boolean | Prisma.Subject$assignmentsArgs<ExtArgs>
   annualSubjectSummaries?: boolean | Prisma.Subject$annualSubjectSummariesArgs<ExtArgs>
+  studentObservations?: boolean | Prisma.Subject$studentObservationsArgs<ExtArgs>
   _count?: boolean | Prisma.SubjectCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["subject"]>
 
@@ -719,6 +841,7 @@ export type SubjectOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
 export type SubjectInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   assignments?: boolean | Prisma.Subject$assignmentsArgs<ExtArgs>
   annualSubjectSummaries?: boolean | Prisma.Subject$annualSubjectSummariesArgs<ExtArgs>
+  studentObservations?: boolean | Prisma.Subject$studentObservationsArgs<ExtArgs>
   _count?: boolean | Prisma.SubjectCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type SubjectIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
@@ -729,6 +852,7 @@ export type $SubjectPayload<ExtArgs extends runtime.Types.Extensions.InternalArg
   objects: {
     assignments: Prisma.$TeacherAssignmentPayload<ExtArgs>[]
     annualSubjectSummaries: Prisma.$AnnualSubjectSummaryPayload<ExtArgs>[]
+    studentObservations: Prisma.$StudentObservationPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1137,6 +1261,7 @@ export interface Prisma__SubjectClient<T, Null = never, ExtArgs extends runtime.
   readonly [Symbol.toStringTag]: "PrismaPromise"
   assignments<T extends Prisma.Subject$assignmentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Subject$assignmentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$TeacherAssignmentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   annualSubjectSummaries<T extends Prisma.Subject$annualSubjectSummariesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Subject$annualSubjectSummariesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AnnualSubjectSummaryPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  studentObservations<T extends Prisma.Subject$studentObservationsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Subject$studentObservationsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$StudentObservationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1614,6 +1739,30 @@ export type Subject$annualSubjectSummariesArgs<ExtArgs extends runtime.Types.Ext
   take?: number
   skip?: number
   distinct?: Prisma.AnnualSubjectSummaryScalarFieldEnum | Prisma.AnnualSubjectSummaryScalarFieldEnum[]
+}
+
+/**
+ * Subject.studentObservations
+ */
+export type Subject$studentObservationsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the StudentObservation
+   */
+  select?: Prisma.StudentObservationSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the StudentObservation
+   */
+  omit?: Prisma.StudentObservationOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.StudentObservationInclude<ExtArgs> | null
+  where?: Prisma.StudentObservationWhereInput
+  orderBy?: Prisma.StudentObservationOrderByWithRelationInput | Prisma.StudentObservationOrderByWithRelationInput[]
+  cursor?: Prisma.StudentObservationWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.StudentObservationScalarFieldEnum | Prisma.StudentObservationScalarFieldEnum[]
 }
 
 /**

@@ -1010,6 +1010,7 @@ export class EnrollmentsService {
             continuousAssessmentScores: true,
             attendanceJustifications: true,
             annualSubjectSummaries: true,
+            observations: true,
           },
         },
       },
@@ -1024,7 +1025,7 @@ export class EnrollmentsService {
     const history = Object.values(enrollment._count).reduce((a, b) => a + b, 0);
     if (history > 0) {
       throw new ConflictException(
-        'Esta inscripción ya tiene notas o asistencia registradas; no se puede borrar. Usa "Dar de baja".',
+        'Esta inscripción ya tiene notas, asistencia u observaciones registradas; no se puede borrar. Usa "Dar de baja".',
       );
     }
 

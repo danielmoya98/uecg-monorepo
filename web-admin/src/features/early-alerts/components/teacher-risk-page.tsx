@@ -1,8 +1,10 @@
+import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { useNavigate } from '@tanstack/react-router'
-import { CheckCircle2, PenTool } from 'lucide-react'
+import { CheckCircle2, NotebookPen, PenTool } from 'lucide-react'
 import { classroomLabel } from '@/features/discipline/lib/classroom-label'
 import { passingGap } from '@/features/grades/utils/passing-gap'
+import { ObservationsDrawer, type ObservationTarget } from '@/features/student-observations'
 import { useUrlFilters } from '@/shared/hooks/use-url-filters'
 import { matchesWords } from '@/shared/lib/search'
 import { sortRows } from '@/shared/lib/table-sort'
@@ -38,6 +40,7 @@ function yearNote({ scores }: SubjectRisk) {
 export function TeacherRiskPage() {
   const navigate = useNavigate()
   const list = useUrlFilters(FILTERS)
+  const [observed, setObserved] = useState<ObservationTarget | null>(null)
   const { assignment, reason } = list.values
   const { data, isPending, isFetching, isError, refetch } = useQuery({
     queryKey: ['early-alerts', 'mine'],
@@ -169,6 +172,7 @@ export function TeacherRiskPage() {
                             onSelect: () =>
                               void navigate({ to: '/grades', search: { classroom: s.classroom.id, assignment: s.assignmentId } }),
                           },
+                          { label: 'Observaciones', icon: <NotebookPen className="w-4 h-4" />, onSelect: () => setObserved(s) },
                         ]}
                       />
                     </td>
@@ -185,6 +189,7 @@ export function TeacherRiskPage() {
         {!!absences && `, y por ${absences} faltas o más sin justificar a tu clase en 30 días`}. Los límites los define Dirección en
         «Alertas Tempranas». La conducta y las demás materias las ven el asesor del curso y Dirección.
       </p>
+      <ObservationsDrawer target={observed} onClose={() => setObserved(null)} />
     </div>
   )
 }
