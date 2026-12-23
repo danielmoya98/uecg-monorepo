@@ -51,6 +51,22 @@ export function classifyDay(records: DayRecord[]): DayStatus | null {
   return real[0].status === 'LATE' ? 'LATE' : 'PRESENT';
 }
 
+/**
+ * Días de clase seguidos sin faltar: la racha de hoy y la mejor del periodo.
+ *
+ * Suma el día asistido (con o sin atraso) y la corta la falta del día sin justificar. La licencia
+ * y el día con periodos perdidos (PARTIAL, ESCAPE) ni suman ni cortan.
+ */
+export function attendanceStreak(days: Iterable<DayStatus>): { current: number; best: number } {
+  let current = 0;
+  let best = 0;
+  for (const d of days) {
+    if (d === 'ABSENT') current = 0;
+    else if (d === 'PRESENT' || d === 'LATE') best = Math.max(best, ++current);
+  }
+  return { current, best };
+}
+
 /** Cuenta días por estado a partir de registros agrupados por día. */
 export function tallyDays(days: Iterable<DayStatus | null>): Record<DayStatus, number> {
   const t: Record<DayStatus, number> = {

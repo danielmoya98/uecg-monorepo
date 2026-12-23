@@ -67,6 +67,63 @@ class AttendanceMonthSelector extends StatelessWidget {
   }
 }
 
+/// Racha de asistencia. Tras una falta solo queda la mejor del año, sin reproche.
+class AttendanceStreakLine extends StatelessWidget {
+  const AttendanceStreakLine({super.key, required this.summary, this.margin = const EdgeInsets.only(bottom: 14)});
+
+  final AttendanceSummaryModel summary;
+  final EdgeInsets margin;
+
+  @override
+  Widget build(BuildContext context) {
+    final current = summary.streak;
+    final best = summary.bestStreak;
+    if (best == 0) return const SizedBox.shrink();
+    final textTheme = Theme.of(context).textTheme;
+    String days(int n) => n == 1 ? '1 día' : '$n días';
+    final title = current == 0
+        ? 'Mejor racha del año: ${days(best)}'
+        : current == 1
+            ? '1 día sin faltar'
+            : '$current días seguidos sin faltar';
+    final detail = current == 0
+        ? null
+        : best > current
+            ? 'Mejor racha del año: ${days(best)}'
+            : current > 1
+                ? 'Es la mejor racha del año'
+                : null;
+    return Container(
+      width: double.infinity,
+      margin: margin,
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: current > 0 ? AppTheme.successSoft : AppTheme.surfaceTint,
+        borderRadius: BorderRadius.circular(AppTheme.radiusSm),
+      ),
+      child: Row(
+        children: [
+          Icon(
+            Icons.local_fire_department_rounded,
+            size: 22,
+            color: current > 0 ? AppTheme.success : AppTheme.slateGray,
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(title, style: textTheme.titleMedium?.copyWith(fontSize: 14, fontWeight: FontWeight.w700)),
+                if (detail != null) Text(detail, style: textTheme.bodyLarge?.copyWith(fontSize: 12.5)),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 class AttendanceSummaryBody extends StatelessWidget {
   const AttendanceSummaryBody({
     super.key,
@@ -85,11 +142,16 @@ class AttendanceSummaryBody extends StatelessWidget {
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
     if (!summary.hasRecords) {
-      return EmptyLine(
-        icon: Icons.event_available_outlined,
-        text: isCurrent
-            ? 'Aún no hay registros de asistencia este mes.'
-            : 'No hay registros de asistencia en este mes.',
+      return Column(
+        children: [
+          AttendanceStreakLine(summary: summary),
+          EmptyLine(
+            icon: Icons.event_available_outlined,
+            text: isCurrent
+                ? 'Aún no hay registros de asistencia este mes.'
+                : 'No hay registros de asistencia en este mes.',
+          ),
+        ],
       );
     }
     final rate = summary.attendanceRate ?? 0;
@@ -97,6 +159,7 @@ class AttendanceSummaryBody extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
+        AttendanceStreakLine(summary: summary),
         Row(
           children: [
             ScoreRing(

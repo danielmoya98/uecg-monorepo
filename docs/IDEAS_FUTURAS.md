@@ -55,7 +55,7 @@ Al terminar cada fase se hace un resumen y se decide si se continúa. Con la tar
 |---|---|---|---|---|
 | 5 | Agenda de exámenes y actividades con recordatorio | 3 | 8 y 9.4 | ✅ Hecha (2026-12-23) |
 | 6 | Boletín visual: evolución de notas por trimestre | 4 | 2 | ✅ Hecha (2026-12-23) |
-| 7 | Racha de asistencia | 3 | 2 | Pendiente |
+| 7 | Racha de asistencia | 3 | 2 | ✅ Hecha (2026-12-23) |
 | 8 | Horario, calendario y notas sin conexión | 5 | 2 | Pendiente |
 
 ### Fase 3: Comunicación con las familias
@@ -154,7 +154,7 @@ Ver [bocetos de conceptos](ideas/kuntur/conceptos.svg).
 | ✅ Justificación de faltas desde la app (texto) | 4 | ✅ Con certificado adjunto: ver 6.3 |
 | ✅ Recordatorio push el día antes de cada evento del calendario | 3 | Hecho el 2026-12-20: a las 18:00, con eventos del colegio, feriados, descansos, suspensiones y cierres de trimestre. Los eventos se anotan en Años Lectivos → «Eventos»; hora y encendido en Configuración → «Fichas RUDE y asistencia». Código: `api/src/school-events` |
 | Modo oscuro y tamaño de letra accesible | 3 | ✅ Modo oscuro hecho. Pensado para tutores mayores |
-| Racha de asistencia ("15 días seguidos") | 3 | Alimenta los Momentos clave |
+| ✅ Racha de asistencia ("15 días seguidos") | 3 | Hecha el 2026-12-23: actual y mejor del año, en la app del estudiante y del tutor. La corta la falta sin justificar; licencias y días incompletos ni suman ni cortan. Misma cuenta que los Momentos clave |
 | ✅ Resumen semanal para tutores ("Ana: 0 faltas, 2 notas nuevas") | 4 | Hecho el 2026-12-20: viernes a las 18:00. Dirección cambia el día y la hora en Configuración → «Fichas RUDE y asistencia»; cada tutor lo apaga en su perfil de la app. Lleva solo cantidades. Código: `api/src/weekly-digest` |
 
 ---

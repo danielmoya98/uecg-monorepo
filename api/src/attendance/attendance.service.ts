@@ -25,7 +25,8 @@ import type { Cache } from 'cache-manager';
 import { SystemPermissions } from '../auth/constants/permissions.constant'; // 🔥 Tu Enum Oficial
 import { AuthenticatedUser } from '../auth/interfaces/authenticated-user.interface';
 import { BulkAttendanceDto } from './dto/bulk-attendance.dto';
-import { classifyDay, tallyDays } from './day-status';
+import { EarlyAlertsService } from '../early-alerts/early-alerts.service';
+import { attendanceStreak, classifyDay, tallyDays } from './day-status';
 import { RegisterAttendanceDto } from './dto/register-attendance.dto';
 import { ManualAttendanceDto } from './dto/manual-attendance.dto';
 import { CreateJustificationRangeDto } from './dto/create-justification-range.dto';
@@ -58,6 +59,7 @@ export class AttendanceService {
     private institutionConfig: InstitutionConfigService, // 🔥 Inyección Unificada
     @Inject(CACHE_MANAGER) private cacheManager: Cache, // 🔥 Para evitar saturar la BD
     private seasons: CalendarSeasonsService, // 📅 Descanso pedagógico / horario de invierno
+    private earlyAlerts: EarlyAlertsService,
   ) {}
 
   // ==========================================
@@ -1150,7 +1152,7 @@ export class AttendanceService {
 
     const activeYear = await this.prisma.academicYear.findFirst({
       where: { status: 'ACTIVE' },
-      select: { id: true },
+      select: { id: true, startDate: true },
     });
     if (!activeYear) {
       throw new NotFoundException('No hay una gestión escolar activa en curso.');
@@ -1225,8 +1227,21 @@ export class AttendanceService {
     const attendedPeriods =
       periodTotals.present + periodTotals.late + periodTotals.excused;
 
+    // La racha es de toda la gestión y hasta hoy: solo acompaña al mes en curso.
+    const isCurrentMonth =
+      year === today.getUTCFullYear() && monthIndex === today.getUTCMonth();
+    const yearDays = isCurrentMonth
+      ? ((
+          await this.earlyAlerts.attendanceDays(
+            { id: enrollment.id },
+            new Date(activeYear.startDate.getTime() - 86_400_000),
+          )
+        ).get(enrollment.id) ?? [])
+      : null;
+
     return {
       month: `${year}-${String(monthIndex + 1).padStart(2, '0')}`,
+      streak: yearDays && attendanceStreak(yearDays.map((d) => d.status)),
       totals: { ...totals, total: byDay.size },
       days: {
         recorded: byDay.size,

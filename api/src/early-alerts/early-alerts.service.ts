@@ -333,12 +333,17 @@ export class EarlyAlertsService {
       },
       orderBy: { date: "asc" },
     });
+    if (!records.length) return new Map();
+    const classrooms = [
+      ...new Set(records.map((r) => r.enrollment.classroomId)),
+    ];
     const taken = await this.prisma.$queryRaw<
       { classroomId: string; date: Date }[]
     >`
       SELECT DISTINCT e."classroomId", r."date"
       FROM "attendance_records" r JOIN "Enrollment" e ON e."id" = r."enrollment_id"
-      WHERE r."date" > ${date.gt} AND r."date" <= ${date.lte}
+      WHERE e."classroomId" = ANY(${classrooms})
+        AND r."date" > ${date.gt} AND r."date" <= ${date.lte}
         AND r."method" <> 'SYSTEM_AUTO' AND r."status" <> 'EXCUSED'`;
     const takenDays = new Set(
       taken.map((t) => `${t.classroomId}|${t.date.toISOString().slice(0, 10)}`),
