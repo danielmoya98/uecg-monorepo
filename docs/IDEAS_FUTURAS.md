@@ -31,7 +31,61 @@
 | 16 | ✅ 📱 **Recordar la última cuenta + huella** (observación de la defensa; hecho el 2026-12-19, falta el nivel B) | mobile (+ api en el nivel B) | 4 (6 con el nivel B) |
 | 17 | ✅ 📄 **Visor de PDF antes de descargar + reportes sin leyendas de estado** (observación de la defensa; hecho) | web (+ api) | 3 |
 
-El detalle de cada área está más abajo. El **orden sugerido** está al final.
+El detalle de cada área está más abajo. Lo que se va a hacer, y en qué orden, está en el **plan cerrado** de aquí abajo.
+
+---
+
+## 🎯 Plan cerrado: 20 tareas en 5 fases (acordado el 2026-12-23)
+
+Es el **límite**: se siguen en orden y no se agregan ideas nuevas. Los errores que aparezcan se corrigen aparte.
+Al terminar cada fase se hace un resumen y se decide si se continúa. Con la tarea 20 termina el plan.
+
+### Fase 1: Docentes y Dirección
+
+| # | Tarea | Dificultad | Sección | Estado |
+|---|---|---|---|---|
+| 1 | ✅ Panel comparativo de notas por curso y materia | 5 | 3 | Hecho el 2026-12-23 |
+| 2 | Observaciones de seguimiento por estudiante | 4 | 9.3.2 | Pendiente |
+| 3 | Copiar actividades evaluativas a otro paralelo (solo sirve en gestiones con cuaderno pedagógico) | 3 | 9.3.1 | Pendiente |
+| 4 | Sugerir suplentes con hora libre cuando falta un docente | 6 | 9.2 | Pendiente |
+
+### Fase 2: Estudiantes y familias (app)
+
+| # | Tarea | Dificultad | Sección | Estado |
+|---|---|---|---|---|
+| 5 | Agenda de exámenes y actividades con recordatorio | 3 | 8 y 9.4 | Pendiente |
+| 6 | Boletín visual: evolución de notas por trimestre | 4 | 2 | Pendiente |
+| 7 | Racha de asistencia | 3 | 2 | Pendiente |
+| 8 | Horario, calendario y notas sin conexión | 5 | 2 | Pendiente |
+
+### Fase 3: Comunicación con las familias
+
+| # | Tarea | Dificultad | Sección | Estado |
+|---|---|---|---|---|
+| 9 | Cuaderno de comunicados con autorizaciones (antes, Dirección confirma que el reglamento lo permite) | 6 | 6.1 | Pendiente |
+| 10 | Reuniones de padres con confirmación de asistencia | 5 | 9.2 | Pendiente |
+| 11 | Plantillas de mensajes para WhatsApp manual | 3 | 3 | Pendiente |
+| 12 | Documentos adjuntos en citaciones y cambios de nota | 3 | 6.3 | Pendiente |
+
+### Fase 4: Secretaría, portería y datos
+
+| # | Tarea | Dificultad | Sección | Estado |
+|---|---|---|---|---|
+| 13 | Constancia de inscripción en PDF, con QR que la valida | 5 | 9.4 | Pendiente |
+| 14 | Registro de visitantes en portería | 3 | 9.4 | Pendiente |
+| 15 | Indicadores para la Distrital | 5 | 9.2 | Pendiente |
+| 16 | Respaldos programados de la base de datos | 5 | 9.1 | Pendiente |
+
+### Fase 5: Cierre
+
+| # | Tarea | Dificultad | Sección | Estado |
+|---|---|---|---|---|
+| 17 | Landing: preinscripción informativa y posición en Google | 3 | 4 | Pendiente |
+| 18 | Las demás poses de Kuntur | 5 | 1.2 | Pendiente |
+| 19 | Doble factor para Super Admin y Director | 5 | 9.1 | Pendiente |
+| 20 | Certificaciones de QA y pruebas de los flujos críticos | 5 | 5.2 y `ROADMAP_FASES_SISTEMA.md` | Pendiente |
+
+**Fuera del plan:** todo lo demás de este documento. Queda como registro y no se retoma salvo pedido expreso.
 
 ---
 
@@ -110,7 +164,7 @@ Ver [bocetos de conceptos](ideas/kuntur/conceptos.svg).
 | Idea | Dificultad | Nota |
 |---|---|---|
 | ✅ Alertas tempranas: estudiantes en riesgo (notas, faltas y conducta) | 6 | Hecho el 2026-12-20, en «Alertas Tempranas». Dirección ajusta las reglas; la familia no recibe avisos. No cuenta los días en que nadie tomó asistencia |
-| Panel comparativo por curso y materia (promedios, dispersión) | 5 | |
+| ✅ Panel comparativo por curso y materia (promedios, dispersión) | 5 | Hecho el 2026-12-23, en «Comparar Notas» (solo Dirección): por curso, por materia y entre paralelos, por trimestre o promedio anual. Solo cuentan las notas publicadas. Código: `api/src/grade-comparison` |
 | Generador de mensajes de WhatsApp (plantilla → copiar → abrir `wa.me`) | 3 | Respeta el canal manual actual |
 | ✅ Asistente de inicio de gestión: copia cursos, aulas, materias con docente y horario de otra gestión (Gestión Escolar → «Copiar de otra gestión»; hecho el 2026-12-21) | 6 | Ahorra horas en febrero |
 | ✅ Vista "mi día" del docente (horario + pendientes; hecho el 2026-12-21) | 4 | Clases por bloque con suplencias, feriados y asistencia; notas por publicar, estudiantes en riesgo y clases sin lista. Panel y app |
@@ -666,6 +720,8 @@ Que el color ayude a leer la interfaz. Hoy, en la población escolar, el color d
 ---
 
 ## 🧭 Orden sugerido
+
+> Reemplazado por el **plan cerrado** del inicio (2026-12-23). Se conserva como registro.
 
 0. **Observaciones de la defensa:** ✅ delegación temporal de permisos (hecha, sección 10), ✅ colores por nivel (sección 11), ✅ recordar cuenta + huella (sección 12, falta el nivel B) y ✅ visor de PDF sin leyendas de estado (sección 13).
 1. ✅ **Eventos de dominio (4).** Es infraestructura que habilita lo demás.

@@ -10,6 +10,7 @@ import {
   ScanFace,
   ClipboardCheck,
   ListChecks,
+  Columns3,
   PenTool,
   ShieldAlert,
   ActivitySquare,
@@ -152,6 +153,13 @@ export const MASTER_SIDEBAR_CATEGORIES: NavCategory[] = [
         icon: BookOpen,
         desc: "Reportes globales de calificaciones",
         permissions: ["read:all:Grade"],
+      },
+      {
+        name: "Comparar Notas",
+        href: "/grade-comparison",
+        icon: Columns3,
+        desc: "Promedios y reprobados por curso y materia",
+        permissions: ["manage:all:TeacherAssignment"],
       },
       {
         name: "Alertas Tempranas",
