@@ -22,7 +22,7 @@ const [aerial, portrait] = await Promise.all([photo(spots.aerea), photo(spots.di
         {aerial && <Image {...aerial.image} alt={aerial.label ?? 'Vista aérea del colegio y el barrio'} widths={[640, 960, 1280, 1920]} sizes="(min-width: 1280px) 1200px, 100vw" loading="lazy" class="absolute inset-x-0 -top-[8%] h-[116%] w-full object-cover" data-parallax="-8" />}
         <div class="absolute inset-0 bg-royal/15 mix-blend-multiply" aria-hidden="true"></div>
       </div>
-      <figcaption class="mt-3 text-sm text-muted">{school.address[1]}, {school.address[2]}.</figcaption>
+      <figcaption class="mt-3 text-sm text-muted">{school.address.area}, {school.address.city}.</figcaption>
     </figure>
 
     <div class="mt-20 grid items-center gap-10 lg:mt-32 lg:grid-cols-12 lg:gap-16">

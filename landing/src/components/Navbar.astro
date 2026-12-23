@@ -15,7 +15,7 @@ const { contact } = await getContent();
     <ul class="ml-auto hidden items-center gap-1 xl:flex">
       {nav.map((l) => (
         <li>
-          <a href={l.href} class="whitespace-nowrap rounded-full px-3.5 py-2 text-[0.95rem] font-medium text-white/85 transition-colors hover:text-white group-data-[state=solid]:text-text/70 group-data-[state=solid]:hover:text-royal">{l.label}</a>
+          <a href={l.href} data-nav-link class="nav-link whitespace-nowrap rounded-full px-3.5 py-2 text-[0.95rem] font-medium text-white/85 transition-colors hover:text-white group-data-[state=solid]:text-text/70 group-data-[state=solid]:hover:text-royal">{l.label}</a>
         </li>
       ))}
     </ul>
@@ -69,6 +69,19 @@ const { contact } = await getContent();
   };
   window.addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
   update();
+
+  // Marca en el menú la sección que se está leyendo.
+  const links = [...document.querySelectorAll<HTMLAnchorElement>('[data-nav-link]')];
+  const byId = new Map(links.map((l) => [l.hash.slice(1), l]));
+  const spy = new IntersectionObserver(
+    (entries) => entries.forEach((e) => {
+      const link = byId.get(e.target.id)!;
+      if (e.isIntersecting) link.setAttribute('aria-current', 'true');
+      else link.removeAttribute('aria-current');
+    }),
+    { rootMargin: '-45% 0px -54% 0px' },
+  );
+  byId.forEach((_, id) => { const s = document.getElementById(id); if (s) spy.observe(s); });
 
   const setMenu = (show: boolean) => {
     menu.hidden = !show;

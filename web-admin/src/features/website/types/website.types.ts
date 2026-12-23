@@ -1,9 +1,16 @@
-export type WebsiteSectionKey = 'contact' | 'notices' | 'activities' | 'achievements' | 'testimonials' | 'calendar' | 'admissions' | 'photos'
+export type WebsiteSectionKey = 'contact' | 'history' | 'notices' | 'activities' | 'achievements' | 'testimonials' | 'calendar' | 'admissions' | 'photos'
 
 export interface WebsiteContact {
   whatsapp: string
   days: string
   hours: string
+}
+
+/** Hito de la línea de tiempo del colegio. */
+export interface WebsiteMilestone {
+  year: string
+  title: string
+  text: string
 }
 
 export interface WebsiteNotice {
@@ -58,6 +65,7 @@ export interface WebsiteAdmissions {
 
 export interface WebsiteSections {
   contact: WebsiteContact
+  history: { items: WebsiteMilestone[] }
   notices: { items: WebsiteNotice[] }
   activities: { items: WebsiteActivity[] }
   achievements: { items: WebsiteAchievement[] }
@@ -93,5 +101,5 @@ export interface WebsiteAdmin {
   uploadedPhotos: UploadedPhoto[]
   spots: CatalogOption[]
   avatars: CatalogOption[]
-  limits: { notices: number; activities: number; achievements: number; testimonials: number; calendarDates: number; admissionRequirements: number; admissionSteps: number; activityPhotos: number; uploadedPhotos: number }
+  limits: { history: number; notices: number; activities: number; achievements: number; testimonials: number; calendarDates: number; admissionRequirements: number; admissionSteps: number; activityPhotos: number; uploadedPhotos: number }
 }

@@ -44,6 +44,10 @@ function normalize(key: WebsiteSectionKey, data: any): unknown {
     const items = [...data.items].sort((a: Dated, b: Dated) => b.date.localeCompare(a.date));
     return { items: items.map((n: any) => ({ ...n, photo: n.photo ?? null })) };
   }
+  if (key === 'history') {
+    // De lo más antiguo a lo más nuevo; en el mismo año se respeta el orden del panel.
+    return { items: [...data.items].sort((a: { year: string }, b: { year: string }) => a.year.localeCompare(b.year)) };
+  }
   if (key === 'calendar') {
     return { ...data, dates: [...data.dates].sort((a: Dated, b: Dated) => a.date.localeCompare(b.date)) };
   }

@@ -111,6 +111,13 @@ export const appRoles = [
   },
 ];
 
+// PROVISIONAL: hitos de ejemplo; los reales se cargan en el panel (Sitio web → Historia).
+export const history = [
+  { year: '2022', title: 'Abrimos las puertas', text: 'Empezamos a enseñar primaria y secundaria en Molle Molle.' },
+  { year: '2025', title: 'Primeros logros', text: 'Nuestros estudiantes llegan a la etapa distrital de la Olimpiada Científica.' },
+  { year: '2026', title: 'El colegio en el celular', text: 'Asistencia, notas y avisos llegan a cada familia desde la app.' },
+];
+
 // PROVISIONAL: actividades y logros de ejemplo, acordes a un colegio fiscal joven.
 export const activities = [
   { photo: 'deportes', title: 'Campeonato intercursos', when: 'Cada trimestre', text: 'Fútbol de salón y vóley entre cursos, con la barra de las familias.' },

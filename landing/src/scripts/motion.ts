@@ -72,6 +72,8 @@ export function initMotion() {
       words();
       parallax();
       frames();
+      drawLines();
+      uncover();
       if (desktop) {
         appScene();
         horizontal();
@@ -241,6 +243,31 @@ function frames() {
   gsap.set(els, { scale: 0.9, y: 40 });
   onReveal(els, (el, animate) =>
     animate ? gsap.to(el, { scale: 1, y: 0, duration: 1.6, ease: 'expo.out' }) : gsap.set(el, { scale: 1, y: 0 }),
+  );
+}
+
+// Línea de tiempo: se dibuja con el scroll.
+function drawLines() {
+  $$('[data-draw]').forEach((box) =>
+    gsap.fromTo(
+      $('[data-draw-line]', box),
+      { scaleY: 0 },
+      { scaleY: 1, ease: 'none', scrollTrigger: { trigger: box, start: 'top 70%', end: 'bottom 60%', scrub: 0.4 } },
+    ),
+  );
+}
+
+// Barras que se descubren de izquierda a derecha: una tapa se corre y el marco la recorta.
+function uncover() {
+  const covers = $$('[data-uncover]');
+  gsap.set(covers, { opacity: 1 });
+  onReveal(
+    covers.map((el) => el.parentElement!),
+    (box, animate) => {
+      const cover = $('[data-uncover]', box);
+      if (animate) gsap.to(cover, { xPercent: 101, duration: 1.6, ease: 'expo.out' });
+      else gsap.set(cover, { xPercent: 101 });
+    },
   );
 }
 

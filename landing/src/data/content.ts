@@ -7,6 +7,8 @@ import * as site from './site';
 export interface Contact { whatsapp: string; days: string; hours: string }
 export interface Notice { date: string; tag: string; title: string; text: string; photo: string | null }
 export interface Activity { photo: string | null; photos?: string[]; title: string; when: string; text: string }
+/** Hito de la línea de tiempo. */
+export interface Milestone { year: string; title: string; text: string }
 export interface Achievement { year: string; text: string }
 export interface Testimonial { quote: string; name: string; who: string; avatar: string }
 export interface CalendarDate { date: string; title: string; text: string }
@@ -25,6 +27,7 @@ export interface UploadedPhoto { label: string; width: number; height: number }
 
 export interface SiteContent {
   contact: Contact;
+  history: Milestone[];
   notices: Notice[];
   activities: Activity[];
   achievements: Achievement[];
@@ -42,6 +45,7 @@ const FETCH_TIMEOUT_MS = import.meta.env.PROD ? 90_000 : 3000;
 
 const fallback: SiteContent = {
   contact: { whatsapp: site.school.whatsapp, days: site.school.hours.days, hours: site.school.hours.time },
+  history: site.history,
   notices: site.notices,
   activities: site.activities,
   achievements: site.achievements,
@@ -60,6 +64,7 @@ async function fetchContent(): Promise<SiteContent> {
     const d = body?.data ?? body;
     return {
       contact: d.contact ?? fallback.contact,
+      history: d.history?.items ?? fallback.history,
       notices: d.notices?.items ?? fallback.notices,
       activities: d.activities?.items ?? fallback.activities,
       achievements: d.achievements?.items ?? fallback.achievements,

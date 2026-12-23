@@ -77,6 +77,14 @@ section[tabindex='-1']:focus { outline: none; }
 .pill-outline { box-shadow: inset 0 0 0 1.5px rgb(255 255 255 / 0.55); color: #fff; padding-left: 1.5rem; }
 .pill-outline:hover { background: rgb(255 255 255 / 0.1); }
 
+/* Menú: subrayado de la sección que se está leyendo. */
+.nav-link { position: relative; }
+.nav-link::after {
+  content: ''; position: absolute; left: 0.875rem; right: 0.875rem; bottom: 0.25rem; height: 2px; border-radius: 2px;
+  background: currentColor; transform: scaleX(0); transition: transform 0.4s var(--ease-out-expo);
+}
+.nav-link[aria-current]::after { transform: scaleX(1); }
+
 /* Sticker 3D: el avatar con aro blanco y sombra azul, como en la app. */
 .sticker {
   border-radius: 9999px; background: #fff; padding: 4%;

@@ -75,7 +75,7 @@ Ver `docs/IDEAS_FUTURAS.md`: cuaderno de comunicados digital con autorizaciones,
 
 **18. Describe la arquitectura.**
 Cliente-servidor con un **backend único** como fuente de verdad:
-- `api`: NestJS 11 + Prisma 7 + PostgreSQL + Redis (caché y colas BullMQ). REST versionado (`/api/v1`), SSE para tiempo real, FCM para push.
+- `api`: NestJS 11 + Prisma 7 + PostgreSQL + Redis (colas BullMQ; la caché vive en la memoria de la API). REST versionado (`/api/v1`), SSE para tiempo real, FCM para push.
 - `web-admin`: React 19 + Vite + TanStack Router/Query + Tailwind, con Feature-Sliced Design.
 - `mobile`: Flutter + Riverpod + GoRouter + Dio, con Clean Architecture.
 - `landing`: Astro estático, desacoplado de la API.
@@ -257,7 +257,7 @@ El token FCM se guarda por sesión (`UserSession`, con expiración y revocación
 - Datos de demo completos (una gestión entera) para pruebas de punta a punta.
 
 **69. ⚠️ ¿Los scripts de certificación QA prueban de verdad?**
-Sí. `npm run qa:certify:21-modules` (93 casos) y `npm run qa:certify:director` (42 casos) levantan la API completa sobre una base temporal y le hacen pedidos reales con la sesión de cada rol: 400 al borrar un rol fundacional, 409 al borrar un paralelo con estudiantes, 409 por choque de horario, 200 en la búsqueda por C.I. y 400 en el curso lleno, con cinco inscripciones a la vez por el último cupo. Las primeras versiones escribían los resultados a mano; se reescribieron. **Prueba de que comprueban de verdad:** encontraron un error real (un correo registrado con mayúsculas no podía ingresar).
+Sí. `npm run qa:certify:21-modules` (96 casos) y `npm run qa:certify:director` (42 casos) levantan la API completa sobre una base temporal y le hacen pedidos reales con la sesión de cada rol: 400 al borrar un rol fundacional, 409 al borrar un paralelo con estudiantes, 409 por choque de horario, 200 en la búsqueda por C.I. y 400 en el curso lleno, con cinco inscripciones a la vez por el último cupo. Las primeras versiones escribían los resultados a mano; se reescribieron. **Prueba de que comprueban de verdad:** encontraron un error real (un correo registrado con mayúsculas no podía ingresar).
 
 **70. ¿Qué encontró la auditoría de integración?**
 `docs/AUDITORIA_INTEGRACION.md` cruzó 165 endpoints contra las llamadas de los clientes: móvil sin desajustes; en el panel algunas rutas no coincidían (evaluación continua, prórrogas, Pre-SIE) y el módulo de salidas no exigía permisos. Lo de permisos y roles se corrigió (permisos de salidas, rol Portero, roles plantilla, sincronización no destructiva). Lección: hace falta una prueba de contrato automática.
@@ -282,7 +282,7 @@ Render se duerme tras 15 min (hasta 1 min en despertar; por eso un cron del pane
 Sí: `pg_dump -Fc` y restauración con `pg_restore` (los `.dump` de la demo). Recomendación para producción: respaldo diario automático fuera del servidor.
 
 **76. ¿Cómo escalaría si lo usaran 10 colegios?**
-La API es sin estado (JWT), así que se pueden poner varias instancias detrás de un balanceador; Redis compartido para colas/caché; pool de conexiones a Postgres (Neon pooler); el modelo ya tiene `Institution`, pero habría que reforzar el aislamiento por institución (multi-tenant) en cada consulta.
+La API es sin estado (JWT), así que se pueden poner varias instancias detrás de un balanceador; Redis compartido para las colas (la caché hoy es por instancia: habría que pasarla a Redis); pool de conexiones a Postgres (Neon pooler); el modelo ya tiene `Institution`, pero habría que reforzar el aislamiento por institución (multi-tenant) en cada consulta.
 
 **77. ¿Por qué zona horaria fija?**
 `TZ = America/La_Paz` en `main.ts`: las reglas de asistencia, el cron y los horarios no deben depender de la configuración del servidor (Render corre en UTC).

@@ -122,6 +122,35 @@ export class WebsiteActivitiesDto {
   items: WebsiteActivityDto[];
 }
 
+// ── Historia ──
+
+export class WebsiteMilestoneDto {
+  @ApiProperty({ example: '2022' })
+  @Matches(/^(19|20)\d{2}$/, { message: 'El año de cada hito debe tener 4 dígitos (ej. 2022).' })
+  year: string;
+
+  @ApiProperty({ example: 'Abrimos las puertas' })
+  @IsString()
+  @IsNotEmpty({ message: 'Cada hito necesita un título.' })
+  @MaxLength(80)
+  title: string;
+
+  @ApiProperty()
+  @IsString()
+  @IsNotEmpty({ message: 'Cuenta qué pasó en cada hito.' })
+  @MaxLength(300)
+  text: string;
+}
+
+export class WebsiteHistoryDto {
+  @ApiProperty({ type: [WebsiteMilestoneDto] })
+  @IsArray()
+  @ArrayMaxSize(WEBSITE_LIMITS.history)
+  @ValidateNested({ each: true })
+  @Type(() => WebsiteMilestoneDto)
+  items: WebsiteMilestoneDto[];
+}
+
 // ── Logros ──
 
 export class WebsiteAchievementDto {

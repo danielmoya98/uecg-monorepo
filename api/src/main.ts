@@ -5,11 +5,14 @@ process.env.TZ = process.env.TZ || 'America/La_Paz';
 import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module';
 import { configureApp } from './app.setup';
-import { Logger } from '@nestjs/common';
+import { ConsoleLogger, Logger } from '@nestjs/common';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 
 async function bootstrap() {
-  const app = await NestFactory.create(AppModule);
+  const app = await NestFactory.create(AppModule, {
+    // Publicada, cada línea del log es un JSON: se puede filtrar en el panel de Render.
+    ...(process.env.NODE_ENV === 'production' && { logger: new ConsoleLogger({ json: true }) }),
+  });
   const logger = new Logger('Bootstrap');
 
   configureApp(app);

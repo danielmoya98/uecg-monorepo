@@ -1,0 +1,38 @@
+---
+// Línea de tiempo del colegio. Los hitos se editan en el panel (Sitio web → Historia).
+import { getContent } from '../data/content';
+
+const { history } = await getContent();
+// El año se muestra una vez aunque tenga varios hitos.
+const items = history.map((m, i) => ({ ...m, first: history[i - 1]?.year !== m.year }));
+---
+
+{items.length > 0 && (
+<section id="historia" class="bg-white pb-24 lg:pb-36" aria-labelledby="historia-title">
+  <div class="mx-auto grid max-w-7xl gap-12 px-4 sm:px-6 lg:grid-cols-12 lg:gap-16 lg:px-10">
+    <div class="lg:col-span-5">
+      <h2 id="historia-title" class="poster text-[clamp(2.5rem,7vw,5.5rem)] text-royal lg:sticky lg:top-32">
+        <span class="line"><span data-line>Nuestra</span></span>
+        <span class="line"><span data-line>historia.</span></span>
+      </h2>
+    </div>
+    <!-- La línea se dibuja a medida que se baja. -->
+    <div class="relative lg:col-span-7" data-draw>
+      <span class="absolute top-2 bottom-0 left-[0.4375rem] w-0.5 bg-line" aria-hidden="true"></span>
+      <span class="absolute top-2 bottom-0 left-[0.4375rem] w-0.5 origin-top bg-electric" data-draw-line aria-hidden="true"></span>
+      <ol class="space-y-12 lg:space-y-16">
+        {items.map((m) => (
+          <li class="relative pl-10 lg:pl-14">
+            <span class="absolute top-2 left-0 h-4 w-4 rounded-full border-[3px] border-electric bg-white" aria-hidden="true"></span>
+            <div data-rise>
+              <p class:list={['text-5xl leading-none font-black tracking-tight text-royal tabular-nums lg:text-6xl', !m.first && 'sr-only']}>{m.year}</p>
+              <h3 class:list={['text-xl font-semibold text-text', m.first && 'mt-4']}>{m.title}</h3>
+              <p class="mt-2 max-w-prose text-lg leading-relaxed text-muted">{m.text}</p>
+            </div>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </div>
+</section>
+)}

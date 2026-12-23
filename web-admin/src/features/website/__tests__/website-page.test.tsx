@@ -8,6 +8,7 @@ const remove = vi.fn()
 const ADMIN: WebsiteAdmin = {
   sections: {
     contact: { whatsapp: '59170000000', days: 'Lunes a viernes', hours: '8:00 a 12:00' },
+    history: { items: [{ year: '2022', title: 'Abrimos', text: 'Primer día' }] },
     notices: { items: [{ date: '2026-11-28', tag: 'Boletines', title: 'Entrega de boletines', text: 'Texto', photo: 'reunion' }] },
     activities: { items: [] },
     achievements: { items: [{ year: '2025', text: 'Olimpiada' }] },
@@ -18,6 +19,7 @@ const ADMIN: WebsiteAdmin = {
   },
   meta: {
     contact: { customized: false, updatedAt: null, updatedBy: null },
+    history: { customized: false, updatedAt: null, updatedBy: null },
     notices: { customized: true, updatedAt: '2026-12-01T10:00:00.000Z', updatedBy: 'Julieta Arciénaga' },
     activities: { customized: false, updatedAt: null, updatedBy: null },
     achievements: { customized: false, updatedAt: null, updatedBy: null },
@@ -30,7 +32,7 @@ const ADMIN: WebsiteAdmin = {
   uploadedPhotos: [{ id: 'p1', label: 'Fachada', width: 1600, height: 900 }, { id: 'p2', label: 'Patio', width: 1600, height: 900 }],
   spots: [{ id: 'aerea', label: 'Foto ancha del colegio' }],
   avatars: [{ id: 'woman', label: 'Mamá' }],
-  limits: { notices: 12, activities: 12, achievements: 12, testimonials: 6, calendarDates: 20, admissionRequirements: 6, admissionSteps: 6, activityPhotos: 8, uploadedPhotos: 60 },
+  limits: { history: 12, notices: 12, activities: 12, achievements: 12, testimonials: 6, calendarDates: 20, admissionRequirements: 6, admissionSteps: 6, activityPhotos: 8, uploadedPhotos: 60 },
 }
 
 vi.mock('../hooks/use-website', () => ({
@@ -74,6 +76,20 @@ describe('WebsitePage', () => {
     fireEvent.change(field, { target: { value: 'Olimpiada científica, etapa distrital' } })
     fireEvent.click(screen.getByRole('button', { name: /Publicar cambios/ }))
     expect(mutate).toHaveBeenCalledWith({ items: [{ year: '2025', text: 'Olimpiada científica, etapa distrital' }] })
+  })
+
+  it('historia: agrega un hito y exige el año', () => {
+    render(<WebsitePage />)
+    fireEvent.mouseDown(screen.getByRole('tab', { name: /Historia/ }))
+    fireEvent.click(screen.getByRole('button', { name: /Agregar hito/ }))
+    fireEvent.change(screen.getAllByLabelText(/Título/)[1], { target: { value: 'Nueva cancha' } })
+    fireEvent.change(screen.getAllByLabelText(/Qué pasó/)[1], { target: { value: 'Se inaugura' } })
+    fireEvent.click(screen.getByRole('button', { name: /Publicar cambios/ }))
+    expect(mutate).not.toHaveBeenCalled()
+    expect(screen.getByRole('alert').textContent).toContain('Completa «Año» en el elemento 2.')
+    fireEvent.change(screen.getAllByLabelText(/Año/)[1], { target: { value: '2024' } })
+    fireEvent.click(screen.getByRole('button', { name: /Publicar cambios/ }))
+    expect(mutate).toHaveBeenCalledWith({ items: [{ year: '2022', title: 'Abrimos', text: 'Primer día' }, { year: '2024', title: 'Nueva cancha', text: 'Se inaugura' }] })
   })
 
   it('inscripciones: guarda las fechas y rechaza un cierre anterior al inicio', () => {

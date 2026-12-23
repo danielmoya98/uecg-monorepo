@@ -10,7 +10,8 @@ export class PrismaService extends PrismaClient {
     const adapter = new PrismaPg({ connectionString: envs.DATABASE_URL });
     super({
       adapter,
-      log: ['query', 'info', 'warn', 'error'],
+      // Publicada no se escribe cada consulta: taparía los errores en el log.
+      log: process.env.NODE_ENV === 'production' ? ['warn', 'error'] : ['query', 'info', 'warn', 'error'],
     });
     // Modo auditor: el servicio que reciben los módulos anota el antes y el después.
     return withAuditCapture(this);
