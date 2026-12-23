@@ -3,4 +3,9 @@
     <!-- Azul institucional (AppTheme.swissBlue). -->
     <color name="ic_launcher_background">#000089</color>
     <color name="splash_background">#000089</color>
+    <!-- Widget «Próxima clase» (el modo oscuro está en values-night). -->
+    <color name="widget_background">#FFFFFF</color>
+    <color name="widget_accent">#000089</color>
+    <color name="widget_text">#14171F</color>
+    <color name="widget_secondary">#565D6B</color>
 </resources>

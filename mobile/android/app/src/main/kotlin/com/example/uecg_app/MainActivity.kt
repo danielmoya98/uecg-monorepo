@@ -34,6 +34,19 @@ class MainActivity : FlutterFragmentActivity() {
                     result.error("biometric_key", e.message, null)
                 }
             }
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, NEXT_CLASS_CHANNEL)
+            .setMethodCallHandler { call, result ->
+                try {
+                    when (call.method) {
+                        "save" -> NextClassWidget.save(this, call.arguments as String)
+                        "clear" -> NextClassWidget.clear(this)
+                        else -> return@setMethodCallHandler result.notImplemented()
+                    }
+                    result.success(null)
+                } catch (e: Exception) {
+                    result.error("next_class", e.message, null)
+                }
+            }
     }
 
     /**
@@ -91,6 +104,7 @@ class MainActivity : FlutterFragmentActivity() {
     companion object {
         private const val CHANNEL_ID = "high_importance_channel"
         private const val BIOMETRIC_CHANNEL = "uecg/biometric"
+        private const val NEXT_CLASS_CHANNEL = "uecg/next_class"
         private const val BIOMETRIC_KEY = "uecg_biometric_set"
         private const val ANDROID_KEYSTORE = "AndroidKeyStore"
     }

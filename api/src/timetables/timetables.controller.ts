@@ -68,6 +68,13 @@ export class TimetablesController {
     return this.timetablesService.getTodaySchedule(req.user.userId);
   }
 
+  @Get('upcoming')
+  // 🔓 Lectura contextual: cada quien ve las suyas
+  @ApiOperation({ summary: 'Próximas clases con fecha, para el widget del celular' })
+  getUpcomingClasses(@Req() req: any) {
+    return this.timetablesService.getUpcomingClasses(req.user.userId);
+  }
+
   @Get('classroom/:id')
   // 🔓 Lectura abierta: Docentes y alumnos necesitan ver el horario
   @ApiOperation({

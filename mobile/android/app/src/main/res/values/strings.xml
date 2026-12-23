@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="next_class_label">Próxima clase</string>
+    <string name="next_class_description">Tu clase actual y la que sigue, también sin internet.</string>
+    <string name="next_class_empty">Entra a la app como estudiante o docente para ver tu próxima clase.</string>
+    <string name="next_class_outdated">Abre la app para actualizar tu horario.</string>
+    <string name="next_class_none">No tienes clases en los próximos días.</string>
+</resources>
