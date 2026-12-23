@@ -58,8 +58,51 @@ class TrimesterSnapshot {
   bool get isPassing => (average ?? 0) >= GradeInsights.passingScore;
 }
 
+/// Notas de una materia, una por trimestre en orden; null si aún no hay nota.
+class SubjectTrend {
+  final String name;
+  final List<int?> scores;
+
+  const SubjectTrend({required this.name, required this.scores});
+
+  /// Los dos últimos trimestres con nota; null si hay menos de dos.
+  (int, int)? get _lastTwo {
+    final graded = [for (var i = 0; i < scores.length; i++) if (scores[i] != null) i];
+    return graded.length < 2 ? null : (graded[graded.length - 2], graded.last);
+  }
+
+  /// Puntos que cambió entre los dos últimos trimestres con nota.
+  int? get change => switch (_lastTwo) {
+        (final a, final b) => scores[b]! - scores[a]!,
+        null => null,
+      };
+
+  /// «Subió 8 desde el 1° trim.»; null si no hay con qué comparar.
+  String? get changeLabel {
+    final from = _lastTwo?.$1;
+    final points = change;
+    if (from == null || points == null) return null;
+    if (points == 0) return 'Se mantuvo desde el ${from + 1}° trim.';
+    return '${points > 0 ? 'Subió' : 'Bajó'} ${points.abs()} desde el ${from + 1}° trim.';
+  }
+}
+
 class GradeInsights {
   GradeInsights._();
+
+  static List<TrimesterInfo> orderedTrimesters(GradesReportModel report) =>
+      [...report.trimesters]..sort((a, b) => a.order.compareTo(b.order));
+
+  static List<SubjectTrend> subjectTrends(GradesReportModel report) {
+    final trimesters = orderedTrimesters(report);
+    return [
+      for (final s in report.subjects)
+        SubjectTrend(
+          name: s.subjectName,
+          scores: [for (final t in trimesters) s.trimesterGrades[t.id]?.finalScore],
+        ),
+    ];
+  }
 
   /// Mínimo aprobatorio de la Ley 070 (escala 0-100).
   static const int passingScore = 51;

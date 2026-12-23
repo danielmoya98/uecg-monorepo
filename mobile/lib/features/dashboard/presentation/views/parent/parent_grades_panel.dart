@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../screens/student_activities_screen.dart';
+import '../../screens/visual_report_screen.dart';
 import '../../widgets/annual_report_sheet.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -180,6 +181,7 @@ class _ParentGradesPanelState extends ConsumerState<ParentGradesPanel> {
             ),
           ),
         ),
+        VisualReportEntry(report: report),
         if (isAnnual && report.promotionStatus != null) ...[
           const SizedBox(height: 12),
           Reveal(
