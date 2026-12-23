@@ -54,7 +54,7 @@ export class EarlyAlertsService {
   constructor(private readonly prisma: PrismaService) {}
 
   /** Cada quien ve solo los motivos de los datos que su rol ya puede consultar. */
-  private sources(user: AuthenticatedUser): AlertSources {
+  sources(user: AuthenticatedUser): AlertSources {
     const has = (...permissions: P[]) =>
       [P.MANAGE_ALL, ...permissions].some((p) => user.permissions.includes(p));
     return {

@@ -142,6 +142,7 @@ export class ParentMeetingsService {
       where: { AND: [invitedWhere(meeting), { classroomId: { in: ids } }] },
       select: {
         id: true,
+        studentId: true,
         classroom: { select: CLASSROOM },
         student: {
           select: {
@@ -164,8 +165,9 @@ export class ParentMeetingsService {
       },
     });
     const rows = enrollments
-      .map(({ id: enrollmentId, classroom, student }) => ({
+      .map(({ id: enrollmentId, studentId, classroom, student }) => ({
         enrollmentId,
+        studentId,
         student: fullName(student),
         classroom,
         answer: familyAnswer(

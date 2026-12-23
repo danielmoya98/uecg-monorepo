@@ -100,6 +100,7 @@ export const ModelName = {
   NoticeBroadcast: 'NoticeBroadcast',
   DailyDigestSettings: 'DailyDigestSettings',
   WeeklyDigestSettings: 'WeeklyDigestSettings',
+  WhatsappTemplate: 'WhatsappTemplate',
   WeeklyDigestOptOut: 'WeeklyDigestOptOut',
   AlertSettings: 'AlertSettings',
   AlertFollowUp: 'AlertFollowUp',
@@ -1007,6 +1008,15 @@ export const WeeklyDigestSettingsScalarFieldEnum = {
 } as const
 
 export type WeeklyDigestSettingsScalarFieldEnum = (typeof WeeklyDigestSettingsScalarFieldEnum)[keyof typeof WeeklyDigestSettingsScalarFieldEnum]
+
+
+export const WhatsappTemplateScalarFieldEnum = {
+  kind: 'kind',
+  body: 'body',
+  updatedAt: 'updatedAt'
+} as const
+
+export type WhatsappTemplateScalarFieldEnum = (typeof WhatsappTemplateScalarFieldEnum)[keyof typeof WhatsappTemplateScalarFieldEnum]
 
 
 export const WeeklyDigestOptOutScalarFieldEnum = {

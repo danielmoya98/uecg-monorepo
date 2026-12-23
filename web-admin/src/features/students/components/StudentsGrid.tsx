@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 import { FULL_CAPABILITIES, type StudentCapabilities } from "../constants/capabilities";
 import { useState } from "react";
-import { Eye, Printer, QrCode, Users, Bell, FolderCheck, Trash2, Award, History, NotebookPen } from "lucide-react";
+import { Eye, Printer, QrCode, Users, Bell, FolderCheck, Trash2, Award, History, MessageCircle, NotebookPen } from "lucide-react";
 import { SwissEmptyState } from "@/shared/ui";
 import { Spinner, Skeleton, IconButton } from '@/shared/ui'
 import type { StudentRow } from '../types/student-row'
@@ -22,6 +22,7 @@ interface StudentCardProps {
   onOpenAnnualReport?: (student: StudentRow) => void;
   onOpenHistory?: (student: StudentRow) => void;
   onOpenObservations?: (student: StudentRow) => void;
+  onOpenWhatsapp?: (student: StudentRow) => void;
   onDownloadBulletin: (id: string, name: string) => void;
   capabilities?: StudentCapabilities;
 }
@@ -37,6 +38,7 @@ const StudentCard = ({
   onOpenAnnualReport,
   onOpenHistory,
   onOpenObservations,
+  onOpenWhatsapp,
   onDownloadBulletin,
   capabilities = FULL_CAPABILITIES,
 }: StudentCardProps) => {
@@ -161,6 +163,11 @@ const StudentCard = ({
               <NotebookPen className="w-4 h-4" />
             </IconButton>
           )}
+          {onOpenWhatsapp && (
+            <IconButton label="Escribir por WhatsApp" size="sm" onClick={() => onOpenWhatsapp(student)}>
+              <MessageCircle className="w-4 h-4" />
+            </IconButton>
+          )}
           {onOpenHistory && (
             <IconButton label="Historial de cambios" size="sm"
               onClick={() => onOpenHistory(student)}
@@ -201,6 +208,7 @@ interface StudentsGridProps {
   onOpenAnnualReport?: (student: StudentRow) => void;
   onOpenHistory?: (student: StudentRow) => void;
   onOpenObservations?: (student: StudentRow) => void;
+  onOpenWhatsapp?: (student: StudentRow) => void;
   onDownloadBulletin: (id: string, name: string) => void;
   capabilities?: StudentCapabilities;
   /** Estado vacío que arma la página (sin datos o sin resultados con filtros). */
@@ -219,6 +227,7 @@ export default function StudentsGrid({
   onOpenAnnualReport,
   onOpenHistory,
   onOpenObservations,
+  onOpenWhatsapp,
   onDownloadBulletin,
   capabilities = FULL_CAPABILITIES,
   emptyState,
@@ -254,6 +263,7 @@ export default function StudentsGrid({
               onOpenAnnualReport={onOpenAnnualReport}
               onOpenHistory={onOpenHistory}
               onOpenObservations={onOpenObservations}
+              onOpenWhatsapp={onOpenWhatsapp}
               onDownloadBulletin={onDownloadBulletin}
               capabilities={capabilities}
             />

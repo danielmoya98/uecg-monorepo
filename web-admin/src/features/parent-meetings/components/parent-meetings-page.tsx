@@ -79,7 +79,7 @@ export function ParentMeetingsPage() {
       )}
 
       {data && <NewMeetingDrawer isOpen={creating} onClose={() => setCreating(false)} canInviteAll={data.canInviteAll} classrooms={data.classrooms} />}
-      <MeetingDrawer meeting={open} onClose={() => setOpen(null)} />
+      <MeetingDrawer meeting={open} canWrite={!!data?.canInviteAll} onClose={() => setOpen(null)} />
     </div>
   )
 }

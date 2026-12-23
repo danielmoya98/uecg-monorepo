@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 import type { TableSort } from '@/shared/lib/table-sort'
 import { useState } from "react";
-import { Eye, Trash2, Printer, QrCode, Users, Bell, FolderCheck, Award, History, NotebookPen } from "lucide-react";
+import { Eye, Trash2, Printer, QrCode, Users, Bell, FolderCheck, Award, History, NotebookPen, MessageCircle } from "lucide-react";
 import { SwissTableContainer, SwissEmptyState, SwissCopyButton, SelectBox } from "@/shared/ui";
 import type { BatchSelection } from "@/shared/hooks";
 import { Spinner, Skeleton, RowActions, SortTh } from '@/shared/ui'
@@ -45,6 +45,7 @@ interface StudentsTableRowProps {
   onOpenAnnualReport?: (student: StudentRow) => void;
   onOpenHistory?: (student: StudentRow) => void;
   onOpenObservations?: (student: StudentRow) => void;
+  onOpenWhatsapp?: (student: StudentRow) => void;
   onDownloadBulletin: (id: string, name: string) => void;
   capabilities?: StudentCapabilities;
 }
@@ -62,6 +63,7 @@ const StudentsTableRow = ({
   onOpenAnnualReport,
   onOpenHistory,
   onOpenObservations,
+  onOpenWhatsapp,
   onDownloadBulletin,
   capabilities = FULL_CAPABILITIES,
 }: StudentsTableRowProps) => {
@@ -175,6 +177,7 @@ const StudentsTableRow = ({
               ...(onOpenGuardians ? [{ label: 'Tutores vinculados', icon: <Users />, onSelect: () => onOpenGuardians(student) }] : []),
               ...(onOpenAnnualReport ? [{ label: 'Boletín anual', icon: <Award />, onSelect: () => onOpenAnnualReport(student) }] : []),
               ...(onOpenObservations ? [{ label: 'Observaciones', icon: <NotebookPen />, onSelect: () => onOpenObservations(student) }] : []),
+              ...(onOpenWhatsapp ? [{ label: 'Escribir por WhatsApp', icon: <MessageCircle />, onSelect: () => onOpenWhatsapp(student) }] : []),
               ...(onOpenHistory ? [{ label: 'Historial de cambios', icon: <History />, onSelect: () => onOpenHistory(student) }] : []),
               ...(capabilities.bulletin ? [{ label: 'Ver boletín', icon: <Printer />, onSelect: () => void handleDownload() }] : []),
               ...(capabilities.manage
@@ -214,6 +217,7 @@ interface StudentsTableProps {
   onOpenAnnualReport?: (student: StudentRow) => void;
   onOpenHistory?: (student: StudentRow) => void;
   onOpenObservations?: (student: StudentRow) => void;
+  onOpenWhatsapp?: (student: StudentRow) => void;
   onDownloadBulletin: (id: string, name: string) => void;
   capabilities?: StudentCapabilities;
   /** Sin acciones en lote para el rol, no se pasa y la tabla no muestra casillas. */
@@ -236,6 +240,7 @@ export default function StudentsTable({
   onOpenAnnualReport,
   onOpenHistory,
   onOpenObservations,
+  onOpenWhatsapp,
   onDownloadBulletin,
   capabilities = FULL_CAPABILITIES,
   selection,
@@ -330,6 +335,7 @@ export default function StudentsTable({
                 onOpenAnnualReport={onOpenAnnualReport}
                 onOpenHistory={onOpenHistory}
                 onOpenObservations={onOpenObservations}
+                onOpenWhatsapp={onOpenWhatsapp}
                 onDownloadBulletin={onDownloadBulletin}
                 capabilities={capabilities}
               />

@@ -41,6 +41,7 @@ export interface MeetingGuardian {
 
 export interface MeetingFamily {
   enrollmentId: string
+  studentId: string
   student: string
   classroom: MeetingClassroom
   answer: FamilyAnswer

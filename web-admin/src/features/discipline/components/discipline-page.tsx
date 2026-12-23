@@ -1,6 +1,6 @@
 import { useWorkingYear } from '@/features/academic-years/hooks/use-working-year'
 import React, { useState, useMemo } from 'react';
-import { FileText, UserCheck, AlertTriangle, Clock, Plus, CheckCircle2, XCircle, MessageSquare, Send, Printer, CalendarDays } from 'lucide-react';
+import { FileText, UserCheck, AlertTriangle, Clock, Plus, CheckCircle2, XCircle, MessageSquare, MessageCircle, Send, Printer, CalendarDays } from 'lucide-react';
 import { toast } from 'sonner';
 import { useQuery } from '@tanstack/react-query';
 import { useRouteContext } from '@tanstack/react-router';
@@ -39,6 +39,7 @@ import { logger } from '@/shared/utils/logger'
 import { asApiError, apiErrorMessage } from '@/shared/api/api-error'
 import { matchesWords } from '@/shared/lib/search'
 import { offerUndo } from '@/shared/lib/optimistic'
+import { WhatsappDialog, canWriteWhatsapp, type WhatsappTarget } from '@/features/whatsapp-messages'
 import { useUrlFilters } from '@/shared/hooks/use-url-filters'
 
 const DISCIPLINE_FILTERS = { tab: 'kardex', fault: 'ALL', sanction: 'ALL', citation: 'ALL', classroom: 'ALL', when: 'ALL' };
@@ -252,6 +253,7 @@ export default function DisciplinePage() {
   // Acciones en lote: sanciones cumplidas (con «Deshacer») e imprimir citaciones.
   const { can } = useRouteContext({ from: '/_authenticated' });
   const canManage = can('manage:all', 'Discipline');
+  const [whatsapp, setWhatsapp] = useState<WhatsappTarget | null>(null);
   const recordSelection = useBatchSelection(filteredRecords);
   const citationSelection = useBatchSelection(filteredCitations);
   const [batchBusy, during] = useBatchBusy();
@@ -864,6 +866,24 @@ export default function DisciplinePage() {
                           )}
                           <span>{closed ? 'Ver Acta' : 'Registrar Resultado'}</span>
                         </button>
+                        {!closed && canWriteWhatsapp(can) && new Date(c.scheduledDate) > new Date() && (
+                          <button
+                            onClick={() =>
+                              setWhatsapp({
+                                studentId: c.studentId,
+                                studentName: studentFullName(c.student),
+                                kind: 'CITATION',
+                                citationId: c.id,
+                                guardianId: c.guardian?.id,
+                              })
+                            }
+                            aria-label={`Escribir por WhatsApp sobre la citación ${c.citationNumber}`}
+                            className="mt-1.5 px-2.5 py-1.5 border border-uecg-line hover:bg-uecg-surface text-uecg-black text-micro font-bold uppercase tracking-wider flex items-center gap-1.5"
+                          >
+                            <MessageCircle className="w-3 h-3" />
+                            <span>WhatsApp</span>
+                          </button>
+                        )}
                       </td>
                     </tr>
                   );
@@ -1273,6 +1293,8 @@ export default function DisciplinePage() {
           </div>
         </form>
       </DrawerShell>
+
+      <WhatsappDialog target={whatsapp} onClose={() => setWhatsapp(null)} />
     </div>
   );
 }

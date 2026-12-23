@@ -12,6 +12,7 @@ import {
   AttendanceSettingsPanel,
 } from '@/features/institutions';
 import { Tabs } from '@/shared/ui'
+import { WhatsappTemplatesPanel } from '@/features/whatsapp-messages';
 import { DailyDigestPanel } from './daily-digest-panel';
 import { WeeklyDigestPanel } from './weekly-digest-panel';
 import { EventReminderPanel } from './event-reminder-panel';
@@ -127,6 +128,7 @@ export default function SettingsPage() {
           <DailyDigestPanel />
           <WeeklyDigestPanel />
           <EventReminderPanel />
+          <WhatsappTemplatesPanel />
         </div>
       )}
     </div>
