@@ -7,6 +7,7 @@ import {
 } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { PrismaService } from '../prisma/prisma.service';
+import type { CopyContinuousItemsDto } from './dto/copy-continuous-items.dto';
 import { CreateContinuousItemDto } from './dto/create-continuous-item.dto';
 import {
   RecordContinuousScoresDto,
@@ -21,7 +22,9 @@ import {
   GradingMode,
 } from '../../prisma/generated/client';
 import { GradeExtensionsService } from './grade-extensions.service';
-import { assertGradeAccess, GradeAccessMode } from './grade-access';
+import { assertGradeAccess, GradeAccessMode, isGradePowerUser } from './grade-access';
+import { todayInBolivia } from '../calendar-seasons/calendar-seasons.service';
+import { utcDate } from '../teacher-assignments/substitution-coverage';
 
 /** Puntaje máximo oficial de cada dimensión (Ser 10, Saber 45, Hacer 40, Autoevaluación 5). */
 export const DIMENSION_MAX: Record<AssessmentDimension, number> = {
@@ -32,6 +35,10 @@ export const DIMENSION_MAX: Record<AssessmentDimension, number> = {
 };
 
 const ACTIVE_ENROLLMENT = ['INSCRITO', 'OBSERVADO', 'REVISION_SIE'] as const;
+
+/** Misma actividad: igual título, dimensión y fecha. */
+const itemKey = (i: { title: string; dimension: string; activityDate: Date | string }) =>
+  [i.title.trim().toLowerCase(), i.dimension, new Date(i.activityDate).toISOString().slice(0, 10)].join('|');
 
 interface ItemForAverage {
   dimension: AssessmentDimension;
@@ -199,6 +206,144 @@ export class ContinuousAssessmentService {
       });
     }
     return item;
+  }
+
+  /**
+   * Cursos a los que se puede copiar: misma materia y gestión, del mismo docente (o que suple
+   * hoy). `blocked` dice por qué no se puede escribir en uno; `items`, lo que ya tiene.
+   */
+  async copyTargets(teacherAssignmentId: string, trimesterId: string, user: AuthenticatedUser) {
+    const source = await this.prisma.teacherAssignment.findUnique({
+      where: { id: teacherAssignmentId },
+      include: { classroom: { select: { academicYearId: true, grade: true } } },
+    });
+    if (!source) throw new NotFoundException('Asignación docente no encontrada.');
+    await this.verifyOwnership(source, user);
+
+    // Dirección copia entre los cursos del docente de la materia.
+    const teacherId = isGradePowerUser(user) ? source.teacherId : user.userId;
+    const today = utcDate(todayInBolivia());
+    const targets = await this.prisma.teacherAssignment.findMany({
+      where: {
+        id: { not: source.id },
+        subjectId: source.subjectId,
+        classroom: { academicYearId: source.classroom.academicYearId },
+        OR: [
+          { teacherId },
+          {
+            substitutions: {
+              some: {
+                substituteTeacherId: teacherId,
+                status: 'ACTIVE',
+                startDate: { lte: today },
+                endDate: { gte: today },
+              },
+            },
+          },
+        ],
+      },
+      select: {
+        id: true,
+        teacherId: true,
+        classroomId: true,
+        subject: { select: { name: true } },
+        classroom: { select: { level: true, grade: true, section: true, shift: true } },
+        continuousAssessmentItems: {
+          where: { trimesterId },
+          select: { title: true, dimension: true, activityDate: true },
+        },
+      },
+      orderBy: [{ classroom: { grade: 'asc' } }, { classroom: { section: 'asc' } }],
+    });
+
+    const result = await Promise.all(
+      targets.map(async ({ continuousAssessmentItems, ...target }) => {
+        let blocked: string | null = null;
+        try {
+          await this.verifyOwnership(target, user);
+          await this.assertCanWrite(target, trimesterId);
+        } catch (error) {
+          if (!(error instanceof ForbiddenException || error instanceof BadRequestException)) throw error;
+          blocked = error.message;
+        }
+        return { ...target, blocked, items: continuousAssessmentItems };
+      }),
+    );
+    // Primero los otros paralelos del mismo grado.
+    const other = (t: (typeof result)[number]) => Number(t.classroom.grade !== source.classroom.grade);
+    return result.sort((a, b) => other(a) - other(b));
+  }
+
+  /** Copia actividades sin notas ni entregas. Se guardan todas o ninguna; las repetidas se omiten. */
+  async copyItems(dto: CopyContinuousItemsDto, user: AuthenticatedUser) {
+    const [targets, sourceItems] = await Promise.all([
+      this.copyTargets(dto.teacherAssignmentId, dto.trimesterId, user),
+      this.prisma.continuousAssessmentItem.findMany({
+        where: { teacherAssignmentId: dto.teacherAssignmentId, trimesterId: dto.trimesterId },
+      }),
+    ]);
+    const itemOf = new Map(sourceItems.map((i) => [i.id, i]));
+    const targetOf = new Map(targets.map((t) => [t.id, t]));
+    let skipped = 0;
+
+    const plan = dto.targets.map(({ teacherAssignmentId, items }) => {
+      const target = targetOf.get(teacherAssignmentId);
+      // Quitarlo de la lista evita copiar dos veces al mismo curso.
+      targetOf.delete(teacherAssignmentId);
+      if (!target) throw new BadRequestException('Uno de los cursos elegidos no es de esta materia o está repetido.');
+      if (target.blocked) throw new ForbiddenException(target.blocked);
+
+      const taken = new Set(target.items.map(itemKey));
+      const rows = items.flatMap(({ itemId, activityDate, dueDate }) => {
+        const item = itemOf.get(itemId);
+        if (!item) throw new BadRequestException('Una de las actividades ya no existe. Vuelve a abrir la lista.');
+        const due = item.kind === ContinuousItemKind.ACTIVITY ? dueDate : undefined;
+        if (due && due < activityDate) {
+          throw new BadRequestException(`«${item.title}»: la entrega no puede ser anterior a la actividad.`);
+        }
+        const key = itemKey({ ...item, activityDate });
+        if (taken.has(key)) {
+          skipped++;
+          return [];
+        }
+        taken.add(key);
+        return [
+          {
+            teacherAssignmentId,
+            trimesterId: dto.trimesterId,
+            dimension: item.dimension,
+            title: item.title,
+            description: item.description,
+            maxScore: item.maxScore,
+            kind: item.kind,
+            activityDate: new Date(activityDate),
+            dueDate: due ? new Date(due) : null,
+          },
+        ];
+      });
+      return { target, rows };
+    });
+
+    const created = await this.prisma.$transaction(
+      plan.flatMap(({ rows }) => rows.map((data) => this.prisma.continuousAssessmentItem.create({ data }))),
+    );
+
+    // Un solo aviso por curso, aunque se copien varias.
+    for (const { target } of plan) {
+      const activities = created.filter(
+        (i) => i.teacherAssignmentId === target.id && i.kind === ContinuousItemKind.ACTIVITY,
+      );
+      if (activities.length === 0) continue;
+      this.events.emit('grades.continuous.activity.created', {
+        itemId: activities[0].id,
+        classroomId: target.classroomId,
+        subjectName: target.subject.name,
+        title: activities[0].title,
+        dueDate: activities[0].dueDate,
+        others: activities.length - 1,
+      });
+    }
+    return { copied: created.length, skipped };
   }
 
   async deleteItem(itemId: string, user: AuthenticatedUser) {

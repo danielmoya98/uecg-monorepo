@@ -46,7 +46,7 @@ Al terminar cada fase se hace un resumen y se decide si se continúa. Con la tar
 |---|---|---|---|---|
 | 1 | ✅ Panel comparativo de notas por curso y materia | 5 | 3 | Hecho el 2026-12-23 |
 | 2 | Observaciones de seguimiento por estudiante | 4 | 9.3.2 | ✅ Hecha (2026-12-23) |
-| 3 | Copiar actividades evaluativas a otro paralelo (solo sirve en gestiones con cuaderno pedagógico) | 3 | 9.3.1 | Pendiente |
+| 3 | Copiar actividades evaluativas a otro paralelo (solo sirve en gestiones con cuaderno pedagógico) | 3 | 9.3.1 | ✅ Hecha (2026-12-23) |
 | 4 | Sugerir suplentes con hora libre cuando falta un docente | 6 | 9.2 | Pendiente |
 
 ### Fase 2: Estudiantes y familias (app)
@@ -390,7 +390,7 @@ dashboards de `web-admin/src/features/dashboard` y las vistas de `mobile/lib/fea
 |---|---|---|
 | ✅ **Asesor de curso**: un docente ve su curso completo (todas las materias, faltas y conducta) | 5 | Hecho el 2026-12-20: «Mi Curso» en el panel y en la app, solo para quien Dirección asignó como asesor. Es de consulta; puede dejar notas de seguimiento |
 | Plan de desarrollo curricular (PDC) por semana, en texto | 6 | Requisito del Ministerio; con plantillas y copia entre paralelos |
-| Copiar actividades evaluativas a otro paralelo de la misma materia | 3 | Aplazada el 2026-12-21, con diseño: ver 9.3.1 |
+| ✅ Copiar actividades evaluativas a otro paralelo de la misma materia | 3 | Hecha el 2026-12-23: ver 9.3.1 |
 | Banco de actividades reutilizables de un año para otro | 4 | |
 | ✅ Observaciones de seguimiento por estudiante (registro anecdótico) | 4 | Hecha el 2026-12-23: ver 9.3.2 |
 | ✅ **"¿Cuánto le falta para aprobar?"** por estudiante y trimestre | 3 | Hecho el 2026-12-20: en la planilla de notas del panel y de la app, los puntos que faltan para 51 en el trimestre y en el promedio anual, con el mismo redondeo que el cierre de gestión |
@@ -398,7 +398,11 @@ dashboards de `web-admin/src/features/dashboard` y las vistas de `mobile/lib/fea
 | Horario de atención a padres con reservas | 5 | |
 | Comunicados y autorizaciones a su curso | — | Ver 6.1 |
 
-#### 9.3.1 Copiar actividades evaluativas a otro paralelo (dificultad 3; aplazada el 2026-12-21)
+#### 9.3.1 Copiar actividades evaluativas a otro paralelo (dificultad 3; ✅ hecha el 2026-12-23)
+> **Cómo quedó:** panel → Libreta de Notas → Cuaderno Pedagógico → «Copiar a otro curso» (solo panel, sin migración).
+> Ofrece todos los cursos donde el docente da esa materia, con los paralelos del mismo grado primero. Cada curso tiene sus propias fechas.
+> API: `GET /grades/continuous/copy-targets/...` y `POST /grades/continuous/items/copy`.
+
 **Para qué:** quien da la misma materia en 3.º A y 3.º B crea las actividades una vez y las copia al otro paralelo.
 
 > **Condición:** solo sirve en gestiones con **cuaderno pedagógico**. La gestión 2026 usa planilla directa, así que se aprovecha desde la próxima gestión que se cree con cuaderno.
