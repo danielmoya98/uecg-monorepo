@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:uecg_app/core/theme/app_theme.dart';
-import 'package:uecg_app/core/theme/theme_mode_provider.dart';
+import 'package:uecg_app/core/theme/text_size_provider.dart';
 import 'package:uecg_app/core/widgets/person_avatar.dart';
 import 'package:uecg_app/core/widgets/swiss_card.dart';
 import 'package:uecg_app/features/auth/presentation/providers/auth_provider.dart';
@@ -74,7 +74,7 @@ class DirectorProfileView extends ConsumerWidget {
             style: textTheme.bodyLarge?.copyWith(fontSize: 13, color: AppTheme.slateGray),
           ),
           const SizedBox(height: 28),
-          const SwissCard(label: 'APARIENCIA', content: ThemeModeSelector()),
+          const SwissCard(label: 'APARIENCIA', content: AppearanceSettings()),
           SwissCard(
             index: 1,
             label: 'SEGURIDAD Y ACCESO',
