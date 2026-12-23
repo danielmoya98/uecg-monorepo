@@ -100,8 +100,9 @@ Alternativa con Cloudflare Pages: la misma lógica está en `web-admin/functions
 1. **Workers & Pages → Create → Import a repository**, mismo repositorio, nombre `uecg-landing` (igual que `name` en `landing/wrangler.jsonc`).
    - Root directory: `landing` · Build command: `npm run build` · Deploy command: `npx wrangler deploy` · rama `develop`.
 2. Build variables: `PUBLIC_API_URL=https://uecg-api.onrender.com/api/v1`, `NODE_VERSION=24`, `PUBLIC_MAPBOX_TOKEN` (opcional; sin él se muestra el enlace a Google Maps).
-3. Dirección: `https://uecg-landing.<subdominio>.workers.dev`. Ponerla en el panel como `VITE_LANDING_URL` (variable de build) y volver a desplegar el panel.
+3. Dirección: `https://uecg-landing.<subdominio>.workers.dev`. Ponerla en la landing como `PUBLIC_SITE_URL` (variable de build): con ella salen la dirección oficial, el `sitemap.xml` y la imagen al compartir el enlace. Ponerla también en el panel como `VITE_LANDING_URL` (variable de build) y volver a desplegar el panel.
 4. La landing toma el contenido del módulo «Sitio web» **al construirse**. Para que los cambios del panel se publiquen solos, crear un deploy hook del build de la landing (si la cuenta lo ofrece en Settings → Build) y pegarlo en Render como `LANDING_DEPLOY_HOOK_URL`: al guardar una sección la API espera 60 s (agrupa varios guardados) y pide una nueva publicación. Sin hook, volver a ejecutar el build a mano desde **Deployments**.
+   - **Google:** en [Search Console](https://search.google.com/search-console) agregar la dirección como propiedad y enviar `sitemap.xml`. Para salir en Google Maps, el colegio debe reclamar su ficha en Google Business Profile.
    - Al construir, la landing espera hasta 90 s a que la API despierte; si no responde, usa el contenido de `site.ts`.
    - Las fotos subidas desde el panel se descargan de la API al construirse y quedan dentro de la landing: una visita no gasta la transferencia de Neon. Sin deploy hook, una foto nueva o eliminada se refleja recién en la siguiente construcción.
 

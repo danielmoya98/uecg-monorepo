@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from 'react'
-import { Award, CalendarDays, ExternalLink, Globe, Images, Megaphone, MessageCircle, Quote, RotateCcw, Save, Shapes } from 'lucide-react'
+import { Award, CalendarDays, ClipboardList, ExternalLink, Globe, Images, Megaphone, MessageCircle, Quote, RotateCcw, Save, Shapes } from 'lucide-react'
 import { PageHeader } from '@/shared/ui/page-header'
-import { Button, SwissEmptyState, Tabs, confirm, SkeletonDetail } from '@/shared/ui'
+import { Button, DateField, SwissEmptyState, Tabs, confirm, SkeletonDetail } from '@/shared/ui'
 import { useResetWebsiteSection, useSaveWebsiteSection, useWebsite } from '../hooks/use-website'
 import { FieldInput, ListEditor, inputClass, labelClass, type Catalogs, type FieldDef } from './list-editor'
 import { PhotoLibrary } from './photo-library'
@@ -12,6 +12,7 @@ import type {
   WebsiteAchievement,
   WebsiteActivity,
   WebsiteAdmin,
+  WebsiteAdmissionItem,
   WebsiteCalendarDate,
   WebsiteContact,
   WebsiteNotice,
@@ -28,6 +29,7 @@ const TABS: { value: WebsiteSectionKey; label: string; icon: ReactNode; hint: st
   { value: 'achievements', label: 'Logros', icon: <Award className="h-4 w-4" />, hint: 'Lista «Lo que llevamos logrado», debajo de las actividades.' },
   { value: 'testimonials', label: 'Testimonios', icon: <Quote className="h-4 w-4" />, hint: 'El primero sale destacado. Usa solo el nombre de pila y pide permiso a cada familia.' },
   { value: 'calendar', label: 'Calendario', icon: <CalendarDays className="h-4 w-4" />, hint: 'Fechas clave de la gestión que se muestran en la sección «Gestión».' },
+  { value: 'admissions', label: 'Inscripciones', icon: <ClipboardList className="h-4 w-4" />, hint: 'Requisitos, fechas y pasos para las familias nuevas. Es informativa: la página no recibe datos ni inscribe a nadie. Sin fechas dice «por confirmar».' },
   { value: 'photos', label: 'Fotos', icon: <Images className="h-4 w-4" />, hint: 'Sube fotos del colegio y elige cuál va en cada lugar fijo de la página. Las que subas también aparecen al elegir la foto de un comunicado o una actividad.' },
   { value: 'contact', label: 'Contacto', icon: <MessageCircle className="h-4 w-4" />, hint: 'Número de WhatsApp de todos los botones «Escríbenos» y horario de atención.' },
 ]
@@ -60,6 +62,14 @@ const CALENDAR_FIELDS: FieldDef<WebsiteCalendarDate>[] = [
   { name: 'title', label: 'Título', kind: 'text', max: 80 },
   { name: 'date', label: 'Fecha', kind: 'date' },
   { name: 'text', label: 'Descripción', kind: 'textarea', max: 200, wide: true },
+]
+const REQUIREMENT_FIELDS: FieldDef<WebsiteAdmissionItem>[] = [
+  { name: 'title', label: 'Para quién', kind: 'text', max: 80, placeholder: 'Ej. Viene de otro colegio', wide: true },
+  { name: 'text', label: 'Documentos, uno por línea', kind: 'textarea', max: 600, wide: true },
+]
+const STEP_FIELDS: FieldDef<WebsiteAdmissionItem>[] = [
+  { name: 'title', label: 'Paso', kind: 'text', max: 80, wide: true },
+  { name: 'text', label: 'Explicación', kind: 'textarea', max: 600, wide: true },
 ]
 
 const today = () => new Date().toISOString().slice(0, 10)
@@ -149,6 +159,8 @@ function SectionEditor({ section, admin }: { section: WebsiteSectionKey; admin: 
       )
     case 'calendar':
       return <CalendarSection admin={admin} catalogs={catalogs} />
+    case 'admissions':
+      return <AdmissionsSection admin={admin} catalogs={catalogs} />
     case 'photos':
       return <PhotosSection admin={admin} catalogs={catalogs} />
     case 'contact':
@@ -271,6 +283,54 @@ function CalendarSection({ admin, catalogs }: { admin: WebsiteAdmin; catalogs: C
       />
       <ErrorLine error={error} />
       <SectionFooter section="calendar" meta={admin.meta.calendar} dirty={dirty} saving={save.isPending} onSave={onSave} />
+    </>
+  )
+}
+
+// ── Inscripciones: fechas, requisitos y pasos ──
+
+function AdmissionsSection({ admin, catalogs }: { admin: WebsiteAdmin; catalogs: Catalogs }) {
+  const { draft, setDraft, error, setError, dirty } = useDraft(admin.sections.admissions)
+  const save = useSaveWebsiteSection('admissions')
+  const onSave = () => {
+    const missing = !/^\d{4}$/.test(String(draft.year))
+      ? 'Indica el año de la gestión (4 dígitos).'
+      : draft.opens && draft.closes && draft.closes < draft.opens
+        ? 'Las inscripciones no pueden cerrar antes de empezar.'
+        : missingFields(draft.requirements, REQUIREMENT_FIELDS) ?? missingFields(draft.steps, STEP_FIELDS)
+    setError(missing)
+    if (!missing) save.mutate(draft)
+  }
+  const empty = () => ({ title: '', text: '' })
+  const heading = 'mt-8 mb-3 text-caption font-black uppercase tracking-widest text-uecg-text'
+  return (
+    <>
+      <div className="grid max-w-3xl grid-cols-1 gap-4 md:grid-cols-3">
+        <div>
+          <label htmlFor="admissions-year" className={labelClass}>Gestión</label>
+          <input id="admissions-year" inputMode="numeric" maxLength={4} value={draft.year} onChange={(e) => setDraft({ ...draft, year: Number(e.target.value.replace(/\D/g, '')) })} className={inputClass} />
+        </div>
+        <div>
+          <label htmlFor="admissions-opens" className={labelClass}>Empiezan (opcional)</label>
+          <DateField id="admissions-opens" value={draft.opens ?? ''} onChange={(e) => setDraft({ ...draft, opens: e.target.value || null })} className={inputClass} />
+        </div>
+        <div>
+          <label htmlFor="admissions-closes" className={labelClass}>Terminan (opcional)</label>
+          <DateField id="admissions-closes" value={draft.closes ?? ''} onChange={(e) => setDraft({ ...draft, closes: e.target.value || null })} className={inputClass} />
+        </div>
+      </div>
+      <h2 className={heading}>Requisitos</h2>
+      <ListEditor
+        items={draft.requirements} onChange={(requirements) => setDraft({ ...draft, requirements })} fields={REQUIREMENT_FIELDS}
+        empty={empty} limit={admin.limits.admissionRequirements} noun="requisito" titleOf={(r) => r.title} catalogs={catalogs}
+      />
+      <h2 className={heading}>Pasos</h2>
+      <ListEditor
+        items={draft.steps} onChange={(steps) => setDraft({ ...draft, steps })} fields={STEP_FIELDS}
+        empty={empty} limit={admin.limits.admissionSteps} noun="paso" titleOf={(p) => p.title} catalogs={catalogs}
+      />
+      <ErrorLine error={error} />
+      <SectionFooter section="admissions" meta={admin.meta.admissions} dirty={dirty} saving={save.isPending} onSave={onSave} />
     </>
   )
 }

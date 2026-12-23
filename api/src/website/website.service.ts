@@ -114,6 +114,10 @@ export class WebsiteService {
   }
 
   async save(key: WebsiteSectionKey, data: object, userId: string) {
+    const { opens, closes } = data as { opens?: string | null; closes?: string | null };
+    if (opens && closes && closes < opens) {
+      throw new BadRequestException('Las inscripciones no pueden cerrar antes de empezar.');
+    }
     const used = photosIn(key, data).filter((id) => !WEBSITE_PHOTO_IDS.includes(id));
     if (used.length) {
       const found = await this.prisma.websitePhoto.count({ where: { id: { in: used } } });

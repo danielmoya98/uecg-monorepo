@@ -1,4 +1,4 @@
-export type WebsiteSectionKey = 'contact' | 'notices' | 'activities' | 'achievements' | 'testimonials' | 'calendar' | 'photos'
+export type WebsiteSectionKey = 'contact' | 'notices' | 'activities' | 'achievements' | 'testimonials' | 'calendar' | 'admissions' | 'photos'
 
 export interface WebsiteContact {
   whatsapp: string
@@ -42,6 +42,20 @@ export interface WebsiteCalendarDate {
   text: string
 }
 
+export interface WebsiteAdmissionItem {
+  title: string
+  text: string
+}
+
+export interface WebsiteAdmissions {
+  year: number
+  /** Sin fecha: la landing dice «por confirmar». */
+  opens: string | null
+  closes: string | null
+  requirements: WebsiteAdmissionItem[]
+  steps: WebsiteAdmissionItem[]
+}
+
 export interface WebsiteSections {
   contact: WebsiteContact
   notices: { items: WebsiteNotice[] }
@@ -49,6 +63,7 @@ export interface WebsiteSections {
   achievements: { items: WebsiteAchievement[] }
   testimonials: { items: WebsiteTestimonial[] }
   calendar: { year: number; dates: WebsiteCalendarDate[] }
+  admissions: WebsiteAdmissions
   /** Foto de cada lugar fijo, por id de `spots`. */
   photos: Record<string, string>
 }
@@ -78,5 +93,5 @@ export interface WebsiteAdmin {
   uploadedPhotos: UploadedPhoto[]
   spots: CatalogOption[]
   avatars: CatalogOption[]
-  limits: { notices: number; activities: number; achievements: number; testimonials: number; calendarDates: number; activityPhotos: number; uploadedPhotos: number }
+  limits: { notices: number; activities: number; achievements: number; testimonials: number; calendarDates: number; admissionRequirements: number; admissionSteps: number; activityPhotos: number; uploadedPhotos: number }
 }

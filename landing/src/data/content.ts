@@ -11,6 +11,15 @@ export interface Achievement { year: string; text: string }
 export interface Testimonial { quote: string; name: string; who: string; avatar: string }
 export interface CalendarDate { date: string; title: string; text: string }
 
+export interface Admissions {
+  year: number;
+  opens: string | null;
+  closes: string | null;
+  /** `text`: un documento por línea. */
+  requirements: { title: string; text: string }[];
+  steps: { title: string; text: string }[];
+}
+
 /** Foto subida por el colegio desde el panel. */
 export interface UploadedPhoto { label: string; width: number; height: number }
 
@@ -21,6 +30,7 @@ export interface SiteContent {
   achievements: Achievement[];
   testimonials: Testimonial[];
   calendar: { year: number; dates: CalendarDate[] };
+  admissions: Admissions;
   photos: Record<site.Spot, string>;
   uploadedPhotos: Record<string, UploadedPhoto>;
 }
@@ -37,6 +47,7 @@ const fallback: SiteContent = {
   achievements: site.achievements,
   testimonials: site.testimonials,
   calendar: { year: site.calendar.year, dates: site.calendar.dates },
+  admissions: site.admissions,
   photos: site.spots,
   uploadedPhotos: {},
 };
@@ -54,6 +65,7 @@ async function fetchContent(): Promise<SiteContent> {
       achievements: d.achievements?.items ?? fallback.achievements,
       testimonials: d.testimonials?.items ?? fallback.testimonials,
       calendar: d.calendar ?? fallback.calendar,
+      admissions: d.admissions ?? fallback.admissions,
       photos: { ...fallback.photos, ...d.photos },
       uploadedPhotos: d.uploadedPhotos ?? {},
     };

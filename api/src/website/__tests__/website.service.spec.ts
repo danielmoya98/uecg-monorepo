@@ -7,6 +7,7 @@ import { LANDING_REBUILD_DELAY_MS, LandingRebuildService } from '../landing-rebu
 import { WEBSITE_DEFAULTS, WEBSITE_PHOTO_IDS } from '../website.constants';
 import {
   WebsiteActivitiesDto,
+  WebsiteAdmissionsDto,
   WebsiteContactDto,
   WebsiteNoticesDto,
   WebsiteTestimonialsDto,
@@ -41,7 +42,7 @@ describe('WebsiteService', () => {
     const content = await service.content();
     expect(content.contact).toEqual({ whatsapp: '59171234567', days: 'Lunes a viernes', hours: '8:00 a 12:00' });
     expect(content.notices).toBe(WEBSITE_DEFAULTS.notices);
-    expect(Object.keys(content)).toEqual(['contact', 'notices', 'activities', 'achievements', 'testimonials', 'calendar', 'photos', 'uploadedPhotos']);
+    expect(Object.keys(content)).toEqual(['contact', 'notices', 'activities', 'achievements', 'testimonials', 'calendar', 'admissions', 'photos', 'uploadedPhotos']);
   });
 
   it('una foto eliminada desaparece de donde se usaba, sin reeditar las secciones', async () => {
@@ -57,6 +58,16 @@ describe('WebsiteService', () => {
     expect(content.photos.aerea).toBe('viva');
     expect(content.photos.direccion).toBe('director');
     expect(content.uploadedPhotos).toEqual({ viva: { label: 'Fachada', width: 1600, height: 900 } });
+  });
+
+  it('inscripciones: sin fechas se guarda, pero no con el cierre antes del inicio', async () => {
+    const base = { year: 2027, requirements: [], steps: [] };
+    await expect(service.save('admissions', { ...base, opens: null, closes: null }, 'u1')).resolves.toBeDefined();
+    await expect(
+      service.save('admissions', { ...base, opens: '2027-01-29', closes: '2027-01-11' }, 'u1'),
+    ).rejects.toThrow('cerrar antes de empezar');
+    expect(await validate(plainToInstance(WebsiteAdmissionsDto, WEBSITE_DEFAULTS.admissions))).toEqual([]);
+    expect(await validate(plainToInstance(WebsiteAdmissionsDto, { ...base, opens: 'pronto' }))).toHaveLength(1);
   });
 
   it('no guarda una sección con una foto que no existe', async () => {
