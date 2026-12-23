@@ -35,6 +35,7 @@ import { Route as AuthenticatedGradesRouteImport } from './app/router/_authentic
 import { Route as AuthenticatedGradeComparisonRouteImport } from './app/router/_authenticated/grade-comparison'
 import { Route as AuthenticatedEnrollmentsRouteImport } from './app/router/_authenticated/enrollments'
 import { Route as AuthenticatedEarlyAlertsRouteImport } from './app/router/_authenticated/early-alerts'
+import { Route as AuthenticatedDistrictIndicatorsRouteImport } from './app/router/_authenticated/district-indicators'
 import { Route as AuthenticatedDisciplineRouteImport } from './app/router/_authenticated/discipline'
 import { Route as AuthenticatedDataUpdatesRouteImport } from './app/router/_authenticated/data-updates'
 import { Route as AuthenticatedDashboardRouteImport } from './app/router/_authenticated/dashboard'
@@ -241,6 +242,16 @@ const AuthenticatedEarlyAlertsRoute =
       (d) => d.Route,
     ),
   )
+const AuthenticatedDistrictIndicatorsRoute =
+  AuthenticatedDistrictIndicatorsRouteImport.update({
+    id: '/district-indicators',
+    path: '/district-indicators',
+    getParentRoute: () => AuthenticatedRoute,
+  } as any).lazy(() =>
+    import('./app/router/_authenticated/district-indicators.lazy').then(
+      (d) => d.Route,
+    ),
+  )
 const AuthenticatedDisciplineRoute = AuthenticatedDisciplineRouteImport.update({
   id: '/discipline',
   path: '/discipline',
@@ -367,6 +378,7 @@ export interface FileRoutesByFullPath {
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/data-updates': typeof AuthenticatedDataUpdatesRoute
   '/discipline': typeof AuthenticatedDisciplineRoute
+  '/district-indicators': typeof AuthenticatedDistrictIndicatorsRoute
   '/early-alerts': typeof AuthenticatedEarlyAlertsRoute
   '/enrollments': typeof AuthenticatedEnrollmentsRouteWithChildren
   '/grade-comparison': typeof AuthenticatedGradeComparisonRoute
@@ -407,6 +419,7 @@ export interface FileRoutesByTo {
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/data-updates': typeof AuthenticatedDataUpdatesRoute
   '/discipline': typeof AuthenticatedDisciplineRoute
+  '/district-indicators': typeof AuthenticatedDistrictIndicatorsRoute
   '/early-alerts': typeof AuthenticatedEarlyAlertsRoute
   '/grade-comparison': typeof AuthenticatedGradeComparisonRoute
   '/grades': typeof AuthenticatedGradesRoute
@@ -447,6 +460,7 @@ export interface FileRoutesById {
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
   '/_authenticated/data-updates': typeof AuthenticatedDataUpdatesRoute
   '/_authenticated/discipline': typeof AuthenticatedDisciplineRoute
+  '/_authenticated/district-indicators': typeof AuthenticatedDistrictIndicatorsRoute
   '/_authenticated/early-alerts': typeof AuthenticatedEarlyAlertsRoute
   '/_authenticated/enrollments': typeof AuthenticatedEnrollmentsRouteWithChildren
   '/_authenticated/grade-comparison': typeof AuthenticatedGradeComparisonRoute
@@ -489,6 +503,7 @@ export interface FileRouteTypes {
     | '/dashboard'
     | '/data-updates'
     | '/discipline'
+    | '/district-indicators'
     | '/early-alerts'
     | '/enrollments'
     | '/grade-comparison'
@@ -529,6 +544,7 @@ export interface FileRouteTypes {
     | '/dashboard'
     | '/data-updates'
     | '/discipline'
+    | '/district-indicators'
     | '/early-alerts'
     | '/grade-comparison'
     | '/grades'
@@ -568,6 +584,7 @@ export interface FileRouteTypes {
     | '/_authenticated/dashboard'
     | '/_authenticated/data-updates'
     | '/_authenticated/discipline'
+    | '/_authenticated/district-indicators'
     | '/_authenticated/early-alerts'
     | '/_authenticated/enrollments'
     | '/_authenticated/grade-comparison'
@@ -788,6 +805,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedEarlyAlertsRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
+    '/_authenticated/district-indicators': {
+      id: '/_authenticated/district-indicators'
+      path: '/district-indicators'
+      fullPath: '/district-indicators'
+      preLoaderRoute: typeof AuthenticatedDistrictIndicatorsRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
     '/_authenticated/discipline': {
       id: '/_authenticated/discipline'
       path: '/discipline'
@@ -923,6 +947,7 @@ interface AuthenticatedRouteChildren {
   AuthenticatedDashboardRoute: typeof AuthenticatedDashboardRoute
   AuthenticatedDataUpdatesRoute: typeof AuthenticatedDataUpdatesRoute
   AuthenticatedDisciplineRoute: typeof AuthenticatedDisciplineRoute
+  AuthenticatedDistrictIndicatorsRoute: typeof AuthenticatedDistrictIndicatorsRoute
   AuthenticatedEarlyAlertsRoute: typeof AuthenticatedEarlyAlertsRoute
   AuthenticatedEnrollmentsRoute: typeof AuthenticatedEnrollmentsRouteWithChildren
   AuthenticatedGradeComparisonRoute: typeof AuthenticatedGradeComparisonRoute
@@ -956,6 +981,7 @@ const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
   AuthenticatedDashboardRoute: AuthenticatedDashboardRoute,
   AuthenticatedDataUpdatesRoute: AuthenticatedDataUpdatesRoute,
   AuthenticatedDisciplineRoute: AuthenticatedDisciplineRoute,
+  AuthenticatedDistrictIndicatorsRoute: AuthenticatedDistrictIndicatorsRoute,
   AuthenticatedEarlyAlertsRoute: AuthenticatedEarlyAlertsRoute,
   AuthenticatedEnrollmentsRoute: AuthenticatedEnrollmentsRouteWithChildren,
   AuthenticatedGradeComparisonRoute: AuthenticatedGradeComparisonRoute,

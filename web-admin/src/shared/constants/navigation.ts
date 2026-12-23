@@ -23,6 +23,7 @@ import {
   MonitorSmartphone,
   Globe,
   BellRing,
+  Landmark,
 } from "lucide-react";
 import type { AppPath } from "./app-paths";
 
@@ -170,6 +171,13 @@ export const MASTER_SIDEBAR_CATEGORIES: NavCategory[] = [
         icon: Columns3,
         desc: "Promedios y reprobados por curso y materia",
         permissions: ["manage:all:TeacherAssignment"],
+      },
+      {
+        name: "Indicadores Distrital",
+        href: "/district-indicators",
+        icon: Landmark,
+        desc: "Matrícula, abandono y aprobación para informar a la Distrital",
+        permissions: ["read:all:Enrollment"],
       },
       {
         name: "Alertas Tempranas",
