@@ -1719,6 +1719,15 @@ model WeeklyDigestSettings {
   @@map("weekly_digest_settings")
 }
 
+/// Textos de WhatsApp que Dirección cambió. Sin fila, vale el texto original del sistema.
+model WhatsappTemplate {
+  kind      String   @id @db.VarChar(20)
+  body      String   @db.VarChar(700)
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@map("whatsapp_templates")
+}
+
 /// Tutores que apagaron el resumen semanal desde la app.
 model WeeklyDigestOptOut {
   userId    String   @id @map("user_id")

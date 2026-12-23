@@ -27,6 +27,7 @@ import GuardianLinksDrawer from "./GuardianLinksDrawer";
 import AnnualReportDrawer from "./AnnualReportDrawer";
 import { HistoryDrawer, type HistoryTarget } from "@/features/audit";
 import { ObservationsDrawer, canSeeObservations, type ObservationTarget } from "@/features/student-observations";
+import { WhatsappDialog, canWriteWhatsapp, type WhatsappTarget } from "@/features/whatsapp-messages";
 import type { StudentRow } from '../types/student-row'
 import { classroomLabel } from '@/features/discipline/lib/classroom-label'
 import { GENDER_OPTIONS, levelLabel, optionLabel, SHIFT_OPTIONS, STATUS_OPTIONS } from '../lib/student-filter-options'
@@ -73,6 +74,13 @@ export default function StudentsPage() {
   const [observed, setObserved] = useState<ObservationTarget | null>(null);
   const openObservations = canSeeObservations(can)
     ? (row: StudentRow) => setObserved({ enrollmentId: row.id, fullName: row.studentName })
+    : undefined;
+  const [whatsapp, setWhatsapp] = useState<WhatsappTarget | null>(null);
+  const openWhatsapp = canWriteWhatsapp(can)
+    ? (row: StudentRow) => {
+        const studentId = row.studentId ?? row.student?.id;
+        if (studentId) setWhatsapp({ studentId, studentName: row.studentName });
+      }
     : undefined;
   const [annualTarget, setAnnualTarget] = useState<StudentRow | null>(null);
   const canManageGuardianLinks = can("manage:all", "GuardianLink") || can("manage:all", "all");
@@ -259,6 +267,7 @@ export default function StudentsPage() {
           onOpenAnnualReport={canReadAnnualReport ? setAnnualTarget : undefined}
           onOpenHistory={can("read:all", "Audit") ? openHistory : undefined}
           onOpenObservations={openObservations}
+          onOpenWhatsapp={openWhatsapp}
           onDownloadBulletin={handleDownloadBulletin}
           capabilities={capabilities}
         />
@@ -275,6 +284,7 @@ export default function StudentsPage() {
           onOpenAnnualReport={canReadAnnualReport ? setAnnualTarget : undefined}
           onOpenHistory={can("read:all", "Audit") ? openHistory : undefined}
           onOpenObservations={openObservations}
+          onOpenWhatsapp={openWhatsapp}
           onDownloadBulletin={handleDownloadBulletin}
           capabilities={capabilities}
         />
@@ -335,6 +345,7 @@ export default function StudentsPage() {
         enrollment={guardiansTarget}
       />
       <HistoryDrawer target={historyTarget} onClose={() => setHistoryTarget(null)} />
+      <WhatsappDialog target={whatsapp} onClose={() => setWhatsapp(null)} />
       <ObservationsDrawer target={observed} onClose={() => setObserved(null)} />
 
     </div>

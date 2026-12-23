@@ -1,11 +1,12 @@
 import { useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { UsersRound } from 'lucide-react'
+import { MessageCircle, UsersRound } from 'lucide-react'
 import { toast } from 'sonner'
 import { classroomLabel } from '@/features/discipline/lib/classroom-label'
+import { WhatsappDialog, type WhatsappTarget } from '@/features/whatsapp-messages'
 import { apiErrorMessage } from '@/shared/api/api-error'
 import { matchesWords } from '@/shared/lib/search'
-import { Badge, DrawerBody, DrawerShell, Skeleton, SwissEmptyState, SwissSearchInput, SwissSelect } from '@/shared/ui'
+import { Badge, Button, DrawerBody, DrawerShell, Skeleton, SwissEmptyState, SwissSearchInput, SwissSelect } from '@/shared/ui'
 import { ParentMeetingsService } from '../api/parent-meetings.service'
 import { ANSWERS, meetingWhen } from '../lib'
 import type { MeetingFamily, ParentMeeting, ParentMeetingDetail } from '../types/parent-meetings.types'
@@ -19,20 +20,28 @@ const FILTERS: { id: string; label: string; test: (f: MeetingFamily) => boolean 
   { id: 'ABSENT', label: 'No asistieron', test: (f) => !f.guardians.some((g) => g.attended) },
 ]
 
+interface Props {
+  meeting: ParentMeeting | null
+  /** Dirección y Regencia: el asesor no ve el celular de los tutores. */
+  canWrite: boolean
+  onClose: () => void
+}
+
 /** Respuesta de cada familia y, desde el día de la reunión, quién asistió. */
-export function MeetingDrawer({ meeting, onClose }: { meeting: ParentMeeting | null; onClose: () => void }) {
+export function MeetingDrawer({ meeting, canWrite, onClose }: Props) {
   return (
     <DrawerShell isOpen={!!meeting} onClose={onClose} title={meeting?.title} kicker="Reunión de padres" icon={<UsersRound className="w-5 h-5" />} maxWidth="max-w-[600px]">
-      <DrawerBody className="flex flex-col gap-4">{meeting && <Families key={meeting.id} id={meeting.id} />}</DrawerBody>
+      <DrawerBody className="flex flex-col gap-4">{meeting && <Families key={meeting.id} id={meeting.id} canWrite={canWrite} />}</DrawerBody>
     </DrawerShell>
   )
 }
 
-function Families({ id }: { id: string }) {
+function Families({ id, canWrite }: { id: string; canWrite: boolean }) {
   const queryClient = useQueryClient()
   const queryKey = ['parent-meetings', id]
   const [text, setText] = useState('')
   const [filter, setFilter] = useState('')
+  const [whatsapp, setWhatsapp] = useState<WhatsappTarget | null>(null)
   const { data, isError, refetch } = useQuery({ queryKey, queryFn: () => ParentMeetingsService.detail(id) })
 
   const mark = useMutation({
@@ -130,10 +139,22 @@ function Families({ id }: { id: string }) {
                   <div key={g.id} className="mt-2">{label}</div>
                 )
               })}
+              {canWrite && data.status === 'UPCOMING' && r.guardians.length > 0 && (
+                <Button
+                  size="sm"
+                  variant="secondary"
+                  className="mt-3"
+                  aria-label={`Escribir por WhatsApp a los tutores de ${r.student}`}
+                  onClick={() => setWhatsapp({ studentId: r.studentId, studentName: r.student, kind: 'MEETING', meetingId: id })}
+                >
+                  <MessageCircle className="w-4 h-4" /> WhatsApp
+                </Button>
+              )}
             </li>
           ))}
         </ul>
       )}
+      <WhatsappDialog target={whatsapp} onClose={() => setWhatsapp(null)} />
     </>
   )
 }

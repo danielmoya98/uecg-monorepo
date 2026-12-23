@@ -64,7 +64,7 @@ Al terminar cada fase se hace un resumen y se decide si se continúa. Con la tar
 |---|---|---|---|---|
 | 9 | Cuaderno de comunicados con autorizaciones (antes, Dirección confirma que el reglamento lo permite) | 6 | 6.1 | Pendiente |
 | 10 | Reuniones de padres con confirmación de asistencia | 5 | 9.2 | ✅ Hecha (2026-12-23) |
-| 11 | Plantillas de mensajes para WhatsApp manual | 3 | 3 | Pendiente |
+| 11 | Plantillas de mensajes para WhatsApp manual | 3 | 3 | ✅ Hecha (2026-12-23) |
 | 12 | Documentos adjuntos en citaciones y cambios de nota | 3 | 6.3 | Pendiente |
 
 ### Fase 4: Secretaría, portería y datos
@@ -165,7 +165,7 @@ Ver [bocetos de conceptos](ideas/kuntur/conceptos.svg).
 |---|---|---|
 | ✅ Alertas tempranas: estudiantes en riesgo (notas, faltas y conducta) | 6 | Hecho el 2026-12-20, en «Alertas Tempranas». Dirección ajusta las reglas; la familia no recibe avisos. No cuenta los días en que nadie tomó asistencia |
 | ✅ Panel comparativo por curso y materia (promedios, dispersión) | 5 | Hecho el 2026-12-23, en «Comparar Notas» (solo Dirección): por curso, por materia y entre paralelos, por trimestre o promedio anual. Solo cuentan las notas publicadas. Código: `api/src/grade-comparison` |
-| Generador de mensajes de WhatsApp (plantilla → copiar → abrir `wa.me`) | 3 | Respeta el canal manual actual |
+| ✅ Generador de mensajes de WhatsApp (plantilla → copiar → abrir `wa.me`) | 3 | Hecho el 2026-12-23, en estudiantes, citaciones y reuniones; textos editables en Configuración |
 | ✅ Asistente de inicio de gestión: copia cursos, aulas, materias con docente y horario de otra gestión (Gestión Escolar → «Copiar de otra gestión»; hecho el 2026-12-21) | 6 | Ahorra horas en febrero |
 | ✅ Vista "mi día" del docente (horario + pendientes; hecho el 2026-12-21) | 4 | Clases por bloque con suplencias, feriados y asistencia; notas por publicar, estudiantes en riesgo y clases sin lista. Panel y app |
 | Más acciones en la paleta de comandos y acciones masivas | 3 | `web-admin/src/features/command-palette` |

@@ -285,6 +285,11 @@ export type DailyDigestSettings = Prisma.DailyDigestSettingsModel
  */
 export type WeeklyDigestSettings = Prisma.WeeklyDigestSettingsModel
 /**
+ * Model WhatsappTemplate
+ * Textos de WhatsApp que Dirección cambió. Sin fila, vale el texto original del sistema.
+ */
+export type WhatsappTemplate = Prisma.WhatsappTemplateModel
+/**
  * Model WeeklyDigestOptOut
  * Tutores que apagaron el resumen semanal desde la app.
  */

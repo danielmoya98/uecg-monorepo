@@ -139,6 +139,7 @@ const RULES: Rule[] = [
   ['DELETE', /\/attendance\/justifications\/[^/]+\/document$/, 'ASISTENCIA', 'JUSTIFICATION_DOCUMENT_DELETE', 'Eliminó el certificado de una justificación'],
   ['PATCH', /\/attendance\/justifications\/[^/]+\/review$/, 'ASISTENCIA', 'JUSTIFICATION_REVIEW', 'Resolvió una solicitud de justificación'],
   ['PATCH', /\/daily-digest$/, 'ASISTENCIA', 'DAILY_DIGEST_SETTINGS', 'Cambió el resumen diario de Dirección'],
+  ['PATCH', /\/whatsapp-messages\/templates\/[^/]+$/, 'COMUNICACIÓN', 'WHATSAPP_TEMPLATE', 'Cambió un mensaje de WhatsApp'],
   ['PATCH', /\/weekly-digest$/, 'COMUNICACIÓN', 'WEEKLY_DIGEST_SETTINGS', 'Cambió el resumen semanal para tutores'],
   ['PATCH', /\/weekly-digest\/mine$/, 'COMUNICACIÓN', 'WEEKLY_DIGEST_MINE', 'Encendió o apagó su resumen semanal'],
 
