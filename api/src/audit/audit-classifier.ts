@@ -185,6 +185,8 @@ const RULES: Rule[] = [
   ['PATCH', /\/discipline\/citations\/[^/]+\/resolve$/, 'DISCIPLINA', 'CITATION_RESOLVE', 'Resolvió una citación'],
 
   // ── Portería / retiros ────────────────────────────────
+  ['POST', /\/visitors$/, 'PORTERÍA', 'VISITOR_ENTRY', 'Registró el ingreso de un visitante'],
+  ['PATCH', /\/visitors\/[^/]+\/exit$/, 'PORTERÍA', 'VISITOR_EXIT', 'Registró la salida de un visitante'],
   ['POST', /\/departures\/verify-scan$/, 'PORTERÍA', 'DEPARTURE_VERIFY', 'Verificó un QR de salida'],
   ['POST', /\/departures\/record$/, 'PORTERÍA', 'DEPARTURE_RECORD', 'Registró una salida de estudiante'],
   ['POST', /\/departures\/hallway-check$/, 'PORTERÍA', 'HALLWAY_CHECK', 'Registró un control de pasillo'],

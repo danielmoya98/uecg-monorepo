@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../data/models/departure_models.dart';
+import '../../data/models/visitor_models.dart';
 import '../../data/repositories/portero_repository.dart';
 
 final porteroRepositoryProvider = Provider<PorteroRepository>((ref) => PorteroRepository());
@@ -16,6 +17,11 @@ final porteroRecentProvider = FutureProvider.autoDispose<List<DepartureRecord>>(
   final page = await ref.read(porteroRepositoryProvider).history(limit: 5);
   return page.items;
 });
+
+/// Visitantes de hoy.
+final visitorsProvider = FutureProvider.autoDispose<List<VisitorModel>>(
+  (ref) => ref.read(porteroRepositoryProvider).visitors(),
+);
 
 /// Día consultado en el historial.
 class PorteroHistoryDay extends Notifier<DateTime> {

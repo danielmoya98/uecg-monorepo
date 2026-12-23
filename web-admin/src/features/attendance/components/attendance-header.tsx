@@ -62,7 +62,7 @@ export const AttendanceHeader = ({
           },
         ]
       : []),
-    ...(seesDepartures ? [{ id: 'departures-history' as const, label: 'Salidas', icon: History }] : []),
+    ...(seesDepartures ? [{ id: 'departures-history' as const, label: 'Portería', icon: History }] : []),
   ]
   // Herramientas operativas: agrupadas en un menú para no saturar la barra.
   const tools: TabDef[] = [

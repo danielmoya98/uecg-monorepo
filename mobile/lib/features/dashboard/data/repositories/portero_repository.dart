@@ -2,6 +2,7 @@ import 'package:dio/dio.dart';
 import 'package:uecg_app/core/network/api_client.dart';
 import 'package:uecg_app/core/network/api_error.dart';
 import '../models/departure_models.dart';
+import '../models/visitor_models.dart';
 
 /// Acceso a los endpoints de portería (`/departures/*`) del rol PORTERO.
 class PorteroRepository {
@@ -96,6 +97,33 @@ class PorteroRepository {
           if (reason != null && reason.trim().isNotEmpty) 'reason': reason.trim(),
         });
         return HallwayCheckResult.fromJson(_object(response.data));
+      });
+
+  /// Visitantes de hoy, los últimos primero.
+  Future<List<VisitorModel>> visitors() => _guard('No se pudieron cargar los visitantes', () async {
+        final items = _object((await _dio.get('/visitors')).data)['items'];
+        return items is List
+            ? items.whereType<Map>().map((e) => VisitorModel.fromJson(Map<String, dynamic>.from(e))).toList()
+            : const [];
+      });
+
+  Future<void> registerVisitor({
+    required String fullName,
+    required String visiting,
+    String ci = '',
+    String reason = '',
+  }) =>
+      _guard('No se pudo registrar al visitante', () async {
+        await _dio.post('/visitors', data: {
+          'fullName': fullName.trim(),
+          'visiting': visiting.trim(),
+          if (ci.trim().isNotEmpty) 'ci': ci.trim(),
+          if (reason.trim().isNotEmpty) 'reason': reason.trim(),
+        });
+      });
+
+  Future<void> visitorExit(String id) => _guard('No se pudo registrar la salida', () async {
+        await _dio.patch('/visitors/$id/exit');
       });
 
   /// Controles de pasillo de un día (más recientes primero).

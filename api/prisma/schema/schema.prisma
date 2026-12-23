@@ -209,6 +209,8 @@ model User {
   carnetIssues            CarnetIssue[]         @relation("CarnetIssuedBy")
   verifiedDepartures      StudentDeparture[]    @relation("VerifiedDepartures")
   inspectorHallwayChecks  HallwayCheckLog[]     @relation("InspectorHallwayChecks")
+  registeredVisitors      Visitor[]             @relation("VisitorRegisteredBy")
+  visitorExits            Visitor[]             @relation("VisitorExitBy")
   reportedDisciplinaryRecords DisciplinaryRecord[] @relation("ReportedDisciplinaryRecords")
   issuedCitations             ParentCitation[]     @relation("IssuedCitations")
   grades            Grade[]
@@ -1493,6 +1495,26 @@ model StudentDeparture {
   @@index([studentId, timestamp])
   @@index([timestamp])
   @@map("student_departures")
+}
+
+/// Visitante que registró portería.
+model Visitor {
+  id             String    @id @default(uuid())
+  fullName       String    @map("full_name") @db.VarChar(100)
+  ci             String? // Encriptado
+  /// A quién visita: una persona o una oficina.
+  visiting       String    @db.VarChar(100)
+  reason         String?   @db.VarChar(200)
+  enteredAt      DateTime  @default(now()) @map("entered_at")
+  exitedAt       DateTime? @map("exited_at")
+  registeredById String?   @map("registered_by_id")
+  exitById       String?   @map("exit_by_id")
+
+  registeredBy User? @relation("VisitorRegisteredBy", fields: [registeredById], references: [id], onDelete: SetNull)
+  exitBy       User? @relation("VisitorExitBy", fields: [exitById], references: [id], onDelete: SetNull)
+
+  @@index([enteredAt])
+  @@map("visitors")
 }
 
 model HallwayCheckLog {

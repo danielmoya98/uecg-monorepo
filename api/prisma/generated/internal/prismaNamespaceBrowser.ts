@@ -92,6 +92,7 @@ export const ModelName = {
   AuditChange: 'AuditChange',
   TemporaryPickupPass: 'TemporaryPickupPass',
   StudentDeparture: 'StudentDeparture',
+  Visitor: 'Visitor',
   HallwayCheckLog: 'HallwayCheckLog',
   DisciplinaryRecord: 'DisciplinaryRecord',
   ParentCitation: 'ParentCitation',
@@ -872,6 +873,21 @@ export const StudentDepartureScalarFieldEnum = {
 } as const
 
 export type StudentDepartureScalarFieldEnum = (typeof StudentDepartureScalarFieldEnum)[keyof typeof StudentDepartureScalarFieldEnum]
+
+
+export const VisitorScalarFieldEnum = {
+  id: 'id',
+  fullName: 'fullName',
+  ci: 'ci',
+  visiting: 'visiting',
+  reason: 'reason',
+  enteredAt: 'enteredAt',
+  exitedAt: 'exitedAt',
+  registeredById: 'registeredById',
+  exitById: 'exitById'
+} as const
+
+export type VisitorScalarFieldEnum = (typeof VisitorScalarFieldEnum)[keyof typeof VisitorScalarFieldEnum]
 
 
 export const HallwayCheckLogScalarFieldEnum = {
