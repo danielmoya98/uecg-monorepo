@@ -63,7 +63,7 @@ Al terminar cada fase se hace un resumen y se decide si se continúa. Con la tar
 | # | Tarea | Dificultad | Sección | Estado |
 |---|---|---|---|---|
 | 9 | Cuaderno de comunicados con autorizaciones (antes, Dirección confirma que el reglamento lo permite) | 6 | 6.1 | Pendiente |
-| 10 | Reuniones de padres con confirmación de asistencia | 5 | 9.2 | Pendiente |
+| 10 | Reuniones de padres con confirmación de asistencia | 5 | 9.2 | ✅ Hecha (2026-12-23) |
 | 11 | Plantillas de mensajes para WhatsApp manual | 3 | 3 | Pendiente |
 | 12 | Documentos adjuntos en citaciones y cambios de nota | 3 | 6.3 | Pendiente |
 
@@ -381,7 +381,7 @@ dashboards de `web-admin/src/features/dashboard` y las vistas de `mobile/lib/fea
 | Fichas de acompañamiento pedagógico (visita al aula, solo texto) | 5 | Historial por docente |
 | Indicadores para la Distrital: matrícula por sexo y nivel, aprobación, abandono | 5 | Exportable |
 | **Delegación temporal de permisos** a un docente o un padre puntual, con vencimiento | 5-6 | ✅ Hecha (2026-12-19). Ver sección 10 |
-| Reuniones de padres con confirmación de asistencia | 5 | Reutiliza el cuaderno (6.1) |
+| ✅ Reuniones de padres con confirmación de asistencia | 5 | Hecha el 2026-12-23, sin depender del cuaderno (6.1): convoca Dirección o el asesor, el tutor confirma en la app y el panel marca quién asistió |
 
 ### 9.3 Docente
 **Hoy:** panel del día, notas pendientes, vista anual, asistencia (manual y QR), evaluación continua, solicitudes de prórroga y de cambio de nota, y suplencias, en la web y en la app.
@@ -474,7 +474,7 @@ dashboards de `web-admin/src/features/dashboard` y las vistas de `mobile/lib/fea
 > * **Docente con la asistencia o las inscripciones delegadas:** en la app y en su libreta sigue viendo solo sus cursos; las pantallas del panel piden todos con `?scope=all`.
 > * **Padre delegado:** entra al panel solo mientras dura la tarea, y su inicio son sus tareas. Al terminar, se cierra su sesión del panel.
 > * **Avisos** (campana y push): al recibirla, a las 8:00 del día anterior al último, y al quitarla.
-> * **Pendiente:** la tarea «Apoyo en reuniones de padres», porque el módulo de reuniones todavía no existe.
+> * **Pendiente:** la tarea «Apoyo en reuniones de padres». El módulo de reuniones ya existe (2026-12-23), pero todavía no se delega.
 
 ### 10.1 Qué se pide
 La dirección da a **una persona puntual** permiso para una tarea, **por un tiempo limitado**, y se lo quita después:

@@ -2,6 +2,7 @@ import {
   LayoutGrid,
   BookOpen,
   Users,
+  CalendarCheck2,
   CalendarClock,
   UserCheck,
   GraduationCap,
@@ -104,6 +105,15 @@ export const MASTER_SIDEBAR_CATEGORIES: NavCategory[] = [
         permissions: ["read:own:Enrollment"],
         advisorOnly: true,
       },
+      {
+        name: "Reuniones de Padres",
+        href: "/parent-meetings",
+        icon: CalendarCheck2,
+        desc: "Convoca a los tutores de tu curso y mira quién asistirá",
+        permissions: ["read:own:Enrollment"],
+        hideIfHas: ["manage:all:Citation"],
+        advisorOnly: true,
+      },
     ],
   },
 
@@ -181,6 +191,13 @@ export const MASTER_SIDEBAR_CATEGORIES: NavCategory[] = [
         icon: ShieldAlert,
         desc: "Kárdex disciplinario y citaciones a padres",
         permissions: ["read:all:Discipline", "manage:all:Discipline"],
+      },
+      {
+        name: "Reuniones de Padres",
+        href: "/parent-meetings",
+        icon: CalendarCheck2,
+        desc: "Convocatoria, confirmaciones y asistencia de los tutores",
+        permissions: ["manage:all:Citation"],
       },
       {
         name: "Avisos y Comunicados",

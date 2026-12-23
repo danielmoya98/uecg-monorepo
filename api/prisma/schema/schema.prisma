@@ -227,6 +227,7 @@ model User {
   noticeBroadcasts    NoticeBroadcast[]
   alertFollowUps      AlertFollowUp[]   @relation("AlertFollowUpAuthor")
   agendaItems         AgendaItem[]
+  parentMeetings      ParentMeeting[]
   studentObservations StudentObservation[]
   calendarSeasonsCreated CalendarSeason[]       @relation("CalendarSeasonCreatedBy")
   calendarSeasonsUpdated CalendarSeason[]       @relation("CalendarSeasonUpdatedBy")
@@ -371,6 +372,7 @@ model AcademicYear {
   calendarSeasonChanges CalendarSeasonChange[]
   scheduleSlots         ScheduleSlot[]
   schoolEvents          SchoolEvent[]
+  parentMeetings        ParentMeeting[]
 
   @@map("academic_years")
 }
@@ -424,6 +426,7 @@ model Classroom {
   updatedAt     DateTime       @updatedAt @map("updated_at")
   scheduleSlots ScheduleSlot[]
   enrollments   Enrollment[]
+  meetings      ParentMeetingClassroom[]
 
   // Si la institución está en modo FIXED_BASE, este es su salón principal
   baseRoomId String?        @map("base_room_id")
@@ -736,6 +739,7 @@ model Guardian {
   students        StudentGuardian[]
   temporaryPasses TemporaryPickupPass[]
   citations       ParentCitation[]
+  meetingReplies  ParentMeetingReply[]
   user            User?
 }
 
@@ -1077,6 +1081,55 @@ model SchoolEvent {
 
   @@index([academicYearId, date])
   @@map("school_events")
+}
+
+/// Reunión de padres. Sin cursos elegidos, convoca a los tutores de todo el colegio.
+model ParentMeeting {
+  id             String                   @id @default(uuid())
+  academicYearId String                   @map("academic_year_id")
+  academicYear   AcademicYear             @relation(fields: [academicYearId], references: [id], onDelete: Cascade)
+  title          String                   @db.VarChar(100)
+  topics         String?                  @db.VarChar(500)
+  date           DateTime                 @db.Date
+  time           String                   @db.VarChar(5) // "18:00", hora de Bolivia
+  place          String                   @db.VarChar(100)
+  /// Si solo convoca a algunos cursos; así, al borrar un curso, la reunión no pasa a ser de todos.
+  byClassroom    Boolean                  @map("by_classroom")
+  classrooms     ParentMeetingClassroom[]
+  replies        ParentMeetingReply[]
+  createdById    String                   @map("created_by_id")
+  createdBy      User                     @relation(fields: [createdById], references: [id])
+  createdAt      DateTime                 @default(now()) @map("created_at")
+  cancelledAt    DateTime?                @map("cancelled_at")
+
+  @@index([academicYearId, date])
+  @@map("parent_meetings")
+}
+
+model ParentMeetingClassroom {
+  meetingId   String        @map("meeting_id")
+  meeting     ParentMeeting @relation(fields: [meetingId], references: [id], onDelete: Cascade)
+  classroomId String        @map("classroom_id")
+  classroom   Classroom     @relation(fields: [classroomId], references: [id], onDelete: Cascade)
+
+  @@id([meetingId, classroomId])
+  @@map("parent_meeting_classrooms")
+}
+
+/// Respuesta y asistencia de un tutor: una por reunión, aunque tenga varios hijos.
+model ParentMeetingReply {
+  meetingId  String        @map("meeting_id")
+  meeting    ParentMeeting @relation(fields: [meetingId], references: [id], onDelete: Cascade)
+  guardianId String        @map("guardian_id")
+  guardian   Guardian      @relation(fields: [guardianId], references: [id], onDelete: Cascade)
+  /// Null: no respondió (pero pudo asistir).
+  attending  Boolean?
+  comment    String?       @db.VarChar(200)
+  answeredAt DateTime?     @map("answered_at")
+  attended   Boolean       @default(false)
+
+  @@id([meetingId, guardianId])
+  @@map("parent_meeting_replies")
 }
 
 /// Recordatorio del día anterior: ajustes del colegio (una sola fila).

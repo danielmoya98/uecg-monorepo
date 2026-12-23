@@ -1,3 +1,4 @@
+import 'package:uecg_app/features/dashboard/presentation/providers/parent_meetings_provider.dart';
 import 'package:uecg_app/features/dashboard/presentation/widgets/substitution_tag.dart';
 import 'package:uecg_app/features/school_route/presentation/widgets/go_to_school_card.dart';
 import 'package:flutter/material.dart';
@@ -58,6 +59,8 @@ class ParentHomeView extends ConsumerWidget {
                 .length ??
             0;
 
+        final pendingMeetings = ref.watch(parentMeetingsProvider).value?.where((m) => m.needsReply).length ?? 0;
+
         double? average;
         final report = grades.value;
         if (report != null) {
@@ -75,6 +78,7 @@ class ParentHomeView extends ConsumerWidget {
             ref.invalidate(childDisciplineProvider(child.id));
             ref.invalidate(childScheduleProvider(child.id));
             ref.invalidate(parentCitationsProvider);
+            ref.invalidate(parentMeetingsProvider);
             ref.invalidate(currentSeasonsProvider);
             ref.invalidate(agendaProvider(child.id));
             await Future.wait([
@@ -96,37 +100,22 @@ class ParentHomeView extends ConsumerWidget {
               if (!child.enrolled && ref.watch(authProvider.select((s) => s.user?['readOnly'])) != true)
                 ReadOnlyBanner(message: '${child.firstName} ya no está inscrito en la gestión vigente: puedes ver sus notas y boletines anteriores.'),
               const SeasonBanner(),
-              if (pendingCitations > 0) ...[
-                Reveal(
-                  child: InkWell(
-                    borderRadius: BorderRadius.circular(AppTheme.radiusMd),
-                    onTap: () => onNavigate?.call(3),
-                    child: Container(
-                      padding: const EdgeInsets.all(16),
-                      decoration: BoxDecoration(
-                        color: AppTheme.warningSoft,
-                        borderRadius: BorderRadius.circular(AppTheme.radiusMd),
-                      ),
-                      child: Row(
-                        children: [
-                          Icon(Icons.mark_email_unread_outlined, color: AppTheme.warning),
-                          const SizedBox(width: 12),
-                          Expanded(
-                            child: Text(
-                              pendingCitations == 1
-                                  ? 'Tienes 1 citación pendiente de confirmar.'
-                                  : 'Tienes $pendingCitations citaciones pendientes de confirmar.',
-                              style: textTheme.bodyLarge?.copyWith(fontSize: 13, color: AppTheme.warning, fontWeight: FontWeight.w600),
-                            ),
-                          ),
-                          Icon(Icons.chevron_right_rounded, color: AppTheme.warning),
-                        ],
-                      ),
-                    ),
-                  ),
+              if (pendingMeetings > 0)
+                _PendingBanner(
+                  icon: Icons.groups_outlined,
+                  text: pendingMeetings == 1
+                      ? 'Hay una reunión de padres. Confirma si asistirás.'
+                      : 'Hay $pendingMeetings reuniones de padres. Confirma si asistirás.',
+                  onTap: () => onNavigate?.call(3),
                 ),
-                const SizedBox(height: 16),
-              ],
+              if (pendingCitations > 0)
+                _PendingBanner(
+                  icon: Icons.mark_email_unread_outlined,
+                  text: pendingCitations == 1
+                      ? 'Tienes 1 citación pendiente de confirmar.'
+                      : 'Tienes $pendingCitations citaciones pendientes de confirmar.',
+                  onTap: () => onNavigate?.call(3),
+                ),
               if (absences >= _absenceAlertThreshold) ...[
                 Reveal(
                   child: InkWell(
@@ -454,4 +443,47 @@ class _NextClassCard extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Algo que espera respuesta del tutor: lleva a «Avisos».
+class _PendingBanner extends StatelessWidget {
+  const _PendingBanner({required this.icon, required this.text, required this.onTap});
+
+  final IconData icon;
+  final String text;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+        padding: const EdgeInsets.only(bottom: 16),
+        child: Reveal(
+          child: InkWell(
+            borderRadius: BorderRadius.circular(AppTheme.radiusMd),
+            onTap: onTap,
+            child: Container(
+              padding: const EdgeInsets.all(16),
+              decoration: BoxDecoration(
+                color: AppTheme.warningSoft,
+                borderRadius: BorderRadius.circular(AppTheme.radiusMd),
+              ),
+              child: Row(
+                children: [
+                  Icon(icon, color: AppTheme.warning),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Text(
+                      text,
+                      style: Theme.of(context)
+                          .textTheme
+                          .bodyLarge
+                          ?.copyWith(fontSize: 13, color: AppTheme.warning, fontWeight: FontWeight.w600),
+                    ),
+                  ),
+                  Icon(Icons.chevron_right_rounded, color: AppTheme.warning),
+                ],
+              ),
+            ),
+          ),
+        ),
+      );
 }

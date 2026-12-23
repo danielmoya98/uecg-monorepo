@@ -77,6 +77,9 @@ export const ModelName = {
   TeacherSubstitution: 'TeacherSubstitution',
   Holiday: 'Holiday',
   SchoolEvent: 'SchoolEvent',
+  ParentMeeting: 'ParentMeeting',
+  ParentMeetingClassroom: 'ParentMeetingClassroom',
+  ParentMeetingReply: 'ParentMeetingReply',
   EventReminderSettings: 'EventReminderSettings',
   Trimester: 'Trimester',
   Grade: 'Grade',
@@ -629,6 +632,43 @@ export const SchoolEventScalarFieldEnum = {
 } as const
 
 export type SchoolEventScalarFieldEnum = (typeof SchoolEventScalarFieldEnum)[keyof typeof SchoolEventScalarFieldEnum]
+
+
+export const ParentMeetingScalarFieldEnum = {
+  id: 'id',
+  academicYearId: 'academicYearId',
+  title: 'title',
+  topics: 'topics',
+  date: 'date',
+  time: 'time',
+  place: 'place',
+  byClassroom: 'byClassroom',
+  createdById: 'createdById',
+  createdAt: 'createdAt',
+  cancelledAt: 'cancelledAt'
+} as const
+
+export type ParentMeetingScalarFieldEnum = (typeof ParentMeetingScalarFieldEnum)[keyof typeof ParentMeetingScalarFieldEnum]
+
+
+export const ParentMeetingClassroomScalarFieldEnum = {
+  meetingId: 'meetingId',
+  classroomId: 'classroomId'
+} as const
+
+export type ParentMeetingClassroomScalarFieldEnum = (typeof ParentMeetingClassroomScalarFieldEnum)[keyof typeof ParentMeetingClassroomScalarFieldEnum]
+
+
+export const ParentMeetingReplyScalarFieldEnum = {
+  meetingId: 'meetingId',
+  guardianId: 'guardianId',
+  attending: 'attending',
+  comment: 'comment',
+  answeredAt: 'answeredAt',
+  attended: 'attended'
+} as const
+
+export type ParentMeetingReplyScalarFieldEnum = (typeof ParentMeetingReplyScalarFieldEnum)[keyof typeof ParentMeetingReplyScalarFieldEnum]
 
 
 export const EventReminderSettingsScalarFieldEnum = {

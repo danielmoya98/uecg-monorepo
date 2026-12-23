@@ -26,6 +26,7 @@ import { Route as AuthenticatedSessionsRouteImport } from './app/router/_authent
 import { Route as AuthenticatedRbacRouteImport } from './app/router/_authenticated/rbac'
 import { Route as AuthenticatedProfileRouteImport } from './app/router/_authenticated/profile'
 import { Route as AuthenticatedPhysicalSpacesRouteImport } from './app/router/_authenticated/physical-spaces'
+import { Route as AuthenticatedParentMeetingsRouteImport } from './app/router/_authenticated/parent-meetings'
 import { Route as AuthenticatedNotificationsRouteImport } from './app/router/_authenticated/notifications'
 import { Route as AuthenticatedNoticesRouteImport } from './app/router/_authenticated/notices'
 import { Route as AuthenticatedMyClassroomRouteImport } from './app/router/_authenticated/my-classroom'
@@ -160,6 +161,16 @@ const AuthenticatedPhysicalSpacesRoute =
     getParentRoute: () => AuthenticatedRoute,
   } as any).lazy(() =>
     import('./app/router/_authenticated/physical-spaces.lazy').then(
+      (d) => d.Route,
+    ),
+  )
+const AuthenticatedParentMeetingsRoute =
+  AuthenticatedParentMeetingsRouteImport.update({
+    id: '/parent-meetings',
+    path: '/parent-meetings',
+    getParentRoute: () => AuthenticatedRoute,
+  } as any).lazy(() =>
+    import('./app/router/_authenticated/parent-meetings.lazy').then(
       (d) => d.Route,
     ),
   )
@@ -364,6 +375,7 @@ export interface FileRoutesByFullPath {
   '/my-classroom': typeof AuthenticatedMyClassroomRoute
   '/notices': typeof AuthenticatedNoticesRoute
   '/notifications': typeof AuthenticatedNotificationsRoute
+  '/parent-meetings': typeof AuthenticatedParentMeetingsRoute
   '/physical-spaces': typeof AuthenticatedPhysicalSpacesRoute
   '/profile': typeof AuthenticatedProfileRoute
   '/rbac': typeof AuthenticatedRbacRoute
@@ -402,6 +414,7 @@ export interface FileRoutesByTo {
   '/my-classroom': typeof AuthenticatedMyClassroomRoute
   '/notices': typeof AuthenticatedNoticesRoute
   '/notifications': typeof AuthenticatedNotificationsRoute
+  '/parent-meetings': typeof AuthenticatedParentMeetingsRoute
   '/physical-spaces': typeof AuthenticatedPhysicalSpacesRoute
   '/profile': typeof AuthenticatedProfileRoute
   '/rbac': typeof AuthenticatedRbacRoute
@@ -442,6 +455,7 @@ export interface FileRoutesById {
   '/_authenticated/my-classroom': typeof AuthenticatedMyClassroomRoute
   '/_authenticated/notices': typeof AuthenticatedNoticesRoute
   '/_authenticated/notifications': typeof AuthenticatedNotificationsRoute
+  '/_authenticated/parent-meetings': typeof AuthenticatedParentMeetingsRoute
   '/_authenticated/physical-spaces': typeof AuthenticatedPhysicalSpacesRoute
   '/_authenticated/profile': typeof AuthenticatedProfileRoute
   '/_authenticated/rbac': typeof AuthenticatedRbacRoute
@@ -483,6 +497,7 @@ export interface FileRouteTypes {
     | '/my-classroom'
     | '/notices'
     | '/notifications'
+    | '/parent-meetings'
     | '/physical-spaces'
     | '/profile'
     | '/rbac'
@@ -521,6 +536,7 @@ export interface FileRouteTypes {
     | '/my-classroom'
     | '/notices'
     | '/notifications'
+    | '/parent-meetings'
     | '/physical-spaces'
     | '/profile'
     | '/rbac'
@@ -560,6 +576,7 @@ export interface FileRouteTypes {
     | '/_authenticated/my-classroom'
     | '/_authenticated/notices'
     | '/_authenticated/notifications'
+    | '/_authenticated/parent-meetings'
     | '/_authenticated/physical-spaces'
     | '/_authenticated/profile'
     | '/_authenticated/rbac'
@@ -706,6 +723,13 @@ declare module '@tanstack/react-router' {
       path: '/physical-spaces'
       fullPath: '/physical-spaces'
       preLoaderRoute: typeof AuthenticatedPhysicalSpacesRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/parent-meetings': {
+      id: '/_authenticated/parent-meetings'
+      path: '/parent-meetings'
+      fullPath: '/parent-meetings'
+      preLoaderRoute: typeof AuthenticatedParentMeetingsRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
     '/_authenticated/notifications': {
@@ -907,6 +931,7 @@ interface AuthenticatedRouteChildren {
   AuthenticatedMyClassroomRoute: typeof AuthenticatedMyClassroomRoute
   AuthenticatedNoticesRoute: typeof AuthenticatedNoticesRoute
   AuthenticatedNotificationsRoute: typeof AuthenticatedNotificationsRoute
+  AuthenticatedParentMeetingsRoute: typeof AuthenticatedParentMeetingsRoute
   AuthenticatedPhysicalSpacesRoute: typeof AuthenticatedPhysicalSpacesRoute
   AuthenticatedProfileRoute: typeof AuthenticatedProfileRoute
   AuthenticatedRbacRoute: typeof AuthenticatedRbacRoute
@@ -939,6 +964,7 @@ const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
   AuthenticatedMyClassroomRoute: AuthenticatedMyClassroomRoute,
   AuthenticatedNoticesRoute: AuthenticatedNoticesRoute,
   AuthenticatedNotificationsRoute: AuthenticatedNotificationsRoute,
+  AuthenticatedParentMeetingsRoute: AuthenticatedParentMeetingsRoute,
   AuthenticatedPhysicalSpacesRoute: AuthenticatedPhysicalSpacesRoute,
   AuthenticatedProfileRoute: AuthenticatedProfileRoute,
   AuthenticatedRbacRoute: AuthenticatedRbacRoute,
