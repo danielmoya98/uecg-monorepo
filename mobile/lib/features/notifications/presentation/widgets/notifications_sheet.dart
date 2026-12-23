@@ -6,6 +6,7 @@ import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/app_state_views.dart';
 import '../../../../core/widgets/reveal.dart';
 import '../../../../core/widgets/skeleton.dart';
+import '../../../../core/widgets/kuntur.dart';
 import '../../data/models/notification_model.dart';
 import '../providers/notifications_provider.dart';
 
@@ -111,7 +112,7 @@ class _NotificationsSheetState extends ConsumerState<NotificationsSheet> {
                         padding: const EdgeInsets.all(24),
                         children: const [
                           AppEmptyState(
-                            icon: Icons.notifications_off_outlined,
+                            pose: KunturPose.rest,
                             title: 'SIN NOTIFICACIONES',
                             message:
                                 'Aquí aparecerán los avisos del colegio sobre tus notas, asistencia y comunicados.',

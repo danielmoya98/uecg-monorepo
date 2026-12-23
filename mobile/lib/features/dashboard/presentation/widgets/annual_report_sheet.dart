@@ -4,6 +4,7 @@ import '../../../../core/network/api_error.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/app_state_views.dart';
 import '../../../../core/widgets/skeleton.dart';
+import '../../../../core/widgets/kuntur.dart';
 import '../../data/models/annual_report_model.dart';
 import '../providers/grades_provider.dart';
 import '../utils/grade_insights.dart';
@@ -136,7 +137,7 @@ class _ReportBody extends StatelessWidget {
         const SizedBox(height: 16),
         if (r.isPending)
           const AppEmptyState(
-            icon: Icons.hourglass_top_rounded,
+            pose: KunturPose.think,
             title: 'Boletín en preparación',
             message: 'Se publica cuando Dirección realiza el cierre de la gestión. Mientras tanto, revisa las notas por trimestre.',
           )
@@ -182,6 +183,7 @@ class _ReportBody extends StatelessWidget {
                 ],
               ),
             ),
+          if (r.promotionStatus == 'RETENIDO') const SupportNote(),
           const SizedBox(height: 16),
           Text('POR MATERIA', style: textTheme.labelSmall?.copyWith(fontSize: 10, color: AppTheme.slateGray)),
           const SizedBox(height: 8),

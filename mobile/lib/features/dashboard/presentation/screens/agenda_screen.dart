@@ -4,6 +4,7 @@ import 'package:uecg_app/core/network/api_error.dart';
 import 'package:uecg_app/core/theme/app_theme.dart';
 import 'package:uecg_app/core/widgets/app_state_views.dart';
 import 'package:uecg_app/core/widgets/skeleton.dart';
+import '../../../../core/widgets/kuntur.dart';
 import '../providers/agenda_provider.dart';
 import '../utils/date_labels.dart';
 import '../widgets/agenda_card.dart';
@@ -54,7 +55,7 @@ class AgendaScreen extends ConsumerWidget {
                 itemBuilder: (context, i) {
                   if (items.isEmpty) {
                     return const AppEmptyState(
-                      icon: Icons.event_available_outlined,
+                      pose: KunturPose.rest,
                       title: 'Nada por ahora',
                       message: 'Aquí aparecerán los exámenes y tareas que anoten los docentes.',
                     );

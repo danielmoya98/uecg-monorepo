@@ -5,6 +5,7 @@ import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/app_state_views.dart';
 import '../../../../core/widgets/reveal.dart';
 import '../../../../core/widgets/skeleton.dart';
+import '../../../../core/widgets/kuntur.dart';
 import '../../data/models/student_discipline_model.dart';
 import '../providers/student_discipline_provider.dart';
 import '../utils/time_utils.dart';
@@ -84,7 +85,7 @@ class StudentDisciplineSheet extends ConsumerWidget {
                       children: [
                         if (data.isClean)
                           const AppEmptyState(
-                            icon: Icons.verified_outlined,
+                            pose: KunturPose.greet,
                             title: 'Conducta ejemplar',
                             message: 'No tienes registros disciplinarios. ¡Sigue así!',
                           )

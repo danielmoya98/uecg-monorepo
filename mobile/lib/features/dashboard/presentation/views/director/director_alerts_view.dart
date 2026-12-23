@@ -4,6 +4,7 @@ import 'package:uecg_app/core/network/api_error.dart';
 import 'package:uecg_app/core/theme/app_theme.dart';
 import 'package:uecg_app/core/widgets/app_state_views.dart';
 import 'package:uecg_app/core/widgets/skeleton.dart';
+import '../../../../../core/widgets/kuntur.dart';
 import '../../../data/models/director_models.dart';
 import '../../providers/director_provider.dart';
 import '../../screens/advised_course_screen.dart' show AlertPill;
@@ -70,7 +71,7 @@ class _DirectorAlertsViewState extends ConsumerState<DirectorAlertsView> {
               onRetry: () => ref.invalidate(directorAlertsProvider),
             ),
             data: (_) => AppEmptyState(
-              icon: Icons.check_circle_outline_rounded,
+              pose: KunturPose.rest,
               title: _attended ? 'SIN ALERTAS ATENDIDAS' : 'TODO AL DÍA',
               message: _attended
                   ? 'Aquí verás los estudiantes con una nota de seguimiento.'

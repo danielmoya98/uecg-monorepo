@@ -4,6 +4,7 @@ import 'package:uecg_app/core/network/api_error.dart';
 import 'package:uecg_app/core/theme/app_theme.dart';
 import 'package:uecg_app/core/widgets/app_state_views.dart';
 import 'package:uecg_app/core/widgets/skeleton.dart';
+import '../../../../core/widgets/kuntur.dart';
 import 'package:uecg_app/features/dashboard/data/models/visitor_models.dart';
 import 'package:uecg_app/features/dashboard/presentation/providers/portero_provider.dart';
 import 'package:uecg_app/features/dashboard/presentation/widgets/attendance_widgets.dart';
@@ -43,7 +44,7 @@ class VisitorsScreen extends ConsumerWidget {
               return items.isEmpty
                   ? ListView(padding: const EdgeInsets.all(24), children: const [
                       AppEmptyState(
-                        icon: Icons.badge_outlined,
+                        pose: KunturPose.point,
                         title: 'Sin visitantes',
                         message: 'Registra a cada persona que entre y marca su salida cuando se vaya.',
                       ),

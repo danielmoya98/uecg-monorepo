@@ -4,6 +4,7 @@ import 'package:uecg_app/core/network/api_error.dart';
 import 'package:uecg_app/core/theme/app_theme.dart';
 import 'package:uecg_app/core/widgets/app_state_views.dart';
 import 'package:uecg_app/core/widgets/skeleton.dart';
+import '../../../../core/widgets/kuntur.dart';
 import '../../data/models/advised_course_model.dart';
 import '../providers/course_advisor_provider.dart';
 import '../widgets/attendance_widgets.dart';
@@ -62,7 +63,8 @@ class _AdvisedCourseScreenState extends ConsumerState<AdvisedCourseScreen> {
                 if (i == 0) return _header(textTheme, overview);
                 if (students.isEmpty) {
                   return AppEmptyState(
-                    icon: _onlyAlerts ? Icons.check_circle_outline_rounded : Icons.groups_outlined,
+                    icon: Icons.groups_outlined,
+                    pose: _onlyAlerts ? KunturPose.rest : null,
                     title: _onlyAlerts ? 'SIN ALERTAS' : 'SIN ESTUDIANTES',
                     message: _onlyAlerts
                         ? 'Ningún estudiante de tu curso tiene una alerta.'

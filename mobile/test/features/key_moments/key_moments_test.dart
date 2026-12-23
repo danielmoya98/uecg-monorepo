@@ -8,7 +8,7 @@ import 'package:uecg_app/features/dashboard/data/repositories/grades_repository.
 import 'package:uecg_app/features/dashboard/presentation/providers/grades_provider.dart';
 import 'package:uecg_app/features/key_moments/data/key_moments_repository.dart';
 import 'package:uecg_app/features/key_moments/presentation/key_moments_gate.dart';
-import 'package:uecg_app/features/key_moments/presentation/kuntur.dart';
+import 'package:uecg_app/core/widgets/kuntur.dart';
 
 import '../../support/fake_adapter.dart';
 
