@@ -12,6 +12,7 @@ import 'package:uecg_app/core/widgets/skeleton.dart';
 import 'package:uecg_app/features/dashboard/data/models/grade_model.dart';
 import 'package:uecg_app/features/dashboard/presentation/widgets/annual_report_sheet.dart';
 import 'package:uecg_app/features/dashboard/presentation/screens/student_activities_screen.dart';
+import 'package:uecg_app/features/dashboard/presentation/screens/visual_report_screen.dart';
 import 'package:uecg_app/features/dashboard/presentation/providers/grades_provider.dart';
 import 'package:uecg_app/features/dashboard/presentation/utils/grade_insights.dart';
 
@@ -164,10 +165,7 @@ class _StudentGradesViewState extends ConsumerState<StudentGradesView> {
             total: report.subjects.length,
           ),
         ),
-        if (isAnnualTab) ...[
-          const SizedBox(height: 16),
-          Reveal(index: 3, child: _TrimesterEvolution(report: report)),
-        ],
+        VisualReportEntry(report: report),
         const SizedBox(height: 24),
         Text(
           isAnnualTab ? 'SÁBANA ANUAL POR MATERIA' : 'DETALLE POR MATERIA',
@@ -618,97 +616,6 @@ class _AnnualSubjectTile extends StatelessWidget {
           ),
         ],
       ),
-    );
-  }
-}
-
-// ─────────────────────────────────────────────────────────────────────────────
-// Evolución del promedio por trimestre (calculada con las notas del boletín)
-// ─────────────────────────────────────────────────────────────────────────────
-class _TrimesterEvolution extends StatelessWidget {
-  const _TrimesterEvolution({required this.report});
-
-  final GradesReportModel report;
-
-  @override
-  Widget build(BuildContext context) {
-    final textTheme = Theme.of(context).textTheme;
-    final ordered = [...report.trimesters]..sort((a, b) => a.order.compareTo(b.order));
-    final snapshots = [for (final t in ordered) GradeInsights.snapshotFor(report, t)];
-    if (snapshots.every((s) => s.average == null)) return const SizedBox.shrink();
-
-    return Container(
-      padding: const EdgeInsets.all(18),
-      decoration: BoxDecoration(
-        color: AppTheme.pureWhite,
-        borderRadius: BorderRadius.circular(AppTheme.radiusMd),
-        border: Border.all(color: AppTheme.lineGray),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text('EVOLUCIÓN POR TRIMESTRE', style: textTheme.labelSmall),
-          const SizedBox(height: 14),
-          for (var i = 0; i < snapshots.length; i++) ...[
-            _EvolutionRow(
-              label: '${snapshots[i].trimester.order}° TRIM.',
-              average: snapshots[i].average,
-              previous: i > 0 ? snapshots[i - 1].average : null,
-            ),
-            if (i < snapshots.length - 1) const SizedBox(height: 12),
-          ],
-        ],
-      ),
-    );
-  }
-}
-
-class _EvolutionRow extends StatelessWidget {
-  const _EvolutionRow({required this.label, required this.average, required this.previous});
-
-  final String label;
-  final double? average;
-  final double? previous;
-
-  @override
-  Widget build(BuildContext context) {
-    final textTheme = Theme.of(context).textTheme;
-    final avg = average;
-    final delta = (avg != null && previous != null) ? avg - previous! : null;
-    final passing = (avg ?? 0) >= GradeInsights.passingScore;
-
-    return Row(
-      children: [
-        SizedBox(width: 64, child: Text(label, style: textTheme.labelSmall?.copyWith(fontSize: 10))),
-        Expanded(
-          child: AnimatedBar(
-            value: (avg ?? 0) / 100,
-            color: avg == null ? AppTheme.lineGray : (passing ? AppTheme.swissBlue : AppTheme.danger),
-            markerAt: GradeInsights.passingScore / 100,
-          ),
-        ),
-        const SizedBox(width: 12),
-        SizedBox(
-          width: 74,
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.end,
-            children: [
-              Text(
-                avg == null ? '—' : avg.toStringAsFixed(1),
-                style: textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
-              ),
-              if (delta != null && delta.abs() >= 0.1) ...[
-                const SizedBox(width: 4),
-                Icon(
-                  delta > 0 ? Icons.arrow_upward_rounded : Icons.arrow_downward_rounded,
-                  size: 14,
-                  color: delta > 0 ? AppTheme.success : AppTheme.danger,
-                ),
-              ],
-            ],
-          ),
-        ),
-      ],
     );
   }
 }

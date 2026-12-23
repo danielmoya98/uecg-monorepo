@@ -54,7 +54,7 @@ Al terminar cada fase se hace un resumen y se decide si se continúa. Con la tar
 | # | Tarea | Dificultad | Sección | Estado |
 |---|---|---|---|---|
 | 5 | Agenda de exámenes y actividades con recordatorio | 3 | 8 y 9.4 | ✅ Hecha (2026-12-23) |
-| 6 | Boletín visual: evolución de notas por trimestre | 4 | 2 | Pendiente |
+| 6 | Boletín visual: evolución de notas por trimestre | 4 | 2 | ✅ Hecha (2026-12-23) |
 | 7 | Racha de asistencia | 3 | 2 | Pendiente |
 | 8 | Horario, calendario y notas sin conexión | 5 | 2 | Pendiente |
 
@@ -148,7 +148,7 @@ Ver [bocetos de conceptos](ideas/kuntur/conceptos.svg).
 
 | Idea | Dificultad | Nota |
 |---|---|---|
-| Boletín visual (evolución de notas por trimestre) | 4 | Informativo; el oficial sigue siendo el del SIE |
+| ✅ Boletín visual (evolución de notas por trimestre) | 4 | Hecho el 2026-12-23 en la app, desde las notas del estudiante y del tutor. Informativo; el oficial sigue siendo el del SIE |
 | Lectura sin conexión (horario, calendario y notas en caché) | 5 | Complementa el offline-first de la Fase 5 |
 | Widget de pantalla de inicio ("Próxima clase: Física, aula 3") | 6 | APIs distintas en Android e iOS |
 | ✅ Justificación de faltas desde la app (texto) | 4 | ✅ Con certificado adjunto: ver 6.3 |
