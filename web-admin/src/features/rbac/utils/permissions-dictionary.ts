@@ -168,7 +168,7 @@ export const PERMISSIONS_DICT: Record<string, PermissionInfo> = {
   'manage:all:Notice': {
     module: '📣 MÓDULO: COMUNICACIÓN',
     name: 'Enviar Avisos Masivos',
-    desc: 'Envía avisos push a roles o cursos; llegan también a la bandeja de notificaciones de la app.',
+    desc: 'Envía avisos push a roles o cursos; llegan también a la bandeja de notificaciones de la app. Publica encuestas a las familias.',
   },
   'manage:all:Website': {
     module: '📣 MÓDULO: COMUNICACIÓN',

@@ -39,6 +39,7 @@ import { AgendaModule } from './agenda/agenda.module';
 import { DistrictIndicatorsModule } from './district-indicators/district-indicators.module';
 import { VisitorsModule } from './visitors/visitors.module';
 import { ParentMeetingsModule } from './parent-meetings/parent-meetings.module';
+import { SurveysModule } from './surveys/surveys.module';
 import { WhatsappMessagesModule } from './whatsapp-messages/whatsapp-messages.module';
 import { StudentObservationsModule } from './student-observations/student-observations.module';
 import { EarlyAlertsModule } from './early-alerts/early-alerts.module';
@@ -90,6 +91,7 @@ import { FilesModule } from './files/files.module';
     StudentObservationsModule,
     AgendaModule,
     ParentMeetingsModule,
+    SurveysModule,
     VisitorsModule,
     DistrictIndicatorsModule,
     WhatsappMessagesModule,

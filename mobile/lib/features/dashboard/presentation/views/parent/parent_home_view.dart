@@ -1,4 +1,5 @@
 import 'package:uecg_app/features/dashboard/presentation/providers/parent_meetings_provider.dart';
+import 'package:uecg_app/features/dashboard/presentation/providers/surveys_provider.dart';
 import 'package:uecg_app/features/dashboard/presentation/widgets/substitution_tag.dart';
 import 'package:uecg_app/features/school_route/presentation/widgets/go_to_school_card.dart';
 import 'package:flutter/material.dart';
@@ -60,6 +61,7 @@ class ParentHomeView extends ConsumerWidget {
             0;
 
         final pendingMeetings = ref.watch(parentMeetingsProvider).value?.where((m) => m.needsReply).length ?? 0;
+        final pendingSurveys = ref.watch(surveysProvider).value?.where((s) => !s.answered).length ?? 0;
 
         double? average;
         final report = grades.value;
@@ -79,6 +81,7 @@ class ParentHomeView extends ConsumerWidget {
             ref.invalidate(childScheduleProvider(child.id));
             ref.invalidate(parentCitationsProvider);
             ref.invalidate(parentMeetingsProvider);
+            ref.invalidate(surveysProvider);
             ref.invalidate(currentSeasonsProvider);
             ref.invalidate(agendaProvider(child.id));
             await Future.wait([
@@ -106,6 +109,14 @@ class ParentHomeView extends ConsumerWidget {
                   text: pendingMeetings == 1
                       ? 'Hay una reunión de padres. Confirma si asistirás.'
                       : 'Hay $pendingMeetings reuniones de padres. Confirma si asistirás.',
+                  onTap: () => onNavigate?.call(3),
+                ),
+              if (pendingSurveys > 0)
+                _PendingBanner(
+                  icon: Icons.how_to_vote_outlined,
+                  text: pendingSurveys == 1
+                      ? 'El colegio te hace una pregunta. Responde la encuesta.'
+                      : 'Hay $pendingSurveys encuestas del colegio por responder.',
                   onTap: () => onNavigate?.call(3),
                 ),
               if (pendingCitations > 0)

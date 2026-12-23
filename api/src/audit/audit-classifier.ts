@@ -70,6 +70,10 @@ const RULES: Rule[] = [
   ['PATCH', /\/parent-meetings\/[^/]+\/cancel$/, 'GESTIÓN ESCOLAR', 'MEETING_CANCEL', 'Canceló una reunión de padres'],
   ['PATCH', /\/parent-meetings\/[^/]+\/reply$/, 'GESTIÓN ESCOLAR', 'MEETING_REPLY', 'Respondió a una reunión de padres'],
   ['PATCH', /\/parent-meetings\/[^/]+\/attendance$/, 'GESTIÓN ESCOLAR', 'MEETING_ATTENDANCE', 'Marcó la asistencia a una reunión de padres'],
+  ['POST', /\/surveys$/, 'GESTIÓN ESCOLAR', 'SURVEY_CREATE', 'Publicó una encuesta a las familias'],
+  ['PATCH', /\/surveys\/[^/]+\/close$/, 'GESTIÓN ESCOLAR', 'SURVEY_CLOSE', 'Cerró una encuesta a las familias'],
+  // Es anónima: la hora de cada respuesta ayudaría a saber quién eligió qué.
+  ['POST', /\/surveys\/[^/]+\/reply$/, 'GESTIÓN ESCOLAR', 'SURVEY_REPLY', 'Respondió una encuesta', true],
   ['POST', /\/institutions$/, 'GESTIÓN ESCOLAR', 'INSTITUTION_CREATE', 'Registró una institución'],
   ['PUT', /\/website\/[a-z]+$/, 'SITIO WEB', 'WEBSITE_UPDATE', 'Actualizó el contenido del sitio web'],
   ['POST', /\/website\/photos$/, 'SITIO WEB', 'WEBSITE_PHOTO_UPLOAD', 'Subió una foto del sitio web'],

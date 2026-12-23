@@ -24,6 +24,7 @@ import {
   Globe,
   BellRing,
   Landmark,
+  Vote,
 } from "lucide-react";
 import type { AppPath } from "./app-paths";
 
@@ -212,6 +213,13 @@ export const MASTER_SIDEBAR_CATEGORIES: NavCategory[] = [
         href: "/notices",
         icon: Megaphone,
         desc: "Envío de avisos push a roles y cursos",
+        permissions: ["manage:all:Notice"],
+      },
+      {
+        name: "Encuestas",
+        href: "/surveys",
+        icon: Vote,
+        desc: "Preguntas rápidas y anónimas a las familias",
         permissions: ["manage:all:Notice"],
       },
       {
