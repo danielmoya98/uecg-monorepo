@@ -8,8 +8,10 @@ import 'core/theme/app_theme.dart';
 import 'core/theme/text_size_provider.dart';
 import 'core/theme/theme_mode_provider.dart';
 import 'core/routes/app_router.dart';
+import 'core/services/next_class_widget.dart';
 import 'core/services/push_notification_service.dart';
 import 'core/services/secure_storage_service.dart';
+import 'features/auth/presentation/providers/auth_provider.dart';
 import 'features/auth/presentation/widgets/pin_lock_gate.dart';
 import 'features/notifications/presentation/providers/notifications_provider.dart';
 
@@ -50,18 +52,27 @@ class UECGApp extends ConsumerStatefulWidget {
 
 class _UECGAppState extends ConsumerState<UECGApp> {
   StreamSubscription<RemoteMessage>? _pushSub;
+  late final AppLifecycleListener _lifecycle;
 
   @override
   void initState() {
     super.initState();
     _pushSub = PushNotificationService.foregroundMessages.listen(_onForegroundPush);
+    ref.listenManual(authProvider.select(_signedInRole), (_, role) => NextClassWidget.sync(role));
+    _lifecycle = AppLifecycleListener(
+      onResume: () => NextClassWidget.sync(_signedInRole(ref.read(authProvider))),
+    );
   }
 
   @override
   void dispose() {
     _pushSub?.cancel();
+    _lifecycle.dispose();
     super.dispose();
   }
+
+  static String? _signedInRole(AuthState auth) =>
+      auth.status == AuthStatus.authenticated ? (auth.user?['role'] as String?) : null;
 
   /// Push recibido con la app abierta: refrescar la bandeja y mostrar el aviso.
   void _onForegroundPush(RemoteMessage message) {

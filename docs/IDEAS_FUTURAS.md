@@ -94,7 +94,7 @@ Al terminar cada fase se hace un resumen y se decide si se continúa. Con la tar
 | 23 | Encuestas rápidas a las familias | 4 | 8 | ✅ Hecha (2026-12-23) |
 | 24 | Portería valida carnets sin internet | 5 | 9.4 | ✅ Hecha (2026-12-23) |
 | 25 | Tareas en línea: el estudiante entrega desde la app | 6 | 8 | ✅ Hecha (2026-12-23) |
-| 26 | Widget «Próxima clase» en la pantalla del celular | 6 | 2 | Pendiente |
+| 26 | Widget «Próxima clase» en la pantalla del celular | 6 | 2 | ✅ Hecha (2026-12-23) |
 | 27 | App en quechua o aymara (necesita una persona que traduzca) | 5 | 8 | Pendiente |
 
 **Fuera del plan:** todo lo demás de este documento. Queda como registro y no se retoma salvo pedido expreso.
@@ -173,7 +173,7 @@ Ver [bocetos de conceptos](ideas/kuntur/conceptos.svg).
 |---|---|---|
 | ✅ Boletín visual (evolución de notas por trimestre) | 4 | Hecho el 2026-12-23 en la app, desde las notas del estudiante y del tutor. Informativo; el oficial sigue siendo el del SIE |
 | ✅ Lectura sin conexión (horario, calendario y notas en caché) | 5 | Hecha el 2026-12-23: última copia cifrada por cuenta, con su fecha; se borra al cerrar sesión |
-| Widget de pantalla de inicio ("Próxima clase: Física, aula 3") | 6 | APIs distintas en Android e iOS |
+| ✅ Widget de pantalla de inicio ("Próxima clase: Física, aula 3") | 6 | Hecho el 2026-12-23 en Android, para estudiantes y docentes: clase actual y la que sigue, sin feriados ni suspensiones, con horario de invierno y suplencias; funciona sin internet hasta 14 días desde la última vez que se abrió la app y se vacía al cerrar sesión. En iPhone queda pendiente (necesita una Mac). Código: `NextClassWidget.kt`, `next_class_widget.dart` y `GET /timetables/upcoming` |
 | ✅ Justificación de faltas desde la app (texto) | 4 | ✅ Con certificado adjunto: ver 6.3 |
 | ✅ Recordatorio push el día antes de cada evento del calendario | 3 | Hecho el 2026-12-20: a las 18:00, con eventos del colegio, feriados, descansos, suspensiones y cierres de trimestre. Los eventos se anotan en Años Lectivos → «Eventos»; hora y encendido en Configuración → «Fichas RUDE y asistencia». Código: `api/src/school-events` |
 | Modo oscuro y tamaño de letra accesible | 3 | ✅ Modo oscuro hecho. Pensado para tutores mayores |

@@ -35,6 +35,20 @@
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
         </activity>
+        <!-- Widget «Próxima clase». Si cambia la hora del celular, se vuelve a calcular. -->
+        <receiver
+            android:name=".NextClassWidget"
+            android:exported="false"
+            android:label="@string/next_class_label">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE"/>
+                <action android:name="android.intent.action.TIME_SET"/>
+                <action android:name="android.intent.action.TIMEZONE_CHANGED"/>
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/next_class_widget"/>
+        </receiver>
         <!-- Canal por defecto de FCM: el mismo que crea MainActivity y que usa la API. -->
         <meta-data
             android:name="com.google.firebase.messaging.default_notification_channel_id"

@@ -1,6 +1,8 @@
+import 'dart:async';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../network/offline_cache.dart';
+import 'next_class_widget.dart';
 
 /// Sesión, perfil, PIN y cuentas recordadas: solo en el almacenamiento cifrado del
 /// sistema (Keystore / Keychain), con una copia en memoria para leerlos al instante.
@@ -77,6 +79,7 @@ class SecureStorageService {
     _memCache.remove(_refreshTokenKey);
     _memCache.remove(_cachedUserKey);
     OfflineCache.forget();
+    unawaited(NextClassWidget.clear());
     try {
       await _secureStorage.delete(key: _offlineKey);
       await _secureStorage.delete(key: _tokenKey);
@@ -247,6 +250,7 @@ class SecureStorageService {
   static Future<void> clearAll() async {
     _memCache.clear();
     OfflineCache.forget();
+    unawaited(NextClassWidget.clear());
     _prefs?.clear();
     try {
       await _secureStorage.deleteAll();

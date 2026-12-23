@@ -8,6 +8,9 @@ import { PrismaService } from '../prisma/prisma.service';
 import { CreateScheduleSlotDto } from './dto/create-schedule-slot.dto';
 import { Shift, SubstitutionStatus } from '../../prisma/generated/client';
 import { coveringOn, weekDates } from '../teacher-assignments/substitution-coverage';
+import { fromIso, toIso } from '../calendar-seasons/calendar-seasons.service';
+import { holidaysBetween } from '../calendar-seasons/holidays';
+import { classesOn, UPCOMING_DAYS, type UpcomingClass } from './upcoming-classes';
 import { Response } from 'express';
 import { InjectQueue } from '@nestjs/bullmq';
 import { Queue } from 'bullmq';
@@ -372,8 +375,8 @@ export class TimetablesService {
    * - el suplente ve las clases que cubre (`isSubstitution`);
    * - el titular, estudiantes y tutores ven quién dicta la clase (`coveredBy`).
    */
-  private async annotateSubstitutions(result: any, userId: string) {
-    const week = weekDates(todayInBolivia());
+  private async annotateSubstitutions(result: any, userId: string, inWeekOf = todayInBolivia()) {
+    const week = weekDates(inWeekOf);
     const weekStart = week.get(1)!;
     const weekEnd = week.get(7)!;
     const overlap = {
@@ -608,6 +611,46 @@ export class TimetablesService {
       role: roleName,
       slots: [],
     };
+  }
+
+  /**
+   * Clases con fecha y hora de hoy y los días siguientes, para el widget del celular: ya sin
+   * feriados ni suspensiones, con el horario de invierno y las suplencias de cada día. Solo
+   * para el docente y el estudiante; los demás roles reciben la lista vacía.
+   */
+  async getUpcomingClasses(userId: string) {
+    const today = todayInBolivia();
+    const dates = Array.from({ length: UPCOMING_DAYS }, (_, i) =>
+      toIso(new Date(fromIso(today).getTime() + i * 86_400_000)),
+    );
+    const last = dates[dates.length - 1];
+    const schedule: any = await this.loadMySchedule(userId);
+    const role: string = schedule.role;
+    const year = await this.prisma.academicYear.findFirst({
+      where: { status: 'ACTIVE' },
+      select: { id: true, startDate: true, endDate: true },
+    });
+    const until = `${last}T23:59:59-04:00`;
+    if (!year || !['DOCENTE', 'ESTUDIANTE'].includes(role)) return { role, until, classes: [] };
+
+    const holidays = new Set(
+      (await holidaysBetween(this.prisma, fromIso(today), fromIso(last), year.id)).map((h) => toIso(h.date)),
+    );
+    // Las suplencias se resuelven por semana.
+    const weeks = new Map<number, any[]>();
+    const classes: UpcomingClass[] = [];
+    for (const date of dates) {
+      const day = fromIso(date);
+      if (day < year.startDate || day > year.endDate || holidays.has(date)) continue;
+      const monday = weekDates(date).get(1)!.getTime();
+      if (!weeks.has(monday)) {
+        const week = { ...schedule, slots: [...schedule.slots] };
+        await this.annotateSubstitutions(week, userId, date);
+        weeks.set(monday, week.slots);
+      }
+      classes.push(...classesOn(date, weeks.get(monday)!, await this.seasons.forDay(date), role === 'DOCENTE'));
+    }
+    return { role, until, classes };
   }
 
   async getTodaySchedule(userId: string) {
