@@ -91,7 +91,7 @@ Al terminar cada fase se hace un resumen y se decide si se continúa. Con la tar
 |---|---|---|---|---|
 | 21 | Letra más grande: ajuste de tamaño en la app | 3 | — | ✅ Hecha (2026-12-23) |
 | 22 | Landing y código: animaciones, línea de tiempo y mejoras internas | 4 | 4 y 5 | ✅ Hecha (2026-12-23) |
-| 23 | Encuestas rápidas a las familias | 4 | 8 | Pendiente |
+| 23 | Encuestas rápidas a las familias | 4 | 8 | ✅ Hecha (2026-12-23) |
 | 24 | Portería valida carnets sin internet | 5 | 9.4 | Pendiente |
 | 25 | Tareas en línea: el estudiante entrega desde la app | 6 | 8 | Pendiente |
 | 26 | Widget «Próxima clase» en la pantalla del celular | 6 | 2 | Pendiente |
@@ -368,7 +368,7 @@ Aplicado el 2026-12-20.
 
 | Idea | Dificultad | Nota |
 |---|---|---|
-| Encuestas rápidas a familias (sí/no, elegir horario de reunión) | 4 | Reutiliza el motor del cuaderno (6.1) |
+| ✅ Encuestas rápidas a familias (sí/no, elegir horario de reunión) | 4 | Hecha el 2026-12-23, sin depender del cuaderno (6.1): panel → Encuestas; el tutor responde en «Avisos» de la app, una vez y en anónimo. Se guarda quién ya respondió y el total de cada opción, nunca juntos; los votos se ven desde 3 respuestas. Migración `20270103000000_family_surveys` |
 | Reserva de citas con docentes (horarios de atención) | 5 | |
 | ✅ Calendario de exámenes con recordatorio | 3 | Hecho el 2026-12-23: es la agenda de 9.4 |
 | Modo emergencia: alerta masiva + "mi hijo/a está conmigo" | 6 | Para simulacros y evacuaciones; enlaza con la Fase 4 |

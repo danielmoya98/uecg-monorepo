@@ -185,6 +185,26 @@ export type ParentMeetingClassroom = Prisma.ParentMeetingClassroomModel
  */
 export type ParentMeetingReply = Prisma.ParentMeetingReplyModel
 /**
+ * Model Survey
+ * Encuesta a las familias: una pregunta con 2 a 6 opciones.
+ */
+export type Survey = Prisma.SurveyModel
+/**
+ * Model SurveyClassroom
+ * 
+ */
+export type SurveyClassroom = Prisma.SurveyClassroomModel
+/**
+ * Model SurveyOption
+ * 
+ */
+export type SurveyOption = Prisma.SurveyOptionModel
+/**
+ * Model SurveyReply
+ * Consta que el tutor respondió, nunca qué eligió ni cuándo: la encuesta es anónima.
+ */
+export type SurveyReply = Prisma.SurveyReplyModel
+/**
  * Model EventReminderSettings
  * Recordatorio del día anterior: ajustes del colegio (una sola fila).
  */

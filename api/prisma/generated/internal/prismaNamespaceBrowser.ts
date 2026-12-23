@@ -80,6 +80,10 @@ export const ModelName = {
   ParentMeeting: 'ParentMeeting',
   ParentMeetingClassroom: 'ParentMeetingClassroom',
   ParentMeetingReply: 'ParentMeetingReply',
+  Survey: 'Survey',
+  SurveyClassroom: 'SurveyClassroom',
+  SurveyOption: 'SurveyOption',
+  SurveyReply: 'SurveyReply',
   EventReminderSettings: 'EventReminderSettings',
   Trimester: 'Trimester',
   Grade: 'Grade',
@@ -671,6 +675,47 @@ export const ParentMeetingReplyScalarFieldEnum = {
 } as const
 
 export type ParentMeetingReplyScalarFieldEnum = (typeof ParentMeetingReplyScalarFieldEnum)[keyof typeof ParentMeetingReplyScalarFieldEnum]
+
+
+export const SurveyScalarFieldEnum = {
+  id: 'id',
+  academicYearId: 'academicYearId',
+  question: 'question',
+  closesOn: 'closesOn',
+  byClassroom: 'byClassroom',
+  createdById: 'createdById',
+  createdAt: 'createdAt',
+  closedAt: 'closedAt'
+} as const
+
+export type SurveyScalarFieldEnum = (typeof SurveyScalarFieldEnum)[keyof typeof SurveyScalarFieldEnum]
+
+
+export const SurveyClassroomScalarFieldEnum = {
+  surveyId: 'surveyId',
+  classroomId: 'classroomId'
+} as const
+
+export type SurveyClassroomScalarFieldEnum = (typeof SurveyClassroomScalarFieldEnum)[keyof typeof SurveyClassroomScalarFieldEnum]
+
+
+export const SurveyOptionScalarFieldEnum = {
+  id: 'id',
+  surveyId: 'surveyId',
+  position: 'position',
+  text: 'text',
+  votes: 'votes'
+} as const
+
+export type SurveyOptionScalarFieldEnum = (typeof SurveyOptionScalarFieldEnum)[keyof typeof SurveyOptionScalarFieldEnum]
+
+
+export const SurveyReplyScalarFieldEnum = {
+  surveyId: 'surveyId',
+  guardianId: 'guardianId'
+} as const
+
+export type SurveyReplyScalarFieldEnum = (typeof SurveyReplyScalarFieldEnum)[keyof typeof SurveyReplyScalarFieldEnum]
 
 
 export const EventReminderSettingsScalarFieldEnum = {

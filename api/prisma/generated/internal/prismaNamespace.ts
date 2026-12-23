@@ -426,6 +426,10 @@ export const ModelName = {
   ParentMeeting: 'ParentMeeting',
   ParentMeetingClassroom: 'ParentMeetingClassroom',
   ParentMeetingReply: 'ParentMeetingReply',
+  Survey: 'Survey',
+  SurveyClassroom: 'SurveyClassroom',
+  SurveyOption: 'SurveyOption',
+  SurveyReply: 'SurveyReply',
   EventReminderSettings: 'EventReminderSettings',
   Trimester: 'Trimester',
   Grade: 'Grade',
@@ -476,7 +480,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "role" | "permission" | "permissionGrant" | "rolePermission" | "user" | "userSession" | "institution" | "academicYear" | "subject" | "classroom" | "teacherAssignment" | "classPeriod" | "scheduleSlot" | "student" | "carnetIssue" | "enrollment" | "guardian" | "studentGuardian" | "rudeRecord" | "physicalSpace" | "dataUpdateRequest" | "attendanceRecord" | "attendanceJustification" | "teacherSubstitution" | "holiday" | "schoolEvent" | "parentMeeting" | "parentMeetingClassroom" | "parentMeetingReply" | "eventReminderSettings" | "trimester" | "grade" | "gradeChangeRequest" | "gradeAudit" | "continuousAssessmentItem" | "continuousAssessmentScore" | "gradeSubmissionExtension" | "auditLog" | "auditChange" | "temporaryPickupPass" | "studentDeparture" | "visitor" | "hallwayCheckLog" | "disciplinaryRecord" | "parentCitation" | "annualSubjectSummary" | "notification" | "noticeBroadcast" | "dailyDigestSettings" | "weeklyDigestSettings" | "whatsappTemplate" | "weeklyDigestOptOut" | "alertSettings" | "alertFollowUp" | "agendaItem" | "studentObservation" | "storedFile" | "websitePhoto" | "keyMomentSeen" | "gradeExtensionRequest" | "calendarSeason" | "calendarSeasonPeriod" | "calendarSeasonChange" | "websiteSection"
+    modelProps: "role" | "permission" | "permissionGrant" | "rolePermission" | "user" | "userSession" | "institution" | "academicYear" | "subject" | "classroom" | "teacherAssignment" | "classPeriod" | "scheduleSlot" | "student" | "carnetIssue" | "enrollment" | "guardian" | "studentGuardian" | "rudeRecord" | "physicalSpace" | "dataUpdateRequest" | "attendanceRecord" | "attendanceJustification" | "teacherSubstitution" | "holiday" | "schoolEvent" | "parentMeeting" | "parentMeetingClassroom" | "parentMeetingReply" | "survey" | "surveyClassroom" | "surveyOption" | "surveyReply" | "eventReminderSettings" | "trimester" | "grade" | "gradeChangeRequest" | "gradeAudit" | "continuousAssessmentItem" | "continuousAssessmentScore" | "gradeSubmissionExtension" | "auditLog" | "auditChange" | "temporaryPickupPass" | "studentDeparture" | "visitor" | "hallwayCheckLog" | "disciplinaryRecord" | "parentCitation" | "annualSubjectSummary" | "notification" | "noticeBroadcast" | "dailyDigestSettings" | "weeklyDigestSettings" | "whatsappTemplate" | "weeklyDigestOptOut" | "alertSettings" | "alertFollowUp" | "agendaItem" | "studentObservation" | "storedFile" | "websitePhoto" | "keyMomentSeen" | "gradeExtensionRequest" | "calendarSeason" | "calendarSeasonPeriod" | "calendarSeasonChange" | "websiteSection"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -2623,6 +2627,302 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         count: {
           args: Prisma.ParentMeetingReplyCountArgs<ExtArgs>
           result: runtime.Types.Utils.Optional<Prisma.ParentMeetingReplyCountAggregateOutputType> | number
+        }
+      }
+    }
+    Survey: {
+      payload: Prisma.$SurveyPayload<ExtArgs>
+      fields: Prisma.SurveyFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.SurveyFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SurveyPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.SurveyFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SurveyPayload>
+        }
+        findFirst: {
+          args: Prisma.SurveyFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SurveyPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.SurveyFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SurveyPayload>
+        }
+        findMany: {
+          args: Prisma.SurveyFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SurveyPayload>[]
+        }
+        create: {
+          args: Prisma.SurveyCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SurveyPayload>
+        }
+        createMany: {
+          args: Prisma.SurveyCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.SurveyCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SurveyPayload>[]
+        }
+        delete: {
+          args: Prisma.SurveyDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SurveyPayload>
+        }
+        update: {
+          args: Prisma.SurveyUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SurveyPayload>
+        }
+        deleteMany: {
+          args: Prisma.SurveyDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.SurveyUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.SurveyUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SurveyPayload>[]
+        }
+        upsert: {
+          args: Prisma.SurveyUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SurveyPayload>
+        }
+        aggregate: {
+          args: Prisma.SurveyAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateSurvey>
+        }
+        groupBy: {
+          args: Prisma.SurveyGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.SurveyGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.SurveyCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.SurveyCountAggregateOutputType> | number
+        }
+      }
+    }
+    SurveyClassroom: {
+      payload: Prisma.$SurveyClassroomPayload<ExtArgs>
+      fields: Prisma.SurveyClassroomFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.SurveyClassroomFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SurveyClassroomPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.SurveyClassroomFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SurveyClassroomPayload>
+        }
+        findFirst: {
+          args: Prisma.SurveyClassroomFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SurveyClassroomPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.SurveyClassroomFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SurveyClassroomPayload>
+        }
+        findMany: {
+          args: Prisma.SurveyClassroomFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SurveyClassroomPayload>[]
+        }
+        create: {
+          args: Prisma.SurveyClassroomCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SurveyClassroomPayload>
+        }
+        createMany: {
+          args: Prisma.SurveyClassroomCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.SurveyClassroomCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SurveyClassroomPayload>[]
+        }
+        delete: {
+          args: Prisma.SurveyClassroomDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SurveyClassroomPayload>
+        }
+        update: {
+          args: Prisma.SurveyClassroomUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SurveyClassroomPayload>
+        }
+        deleteMany: {
+          args: Prisma.SurveyClassroomDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.SurveyClassroomUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.SurveyClassroomUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SurveyClassroomPayload>[]
+        }
+        upsert: {
+          args: Prisma.SurveyClassroomUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SurveyClassroomPayload>
+        }
+        aggregate: {
+          args: Prisma.SurveyClassroomAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateSurveyClassroom>
+        }
+        groupBy: {
+          args: Prisma.SurveyClassroomGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.SurveyClassroomGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.SurveyClassroomCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.SurveyClassroomCountAggregateOutputType> | number
+        }
+      }
+    }
+    SurveyOption: {
+      payload: Prisma.$SurveyOptionPayload<ExtArgs>
+      fields: Prisma.SurveyOptionFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.SurveyOptionFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SurveyOptionPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.SurveyOptionFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SurveyOptionPayload>
+        }
+        findFirst: {
+          args: Prisma.SurveyOptionFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SurveyOptionPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.SurveyOptionFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SurveyOptionPayload>
+        }
+        findMany: {
+          args: Prisma.SurveyOptionFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SurveyOptionPayload>[]
+        }
+        create: {
+          args: Prisma.SurveyOptionCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SurveyOptionPayload>
+        }
+        createMany: {
+          args: Prisma.SurveyOptionCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.SurveyOptionCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SurveyOptionPayload>[]
+        }
+        delete: {
+          args: Prisma.SurveyOptionDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SurveyOptionPayload>
+        }
+        update: {
+          args: Prisma.SurveyOptionUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SurveyOptionPayload>
+        }
+        deleteMany: {
+          args: Prisma.SurveyOptionDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.SurveyOptionUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.SurveyOptionUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SurveyOptionPayload>[]
+        }
+        upsert: {
+          args: Prisma.SurveyOptionUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SurveyOptionPayload>
+        }
+        aggregate: {
+          args: Prisma.SurveyOptionAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateSurveyOption>
+        }
+        groupBy: {
+          args: Prisma.SurveyOptionGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.SurveyOptionGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.SurveyOptionCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.SurveyOptionCountAggregateOutputType> | number
+        }
+      }
+    }
+    SurveyReply: {
+      payload: Prisma.$SurveyReplyPayload<ExtArgs>
+      fields: Prisma.SurveyReplyFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.SurveyReplyFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SurveyReplyPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.SurveyReplyFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SurveyReplyPayload>
+        }
+        findFirst: {
+          args: Prisma.SurveyReplyFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SurveyReplyPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.SurveyReplyFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SurveyReplyPayload>
+        }
+        findMany: {
+          args: Prisma.SurveyReplyFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SurveyReplyPayload>[]
+        }
+        create: {
+          args: Prisma.SurveyReplyCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SurveyReplyPayload>
+        }
+        createMany: {
+          args: Prisma.SurveyReplyCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.SurveyReplyCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SurveyReplyPayload>[]
+        }
+        delete: {
+          args: Prisma.SurveyReplyDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SurveyReplyPayload>
+        }
+        update: {
+          args: Prisma.SurveyReplyUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SurveyReplyPayload>
+        }
+        deleteMany: {
+          args: Prisma.SurveyReplyDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.SurveyReplyUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.SurveyReplyUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SurveyReplyPayload>[]
+        }
+        upsert: {
+          args: Prisma.SurveyReplyUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SurveyReplyPayload>
+        }
+        aggregate: {
+          args: Prisma.SurveyReplyAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateSurveyReply>
+        }
+        groupBy: {
+          args: Prisma.SurveyReplyGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.SurveyReplyGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.SurveyReplyCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.SurveyReplyCountAggregateOutputType> | number
         }
       }
     }
@@ -5795,6 +6095,47 @@ export const ParentMeetingReplyScalarFieldEnum = {
 export type ParentMeetingReplyScalarFieldEnum = (typeof ParentMeetingReplyScalarFieldEnum)[keyof typeof ParentMeetingReplyScalarFieldEnum]
 
 
+export const SurveyScalarFieldEnum = {
+  id: 'id',
+  academicYearId: 'academicYearId',
+  question: 'question',
+  closesOn: 'closesOn',
+  byClassroom: 'byClassroom',
+  createdById: 'createdById',
+  createdAt: 'createdAt',
+  closedAt: 'closedAt'
+} as const
+
+export type SurveyScalarFieldEnum = (typeof SurveyScalarFieldEnum)[keyof typeof SurveyScalarFieldEnum]
+
+
+export const SurveyClassroomScalarFieldEnum = {
+  surveyId: 'surveyId',
+  classroomId: 'classroomId'
+} as const
+
+export type SurveyClassroomScalarFieldEnum = (typeof SurveyClassroomScalarFieldEnum)[keyof typeof SurveyClassroomScalarFieldEnum]
+
+
+export const SurveyOptionScalarFieldEnum = {
+  id: 'id',
+  surveyId: 'surveyId',
+  position: 'position',
+  text: 'text',
+  votes: 'votes'
+} as const
+
+export type SurveyOptionScalarFieldEnum = (typeof SurveyOptionScalarFieldEnum)[keyof typeof SurveyOptionScalarFieldEnum]
+
+
+export const SurveyReplyScalarFieldEnum = {
+  surveyId: 'surveyId',
+  guardianId: 'guardianId'
+} as const
+
+export type SurveyReplyScalarFieldEnum = (typeof SurveyReplyScalarFieldEnum)[keyof typeof SurveyReplyScalarFieldEnum]
+
+
 export const EventReminderSettingsScalarFieldEnum = {
   id: 'id',
   enabled: 'enabled',
@@ -7208,6 +7549,10 @@ export type GlobalOmitConfig = {
   parentMeeting?: Prisma.ParentMeetingOmit
   parentMeetingClassroom?: Prisma.ParentMeetingClassroomOmit
   parentMeetingReply?: Prisma.ParentMeetingReplyOmit
+  survey?: Prisma.SurveyOmit
+  surveyClassroom?: Prisma.SurveyClassroomOmit
+  surveyOption?: Prisma.SurveyOptionOmit
+  surveyReply?: Prisma.SurveyReplyOmit
   eventReminderSettings?: Prisma.EventReminderSettingsOmit
   trimester?: Prisma.TrimesterOmit
   grade?: Prisma.GradeOmit

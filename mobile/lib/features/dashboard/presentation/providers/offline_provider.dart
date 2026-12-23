@@ -11,6 +11,7 @@ import 'discipline_provider.dart';
 import 'grades_provider.dart';
 import 'guardian_providers.dart';
 import 'parent_meetings_provider.dart';
+import 'surveys_provider.dart';
 import 'student_attendance_provider.dart';
 
 /// Fecha de la copia que se está mostrando por falta de conexión; null si todo está al día.
@@ -64,6 +65,7 @@ class OfflineData extends Notifier<DateTime?> {
       childDisciplineProvider,
       parentCitationsProvider,
       parentMeetingsProvider,
+      surveysProvider,
     ]) {
       ref.invalidate(provider);
     }

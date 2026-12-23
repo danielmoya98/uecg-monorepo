@@ -230,6 +230,7 @@ model User {
   alertFollowUps      AlertFollowUp[]   @relation("AlertFollowUpAuthor")
   agendaItems         AgendaItem[]
   parentMeetings      ParentMeeting[]
+  surveys             Survey[]
   studentObservations StudentObservation[]
   calendarSeasonsCreated CalendarSeason[]       @relation("CalendarSeasonCreatedBy")
   calendarSeasonsUpdated CalendarSeason[]       @relation("CalendarSeasonUpdatedBy")
@@ -375,6 +376,7 @@ model AcademicYear {
   scheduleSlots         ScheduleSlot[]
   schoolEvents          SchoolEvent[]
   parentMeetings        ParentMeeting[]
+  surveys               Survey[]
 
   @@map("academic_years")
 }
@@ -429,6 +431,7 @@ model Classroom {
   scheduleSlots ScheduleSlot[]
   enrollments   Enrollment[]
   meetings      ParentMeetingClassroom[]
+  surveys       SurveyClassroom[]
 
   // Si la institución está en modo FIXED_BASE, este es su salón principal
   baseRoomId String?        @map("base_room_id")
@@ -742,6 +745,7 @@ model Guardian {
   temporaryPasses TemporaryPickupPass[]
   citations       ParentCitation[]
   meetingReplies  ParentMeetingReply[]
+  surveyReplies   SurveyReply[]
   user            User?
 }
 
@@ -1132,6 +1136,61 @@ model ParentMeetingReply {
 
   @@id([meetingId, guardianId])
   @@map("parent_meeting_replies")
+}
+
+/// Encuesta a las familias: una pregunta con 2 a 6 opciones.
+model Survey {
+  id             String            @id @default(uuid())
+  academicYearId String            @map("academic_year_id")
+  academicYear   AcademicYear      @relation(fields: [academicYearId], references: [id], onDelete: Cascade)
+  question       String            @db.VarChar(200)
+  /// Último día para responder, inclusive.
+  closesOn       DateTime          @map("closes_on") @db.Date
+  /// Si solo es para algunos cursos; así, al borrar un curso, no pasa a ser de todos.
+  byClassroom    Boolean           @map("by_classroom")
+  classrooms     SurveyClassroom[]
+  options        SurveyOption[]
+  replies        SurveyReply[]
+  createdById    String            @map("created_by_id")
+  createdBy      User              @relation(fields: [createdById], references: [id])
+  createdAt      DateTime          @default(now()) @map("created_at")
+  closedAt       DateTime?         @map("closed_at")
+
+  @@index([academicYearId, createdAt])
+  @@map("surveys")
+}
+
+model SurveyClassroom {
+  surveyId    String    @map("survey_id")
+  survey      Survey    @relation(fields: [surveyId], references: [id], onDelete: Cascade)
+  classroomId String    @map("classroom_id")
+  classroom   Classroom @relation(fields: [classroomId], references: [id], onDelete: Cascade)
+
+  @@id([surveyId, classroomId])
+  @@map("survey_classrooms")
+}
+
+model SurveyOption {
+  id       String @id @default(uuid())
+  surveyId String @map("survey_id")
+  survey   Survey @relation(fields: [surveyId], references: [id], onDelete: Cascade)
+  position Int
+  text     String @db.VarChar(80)
+  votes    Int    @default(0)
+
+  @@unique([surveyId, position])
+  @@map("survey_options")
+}
+
+/// Consta que el tutor respondió, nunca qué eligió ni cuándo: la encuesta es anónima.
+model SurveyReply {
+  surveyId   String   @map("survey_id")
+  survey     Survey   @relation(fields: [surveyId], references: [id], onDelete: Cascade)
+  guardianId String   @map("guardian_id")
+  guardian   Guardian @relation(fields: [guardianId], references: [id], onDelete: Cascade)
+
+  @@id([surveyId, guardianId])
+  @@map("survey_replies")
 }
 
 /// Recordatorio del día anterior: ajustes del colegio (una sola fila).

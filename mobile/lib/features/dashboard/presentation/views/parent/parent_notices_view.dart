@@ -8,14 +8,16 @@ import 'package:uecg_app/core/widgets/reveal.dart';
 import 'package:uecg_app/core/widgets/skeleton.dart';
 import 'package:uecg_app/features/dashboard/presentation/providers/discipline_provider.dart';
 import 'package:uecg_app/features/dashboard/presentation/providers/parent_meetings_provider.dart';
+import 'package:uecg_app/features/dashboard/presentation/providers/surveys_provider.dart';
 import 'package:uecg_app/features/dashboard/presentation/utils/time_utils.dart';
 import 'package:uecg_app/features/dashboard/presentation/widgets/attendance_widgets.dart';
 import 'package:uecg_app/features/dashboard/presentation/widgets/meeting_card.dart';
+import 'package:uecg_app/features/dashboard/presentation/widgets/survey_card.dart';
 import 'package:uecg_app/features/notifications/data/models/notification_model.dart';
 import 'package:uecg_app/features/notifications/presentation/providers/notifications_provider.dart';
 import 'package:uecg_app/features/notifications/presentation/widgets/notifications_sheet.dart';
 
-/// Avisos: reuniones de padres y citaciones de Regencia (con confirmación), y notificaciones recientes.
+/// Avisos: encuestas (solo si hay), reuniones de padres y citaciones de Regencia (con confirmación), y notificaciones recientes.
 class ParentNoticesView extends ConsumerWidget {
   const ParentNoticesView({super.key});
 
@@ -25,18 +27,33 @@ class ParentNoticesView extends ConsumerWidget {
     final citations = ref.watch(parentCitationsProvider);
     final notifications = ref.watch(notificationsProvider);
     final meetings = ref.watch(parentMeetingsProvider);
+    final surveys = ref.watch(surveysProvider);
 
     return RefreshIndicator(
       color: AppTheme.swissBlue,
       onRefresh: () async {
         ref.invalidate(parentCitationsProvider);
         ref.invalidate(parentMeetingsProvider);
+        ref.invalidate(surveysProvider);
         await ref.read(notificationsProvider.notifier).refresh();
       },
       child: ListView(
         physics: const AlwaysScrollableScrollPhysics(),
         padding: const EdgeInsets.fromLTRB(24, 16, 24, 32),
         children: [
+          // Son esporádicas: sin encuestas abiertas, la sección no ocupa lugar.
+          if (surveys.hasError && !surveys.hasValue) ...[
+            AppErrorState(
+              message: apiErrorMessage(surveys.error!, 'No se pudieron cargar las encuestas.'),
+              onRetry: () => ref.invalidate(surveysProvider),
+            ),
+            const SizedBox(height: 24),
+          ] else if (surveys.value?.isNotEmpty ?? false) ...[
+            Text('ENCUESTAS', style: textTheme.labelSmall),
+            const SizedBox(height: 12),
+            for (final s in surveys.value!) SurveyCard(key: ValueKey(s.id), survey: s),
+            const SizedBox(height: 12),
+          ],
           Text('REUNIONES DE PADRES', style: textTheme.labelSmall),
           const SizedBox(height: 12),
           meetings.when(

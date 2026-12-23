@@ -291,6 +291,8 @@ export class AuditInterceptor implements NestInterceptor {
       ...(route.includes('/student-observations/') ? ['kind', 'text'] : []),
       // Se guarda cifrado: que la auditoría no lo deje a la vista.
       ...(route.includes('/visitors') ? ['ci'] : []),
+      // Encuesta anónima: ni siquiera un intento fallido deja ver qué eligió.
+      ...(route.includes('/surveys/') ? ['optionId'] : []),
     ];
 
     for (const key of Object.keys(clone)) {

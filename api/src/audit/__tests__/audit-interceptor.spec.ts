@@ -14,7 +14,12 @@ describe("AuditInterceptor", () => {
       path: originalUrl,
       url: originalUrl,
       headers: {},
-      body: { kind: "FAMILY", text: "Algo privado", subjectId: "m1" },
+      body: {
+        kind: "FAMILY",
+        text: "Algo privado",
+        subjectId: "m1",
+        optionId: "o1",
+      },
       user: { userId: "t1" },
     };
     const http = {
@@ -35,7 +40,13 @@ describe("AuditInterceptor", () => {
       kind: "[REDACTED]",
       text: "[REDACTED]",
       subjectId: "m1",
+      optionId: "o1",
     });
     expect((await payloadOf("/api/v1/otra/e1")).text).toBe("Algo privado");
+  });
+
+  it("no guarda qué se eligió en una encuesta anónima", async () => {
+    const payload = await payloadOf("/api/v1/surveys/s1/otra");
+    expect(payload.optionId).toBe("[REDACTED]");
   });
 });
