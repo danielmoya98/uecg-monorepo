@@ -326,9 +326,12 @@ export class UsersService {
       );
     }
 
+    // El ingreso busca el correo en minúsculas: guardarlo de otra forma deja la cuenta sin acceso.
+    const email = String(data.email).trim().toLowerCase();
+
     return this.prisma.$transaction(async (tx) => {
       const existingUser = await tx.user.findUnique({
-        where: { email: data.email },
+        where: { email },
       });
       if (existingUser)
         throw new ConflictException('El correo ya está registrado');
@@ -349,7 +352,7 @@ export class UsersService {
       const newUser = await tx.user.create({
         data: {
           fullName: data.fullName,
-          email: data.email,
+          email,
           password: hashedPassword,
           roleId: roleRecord.id,
           requiresPasswordChange: true,
@@ -364,7 +367,7 @@ export class UsersService {
         action: 'CREATE_USER',
         performedById: requestingUser.userId,
         targetUserId: createdUser.id,
-        email: data.email,
+        email,
         role: data.role,
         description: `Creación de usuario ${data.fullName} con rol ${data.role}`,
       });

@@ -80,10 +80,10 @@ Al terminar cada fase se hace un resumen y se decide si se continúa. Con la tar
 
 | # | Tarea | Dificultad | Sección | Estado |
 |---|---|---|---|---|
-| 17 | Landing: preinscripción informativa y posición en Google | 3 | 4 | Pendiente |
+| 17 | Landing: preinscripción informativa y posición en Google | 3 | 4 | ✅ Hecha (2026-12-23) |
 | 18 | Las demás poses de Kuntur | 5 | 1.2 | ✅ Hecha (2026-12-23) |
 | 19 | Doble factor para Super Admin y Director | 5 | 9.1 | Pendiente |
-| 20 | Certificaciones de QA y pruebas de los flujos críticos | 5 | 5.2 y `ROADMAP_FASES_SISTEMA.md` | Pendiente |
+| 20 | Certificaciones de QA y pruebas de los flujos críticos | 5 | 5.2 y `ROADMAP_FASES_SISTEMA.md` | ✅ Hecha (2026-12-23) |
 
 **Fuera del plan:** todo lo demás de este documento. Queda como registro y no se retoma salvo pedido expreso.
 
@@ -193,9 +193,9 @@ Ver [bocetos de conceptos](ideas/kuntur/conceptos.svg).
 | Animaciones al hacer scroll (View Transitions + CSS) | 3 | Sin JS pesado |
 | Contadores ("+800 estudiantes", años de historia) | 2 | Números fijos o calculados al compilar |
 | Línea de tiempo histórica del colegio | 3 | |
-| Sección de preinscripción informativa (requisitos, fechas, botón de WhatsApp) | 2 | |
+| Sección de preinscripción informativa (requisitos, fechas, botón de WhatsApp) | 2 | ✅ Hecha (2026-12-23) |
 | Mapa o recorrido interactivo ampliado | 5 | Partiendo de `SchoolMap.astro` |
-| Lighthouse alto + SEO local (schema.org `School`) | 3 | |
+| Lighthouse alto + SEO local (schema.org `School`) | 3 | ✅ Hecha (2026-12-23). Lighthouse sin medir hasta que esté publicada |
 | Kuntur como guía de la página | 4 | SVG/Rive liviano |
 
 ---
@@ -226,7 +226,7 @@ Ver [bocetos de conceptos](ideas/kuntur/conceptos.svg).
 | Repositorios por módulo en vez de Prisma directo en los services | 6 | Tests sin base de datos. Ir módulo por módulo, empezando por `grades` y `annual-closure` |
 | Contrato tipado compartido (OpenAPI → tipos TS para web y modelos Dart para mobile) | 5 | Automatiza la verificación cruzada web/mobile |
 | Errores con códigos de dominio (`GRADE_PERIOD_CLOSED`, …) | 3 | Mensajes iguales en web y mobile |
-| Tests e2e de los flujos críticos (cierre anual, notas, ABAC) | 5 | |
+| Tests e2e de los flujos críticos (cierre anual, notas, ABAC) | 5 | ✅ Hecha (2026-12-23): `npm run test:e2e` |
 | Caché Redis para dashboards y reportes | 4 | |
 | Healthcheck y logs estructurados (pino) | 2 | Útil al desplegar |
 
